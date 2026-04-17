@@ -7,6 +7,7 @@ import 'core/providers/supabase_provider.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_language_screen.dart';
 import 'features/home/presentation/screens/home_screen.dart';
+import 'features/chat/presentation/screens/rooms_screen.dart';
 
 // ─── Supabase config ────────────────────────────────────────────────────────
 // Loaded from --dart-define or env. Set these in your IDE run config:
@@ -172,11 +173,12 @@ class _MainAppShellState extends State<_MainAppShell> {
   int _currentIndex = 0;
 
   // Screens indexed by tab. Lazy — only the selected tab builds.
+  // Tab order: Accueil (0) | Salons (1) | Pronos (2) | Classement (3) | Profil (4)
   static const List<Widget> _screens = [
     HomeScreen(),
+    RoomsScreen(),
+    _PlaceholderScreen(icon: Icons.emoji_events, label: 'Pronos'),
     _PlaceholderScreen(icon: Icons.bar_chart, label: 'Classement'),
-    _PlaceholderScreen(icon: Icons.emoji_events, label: 'Pronostics'),
-    _PlaceholderScreen(icon: Icons.group, label: 'Rivaux'),
     _PlaceholderScreen(icon: Icons.person, label: 'Profil'),
   ];
 
@@ -233,9 +235,9 @@ class _RivalaBottomNav extends StatelessWidget {
                 onTap: () => onTap(0),
               ),
               _NavItem(
-                icon: Icons.bar_chart_outlined,
-                activeIcon: Icons.bar_chart,
-                label: 'Classement',
+                icon: Icons.chat_bubble_outline,
+                activeIcon: Icons.chat_bubble,
+                label: 'Salons',
                 isActive: currentIndex == 1,
                 onTap: () => onTap(1),
               ),
@@ -247,9 +249,9 @@ class _RivalaBottomNav extends StatelessWidget {
                 onTap: () => onTap(2),
               ),
               _NavItem(
-                icon: Icons.group_outlined,
-                activeIcon: Icons.group,
-                label: 'Rivaux',
+                icon: Icons.bar_chart_outlined,
+                activeIcon: Icons.bar_chart,
+                label: 'Classement',
                 isActive: currentIndex == 3,
                 onTap: () => onTap(3),
               ),

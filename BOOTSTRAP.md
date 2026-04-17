@@ -1,8 +1,24 @@
 # RIVALA Bootstrap Guide
 
+## Sprint Status Overview
+
+| Sprint | Status | Summary |
+|--------|--------|---------|
+| S0 | ✅ COMPLETE | Bootstrap monorepo, Next.js, Flutter skeleton |
+| P1 | ✅ COMPLETE | 43 tables, 5 Edge Functions, Flutter auth + onboarding |
+| P2 | ✅ COMPLETE | Home + live feed + match detail + Realtime |
+| P3 | ✅ COMPLETE | Predictions + coin economy + submit-prediction Edge Function |
+| P4 | ✅ COMPLETE | Chat system: rooms, realtime messages, reactions, moderation, match rooms |
+| P5 | ⏳ NEXT | Tipsters marketplace + Leaderboard |
+
+**Last updated**: 2026-04-17  
+**Head commit**: P4
+
+---
+
 ## Sprint S0 — Bootstrap Checklist
 
-**Status**: ✅ PHASE 1 COMPLETE  
+**Status**: ✅ COMPLETE  
 **Date**: 2026-04-17  
 **Duration**: 3 hours  
 **Commits**: 7

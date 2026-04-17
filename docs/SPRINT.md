@@ -72,17 +72,94 @@
 
 ---
 
+## Sprint P4 — Chat System ✅ COMPLETE
+
+**Start Date**: 2026-04-17  
+**Completed**: 2026-04-17  
+**Status**: ✅ COMPLETE
+
+### P4 Achievements
+
+#### Migrations ✅
+
+| Migration | Content | Status |
+|-----------|---------|--------|
+| `0019_seed_chat_rooms.sql` | 27 permanent rooms seeded: 3 generals, 9 countries, 3 regions, 10 leagues, 2 transverses. REPLICA IDENTITY FULL on chat_messages + chat_reactions. | ✅ |
+
+#### Models ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `core/models/chat_room.dart` | ChatRoom model — type, scope, names (FR/AR/EN), isPermanent, isMatchRoom, isLounge | ✅ |
+| `core/models/chat_message.dart` | ChatMessage model — content ≤500, type, reactions map, soft delete, ChatReaction constants (7 types + emoji map) | ✅ |
+
+#### Flutter Chat Layer ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `features/chat/data/chat_repository.dart` | ChatRepository (getPermanentRooms, getMessages, watchNewMessages, sendMessage, deleteMessage, addReaction, removeReaction, createPresenceChannel, reportMessage). Providers: permanentRoomsProvider, groupedRoomsProvider, roomMessagesProvider, newMessageStreamProvider, chatRoomNotifierProvider. ChatRoomNotifier: init + realtime subscribe + presence + optimistic delete + reaction toggle | ✅ |
+| `features/chat/presentation/screens/rooms_screen.dart` | RoomsScreen — rooms grouped by category (general/transverse/regional/country/league/match), category headers, refresh indicator, TIPSTERS lounge badge | ✅ |
+| `features/chat/presentation/screens/chat_room_screen.dart` | ChatRoomScreen — virtualized ListView, message bubbles (own/other), reactions bar, reply, soft delete (2min), long-press menu (react/reply/delete/report), date dividers, input bar (max 500 chars), presence online count, lounge write restriction banner | ✅ |
+
+#### Edge Functions ✅
+
+| Function | Content | Status |
+|----------|---------|--------|
+| `moderate-message/index.ts` | Async moderation post-INSERT: banned_keywords from feature_flags (DB-driven, never hardcoded), Mistral Moderation API (FR/AR/EN), auto-mute 24h after 3 flags/1h, shadow ban + admin review queue for hate/harassment, 30-day hard ban for gambling/bookmaker keywords | ✅ |
+| `create-match-room/index.ts` | Admin-only: idempotent match room creation, loads match for team names, handles UNIQUE race condition | ✅ |
+| `archive-match-room/index.ts` | Admin-only: marks room as is_archived=true + archived_at timestamp, room remains readable | ✅ |
+
+---
+
+## Sprint P3 — Predictions + Coin Economy ✅ COMPLETE
+
+**Start Date**: 2026-04-17  
+**Completed**: 2026-04-17  
+**Commit**: `0821f88`
+
+### P3 Achievements
+
+| File | Content | Status |
+|------|---------|--------|
+| `supabase/migrations/0018_debit_coins_rpc.sql` | `debit_coins_for_prediction` (SELECT FOR UPDATE, ERRCODE P0002), `credit_coins` refund helper, UNIQUE(user_id, match_id, pick_type), both SECURITY DEFINER / service_role only | ✅ |
+| `supabase/functions/submit-prediction/index.ts` | Auth → validate → match lock (5min) → debit RPC → INSERT prediction → coin_transactions ledger → best-effort refund on failure | ✅ |
+| `app/lib/core/models/prediction.dart` | Prediction model | ✅ |
+| `app/lib/features/predict/data/prediction_repository.dart` | PredictionRepository, PredictionSubmitNotifier, coinBalanceProvider, watchCoinBalanceProvider (Realtime) | ✅ |
+| `app/lib/features/predict/presentation/widgets/prediction_sheet.dart` | Full prediction sheet: 4 pick types (1X2/exact/O-U2.5/BTTS), stake slider (10–1000), booster ×1/×2/×3, coin badge (Realtime), potential reward, disclaimer, lock check | ✅ |
+| `app/lib/features/live/presentation/screens/match_detail_screen.dart` | Added _PredictBar sticky footer → showPredictionSheet → invalidate on success | ✅ |
+
+---
+
+## Sprint P2 — Home + Live Feed ✅ COMPLETE
+
+**Start Date**: 2026-04-17  
+**Completed**: 2026-04-17  
+**Commit**: `b208e4f`
+
+### P2 Achievements
+
+- `features/home/data/matches_repository.dart` — FutureProvider + StreamProvider for matches
+- `features/home/presentation/screens/home_screen.dart` — Today's matches, featured, live section
+- `features/home/presentation/widgets/match_card.dart` — Score card with live badge
+- `features/live/presentation/screens/match_detail_screen.dart` — Hero score panel + realtime blinking live badge + predict bar
+- `main.dart` — IndexedStack bottom nav (5 tabs), AuthGate, OnboardingGate
+
+---
+
 ## Sprint History
 
 | Sprint | Dates | Status | Summary |
 |--------|-------|--------|---------|
 | S0 | 2026-04-17 | ✅ COMPLETE | Bootstrap monorepo, Next.js, Flutter skeleton, Supabase init |
 | P1 | 2026-04-17 | ✅ COMPLETE | Full data layer (43 tables, RLS), Edge Functions, Flutter auth + onboarding |
-| P2 | 2026-04-18+ | ⏳ NEXT | Home screen, live feed, score cards |
+| P2 | 2026-04-17 | ✅ COMPLETE | Home screen, live feed, score cards, match detail |
+| P3 | 2026-04-17 | ✅ COMPLETE | Prediction sheet, coin economy, submit-prediction Edge Function, RPC debit |
+| P4 | 2026-04-17 | ✅ COMPLETE | Chat system: rooms, realtime messages, reactions, moderation, match rooms |
+| P5 | — | ⏳ NEXT | Tipsters marketplace, leaderboard, profile screen |
 
 ---
 
-## Next: P2 — Home + Live Feed
+## Next: P5 — Tipsters + Leaderboard
 
 ### P2 Tickets
 

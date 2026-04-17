@@ -7,7 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### P4 — Chat System (2026-04-17)
+
+#### Added
+- `supabase/migrations/0019_seed_chat_rooms.sql` — 27 permanent rooms (3 generals, 9 countries, 3 regions, 10 leagues, 2 transverses). REPLICA IDENTITY FULL on messages + reactions.
+- `core/models/chat_room.dart` — ChatRoom model with type, scope, multilingual names, isLounge, isMatchRoom
+- `core/models/chat_message.dart` — ChatMessage model + ChatReaction (7 types: but/rouge/masterclass/scam/hold/wtf/respect + emoji map)
+- `features/chat/data/chat_repository.dart` — ChatRepository with realtime stream, presence channel, reaction toggle, optimistic soft delete. ChatRoomNotifier (autoDispose)
+- `features/chat/presentation/screens/rooms_screen.dart` — Rooms grouped by category, lounge badge, refresh
+- `features/chat/presentation/screens/chat_room_screen.dart` — Full chat: virtualized list, bubbles, reply, reactions bar, long-press menu, date dividers, 2-min soft delete, input (max 500 chars), presence count
+- `supabase/functions/moderate-message/index.ts` — Mistral moderation API, banned_keywords from DB (feature_flags), auto-mute 24h (3 flags/1h), shadow ban for hate/harassment, 30-day ban for gambling keywords
+- `supabase/functions/create-match-room/index.ts` — Idempotent match room creation 24h before kickoff
+- `supabase/functions/archive-match-room/index.ts` — Read-only archive 2h after match finishes
+
+### P3 — Predictions + Coin Economy (2026-04-17)
+
+#### Added
+- `supabase/migrations/0018_debit_coins_rpc.sql` — `debit_coins_for_prediction` (SELECT FOR UPDATE, no double-spend), `credit_coins` refund helper, UNIQUE(user_id, match_id, pick_type)
+- `supabase/functions/submit-prediction/index.ts` — Full prediction Edge Function with atomic debit, lock check, UNIQUE guard, best-effort refund
+- `features/predict/data/prediction_repository.dart` — PredictionRepository, PredictionSubmitNotifier, coinBalanceProvider (Realtime stream)
+- `features/predict/presentation/widgets/prediction_sheet.dart` — Full prediction sheet: 4 pick types, stake (10-1000), booster ×1/×2/×3, coin badge, disclaimer
+- `features/live/presentation/screens/match_detail_screen.dart` — Added sticky _PredictBar
+
+### P2 — Home + Live Feed (2026-04-17)
+
+#### Added
+- Flutter bottom nav (IndexedStack — 5 tabs)
+- Home screen with match cards + live section
+- Match detail screen with realtime blinking badge
+- Supabase Realtime subscription on `matches` table
+
+### P1 — Data Layer + Auth (2026-04-17)
+
+#### Added
+- 43 tables across 15 migrations (0003–0017)
+- 5 Edge Functions: _shared/cors, _shared/auth, _shared/api-football, sync-fixtures, sync-live-scores
+- Flutter auth (OTP + Google), 4 onboarding screens
+
+### S0 — Bootstrap
+
+#### Added
 
 - Initial monorepo structure
 - Design tokens system (shared/tokens.json)
@@ -16,11 +55,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bootstrap documentation
 - Sprint tracking system
 
-### Changed
+#### Changed
 
 - README.md updated with project overview
 
-### Security
+#### Security
 
 - .gitignore configured to exclude all .env files
 - .env.example created with all required keys

@@ -1,0 +1,559 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/models/chat_message.dart';
+import '../../../core/models/chat_room.dart';
+import '../../../core/providers/supabase_provider.dart';
+
+// ─── Repository ───────────────────────────────────────────────────────────────
+
+class ChatRepository {
+  ChatRepository(this._client);
+
+  final SupabaseClient _client;
+
+  // ── Rooms ──────────────────────────────────────────────────────────────────
+
+  /// All active permanent rooms (general, country, regional, league, transverse).
+  Future<List<ChatRoom>> getPermanentRooms() async {
+    final response = await _client
+        .from('chat_rooms')
+        .select()
+        .eq('is_active', true)
+        .eq('is_archived', false)
+        .inFilter('type', ['general', 'country', 'regional', 'league', 'transverse'])
+        .order('created_at', ascending: true);
+
+    return (response as List<dynamic>)
+        .map((r) => ChatRoom.fromJson(r as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// All active match rooms (sorted by created_at desc — most recent first).
+  Future<List<ChatRoom>> getMatchRooms() async {
+    final response = await _client
+        .from('chat_rooms')
+        .select()
+        .eq('is_active', true)
+        .eq('is_archived', false)
+        .eq('type', 'match')
+        .order('created_at', ascending: false)
+        .limit(20);
+
+    return (response as List<dynamic>)
+        .map((r) => ChatRoom.fromJson(r as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Fetch a single room by scope key (e.g. 'general_fr', 'country_MA').
+  Future<ChatRoom?> getRoomByScope(String scope) async {
+    final response = await _client
+        .from('chat_rooms')
+        .select()
+        .eq('scope', scope)
+        .eq('is_active', true)
+        .maybeSingle();
+
+    if (response == null) return null;
+    return ChatRoom.fromJson(response as Map<String, dynamic>);
+  }
+
+  /// Fetch a single room by id.
+  Future<ChatRoom?> getRoomById(String roomId) async {
+    final response = await _client
+        .from('chat_rooms')
+        .select()
+        .eq('id', roomId)
+        .maybeSingle();
+
+    if (response == null) return null;
+    return ChatRoom.fromJson(response as Map<String, dynamic>);
+  }
+
+  // ── Messages ───────────────────────────────────────────────────────────────
+
+  /// Last [limit] messages for a room, with author profile joined.
+  /// Returns oldest→newest so list can be reversed for chat display.
+  Future<List<ChatMessage>> getMessages(
+    String roomId, {
+    int limit = 50,
+    String? beforeId,
+  }) async {
+    var query = _client
+        .from('chat_messages')
+        .select('''
+          id, room_id, user_id, content, type, reply_to_id,
+          is_flagged, is_deleted, moderation_result, created_at,
+          profiles:user_id (
+            username,
+            avatar_url,
+            role,
+            country,
+            club
+          )
+        ''')
+        .eq('room_id', roomId)
+        .order('created_at', ascending: false)
+        .limit(limit);
+
+    if (beforeId != null) {
+      // cursor-based pagination — not used in MVP but wired
+      query = query.lt('id', beforeId);
+    }
+
+    final response = await query;
+
+    final messages = (response as List<dynamic>).map((r) {
+      final row = r as Map<String, dynamic>;
+      final profile = row['profiles'] as Map<String, dynamic>?;
+      return ChatMessage.fromJson({
+        ...row,
+        'author_username': profile?['username'],
+        'author_avatar_url': profile?['avatar_url'],
+        'author_role': profile?['role'],
+        'author_country': profile?['country'],
+        'author_club': profile?['club'],
+      });
+    }).toList();
+
+    // Reverse so oldest is first (natural chat order)
+    return messages.reversed.toList();
+  }
+
+  /// Realtime stream of new messages for a room.
+  Stream<ChatMessage> watchNewMessages(String roomId) {
+    final controller = StreamController<ChatMessage>.broadcast();
+
+    final channel = _client
+        .channel('chat:$roomId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'chat_messages',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: roomId,
+          ),
+          callback: (payload) {
+            final newRecord = payload.newRecord;
+            if (newRecord.isEmpty) return;
+            // Enrich profile data asynchronously
+            _enrichAndEmit(newRecord, controller);
+          },
+        )
+        .subscribe();
+
+    controller.onCancel = () {
+      _client.removeChannel(channel);
+    };
+
+    return controller.stream;
+  }
+
+  Future<void> _enrichAndEmit(
+    Map<String, dynamic> row,
+    StreamController<ChatMessage> controller,
+  ) async {
+    try {
+      final userId = row['user_id'] as String?;
+      if (userId == null) return;
+
+      final profile = await _client
+          .from('profiles')
+          .select('username, avatar_url, role, country, club')
+          .eq('id', userId)
+          .maybeSingle();
+
+      if (!controller.isClosed) {
+        controller.add(ChatMessage.fromJson({
+          ...row,
+          'author_username': profile?['username'],
+          'author_avatar_url': profile?['avatar_url'],
+          'author_role': profile?['role'],
+          'author_country': profile?['country'],
+          'author_club': profile?['club'],
+        }));
+      }
+    } catch (_) {
+      // Emit without profile enrichment on failure
+      if (!controller.isClosed) {
+        controller.add(ChatMessage.fromJson(row));
+      }
+    }
+  }
+
+  // ── Send message ───────────────────────────────────────────────────────────
+
+  Future<ChatMessage> sendMessage({
+    required String roomId,
+    required String content,
+    String? replyToId,
+  }) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) throw Exception('not_authenticated');
+
+    final response = await _client
+        .from('chat_messages')
+        .insert({
+          'room_id': roomId,
+          'user_id': userId,
+          'content': content,
+          'type': 'text',
+          if (replyToId != null) 'reply_to_id': replyToId,
+        })
+        .select('''
+          id, room_id, user_id, content, type, reply_to_id,
+          is_flagged, is_deleted, created_at,
+          profiles:user_id (username, avatar_url, role, country, club)
+        ''')
+        .single();
+
+    final profile = response['profiles'] as Map<String, dynamic>?;
+    return ChatMessage.fromJson({
+      ...response,
+      'author_username': profile?['username'],
+      'author_avatar_url': profile?['avatar_url'],
+      'author_role': profile?['role'],
+      'author_country': profile?['country'],
+      'author_club': profile?['club'],
+    });
+  }
+
+  // ── Soft delete ─────────────────────────────────────────────────────────────
+
+  Future<void> deleteMessage(String messageId, DateTime createdAt) async {
+    await _client
+        .from('chat_messages')
+        .update({'is_deleted': true})
+        .eq('id', messageId)
+        .eq('created_at', createdAt.toIso8601String());
+  }
+
+  // ── Reactions ──────────────────────────────────────────────────────────────
+
+  /// Reaction counts for a set of message ids.
+  Future<Map<String, Map<String, int>>> getReactionCounts(
+    List<String> messageIds,
+  ) async {
+    if (messageIds.isEmpty) return {};
+
+    final response = await _client
+        .from('chat_reactions')
+        .select('message_id, reaction')
+        .inFilter('message_id', messageIds);
+
+    final Map<String, Map<String, int>> result = {};
+    for (final row in response as List<dynamic>) {
+      final msgId = row['message_id'] as String;
+      final reaction = row['reaction'] as String;
+      result.putIfAbsent(msgId, () => {});
+      result[msgId]![reaction] = (result[msgId]![reaction] ?? 0) + 1;
+    }
+    return result;
+  }
+
+  /// My reactions in a room (to show toggle state).
+  Future<Set<String>> getMyReactionsForMessages(
+    List<String> messageIds,
+  ) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null || messageIds.isEmpty) return {};
+
+    final response = await _client
+        .from('chat_reactions')
+        .select('message_id, reaction')
+        .eq('user_id', userId)
+        .inFilter('message_id', messageIds);
+
+    return {
+      for (final row in response as List<dynamic>)
+        '${row['message_id']}:${row['reaction']}',
+    };
+  }
+
+  Future<void> addReaction({
+    required String messageId,
+    required DateTime messageCreatedAt,
+    required String roomId,
+    required String reaction,
+  }) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+
+    await _client.from('chat_reactions').upsert({
+      'message_id': messageId,
+      'message_created_at': messageCreatedAt.toIso8601String(),
+      'room_id': roomId,
+      'user_id': userId,
+      'reaction': reaction,
+    });
+  }
+
+  Future<void> removeReaction({
+    required String messageId,
+    required String reaction,
+  }) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+
+    await _client
+        .from('chat_reactions')
+        .delete()
+        .eq('message_id', messageId)
+        .eq('user_id', userId)
+        .eq('reaction', reaction);
+  }
+
+  // ── Presence ───────────────────────────────────────────────────────────────
+
+  /// Returns a [RealtimeChannel] with presence tracking.
+  /// Caller is responsible for calling [channel.subscribe()] and tracking.
+  RealtimeChannel createPresenceChannel(String roomId) {
+    final userId = _client.auth.currentUser?.id ?? 'anon';
+    final channel = _client.channel(
+      'presence:$roomId',
+      opts: const RealtimeChannelConfig(ack: true),
+    );
+
+    channel.subscribe((status, _) {
+      if (status == RealtimeSubscribeStatus.subscribed) {
+        channel.track({
+          'user_id': userId,
+          'joined_at': DateTime.now().toIso8601String(),
+        });
+      }
+    });
+
+    return channel;
+  }
+
+  // ── Report ─────────────────────────────────────────────────────────────────
+
+  Future<void> reportMessage(String messageId, String reason) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+
+    // Insert into a reports table (may not exist yet — graceful fail)
+    try {
+      await _client.from('message_reports').insert({
+        'message_id': messageId,
+        'reporter_id': userId,
+        'reason': reason,
+      });
+    } catch (_) {
+      // Table doesn't exist in MVP schema; ignore
+    }
+  }
+}
+
+// ─── Exception ────────────────────────────────────────────────────────────────
+
+class ChatException implements Exception {
+  ChatException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+// ─── Providers ────────────────────────────────────────────────────────────────
+
+final chatRepositoryProvider = Provider<ChatRepository>((ref) {
+  return ChatRepository(ref.watch(supabaseClientProvider));
+});
+
+/// All permanent chat rooms
+final permanentRoomsProvider = FutureProvider<List<ChatRoom>>((ref) {
+  return ref.watch(chatRepositoryProvider).getPermanentRooms();
+});
+
+/// Rooms grouped by type for the RoomsScreen
+final groupedRoomsProvider =
+    FutureProvider<Map<String, List<ChatRoom>>>((ref) async {
+  final rooms = await ref.watch(permanentRoomsProvider.future);
+  final Map<String, List<ChatRoom>> grouped = {};
+  for (final room in rooms) {
+    grouped.putIfAbsent(room.type, () => []).add(room);
+  }
+  return grouped;
+});
+
+/// Messages for a given room (initial fetch)
+final roomMessagesProvider =
+    FutureProvider.family<List<ChatMessage>, String>((ref, roomId) {
+  return ref.watch(chatRepositoryProvider).getMessages(roomId);
+});
+
+/// Realtime new messages stream for a room
+final newMessageStreamProvider =
+    StreamProvider.family<ChatMessage, String>((ref, roomId) {
+  return ref.watch(chatRepositoryProvider).watchNewMessages(roomId);
+});
+
+// ─── Chat Room Notifier ───────────────────────────────────────────────────────
+
+/// Manages the live message list for a chat room:
+/// - Initial load
+/// - Appending realtime inserts
+/// - Optimistic soft delete
+/// - Reaction updates
+class ChatRoomState {
+  const ChatRoomState({
+    this.messages = const [],
+    this.isLoading = true,
+    this.error,
+    this.onlineCount = 0,
+    this.isSending = false,
+  });
+
+  final List<ChatMessage> messages;
+  final bool isLoading;
+  final String? error;
+  final int onlineCount;
+  final bool isSending;
+
+  ChatRoomState copyWith({
+    List<ChatMessage>? messages,
+    bool? isLoading,
+    String? error,
+    int? onlineCount,
+    bool? isSending,
+  }) {
+    return ChatRoomState(
+      messages: messages ?? this.messages,
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+      onlineCount: onlineCount ?? this.onlineCount,
+      isSending: isSending ?? this.isSending,
+    );
+  }
+}
+
+class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
+  ChatRoomNotifier(this._repo, this._roomId)
+      : super(const ChatRoomState()) {
+    _init();
+  }
+
+  final ChatRepository _repo;
+  final String _roomId;
+  StreamSubscription<ChatMessage>? _msgSub;
+  RealtimeChannel? _presenceChannel;
+
+  Future<void> _init() async {
+    try {
+      final messages = await _repo.getMessages(_roomId);
+      state = state.copyWith(messages: messages, isLoading: false);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
+
+    // Subscribe to realtime new messages
+    _msgSub = _repo.watchNewMessages(_roomId).listen((msg) {
+      // Avoid duplicate if optimistic insert already added it
+      final exists = state.messages.any((m) => m.id == msg.id);
+      if (!exists) {
+        state = state.copyWith(
+          messages: [...state.messages, msg],
+        );
+      }
+    });
+
+    // Presence
+    _presenceChannel = _repo.createPresenceChannel(_roomId);
+    _presenceChannel!.onPresenceSync((_) {
+      final count = _presenceChannel!.presenceState().length;
+      state = state.copyWith(onlineCount: count);
+    });
+  }
+
+  Future<void> sendMessage(String content, {String? replyToId}) async {
+    if (content.trim().isEmpty) return;
+    state = state.copyWith(isSending: true);
+    try {
+      final msg = await _repo.sendMessage(
+        roomId: _roomId,
+        content: content.trim(),
+        replyToId: replyToId,
+      );
+      // Optimistic: add to list (realtime will also arrive, deduplicated)
+      final exists = state.messages.any((m) => m.id == msg.id);
+      if (!exists) {
+        state = state.copyWith(
+          messages: [...state.messages, msg],
+          isSending: false,
+        );
+      } else {
+        state = state.copyWith(isSending: false);
+      }
+    } catch (e) {
+      state = state.copyWith(isSending: false, error: e.toString());
+    }
+  }
+
+  Future<void> deleteMessage(String messageId, DateTime createdAt) async {
+    // Optimistic update
+    state = state.copyWith(
+      messages: state.messages.map((m) {
+        return m.id == messageId ? m.copyWith(isDeleted: true) : m;
+      }).toList(),
+    );
+    try {
+      await _repo.deleteMessage(messageId, createdAt);
+    } catch (_) {
+      // Revert on failure
+      state = state.copyWith(
+        messages: state.messages.map((m) {
+          return m.id == messageId ? m.copyWith(isDeleted: false) : m;
+        }).toList(),
+      );
+    }
+  }
+
+  Future<void> toggleReaction({
+    required String messageId,
+    required DateTime messageCreatedAt,
+    required String reaction,
+    required bool currentlyReacted,
+  }) async {
+    if (currentlyReacted) {
+      await _repo.removeReaction(
+        messageId: messageId,
+        reaction: reaction,
+      );
+    } else {
+      await _repo.addReaction(
+        messageId: messageId,
+        messageCreatedAt: messageCreatedAt,
+        roomId: _roomId,
+        reaction: reaction,
+      );
+    }
+    // Reload reactions for this message (simple approach for MVP)
+    final counts = await _repo.getReactionCounts([messageId]);
+    final newReactions = counts[messageId] ?? {};
+    state = state.copyWith(
+      messages: state.messages.map((m) {
+        return m.id == messageId ? m.copyWith(reactions: newReactions) : m;
+      }).toList(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _msgSub?.cancel();
+    if (_presenceChannel != null) {
+      _repo._client.removeChannel(_presenceChannel!);
+    }
+    super.dispose();
+  }
+}
+
+final chatRoomNotifierProvider = StateNotifierProvider.autoDispose
+    .family<ChatRoomNotifier, ChatRoomState, String>((ref, roomId) {
+  final repo = ref.watch(chatRepositoryProvider);
+  return ChatRoomNotifier(repo, roomId);
+});

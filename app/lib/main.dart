@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/theme/app_theme.dart';
 
 void main() {
   runApp(
@@ -16,14 +17,9 @@ class RivalaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Rivala',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF14E7B8),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.darkTheme,
       home: const HomePage(),
+      debugShowCheckedModeBanner: false,
     );
   }
 }
@@ -33,35 +29,33 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    
     return Scaffold(
-      backgroundColor: const Color(0xFF050E12),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               'RIVALA',
-              style: TextStyle(
-                fontSize: 48,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF14E7B8),
+              style: theme.textTheme.displayLarge?.copyWith(
+                color: theme.colorScheme.primary,
               ),
             ),
             const SizedBox(height: 16),
             Text(
               'Le foot, en live, entre rivaux.',
-              style: TextStyle(
-                fontSize: 17,
-                color: const Color(0xFFE6EAEE),
-              ),
+              style: theme.textTheme.bodyLarge,
             ),
             const SizedBox(height: 32),
             Text(
               'Bootstrap S0 — Coming Soon',
-              style: TextStyle(
-                fontSize: 13,
-                color: const Color(0xFF8B95A1),
-              ),
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 48),
+            ElevatedButton(
+              onPressed: () {},
+              child: const Text('Commencer'),
             ),
           ],
         ),

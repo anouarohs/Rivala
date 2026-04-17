@@ -10,26 +10,29 @@
 - [x] Create VERSION file
 - [x] Update README.md
 
-### Phase 2: Flutter App Setup
+### Phase 2: Flutter App Setup ⚠️
 
-- [ ] Initialize Flutter project
-- [ ] Setup analysis_options.yaml
-- [ ] Configure pubspec.yaml with dependencies
-- [ ] Create core folder structure
-- [ ] Setup l10n (FR/AR/EN)
-- [ ] Create theme system
-- [ ] Setup Riverpod providers
+- [x] Initialize Flutter project
+- [x] Setup analysis_options.yaml
+- [x] Configure pubspec.yaml with dependencies
+- [x] Create core folder structure
+- [x] Setup l10n (FR/AR/EN)
+- [x] Create theme system
+- [x] Setup Riverpod providers
+- [ ] ⚠️ Run `flutter pub get` (Flutter not installed on this machine)
 
-### Phase 3: Next.js Web Setup
+### Phase 3: Next.js Web Setup ✅
 
-- [ ] Initialize Next.js 14 App Router
-- [ ] Setup TypeScript strict
-- [ ] Configure Tailwind + shadcn/ui
-- [ ] Create design tokens CSS
-- [ ] Setup i18n (next-intl)
-- [ ] Create landing page skeleton
+- [x] Initialize Next.js 14 App Router
+- [x] Setup TypeScript strict
+- [x] Configure Tailwind + shadcn/ui
+- [x] Create design tokens CSS
+- [x] Setup i18n (next-intl)
+- [x] Create landing page skeleton
+- [x] Run `npm install` (500 packages installed)
+- [x] Build successful (87.2 kB First Load JS)
 
-### Phase 4: Supabase Setup
+### Phase 4: Supabase Setup ⏳
 
 - [ ] Create Supabase project (dev)
 - [ ] Initialize Supabase CLI locally

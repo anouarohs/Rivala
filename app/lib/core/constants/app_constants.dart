@@ -1,0 +1,52 @@
+class AppConstants {
+  AppConstants._();
+
+  // App Info
+  static const String appName = 'Rivala';
+  static const String appVersion = '0.1.0-alpha';
+  static const String appTaglineFr = 'Le foot, en live, entre rivaux.';
+  static const String appTaglineAr = 'الكرة. لايف. بين المنافسين.';
+  static const String appTaglineEn = 'Football. Live. Between rivals.';
+
+  // API Endpoints (will be loaded from env)
+  static const String supabaseUrlKey = 'SUPABASE_URL';
+  static const String supabaseAnonKeyKey = 'SUPABASE_ANON_KEY';
+  static const String apiFootballKeyKey = 'API_FOOTBALL_KEY';
+
+  // Coins
+  static const int signupBonusCoins = 500;
+  static const int dailyLoginCoins = 10;
+  static const int minPredictionStake = 10;
+  static const int maxPredictionStake = 1000;
+
+  // XP Thresholds
+  static const Map<String, int> divisionThresholds = {
+    'rookie': 0,
+    'starter': 1000,
+    'captain': 3000,
+    'ultra': 7000,
+    'elite': 15000,
+    'legend': 30000,
+    'icon': 60000,
+  };
+
+  // Limits
+  static const int maxBioLength = 160;
+  static const int minUsernameLength = 3;
+  static const int maxUsernameLength = 20;
+  static const int maxChatMessageLength = 500;
+
+  // Timing
+  static const Duration predictionLockBeforeKickoff = Duration(minutes: 0);
+  static const Duration liveScoreRefreshInterval = Duration(seconds: 30);
+  static const Duration chatMessageDebounce = Duration(milliseconds: 300);
+
+  // Pagination
+  static const int defaultPageSize = 20;
+  static const int maxPageSize = 100;
+
+  // Cache
+  static const Duration profileCacheDuration = Duration(minutes: 5);
+  static const Duration matchCacheDuration = Duration(minutes: 1);
+  static const Duration leaderboardCacheDuration = Duration(minutes: 10);
+}

@@ -2,39 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --font-inter: 'Inter', sans-serif;
-    --font-space-grotesk: 'Space Grotesk', sans-serif;
-    --font-jetbrains-mono: 'JetBrains Mono', monospace;
-  }
-  
-  * {
-    @apply border-border;
-  }
-  
-  body {
-    @apply bg-background text-foreground;
-    font-feature-settings: 'rlig' 1, 'calt' 1, 'tnum' 1;
-  }
+body {
+  background-color: hsl(199 54% 5.3%);
+  color: hsl(210 20% 92%);
+  font-feature-settings: 'rlig' 1, 'calt' 1, 'tnum' 1;
 }
 
-@layer components {
-  .glass {
-    @apply bg-background/80 backdrop-blur-glass border border-white/5;
-  }
-  
-  .glass-subtle {
-    @apply bg-background/40 backdrop-blur-glass-subtle border border-white/3;
-  }
-  
-  .glass-card {
-    @apply glass rounded-2xl p-6 shadow-[0_8px_32px_rgba(0,0,0,0.4)];
-  }
+.glass {
+  background: rgba(5, 14, 18, 0.8);
+  backdrop-filter: blur(2rem);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+.glass-card {
+  background: rgba(5, 14, 18, 0.8);
+  backdrop-filter: blur(2rem);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 24px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }

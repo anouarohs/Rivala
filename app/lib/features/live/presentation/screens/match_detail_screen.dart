@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/models/match.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../home/data/matches_repository.dart';
+import '../../../predict/presentation/widgets/prediction_sheet.dart';
 
 /// Full-page live match detail with Supabase Realtime score updates.
 /// Route: push from MatchCard.onTap with matchId.
@@ -56,23 +57,90 @@ class _MatchDetailSkeleton extends ConsumerWidget {
 
 // ─── Main body ────────────────────────────────────────────────────────────────
 
-class _MatchDetailBody extends StatelessWidget {
+class _MatchDetailBody extends ConsumerWidget {
   const _MatchDetailBody({required this.match});
   final Match match;
 
   @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        // Header / hero score area
-        SliverToBoxAdapter(child: _HeroScorePanel(match: match)),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final canPredict = !match.isFinished;
 
-        // Match info section
-        SliverToBoxAdapter(child: _MatchInfoSection(match: match)),
+    return Stack(
+      children: [
+        CustomScrollView(
+          slivers: [
+            // Header / hero score area
+            SliverToBoxAdapter(child: _HeroScorePanel(match: match)),
 
-        // Bottom padding
-        const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
+            // Match info section
+            SliverToBoxAdapter(child: _MatchInfoSection(match: match)),
+
+            // Space for the sticky predict bar
+            SliverPadding(
+              padding: EdgeInsets.only(bottom: canPredict ? 100 : 40),
+            ),
+          ],
+        ),
+
+        // Sticky predict bar
+        if (canPredict)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _PredictBar(match: match, ref: ref),
+          ),
       ],
+    );
+  }
+}
+
+// ─── Predict Bar ──────────────────────────────────────────────────────────────
+
+class _PredictBar extends StatelessWidget {
+  const _PredictBar({required this.match, required this.ref});
+  final Match match;
+  final WidgetRef ref;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        border: const Border(
+          top: BorderSide(color: AppColors.surfaceHover),
+        ),
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: ElevatedButton.icon(
+          icon: const Icon(Icons.sports_score_outlined, size: 20),
+          label: const Text(
+            'Prédire',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          onPressed: () async {
+            final prediction = await showPredictionSheet(
+              context,
+              match: match,
+            );
+            if (prediction != null) {
+              // Invalidate picks cache so the UI refreshes
+              ref.invalidate(matchByIdProvider(match.id));
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.background,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            elevation: 0,
+          ),
+        ),
+      ),
     );
   }
 }

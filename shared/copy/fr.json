@@ -1,0 +1,30 @@
+{
+  "app": {
+    "name": "Rivala",
+    "tagline": "Le foot, en live, entre rivaux."
+  },
+  "auth": {
+    "welcome": "Bienvenue sur Rivala",
+    "signup": "Créer un compte",
+    "login": "Se connecter",
+    "logout": "Se déconnecter"
+  },
+  "onboarding": {
+    "step1_title": "Choisis ton pays",
+    "step2_title": "Ton club préféré",
+    "step3_title": "Prêt à jouer"
+  },
+  "predictions": {
+    "make_pick": "Faire une prédiction",
+    "pending": "En attente",
+    "won": "Gagné",
+    "lost": "Perdu"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer"
+  }
+}

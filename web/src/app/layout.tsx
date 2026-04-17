@@ -1,0 +1,38 @@
+import type { Metadata } from 'next'
+import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google'
+import '../styles/globals.css'
+
+const inter = Inter({ 
+  subsets: ['latin'],
+  variable: '--font-inter',
+})
+
+const spaceGrotesk = Space_Grotesk({ 
+  subsets: ['latin'],
+  variable: '--font-space-grotesk',
+})
+
+const jetbrainsMono = JetBrains_Mono({ 
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+})
+
+export const metadata: Metadata = {
+  title: 'Rivala — Le foot, en live, entre rivaux',
+  description: 'Le réseau social foot où les rivaux se mesurent. Prédictions, live scores, chat, et marketplace tipsters.',
+  keywords: ['football', 'soccer', 'predictions', 'live scores', 'tipsters', 'MENA'],
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="fr" className="dark">
+      <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-body bg-background text-foreground antialiased`}>
+        {children}
+      </body>
+    </html>
+  )
+}

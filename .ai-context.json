@@ -1,0 +1,89 @@
+{
+  "project": {
+    "name": "Rivala",
+    "version": "0.1.0-alpha",
+    "description": "Le réseau social foot où les rivaux se mesurent",
+    "type": "monorepo",
+    "sprint": "S0 — Bootstrap",
+    "launch_target": "2026-06-01"
+  },
+  "structure": {
+    "app": "Flutter mobile (iOS + Android)",
+    "web": "Next.js 14 companion (landing + public pages)",
+    "supabase": "Backend as code (Postgres + Edge Functions)",
+    "shared": "Design tokens + brand assets",
+    "docs": "Architecture + specs"
+  },
+  "stack": {
+    "mobile": {
+      "framework": "Flutter 3.22+",
+      "language": "Dart 3.4+",
+      "state": "Riverpod 2.x",
+      "navigation": "go_router v14+",
+      "backend": "supabase_flutter 2.x"
+    },
+    "web": {
+      "framework": "Next.js 14 App Router",
+      "language": "TypeScript 5.x strict",
+      "styling": "Tailwind CSS 3.4 + shadcn/ui",
+      "state": "TanStack Query 5.x"
+    },
+    "backend": {
+      "database": "PostgreSQL 15+ (Supabase)",
+      "auth": "Supabase Auth",
+      "storage": "Supabase Storage",
+      "functions": "Deno Edge Functions",
+      "realtime": "Supabase Realtime (WebSocket)"
+    },
+    "external": {
+      "fixtures": "API-Football ($19/mo Pro)",
+      "payments": "Stripe",
+      "iap": "Apple IAP + Google Play Billing",
+      "push": "Firebase Cloud Messaging",
+      "moderation": "Mistral API",
+      "analytics": "PostHog + Sentry"
+    }
+  },
+  "languages": ["fr", "ar", "en"],
+  "platforms": ["iOS 14+", "Android 8+ (API 26+)", "Web"],
+  "non_negotiables": [
+    "No gambling vocabulary in UI",
+    "Zero cash-out of coins",
+    "RLS enabled on all tables",
+    "No secrets in repo",
+    "18+ age gate",
+    "Append-only migrations"
+  ],
+  "design": {
+    "tokens_source": "shared/tokens.json",
+    "primary_color": "#14E7B8",
+    "accent_color": "#1FD5FF",
+    "background": "#050E12",
+    "fonts": {
+      "display": "Space Grotesk",
+      "body": "Inter",
+      "mono": "JetBrains Mono",
+      "arabic": "IBM Plex Sans Arabic"
+    }
+  },
+  "key_files": {
+    "blueprint": "RIVALA_CLAUDE.md",
+    "bootstrap": "BOOTSTRAP.md",
+    "sprint": "docs/SPRINT.md",
+    "todo": "docs/TODO.md",
+    "architecture": "docs/ARCHITECTURE.md",
+    "schema": "docs/DB_SCHEMA.md",
+    "api": "docs/API_CONTRACTS.md"
+  },
+  "commands": {
+    "bootstrap": "./scripts/bootstrap.sh",
+    "launch_local": "./scripts/launch_local.sh",
+    "validate": "./scripts/validate_all.sh",
+    "gen_tokens": "./scripts/gen_tokens.sh"
+  },
+  "environments": {
+    "dev": "Local (Supabase CLI + localhost)",
+    "staging": "Supabase cloud + Vercel preview",
+    "prod": "Supabase cloud + Vercel + App Stores"
+  }
+}

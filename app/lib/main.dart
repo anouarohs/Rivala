@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/app_colors.dart';
 import 'core/providers/supabase_provider.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_language_screen.dart';
+import 'features/home/presentation/screens/home_screen.dart';
 
 // ─── Supabase config ────────────────────────────────────────────────────────
 // Loaded from --dart-define or env. Set these in your IDE run config:
@@ -157,58 +159,198 @@ class _SplashScreen extends StatelessWidget {
   }
 }
 
-// ─── Main app shell (placeholder for P2) ─────────────────────────────────────
+// ─── Main app shell — 5-tab bottom navigation ────────────────────────────────
 
-class _MainAppShell extends ConsumerWidget {
+class _MainAppShell extends StatefulWidget {
   const _MainAppShell();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
-    final theme = Theme.of(context);
+  State<_MainAppShell> createState() => _MainAppShellState();
+}
 
+class _MainAppShellState extends State<_MainAppShell> {
+  int _currentIndex = 0;
+
+  // Screens indexed by tab. Lazy — only the selected tab builds.
+  static const List<Widget> _screens = [
+    HomeScreen(),
+    _PlaceholderScreen(icon: Icons.bar_chart, label: 'Classement'),
+    _PlaceholderScreen(icon: Icons.emoji_events, label: 'Pronostics'),
+    _PlaceholderScreen(icon: Icons.group, label: 'Rivaux'),
+    _PlaceholderScreen(icon: Icons.person, label: 'Profil'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF050E12),
-      body: Center(
+      backgroundColor: AppColors.background,
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _screens,
+      ),
+      bottomNavigationBar: _RivalaBottomNav(
+        currentIndex: _currentIndex,
+        onTap: (i) => setState(() => _currentIndex = i),
+      ),
+    );
+  }
+}
+
+// ─── Bottom navigation bar ────────────────────────────────────────────────────
+
+class _RivalaBottomNav extends StatelessWidget {
+  const _RivalaBottomNav({
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        border: Border(
+          top: BorderSide(
+            color: AppColors.surfaceHover,
+            width: 1,
+          ),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            children: [
+              _NavItem(
+                icon: Icons.home_outlined,
+                activeIcon: Icons.home,
+                label: 'Accueil',
+                isActive: currentIndex == 0,
+                onTap: () => onTap(0),
+              ),
+              _NavItem(
+                icon: Icons.bar_chart_outlined,
+                activeIcon: Icons.bar_chart,
+                label: 'Classement',
+                isActive: currentIndex == 1,
+                onTap: () => onTap(1),
+              ),
+              _NavItem(
+                icon: Icons.emoji_events_outlined,
+                activeIcon: Icons.emoji_events,
+                label: 'Pronos',
+                isActive: currentIndex == 2,
+                onTap: () => onTap(2),
+              ),
+              _NavItem(
+                icon: Icons.group_outlined,
+                activeIcon: Icons.group,
+                label: 'Rivaux',
+                isActive: currentIndex == 3,
+                onTap: () => onTap(3),
+              ),
+              _NavItem(
+                icon: Icons.person_outline,
+                activeIcon: Icons.person,
+                label: 'Profil',
+                isActive: currentIndex == 4,
+                onTap: () => onTap(4),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            Icon(
+              isActive ? activeIcon : icon,
+              color:
+                  isActive ? AppColors.primary : AppColors.mutedForeground,
+              size: 22,
+            ),
+            const SizedBox(height: 3),
             Text(
-              'RIVALA',
+              label,
               style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 40,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 6,
-                color: const Color(0xFF14E7B8),
+                color:
+                    isActive ? AppColors.primary : AppColors.mutedForeground,
+                fontSize: 10,
+                fontWeight:
+                    isActive ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Placeholder for unbuilt tabs ─────────────────────────────────────────────
+
+class _PlaceholderScreen extends StatelessWidget {
+  const _PlaceholderScreen({
+    required this.icon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: AppColors.mutedForeground, size: 48),
             const SizedBox(height: 16),
             Text(
-              'Le foot, en live, entre rivaux.',
-              style: theme.textTheme.bodyLarge,
+              label,
+              style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             const SizedBox(height: 8),
-            if (user != null)
-              Text(
-                user.email ?? user.id,
-                style: theme.textTheme.bodySmall,
-              ),
-            const SizedBox(height: 32),
-            Text(
-              'P1 ✅ — P2: Home + Live Feed (coming next)',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF8B95A1),
-              ),
-            ),
-            const SizedBox(height: 48),
-            TextButton(
-              onPressed: () async {
-                await Supabase.instance.client.auth.signOut();
-              },
-              child: const Text(
-                'Se déconnecter',
-                style: TextStyle(color: Color(0xFF8B95A1)),
+            const Text(
+              'À venir',
+              style: TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 13,
               ),
             ),
           ],

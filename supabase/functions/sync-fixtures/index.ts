@@ -1,0 +1,193 @@
+// Edge Function: sync-fixtures
+// Schedule: every hour via Supabase cron (pg_cron)
+// Purpose: Pull fixtures for the next 7 days from API-Football,
+//          upsert into the matches table, log quota usage.
+//
+// Deploy: supabase functions deploy sync-fixtures
+// Invoke manually: supabase functions invoke sync-fixtures
+
+import { createAdminClient, getFeatureFlag } from '../_shared/auth.ts'
+import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
+import {
+  getApiFootballClient,
+  mapApiStatusToDb,
+  type ApiFixture,
+} from '../_shared/api-football.ts'
+
+// Leagues we care about (API-Football league ids)
+// Keep in sync with seeded leagues in migration 0013
+const TRACKED_LEAGUES: number[] = [
+  1,    // WC2026
+  2,    // UCL
+  3,    // UEL
+  848,  // UECL
+  6,    // Africa Cup of Nations (CAN)
+  39,   // Premier League
+  140,  // La Liga
+  78,   // Bundesliga
+  135,  // Serie A
+  61,   // Ligue 1
+  200,  // Botola Pro (Morocco)
+  197,  // Algerian L1
+  201,  // Tunisian L1
+  233,  // Egyptian PL
+  307,  // Saudi PL
+  435,  // UAE Pro League
+  20,   // CAF Champions League
+  15,   // FIFA Club World Cup
+]
+
+const CURRENT_SEASON = 2025 // API-Football season year
+
+// ─── Helper: date range (today + N days) ────────────────────────────────────
+
+function getDateRange(days: number): string[] {
+  const dates: string[] = []
+  for (let i = 0; i < days; i++) {
+    const d = new Date()
+    d.setUTCDate(d.getUTCDate() + i)
+    dates.push(d.toISOString().slice(0, 10))
+  }
+  return dates
+}
+
+// ─── Helper: upsert a single fixture ────────────────────────────────────────
+
+async function upsertFixture(
+  adminClient: ReturnType<typeof createAdminClient>,
+  fixture: ApiFixture
+): Promise<void> {
+  const { fixture: f, league, teams, goals, score } = fixture
+
+  const matchData = {
+    external_id: String(f.id),
+    api_league_id: league.id,
+    home_score: goals.home,
+    away_score: goals.away,
+    home_score_ht: score.halftime.home,
+    away_score_ht: score.halftime.away,
+    status: mapApiStatusToDb(f.status.short),
+    minute: f.status.elapsed,
+    kickoff_at: f.date,
+    venue: f.venue.name,
+    referee: f.referee,
+    is_featured: false,
+    raw_payload: fixture as unknown as Record<string, unknown>,
+    // home/away team will be resolved by a separate club-linking step
+    // using external_id mapping. We store names as fallback.
+    home_team_name: teams.home.name,
+    away_team_name: teams.away.name,
+    home_team_logo: teams.home.logo,
+    away_team_logo: teams.away.logo,
+    home_external_id: String(teams.home.id),
+    away_external_id: String(teams.away.id),
+  }
+
+  const { error } = await adminClient
+    .from('matches')
+    .upsert(matchData, { onConflict: 'external_id', ignoreDuplicates: false })
+
+  if (error) {
+    console.error(`[sync-fixtures] upsert error fixture ${f.id}:`, error.message)
+  }
+}
+
+// ─── Helper: record quota usage ──────────────────────────────────────────────
+
+async function recordQuotaUsage(
+  adminClient: ReturnType<typeof createAdminClient>,
+  used: number,
+  remaining: number
+): Promise<void> {
+  const today = new Date().toISOString().slice(0, 10)
+
+  await adminClient.from('system_metrics').insert({
+    metric_key: 'api_football_quota',
+    metric_value: { used, remaining, date: today },
+    recorded_at: new Date().toISOString(),
+  })
+}
+
+// ─── Main handler ─────────────────────────────────────────────────────────
+
+Deno.serve(async (req: Request) => {
+  // CORS preflight
+  const corsRes = handleCors(req)
+  if (corsRes) return corsRes
+
+  // Only POST (cron sends POST) or GET (manual invoke)
+  if (req.method !== 'POST' && req.method !== 'GET') {
+    return errorResponse('Method not allowed', 405)
+  }
+
+  const adminClient = createAdminClient()
+  const api = getApiFootballClient()
+
+  try {
+    // Check feature flag — allow disabling sync without redeploying
+    const syncEnabled = await getFeatureFlag(adminClient, 'api_football_sync_enabled', true)
+    if (!syncEnabled) {
+      return jsonResponse({ ok: true, skipped: true, reason: 'sync disabled via feature flag' })
+    }
+
+    // Check daily quota
+    const dailyQuota = await getFeatureFlag<number>(adminClient, 'api_football_daily_quota', 7500)
+    const quotaInfo = await api.getRemainingQuota()
+    if (quotaInfo && quotaInfo.remaining < 50) {
+      console.warn(`[sync-fixtures] Quota critically low: ${quotaInfo.remaining} remaining`)
+      return jsonResponse({
+        ok: false,
+        reason: 'quota_low',
+        remaining: quotaInfo.remaining,
+      })
+    }
+
+    // Determine date range: next 7 days
+    const dates = getDateRange(7)
+    let totalUpserted = 0
+    let totalFetched = 0
+    const errors: string[] = []
+
+    // Fetch by date (less quota than fetching per-league)
+    for (const date of dates) {
+      try {
+        const fixtures = await api.getFixturesByDate(date, 'UTC')
+        totalFetched += fixtures.length
+
+        // Filter to only tracked leagues
+        const relevant = fixtures.filter(f => TRACKED_LEAGUES.includes(f.league.id))
+
+        for (const fixture of relevant) {
+          try {
+            await upsertFixture(adminClient, fixture)
+            totalUpserted++
+          } catch (err) {
+            errors.push(`fixture ${fixture.fixture.id}: ${(err as Error).message}`)
+          }
+        }
+
+        console.log(`[sync-fixtures] ${date}: fetched ${fixtures.length}, upserted ${relevant.length}`)
+      } catch (err) {
+        errors.push(`date ${date}: ${(err as Error).message}`)
+        console.error(`[sync-fixtures] date ${date} error:`, (err as Error).message)
+      }
+    }
+
+    // Record quota usage
+    if (quotaInfo) {
+      await recordQuotaUsage(adminClient, dailyQuota - quotaInfo.remaining, quotaInfo.remaining)
+    }
+
+    return jsonResponse({
+      ok: true,
+      dates_synced: dates.length,
+      total_fetched: totalFetched,
+      total_upserted: totalUpserted,
+      errors: errors.length > 0 ? errors : undefined,
+      quota_remaining: quotaInfo?.remaining,
+    })
+  } catch (err) {
+    console.error('[sync-fixtures] fatal error:', (err as Error).message)
+    return errorResponse(`Sync failed: ${(err as Error).message}`, 500)
+  }
+})

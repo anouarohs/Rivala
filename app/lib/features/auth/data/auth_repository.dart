@@ -1,0 +1,106 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../core/providers/supabase_provider.dart';
+
+/// Auth repository — wraps Supabase Auth calls
+class AuthRepository {
+  AuthRepository(this._client);
+
+  final SupabaseClient _client;
+
+  /// Send a magic link / OTP to email
+  Future<void> sendOtp({required String email}) async {
+    await _client.auth.signInWithOtp(
+      email: email,
+      shouldCreateUser: true,
+      emailRedirectTo: null, // mobile: no redirect needed
+    );
+  }
+
+  /// Verify OTP code entered by user
+  Future<AuthResponse> verifyOtp({
+    required String email,
+    required String token,
+  }) async {
+    return _client.auth.verifyOTP(
+      type: OtpType.email,
+      email: email,
+      token: token,
+    );
+  }
+
+  /// Sign in with Google (OAuth)
+  Future<bool> signInWithGoogle() async {
+    return _client.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: 'rivala://auth/callback',
+    );
+  }
+
+  /// Sign out
+  Future<void> signOut() async {
+    await _client.auth.signOut();
+  }
+
+  /// Check if user has completed onboarding (has username set)
+  Future<bool> hasCompletedOnboarding(String userId) async {
+    final response = await _client
+        .from('profiles')
+        .select('username')
+        .eq('id', userId)
+        .maybeSingle();
+
+    if (response == null) return false;
+    final username = response['username'] as String?;
+    return username != null && username.isNotEmpty;
+  }
+
+  /// Check if a username is available (case-insensitive)
+  Future<bool> isUsernameAvailable(String username) async {
+    final response = await _client
+        .from('profiles')
+        .select('id')
+        .ilike('username', username)
+        .maybeSingle();
+    return response == null;
+  }
+
+  /// Complete onboarding — update profile with username + preferences
+  Future<void> completeOnboarding({
+    required String userId,
+    required String username,
+    required String displayName,
+    required String language,
+    required String country,
+    String? favoriteClubExternalId,
+    String? favoriteLeagueId,
+  }) async {
+    // Resolve club_id from external_id if provided
+    String? clubId;
+    if (favoriteClubExternalId != null) {
+      final clubRes = await _client
+          .from('clubs')
+          .select('id')
+          .eq('external_id', favoriteClubExternalId)
+          .maybeSingle();
+      clubId = clubRes?['id'] as String?;
+    }
+
+    await _client.from('profiles').upsert({
+      'id': userId,
+      'username': username,
+      'display_name': displayName,
+      'lang_pref': language,
+      'country_code': country,
+      if (clubId != null) 'club_id': clubId,
+      if (favoriteLeagueId != null) 'favorite_league_id': favoriteLeagueId,
+      'coins': 500, // signup_bonus_coins from feature_flags
+      'updated_at': DateTime.now().toIso8601String(),
+    });
+  }
+}
+
+/// Provider
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return AuthRepository(ref.watch(supabaseClientProvider));
+});

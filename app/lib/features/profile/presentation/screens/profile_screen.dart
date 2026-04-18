@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../../tipsters/presentation/widgets/follow_button.dart';
-import 'badges_screen.dart';
-import 'divisions_screen.dart';
+import '../../../auth/data/auth_repository.dart';
 import '../../../../core/models/tipster_profile.dart';
-import '../../missions/presentation/screens/missions_screen.dart';
-import '../../store/presentation/screens/store_screen.dart';
-import '../../inventory/presentation/screens/inventory_screen.dart';
 import '../widgets/referral_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -22,9 +21,9 @@ class ProfileScreen extends ConsumerWidget {
     final effectiveUserId = userId ?? ref.watch(currentUserProvider)?.id;
 
     if (effectiveUserId == null) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: AppColors.background,
-        body: Center(child: Text('Non connecté', style: TextStyle(color: AppColors.foreground))),
+        body: Center(child: Text('profile.not_connected'.tr(), style: const TextStyle(color: AppColors.foreground))),
       );
     }
 
@@ -38,7 +37,7 @@ class ProfileScreen extends ConsumerWidget {
         data: (profile) {
           return CustomScrollView(
             slivers: [
-              _SliverAppBar(profile: profile),
+              _SliverAppBar(profile: profile, isOwnProfile: isOwnProfile),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -60,7 +59,7 @@ class ProfileScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (err, _) => Center(child: Text('Erreur: $err', style: const TextStyle(color: AppColors.foreground))),
+        error: (err, _) => Center(child: Text('common.error'.tr(namedArgs: {'error': err.toString()}), style: const TextStyle(color: AppColors.foreground))),
       ),
     );
   }
@@ -72,8 +71,9 @@ final futureProviderForUserId = FutureProvider.family<dynamic, String>((ref, use
 });
 
 class _SliverAppBar extends StatelessWidget {
-  const _SliverAppBar({required this.profile});
+  const _SliverAppBar({required this.profile, required this.isOwnProfile});
   final dynamic profile;
+  final bool isOwnProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +103,7 @@ class _SliverAppBar extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  profile?.roleLabel ?? 'Member',
+                  profile?.roleLabel ?? 'profile.member'.tr(),
                   style: const TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
@@ -113,11 +113,7 @@ class _SliverAppBar extends StatelessWidget {
                 const SizedBox(height: 8),
                 GestureDetector(
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => DivisionsScreen(currentDivision: profile?.division ?? 'rookie'),
-                      ),
-                    );
+                    context.push('/profile/divisions', extra: profile?.division ?? 'rookie');
                   },
                   child: _DivisionChip(division: profile?.division),
                 ),
@@ -135,7 +131,9 @@ class _SliverAppBar extends StatelessWidget {
         if (isOwnProfile)
           IconButton(
             icon: const Icon(Icons.settings_outlined, color: AppColors.foreground),
-            onPressed: () {},
+            onPressed: () {
+              context.push('/profile/settings');
+            },
           ),
       ],
     );
@@ -252,19 +250,19 @@ class _StatsGrid extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _StatCard(
-            label: 'COINS',
+            label: 'profile.stat_coins'.tr(),
             value: balance.toString(),
             icon: Icons.monetization_on_outlined,
             color: Colors.amber,
           ),
           _StatCard(
-            label: 'XP',
+            label: 'profile.stat_xp'.tr(),
             value: (profile?.xp ?? 0).toString(),
             icon: Icons.bolt,
             color: Colors.blue,
           ),
           _StatCard(
-            label: 'WIN RATE',
+            label: 'profile.stat_win_rate'.tr(),
             value: profile is TipsterProfile ? profile.winRateDisplay : '—',
             icon: Icons.trending_up,
             color: AppColors.profit,
@@ -308,50 +306,56 @@ class _ActionList extends StatelessWidget {
       children: [
         _ActionTile(
           icon: Icons.track_changes,
-          label: 'Objectifs & Quizzes',
+          label: 'profile.action_missions'.tr(),
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const MissionsScreen()),
-            );
+            context.push('/profile/missions');
           },
         ),
-        _ActionTile(icon: Icons.history, label: 'Historique des picks', onTap: () {}),
+        _ActionTile(
+          icon: Icons.history, 
+          label: 'profile.action_history'.tr(), 
+          onTap: () {
+            // context.push('/profile/history');
+          }
+        ),
         _ActionTile(
           icon: Icons.emoji_events_outlined,
-          label: 'Mes badges',
+          label: 'profile.action_badges'.tr(),
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const BadgesScreen()),
-            );
+            context.push('/profile/badges');
           },
         ),
-        _ActionTile(icon: Icons.people_outline, label: 'Mes abonnements', onTap: () {}),
+        _ActionTile(
+          icon: Icons.people_outline, 
+          label: 'profile.action_follows'.tr(), 
+          onTap: () {}
+        ),
         _ActionTile(
           icon: Icons.storefront,
-          label: 'Boutique',
+          label: 'profile.action_store'.tr(),
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const StoreScreen()),
-            );
+            context.push('/profile/store');
           },
         ),
         _ActionTile(
           icon: Icons.inventory_2_outlined,
-          label: 'Mon Inventaire',
+          label: 'profile.action_inventory'.tr(),
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const InventoryScreen()),
-            );
+            context.push('/profile/inventory');
           },
         ),
-        _ActionTile(icon: Icons.help_outline, label: 'Centre d\'aide', onTap: () {}),
+        _ActionTile(
+          icon: Icons.help_outline, 
+          label: 'profile.action_help'.tr(), 
+          onTap: () {}
+        ),
         const SizedBox(height: 16),
         _ActionTile(
           icon: Icons.logout,
-          label: 'Déconnexion',
+          label: 'profile.action_logout'.tr(),
           color: AppColors.loss,
           onTap: () async {
-            // Placeholder auth logout
+            await ref.read(authRepositoryProvider).signOut();
           },
         ),
       ],

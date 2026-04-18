@@ -1,0 +1,250 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/onboarding/presentation/screens/onboarding_language_screen.dart';
+import '../../main.dart'; // For _MainAppShell access if it was exported, or I'll move it
+import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/chat/presentation/screens/rooms_screen.dart';
+import '../../features/tipsters/presentation/screens/tipsters_screen.dart';
+import '../../features/leaderboard/presentation/screens/leaderboard_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/settings_screen.dart';
+import '../../features/profile/presentation/screens/badges_screen.dart';
+import '../../features/profile/presentation/screens/divisions_screen.dart';
+import '../../features/missions/presentation/screens/missions_screen.dart';
+import '../../features/store/presentation/screens/store_screen.dart';
+import '../../features/inventory/presentation/screens/inventory_screen.dart';
+import '../../features/live/presentation/screens/match_detail_screen.dart';
+import '../providers/supabase_provider.dart';
+
+// [NOTE] I'm defining the router here to keep main.dart clean
+// and to support deep-linking/notifications.
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final authState = ref.watch(authStateProvider);
+  final supabase = ref.watch(supabaseClientProvider);
+
+  return GoRouter(
+    initialLocation: '/',
+    refreshListenable: _SupabaseAuthListenable(supabase),
+    redirect: (context, state) async {
+      final session = supabase.auth.currentSession;
+      final bool loggingIn = state.matchedLocation == '/login';
+
+      // 1. Not logged in -> redirect to login
+      if (session == null) {
+        return loggingIn ? null : '/login';
+      }
+
+      // 2. Logged in -> check onboarding (presence of username)
+      // Note: We might want to cache this check or use a provider
+      final response = await supabase
+          .from('profiles')
+          .select('username')
+          .eq('id', session.user.id)
+          .maybeSingle();
+      
+      final hasCompletedOnboarding = response != null && (response['username'] as String?) != null;
+
+      if (!hasCompletedOnboarding) {
+        if (state.matchedLocation == '/onboarding') return null;
+        return '/onboarding';
+      }
+
+      // 3. Already logged in and onboarded -> don't go to login or onboarding
+      if (loggingIn || state.matchedLocation == '/onboarding') {
+        return '/';
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+        routes: [
+          GoRoute(
+            path: 'otp',
+            builder: (context, state) {
+              final email = state.extra as String? ?? '';
+              return OtpVerifyScreen(email: email);
+            },
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingLanguageScreen(),
+        routes: [
+          GoRoute(
+            path: 'country',
+            builder: (context, state) => const OnboardingCountryScreen(),
+          ),
+          GoRoute(
+            path: 'club',
+            builder: (context, state) => const OnboardingClubScreen(),
+          ),
+          GoRoute(
+            path: 'username',
+            builder: (context, state) => const OnboardingUsernameScreen(),
+          ),
+        ],
+      ),
+      // ShellRoute for Bottom Navigation
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return MainAppShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, state) => const HomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'match/:id',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      return MatchDetailScreen(matchId: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/chat',
+                builder: (context, state) => const RoomsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'room/:id',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      return ChatRoomScreen(roomId: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/predict',
+                builder: (context, state) => const TipstersScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'tipster/:id',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      return ProfileScreen(userId: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/leaderboard',
+                builder: (context, state) => const LeaderboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'user/:id',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      return ProfileScreen(userId: id);
+                    },
+                  ),
+                  GoRoute(
+                    path: 'settings',
+                    builder: (context, state) => const SettingsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'missions',
+                    builder: (context, state) => const MissionsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'quiz/:id',
+                        builder: (context, state) {
+                          final quiz = state.extra as Map<String, dynamic>;
+                          return QuizPlayScreen(quiz: quiz);
+                        },
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'badges',
+                    builder: (context, state) => const BadgesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'store',
+                    builder: (context, state) => const StoreScreen(),
+                  ),
+                  GoRoute(
+                    path: 'inventory',
+                    builder: (context, state) => const InventoryScreen(),
+                  ),
+                  GoRoute(
+                    path: 'divisions',
+                    builder: (context, state) {
+                      final div = state.extra as String? ?? 'rookie';
+                      return DivisionsScreen(currentDivision: div);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+/// Simple listenable to refresh GoRouter when Supabase auth state changes.
+class _SupabaseAuthListenable extends ChangeNotifier {
+  _SupabaseAuthListenable(SupabaseClient client) {
+    client.auth.onAuthStateChange.listen((data) {
+      notifyListeners();
+    });
+  }
+}
+
+/// New Shell Widget that replaces _MainAppShell
+class MainAppShell extends StatelessWidget {
+  const MainAppShell({required this.navigationShell, super.key});
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: navigationShell,
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) => navigationShell.goBranch(index),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.chat), label: 'Chat'),
+          BottomNavigationBarItem(icon: Icon(Icons.emoji_events), label: 'Predict'),
+          BottomNavigationBarItem(icon: Icon(Icons.bar_chart), label: 'Stats'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+        ],
+      ),
+    );
+  }
+}

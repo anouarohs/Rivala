@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 
 class DivisionsScreen extends StatelessWidget {
   const DivisionsScreen({super.key, required this.currentDivision});
@@ -24,7 +26,7 @@ class DivisionsScreen extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
         title: Text(
           'profile.divisions_title'.tr(),
@@ -157,7 +159,7 @@ class _DivisionStep extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Requis : ${division['wins']} victoires',
+                    'profile.division_requirement'.tr(namedArgs: {'count': '${division['wins']}'}),
                     style: TextStyle(
                       color: isReached ? color.withOpacity(0.7) : AppColors.mutedForeground.withOpacity(0.3),
                       fontSize: 11,

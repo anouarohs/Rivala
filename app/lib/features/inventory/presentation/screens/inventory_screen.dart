@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../../store/data/store_repository.dart';
 
 class InventoryScreen extends ConsumerWidget {
@@ -15,9 +16,9 @@ class InventoryScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text(
-          'Mon Inventaire',
-          style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold),
+        title: Text(
+          'inventory.title'.tr(),
+          style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold),
         ),
       ),
       body: asyncInventory.when(
@@ -29,15 +30,15 @@ class InventoryScreen extends ConsumerWidget {
                 children: [
                   const Icon(Icons.inventory_2_outlined, color: AppColors.mutedForeground, size: 64),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Ton inventaire est vide',
-                    style: TextStyle(color: AppColors.mutedForeground, fontSize: 16),
+                  Text(
+                    'inventory.empty'.tr(),
+                    style: const TextStyle(color: AppColors.mutedForeground, fontSize: 16),
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
-                    onPressed: () => Navigator.of(context).pop(), // Should go to store
+                    onPressed: () => context.pushReplacement('/profile/store'), 
                     style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black),
-                    child: const Text('ALLER À LA BOUTIQUE'),
+                    child: Text('inventory.go_to_store'.tr()),
                   ),
                 ],
               ),
@@ -80,11 +81,11 @@ class InventoryScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            item['name_fr'] ?? '',
+                            context.getLocalizedName(item as Map<String, dynamic>, 'name'),
                             style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold),
                           ),
                           Text(
-                            item['description_fr'] ?? '',
+                            context.getLocalizedName(item as Map<String, dynamic>, 'description'),
                             style: const TextStyle(color: AppColors.mutedForeground, fontSize: 12),
                           ),
                         ],

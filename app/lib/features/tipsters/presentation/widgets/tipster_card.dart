@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/models/tipster_profile.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../profile/presentation/screens/profile_screen.dart';
 import 'follow_button.dart';
 
 class TipsterCard extends StatelessWidget {
@@ -14,11 +14,7 @@ class TipsterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap ?? () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => ProfileScreen(userId: tipster.userId),
-          ),
-        );
+        context.push('/predict/tipster/${tipster.userId}', extra: tipster);
       },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../data/missions_repository.dart';
-import 'quiz_play_screen.dart';
 
 class MissionsScreen extends ConsumerWidget {
   const MissionsScreen({super.key});
@@ -118,11 +120,11 @@ class _MissionCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      mission['name_fr'] ?? 'Mission',
+                      context.getLocalizedName(mission, 'name'),
                       style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold),
                     ),
                     Text(
-                      mission['description_fr'] ?? '',
+                      context.getLocalizedName(mission, 'description'),
                       style: const TextStyle(color: AppColors.mutedForeground, fontSize: 12),
                     ),
                   ],
@@ -295,9 +297,7 @@ class _QuizCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: isCompleted ? null : () {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => QuizPlayScreen(quiz: quiz)),
-        );
+        context.push('/profile/missions/quiz/${quiz['id']}', extra: quiz);
       },
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -323,7 +323,7 @@ class _QuizCard extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              quiz['title_fr'] ?? 'Quiz',
+              context.getLocalizedName(quiz, 'title'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 14),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../data/tipster_repository.dart';
@@ -33,10 +35,10 @@ class TipstersScreen extends ConsumerWidget {
             unselectedLabelColor: AppColors.mutedForeground,
             labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             tabs: [
-              Tab(text: 'VÉRIFIÉS'),
-              Tab(text: 'TOP 7J'),
-              Tab(text: 'TOP 30J'),
-              Tab(text: 'TENDANCES'),
+              Tab(text: 'tipsters.verified'.tr()),
+              Tab(text: 'tipsters.top_7d'.tr()),
+              Tab(text: 'tipsters.top_30d'.tr()),
+              Tab(text: 'tipsters.trending'.tr()),
             ],
           ),
         ),
@@ -65,10 +67,10 @@ class _TipsterList extends ConsumerWidget {
     return asyncTipsters.when(
       data: (tipsters) {
         if (tipsters.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
-              'Aucun tipster trouvé.',
-              style: TextStyle(color: AppColors.mutedForeground),
+              'tipsters.empty'.tr(),
+              style: const TextStyle(color: AppColors.mutedForeground),
             ),
           );
         }

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/models/chat_message.dart';
 import '../../../../core/models/chat_room.dart';
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../../data/chat_repository.dart';
 import '../../../stands/presentation/widgets/stand_widgets.dart';
 
@@ -148,13 +151,13 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new,
             color: AppColors.foreground, size: 18),
-        onPressed: () => Navigator.pop(context),
+        onPressed: () => context.pop(),
       ),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            room.displayName,
+            context.getLocalizedChatRoomName(room),
             style: const TextStyle(
               color: AppColors.foreground,
               fontWeight: FontWeight.w700,
@@ -163,7 +166,7 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
           if (onlineCount > 0)
             Text(
-              '$onlineCount en ligne',
+              'chat.online_count'.tr(namedArgs: {'count': '$onlineCount'}),
               style: const TextStyle(
                 color: AppColors.primary,
                 fontSize: 11,
@@ -176,8 +179,8 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
           const Padding(
             padding: EdgeInsets.only(right: 12),
             child: Chip(
-              label: Text('Archivé',
-                  style: TextStyle(
+              label: Text('chat.archived'.tr(),
+                  style: const TextStyle(
                       color: AppColors.mutedForeground, fontSize: 11)),
               backgroundColor: AppColors.surface3,
               visualDensity: VisualDensity.compact,
@@ -210,8 +213,8 @@ class _MessageList extends StatelessWidget {
     if (messages.isEmpty) {
       return const Center(
         child: Text(
-          'Aucun message. Soyez le premier !',
-          style: TextStyle(color: AppColors.mutedForeground, fontSize: 14),
+          'chat.no_messages'.tr(),
+          style: const TextStyle(color: AppColors.mutedForeground, fontSize: 14),
         ),
       );
     }
@@ -403,34 +406,34 @@ class _MessageBubble extends ConsumerWidget {
         roomId: roomId,
         canDelete: canDelete,
         onReply: () {
-          Navigator.pop(context);
+          context.pop();
           onReply();
         },
         onDelete: canDelete
             ? () async {
-                Navigator.pop(context);
+                context.pop();
                 await ref
                     .read(chatRoomNotifierProvider(roomId).notifier)
                     .deleteMessage(message.id, message.createdAt);
               }
             : null,
         onReport: () async {
-          Navigator.pop(context);
+          context.pop();
           await ref.read(chatRepositoryProvider).reportMessage(
                 message.id,
                 'inappropriate',
               );
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Message signalé. Merci.'),
+              SnackBar(
+                content: Text('chat.reported_success'.tr()),
                 backgroundColor: AppColors.surface3,
               ),
             );
           }
         },
         onReact: (reaction) async {
-          Navigator.pop(context);
+          context.pop();
           HapticFeedback.selectionClick();
           final myReactions = await ref
               .read(chatRepositoryProvider)
@@ -580,19 +583,19 @@ class _MessageMenu extends StatelessWidget {
             // Actions
             _MenuAction(
               icon: Icons.reply_outlined,
-              label: 'Répondre',
+              label: 'chat.menu_reply'.tr(),
               onTap: onReply,
             ),
             if (canDelete)
               _MenuAction(
                 icon: Icons.delete_outline,
-                label: 'Supprimer',
+                label: 'chat.menu_delete'.tr(),
                 color: AppColors.loss,
                 onTap: onDelete!,
               ),
             _MenuAction(
               icon: Icons.flag_outlined,
-              label: 'Signaler',
+              label: 'chat.menu_report'.tr(),
               color: AppColors.warning,
               onTap: onReport,
             ),
@@ -704,9 +707,9 @@ class _DeletedMessage extends StatelessWidget {
             color: AppColors.surface3,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Text(
-            'Message supprimé',
-            style: TextStyle(
+          child: Text(
+            'chat.message_deleted'.tr(),
+            style: const TextStyle(
               color: AppColors.mutedForeground,
               fontStyle: FontStyle.italic,
               fontSize: 13,
@@ -763,11 +766,11 @@ class _DateDivider extends StatelessWidget {
     if (date.year == now.year &&
         date.month == now.month &&
         date.day == now.day) {
-      label = "Aujourd'hui";
+      label = "chat.today".tr();
     } else if (date.year == now.year &&
         date.month == now.month &&
         date.day == now.day - 1) {
-      label = "Hier";
+      label = "chat.yesterday".tr();
     } else {
       label = '${date.day}/${date.month}/${date.year}';
     }

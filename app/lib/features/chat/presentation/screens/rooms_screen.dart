@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../core/models/chat_room.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../../data/chat_repository.dart';
-import 'chat_room_screen.dart';
 
 // ─── Category ordering and labels ─────────────────────────────────────────────
 
@@ -156,12 +158,7 @@ class _RoomTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => ChatRoomScreen(room: room),
-            ),
-          );
+          context.push('/chat/${room.id}', extra: room);
         },
         splashColor: AppColors.primary.withOpacity(0.08),
         child: Container(
@@ -194,7 +191,7 @@ class _RoomTile extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            room.displayName,
+                            context.getLocalizedChatRoomName(room),
                             style: const TextStyle(
                               color: AppColors.foreground,
                               fontWeight: FontWeight.w600,

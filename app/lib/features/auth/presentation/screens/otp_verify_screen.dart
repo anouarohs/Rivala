@@ -1,11 +1,15 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/auth_notifier.dart';
 import '../widgets/rivala_logo.dart';
 
 class OtpVerifyScreen extends ConsumerStatefulWidget {
-  const OtpVerifyScreen({super.key});
+  const OtpVerifyScreen({super.key, this.email});
+  final String? email;
 
   @override
   ConsumerState<OtpVerifyScreen> createState() => _OtpVerifyScreenState();
@@ -66,7 +70,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
     final authState = ref.watch(authNotifierProvider);
 
     final isLoading = authState.step == AuthStep.verifying;
-    final email = authState.email ?? '';
+    final email = authState.email ?? widget.email ?? '';
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -77,7 +81,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: AppColors.foreground),
           onPressed: () {
             ref.read(authNotifierProvider.notifier).backToEmail();
-            Navigator.of(context).pop();
+            context.pop();
           },
         ),
       ),
@@ -237,7 +241,7 @@ class _DigitField extends StatelessWidget {
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(1),
           ],
-          style: TextStyle(
+          style: const TextStyle(
             color: AppColors.foreground,
             fontSize: 22,
             fontWeight: FontWeight.w700,
@@ -273,3 +277,4 @@ class _DigitField extends StatelessWidget {
     );
   }
 }
+

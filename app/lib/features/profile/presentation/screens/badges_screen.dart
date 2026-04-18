@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/supabase_provider.dart';
 import '../data/badges_repository.dart';
@@ -21,10 +23,10 @@ class BadgesScreen extends ConsumerWidget {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
         ),
-        title: const Text(
-          'MES BADGES',
+        title: Text(
+          'badges.title'.tr(),
           style: TextStyle(
             color: AppColors.foreground,
             fontSize: 16,
@@ -41,8 +43,8 @@ class BadgesScreen extends ConsumerWidget {
           return CustomScrollView(
             slivers: [
               if (earned.isNotEmpty) ...[
-                const SliverToBoxAdapter(
-                  child: _SectionHeader(title: 'DÉBLOQUÉS'),
+                SliverToBoxAdapter(
+                  child: _SectionHeader(title: 'badges.section_earned'.tr()),
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -61,8 +63,8 @@ class BadgesScreen extends ConsumerWidget {
                 ),
               ],
               if (locked.isNotEmpty) ...[
-                const SliverToBoxAdapter(
-                  child: _SectionHeader(title: 'À CONQUÉRIR'),
+                SliverToBoxAdapter(
+                  child: _SectionHeader(title: 'badges.section_locked'.tr()),
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),

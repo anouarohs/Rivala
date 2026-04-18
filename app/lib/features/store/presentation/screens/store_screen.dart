@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../data/store_repository.dart';
 
 class StoreScreen extends ConsumerWidget {
@@ -15,9 +16,9 @@ class StoreScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text(
-          'Boutique',
-          style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w800, letterSpacing: 1),
+        title: Text(
+          'store.title'.tr(),
+          style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w800, letterSpacing: 1),
         ),
         actions: [
           _CoinsDisplay(),
@@ -31,7 +32,7 @@ class StoreScreen extends ConsumerWidget {
           return CustomScrollView(
             slivers: [
               const SliverToBoxAdapter(child: _StoreHero()),
-              _SliverHeader(title: '⚡ ACTIVATIONS (BOOSTERS)'),
+              _SliverHeader(title: 'store.section_boosters'.tr()),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid(
@@ -47,7 +48,7 @@ class StoreScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              _SliverHeader(title: '✨ STYLE & PERSONNALISATION'),
+              _SliverHeader(title: 'store.section_customization'.tr()),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid(
@@ -166,12 +167,12 @@ class _StoreItemCard extends ConsumerWidget {
           ),
           const Spacer(),
           Text(
-            item['name_fr'] ?? '',
+            context.getLocalizedName(item, 'name'),
             style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 15),
           ),
           const SizedBox(height: 4),
           Text(
-            item['description_fr'] ?? '',
+            context.getLocalizedName(item, 'description'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11),

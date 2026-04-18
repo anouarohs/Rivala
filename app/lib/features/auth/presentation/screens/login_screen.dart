@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/auth_notifier.dart';
 import '../widgets/rivala_logo.dart';
-import 'otp_verify_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -35,11 +35,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     // Navigate to OTP verify when code is sent
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next.step == AuthStep.otpSent && previous?.step != AuthStep.otpSent) {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const OtpVerifyScreen(),
-          ),
-        );
+        context.push('/login/otp', extra: _emailController.text.trim());
       }
     });
 

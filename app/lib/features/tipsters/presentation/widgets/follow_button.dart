@@ -7,8 +7,14 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 
 class FollowButton extends ConsumerStatefulWidget {
-  const FollowButton({super.key, required this.tipster});
+  const FollowButton({
+    super.key,
+    required this.tipster,
+    this.isFullWidth = false,
+  });
+
   final TipsterProfile tipster;
+  final bool isFullWidth;
 
   @override
   ConsumerState<FollowButton> createState() => _FollowButtonState();
@@ -23,7 +29,8 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
     final isFollowed = _isFollowedOverride ?? widget.tipster.isFollowedByMe;
 
     return SizedBox(
-      height: 32,
+      height: widget.isFullWidth ? 44 : 32,
+      width: widget.isFullWidth ? double.infinity : null,
       child: ElevatedButton(
         onPressed: _isPending ? null : _toggleFollow,
         style: ElevatedButton.styleFrom(
@@ -31,9 +38,9 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
           foregroundColor: isFollowed ? AppColors.foreground : Colors.black,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(widget.isFullWidth ? 12 : 16),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: widget.isFullWidth ? 0 : 16),
         ),
         child: _isPending
             ? const SizedBox(
@@ -46,9 +53,11 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
               )
             : Text(
                 isFollowed ? 'Suivi' : 'Suivre',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                style: TextStyle(
+                  fontSize: widget.isFullWidth ? 14 : 12,
+                  fontWeight: FontWeight.w800,
+                  fontFamily: 'SpaceGrotesk',
+                  letterSpacing: widget.isFullWidth ? 1.0 : 0,
                 ),
               ),
       ),

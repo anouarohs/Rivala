@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/widgets/stat_card.dart';
 
 class TipsterProfileScreen extends ConsumerStatefulWidget {
   const TipsterProfileScreen({required this.userId, super.key});
@@ -156,14 +158,36 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
 
   Widget _buildStats(TipsterProfile tipster) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          _StatItem(label: 'WIN RATE', value: tipster.winRateDisplay),
+          Expanded(
+            child: StatCard(
+              label: 'stat_card.win_rate'.tr(),
+              value: tipster.winRateDisplay,
+              color: AppColors.profit,
+              icon: Icons.trending_up,
+            ),
+          ),
           const SizedBox(width: 12),
-          _StatItem(label: 'ROI', value: tipster.roiDisplay, color: _getROIColor(tipster.roiLifetime ?? 0)),
+          Expanded(
+            child: StatCard(
+              label: 'stat_card.total_picks'.tr(),
+              value: '${tipster.totalPicks}',
+              color: AppColors.primary,
+              icon: Icons.sports_soccer,
+            ),
+          ),
           const SizedBox(width: 12),
-          _StatItem(label: 'PICKS', value: '${tipster.totalPicks}'),
+          Expanded(
+            child: StatCard(
+              label: 'stat_card.streak'.tr(),
+              value: '${tipster.currentStreak}',
+              subLabel: 'En cours',
+              color: AppColors.warning,
+              icon: Icons.fireplace,
+            ),
+          ),
         ],
       ),
     );
@@ -249,51 +273,6 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
       case 'icon': return const Color(0xFFD4AF37);
       default: return AppColors.mutedForeground;
     }
-  }
-
-  Color _getROIColor(double roi) {
-    if (roi > 0) return AppColors.profit;
-    if (roi < 0) return AppColors.loss;
-    return AppColors.foreground;
-  }
-}
-
-class _StatItem extends StatelessWidget {
-  const _StatItem({required this.label, required this.value, this.color});
-  final String label;
-  final String value;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border.withOpacity(0.1)),
-        ),
-        child: Column(
-          children: [
-            Text(
-              label,
-              style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              style: TextStyle(
-                color: color ?? AppColors.foreground,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                fontFamily: 'SpaceGrotesk',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

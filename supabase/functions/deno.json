@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "lib": [
+      "deno.ns",
+      "deno.unstable",
+      "esnext"
+    ],
+    "strict": true
+  },
+  "importMap": "import_map.json"
+}

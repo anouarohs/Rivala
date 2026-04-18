@@ -131,7 +131,7 @@
 - [x] "Streak Danger" 4h alerts (Loss Aversion triggers)
 - [x] Division Promotion animations & Haptics
 
-### P19 — Vocabulary & Anti-Casino Branding ✅
+### P19 — Anti-Casino Branding & Localization ✅
 
 - [x] **Lexical Purge**: Removed Stake, Bet, Mise from all EN/FR/AR assets
 - [x] Language standardization: **Challenge (Défi)** and **Pick (Prono)**

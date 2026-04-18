@@ -4,23 +4,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../tipsters/data/tipster_repository.dart';
+import '../../../../core/models/tipster_profile.dart';
+import '../../tipsters/presentation/widgets/follow_button.dart';
 
 class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.userId});
+
+  final String? userId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentUser = ref.watch(currentUserProvider);
-    final userId = currentUser?.id;
+    final effectiveUserId = userId ?? ref.watch(currentUserProvider)?.id;
 
-    if (userId == null) {
+    if (effectiveUserId == null) {
       return const Scaffold(
         backgroundColor: AppColors.background,
         body: Center(child: Text('Non connecté', style: TextStyle(color: AppColors.foreground))),
       );
     }
 
-    final asyncProfile = ref.watch(futureProviderForUserId(userId));
+    final asyncProfile = ref.watch(futureProviderForUserId(effectiveUserId));
+    final currentUserId = ref.watch(currentUserProvider)?.id;
+    final isOwnProfile = effectiveUserId == currentUserId;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -36,7 +41,7 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       _StatsGrid(profile: profile),
                       const SizedBox(height: 24),
-                      _ActionList(),
+                      if (isOwnProfile) _ActionList(),
                     ],
                   ),
                 ),
@@ -95,16 +100,22 @@ class _SliverAppBar extends StatelessWidget {
                     fontSize: 12,
                   ),
                 ),
+                if (profile is TipsterProfile && !isOwnProfile)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: _FollowButton(tipster: profile),
+                  ),
               ],
             ),
           ],
         ),
       ),
       actions: [
-        IconButton(
-          icon: const Icon(Icons.settings_outlined, color: AppColors.foreground),
-          onPressed: () {},
-        ),
+        if (isOwnProfile)
+          IconButton(
+            icon: const Icon(Icons.settings_outlined, color: AppColors.foreground),
+            onPressed: () {},
+          ),
       ],
     );
   }

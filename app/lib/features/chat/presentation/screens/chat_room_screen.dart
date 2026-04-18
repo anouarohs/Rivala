@@ -7,6 +7,7 @@ import '../../../../core/models/chat_room.dart';
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/chat_repository.dart';
+import '../../../stands/presentation/widgets/stand_widgets.dart';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -83,6 +84,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       ),
       body: Column(
         children: [
+          // Pinned Sponsor Stand
+          StandChatPin(zone: 'chat_room_pin_${widget.room.language ?? 'fr'}'),
+
           // Message list
           Expanded(
             child: state.isLoading

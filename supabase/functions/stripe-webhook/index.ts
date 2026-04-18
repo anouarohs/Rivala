@@ -1,0 +1,70 @@
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import Stripe from 'https://esm.sh/stripe@12.0.0?target=deno'
+import { handleCors } from '../_shared/cors.ts'
+
+const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
+  apiVersion: '2022-11-15',
+  httpClient: Stripe.createFetchHttpClient(),
+})
+
+const endpointSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? ''
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') return handleCors(req)
+
+  const signature = req.headers.get('stripe-signature')
+  if (!signature) {
+    return new Response('No signature', { status: 400 })
+  }
+
+  try {
+    const body = await req.text()
+    const event = stripe.webhooks.constructEvent(body, signature, endpointSecret)
+
+    if (event.type === 'checkout.session.completed') {
+      const session = event.data.object as Stripe.Checkout.Session
+      const metadata = session.metadata
+      const bookingId = metadata?.booking_id
+
+      if (bookingId) {
+        const supabase = createClient(
+          Deno.env.get('SUPABASE_URL') ?? '',
+          Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+        )
+
+        // Find duration from metadata or defaults
+        const durationDays = parseInt(metadata?.duration_days ?? '1')
+        
+        const now = new Date()
+        const endsAt = new Date()
+        endsAt.setDate(now.getDate() + durationDays)
+
+        const { error } = await supabase
+          .from('stand_bookings')
+          .update({
+            status: 'active',
+            starts_at: now.toISOString(),
+            ends_at: endsAt.toISOString(),
+            payment_ref: session.id,
+          })
+          .eq('id', bookingId)
+
+        if (error) {
+          console.error('Error updating booking:', error)
+          return new Response('Error updating booking', { status: 500 })
+        }
+
+        console.log(`Booking ${bookingId} activated until ${endsAt.toISOString()}`)
+      }
+    }
+
+    return new Response(JSON.stringify({ received: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  } catch (err) {
+    console.error('Webhook Error:', err.message)
+    return new Response(`Webhook Error: ${err.message}`, { status: 400 })
+  }
+})

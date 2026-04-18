@@ -177,6 +177,43 @@
 | `features/profile/presentation/screens/profile_screen.dart` | Profile: SliverAppBar with avatar/role, StatsGrid (Coins, XP, Picks), ActionList (History, Badges, Subs, Help). | ✅ |
 | `main.dart` | Wired Tabs 2, 3, 4 into Bottom Navigation. | ✅ |
 
+## Sprint P6 — Stands Marketplace + Stripe ✅ COMPLETE
+
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P6 Achievements
+
+#### Migrations ✅
+
+| Migration | Content | Status |
+|-----------|---------|--------|
+| `0021_stands_rpc.sql` | RPCs for `get_active_stands`, `track_stand_impression`, and `track_stand_click`. Security DEFINER helpers for telemetry. | ✅ |
+
+#### Edge Functions ✅
+
+| Function | Content | Status |
+|----------|---------|--------|
+| `stripe-webhook/index.ts` | Handles `checkout.session.completed`, extracts metadata (booking_id), and activates the stand booking with precise timestamps. | ✅ |
+
+#### Next.js Web Dashboard ✅
+
+| Page / Route | Content | Status |
+|--------------|---------|--------|
+| `/boost` | Premium booking page: slot catalog, duration selector, live mobile preview, creative editor. | ✅ |
+| `/api/checkout` | Stripe Checkout API route: verifies auth, creates pending booking, and redirects to Stripe. | ✅ |
+
+#### Flutter Stands & Telemetry ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `features/stands/data/stand_repository.dart` | Stand model + StandsRepository. Helpers for RPC-based telemetry. | ✅ |
+| `features/stands/presentation/widgets/stand_widgets.dart` | Premium UI: `StandHeroBanner` (gradient borders, neon badge) and `StandChatPin` (pinned icons). Impression tracking via `VisibilityDetector`. | ✅ |
+| `home_screen.dart` | Integrated `StandHeroBanner` below AppBar. | ✅ |
+| `chat_room_screen.dart` | Integrated `StandChatPin` at the top of the chat area. | ✅ |
+| `pubspec.yaml` | Added `visibility_detector` dependency. | ✅ |
+
 ---
 
 ## Sprint History
@@ -189,11 +226,12 @@
 | P3 | 2026-04-17 | ✅ COMPLETE | Prediction sheet, coin economy, submit-prediction Edge Function, RPC debit |
 | P4 | 2026-04-17 | ✅ COMPLETE | Chat system: rooms, realtime messages, reactions, moderation, match rooms |
 | P5 | 2026-04-18 | ✅ COMPLETE | Tipsters marketplace, leaderboard, profile screen, follow logic |
-| P6 | — | ⏳ NEXT | Staking logic + Virtual currency + Pick validation |
+| P6 | 2026-04-18 | ✅ COMPLETE | Stands marketplace, Stripe, web booking, telemetry |
+| P7 | — | ⏳ NEXT | Leaderboards + Divisions + Badges |
 
 ---
 
-## Next: P6 — Coins & Staking
+## Next: P7 — Leaderboards & Divisions
 
 ### P2 Tickets
 

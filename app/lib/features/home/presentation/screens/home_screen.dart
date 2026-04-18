@@ -5,6 +5,7 @@ import '../../data/matches_repository.dart';
 import '../widgets/match_card.dart';
 import '../widgets/section_header.dart';
 import '../../../live/presentation/screens/match_detail_screen.dart';
+import '../../../stands/presentation/widgets/stand_widgets.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -29,6 +30,11 @@ class HomeScreen extends ConsumerWidget {
               // App bar
               SliverToBoxAdapter(
                 child: _RivalaAppBar(),
+              ),
+
+              // Sponsored Hero Stand
+              const SliverToBoxAdapter(
+                child: StandHeroBanner(),
               ),
 
               // Live matches section

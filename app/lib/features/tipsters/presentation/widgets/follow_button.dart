@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/models/tipster_profile.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../data/tipster_repository.dart';
+
+class FollowButton extends ConsumerStatefulWidget {
+  const FollowButton({super.key, required this.tipster});
+  final TipsterProfile tipster;
+
+  @override
+  ConsumerState<FollowButton> createState() => _FollowButtonState();
+}
+
+class _FollowButtonState extends ConsumerState<FollowButton> {
+  bool? _isFollowedOverride;
+  bool _isPending = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isFollowed = _isFollowedOverride ?? widget.tipster.isFollowedByMe;
+
+    return SizedBox(
+      height: 32,
+      child: ElevatedButton(
+        onPressed: _isPending ? null : _toggleFollow,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isFollowed ? AppColors.surface3 : AppColors.primary,
+          foregroundColor: isFollowed ? AppColors.foreground : Colors.black,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+        ),
+        child: _isPending
+            ? const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.foreground,
+                ),
+              )
+            : Text(
+                isFollowed ? 'Suivi' : 'Suivre',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+      ),
+    );
+  }
+
+  Future<void> _toggleFollow() async {
+    final repo = ref.read(tipsterRepositoryProvider);
+    final isFollowing = _isFollowedOverride ?? widget.tipster.isFollowedByMe;
+
+    setState(() {
+      _isPending = true;
+      _isFollowedOverride = !isFollowing;
+    });
+
+    HapticFeedback.selectionClick();
+
+    try {
+      if (isFollowing) {
+        await repo.unfollowTipster(widget.tipster.userId);
+      } else {
+        await repo.followTipster(widget.tipster.userId);
+      }
+    } catch (e) {
+      // Revert on error
+      setState(() {
+        _isFollowedOverride = isFollowing;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur: ${e.toString()}')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPending = false);
+      }
+    }
+  }
+}

@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/models/tipster_profile.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../data/tipster_repository.dart';
+import '../../profile/presentation/screens/profile_screen.dart';
+import 'follow_button.dart';
 
-class TipsterCard extends ConsumerWidget {
+class TipsterCard extends StatelessWidget {
   const TipsterCard({super.key, required this.tipster, this.onTap});
 
   final TipsterProfile tipster;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: onTap ?? () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ProfileScreen(userId: tipster.userId),
+          ),
+        );
+      },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(16),
@@ -79,7 +83,7 @@ class TipsterCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                _FollowButton(tipster: tipster),
+                FollowButton(tipster: tipster),
               ],
             ),
             const SizedBox(height: 16),
@@ -185,96 +189,12 @@ class _StatItem extends StatelessWidget {
                 ? AppColors.primary
                 : (isPositive == null
                     ? AppColors.foreground
-                    : (isPositive! ? AppColors.win : AppColors.loss)),
+                    : (isPositive! ? AppColors.profit : AppColors.loss)),
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
         ),
       ],
     );
-  }
-}
-
-class _FollowButton extends ConsumerStatefulWidget {
-  const _FollowButton({required this.tipster});
-  final TipsterProfile tipster;
-
-  @override
-  ConsumerState<_FollowButton> createState() => _FollowButtonState();
-}
-
-class _FollowButtonState extends ConsumerState<_FollowButton> {
-  bool? _isFollowedOverride;
-  bool _isPending = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final isFollowed = _isFollowedOverride ?? widget.tipster.isFollowedByMe;
-
-    return SizedBox(
-      height: 32,
-      child: ElevatedButton(
-        onPressed: _isPending ? null : _toggleFollow,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isFollowed ? AppColors.surface3 : AppColors.primary,
-          foregroundColor: isFollowed ? AppColors.foreground : Colors.black,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-        ),
-        child: _isPending
-            ? const SizedBox(
-                width: 14,
-                height: 14,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.foreground,
-                ),
-              )
-            : Text(
-                isFollowed ? 'Suivi' : 'Suivre',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-      ),
-    );
-  }
-
-  Future<void> _toggleFollow() async {
-    final repo = ref.read(tipsterRepositoryProvider);
-    final isFollowing = _isFollowedOverride ?? widget.tipster.isFollowedByMe;
-
-    setState(() {
-      _isPending = true;
-      _isFollowedOverride = !isFollowing;
-    });
-
-    HapticFeedback.selectionClick();
-
-    try {
-      if (isFollowing) {
-        await repo.unfollowTipster(widget.tipster.userId);
-      } else {
-        await repo.followTipster(widget.tipster.userId);
-      }
-    } catch (e) {
-      // Revert on error
-      setState(() {
-        _isFollowedOverride = isFollowing;
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: ${e.toString()}')),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isPending = false);
-      }
-    }
   }
 }

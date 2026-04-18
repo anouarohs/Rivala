@@ -1,0 +1,241 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:visibility_detector/visibility_detector.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../data/stand_repository.dart';
+
+class StandHeroBanner extends ConsumerStatefulWidget {
+  const StandHeroBanner({super.key});
+
+  @override
+  ConsumerState<StandHeroBanner> createState() => _StandHeroBannerState();
+}
+
+class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
+  bool _hasTrackedImpression = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final asyncStands = ref.watch(activeStandsProvider('homepage_hero'));
+
+    return asyncStands.when(
+      data: (stands) {
+        if (stands.isEmpty) return const SizedBox.shrink();
+        final stand = stands.first; // Pick first available for hero
+
+        return VisibilityDetector(
+          key: Key('stand_${stand.id}'),
+          onVisibilityChanged: (info) {
+            if (info.visibleFraction > 0.5 && !_hasTrackedImpression) {
+              _hasTrackedImpression = true;
+              ref.read(standsRepositoryProvider).trackImpression(stand.id, source: 'homepage_hero');
+            }
+          },
+          child: GestureDetector(
+            onTap: () => _handleTap(context, stand),
+            child: Container(
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(2), // Neon border
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: const LinearGradient(
+                  colors: [AppColors.primary, AppColors.accent],
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                decoration: BoxDecoration(
+                  color: _parseColor(stand.bgColor),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const Text(
+                              'SPONSORISÉ',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            stand.title,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            stand.headline,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 13,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _CtaButton(label: stand.ctaText),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    _StandAvatar(url: stand.tipsterAvatar, name: stand.tipsterName),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      loading: () => const SizedBox(height: 160),
+      error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+
+  void _handleTap(BuildContext context, Stand stand) {
+    ref.read(standsRepositoryProvider).trackClick(stand.id);
+    if (stand.ctaUrl.startsWith('http')) {
+      launchUrl(Uri.parse(stand.ctaUrl));
+    } else {
+      // Internal navigation placeholder
+    }
+  }
+
+  Color _parseColor(String hex) {
+    try {
+      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
+    } catch (_) {
+      return AppColors.surface3;
+    }
+  }
+}
+
+class _CtaButton extends StatelessWidget {
+  const _CtaButton({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: const TextStyle(
+          color: Colors.black,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _StandAvatar extends StatelessWidget {
+  const _StandAvatar({required this.url, required this.name});
+  final String? url;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.primary, width: 2),
+        image: url != null
+            ? DecorationImage(image: NetworkImage(url!), fit: BoxFit.cover)
+            : null,
+        color: AppColors.surface3,
+      ),
+      alignment: Alignment.center,
+      child: url == null
+          ? Text(
+              name[0].toUpperCase(),
+              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+            )
+          : null,
+    );
+  }
+}
+
+class StandChatPin extends ConsumerWidget {
+  const StandChatPin({super.key, required this.zone});
+  final String zone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncStands = ref.watch(activeStandsProvider(zone));
+
+    return asyncStands.when(
+      data: (stands) {
+        if (stands.isEmpty) return const SizedBox.shrink();
+        final stand = stands.first;
+
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withOpacity(0.1),
+            border: const Border(
+              bottom: BorderSide(color: AppColors.primary, width: 0.5),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.push_pin, color: AppColors.primary, size: 14),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  stand.headline,
+                  style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w600),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  ref.read(standsRepositoryProvider).trackClick(stand.id);
+                  if (stand.ctaUrl.startsWith('http')) {
+                    launchUrl(Uri.parse(stand.ctaUrl));
+                  }
+                },
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  stand.ctaText.toUpperCase(),
+                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+}

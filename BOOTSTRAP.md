@@ -10,7 +10,8 @@
 | P3 | ✅ COMPLETE | Predictions + coin economy + submit-prediction Edge Function |
 | P4 | ✅ COMPLETE | Chat system: rooms, realtime messages, reactions, moderation, match rooms |
 | P5 | ✅ COMPLETE | Tipsters marketplace + Leaderboard + Follow/Unfollow |
-| P6 | ⏳ NEXT | Staking logic + Virtual currency + Pick validation |
+| P6 | ✅ COMPLETE | Stands marketplace + Stripe + Telemetry |
+| P7 | ⏳ NEXT | Leaderboards + Divisions + Badges |
 
 **Last updated**: 2026-04-18  
 **Head commit**: P4

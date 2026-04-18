@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### P6 — Stands Marketplace + Stripe (2026-04-18)
+
+#### Added
+- `supabase/migrations/0021_stands_rpc.sql` — RPCs for fetching active stands with randomization and tracking telemetry (impressions/clicks).
+- `supabase/functions/stripe-webhook/index.ts` — Edge function to handle Stripe webhooks and activate stand bookings.
+- `web/src/app/boost/page.tsx` — Tipster booster dashboard with live mobile preview and Stripe integration.
+- `web/src/app/api/checkout/route.ts` — Stripe Checkout API route.
+- `features/stands/data/stand_repository.dart` — Flutter repository for stands and telemetry.
+- `features/stands/presentation/widgets/stand_widgets.dart` — Premium `StandHeroBanner` and `StandChatPin` widgets.
+- `home_screen.dart` — Integrated Hero Stands.
+- `chat_room_screen.dart` — Integrated Chat Pins.
+- `pubspec.yaml` — Added `visibility_detector` dependency.
+- `web/package.json` — Added `stripe` and `@stripe/stripe-js` dependencies.
+
 ### P5 — Tipsters + Leaderboard (2026-04-18)
 
 #### Added

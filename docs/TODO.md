@@ -41,9 +41,17 @@
 - [x] ProfileScreen (User overview, stats, actions)
 - [x] Wire all tabs in main.dart
 
+### P6 — Stands Marketplace + Stripe ✅
+- [x] Migration 0021: Telemetry & Stand fetching RPCs
+- [x] Edge Function `stripe-webhook` (booking activation)
+- [x] Web `/boost` dashboard + Stripe integration
+- [x] Flutter `StandsRepository` + Telemetry tracking
+- [x] `StandHeroBanner` & `StandChatPin` widgets
+- [x] Integrated stands into Home and Chat screens
+
 ---
 
-## ⏳ P6 — Coins & Staking (NEXT)
+## ⏳ P7 — Leaderboards + Divisions (NEXT)
 
 ---
 

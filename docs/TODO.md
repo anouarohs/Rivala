@@ -150,14 +150,27 @@
 - [x] Final Documentation Audit (Sync with RIVALA_CLAUDE.md)
 - [x] **LAUNCH READY — MVP V1.0**
 
+### P27 — UHD Visual Overhaul & Arena Branding ✅
+- [x] **Branding DNA**: Double-R Mirror Logo & custom FootballFieldPattern
+- [x] **Arena Nav**: Custom Glassmorphic Navigation with central Goal Post
+- [x] **Luxury Finish**: Epuré "Luxury Tech" aesthetics (Titanium/Crystal)
+- [x] **UI Trackers**: Color-coded WLD on FUT Cards and Profile
+- [x] **Terminology**: Global purge of gambling terms (EN/FR/AR)
+
 ---
 
 ## 🚀 Post-Launch Roadmap
 
-- [ ] Advanced Anti-Fraud Analytics (Market concentration depth)
-- [ ] Admin Ops Dashboard (Web-based control plane)
+### P28 — The Social Pulse (Next Phase)
+- [ ] **FUT Inventory**: High-fidelity 3D transformation of Badges, Avatars and Shop Items.
+- [ ] **Live Nav Pulse**: Visual feedback on the bottom nav for goal events.
+- [ ] **Advanced Analytics**: ROI Sparklines and Tipster Heatmaps.
+- [ ] **Weekly Arena Cup**: Elimation tournament logic (Experimental).
+
+### Future Iterations
+- [ ] Admin Ops Dashboard (Web control plane)
 - [ ] Subscription Tiers (Stripe Recurring)
-- [ ] Multi-Match "Accumulator" Challenges (v1.5)
+- [ ] Voice Chat (Elite Tipsters only)
 
 ---
 

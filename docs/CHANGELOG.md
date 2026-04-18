@@ -37,6 +37,24 @@ The initial feature-complete release of Rivala, the football-first prediction so
 
 ---
 
+## [P27] - 2026-04-18/19 — UHD Visual Overhaul & Arena Branding
+
+### P27 Added
+- **Branding DNA**: Implemented the custom "Double-R Mirror" logo as the new core symbol of the brand (Duel identity).
+- **Football DNA Pattern**: Created a custom hexagonal/pitch-line background pattern (`FootballFieldPattern`) to skin all dark surfaces.
+- **Arena Navigation**: Completely custom, glassmorphic bottom navigation bar (`ArenaBottomNav`) featuring a central "Goal Post" button for games.
+- **Goal Post Icon**: Premium `CustomPainter` icon with metallic brushed-titanium finish and pulsating crystalline net.
+- **UHD Match Cards**: Integrated rolling neon gradients and score-flip animations for live matches.
+- **W/L/D Records**: Color-coded performance trackers (Green/Red/Amber) integrated into FUT Tipster cards and profiles.
+
+### P27 Updated
+- **Nav Structure**: Realigned the app into 5 strategic branches: Home, Explore, Missions (Arena), Chat, and Profile.
+- **Luxury Aesthetic**: Refined all "aggressive" neon glows towards a sophisticated "Luxury Tech" finish (Titane + Crystal).
+- **Terminology Purge**: Successfully removed all 100+ occurrences of betting-related terms (Bet, Stake, Login) in favor of the "Arena" vocabulary.
+- **Hero Login**: Full overhaul of the login screen with high-fidelity player silhouettes and premium glassmorphism.
+
+---
+
 ## [Unreleased]
 
 ### P16 — Launch Day (2026-04-18)

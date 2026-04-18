@@ -28,6 +28,7 @@ import 'package:rivala/features/store/presentation/screens/store_screen.dart';
 import 'package:rivala/features/inventory/presentation/screens/inventory_screen.dart';
 import 'package:rivala/features/live/presentation/screens/match_detail_screen.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
 
 // [NOTE] I'm defining the router here to keep main.dart clean
 // and to support deep-linking/notifications.
@@ -108,6 +109,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return MainAppShell(navigationShell: navigationShell);
         },
         branches: [
+          // 0: HOME
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -125,6 +127,51 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // 1: EXPLORE (Tipsters / Predictions)
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/explore',
+                builder: (context, state) => const TipstersScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'tipster/:id',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      return TipsterProfileScreen(userId: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          // 2: MISSIONS
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/missions',
+                builder: (context, state) => const MissionsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'quiz/:id',
+                    builder: (context, state) {
+                      final quiz = state.extra as Map<String, dynamic>;
+                      return QuizPlayScreen(quiz: quiz);
+                    },
+                  ),
+                  GoRoute(
+                    path: 'shootout',
+                    builder: (context, state) => const ShootoutScreen(),
+                  ),
+                  GoRoute(
+                    path: 'wheel',
+                    builder: (context, state) => const RivalWheelScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          // 3: CHAT
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -143,31 +190,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/predict',
-                builder: (context, state) => const TipstersScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'tipster/:id',
-                    builder: (context, state) {
-                      final id = state.pathParameters['id']!;
-                      return TipsterProfileScreen(userId: id);
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/leaderboard',
-                builder: (context, state) => const LeaderboardScreen(),
-              ),
-            ],
-          ),
+          // 4: PROFILE
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -184,27 +207,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'settings',
                     builder: (context, state) => const SettingsScreen(),
-                  ),
-                  GoRoute(
-                    path: 'missions',
-                    builder: (context, state) => const MissionsScreen(),
-                    routes: [
-                      GoRoute(
-                        path: 'quiz/:id',
-                        builder: (context, state) {
-                          final quiz = state.extra as Map<String, dynamic>;
-                          return QuizPlayScreen(quiz: quiz);
-                        },
-                      ),
-                    ],
-                  ),
-                  GoRoute(
-                    path: 'shootout',
-                    builder: (context, state) => const ShootoutScreen(),
-                  ),
-                  GoRoute(
-                    path: 'wheel',
-                    builder: (context, state) => const RivalWheelScreen(),
                   ),
                   GoRoute(
                     path: 'badges',
@@ -256,17 +258,11 @@ class MainAppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: ArenaBottomNav(
         currentIndex: navigationShell.currentIndex,
         onTap: (index) => navigationShell.goBranch(index),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.chat), label: 'Chat'),
-          BottomNavigationBarItem(icon: Icon(Icons.emoji_events), label: 'Predict'),
-          BottomNavigationBarItem(icon: Icon(Icons.bar_chart), label: 'Stats'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
-        ],
       ),
     );
   }

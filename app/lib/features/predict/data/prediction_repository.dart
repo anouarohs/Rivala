@@ -1,7 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../core/models/prediction.dart';
-import '../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/models/prediction.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 // ─── Repository ───────────────────────────────────────────────────────────────
 
@@ -83,7 +84,7 @@ class PredictionRepository {
         .from('profiles')
         .stream(primaryKey: ['id'])
         .eq('id', userId)
-        .map((rows) => rows.isEmpty ? 0 : (rows.first['coins_balance'] as int? ?? 0));
+        .map((rows) => (rows as List).isEmpty ? 0 : ((rows as List).first['coins_balance'] as int? ?? 0));
   }
 
   /// [P12] Trigger social sharing activity in backend

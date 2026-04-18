@@ -1,11 +1,15 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../../core/models/match.dart';
-import '../../../../core/models/prediction.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/localization_ext.dart';
-import '../../data/prediction_repository.dart';
-import '../../../store/presentation/widgets/booster_selector.dart';
-import '../../../store/data/store_repository.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/models/prediction.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/features/store/presentation/widgets/booster_selector.dart';
+import 'package:rivala/features/store/data/store_repository.dart';
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
 
@@ -13,7 +17,7 @@ import '../../../store/data/store_repository.dart';
 /// Returns the submitted [Prediction] if successful, or null if dismissed.
 Future<Prediction?> showPredictionSheet(
   BuildContext context, {
-  required Match match,
+  required RivalaMatch match,
 }) {
   return showModalBottomSheet<Prediction>(
     context: context,
@@ -90,7 +94,7 @@ const _kBaseMultipliers = {
 
 class _PredictionSheet extends ConsumerStatefulWidget {
   const _PredictionSheet({required this.match});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   ConsumerState<_PredictionSheet> createState() => _PredictionSheetState();
@@ -155,10 +159,12 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
       inventoryItemId: _boosterItemId,
     );
     if (!mounted) return;
-    if (ok) {
+    if (ok == true) {
       final state = ref.read(predictionSubmitProvider);
       // [P12] Show success state and offer sharing
-      _showSuccessDialog(state.submitted!);
+      if (state.submitted != null) {
+        _showSuccessDialog(state.submitted as Prediction);
+      }
     }
   }
 
@@ -312,14 +318,14 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                   const SizedBox(height: 16),
 
                   // Error
-                  if (submitState.hasError) ...[
-                    _ErrorBanner(submitState.error!),
+                  if (submitState.hasError == true) ...[
+                    _ErrorBanner(submitState.error as String),
                     const SizedBox(height: 12),
                   ],
 
                   // CTA
                   _ConfirmButton(
-                    isLoading: submitState.isLoading,
+                    isLoading: submitState.isLoading == true,
                     isLocked: _matchIsLocked,
                     onConfirm: _onConfirm,
                   ),
@@ -364,7 +370,7 @@ class _SheetHandle extends StatelessWidget {
 
 class _SheetHeader extends StatelessWidget {
   const _SheetHeader({required this.match});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {
@@ -548,7 +554,7 @@ class _PickValueSelector extends StatelessWidget {
   });
 
   final _PickType pickType;
-  final Match match;
+  final RivalaMatch match;
   final String pick1x2;
   final String pickOU;
   final String pickBTTS;
@@ -600,7 +606,7 @@ class _Pick1X2Widget extends StatelessWidget {
     required this.onSelect,
   });
 
-  final Match match;
+  final RivalaMatch match;
   final String selected;
   final ValueChanged<String> onSelect;
 
@@ -652,7 +658,7 @@ class _ExactScoreWidget extends StatelessWidget {
   final int awayGoals;
   final ValueChanged<int> onHomeGoals;
   final ValueChanged<int> onAwayGoals;
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {
@@ -1132,7 +1138,7 @@ class _RewardPreview extends StatelessWidget {
   final int boosterCost;
   final int potentialReward;
   final int totalCost;
-  final int booster;
+  final double booster;
 
   @override
   Widget build(BuildContext context) {
@@ -1145,7 +1151,7 @@ class _RewardPreview extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _PreviewRow('predict.stake_title'.tr(), '$_stake ' + 'common.coins_unit'.tr()),
+          _PreviewRow('predict.stake_title'.tr(), '$stake ' + 'common.coins_unit'.tr()),
           if (boosterCost > 0)
             _PreviewRow('predict.booster_title'.tr() + ' ×$booster', '−$boosterCost ' + 'common.coins_unit'.tr(),
                 valueColor: AppColors.mutedForeground),

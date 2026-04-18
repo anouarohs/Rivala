@@ -278,7 +278,7 @@ class _LeaderboardTile extends StatelessWidget {
               ),
               Text(
                 'leaderboard.points_unit'.tr().toUpperCase(),
-                style: const TextStyle(color: Colors.white24, fontSize: 9, fontWeight: FontWeight.black, letterSpacing: 1),
+                style: const TextStyle(color: Colors.white24, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1),
               ),
             ],
           ),

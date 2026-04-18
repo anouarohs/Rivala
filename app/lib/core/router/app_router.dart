@@ -8,6 +8,7 @@ import '../../main.dart'; // For _MainAppShell access if it was exported, or I'l
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/chat/presentation/screens/rooms_screen.dart';
 import '../../features/tipsters/presentation/screens/tipsters_screen.dart';
+import '../../features/tipsters/presentation/screens/tipster_profile_screen.dart';
 import '../../features/leaderboard/presentation/screens/leaderboard_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
@@ -142,7 +143,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'tipster/:id',
                     builder: (context, state) {
                       final id = state.pathParameters['id']!;
-                      return ProfileScreen(userId: id);
+                      return TipsterProfileScreen(userId: id);
                     },
                   ),
                 ],

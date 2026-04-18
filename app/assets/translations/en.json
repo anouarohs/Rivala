@@ -28,9 +28,9 @@
     "today": "Today",
     "tomorrow": "Tomorrow",
     "empty_matches_title": "No upcoming matches",
-    "empty_matches_subtitle": "Fixtures for the next cycle will be synced soon.",
-    "hero_title": "Rivala Pro Live",
-    "hero_subtitle": "Predict football's peaks"
+    "hero_subtitle": "Predict football's peaks",
+    "country_war": "Country War",
+    "weekly_ranking": "Weekly Ranking"
   },
   "auth": {
     "welcome": "Welcome to Rivala",
@@ -49,13 +49,13 @@
     "resend_otp": "Resend Code"
   },
   "predict": {
-    "title": "Predictions",
-    "stake": "Stake",
+    "title": "Pronos",
+    "stake": "Challenge",
     "booster": "Booster",
     "potential_reward": "Potential Reward",
-    "submit": "Submit Prediction",
+    "submit": "Submit Pick",
     "locked": "Match Locked",
-    "cashback_info": "Rivala Protect: 10% refund on failure"
+    "cashback_info": "Rivala Protect: 10% refund on challenge failure"
   },
   "profile": {
     "divisions_title": "DIVISIONS",
@@ -82,7 +82,7 @@
     "hero_title": "Daily Quiz Challenge",
     "hero_subtitle": "Test your knowledge and win Coins",
     "empty": "No quizzes available at the moment.",
-    "reward_coins": "{amount} COINS at stake"
+    "reward_coins": "{amount} COINS for grabs"
   },
   "chat": {
     "transverse": "Community",
@@ -97,5 +97,8 @@
     "league_desc": "News and picks",
     "transverse_desc": "Daily picks — share your picks",
     "match_desc": "Match live discussion"
+  },
+  "store": {
+    "booster_empty": "No boosters available. Visit the store!"
   }
 }

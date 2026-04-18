@@ -17,11 +17,11 @@ class BoosterSelector extends ConsumerWidget {
         final boosters = items.where((i) => i['store_items']['item_type'] == 'booster').toList();
 
         if (boosters.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'Aucun booster disponible. Visite la boutique !',
-              style: TextStyle(color: AppColors.mutedForeground, fontSize: 11),
+              'store.booster_empty'.tr(),
+              style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11),
             ),
           );
         }

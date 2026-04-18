@@ -85,9 +85,9 @@
     "today": "اليوم",
     "tomorrow": "غداً",
     "empty_matches_title": "لا توجد مباريات قادمة",
-    "empty_matches_subtitle": "سيتم تحديث مباريات الدورة القادمة قريباً.",
-    "hero_title": "ريفالا برو لايف",
-    "hero_subtitle": "توقع قمم كرة القدم"
+    "hero_subtitle": "توقع قمم كرة القدم",
+    "country_war": "حرب الدول",
+    "weekly_ranking": "الترتيب الأسبوعي"
   },
   "auth": {
     "welcome": "مرحباً بك في ريفالا",
@@ -131,5 +131,8 @@
     "league_desc": "أخبار وتوقعات",
     "transverse_desc": "توقعات اليوم — شارك اختياراتك",
     "match_desc": "نقاش المباراة المباشرة"
+  },
+  "store": {
+    "booster_empty": "لا يوجد مضاعفات متاحة. زر المتجر !"
   }
 }

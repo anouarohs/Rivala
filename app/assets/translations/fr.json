@@ -26,14 +26,14 @@
     "title": "Pronostiquer",
     "type_title": "Type de pronostic",
     "choice_title": "Ton choix",
-    "stake_title": "Mise",
+    "stake_title": "Défi",
     "booster_title": "Booster",
     "reward_label": "Récompense potentielle",
     "cost_label": "Dépense totale",
     "submit": "Valider mon prono",
-    "submit_disabled": "Prédictions fermées",
+    "submit_disabled": "Pronos fermés",
     "locked": "Match verrouillé",
-    "cashback_info": "Rivala Protect : Récupère 10% de ta mise en cas de défaite.",
+    "cashback_info": "Rivala Protect : Récupère 10% de ton défi en cas de défaite.",
     "types": {
       "1x2": "1X2",
       "score": "Score exact",
@@ -58,7 +58,7 @@
     },
     "success": {
       "title": "Pronostic validé !",
-      "subtitle": "Ta mise de {stake} coins est placée."
+      "subtitle": "Ton défi de {stake} coins est validé."
     }
   },
   "profile": {
@@ -77,7 +77,7 @@
   },
   "disclaimer": {
     "tokens": "Les pièces sont virtuelles et n'ont aucune valeur monétaire réelle.",
-    "service": "Rivala est un jeu de prédiction sportif, pas un service de paris."
+    "service": "Rivala est un réseau social de pronos sportifs, sans aucun service de paris."
   },
   "auth": {
     "welcome": "Bienvenue sur Rivala",
@@ -102,7 +102,9 @@
     "hero_title": "PRÊT POUR LE MATCH ?",
     "hero_subtitle": "Fais tes pronos et grimpe au classement",
     "empty_matches_title": "Pas de matchs",
-    "empty_matches_subtitle": "Il n'y a pas de matchs prévus pour le moment."
+    "empty_matches_subtitle": "Aucun rival ce soir. Reviens demain.",
+    "country_war": "Country War",
+    "weekly_ranking": "Classement de la semaine"
   },
   "missions": {
     "title": "Objectifs",
@@ -130,5 +132,8 @@
     "league_desc": "Actualité et pronos",
     "transverse_desc": "Pronos du jour — partagez vos picks",
     "match_desc": "Live match"
+  },
+  "store": {
+    "booster_empty": "Aucun booster disponible. Visite la boutique !"
   }
 }

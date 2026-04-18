@@ -9,6 +9,7 @@ class TipsterProfile {
     required this.username,
     required this.displayName,
     this.avatarUrl,
+    this.avatarId,
     this.countryCode,
     this.pitch,
     this.telegramUrl,
@@ -46,6 +47,7 @@ class TipsterProfile {
   final String username;
   final String displayName;
   final String? avatarUrl;
+  final String? avatarId;
   final String? countryCode;
 
   // Tipster-specific
@@ -161,6 +163,7 @@ class TipsterProfile {
       username: profile['username'] as String? ?? '',
       displayName: profile['display_name'] as String? ?? profile['username'] as String? ?? '',
       avatarUrl: profile['avatar_url'] as String?,
+      avatarId: profile['avatar_id'] as String?,
       countryCode: profile['country_code'] as String?,
       pitch: json['pitch'] as String?,
       telegramUrl: json['telegram_url'] as String?,
@@ -195,16 +198,22 @@ class TipsterProfile {
       role: profile['role'] as String?,
       division: profile['division'] as String?,
       xp: profile['xp'] as int?,
+      avatarId: profile['avatar_id'] as String?,
       isFollowedByMe: isFollowedByMe,
     );
   }
 
-  TipsterProfile copyWith({bool? isFollowedByMe, int? followersCount}) {
+  TipsterProfile copyWith({
+    bool? isFollowedByMe,
+    int? followersCount,
+    String? avatarId,
+  }) {
     return TipsterProfile(
       userId: userId,
       username: username,
       displayName: displayName,
       avatarUrl: avatarUrl,
+      avatarId: avatarId ?? this.avatarId,
       countryCode: countryCode,
       pitch: pitch,
       telegramUrl: telegramUrl,
@@ -248,6 +257,7 @@ class LeaderboardEntry {
     required this.username,
     required this.displayName,
     this.avatarUrl,
+    this.avatarId,
     this.countryCode,
     this.division,
     this.role,
@@ -263,6 +273,7 @@ class LeaderboardEntry {
   final String username;
   final String displayName;
   final String? avatarUrl;
+  final String? avatarId;
   final String? countryCode;
   final String? division;
   final String? role;
@@ -300,6 +311,7 @@ class LeaderboardEntry {
       username: json['username'] as String? ?? '',
       displayName: json['display_name'] as String? ?? json['username'] as String? ?? '',
       avatarUrl: json['avatar_url'] as String?,
+      avatarId: json['avatar_id'] as String?,
       countryCode: json['country_code'] as String?,
       division: json['division'] as String?,
       role: json['role'] as String?,

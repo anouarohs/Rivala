@@ -8,7 +8,7 @@
 >
 > **Destinataires** : Claude Code, Codex (GPT-5), Cursor, Grok Code, tout agent qui code ce projet.
 
-**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.3 · **Sprint courant** : `Stabilization — P22` · **HEAD** : `feat(stabilization): P22 Complete (0-errors)`
+**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.4 · **Sprint courant** : `UHD Transformation — P25` · **HEAD** : `feat(uhd): P25 UHD Transformation Complete (All Pass Finished)`
 
 ---
 
@@ -20,9 +20,9 @@
 
 - **HEAD** : `feat(stabilization): P22 Complete (0-errors)`
 - **Branche** : `main`
-- **Sprint courant** : `Stabilization — P22` (✅ COMPLETE)
-- **Sprint précédent** : `P21 — Termination & Stabilization`
-- **Launch date target** : `2026-04-18` (STABILIZATION IN PROGRESS)
+- **Sprint courant** : `UHD Transformation — P25` (✅ COMPLETE)
+- **Sprint précédent** : `Stabilization — P22`
+- **Launch date target** : `2026-04-18` (LAUNCH READY)
 
 ## 0.2 Runtime truth
 
@@ -70,6 +70,9 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 | P20 | — | Final Launch Audit & Fixes (complete) |
 | P21 | — | Termination & Stabilization (complete) |
 | P22 | #1-7 | Structural Stabilization (✅ 0-errors, Match unified) |
+| P23 | #8-10 | Penalty Shootout UHD (Interactive Flick & Engine) |
+| P24 | #11-12 | The Rival Wheel (Centered 3D & Immersive UX) |
+| P25 | #13 | Global UHD Polishing (Final High-Fid pass) |
 
 ---
 

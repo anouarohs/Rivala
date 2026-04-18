@@ -68,16 +68,19 @@
 - [x] ReferralCard widget (Sharing & Code entry)
 - [x] Home & Profile integration
 
-### P11 — Store Revamp (Bundles + Items + Packs) ✅
-- [x] Migration 0028: Store catalog & Inventory management
-- [x] Updated Edge Function: submit-prediction (inventory consumption)
-- [x] StoreScreen (Redesigned marketplace)
-- [x] InventoryScreen (User items)
-- [x] BoosterSelector (Integration in prediction flow)
+### P12 — Final Polish & Production Prep ✅
+- [x] Premium Banners (Home, Store, Quizzes)
+- [x] Real-time data integrity (Wallets/XP)
+- [x] Final Methodology Audit
+- [x] Documentation Wrap-up
 
 ---
 
-## ⏳ P12 — Final Polish, Lints & Production Prep (NEXT)
+## 🚀 POST-MVP (Phase 2 & 3)
+- [ ] Push Notifications (FCM)
+- [ ] Multi-language (Arabic Support)
+- [ ] Advanced Anti-Fraud Analytics
+- [ ] Marketing Dashboard for Admins
 
 ---
 

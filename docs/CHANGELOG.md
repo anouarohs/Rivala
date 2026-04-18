@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### P12 — Final Polish & Production Prep (2026-04-18)
+
+#### Added
+- Premium cinematic assets for Home, Store, and Quizzes (AI-generated).
+- Integrated `_HomeHero`, `_StoreHero`, and `_QuizHero` components.
+
+#### Updated
+- `HomeScreen`, `StoreScreen`, `ProfileScreen` — Real-time wallet balance integration via live streams.
+- Refined UI spacing and premium theme consistency across all core screens.
+
 ### P11 — Store Revamp (Bundles + Items + Packs) (2026-04-18)
 
 #### Added

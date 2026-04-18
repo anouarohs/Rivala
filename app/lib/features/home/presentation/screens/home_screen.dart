@@ -36,6 +36,11 @@ class HomeScreen extends ConsumerWidget {
                 child: ActivityFeed(),
               ),
 
+              // Hero Banner
+              const SliverToBoxAdapter(
+                child: _HomeHero(),
+              ),
+
               // Sponsored Hero Stand
               const SliverToBoxAdapter(
                 child: StandHeroBanner(),
@@ -180,9 +185,12 @@ class HomeScreen extends ConsumerWidget {
 
 // ─── App bar ─────────────────────────────────────────────────────────────────
 
-class _RivalaAppBar extends StatelessWidget {
+class _RivalaAppBar extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final balanceAsync = ref.watch(watchCoinBalanceProvider);
+    final balance = balanceAsync.valueOrNull ?? 0;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
@@ -198,31 +206,28 @@ class _RivalaAppBar extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          IconButton(
-            icon: const Icon(Icons.search, color: AppColors.foreground),
-            onPressed: () {}, // P3: search
-          ),
-          IconButton(
-            icon: Stack(
-              clipBehavior: Clip.none,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+            ),
+            child: Row(
               children: [
-                const Icon(Icons.notifications_outlined,
-                    color: AppColors.foreground),
-                Positioned(
-                  right: -2,
-                  top: -2,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
+                const Icon(Icons.toll_outlined, color: AppColors.primary, size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  '$balance',
+                  style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ],
             ),
-            onPressed: () {}, // P5: notifications
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined, color: AppColors.foreground),
+            onPressed: () {},
           ),
         ],
       ),
@@ -258,6 +263,60 @@ class _EmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HomeHero extends StatelessWidget {
+  const _HomeHero();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      height: 180,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/home_hero.png'),
+          fit: BoxFit.cover,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: LinearGradient(
+            begin: Alignment.bottomRight,
+            end: Alignment.topLeft,
+            colors: [
+              Colors.black.withOpacity(0.8),
+              Colors.transparent,
+            ],
+          ),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Text(
+              'Rivala Pro Live',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 24),
+            ),
+            Text(
+              'Prédis les sommets du football',
+              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ],
+        ),
       ),
     );
   }

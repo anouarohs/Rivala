@@ -7,7 +7,7 @@
 >
 > **Destinataires** : Claude Code, Codex (GPT-5), Cursor, Grok Code, tout agent qui code ce projet.
 
-**Dernière mise à jour** : 2026-04-17 · **Version doc** : v1.1 · **Sprint courant** : `S0 — Bootstrap` · **HEAD** : `(à créer)`
+**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.1 · **Sprint courant** : `P12 — Final Polish` · **HEAD** : `feat(P12)`
 
 ---
 
@@ -15,9 +15,9 @@
 
 *Ce bloc est la seule vérité de planning. Il override tout ce qui suit quand il y a conflit.*
 
-## 0.1 Current truth (2026-04-17)
+## 0.1 Current truth (2026-04-18)
 
-- **HEAD** : non initialisé (S0 bootstrap en cours)
+- **HEAD** : `feat(P12): final polish and premium assets`
 - **Branche** : `master`
 - **Sprint courant** : `S0 — Bootstrap`
 - **Sprint précédent** : aucun

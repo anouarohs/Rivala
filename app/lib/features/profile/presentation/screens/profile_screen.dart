@@ -233,12 +233,15 @@ class _DivisionChip extends StatelessWidget {
   }
 }
 
-class _StatsGrid extends StatelessWidget {
+class _StatsGrid extends ConsumerWidget {
   const _StatsGrid({required this.profile});
   final dynamic profile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final balanceAsync = ref.watch(watchCoinBalanceProvider);
+    final balance = balanceAsync.valueOrNull ?? profile?.coins ?? 0;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -250,7 +253,7 @@ class _StatsGrid extends StatelessWidget {
         children: [
           _StatCard(
             label: 'COINS',
-            value: (profile?.coins ?? 0).toString(),
+            value: balance.toString(),
             icon: Icons.monetization_on_outlined,
             color: Colors.amber,
           ),

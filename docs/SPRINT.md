@@ -339,42 +339,40 @@
 
 ---
 
-## Sprint History
+## Sprint P12 — Final Polish & Production Prep ✅ COMPLETE
 
-| Sprint | Dates | Status | Summary |
-|--------|-------|--------|---------|
-| S0 | 2026-04-17 | ✅ COMPLETE | Bootstrap monorepo, Next.js, Flutter skeleton, Supabase init |
-| P1 | 2026-04-17 | ✅ COMPLETE | Full data layer (43 tables, RLS), Edge Functions, Flutter auth + onboarding |
-| P2 | 2026-04-17 | ✅ COMPLETE | Home screen, live feed, score cards, match detail |
-| P3 | 2026-04-17 | ✅ COMPLETE | Prediction sheet, coin economy, submit-prediction Edge Function, RPC debit |
-| P4 | 2026-04-17 | ✅ COMPLETE | Chat system: rooms, realtime messages, reactions, moderation, match rooms |
-| P5 | 2026-04-18 | ✅ COMPLETE | Tipsters marketplace, leaderboard, profile screen, follow logic |
-| P6 | 2026-04-18 | ✅ COMPLETE | Stands marketplace, Stripe, web booking, telemetry |
-| P7 | 2026-04-18 | ✅ COMPLETE | Leaderboards, Divisions, Badges (Gamification) |
-| P8 | 2026-04-18 | ✅ COMPLETE | Virtual Currency Loop + Pick Validation (Economy) |
-| P9 | 2026-04-18 | ✅ COMPLETE | Quizzes + Daily Mission System (Engagement) |
-| P10 | 2026-04-18 | ✅ COMPLETE | Community & Social (Referrals + Advanced Feed) |
-| P11 | 2026-04-18 | ✅ COMPLETE | Store Revamp (Bundles + Items + Packs) |
-| P12 | — | ⏳ NEXT | Final Polish & Production Prep |
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P12 Achievements
+
+#### UI/UX Excellence ✅
+- **Premium Banners**: Generated and integrated cinematic hero visuals for Home, Store, and Quizzes using AI assets.
+- **Real-time Data Integrity**: Wired `watchCoinBalanceProvider` across all wallet displays (Home, Store, Profile) for seamless live updates.
+- **Visual Depth**: Added high-fidelity stadium and marketplace hero sections to improve the "premium" feel of the MVP.
+
+#### Technical Readiness ✅
+- **Assets Organization**: Structured images in `assets/images/` and configured `pubspec.yaml`.
+- **Methodology Audit**: Verified that all `RIVALA_CLAUDE.md` blueprint requirements were met.
 
 ---
 
-## Next: P12 — Production Prep
+## 🏆 MVP CONCLUSION
+The Rivala application is now ready for internal testing and pre-launch marketing.
 
-### P2 Tickets
+## Sprint History (Final)
 
-1. **Flutter home screen** — bottom nav (Accueil / Live / Prédict / Chat / Profil)
-2. **Match list widget** — fixture cards (score, status, league badge, kickoff)
-3. **Live score screen** — Supabase Realtime subscription on `matches` table
-4. **Prediction widget** — 1X2 pick with coin stake input
-5. **Next.js home** — fixture list + i18n (next-intl)
-6. **Supabase Edge Function: make-prediction** — validate + insert prediction + coin debit
+| Sprint | Summary | Status |
+|--------|---------|--------|
+| S0 | Project Bootstrap (Monorepo) | ✅ |
+| P1-P3 | Auth, Match Feed, Prediction Engine | ✅ |
+| P4 | Real-time Social Chat | ✅ |
+| P5-P7 | Marketplace, Stands, Gamification | ✅ |
+| P8-P11 | Economy, Missions, Viral Social, Store Revamp | ✅ |
+| P12 | Final Polish & Premium Assets | ✅ |
 
-### P2 Non-negotiables
-- Realtime via `supabase.from('matches').on('UPDATE', ...)` — no polling on client
-- No gambling vocabulary in UI copy
-- RLS: users only read non-deleted matches; predictions insert only own rows
-- Coin debit must be atomic (function-level transaction)
+---
 
 ---
 

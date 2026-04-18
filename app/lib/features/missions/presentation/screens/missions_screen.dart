@@ -253,19 +253,26 @@ class _QuizzesList extends ConsumerWidget {
         return RefreshIndicator(
           onRefresh: () async => ref.invalidate(activeQuizzesProvider),
           color: AppColors.primary,
-          child: GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 0.85,
-            ),
-            itemCount: quizzes.length,
-            itemBuilder: (context, index) {
-              final q = quizzes[index];
-              return _QuizCard(quiz: q);
-            },
+          child: Column(
+            children: [
+              const _QuizHero(),
+              Expanded(
+                child: GridView.builder(
+                  padding: const EdgeInsets.all(16),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.85,
+                  ),
+                  itemCount: quizzes.length,
+                  itemBuilder: (context, index) {
+                    final q = quizzes[index];
+                    return _QuizCard(quiz: q);
+                  },
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -329,6 +336,53 @@ class _QuizCard extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizHero extends StatelessWidget {
+  const _QuizHero();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.all(16),
+      height: 140,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/quiz_hero.png'),
+          fit: BoxFit.cover,
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: [
+              Colors.black.withOpacity(0.6),
+              Colors.transparent,
+            ],
+          ),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Text(
+              'Défi Quiz du Jour',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
+            ),
+            Text(
+              'Montre tes connaissances et gagne des Coins',
+              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 11),
             ),
           ],
         ),

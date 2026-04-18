@@ -30,6 +30,7 @@ class StoreScreen extends ConsumerWidget {
 
           return CustomScrollView(
             slivers: [
+              const SliverToBoxAdapter(child: _StoreHero()),
               _SliverHeader(title: '⚡ ACTIVATIONS (BOOSTERS)'),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -68,6 +69,53 @@ class StoreScreen extends ConsumerWidget {
         },
         loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
         error: (err, _) => Center(child: Text('Erreur: $err', style: const TextStyle(color: AppColors.foreground))),
+      ),
+    );
+  }
+}
+
+class _StoreHero extends StatelessWidget {
+  const _StoreHero();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.all(16),
+      height: 160,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/store_hero.png'),
+          fit: BoxFit.cover,
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: LinearGradient(
+            begin: Alignment.bottomLeft,
+            end: Alignment.topRight,
+            colors: [
+              Colors.black.withOpacity(0.7),
+              Colors.transparent,
+            ],
+          ),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Text(
+              'Marché de Rivala',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 22),
+            ),
+            Text(
+              'Prépare ton prochain coup d''éclat',
+              style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -182,7 +230,9 @@ class _StoreItemCard extends ConsumerWidget {
 class _CoinsDisplay extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // We could use a specific provider for coins, but for MVP we take it from session or profile
+    final balanceAsync = ref.watch(watchCoinBalanceProvider);
+    final balance = balanceAsync.valueOrNull ?? 0;
+
     return Padding(
       padding: const EdgeInsets.only(right: 16.0),
       child: Center(
@@ -193,14 +243,14 @@ class _CoinsDisplay extends ConsumerWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: Colors.amber.withOpacity(0.3)),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.monetization_on, color: Colors.amber, size: 16),
-              SizedBox(width: 4),
+              const Icon(Icons.monetization_on, color: Colors.amber, size: 16),
+              const SizedBox(width: 4),
               Text(
-                '1.2k', // Placeholder, should be real balance
-                style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 13),
+                '$balance',
+                style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 13),
               ),
             ],
           ),

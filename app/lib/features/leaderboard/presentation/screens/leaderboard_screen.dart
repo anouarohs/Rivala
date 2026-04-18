@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../tipsters/data/tipster_repository.dart';
-import '../../../../core/models/tipster_profile.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
   const LeaderboardScreen({super.key});
@@ -27,12 +28,12 @@ class LeaderboardScreen extends ConsumerWidget {
               fontSize: 22,
             ),
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             indicatorColor: AppColors.primary,
             indicatorWeight: 3,
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.mutedForeground,
-            labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             tabs: [
               Tab(text: 'leaderboard.weekly'.tr()),
               Tab(text: 'leaderboard.global'.tr()),

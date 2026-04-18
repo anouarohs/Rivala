@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../data/tipster_repository.dart';
-import '../widgets/tipster_card.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart';
 
 class TipstersScreen extends ConsumerWidget {
   const TipstersScreen({super.key});
@@ -27,13 +28,13 @@ class TipstersScreen extends ConsumerWidget {
               fontSize: 22,
             ),
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             isScrollable: true,
             indicatorColor: AppColors.primary,
             indicatorWeight: 3,
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.mutedForeground,
-            labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             tabs: [
               Tab(text: 'tipsters.verified'.tr()),
               Tab(text: 'tipsters.top_7d'.tr()),
@@ -116,7 +117,7 @@ class _TipsterList extends ConsumerWidget {
   }
 
   // Helper to map filters to providers
-  dynamic _getProvider(String filter) {
+  FutureProvider<List<TipsterProfile>> _getProvider(String filter) {
     switch (filter) {
       case 'verified':
         return verifiedTipstersProvider;

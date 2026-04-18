@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/models/match.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../home/data/matches_repository.dart';
-import '../../../predict/presentation/widgets/prediction_sheet.dart';
+import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/home/data/matches_repository.dart';
+import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
 
 /// Full-page live match detail with Supabase Realtime score updates.
 /// Route: push from MatchCard.onTap with matchId.
@@ -60,7 +61,7 @@ class _MatchDetailSkeleton extends ConsumerWidget {
 
 class _MatchDetailBody extends ConsumerWidget {
   const _MatchDetailBody({required this.match});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -100,7 +101,7 @@ class _MatchDetailBody extends ConsumerWidget {
 
 class _PredictBar extends StatelessWidget {
   const _PredictBar({required this.match, required this.ref});
-  final Match match;
+  final RivalaMatch match;
   final WidgetRef ref;
 
   @override
@@ -150,7 +151,7 @@ class _PredictBar extends StatelessWidget {
 
 class _HeroScorePanel extends StatelessWidget {
   const _HeroScorePanel({required this.match});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +185,7 @@ class _HeroScorePanel extends StatelessWidget {
 
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.match});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {
@@ -201,11 +202,11 @@ class _TopBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                if (match.leagueName != null)
+                if (context.getLocalizedLeagueName(match).isNotEmpty)
                   Text(
                     match.isDerby
-                        ? '🔥 ${match.leagueName!} · DERBY'
-                        : match.leagueName!,
+                        ? '🔥 ${context.getLocalizedLeagueName(match)} · DERBY'
+                        : context.getLocalizedLeagueName(match),
                     style: TextStyle(
                       color: match.isDerby
                           ? AppColors.warning
@@ -240,7 +241,7 @@ class _TopBar extends StatelessWidget {
 
 class _ScoreRow extends StatelessWidget {
   const _ScoreRow({required this.match});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {
@@ -252,7 +253,7 @@ class _ScoreRow extends StatelessWidget {
         children: [
           // Home team
           Expanded(child: _TeamBlock(
-            name: match.homeTeamName ?? '?',
+            name: context.getLocalizedHomeTeamName(match),
             logo: match.homeTeamLogo,
             align: CrossAxisAlignment.start,
             textAlign: TextAlign.left,
@@ -304,7 +305,7 @@ class _ScoreRow extends StatelessWidget {
           ),
           // Away team
           Expanded(child: _TeamBlock(
-            name: match.awayTeamName ?? '?',
+            name: context.getLocalizedAwayTeamName(match),
             logo: match.awayTeamLogo,
             align: CrossAxisAlignment.end,
             textAlign: TextAlign.right,
@@ -406,7 +407,7 @@ class _TeamBlock extends StatelessWidget {
 
 class _StatusBadge extends StatelessWidget {
   const _StatusBadge({required this.match});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {
@@ -541,7 +542,7 @@ class _ScheduledBadge extends StatelessWidget {
 
 class _MatchInfoSection extends StatelessWidget {
   const _MatchInfoSection({required this.match});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {

@@ -12,7 +12,7 @@
 
 ---
 
-# 0. STATUS OVERRIDE (source de vérité à l'instant T)
+## 0. STATUS OVERRIDE (source de vérité à l'instant T)
 
 *Ce bloc est la seule vérité de planning. Il override tout ce qui suit quand il y a conflit.*
 
@@ -72,7 +72,7 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 
 ---
 
-# 1. IDENTITÉ PRODUIT
+## 1. IDENTITÉ PRODUIT
 
 ## 1.1 Nom et promesse
 
@@ -135,7 +135,7 @@ Un réseau social foot premium MENA+Europe FR qui combine :
 
 ---
 
-# 2. REPO STRUCTURE
+## 2. REPO STRUCTURE
 
 ## 2.1 Monorepo layout (dès S0)
 

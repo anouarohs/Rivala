@@ -154,7 +154,7 @@
 
 ### P5 Achievements
 
-#### Migrations ✅
+#### Phase Migrations
 
 | Migration | Content | Status |
 | :--- | :--- | :--- |
@@ -187,7 +187,7 @@
 
 ### P6 Achievements
 
-#### Migrations ✅
+#### Phase Migrations
 
 | Migration | Content | Status |
 | :--- | :--- | :--- |
@@ -226,13 +226,13 @@
 
 ### P7 Achievements
 
-#### Migrations ✅
+#### Phase Migrations
 
 | Migration | Content | Status |
 | :--- | :--- | :--- |
 | `0022_gamification_logic.sql` | `update_user_stats` (Activity-based division auto-update), `refresh_leaderboard_snapshots` (Top 500 aggregation), `earn_badge` (Badge helper + XP bonus). | ✅ |
 
-#### Flutter UI ✅
+#### Phase Flutter UI
 
 | File | Content | Status |
 | :--- | :--- | :--- |
@@ -252,7 +252,7 @@
 
 ### P8 Achievements
 
-#### Migrations ✅
+#### Phase Migrations
 
 | Migration | Content | Status |
 | :--- | :--- | :--- |
@@ -264,7 +264,7 @@
 | :--- | :--- | :--- |
 | `settle-predictions/index.ts` | Automated result comparison for 1x2, Exact Score, BTTS, and O/U 2.5. Triggers payout and division updates. | ✅ |
 
-#### Flutter UI ✅
+#### Phase Flutter UI
 
 | File | Content | Status |
 | :--- | :--- | :--- |
@@ -280,7 +280,7 @@
 
 ### P9 Achievements
 
-#### Migrations ✅
+#### Phase Migrations
 
 | Migration | Content | Status |
 | :--- | :--- | :--- |
@@ -288,7 +288,7 @@
 | `0025_mission_logic.sql` | `track_activity` engine with triggers on Predictions, Chat, and Follows. `claim_mission_reward` RPC. | ✅ |
 | `0026_seed_engagement.sql` | Seeded initial football quizzes and tiered missions (Daily/Weekly). | ✅ |
 
-#### Flutter UI ✅
+#### Phase Flutter UI
 
 | File | Content | Status |
 | :--- | :--- | :--- |
@@ -306,13 +306,13 @@
 
 ### P10 Achievements
 
-#### Migrations ✅
+#### Phase Migrations
 
 | Migration | Content | Status |
 | :--- | :--- | :--- |
 | `0027_social_referral_logic.sql` | `referral_code` auto-generation for profiles. `apply_referral_code` RPC with anti-fraud logic. Referrer rewards linked to referee milestones. | ✅ |
 
-#### Flutter UI ✅
+#### Phase Flutter UI
 
 | File | Content | Status |
 | :--- | :--- | :--- |
@@ -329,7 +329,7 @@
 
 ### P11 Achievements
 
-#### Migrations ✅
+#### Phase Migrations
 
 | Migration | Content | Status |
 | :--- | :--- | :--- |
@@ -435,7 +435,7 @@ flutter run --dart-define=SUPABASE_URL=<url> --dart-define=SUPABASE_ANON_KEY=<ke
 
 ### P13 Achievements
 
-#### Migrations ✅
+#### Phase Migrations
 
 | Migration | Content | Status |
 | :--- | :--- | :--- |

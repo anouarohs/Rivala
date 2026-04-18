@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'onboarding_language_screen.dart';
-import 'onboarding_club_screen.dart';
 
 class OnboardingCountryScreen extends ConsumerStatefulWidget {
   const OnboardingCountryScreen({super.key});
@@ -74,10 +75,10 @@ class _OnboardingCountryScreenState
         leading: IconButton(
           icon:
               const Icon(Icons.arrow_back_ios, color: AppColors.foreground),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
         ),
         title: Text(
-          'Étape 2 / 4',
+          'onboarding.step_indicator'.tr(namedArgs: {'current': '2', 'total': '4'}),
           style: const TextStyle(
             color: AppColors.mutedForeground,
             fontSize: 13,
@@ -94,7 +95,7 @@ class _OnboardingCountryScreenState
             children: [
               const SizedBox(height: 8),
               Text(
-                'Ton pays',
+                'onboarding.country.title'.tr(),
                 style: TextStyle(
                   color: AppColors.foreground,
                   fontSize: 24,
@@ -103,7 +104,7 @@ class _OnboardingCountryScreenState
               ),
               const SizedBox(height: 4),
               Text(
-                'Pour des ligues et classements adaptés.',
+                'onboarding.country.subtitle'.tr(),
                 style: TextStyle(
                   color: AppColors.mutedForeground,
                   fontSize: 14,
@@ -114,7 +115,7 @@ class _OnboardingCountryScreenState
                 controller: _searchController,
                 style: const TextStyle(color: AppColors.foreground),
                 decoration: InputDecoration(
-                  hintText: 'Rechercher...',
+                  hintText: 'common.search'.tr(),
                   hintStyle:
                       const TextStyle(color: AppColors.mutedForeground),
                   filled: true,
@@ -200,11 +201,7 @@ class _OnboardingCountryScreenState
                   onPressed: selected == null
                       ? null
                       : () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const OnboardingClubScreen(),
-                            ),
-                          );
+                          context.push('/onboarding/club');
                         },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -215,9 +212,9 @@ class _OnboardingCountryScreenState
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'Continuer →',
-                    style: TextStyle(
+                  child: Text(
+                    'common.continue'.tr(),
+                    style: const TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                 ),

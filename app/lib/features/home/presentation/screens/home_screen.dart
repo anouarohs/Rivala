@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/matches_repository.dart';
@@ -144,11 +146,7 @@ class HomeScreen extends ConsumerWidget {
   }
 
   void _openDetail(BuildContext context, String matchId) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => MatchDetailScreen(matchId: matchId),
-      ),
-    );
+    context.push('/match/$matchId');
   }
 
   /// Group matches by localized date label
@@ -168,13 +166,8 @@ class HomeScreen extends ConsumerWidget {
       } else if (diff == 1) {
         label = 'home.tomorrow'.tr();
       } else {
-        final weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-        final months = [
-          'Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin',
-          'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'
-        ];
-        label =
-            '${weekdays[kickoff.weekday - 1]} ${kickoff.day} ${months[kickoff.month - 1]}';
+        // Localized date using Intl (integrated with easy_localization)
+        label = DateFormat('E d MMM', context.locale.toString()).format(kickoff);
       }
 
       grouped.putIfAbsent(label, () => []).add(m);
@@ -198,7 +191,6 @@ class _RivalaAppBar extends ConsumerWidget {
           Text(
             'RIVALA',
             style: TextStyle(
-              fontFamily: 'Inter',
               fontSize: 22,
               fontWeight: FontWeight.w900,
               letterSpacing: 4,

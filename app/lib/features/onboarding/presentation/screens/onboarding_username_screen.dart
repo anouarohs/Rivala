@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers/supabase_provider.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../../../auth/data/auth_repository.dart';
 import 'onboarding_language_screen.dart';
 
@@ -67,13 +70,13 @@ class _OnboardingUsernameScreenState
         username: trimmed,
         isChecking: false,
         isAvailable: available,
-        error: available ? null : 'Ce pseudo est déjà pris',
+        error: available ? null : 'onboarding.username.error_taken'.tr(),
       );
     } catch (e) {
       ref.read(_usernameCheckProvider.notifier).state = _UsernameCheckState(
         username: trimmed,
         isChecking: false,
-        error: 'Erreur de vérification',
+        error: 'common.error_generic'.tr(),
       );
     }
   }
@@ -109,7 +112,7 @@ class _OnboardingUsernameScreenState
 
       // Navigate to main app — router will handle this via authState listener
       if (mounted) {
-        Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
+        context.go('/');
       }
     } catch (e) {
       setState(() {
@@ -131,11 +134,11 @@ class _OnboardingUsernameScreenState
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: AppColors.foreground),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
         ),
-        title: const Text(
-          'Étape 4 / 4',
-          style: TextStyle(
+        title: Text(
+          'onboarding.step_indicator'.tr(namedArgs: {'current': '4', 'total': '4'}),
+          style: const TextStyle(
             color: AppColors.mutedForeground,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -152,8 +155,8 @@ class _OnboardingUsernameScreenState
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 8),
-                const Text(
-                  'Ton pseudo',
+                Text(
+                  'onboarding.username.title'.tr(),
                   style: TextStyle(
                     color: AppColors.foreground,
                     fontSize: 24,
@@ -161,8 +164,8 @@ class _OnboardingUsernameScreenState
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Unique, permanent. Choisis bien.',
+                Text(
+                  'onboarding.username.subtitle'.tr(),
                   style: TextStyle(
                     color: AppColors.mutedForeground,
                     fontSize: 14,
@@ -171,7 +174,7 @@ class _OnboardingUsernameScreenState
                 const SizedBox(height: 28),
                 // Username field
                 Text(
-                  'Pseudo *',
+                  'onboarding.username.label'.tr() + ' *',
                   style: TextStyle(
                     color: AppColors.secondaryForeground,
                     fontSize: 13,
@@ -226,16 +229,16 @@ class _OnboardingUsernameScreenState
                                 : null,
                   ),
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Requis';
+                    if (v == null || v.trim().isEmpty) return 'common.required'.tr();
                     if (v.trim().length < AppConstants.minUsernameLength) {
-                      return 'Minimum ${AppConstants.minUsernameLength} caractères';
+                      return 'onboarding.username.error_min'.tr(namedArgs: {'min': '${AppConstants.minUsernameLength}'});
                     }
                     if (v.trim().length > AppConstants.maxUsernameLength) {
-                      return 'Maximum ${AppConstants.maxUsernameLength} caractères';
+                      return 'onboarding.username.error_max'.tr(namedArgs: {'max': '${AppConstants.maxUsernameLength}'});
                     }
                     final validChars = RegExp(r'^[a-z0-9_]+$');
                     if (!validChars.hasMatch(v.trim().toLowerCase())) {
-                      return 'Lettres, chiffres et _ uniquement';
+                      return 'onboarding.username.error_format'.tr();
                     }
                     return null;
                   },
@@ -256,7 +259,7 @@ class _OnboardingUsernameScreenState
                 const SizedBox(height: 20),
                 // Display name field (optional)
                 Text(
-                  'Nom d\'affichage (optionnel)',
+                  'onboarding.displayName.label'.tr(),
                   style: TextStyle(
                     color: AppColors.secondaryForeground,
                     fontSize: 13,
@@ -269,7 +272,7 @@ class _OnboardingUsernameScreenState
                   style: const TextStyle(color: AppColors.foreground),
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
-                    hintText: 'Votre nom public',
+                    hintText: 'onboarding.displayName.hint'.tr(),
                     hintStyle:
                         const TextStyle(color: AppColors.mutedForeground),
                     filled: true,
@@ -288,7 +291,7 @@ class _OnboardingUsernameScreenState
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Si vide, ton pseudo sera utilisé.',
+                  'onboarding.displayName.subtitle'.tr(),
                   style: TextStyle(
                       color: AppColors.mutedForeground, fontSize: 12),
                 ),
@@ -328,9 +331,9 @@ class _OnboardingUsernameScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              '+500 Rivala Coins',
-                              style: TextStyle(
+                            Text(
+                              'onboarding.reward.coins'.tr(namedArgs: {'amount': '500'}),
+                              style: const TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 15,
@@ -338,8 +341,8 @@ class _OnboardingUsernameScreenState
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Offerts à l\'inscription pour commencer à parier.',
-                              style: TextStyle(
+                              'onboarding.reward.subtitle'.tr(),
+                              style: const TextStyle(
                                 color: AppColors.mutedForeground,
                                 fontSize: 12,
                               ),
@@ -373,8 +376,8 @@ class _OnboardingUsernameScreenState
                               color: AppColors.background,
                             ),
                           )
-                        : const Text(
-                            'Créer mon compte →',
+                        : Text(
+                            'onboarding.create_account'.tr(),
                             style: TextStyle(
                                 fontWeight: FontWeight.w700, fontSize: 16),
                           ),

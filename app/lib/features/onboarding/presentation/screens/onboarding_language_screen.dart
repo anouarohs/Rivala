@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../../../auth/presentation/widgets/rivala_logo.dart';
-import 'onboarding_country_screen.dart';
 
 // ─── Onboarding state ────────────────────────────────────────────────────────
 
@@ -72,7 +74,7 @@ class OnboardingLanguageScreen extends ConsumerWidget {
               const Center(child: RivalaLogo(showTagline: false)),
               const SizedBox(height: 48),
               Text(
-                'Choisis ta langue',
+                'onboarding.language.title'.tr(),
                 style: TextStyle(
                   color: AppColors.foreground,
                   fontSize: 24,
@@ -81,7 +83,7 @@ class OnboardingLanguageScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
               Text(
-                'Étape 1 / 4',
+                'onboarding.step_indicator'.tr(namedArgs: {'current': '1', 'total': '4'}),
                 style: TextStyle(
                   color: AppColors.mutedForeground,
                   fontSize: 13,
@@ -117,11 +119,7 @@ class OnboardingLanguageScreen extends ConsumerWidget {
                   onPressed: selected == null
                       ? null
                       : () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const OnboardingCountryScreen(),
-                            ),
-                          );
+                          context.push('/onboarding/country');
                         },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -132,9 +130,9 @@ class OnboardingLanguageScreen extends ConsumerWidget {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'Continuer →',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  child: Text(
+                    'common.continue'.tr(),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                 ),
               ),

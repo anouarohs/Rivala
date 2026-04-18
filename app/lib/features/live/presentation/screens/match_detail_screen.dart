@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/models/match.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -194,7 +195,7 @@ class _TopBar extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.arrow_back_ios_new,
                 color: AppColors.foreground, size: 20),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => context.pop(),
           ),
           Expanded(
             child: Column(
@@ -278,7 +279,6 @@ class _ScoreRow extends StatelessWidget {
                           color: AppColors.mutedForeground,
                           fontSize: 32,
                           fontWeight: FontWeight.w700,
-                          fontFamily: 'JetBrainsMono',
                         ),
                       ),
                     ),
@@ -329,7 +329,6 @@ class _BigScore extends StatelessWidget {
         color: AppColors.foreground,
         fontSize: 52,
         fontWeight: FontWeight.w900,
-        fontFamily: 'JetBrainsMono',
         height: 1,
       ),
     );
@@ -686,7 +685,7 @@ class _ErrorView extends StatelessWidget {
               alignment: Alignment.centerLeft,
               icon: const Icon(Icons.arrow_back_ios_new,
                   color: AppColors.foreground),
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => context.pop(),
             ),
             const Spacer(),
             const Icon(Icons.wifi_off,

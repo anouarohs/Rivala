@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'onboarding_language_screen.dart';
-import 'onboarding_username_screen.dart';
 
 class OnboardingClubScreen extends ConsumerStatefulWidget {
   const OnboardingClubScreen({super.key});
@@ -77,11 +78,11 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: AppColors.foreground),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
         ),
-        title: const Text(
-          'Étape 3 / 4',
-          style: TextStyle(
+        title: Text(
+          'onboarding.step_indicator'.tr(namedArgs: {'current': '3', 'total': '4'}),
+          style: const TextStyle(
             color: AppColors.mutedForeground,
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -96,25 +97,25 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 8),
-              const Text(
-                'Ton club de cœur',
-                style: TextStyle(
+              Text(
+                'onboarding.club.title'.tr(),
+                style: const TextStyle(
                   color: AppColors.foreground,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Optionnel — tu peux passer cette étape.',
-                style: TextStyle(color: AppColors.mutedForeground, fontSize: 14),
+              Text(
+                'onboarding.club.subtitle'.tr(),
+                style: const TextStyle(color: AppColors.mutedForeground, fontSize: 14),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _searchController,
                 style: const TextStyle(color: AppColors.foreground),
                 decoration: InputDecoration(
-                  hintText: 'Rechercher un club...',
+                  hintText: 'onboarding.club.search_hint'.tr(),
                   hintStyle:
                       const TextStyle(color: AppColors.mutedForeground),
                   filled: true,
@@ -207,15 +208,11 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
                             .read(onboardingStateProvider.notifier)
                             .update((s) =>
                                 s.copyWith(favoriteClubExternalId: ''));
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const OnboardingUsernameScreen(),
-                          ),
-                        );
+                        context.push('/onboarding/username');
                       },
-                      child: const Text(
-                        'Passer',
-                        style: TextStyle(color: AppColors.mutedForeground),
+                      child: Text(
+                        'common.skip'.tr(),
+                        style: const TextStyle(color: AppColors.mutedForeground),
                       ),
                     ),
                   ),
@@ -226,12 +223,7 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
                       height: 48,
                       child: ElevatedButton(
                         onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  const OnboardingUsernameScreen(),
-                            ),
-                          );
+                          context.push('/onboarding/username');
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
@@ -241,9 +233,9 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
                           ),
                           elevation: 0,
                         ),
-                        child: const Text(
-                          'Continuer →',
-                          style: TextStyle(
+                        child: Text(
+                          'common.continue'.tr(),
+                          style: const TextStyle(
                               fontWeight: FontWeight.w700, fontSize: 15),
                         ),
                       ),

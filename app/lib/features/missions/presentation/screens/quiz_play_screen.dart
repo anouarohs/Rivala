@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../data/missions_repository.dart';
 
 class QuizPlayScreen extends ConsumerStatefulWidget {
@@ -27,10 +29,10 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: Text(widget.quiz['title_fr'] ?? 'Quiz'),
+        title: Text(context.getLocalizedName(widget.quiz, 'title')),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
         ),
       ),
       body: Column(
@@ -53,7 +55,7 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    currentQ['text_fr'] ?? '',
+                    context.getLocalizedName(currentQ as Map<String, dynamic>, 'text'),
                     style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                   const SizedBox(height: 32),
@@ -168,8 +170,8 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
               child: ElevatedButton(
                 onPressed: () {
                   ref.invalidate(activeQuizzesProvider);
-                  Navigator.of(context).pop(); // dialog
-                  Navigator.of(context).pop(); // play screen
+                  context.pop(); // dialog
+                  context.pop(); // play screen
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,

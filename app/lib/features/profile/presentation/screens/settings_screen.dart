@@ -1,0 +1,190 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/theme/app_colors.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(
+          'settings.title'.tr(),
+          style: const TextStyle(
+            color: AppColors.foreground,
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.2,
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          _SectionHeader(title: 'settings.section_app'.tr()),
+          _SettingTile(
+            icon: Icons.language,
+            label: 'settings.language'.tr(),
+            trailing: Text(
+              _getLanguageName(context.locale.languageCode),
+              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+            ),
+            onTap: () => _showLanguagePicker(context),
+          ),
+          _SettingTile(
+            icon: Icons.notifications_none,
+            label: 'settings.notifications'.tr(),
+            trailing: Switch(
+              value: true,
+              onChanged: (v) {},
+              activeColor: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 32),
+          _SectionHeader(title: 'settings.section_about'.tr()),
+          _SettingTile(
+            icon: Icons.info_outline,
+            label: 'settings.about'.tr(),
+            onTap: () {},
+          ),
+          _SettingTile(
+            icon: Icons.description_outlined,
+            label: 'settings.terms'.tr(),
+            onTap: () {},
+          ),
+          const SizedBox(height: 40),
+          Center(
+            child: Text(
+              'Version 1.0.0 (MVP)',
+              style: TextStyle(color: AppColors.mutedForeground.withOpacity(0.5), fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getLanguageName(String code) {
+    switch (code) {
+      case 'fr': return 'Français';
+      case 'ar': return 'العربية';
+      case 'en': return 'English';
+      default: return 'Français';
+    }
+  }
+
+  void _showLanguagePicker(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 12),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.surface3, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(height: 24),
+            _LanguageOption(
+              label: 'Français',
+              isSelected: context.locale.languageCode == 'fr',
+              onTap: () {
+                context.setLocale(const Locale('fr'));
+                Navigator.pop(context);
+              },
+            ),
+            _LanguageOption(
+              label: 'العربية',
+              isSelected: context.locale.languageCode == 'ar',
+              onTap: () {
+                context.setLocale(const Locale('ar'));
+                Navigator.pop(context);
+              },
+            ),
+            _LanguageOption(
+              label: 'English',
+              isSelected: context.locale.languageCode == 'en',
+              onTap: () {
+                context.setLocale(const Locale('en'));
+                Navigator.pop(context);
+              },
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Text(
+        title.toUpperCase(),
+        style: const TextStyle(
+          color: AppColors.mutedForeground,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.5,
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingTile extends StatelessWidget {
+  const _SettingTile({required this.icon, required this.label, this.trailing, this.onTap});
+  final IconData icon;
+  final String label;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(color: AppColors.surface2, shape: BoxShape.circle),
+        child: Icon(icon, color: AppColors.foreground, size: 20),
+      ),
+      title: Text(label, style: const TextStyle(color: AppColors.foreground, fontSize: 15)),
+      trailing: trailing ?? const Icon(Icons.chevron_right, color: AppColors.surface3),
+      onTap: onTap,
+    );
+  }
+}
+
+class _LanguageOption extends StatelessWidget {
+  const _LanguageOption({required this.label, required this.isSelected, required this.onTap});
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(label, style: TextStyle(color: isSelected ? AppColors.primary : AppColors.foreground, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+      trailing: isSelected ? const Icon(Icons.check, color: AppColors.primary) : null,
+      onTap: onTap,
+    );
+  }
+}

@@ -117,5 +117,24 @@
   },
   "store": {
     "booster_empty": "Aucun booster disponible. Visite la boutique !"
+  },
+  "stat_card": {
+    "win_rate": "TAUX VICTOIRE",
+    "total_picks": "PRONOS",
+    "streak": "STREAK",
+    "rank": "RANG",
+    "coins_balance": "SOLDE"
+  },
+  "reward": {
+    "coins_earned": "+{amount} coins",
+    "xp_earned": "+{amount} XP",
+    "goal_scored": "BUT !",
+    "shot_saved": "ARRÊTÉ !",
+    "mission_complete": "Mission accomplie !"
+  },
+  "streak": {
+    "current": "🔥 {days} jours de streak !",
+    "bonus_today": "+{amount} bonus si tu joues aujourd'hui",
+    "progress": "{current}/{target} pour le badge"
   }
 }

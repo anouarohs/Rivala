@@ -134,5 +134,24 @@
   },
   "store": {
     "booster_empty": "لا يوجد مضاعفات متاحة. زر المتجر !"
+  },
+  "stat_card": {
+    "win_rate": "نسبة الفوز",
+    "total_picks": "التوقعات",
+    "streak": "السلسلة",
+    "rank": "الترتيب",
+    "coins_balance": "الرصيد"
+  },
+  "reward": {
+    "coins_earned": "+{amount} عملة",
+    "xp_earned": "+{amount} XP",
+    "goal_scored": "هدف!",
+    "shot_saved": "تصدى!",
+    "mission_complete": "اكتملت المهمة!"
+  },
+  "streak": {
+    "current": "🔥 {days} أيام من السلسلة!",
+    "bonus_today": "+{amount} بونص إذا لعبت اليوم",
+    "progress": "{current}/{target} للحصول على الشارة"
   }
 }

@@ -74,7 +74,7 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 | P24 | #11-12 | The Rival Wheel (Centered 3D & Immersive UX) |
 | P25 | #13 | Global UHD Polishing (Final High-Fid pass) |
 | P26 | #14-17 | Store Readiness & ASO (Android/iOS SEO, Deep Links) |
-| P27 | #18 | Admin Ops & Marketplace Foundation (Fraud Detection) |
+| P27 | #18 | UHD Visual Overhaul & Dopamine Layer (verified) |
 
 ---
 

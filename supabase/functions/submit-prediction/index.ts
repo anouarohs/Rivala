@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 /**
  * submit-prediction Edge Function
  *
@@ -45,7 +47,6 @@ const BASE_MULTIPLIERS: Record<PickType, number> = {
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
-// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   // CORS preflight
   const corsResp = handleCors(req)

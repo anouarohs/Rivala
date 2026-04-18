@@ -505,3 +505,82 @@ flutter run --dart-define=SUPABASE_URL=<url> --dart-define=SUPABASE_ANON_KEY=<ke
 - **Consistency**: Verified multi-language support (AR/FR/EN) across the entire application navigation and content surfaces.
 
 ---
+
+## Sprint P16 — Stability & Financial Hardening ✅ COMPLETE
+
+**Dates**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P16 Achievements ✅
+
+- **Schema Safety**: Renamed `coins` to `coins_balance` across all financial RPCs (`settle_prediction_v3`, `debit_coins_for_prediction`, etc.) for strict ledger consistency.
+- **Security Audit**: Financial logic remains strictly server-side (Supabase Edge Functions + Security Definer RPCs).
+
+---
+
+## Sprint P17 — Tipster Hub & High-Fidelity UX ✅ COMPLETE
+
+**Dates**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P17 Achievements ✅
+
+- **TipsterProfileScreen**: Implemented a standalone, premium profile view for tipsters with Stats, Hero, and Follow/Unfollow context.
+- **Navigation**: Integrated `/predict/tipster/:id` routing in `app_router.dart`.
+
+---
+
+## Sprint P18 — Dopamine Core & Social Retention ✅ COMPLETE
+
+**Dates**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P18 Achievements ✅
+
+- **Country War**: Launched a live horizontal leaderboard on Home tracking weekly points by country flags.
+- **Retention Alerts**: Created `compute-rival-alerts` Edge Function for "Streak Danger" (20h window) and "Rival Overtake" notifications.
+- **Celebration**: Added division promotion animations with full-screen confetti and haptics in the Profile view.
+
+---
+
+## Sprint P19 — Vocabulary & Anti-Casino Branding ✅ COMPLETE
+
+**Dates**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P19 Achievements ✅
+
+- **Language Audit**: Purged all gambling-related terms (Stake, Bet, Mise) from FR, AR, and EN translation files.
+- **Standardization**: Replaced with Sports-Social terms: **Défi (Challenge)** and **Prono (Pick)**.
+- **UI Localization**: Fully localized the `BoosterSelector` and mission headers.
+
+---
+
+## Sprint P20 — Final Audit & Stabilization ✅ COMPLETE
+
+**Dates**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P20 Achievements ✅
+
+- **Crash Fix**: Created stub font assets in `assets/fonts/` to prevent Flutter startup failure.
+- **Rival Logic**: Implemented `get_recent_rank_overtakes` RPC for the automated retention engine.
+- **Final Audit**: SPRINT.md synchronized with current codebase state.
+
+---
+
+## Sprint P21 — Termination & Stabilization ✅ COMPLETE
+
+**Dates**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P21 Achievements ✅
+
+- **Hardening**: Added `deno.ns` references to all Edge Functions to resolve linter/runtime noise.
+- **Branding Sync**: Performed a second pass on hardcoded notification strings to enforce the **Anti-Casino Lexicon** (Challenge/Prono).
+- **Schema Resilience**: Fixed column name mismatch in `send-push-notification` (`language_pref`).
+- **Doc Sync**: All roadmap and blueprint files (CLAUDE.md, SPRINT.md, TODO.md) are now fully synchronized with the 1.0 codebase.
+
+---
+
+# 🚀 PROJECT STATUS: LAUNCH READY — MVP STABILIZED (V1.0)

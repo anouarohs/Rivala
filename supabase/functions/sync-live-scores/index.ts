@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 // Edge Function: sync-live-scores
 // Schedule: every 20 seconds via Supabase Realtime broadcast / external cron
 // Purpose: Poll API-Football for live match updates, push changes via
@@ -11,11 +13,8 @@
 // Deploy: supabase functions deploy sync-live-scores
 // External cron: call this endpoint every 20s (e.g. pg_cron via a wrapper)
 
-// @ts-ignore: Deno remote import
 import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-// @ts-ignore: Deno remote import
 import { createAdminClient, getFeatureFlag } from '../_shared/auth.ts'
-// @ts-ignore: Deno remote import
 import {
   getApiFootballClient,
   mapApiStatusToDb,
@@ -268,7 +267,6 @@ async function syncImminentMatches(
 
 // ─── Main handler ────────────────────────────────────────────────────────────
 
-// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   const corsRes = handleCors(req)
   if (corsRes) return corsRes

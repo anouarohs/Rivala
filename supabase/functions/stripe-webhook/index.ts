@@ -1,22 +1,17 @@
-// @ts-ignore: Deno remote import
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-// @ts-ignore: Deno remote import
+/// <reference lib="deno.ns" />
+
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-// @ts-ignore: Deno remote import
 import Stripe from 'https://esm.sh/stripe@12.0.0?target=deno'
 import { handleCors } from '../_shared/cors.ts'
 
-// @ts-ignore: Deno is global in Supabase
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
   apiVersion: '2022-11-15',
   httpClient: Stripe.createFetchHttpClient(),
 })
 
-// @ts-ignore: Deno is global in Supabase
 const endpointSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? ''
 
-// @ts-ignore: Deno is global in Supabase
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleCors(req)
 
   const signature = req.headers.get('stripe-signature')
@@ -35,9 +30,7 @@ serve(async (req) => {
 
       if (bookingId) {
         const supabase = createClient(
-          // @ts-ignore: Deno is global in Supabase
           Deno.env.get('SUPABASE_URL') ?? '',
-          // @ts-ignore: Deno is global in Supabase
           Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
         )
 

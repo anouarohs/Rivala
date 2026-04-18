@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 /**
  * create-match-room Edge Function
  *
@@ -11,12 +13,9 @@
  * - Activates 30min before kickoff (handled client-side or by a separate cron).
  */
 
-// @ts-ignore: Deno remote import
 import { corsHeaders, handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-// @ts-ignore: Deno remote import
 import { createAdminClient, requireAdmin } from '../_shared/auth.ts'
 
-// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   const corsResp = handleCors(req)
   if (corsResp) return corsResp

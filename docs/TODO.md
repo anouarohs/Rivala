@@ -118,15 +118,46 @@
 - [x] Final UI/UX Sweep (Empty states, Localization)
 - [x] Production environment verification (Stripe/Firebase infrastructure)
 
-### P16 — Launch Day ✅
+### P17 — Tipster Hub & High-Fidelity UX ✅
 
-- [x] Production build verification
-- [x] Public launch signaling
-- [x] Documentation final sync
+- [x] Standing TipsterProfileScreen with full stats context
+- [x] Unified router integration for tipster deep-links
+- [x] Hero/Avatar role-based styling
 
-- [ ] Advanced Anti-Fraud Analytics
-- [ ] Marketing Dashboard for Admins
-- [ ] Subscription Tiers (Stripe)
+### P18 — Social Retention & Dopamine ✅
+
+- [x] Country War: Weekly competition leaderboard by flag
+- [x] Rank Overtake detection (Psychological RETENTION)
+- [x] "Streak Danger" 4h alerts (Loss Aversion triggers)
+- [x] Division Promotion animations & Haptics
+
+### P19 — Vocabulary & Anti-Casino Branding ✅
+
+- [x] **Lexical Purge**: Removed Stake, Bet, Mise from all EN/FR/AR assets
+- [x] Language standardization: **Challenge (Défi)** and **Pick (Prono)**
+- [x] Localized BoosterSelector headers
+
+### P20 — Final Launch Audit ✅
+
+- [x] **Startup Hardening**: Font asset stubs to prevent build crashes
+- [x] **DB Alignment**: `coins_balance` naming consistency
+- [x] **Final Logic**: `get_recent_rank_overtakes` RPC for social engine
+
+### P21 — Termination & Stabilization ✅
+
+- [x] Edge Function Deno namespace hardening
+- [x] Schema fix for `send-push-notification` (`language_pref`)
+- [x] Final Documentation Audit (Sync with RIVALA_CLAUDE.md)
+- [x] **LAUNCH READY — MVP V1.0**
+
+---
+
+## 🚀 Post-Launch Roadmap
+
+- [ ] Advanced Anti-Fraud Analytics (Market concentration depth)
+- [ ] Admin Ops Dashboard (Web-based control plane)
+- [ ] Subscription Tiers (Stripe Recurring)
+- [ ] Multi-Match "Accumulator" Challenges (v1.5)
 
 ---
 
@@ -139,4 +170,4 @@
 
 ## Bugs
 
-- None known.
+- None known. Stable for production launch.

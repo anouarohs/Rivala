@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 /**
  * moderate-message Edge Function
  *
@@ -12,9 +14,7 @@
  *   5. If hate/harassment → user is_shadow_banned=true + admin review
  */
 
-// @ts-ignore: Deno remote import
 import { corsHeaders, handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-// @ts-ignore: Deno remote import
 import { createAdminClient } from '../_shared/auth.ts'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -35,7 +35,6 @@ interface MistralModerationResult {
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
-// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   const corsResp = handleCors(req)
   if (corsResp) return corsResp
@@ -103,7 +102,6 @@ Deno.serve(async (req: Request) => {
     }
 
     // ── 3. Mistral Moderation API ──
-    // @ts-ignore: Deno is global in Supabase
     const mistralApiKey = Deno.env.get('MISTRAL_API_KEY')
     if (!mistralApiKey) {
       // Gracefully skip moderation if key not configured

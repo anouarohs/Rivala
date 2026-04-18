@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 // Edge Function: sync-fixtures
 // Schedule: every hour via Supabase cron (pg_cron)
 // Purpose: Pull fixtures for the next 7 days from API-Football,
@@ -6,11 +8,8 @@
 // Deploy: supabase functions deploy sync-fixtures
 // Invoke manually: supabase functions invoke sync-fixtures
 
-// @ts-ignore: Deno remote import
 import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-// @ts-ignore: Deno remote import
 import { createAdminClient, getFeatureFlag } from '../_shared/auth.ts'
-// @ts-ignore: Deno remote import
 import {
   getApiFootballClient,
   mapApiStatusToDb,
@@ -142,7 +141,6 @@ async function recordQuotaUsage(
 
 // ─── Main handler ─────────────────────────────────────────────────────────
 
-// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   // CORS preflight
   const corsRes = handleCors(req)

@@ -75,3 +75,6 @@ coverage/
 *.pid
 *.seed
 *.pid.lock
+
+# SDK Clones
+flutter/

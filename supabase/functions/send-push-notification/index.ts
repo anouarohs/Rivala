@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 // Edge Function: send-push-notification
 // Purpose: Dispatches FCM push notifications to specific users.
 // Logic: Fetches all active tokens for a user, resolves localized content, and calls FCM v1 API.
@@ -8,7 +10,6 @@ import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
 // FCM v1 API Endpoint (Placeholder)
 // const FCM_URL = "https://fcm.googleapis.com/v1/projects/[PROJECT_ID]/messages:send";
 
-// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   const corsRes = handleCors(req)
   if (corsRes) return corsRes
@@ -29,12 +30,12 @@ Deno.serve(async (req: Request) => {
     // 1. Fetch user language profile
     const { data: profile, error: profileErr } = await adminClient
       .from('profiles')
-      .select('language')
+      .select('language_pref')
       .eq('id', user_id)
       .single()
 
     if (profileErr) throw profileErr
-    const lang = profile?.language || 'fr'
+    const lang = profile?.language_pref || 'fr'
 
     // 2. Resolve localized content
     const title = lang === 'ar' ? title_ar : (lang === 'en' ? title_en : title_fr)

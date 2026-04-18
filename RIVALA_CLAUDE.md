@@ -8,7 +8,7 @@
 >
 > **Destinataires** : Claude Code, Codex (GPT-5), Cursor, Grok Code, tout agent qui code ce projet.
 
-**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.1 · **Sprint courant** : `P16 — Launch Day` · **HEAD** : `feat(Rivala): MVP 1.0.0 LAUNCHED`
+**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.2 · **Sprint courant** : `P21 — Termination & Stabilization` · **HEAD** : `feat(Rivala): MVP 1.0.0 STABILIZED`
 
 ---
 
@@ -18,10 +18,10 @@
 
 ## 0.1 Current truth (2026-04-18)
 
-- **HEAD** : `feat(P16): MVP LAUNCH COMPLETE`
+- **HEAD** : `feat(P21): MVP STABILIZATION COMPLETE`
 - **Branche** : `main`
-- **Sprint courant** : `P16 — Launch Day` (Complete)
-- **Sprint précédent** : `P15 — Launch Prep`
+- **Sprint courant** : `P21 — Termination & Stabilization` (Complete)
+- **Sprint précédent** : `P16 — Launch Day`
 - **Launch date target** : `2026-04-18` (MVP RELEASED)
 
 ## 0.2 Runtime truth
@@ -64,6 +64,11 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 | P14 | — | Push Notifications (FCM Integration) (complete) |
 | P15 | — | Launch Prep & Production Verification (complete) |
 | P16 | — | MVP LAUNCH DAY (officially released) |
+| P17 | — | Tipster Hub & High-Fid UX (complete) |
+| P18 | — | Social Retention & Psychology (complete) |
+| P19 | — | Anti-Casino Lexical Purge (complete) |
+| P20 | — | Final Launch Audit & Fixes (complete) |
+| P21 | — | Termination & Stabilization (complete) |
 
 ---
 

@@ -1,6 +1,6 @@
+/// <reference lib="deno.ns" />
+
 // Edge Function: settle-predictions
-// Purpose: Automated resolution of pending predictions based on match results.
-// Deploy: supabase functions deploy settle-predictions
 
 import { createAdminClient } from '../_shared/auth.ts'
 import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
@@ -96,13 +96,13 @@ Deno.serve(async (req: Request) => {
 
       // -- NOTIFICATION --
       try {
-        const titleFr = isWin ? 'Pronostic Gagné ! 🏆' : 'Pronostic Terminé'
+        const titleFr = isWin ? 'Prono Gagné ! 🏆' : 'Prono Terminé'
         const titleAr = isWin ? 'تم فوز توقعك! 🏆' : 'انتهى التوقع'
-        const titleEn = isWin ? 'Prediction Won! 🏆' : 'Prediction Settled'
+        const titleEn = isWin ? 'Pick Won! 🏆' : 'Pick Settled'
         
-        const bodyFr = isWin ? `Félicitations ! Tu as gagné ${payoutCoins} coins.` : `Dommage ! Rivala Protect t'a remboursé 10% de ta mise.`
-        const bodyAr = isWin ? `مبروك! لقد ربحت ${payoutCoins} كوينز.` : `حظ أوفر! حماية ريفالا استردت لك 10% من رهانك.`
-        const bodyEn = isWin ? `Congrats! You won ${payoutCoins} coins.` : `Better luck next time! Rivala Protect refunded 10% of your stake.`
+        const bodyFr = isWin ? `Félicitations ! Tu as gagné ${payoutCoins} coins.` : `Dommage ! Rivala Protect t'a remboursé 10% de ton défi.`
+        const bodyAr = isWin ? `مبروك! لقد ربحت ${payoutCoins} كوينز.` : `حظ أوفر! حماية ريفالا استردت لك 10% من تحديك.`
+        const bodyEn = isWin ? `Congrats! You won ${payoutCoins} coins.` : `Better luck next time! Rivala Protect refunded 10% of your challenge.`
 
         await adminClient.functions.invoke('send-push-notification', {
           body: {

@@ -4,11 +4,11 @@ Ce journal trace les missions de stabilisation du repo Rivala. Chaque mission es
 
 ---
 
-## 🟢 Pass 1 : Stabilisation Structurelle
+## 🟢 P22 : Stabilisation Structurelle
 **Statut** : ✅ COMPLETE (2026-04-18)  
 **Objectif** : Atteindre un état "Zero Error" sur `flutter analyze` et unifié sur `RivalaMatch`.
 
-### 📜 Commits de la Passe 1
+### 📜 Commits de la P22
 
 1. **[COMMIT #1]** : `refactor(core): rename Match to RivalaMatch and stabilize core theme/localization`
     - **Impact** : Résolution du conflit de nommage global avec Dart.

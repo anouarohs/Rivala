@@ -8,7 +8,7 @@
 >
 > **Destinataires** : Claude Code, Codex (GPT-5), Cursor, Grok Code, tout agent qui code ce projet.
 
-**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.3 · **Sprint courant** : `Stabilization — Pass 1` · **HEAD** : `feat(stabilization): Pass 1 Complete (0-errors)`
+**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.3 · **Sprint courant** : `Stabilization — P22` · **HEAD** : `feat(stabilization): P22 Complete (0-errors)`
 
 ---
 
@@ -18,9 +18,9 @@
 
 ## 0.1 Current truth (2026-04-18)
 
-- **HEAD** : `feat(stabilization): Pass 1 Complete (0-errors)`
+- **HEAD** : `feat(stabilization): P22 Complete (0-errors)`
 - **Branche** : `main`
-- **Sprint courant** : `Stabilization — Pass 1` (✅ COMPLETE)
+- **Sprint courant** : `Stabilization — P22` (✅ COMPLETE)
 - **Sprint précédent** : `P21 — Termination & Stabilization`
 - **Launch date target** : `2026-04-18` (STABILIZATION IN PROGRESS)
 
@@ -69,7 +69,7 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 | P19 | — | Anti-Casino Lexical Purge (complete) |
 | P20 | — | Final Launch Audit & Fixes (complete) |
 | P21 | — | Termination & Stabilization (complete) |
-| PASS 1 | #1-7 | Structural Stabilization Pass (✅ 0-errors, Match unified) |
+| P22 | #1-7 | Structural Stabilization (✅ 0-errors, Match unified) |
 
 ---
 

@@ -44,7 +44,7 @@ cd rivala
 - [ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Technical architecture
 - [DB_SCHEMA.md](./docs/DB_SCHEMA.md) — Database schema
 - [SPRINT.md](./docs/SPRINT.md) — Current sprint status
-- [STABILIZATION_LOG.md](./docs/STABILIZATION_LOG.md) — Stabilization progress (Pass 1 complete)
+- [STABILIZATION_LOG.md](./docs/STABILIZATION_LOG.md) — Stabilization progress (P22 complete)
 
 ## 🎨 Brand
 
@@ -79,5 +79,5 @@ Proprietary — All rights reserved
 ---
 
 **Version**: 0.2.0-stabilized  
-**Sprint**: Stabilization — Pass 1 (✅ Complete)  
+**Sprint**: Stabilization — P22 (✅ Complete)  
 **Target Launch**: 2026-06-01

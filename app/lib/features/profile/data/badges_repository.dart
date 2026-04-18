@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/supabase_provider.dart';
 
-class Badge {
+class RivalaBadge {
   final String id;
   final String code;
   final String name;
@@ -11,7 +11,7 @@ class Badge {
   final bool isEarned;
   final DateTime? earnedAt;
 
-  Badge({
+  RivalaBadge({
     required this.id,
     required this.code,
     required this.name,
@@ -22,8 +22,8 @@ class Badge {
     this.earnedAt,
   });
 
-  factory Badge.fromJson(Map<String, dynamic> json, {bool isEarned = false, DateTime? earnedAt}) {
-    return Badge(
+  factory RivalaBadge.fromJson(Map<String, dynamic> json, {bool isEarned = false, DateTime? earnedAt}) {
+    return RivalaBadge(
       id: json['id'],
       code: json['code'],
       name: json['name_fr'] ?? json['name_en'] ?? '',
@@ -40,7 +40,7 @@ class BadgesRepository {
   BadgesRepository(this._client);
   final dynamic _client;
 
-  Future<List<Badge>> getAllBadgesWithStatus(String userId) async {
+  Future<List<RivalaBadge>> getAllBadgesWithStatus(String userId) async {
     // 1. Fetch all active badges
     final badgesRes = await _client.from('badges').select('*').eq('is_active', true);
     final List<dynamic> allBadgesData = badgesRes as List<dynamic>;
@@ -56,7 +56,7 @@ class BadgesRepository {
     return allBadgesData.map((json) {
       final badgeId = json['id'];
       final isEarned = earnedMap.containsKey(badgeId);
-      return Badge.fromJson(json, isEarned: isEarned, earnedAt: earnedMap[badgeId]);
+      return RivalaBadge.fromJson(json, isEarned: isEarned, earnedAt: earnedMap[badgeId]);
     }).toList();
   }
 }
@@ -65,6 +65,6 @@ final badgesRepositoryProvider = Provider<BadgesRepository>((ref) {
   return BadgesRepository(ref.watch(supabaseClientProvider));
 });
 
-final userBadgesProvider = FutureProvider.family<List<Badge>, String>((ref, userId) {
+final userBadgesProvider = FutureProvider.family<List<RivalaBadge>, String>((ref, userId) {
   return ref.watch(badgesRepositoryProvider).getAllBadgesWithStatus(userId);
 });

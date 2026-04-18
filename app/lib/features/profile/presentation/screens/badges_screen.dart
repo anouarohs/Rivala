@@ -116,14 +116,14 @@ class _SectionHeader extends StatelessWidget {
 
 class _BadgeItem extends StatelessWidget {
   const _BadgeItem({required this.badge});
-  final Badge badge;
+  final RivalaBadge badge;
 
   @override
   Widget build(BuildContext context) {
     final opacity = badge.isEarned ? 1.0 : 0.3;
     
     return GestureDetector(
-      onTap: () => _showBadgeDetail(context),
+      onTap: () => _showRivalaBadgeDetail(context),
       child: Column(
         children: [
           Expanded(
@@ -192,21 +192,21 @@ class _BadgeItem extends StatelessWidget {
     }
   }
 
-  void _showBadgeDetail(BuildContext context) {
+  void _showRivalaBadgeDetail(BuildContext context) {
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.surface2,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => _BadgeDetailSheet(badge: badge),
+      builder: (context) => _RivalaBadgeDetailSheet(badge: badge),
     );
   }
 }
 
-class _BadgeDetailSheet extends StatelessWidget {
-  const _BadgeDetailSheet({required this.badge});
-  final Badge badge;
+class _RivalaBadgeDetailSheet extends StatelessWidget {
+  const _RivalaBadgeDetailSheet({required this.badge});
+  final RivalaBadge badge;
 
   @override
   Widget build(BuildContext context) {

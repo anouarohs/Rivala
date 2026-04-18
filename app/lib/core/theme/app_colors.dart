@@ -12,6 +12,8 @@ class AppColors {
   static const Color surface3 = Color(0xFF0D1924);
   static const Color surface = surface2;
   static const Color surfaceHover = Color(0xFF15242F);
+  static const Color border = Color(0xFF1A2A37);
+  static const Color borderVariant = Color(0xFF243A4B);
 
   // Foregrounds
   static const Color foreground = Color(0xFFE6EAEE);

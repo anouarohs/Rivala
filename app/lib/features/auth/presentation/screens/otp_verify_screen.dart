@@ -138,9 +138,9 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.loss.withOpacity(0.1),
+                    color: AppColors.loss.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.loss.withOpacity(0.3)),
+                    border: Border.all(color: AppColors.loss.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     authState.error!,
@@ -264,7 +264,7 @@ class _DigitField extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(
                 color: isError
-                    ? AppColors.loss.withOpacity(0.5)
+                    ? AppColors.loss.withValues(alpha: 0.5)
                     : AppColors.surfaceHover,
                 width: 1,
               ),

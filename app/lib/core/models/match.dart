@@ -1,6 +1,6 @@
 /// Match domain model — maps 1:1 to the matches table
-class Match {
-  const Match({
+class RivalaMatch {
+  const RivalaMatch({
     required this.id,
     required this.externalId,
     required this.status,
@@ -58,9 +58,9 @@ class Match {
   final String? leagueLogo;
   final int? apiLeagueId;
 
-  factory Match.fromJson(Map<String, dynamic> json) {
+  factory RivalaMatch.fromJson(Map<String, dynamic> json) {
     final status = json['status'] as String? ?? 'scheduled';
-    return Match(
+    return RivalaMatch(
       id: json['id'] as String,
       externalId: (json['external_id'] ?? '').toString(),
       status: status,
@@ -91,14 +91,14 @@ class Match {
     );
   }
 
-  Match copyWith({
+  RivalaMatch copyWith({
     int? homeScore,
     int? awayScore,
     int? minute,
     String? status,
   }) {
     final s = status ?? this.status;
-    return Match(
+    return RivalaMatch(
       id: id,
       externalId: externalId,
       status: s,

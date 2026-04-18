@@ -393,9 +393,9 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _ActionList extends StatelessWidget {
+class _ActionList extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
         _ActionTile(

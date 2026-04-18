@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../models/match.dart';
+import 'package:rivala/core/models/match.dart';
 import '../models/chat_room.dart';
 
 extension LocalizationContext on BuildContext {
@@ -17,21 +17,21 @@ extension LocalizationContext on BuildContext {
     return model['${baseKey}_en'] as String? ?? model[baseKey] as String? ?? '';
   }
 
-  String getLocalizedHomeTeamName(Match match) {
+  String getLocalizedHomeTeamName(RivalaMatch match) {
     final code = languageCode;
     if (code == 'ar') return match.homeTeamNameAr ?? match.homeTeamNameEn ?? '';
     if (code == 'fr') return match.homeTeamNameFr ?? match.homeTeamNameEn ?? '';
     return match.homeTeamNameEn ?? '';
   }
 
-  String getLocalizedAwayTeamName(Match match) {
+  String getLocalizedAwayTeamName(RivalaMatch match) {
     final code = languageCode;
     if (code == 'ar') return match.awayTeamNameAr ?? match.awayTeamNameEn ?? '';
     if (code == 'fr') return match.awayTeamNameFr ?? match.awayTeamNameEn ?? '';
     return match.awayTeamNameEn ?? '';
   }
 
-  String getLocalizedLeagueName(Match match) {
+  String getLocalizedLeagueName(RivalaMatch match) {
     final code = languageCode;
     if (code == 'ar') return match.leagueNameAr ?? match.leagueNameEn ?? '';
     if (code == 'fr') return match.leagueNameFr ?? match.leagueNameEn ?? '';

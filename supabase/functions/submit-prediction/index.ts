@@ -25,7 +25,7 @@ interface RequestBody {
   pick_type: PickType
   pick_value: Record<string, unknown>
   stake_coins: number
-  booster_multiplier: number // 1 | 2 | 3
+  inventory_item_id?: string // [P11] Optional: use an item from store inventory
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -35,19 +35,13 @@ const MIN_STAKE = 10
 const MAX_STAKE = 1000
 const LOCK_MINUTES = 5
 
-// Booster coin costs
-const BOOSTER_COSTS: Record<number, number> = { 1: 0, 2: 50, 3: 150 }
-
-// Approximate reward multipliers (snapshot — real odds come from API-Football)
+// Approximate reward multipliers
 const BASE_MULTIPLIERS: Record<PickType, number> = {
   pred_1x2: 2.0,
   pred_exact_score: 8.0,
   pred_ou25: 1.8,
   pred_btts: 1.75,
 }
-
-// Signup bonus (must match 0007_economy.sql seed)
-const SIGNUP_BONUS = 500
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
@@ -73,7 +67,7 @@ Deno.serve(async (req: Request) => {
       return errorResponse('Invalid JSON body')
     }
 
-    const { match_id, pick_type, pick_value, stake_coins, booster_multiplier } = body
+    const { match_id, pick_type, pick_value, stake_coins, inventory_item_id } = body
 
     if (!match_id || typeof match_id !== 'string') {
       return errorResponse('match_id requis')
@@ -84,18 +78,40 @@ Deno.serve(async (req: Request) => {
     if (!Number.isInteger(stake_coins) || stake_coins < MIN_STAKE || stake_coins > MAX_STAKE) {
       return errorResponse(`stake_coins doit être entre ${MIN_STAKE} et ${MAX_STAKE}`)
     }
-    if (![1, 2, 3].includes(booster_multiplier)) {
-      return errorResponse('booster_multiplier doit être 1, 2 ou 3')
+
+    // ── 3. Handle Booster from Inventory ──
+    let boosterMultiplier = 1.0;
+    if (inventory_item_id) {
+       // Validate ownership and type
+       const { data: inv, error: invErr } = await admin
+         .from('user_inventory')
+         .select('id, quantity, store_items(item_type, metadata)')
+         .eq('id', inventory_item_id)
+         .eq('user_id', user.id)
+         .single();
+       
+       if (invErr || !inv || inv.quantity <= 0) {
+         return errorResponse('Booster introuvable dans ton inventaire');
+       }
+       if (inv.store_items.item_type !== 'booster') {
+         return errorResponse('Cet objet n''est pas un booster');
+       }
+       
+       boosterMultiplier = (inv.store_items.metadata as any).multiplier ?? 1.0;
+       
+       // Consume item
+       if (inv.quantity > 1) {
+         await admin.from('user_inventory').update({ quantity: inv.quantity - 1 }).eq('id', inv.id);
+       } else {
+         await admin.from('user_inventory').delete().eq('id', inv.id);
+       }
     }
 
-    const boosterCost = BOOSTER_COSTS[booster_multiplier] ?? 0
-    const totalCost = stake_coins + boosterCost
-
-    // ── 3. Validate pick_value shape ──
+    // ── 4. Validate pick_value shape ──
     const pickError = validatePickValue(pick_type, pick_value)
     if (pickError) return errorResponse(pickError)
 
-    // ── 4. Load match — check it exists and is not locked ──
+    // ── 5. Load match ──
     const { data: match, error: matchErr } = await admin
       .from('matches')
       .select('id, status, kickoff_at')
@@ -115,34 +131,26 @@ Deno.serve(async (req: Request) => {
       return errorResponse('Les prédictions sont fermées (moins de 5 min avant le coup d\'envoi)')
     }
 
-    // ── 5. Atomic debit via DB function (avoids race conditions) ──
-    // We use a Postgres function to do SELECT FOR UPDATE + debit atomically.
-    // If coins are insufficient, the function raises an exception.
+    // ── 6. Atomic debit ──
     const { data: debitResult, error: debitErr } = await admin.rpc('debit_coins_for_prediction', {
       p_user_id: user.id,
-      p_amount: totalCost,
+      p_amount: stake_coins,
       p_match_id: match_id,
     })
 
     if (debitErr) {
-      // Function raises RAISE EXCEPTION for insufficient coins
-      const msg = debitErr.message ?? ''
-      if (msg.includes('insufficient_coins') || msg.includes('solde')) {
-        return errorResponse('Solde de pièces insuffisant')
-      }
-      console.error('[submit-prediction] debit error:', debitErr)
-      return errorResponse('Erreur lors du débit de pièces')
+      return errorResponse('Solde de pièces insuffisant')
     }
 
     const balanceAfter: number = debitResult as number
 
-    // ── 6. Compute potential reward ──
+    // ── 7. Compute reward ──
     const oddsSnapshot = (match as Record<string, unknown>)['odds_snapshot'] as Record<string, number> | null
     const baseMultiplier = getOddsForPick(pick_type, pick_value, oddsSnapshot) ?? BASE_MULTIPLIERS[pick_type]
-    const potentialReward = Math.round(stake_coins * baseMultiplier * booster_multiplier)
-    const difficultyScore = 1 - (1 / baseMultiplier) // 0–1: higher odds = higher difficulty
+    const potentialReward = Math.round(stake_coins * baseMultiplier * boosterMultiplier)
+    const difficultyScore = 1 - (1 / baseMultiplier)
 
-    // ── 7. Insert prediction (UNIQUE guard: one pick per type per match per user) ──
+    // ── 8. Insert prediction ──
     const { data: prediction, error: predErr } = await admin
       .from('predictions')
       .insert({
@@ -151,7 +159,7 @@ Deno.serve(async (req: Request) => {
         pick_type,
         pick_value,
         stake_coins,
-        booster_multiplier,
+        booster_multiplier: boosterMultiplier,
         potential_reward: potentialReward,
         difficulty_score: difficultyScore,
         odds_snapshot: baseMultiplier,

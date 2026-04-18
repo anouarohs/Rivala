@@ -17,7 +17,7 @@ class PredictionRepository {
     required String pickType,
     required Map<String, dynamic> pickValue,
     required int stakeCoins,
-    required int boosterMultiplier, // 1 | 2 | 3
+    String? inventoryItemId, // [P11] Optional: item from user inventory
   }) async {
     try {
       final result = await _client.functions.invoke(
@@ -27,7 +27,7 @@ class PredictionRepository {
           'pick_type': pickType,
           'pick_value': pickValue,
           'stake_coins': stakeCoins,
-          'booster_multiplier': boosterMultiplier,
+          'inventory_item_id': inventoryItemId,
         },
       );
 
@@ -160,7 +160,7 @@ class PredictionSubmitNotifier
     required String pickType,
     required Map<String, dynamic> pickValue,
     required int stakeCoins,
-    required int boosterMultiplier,
+    String? inventoryItemId,
   }) async {
     state = const PredictionSubmitState(isLoading: true);
     try {
@@ -169,7 +169,7 @@ class PredictionSubmitNotifier
         pickType: pickType,
         pickValue: pickValue,
         stakeCoins: stakeCoins,
-        boosterMultiplier: boosterMultiplier,
+        inventoryItemId: inventoryItemId,
       );
       state = PredictionSubmitState(submitted: prediction);
       return true;

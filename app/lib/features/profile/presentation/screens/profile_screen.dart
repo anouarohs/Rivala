@@ -8,6 +8,8 @@ import 'badges_screen.dart';
 import 'divisions_screen.dart';
 import '../../../../core/models/tipster_profile.dart';
 import '../../missions/presentation/screens/missions_screen.dart';
+import '../../store/presentation/screens/store_screen.dart';
+import '../../inventory/presentation/screens/inventory_screen.dart';
 import '../widgets/referral_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -321,6 +323,24 @@ class _ActionList extends StatelessWidget {
           },
         ),
         _ActionTile(icon: Icons.people_outline, label: 'Mes abonnements', onTap: () {}),
+        _ActionTile(
+          icon: Icons.storefront,
+          label: 'Boutique',
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const StoreScreen()),
+            );
+          },
+        ),
+        _ActionTile(
+          icon: Icons.inventory_2_outlined,
+          label: 'Mon Inventaire',
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const InventoryScreen()),
+            );
+          },
+        ),
         _ActionTile(icon: Icons.help_outline, label: 'Centre d\'aide', onTap: () {}),
         const SizedBox(height: 16),
         _ActionTile(

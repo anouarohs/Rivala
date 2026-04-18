@@ -1,0 +1,211 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../data/store_repository.dart';
+
+class StoreScreen extends ConsumerWidget {
+  const StoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncItems = ref.watch(storeItemsProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        title: const Text(
+          'Boutique',
+          style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w800, letterSpacing: 1),
+        ),
+        actions: [
+          _CoinsDisplay(),
+        ],
+      ),
+      body: asyncItems.when(
+        data: (items) {
+          final boosters = items.where((i) => i['item_type'] == 'booster').toList();
+          final style = items.where((i) => i['item_type'] == 'customization').toList();
+
+          return CustomScrollView(
+            slivers: [
+              _SliverHeader(title: '⚡ ACTIVATIONS (BOOSTERS)'),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.8,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => _StoreItemCard(item: boosters[index]),
+                    childCount: boosters.length,
+                  ),
+                ),
+              ),
+              _SliverHeader(title: '✨ STYLE & PERSONNALISATION'),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.8,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => _StoreItemCard(item: style[index]),
+                    childCount: style.length,
+                  ),
+                ),
+              ),
+              const SliverPadding(padding: EdgeInsets.only(bottom: 40)),
+            ],
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        error: (err, _) => Center(child: Text('Erreur: $err', style: const TextStyle(color: AppColors.foreground))),
+      ),
+    );
+  }
+}
+
+class _SliverHeader extends StatelessWidget {
+  const _SliverHeader({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+        child: Text(
+          title,
+          style: const TextStyle(color: AppColors.mutedForeground, fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1),
+        ),
+      ),
+    );
+  }
+}
+
+class _StoreItemCard extends ConsumerWidget {
+  const _StoreItemCard({required this.item});
+  final Map<String, dynamic> item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final type = item['item_type'] as String;
+    final icon = type == 'booster' ? Icons.bolt : Icons.auto_awesome;
+    final color = type == 'booster' ? Colors.blue : Colors.amber;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.surfaceHover),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: color.withOpacity(0.1), shape: BoxShape.circle),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          const Spacer(),
+          Text(
+            item['name_fr'] ?? '',
+            style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 15),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            item['description_fr'] ?? '',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => _purchase(context, ref),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.foreground,
+                foregroundColor: AppColors.background,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 36),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                   const Icon(Icons.monetization_on, size: 14),
+                   const SizedBox(width: 4),
+                   Text(
+                     '${item['price_coins']}',
+                     style: const TextStyle(fontWeight: FontWeight.black, fontSize: 13),
+                   ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _purchase(BuildContext context, WidgetRef ref) async {
+    try {
+      final result = await ref.read(storeRepositoryProvider).purchaseItem(item['id']);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Achat réussi: ${result['item_name']} ! 🎉'),
+            backgroundColor: AppColors.primary,
+          ),
+        );
+        ref.invalidate(userInventoryProvider);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e')));
+      }
+    }
+  }
+}
+
+class _CoinsDisplay extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // We could use a specific provider for coins, but for MVP we take it from session or profile
+    return Padding(
+      padding: const EdgeInsets.only(right: 16.0),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.amber.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.amber.withOpacity(0.3)),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.monetization_on, color: Colors.amber, size: 16),
+              SizedBox(width: 4),
+              Text(
+                '1.2k', // Placeholder, should be real balance
+                style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

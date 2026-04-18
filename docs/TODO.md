@@ -68,9 +68,16 @@
 - [x] ReferralCard widget (Sharing & Code entry)
 - [x] Home & Profile integration
 
+### P11 — Store Revamp (Bundles + Items + Packs) ✅
+- [x] Migration 0028: Store catalog & Inventory management
+- [x] Updated Edge Function: submit-prediction (inventory consumption)
+- [x] StoreScreen (Redesigned marketplace)
+- [x] InventoryScreen (User items)
+- [x] BoosterSelector (Integration in prediction flow)
+
 ---
 
-## ⏳ P11 — Store Revamp (Bundles + Items + Packs) (NEXT)
+## ⏳ P12 — Final Polish, Lints & Production Prep (NEXT)
 
 ---
 

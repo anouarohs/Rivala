@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### P11 — Store Revamp (Bundles + Items + Packs) (2026-04-18)
+
+#### Added
+- `supabase/migrations/0028_store_revamp_logic.sql` — Store items catalog, user inventory, and purchase/booster RPCs.
+- `lib/features/store/` — Redesigned store UI and data repository.
+- `lib/features/inventory/` — New inventory management view.
+- `lib/features/predict/presentation/widgets/booster_selector.dart` — Real-time booster application from inventory.
+
+#### Updated
+- `supabase/functions/submit-prediction/` — Now consumes boosters from the user's virtual inventory.
+
 ### P10 — Community & Social (Referrals + Advanced Feed) (2026-04-18)
 
 #### Added

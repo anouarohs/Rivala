@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../store/data/store_repository.dart';
+
+class InventoryScreen extends ConsumerWidget {
+  const InventoryScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncInventory = ref.watch(userInventoryProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        title: const Text(
+          'Mon Inventaire',
+          style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: asyncInventory.when(
+        data: (items) {
+          if (items.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.inventory_2_outlined, color: AppColors.mutedForeground, size: 64),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Ton inventaire est vide',
+                    style: TextStyle(color: AppColors.mutedForeground, fontSize: 16),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(), // Should go to store
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black),
+                    child: const Text('ALLER À LA BOUTIQUE'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: items.length,
+            itemBuilder: (context, index) {
+              final inv = items[index];
+              final item = inv['store_items'];
+              final type = item['item_type'] as String;
+              
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surface2,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.surfaceHover),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: (type == 'booster' ? Colors.blue : Colors.amber).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        type == 'booster' ? Icons.bolt : Icons.auto_awesome,
+                        color: type == 'booster' ? Colors.blue : Colors.amber,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item['name_fr'] ?? '',
+                            style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            item['description_fr'] ?? '',
+                            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface3,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'x${inv['quantity']}',
+                        style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        error: (err, _) => Center(child: Text('Erreur: $err')),
+      ),
+    );
+  }
+}

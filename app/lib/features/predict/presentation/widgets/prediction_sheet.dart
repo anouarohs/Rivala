@@ -5,6 +5,8 @@ import '../../../../core/models/match.dart';
 import '../../../../core/models/prediction.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/prediction_repository.dart';
+import '../../../store/presentation/widgets/booster_selector.dart';
+import '../../../store/data/store_repository.dart';
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
 
@@ -98,7 +100,8 @@ class _PredictionSheet extends ConsumerStatefulWidget {
 class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
   _PickType _pickType = _PickType.type1x2;
   int _stake = 100;
-  int _booster = 1;
+  String? _boosterItemId;
+  double _boosterMultiplier = 1.0;
 
   // 1X2 selection
   String _pick1x2 = '1'; // '1' | 'X' | '2'
@@ -132,9 +135,9 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
   int get _boosterCost => _kBoosterCosts[_booster] ?? 0;
 
   int get _potentialReward =>
-      (_stake * _oddsMultiplier * _booster).round();
+      (_stake * _oddsMultiplier * _boosterMultiplier).round();
 
-  int get _totalCost => _stake + _boosterCost;
+  int get _totalCost => _stake;
 
   bool get _matchIsLocked {
     final now = DateTime.now();
@@ -150,7 +153,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
       pickType: _pickType.id,
       pickValue: _currentPickValue,
       stakeCoins: _stake,
-      boosterMultiplier: _booster,
+      inventoryItemId: _boosterItemId,
     );
     if (!mounted) return;
     if (ok) {
@@ -224,12 +227,14 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Booster
                   _SectionTitle('Booster'),
                   const SizedBox(height: 10),
-                  _BoosterSelector(
-                    selected: _booster,
-                    onSelect: (b) => setState(() => _booster = b),
+                  BoosterSelector(
+                    selectedItemId: _boosterItemId,
+                    onSelected: (id, mult) => setState(() {
+                      _boosterItemId = id;
+                      _boosterMultiplier = mult;
+                    }),
                   ),
                   const SizedBox(height: 20),
 
@@ -239,7 +244,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                     boosterCost: _boosterCost,
                     potentialReward: _potentialReward,
                     totalCost: _totalCost,
-                    booster: _booster,
+                    booster: _boosterMultiplier,
                   ),
                   const SizedBox(height: 16),
 

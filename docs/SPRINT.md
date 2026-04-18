@@ -309,6 +309,34 @@
 | `referral_card.dart` | Premium UI for sharing codes and applying referral bonuses. | ✅ |
 | `activity_feed.dart` | Real-time global event streamer for Home screen (Level ups, Big Wins, etc.). | ✅ |
 
+## Sprint P11 — Store Revamp ✅ COMPLETE
+
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P11 Achievements
+
+#### Migrations ✅
+
+| Migration | Content | Status |
+|-----------|---------|--------|
+| `0028_store_revamp_logic.sql` | `store_items` catalog (Boosters, Customizations). `user_inventory` management. `purchase_store_item_v1` & `apply_booster_v1` secure RPCs. | ✅ |
+
+#### Edge Functions ✅
+
+| Function | Content | Status |
+|----------|---------|--------|
+| `submit-prediction` | Updated to consume item from `user_inventory` and apply real multipliers at creation time. | ✅ |
+
+#### Flutter UI ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `store_screen.dart` | Virtual marketplace with categorized items and celebratory purchases. | ✅ |
+| `inventory_screen.dart` | View owned items and their real-time quantities. | ✅ |
+| `booster_selector.dart` | Integration into prediction flow to pick boosters from inventory. | ✅ |
+
 ---
 
 ## Sprint History
@@ -326,11 +354,12 @@
 | P8 | 2026-04-18 | ✅ COMPLETE | Virtual Currency Loop + Pick Validation (Economy) |
 | P9 | 2026-04-18 | ✅ COMPLETE | Quizzes + Daily Mission System (Engagement) |
 | P10 | 2026-04-18 | ✅ COMPLETE | Community & Social (Referrals + Advanced Feed) |
-| P11 | — | ⏳ NEXT | Store Revamp (Bundles + Items + Packs) |
+| P11 | 2026-04-18 | ✅ COMPLETE | Store Revamp (Bundles + Items + Packs) |
+| P12 | — | ⏳ NEXT | Final Polish & Production Prep |
 
 ---
 
-## Next: P11 — Store Revamp
+## Next: P12 — Production Prep
 
 ### P2 Tickets
 

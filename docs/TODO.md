@@ -49,9 +49,17 @@
 - [x] `StandHeroBanner` & `StandChatPin` widgets
 - [x] Integrated stands into Home and Chat screens
 
+### P7 — Leaderboards + Divisions + Badges ✅
+- [x] Migration 0022: Division/Badge/Snapshot Logic
+- [x] BadgesRepository + Status fetch
+- [x] BadgesScreen (Grid + Details)
+- [x] DivisionsScreen (Road view)
+- [x] ProfileScreen integration (Division chip + navigation)
+- [x] LeaderboardScreen integration (Icons + Rank footer)
+
 ---
 
-## ⏳ P7 — Leaderboards + Divisions (NEXT)
+## ⏳ P8 — Virtual Currency Loop + Pick Validation (NEXT)
 
 ---
 

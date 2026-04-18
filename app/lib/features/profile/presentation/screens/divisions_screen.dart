@@ -1,0 +1,175 @@
+import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
+
+class DivisionsScreen extends StatelessWidget {
+  const DivisionsScreen({super.key, required this.currentDivision});
+  final String currentDivision;
+
+  static const List<Map<String, dynamic>> divisions = [
+    {'id': 'rookie', 'name': 'ROOKIE', 'desc': 'Le début de l''aventure.', 'wins': 0, 'color': AppColors.divRookie},
+    {'id': 'starter', 'name': 'STARTER', 'desc': 'Vous commencez à avoir du flair.', 'wins': 5, 'color': AppColors.divStarter},
+    {'id': 'captain', 'name': 'CAPTAIN', 'desc': 'Un leader sur le terrain.', 'wins': 15, 'color': AppColors.divCaptain},
+    {'id': 'ultra', 'name': 'ULTRA', 'desc': 'La passion coule dans vos veines.', 'wins': 35, 'color': AppColors.divUltra},
+    {'id': 'elite', 'name': 'ELITE', 'desc': 'Seulement pour les meilleurs.', 'wins': 75, 'color': AppColors.divElite},
+    {'id': 'legend', 'name': 'LEGEND', 'desc': 'Entrez dans l''histoire.', 'wins': 150, 'color': AppColors.divLegend},
+    {'id': 'icon', 'name': 'ICON', 'desc': 'Le sommet absolu. Intouchable.', 'wins': 500, 'color': AppColors.primary},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'DIVISIONS',
+          style: TextStyle(
+            color: AppColors.foreground,
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.2,
+          ),
+        ),
+      ),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(24),
+        itemCount: divisions.length,
+        itemBuilder: (context, index) {
+          final div = divisions[index];
+          final isReached = _isReached(div['id']);
+          final isCurrent = div['id'] == currentDivision;
+
+          return _DivisionStep(
+            division: div,
+            isReached: isReached,
+            isCurrent: isCurrent,
+            isLast: index == divisions.length - 1,
+          );
+        },
+      ),
+    );
+  }
+
+  bool _isReached(String divId) {
+    final currentIdx = divisions.indexWhere((d) => d['id'] == currentDivision);
+    final targetIdx = divisions.indexWhere((d) => d['id'] == divId);
+    return targetIdx <= currentIdx;
+  }
+}
+
+class _DivisionStep extends StatelessWidget {
+  const _DivisionStep({
+    required this.division,
+    required this.isReached,
+    required this.isCurrent,
+    required this.isLast,
+  });
+
+  final Map<String, dynamic> division;
+  final bool isReached;
+  final bool isCurrent;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = division['color'] as Color;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Timeline part
+          Column(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isReached ? color : AppColors.surface3,
+                  border: isCurrent ? Border.all(color: Colors.white, width: 2) : null,
+                  boxShadow: isCurrent ? [
+                    BoxShadow(color: color.withOpacity(0.5), blurRadius: 10, spreadRadius: 2)
+                  ] : null,
+                ),
+                child: Icon(
+                  isReached ? Icons.check : Icons.lock_outline,
+                  color: isReached ? Colors.black : AppColors.mutedForeground,
+                  size: 16,
+                ),
+              ),
+              if (!isLast)
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: isReached ? color.withOpacity(0.3) : AppColors.surface3,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 20),
+          // Content part
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        division['name'],
+                        style: TextStyle(
+                          color: isReached ? color : AppColors.mutedForeground,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                      if (isCurrent)
+                        Container(
+                          margin: const EdgeInsets.only(left: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: color.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: color.withOpacity(0.5)),
+                          ),
+                          child: const Text(
+                            'ACTUELLE',
+                            style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    division['desc'],
+                    style: TextStyle(
+                      color: isReached ? AppColors.foreground : AppColors.mutedForeground.withOpacity(0.5),
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Requis : ${division['wins']} victoires',
+                    style: TextStyle(
+                      color: isReached ? color.withOpacity(0.7) : AppColors.mutedForeground.withOpacity(0.3),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

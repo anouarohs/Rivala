@@ -214,6 +214,30 @@
 | `chat_room_screen.dart` | Integrated `StandChatPin` at the top of the chat area. | ✅ |
 | `pubspec.yaml` | Added `visibility_detector` dependency. | ✅ |
 
+## Sprint P7 — Leaderboards + Divisions + Badges ✅ COMPLETE
+
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P7 Achievements
+
+#### Migrations ✅
+
+| Migration | Content | Status |
+|-----------|---------|--------|
+| `0022_gamification_logic.sql` | `update_user_stats` (Activity-based division auto-update), `refresh_leaderboard_snapshots` (Top 500 aggregation), `earn_badge` (Badge helper + XP bonus). | ✅ |
+
+#### Flutter UI ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `presentation/screens/badges_screen.dart` | Premium grid of earned/locked badges with rarity-based styling and detail sheet. | ✅ |
+| `presentation/screens/divisions_screen.dart` | Timeline hierarchy view of tiers (Rookie to Icon) with progression requirements. | ✅ |
+| `profile_screen.dart` | Integrated division chip with color coding and navigation to Badges/Divisions. | ✅ |
+| `leaderboard_screen.dart` | Integrated division icons in rankings and added persistent "Me" rank footer. | ✅ |
+| `data/badges_repository.dart` | Data layer for fetching complete badge catalog with user-earned status. | ✅ |
+
 ---
 
 ## Sprint History
@@ -227,11 +251,12 @@
 | P4 | 2026-04-17 | ✅ COMPLETE | Chat system: rooms, realtime messages, reactions, moderation, match rooms |
 | P5 | 2026-04-18 | ✅ COMPLETE | Tipsters marketplace, leaderboard, profile screen, follow logic |
 | P6 | 2026-04-18 | ✅ COMPLETE | Stands marketplace, Stripe, web booking, telemetry |
-| P7 | — | ⏳ NEXT | Leaderboards + Divisions + Badges |
+| P7 | 2026-04-18 | ✅ COMPLETE | Leaderboards, Divisions, Badges (Gamification) |
+| P8 | — | ⏳ NEXT | Virtual Currency Loop + Pick Validation |
 
 ---
 
-## Next: P7 — Leaderboards & Divisions
+## Next: P8 — Virtual Currency Loop
 
 ### P2 Tickets
 

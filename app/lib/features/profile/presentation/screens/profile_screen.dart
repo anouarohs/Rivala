@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../tipsters/data/tipster_repository.dart';
-import '../../../../core/models/tipster_profile.dart';
 import '../../tipsters/presentation/widgets/follow_button.dart';
+import 'badges_screen.dart';
+import 'divisions_screen.dart';
+import '../../../../core/models/tipster_profile.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.userId});
@@ -100,10 +101,21 @@ class _SliverAppBar extends StatelessWidget {
                     fontSize: 12,
                   ),
                 ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => DivisionsScreen(currentDivision: profile?.division ?? 'rookie'),
+                      ),
+                    );
+                  },
+                  child: _DivisionChip(division: profile?.division),
+                ),
                 if (profile is TipsterProfile && !isOwnProfile)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: _FollowButton(tipster: profile),
+                    child: FollowButton(tipster: profile),
                   ),
               ],
             ),
@@ -149,6 +161,66 @@ class _Avatar extends StatelessWidget {
             )
           : null,
     );
+  }
+
+  Color _divisionColor(String? division) {
+    switch (division) {
+      case 'rookie': return AppColors.divRookie;
+      case 'starter': return AppColors.divStarter;
+      case 'captain': return AppColors.divCaptain;
+      case 'ultra': return AppColors.divUltra;
+      case 'elite': return AppColors.divElite;
+      case 'legend': return AppColors.divLegend;
+      case 'icon': return AppColors.primary;
+      default: return AppColors.divRookie;
+    }
+  }
+}
+
+class _DivisionChip extends StatelessWidget {
+  const _DivisionChip({this.division});
+  final String? division;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _color();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.workspace_premium, color: color, size: 14),
+          const SizedBox(width: 4),
+          Text(
+            (division ?? 'rookie').toUpperCase(),
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.black,
+              letterSpacing: 1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _color() {
+    switch (division) {
+      case 'rookie': return AppColors.divRookie;
+      case 'starter': return AppColors.divStarter;
+      case 'captain': return AppColors.divCaptain;
+      case 'ultra': return AppColors.divUltra;
+      case 'elite': return AppColors.divElite;
+      case 'legend': return AppColors.divLegend;
+      case 'icon': return AppColors.primary;
+      default: return AppColors.divRookie;
+    }
   }
 }
 
@@ -208,7 +280,15 @@ class _ActionList extends StatelessWidget {
     return Column(
       children: [
         _ActionTile(icon: Icons.history, label: 'Historique des picks', onTap: () {}),
-        _ActionTile(icon: Icons.emoji_events_outlined, label: 'Mes badges', onTap: () {}),
+        _ActionTile(
+          icon: Icons.emoji_events_outlined,
+          label: 'Mes badges',
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const BadgesScreen()),
+            );
+          },
+        ),
         _ActionTile(icon: Icons.people_outline, label: 'Mes abonnements', onTap: () {}),
         _ActionTile(icon: Icons.help_outline, label: 'Centre d\'aide', onTap: () {}),
         const SizedBox(height: 16),

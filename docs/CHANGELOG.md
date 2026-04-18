@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### P7 — Leaderboards + Divisions + Badges (2026-04-18)
+
+#### Added
+- `supabase/migrations/0022_gamification_logic.sql` — Automated division progression logic, badge awarding helpers, and leaderboard snapshot aggregation.
+- `lib/features/profile/data/badges_repository.dart` — Repository for fetching badges and user earned status.
+- `lib/features/profile/presentation/screens/badges_screen.dart` — Premium UI for viewing earned and locked badges.
+- `lib/features/profile/presentation/screens/divisions_screen.dart` — Detailed road view of tiered divisions (Rookie to Icon).
+- `lib/features/profile/presentation/screens/profile_screen.dart` — Integrated division badges and quick navigation to gamification screens.
+- `lib/features/leaderboard/presentation/screens/leaderboard_screen.dart` — Added division icons to user entries and a persistent "Your Rank" footer.
+
 ### P6 — Stands Marketplace + Stripe (2026-04-18)
 
 #### Added

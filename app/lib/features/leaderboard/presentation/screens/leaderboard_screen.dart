@@ -87,6 +87,7 @@ class _LeaderboardList extends ConsumerWidget {
                   },
                 ),
               ),
+              _MeRankFooter(scope: scope),
             ],
           ),
         );
@@ -202,6 +203,12 @@ class _LeaderboardTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 4),
+                    Icon(
+                      Icons.workspace_premium,
+                      color: _divisionColor(entry.division),
+                      size: 12,
+                    ),
+                    const SizedBox(width: 4),
                     Text(entry.flag),
                   ],
                 ),
@@ -223,6 +230,19 @@ class _LeaderboardTile extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Color _divisionColor(String? division) {
+    switch (division) {
+      case 'rookie': return AppColors.divRookie;
+      case 'starter': return AppColors.divStarter;
+      case 'captain': return AppColors.divCaptain;
+      case 'ultra': return AppColors.divUltra;
+      case 'elite': return AppColors.divElite;
+      case 'legend': return AppColors.divLegend;
+      case 'icon': return AppColors.primary;
+      default: return AppColors.divRookie;
+    }
   }
 }
 
@@ -261,6 +281,63 @@ class _Avatar extends StatelessWidget {
               ),
             )
           : null,
+    );
+  }
+}
+
+class _MeRankFooter extends ConsumerWidget {
+  const _MeRankFooter({required this.scope});
+  final String scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentUserId = ref.watch(currentUserProvider)?.id;
+    if (currentUserId == null) return const SizedBox.shrink();
+
+    final asyncEntries = ref.watch(leaderboardProvider(scope));
+
+    return asyncEntries.when(
+      data: (entries) {
+        final myIndex = entries.indexWhere((e) => e.userId == currentUserId);
+        if (myIndex == -1) return const SizedBox.shrink();
+        
+        // Only show footer if I'm not in the top 3 (already prominent)
+        if (myIndex < 3) return const SizedBox.shrink();
+
+        final me = entries[myIndex];
+
+        return Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12 + 80), // Offset for bottom nav
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: const Border(top: BorderSide(color: AppColors.surface3, width: 1)),
+            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 10)],
+          ),
+          child: Row(
+            children: [
+              Text(
+                '#${me.rank}',
+                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 12),
+              _Avatar(entry: me, size: 36),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'VOUS',
+                  style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+              ),
+              Text(
+                '${me.points.toStringAsFixed(0)} pts',
+                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
     );
   }
 }

@@ -239,9 +239,24 @@ class _StatsGrid extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _StatCard(label: 'COINS', value: '1.2k', icon: Icons.monetization_on_outlined, color: Colors.amber),
-          _StatCard(label: 'XP', value: '450', icon: Icons.bolt, color: Colors.blue),
-          _StatCard(label: 'PICKS', value: '${profile?.totalPicks ?? 0}', icon: Icons.analytics_outlined, color: Colors.green),
+          _StatCard(
+            label: 'COINS',
+            value: (profile?.coins ?? 0).toString(),
+            icon: Icons.monetization_on_outlined,
+            color: Colors.amber,
+          ),
+          _StatCard(
+            label: 'XP',
+            value: (profile?.xp ?? 0).toString(),
+            icon: Icons.bolt,
+            color: Colors.blue,
+          ),
+          _StatCard(
+            label: 'WIN RATE',
+            value: profile is TipsterProfile ? profile.winRateDisplay : '—',
+            icon: Icons.trending_up,
+            color: AppColors.profit,
+          ),
         ],
       ),
     );

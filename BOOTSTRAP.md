@@ -12,7 +12,8 @@
 | P5 | ✅ COMPLETE | Tipsters marketplace + Leaderboard + Follow/Unfollow |
 | P6 | ✅ COMPLETE | Stands marketplace + Stripe + Telemetry |
 | P7 | ✅ COMPLETE | Leaderboards + Divisions + Badges |
-| P8 | ⏳ NEXT | Virtual Currency Loop + Pick Validation |
+| P8 | ✅ COMPLETE | Virtual Currency Loop + Pick Validation |
+| P9 | ⏳ NEXT | Quizzes + Daily Mission System |
 
 **Last updated**: 2026-04-18  
 **Head commit**: P4

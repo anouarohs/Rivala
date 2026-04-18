@@ -238,6 +238,32 @@
 | `leaderboard_screen.dart` | Integrated division icons in rankings and added persistent "Me" rank footer. | ✅ |
 | `data/badges_repository.dart` | Data layer for fetching complete badge catalog with user-earned status. | ✅ |
 
+## Sprint P8 — Virtual Currency Loop + Pick Validation ✅ COMPLETE
+
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P8 Achievements
+
+#### Migrations ✅
+
+| Migration | Content | Status |
+|-----------|---------|--------|
+| `0023_settlement_logic.sql` | `settle_prediction` secure RPC (Transaction-safe Payout + Status Update). Refined `update_user_stats` with Win Rate + Total Wins dual-criteria logic. | ✅ |
+
+#### Edge Functions ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `settle-predictions/index.ts` | Automated result comparison for 1x2, Exact Score, BTTS, and O/U 2.5. Triggers payout and division updates. | ✅ |
+
+#### Flutter UI ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `profile_screen.dart` | Integrated **Win Rate** card in stats grid. Real-time balance mapping for Coins and XP. | ✅ |
+
 ---
 
 ## Sprint History
@@ -252,11 +278,12 @@
 | P5 | 2026-04-18 | ✅ COMPLETE | Tipsters marketplace, leaderboard, profile screen, follow logic |
 | P6 | 2026-04-18 | ✅ COMPLETE | Stands marketplace, Stripe, web booking, telemetry |
 | P7 | 2026-04-18 | ✅ COMPLETE | Leaderboards, Divisions, Badges (Gamification) |
-| P8 | — | ⏳ NEXT | Virtual Currency Loop + Pick Validation |
+| P8 | 2026-04-18 | ✅ COMPLETE | Virtual Currency Loop + Pick Validation (Economy) |
+| P9 | — | ⏳ NEXT | Quizzes + Daily Mission System |
 
 ---
 
-## Next: P8 — Virtual Currency Loop
+## Next: P9 — Quizzes + Missions
 
 ### P2 Tickets
 

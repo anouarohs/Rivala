@@ -49,17 +49,15 @@
 - [x] `StandHeroBanner` & `StandChatPin` widgets
 - [x] Integrated stands into Home and Chat screens
 
-### P7 — Leaderboards + Divisions + Badges ✅
-- [x] Migration 0022: Division/Badge/Snapshot Logic
-- [x] BadgesRepository + Status fetch
-- [x] BadgesScreen (Grid + Details)
-- [x] DivisionsScreen (Road view)
-- [x] ProfileScreen integration (Division chip + navigation)
-- [x] LeaderboardScreen integration (Icons + Rank footer)
+### P8 — Virtual Currency Loop + Pick Validation ✅
+- [x] Migration 0023: Settlement RPC + Win Rate logic
+- [x] Edge Function `settle-predictions` (1x2, score, BTTS, O/U)
+- [x] Automated payout (Stake * Odds * Booster) + XP
+- [x] Profile integration (Win Rate card)
 
 ---
 
-## ⏳ P8 — Virtual Currency Loop + Pick Validation (NEXT)
+## ⏳ P9 — Quizzes + Daily Mission System (NEXT)
 
 ---
 

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### P8 — Virtual Currency Loop + Pick Validation (2026-04-18)
+
+#### Added
+- `supabase/migrations/0023_settlement_logic.sql` — Transaction-safe `settle_prediction` RPC and refined division progression (Win Rate + Wins).
+- `supabase/functions/settle-predictions/index.ts` — Edge function for automated prediction resolution (1x2, score, BTTS, O/U).
+- `lib/features/profile/presentation/screens/profile_screen.dart` — Integrated **Win Rate** card in the user profile.
+
 ### P7 — Leaderboards + Divisions + Badges (2026-04-18)
 
 #### Added

@@ -1,0 +1,192 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/providers/supabase_provider.dart';
+
+class ReferralCard extends ConsumerStatefulWidget {
+  const ReferralCard({super.key, required this.referralCode, required this.isOwnProfile});
+  final String? referralCode;
+  final bool isOwnProfile;
+
+  @override
+  ConsumerState<ReferralCard> createState() => _ReferralCardState();
+}
+
+class _ReferralCardState extends ConsumerState<ReferralCard> {
+  final TextEditingController _codeController = TextEditingController();
+  bool _isSubmitting = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.isOwnProfile) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.surface2, AppColors.surface3.withOpacity(0.5)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.primary.withOpacity(0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.people_alt_outlined, color: AppColors.primary, size: 24),
+              const SizedBox(width: 12),
+              const Text(
+                'Parrainage',
+                style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              const Spacer(),
+              _Badge(label: 'COINS GRATUITS', color: Colors.amber),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Partage ton code avec tes amis. Gagne 250 Coins dès leur premier win !',
+            style: TextStyle(color: AppColors.mutedForeground, fontSize: 13),
+          ),
+          const SizedBox(height: 20),
+          
+          // Own Code Section
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.background.withOpacity(0.5),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.surfaceHover),
+            ),
+            child: Row(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('TON CODE', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.referralCode ?? 'PIONNIER-001',
+                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.black, fontSize: 18, letterSpacing: 1),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.copy, color: AppColors.primary, size: 20),
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: widget.referralCode ?? ''));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Code copié ! 📋'), backgroundColor: AppColors.primary),
+                    );
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.share_outlined, color: AppColors.foreground, size: 20),
+                  onPressed: () {
+                    // Placeholder for real sharing
+                  },
+                ),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 20),
+          const Divider(color: AppColors.surface3),
+          const SizedBox(height: 12),
+          
+          // Enter Code Section
+          const Text(
+            'Tu as été parrainé ?',
+            style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w600, fontSize: 14),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _codeController,
+                  decoration: InputDecoration(
+                    hintText: 'Code promo / parrainage',
+                    filled: true,
+                    fillColor: AppColors.surface3,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  style: const TextStyle(color: AppColors.foreground, fontSize: 14),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: _isSubmitting ? null : _applyCode,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.foreground,
+                  foregroundColor: AppColors.background,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                child: _isSubmitting 
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.background))
+                  : const Text('APPLIQUER'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _applyCode() async {
+    final code = _codeController.text.trim();
+    if (code.isEmpty) return;
+
+    setState(() => _isSubmitting = true);
+    try {
+      final supabase = ref.read(supabaseClientProvider);
+      final response = await supabase.rpc('apply_referral_code', params: {'p_code': code});
+      
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (_) => AlertDialog(
+            backgroundColor: AppColors.surface2,
+            title: const Text('Succès ! 🎉', style: TextStyle(color: AppColors.primary)),
+            content: Text('Code appliqué avec succès. Tu as reçu ${response['bonus_received']} Coins !'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('SUPER'))
+            ],
+          ),
+        );
+        _codeController.clear();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.label, required this.color});
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(color: color.withOpacity(0.15), borderRadius: BorderRadius.circular(6)),
+      child: Text(
+        label,
+        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.black),
+      ),
+    );
+  }
+}

@@ -288,6 +288,27 @@
 | `quiz_play_screen.dart` | Interactive quiz player with progress tracking and celebratory results. | ✅ |
 | `missions_repository.dart` | Data layer integration for P9 engagement features. | ✅ |
 
+## Sprint P10 — Community & Social ✅ COMPLETE
+
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P10 Achievements
+
+#### Migrations ✅
+
+| Migration | Content | Status |
+|-----------|---------|--------|
+| `0027_social_referral_logic.sql` | `referral_code` auto-generation for profiles. `apply_referral_code` RPC with anti-fraud logic. Referrer rewards linked to referee milestones. | ✅ |
+
+#### Flutter UI ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `referral_card.dart` | Premium UI for sharing codes and applying referral bonuses. | ✅ |
+| `activity_feed.dart` | Real-time global event streamer for Home screen (Level ups, Big Wins, etc.). | ✅ |
+
 ---
 
 ## Sprint History
@@ -304,11 +325,12 @@
 | P7 | 2026-04-18 | ✅ COMPLETE | Leaderboards, Divisions, Badges (Gamification) |
 | P8 | 2026-04-18 | ✅ COMPLETE | Virtual Currency Loop + Pick Validation (Economy) |
 | P9 | 2026-04-18 | ✅ COMPLETE | Quizzes + Daily Mission System (Engagement) |
-| P10 | — | ⏳ NEXT | Community & Social (Referrals + Advanced Feed) |
+| P10 | 2026-04-18 | ✅ COMPLETE | Community & Social (Referrals + Advanced Feed) |
+| P11 | — | ⏳ NEXT | Store Revamp (Bundles + Items + Packs) |
 
 ---
 
-## Next: P10 — Community & Social
+## Next: P11 — Store Revamp
 
 ### P2 Tickets
 

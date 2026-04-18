@@ -62,9 +62,15 @@
 - [x] MissionsScreen (Missions & Quizzes tabs)
 - [x] QuizPlayScreen (Interactive player)
 
+### P10 — Community & Social ✅
+- [x] Migration 0027: Referral logic & milestone rewards
+- [x] ActivityFeed widget (Real-time milestones)
+- [x] ReferralCard widget (Sharing & Code entry)
+- [x] Home & Profile integration
+
 ---
 
-## ⏳ P10 — Community & Social (Referrals + Advanced Feed) (NEXT)
+## ⏳ P11 — Store Revamp (Bundles + Items + Packs) (NEXT)
 
 ---
 

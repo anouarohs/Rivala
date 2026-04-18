@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### P10 — Community & Social (Referrals + Advanced Feed) (2026-04-18)
+
+#### Added
+- `supabase/migrations/0027_social_referral_logic.sql` — Secure referral system with auto-generated codes and milestone-based rewards.
+- `lib/features/home/presentation/widgets/activity_feed.dart` — Real-time social feed displaying global accomplishments.
+- `lib/features/profile/presentation/widgets/referral_card.dart` — Sharing and code entry UI for profiles.
+
 ### P9 — Quizzes + Daily Mission System (2026-04-18)
 
 #### Added

@@ -8,6 +8,7 @@ import 'badges_screen.dart';
 import 'divisions_screen.dart';
 import '../../../../core/models/tipster_profile.dart';
 import '../../missions/presentation/screens/missions_screen.dart';
+import '../widgets/referral_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.userId});
@@ -41,6 +42,11 @@ class ProfileScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
+                      ReferralCard(
+                        referralCode: profile?.referralCode,
+                        isOwnProfile: isOwnProfile,
+                      ),
+                      const SizedBox(height: 16),
                       _StatsGrid(profile: profile),
                       const SizedBox(height: 24),
                       if (isOwnProfile) _ActionList(),

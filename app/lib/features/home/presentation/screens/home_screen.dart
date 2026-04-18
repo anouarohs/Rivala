@@ -236,38 +236,65 @@ class _RivalaAppBar extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
         children: [
-          Text(
+          const Text(
             'RIVALA',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w900,
               letterSpacing: 4,
               color: AppColors.primary,
+              fontFamily: 'SpaceGrotesk',
             ),
           ),
           const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.primary.withOpacity(0.2)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.toll_outlined, color: AppColors.primary, size: 16),
-                const SizedBox(width: 6),
-                Text(
-                  '$balance',
-                  style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 13),
-                ),
-              ],
-            ),
-          ),
+          _CoinBalanceChip(balance: balance),
           const SizedBox(width: 8),
           IconButton(
             icon: const Icon(Icons.notifications_outlined, color: AppColors.foreground),
             onPressed: () {},
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CoinBalanceChip extends StatelessWidget {
+  const _CoinBalanceChip({required this.balance});
+  final int balance;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.toll_outlined, color: AppColors.primary, size: 16),
+          const SizedBox(width: 6),
+          AnimatedSwitcher(
+            duration: 300.ms,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero).animate(animation),
+                child: child,
+              ),
+            ),
+            child: Text(
+              '$balance',
+              key: ValueKey(balance),
+              style: const TextStyle(
+                color: AppColors.foreground,
+                fontWeight: FontWeight.w900,
+                fontSize: 13,
+                fontFamily: 'JetBrainsMono',
+              ),
+            ),
           ),
         ],
       ),

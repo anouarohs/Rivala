@@ -7,6 +7,7 @@ import '../../tipsters/presentation/widgets/follow_button.dart';
 import 'badges_screen.dart';
 import 'divisions_screen.dart';
 import '../../../../core/models/tipster_profile.dart';
+import '../../missions/presentation/screens/missions_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.userId});
@@ -294,6 +295,15 @@ class _ActionList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        _ActionTile(
+          icon: Icons.track_changes,
+          label: 'Objectifs & Quizzes',
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MissionsScreen()),
+            );
+          },
+        ),
         _ActionTile(icon: Icons.history, label: 'Historique des picks', onTap: () {}),
         _ActionTile(
           icon: Icons.emoji_events_outlined,

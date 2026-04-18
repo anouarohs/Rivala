@@ -55,9 +55,16 @@
 - [x] Automated payout (Stake * Odds * Booster) + XP
 - [x] Profile integration (Win Rate card)
 
+### P9 — Quizzes + Daily Mission System ✅
+- [x] Migration 0024: Secure quiz submission RPC
+- [x] Migration 0025: Mission tracking engine + Claim RPC
+- [x] Migration 0026: Seed Quizzes and Missions
+- [x] MissionsScreen (Missions & Quizzes tabs)
+- [x] QuizPlayScreen (Interactive player)
+
 ---
 
-## ⏳ P9 — Quizzes + Daily Mission System (NEXT)
+## ⏳ P10 — Community & Social (Referrals + Advanced Feed) (NEXT)
 
 ---
 

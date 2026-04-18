@@ -264,6 +264,30 @@
 |------|---------|--------|
 | `profile_screen.dart` | Integrated **Win Rate** card in stats grid. Real-time balance mapping for Coins and XP. | ✅ |
 
+## Sprint P9 — Quizzes + Daily Mission System ✅ COMPLETE
+
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P9 Achievements
+
+#### Migrations ✅
+
+| Migration | Content | Status |
+|-----------|---------|--------|
+| `0024_quiz_logic.sql` | `submit_quiz_answers` RPC (Secure server-side validation + payouts). | ✅ |
+| `0025_mission_logic.sql` | `track_activity` engine with triggers on Predictions, Chat, and Follows. `claim_mission_reward` RPC. | ✅ |
+| `0026_seed_engagement.sql` | Seeded initial football quizzes and tiered missions (Daily/Weekly). | ✅ |
+
+#### Flutter UI ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `missions_screen.dart` | Feature-rich dashboard for Goal/Mission tracking and Quiz listing. | ✅ |
+| `quiz_play_screen.dart` | Interactive quiz player with progress tracking and celebratory results. | ✅ |
+| `missions_repository.dart` | Data layer integration for P9 engagement features. | ✅ |
+
 ---
 
 ## Sprint History
@@ -279,11 +303,12 @@
 | P6 | 2026-04-18 | ✅ COMPLETE | Stands marketplace, Stripe, web booking, telemetry |
 | P7 | 2026-04-18 | ✅ COMPLETE | Leaderboards, Divisions, Badges (Gamification) |
 | P8 | 2026-04-18 | ✅ COMPLETE | Virtual Currency Loop + Pick Validation (Economy) |
-| P9 | — | ⏳ NEXT | Quizzes + Daily Mission System |
+| P9 | 2026-04-18 | ✅ COMPLETE | Quizzes + Daily Mission System (Engagement) |
+| P10 | — | ⏳ NEXT | Community & Social (Referrals + Advanced Feed) |
 
 ---
 
-## Next: P9 — Quizzes + Missions
+## Next: P10 — Community & Social
 
 ### P2 Tickets
 

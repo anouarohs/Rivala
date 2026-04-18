@@ -1,0 +1,69 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../../core/providers/supabase_provider.dart';
+
+class MissionsRepository {
+  MissionsRepository(this._supabase);
+  final SupabaseClient _supabase;
+
+  // -- MISSIONS --
+
+  Future<List<Map<String, dynamic>>> getMissionsWithProgress(String userId) async {
+    final periodKey = _getCurrentDailyPeriodKey();
+    
+    // Fetch missions and left join with progress for current user
+    final response = await _supabase.rpc('get_missions_with_progress_v1', params: {
+      'p_user_id': userId,
+      'p_period_key': periodKey,
+    });
+    
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  Future<Map<String, dynamic>> claimReward(String missionId, String periodKey) async {
+    final response = await _supabase.rpc('claim_mission_reward', params: {
+      'p_mission_id': missionId,
+      'p_period_key': periodKey,
+    });
+    return response as Map<String, dynamic>;
+  }
+
+  // -- QUIZZES --
+
+  Future<List<Map<String, dynamic>>> getActiveQuizzes() async {
+    final response = await _supabase
+        .from('quizzes')
+        .select('*, quiz_answers(score, max_score)')
+        .eq('is_active', true)
+        .order('created_at', descending: true);
+    
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  Future<Map<String, dynamic>> submitQuiz(String quizId, Map<int, int> answers) async {
+    final response = await _supabase.rpc('submit_quiz_answers', params: {
+      'p_quiz_id': quizId,
+      'p_answers': answers.map((k, v) => MapEntry(k.toString(), v)),
+    });
+    return response as Map<String, dynamic>;
+  }
+
+  String _getCurrentDailyPeriodKey() {
+    final now = DateTime.now().toUtc();
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
+}
+
+final missionsRepositoryProvider = Provider<MissionsRepository>((ref) {
+  return MissionsRepository(ref.watch(supabaseClientProvider));
+});
+
+final activeQuizzesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+  return ref.watch(missionsRepositoryProvider).getActiveQuizzes();
+});
+
+final missionsWithProgressProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+  final user = ref.watch(currentUserProvider);
+  if (user == null) return [];
+  return ref.watch(missionsRepositoryProvider).getMissionsWithProgress(user.id);
+});

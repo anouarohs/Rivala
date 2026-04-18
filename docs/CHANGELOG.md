@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### P9 — Quizzes + Daily Mission System (2026-04-18)
+
+#### Added
+- `supabase/migrations/0024_quiz_logic.sql` — Secure quiz submission with server-side validation.
+- `supabase/migrations/0025_mission_logic.sql` — Automated activity tracking (Predictions, Chat, Follows) and reward claims.
+- `supabase/migrations/0026_seed_engagement.sql` — Initial football quizzes and mission catalog.
+- `lib/features/missions/` — Full feature implementation: Missions/Quizzes dashboard and interactive player.
+
 ### P8 — Virtual Currency Loop + Pick Validation (2026-04-18)
 
 #### Added

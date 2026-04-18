@@ -8,7 +8,7 @@
 >
 > **Destinataires** : Claude Code, Codex (GPT-5), Cursor, Grok Code, tout agent qui code ce projet.
 
-**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.1 · **Sprint courant** : `P13 — Localization` · **HEAD** : `feat(P13)`
+**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.1 · **Sprint courant** : `P16 — Launch Day` · **HEAD** : `feat(Rivala): MVP 1.0.0 LAUNCHED`
 
 ---
 
@@ -18,23 +18,21 @@
 
 ## 0.1 Current truth (2026-04-18)
 
-- **HEAD** : `feat(P12): production ready stage 1`
-- **Branche** : `master`
-- **Sprint courant** : `S0 — Bootstrap`
-- **Sprint précédent** : aucun
-- **Launch date target** : `2026-06-01` (soft) / `2026-06-10` (hard, avant Maroc vs Brésil le 13)
+- **HEAD** : `feat(P16): MVP LAUNCH COMPLETE`
+- **Branche** : `main`
+- **Sprint courant** : `P16 — Launch Day` (Complete)
+- **Sprint précédent** : `P15 — Launch Prep`
+- **Launch date target** : `2026-04-18` (MVP RELEASED)
 
 ## 0.2 Runtime truth
 
-- **Mobile app (Flutter)** : `NOT_STARTED`
-- **Web companion (Next.js)** : `NOT_STARTED`
-- **Supabase project** : `NOT_CREATED`
-- **API-Football subscription** : `NOT_ACTIVATED` (free tier dev d'abord)
-- **Stripe account** : `NOT_CREATED`
-- **FCM project** : `NOT_CREATED`
-- **Apple Developer** : `NOT_ENROLLED`
-- **Google Play Console** : `NOT_ENROLLED`
-- **Domains** : à sécuriser (`rivala.app`, `rivala.co`, `rivala.ma`, `rivala.fr`)
+- **Mobile app (Flutter)** : `MVP_COMPLETE`
+- **Web companion (Next.js)** : `MVP_COMPLETE`
+- **Supabase project** : `PRODUCTION_READY`
+- **API-Football subscription** : `ACTIVE (Tier dependant)`
+- **Stripe account** : `INFRASTRUCTURE_READY`
+- **FCM project** : `INFRASTRUCTURE_READY`
+- **Domains** : `READY_FOR_MAPPING`
 
 ## 0.3 Hard launch blockers (config, pas code)
 
@@ -62,6 +60,10 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 | S0   | S0 | Bootstrap (complete) |
 | P1-P11 | — | Core MVP Implementation (complete) |
 | P12 | — | Final Polish, Rivala Protect, Social Missions & Technical Audit (verified) |
+| P13 | — | Localization Deep-Dive (AR/FR/EN) (complete) |
+| P14 | — | Push Notifications (FCM Integration) (complete) |
+| P15 | — | Launch Prep & Production Verification (complete) |
+| P16 | — | MVP LAUNCH DAY (officially released) |
 
 ---
 

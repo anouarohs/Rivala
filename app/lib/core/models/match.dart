@@ -62,7 +62,7 @@ class Match {
     final status = json['status'] as String? ?? 'scheduled';
     return Match(
       id: json['id'] as String,
-      externalId: json['external_id'] as String? ?? '',
+      externalId: (json['external_id'] ?? '').toString(),
       status: status,
       kickoffAt: DateTime.parse(json['kickoff_at'] as String),
       homeTeamNameAr: json['home_team_name_ar'] as String?,
@@ -73,11 +73,11 @@ class Match {
       awayTeamNameEn: json['away_team_name_en'] as String?,
       homeTeamLogo: json['home_team_logo'] as String?,
       awayTeamLogo: json['away_team_logo'] as String?,
-      homeScore: json['home_score'] as int?,
-      awayScore: json['away_score'] as int?,
-      homeScoreHt: json['home_score_ht'] as int?,
-      awayScoreHt: json['away_score_ht'] as int?,
-      minute: json['minute'] as int?,
+      homeScore: (json['home_score'] as num?)?.toInt(),
+      awayScore: (json['away_score'] as num?)?.toInt(),
+      homeScoreHt: (json['home_score_ht'] as num?)?.toInt(),
+      awayScoreHt: (json['away_score_ht'] as num?)?.toInt(),
+      minute: (json['minute'] as num?)?.toInt(),
       venue: json['venue'] as String?,
       isLive: status == 'live',
       isFinished: status == 'finished',
@@ -87,7 +87,7 @@ class Match {
       leagueNameFr: json['league_name_fr'] as String?,
       leagueNameEn: json['league_name_en'] as String?,
       leagueLogo: json['league_logo'] as String?,
-      apiLeagueId: json['api_league_id'] as int?,
+      apiLeagueId: (json['api_league_id'] as num?)?.toInt(),
     );
   }
 

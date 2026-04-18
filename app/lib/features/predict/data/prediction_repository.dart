@@ -185,7 +185,7 @@ class PredictionSubmitNotifier
       state = PredictionSubmitState(error: e.message);
       return false;
     } catch (e) {
-      state = PredictionSubmitState(error: 'Erreur inattendue');
+      state = PredictionSubmitState(error: 'common.error_generic'.tr());
       return false;
     }
   }

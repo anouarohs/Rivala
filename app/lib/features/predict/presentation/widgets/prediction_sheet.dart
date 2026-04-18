@@ -35,10 +35,10 @@ enum _PickType {
 extension _PickTypeExt on _PickType {
   String get id {
     switch (this) {
-      case _PickType.type1x2: return 'pred_1x2';
-      case _PickType.exactScore: return 'pred_exact_score';
-      case _PickType.overUnder25: return 'pred_ou25';
-      case _PickType.btts: return 'pred_btts';
+      case _PickType.type1x2: return '1x2';
+      case _PickType.exactScore: return 'exact_score';
+      case _PickType.overUnder25: return 'over_under_25';
+      case _PickType.btts: return 'btts';
     }
   }
 
@@ -80,10 +80,10 @@ const _kBoosterCosts = {1: 0, 2: 50, 3: 150};
 
 // Approximate multiplier values for reward preview when no real odds available
 const _kBaseMultipliers = {
-  'pred_1x2': 2.0,
-  'pred_exact_score': 8.0,
-  'pred_ou25': 1.8,
-  'pred_btts': 1.75,
+  '1x2': 2.0,
+  'exact_score': 8.0,
+  'over_under_25': 1.8,
+  'btts': 1.75,
 };
 
 // ─── Sheet ────────────────────────────────────────────────────────────────────
@@ -103,7 +103,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
   double _boosterMultiplier = 1.0;
 
   // 1X2 selection
-  String _pick1x2 = '1'; // '1' | 'X' | '2'
+  String _pick1x2 = 'home'; // 'home' | 'draw' | 'away'
 
   // Exact score
   int _homeGoals = 1;
@@ -118,20 +118,20 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
   Map<String, dynamic> get _currentPickValue {
     switch (_pickType) {
       case _PickType.type1x2:
-        return {'pick': _pick1x2};
+        return {'side': _pick1x2};
       case _PickType.exactScore:
-        return {'home': _homeGoals, 'away': _awayGoals};
+        return {'score': '$_homeGoals-$_awayGoals'};
       case _PickType.overUnder25:
-        return {'pick': _pickOU};
+        return {'side': _pickOU};
       case _PickType.btts:
-        return {'pick': _pickBTTS};
+        return {'answer': _pickBTTS};
     }
   }
 
   double get _oddsMultiplier =>
       _kBaseMultipliers[_pickType.id] ?? 2.0;
 
-  int get _boosterCost => _kBoosterCosts[_booster] ?? 0;
+  int get _boosterCost => 0; // Simplified for now since we use inventory items
 
   int get _potentialReward =>
       (_stake * _oddsMultiplier * _boosterMultiplier).round();
@@ -197,10 +197,10 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                 // 2. We skip native share logic for now or use a mock
                 if (context.mounted) {
                    ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Partage réussi ! +50 Coins bonus.')),
+                    SnackBar(content: Text('predict.success.shared'.tr())),
                   );
-                  Navigator.of(context).pop(); // pop dialog
-                  Navigator.of(context).pop(prediction); // pop sheet
+                  context.pop(); // pop dialog
+                  context.pop(prediction); // pop sheet
                 }
               },
               icon: const Icon(Icons.share, size: 18),
@@ -214,8 +214,8 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
             ),
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop(prediction);
+                context.pop();
+                context.pop(prediction);
               },
               child: Text('common.close'.tr(), style: const TextStyle(color: AppColors.mutedForeground)),
             ),
@@ -610,9 +610,9 @@ class _Pick1X2Widget extends StatelessWidget {
     final away = context.getLocalizedAwayTeamName(match).split(' ').first;
 
     final options = [
-      {'value': '1', 'label': home.isNotEmpty ? home : '1'},
-      {'value': 'X', 'label': 'predict.labels.draw'.tr()},
-      {'value': '2', 'label': away.isNotEmpty ? away : '2'},
+      {'value': 'home', 'label': home.isNotEmpty ? home : '1'},
+      {'value': 'draw', 'label': 'predict.labels.draw'.tr()},
+      {'value': 'away', 'label': away.isNotEmpty ? away : '2'},
     ];
 
     return Row(
@@ -676,7 +676,6 @@ class _ExactScoreWidget extends StatelessWidget {
               color: AppColors.mutedForeground,
               fontSize: 28,
               fontWeight: FontWeight.w700,
-              fontFamily: 'JetBrainsMono',
             ),
           ),
         ),
@@ -740,7 +739,6 @@ class _GoalStepper extends StatelessWidget {
                     color: AppColors.foreground,
                     fontSize: 28,
                     fontWeight: FontWeight.w900,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
               ),
@@ -899,8 +897,7 @@ class _PickOption extends StatelessWidget {
                     : AppColors.foreground,
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                fontFamily: 'JetBrainsMono',
-              ),
+                ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -954,8 +951,7 @@ class _StakeSlider extends StatelessWidget {
                     color: AppColors.primary,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    fontFamily: 'JetBrainsMono',
-                  ),
+                        ),
                 ),
               ],
             ),
@@ -1179,8 +1175,7 @@ class _RewardPreview extends StatelessWidget {
                       color: AppColors.primary,
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      fontFamily: 'JetBrainsMono',
-                    ),
+                            ),
                   ),
                 ],
               ),

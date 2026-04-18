@@ -90,11 +90,11 @@ class AuthRepository {
       'id': userId,
       'username': username,
       'display_name': displayName,
-      'lang_pref': language,
+      'language_pref': language,
       'country_code': country,
       if (clubId != null) 'club_id': clubId,
       if (favoriteLeagueId != null) 'favorite_league_id': favoriteLeagueId,
-      'coins': 500, // signup_bonus_coins from feature_flags
+      'coins_balance': 500, // signup_bonus_coins from feature_flags
       'updated_at': DateTime.now().toIso8601String(),
     });
   }

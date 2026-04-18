@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/models/match.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/localization_ext.dart';
+import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 
 /// Main match card used in home feed and live tab.
 /// Taps navigate to match detail screen.
@@ -14,7 +14,7 @@ class MatchCard extends StatelessWidget {
     this.showLeague = true,
   });
 
-  final Match match;
+  final RivalaMatch match;
   final VoidCallback? onTap;
   final bool showLeague;
 
@@ -213,7 +213,7 @@ class _TeamSide extends StatelessWidget {
 class _ScoreCenter extends StatelessWidget {
   const _ScoreCenter({required this.match});
 
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {

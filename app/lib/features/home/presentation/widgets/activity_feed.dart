@@ -13,7 +13,7 @@ final activityFeedProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
   return supabase
       .from('activity_events')
       .stream(primaryKey: ['id'])
-      .order('created_at', descending: true)
+      .order('created_at', ascending: false)
       .limit(10);
 });
 

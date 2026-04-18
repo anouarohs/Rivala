@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../data/matches_repository.dart';
-import '../widgets/match_card.dart';
-import '../widgets/section_header.dart';
-import '../../../live/presentation/screens/match_detail_screen.dart';
-import '../../../stands/presentation/widgets/stand_widgets.dart';
-import '../widgets/activity_feed.dart';
-import '../../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/home/data/matches_repository.dart';
+import 'package:rivala/features/home/presentation/widgets/match_card.dart';
+import 'package:rivala/features/home/presentation/widgets/section_header.dart';
+import 'package:rivala/features/live/presentation/screens/match_detail_screen.dart';
+import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
+import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/core/models/match.dart';
 
 // -- Country War Provider --
 final countryWarProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
@@ -152,12 +154,12 @@ class HomeScreen extends ConsumerWidget {
                     );
                   }
                   // Group by date
-                  final grouped = _groupByDate(matches);
+                  final groupedMatches = _groupByDate(context, matches);
                   return SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
-                        final dateKey = grouped.keys.elementAt(index);
-                        final dayMatches = grouped[dateKey]!;
+                        final dateKey = groupedMatches.keys.elementAt(index);
+                        final dayMatches = groupedMatches[dateKey]!;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -169,7 +171,7 @@ class HomeScreen extends ConsumerWidget {
                           ],
                         );
                       },
-                      childCount: grouped.length,
+                      childCount: groupedMatches.length,
                     ),
                   );
                 },
@@ -188,9 +190,9 @@ class HomeScreen extends ConsumerWidget {
   }
 
   /// Group matches by localized date label
-  Map<String, List<dynamic>> _groupByDate(List matches) {
+  Map<String, List<RivalaMatch>> _groupByDate(BuildContext context, List<RivalaMatch> matches) {
     final now = DateTime.now();
-    final grouped = <String, List<dynamic>>{};
+    final grouped = <String, List<RivalaMatch>>{};
 
     for (final m in matches) {
       final kickoff = m.kickoffAt.toLocal();
@@ -205,7 +207,7 @@ class HomeScreen extends ConsumerWidget {
         label = 'home.tomorrow'.tr();
       } else {
         // Localized date using Intl (integrated with easy_localization)
-        label = DateFormat('E d MMM', context.locale.toString()).format(kickoff);
+        label = DateFormat('E d MMM', EasyLocalization.of(context)!.locale.languageCode).format(kickoff);
       }
 
       grouped.putIfAbsent(label, () => []).add(m);

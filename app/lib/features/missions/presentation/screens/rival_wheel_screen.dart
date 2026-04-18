@@ -7,6 +7,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_notifier.dart';
 import 'package:rivala/features/missions/data/wheel_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
 class RivalWheelScreen extends ConsumerStatefulWidget {
   const RivalWheelScreen({super.key});
@@ -93,6 +94,13 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
     });
 
     if (_lastResult != null) {
+      if (_lastResult!.prizeValue > 0) {
+        FloatingRewardOverlay.show(
+          context,
+          amount: _lastResult!.prizeValue,
+          type: RewardType.coins,
+        );
+      }
       _showResultOverlay(_lastResult!);
       // Refresh balance and eligibility
       final user = ref.read(authNotifierProvider).user;
@@ -111,7 +119,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              result.prizeType == 'jackpot' ? 'JACKPOT ! 💎' : 'WINNER ! 🏆',
+              result.prizeType == 'jackpot' ? 'wheel.jackpot'.tr() : 'wheel.winner'.tr(),
               style: const TextStyle(
                 fontSize: 48,
                 fontWeight: FontWeight.w900,
@@ -121,8 +129,13 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
             ).animate().scale(duration: 400.ms, curve: Curves.elasticOut).shimmer(),
             const SizedBox(height: 10),
             Text(
-              '+${result.prizeValue} ${result.prizeType.toUpperCase()}',
-              style: const TextStyle(fontSize: 28, color: AppColors.primary, fontWeight: FontWeight.bold),
+              'reward.coins_earned'.tr(namedArgs: {'amount': result.prizeValue.toString()}),
+              style: const TextStyle(
+                fontFamily: 'JetBrainsMono',
+                fontSize: 28,
+                color: AppColors.primary,
+                fontWeight: FontWeight.w900,
+              ),
             ).animate().fadeIn(delay: 200.ms),
             const SizedBox(height: 40),
             ElevatedButton(

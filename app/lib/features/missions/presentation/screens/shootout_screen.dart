@@ -1,10 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/features/auth/data/auth_notifier.dart';
-import 'package:rivala/features/missions/data/shootout_repository.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class ShootoutScreen extends ConsumerStatefulWidget {
   const ShootoutScreen({super.key});
@@ -64,6 +60,13 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
       await Future.delayed(800.ms);
       
       if (mounted) {
+        if (result.coinsWon > 0) {
+          FloatingRewardOverlay.show(
+            context,
+            amount: result.coinsWon,
+            type: RewardType.coins,
+          );
+        }
         _showResultOverlay(result);
       }
     } catch (e) {
@@ -89,7 +92,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              result.outcome == 'goal' ? 'BUT ! ⚽' : 'ARRÊT ! 🧤',
+              result.outcome == 'goal' ? 'shootout.goal'.tr() : 'shootout.save'.tr(),
               style: TextStyle(
                 fontSize: 48,
                 fontWeight: FontWeight.w900,
@@ -100,8 +103,13 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
             const SizedBox(height: 20),
             if (result.coinsWon > 0)
               Text(
-                '+${result.coinsWon} Coins',
-                style: const TextStyle(fontSize: 24, color: Colors.amber, fontWeight: FontWeight.bold),
+                'reward.coins_earned'.tr(namedArgs: {'amount': result.coinsWon.toString()}),
+                style: const TextStyle(
+                  fontFamily: 'JetBrainsMono',
+                  fontSize: 24,
+                  color: AppColors.warning,
+                  fontWeight: FontWeight.w900,
+                ),
               ).animate().fadeIn(delay: 300.ms),
             const SizedBox(height: 40),
             ElevatedButton(

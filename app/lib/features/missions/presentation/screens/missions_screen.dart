@@ -1,12 +1,15 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
-import 'dart:ui';
+import 'package:flutter_animate/flutter_animate.dart';
+
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/core/providers/profile_provider.dart';
 
 class MissionsScreen extends ConsumerWidget {
   const MissionsScreen({super.key});
@@ -79,7 +82,9 @@ class _MissionsListUHD extends ConsumerWidget {
           color: AppColors.primary,
           child: CustomScrollView(
             slivers: [
-              const SliverPadding(padding: EdgeInsets.only(top: 120)),
+              const SliverPadding(padding: EdgeInsets.only(top: 130)),
+              SliverToBoxAdapter(child: _StreakBanner()),
+              const SliverPadding(padding: EdgeInsets.only(top: 16)),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverList(
@@ -142,13 +147,14 @@ class _MissionCardUHD extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: (isCompleted ? AppColors.primary : Colors.white10).withOpacity(0.1),
                         shape: BoxShape.circle,
+                        border: isCompleted ? Border.all(color: AppColors.primary.withOpacity(0.5)) : null,
                       ),
                       child: Icon(
                         isCompleted ? Icons.check_circle : Icons.star_border,
                         color: isCompleted ? AppColors.primary : Colors.white38,
                         size: 22,
                       ),
-                    ),
+                    ).animate(onPlay: (c) => isCompleted ? null : c.repeat(reverse: true)).shimmer(delay: 2.seconds, duration: 2.seconds),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
@@ -172,7 +178,7 @@ class _MissionCardUHD extends ConsumerWidget {
                           backgroundColor: AppColors.primary,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                         ),
-                        child: Text('missions.claim'.tr(), style: const TextStyle(color: Colors.black, fontWeight: FontWeight.black, fontSize: 10)),
+                        child: Text('missions.claim'.tr(), style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 10)),
                       ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
                   ],
                 ),
@@ -196,14 +202,86 @@ class _MissionCardUHD extends ConsumerWidget {
 
   Future<void> _claim(BuildContext context, WidgetRef ref) async {
     try {
+      final rewardAmount = mission['reward_coins'] as int? ?? 0;
       await ref.read(missionsRepositoryProvider).claimReward(
         mission['id'] as String, 
         mission['period_key'] as String
       );
+      
+      if (context.mounted && rewardAmount > 0) {
+        FloatingRewardOverlay.show(
+          context,
+          amount: rewardAmount,
+          type: RewardType.coins,
+        );
+      }
+      
       ref.invalidate(missionsWithProgressProvider);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
     }
+  }
+}
+
+class _StreakBanner extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profileAsync = ref.watch(currentUserProfileProvider);
+    final streak = profileAsync.valueOrNull?['current_streak'] as int? ?? 0;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.warning.withOpacity(0.3)),
+        boxShadow: [
+          BoxShadow(color: AppColors.warning.withOpacity(0.05), blurRadius: 20, spreadRadius: 2),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const Text('🔥', style: TextStyle(fontSize: 24))
+                .animate(onPlay: (c) => c.repeat(reverse: true))
+                .scale(begin: const Offset(1, 1), end: const Offset(1.2, 1.2), duration: 800.ms),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'streak.current'.tr(namedArgs: {'days': streak.toString()}),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    fontFamily: 'SpaceGrotesk',
+                  ),
+                ),
+                Text(
+                  'streak.bonus_today'.tr(namedArgs: {'amount': '50'}),
+                  style: const TextStyle(
+                    color: AppColors.warning,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -360,7 +438,7 @@ class _QuizCardUHD extends StatelessWidget {
             if (!isCompleted)
               Text(
                 'CLAIM ${quiz['reward_perfect_coins']} COINS',
-                style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.black, letterSpacing: 1),
+                style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1),
               ),
           ],
         ),
@@ -394,9 +472,9 @@ class _QuizHeroUHD extends StatelessWidget {
               'quizzes.hero_title'.tr().toUpperCase(),
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: 2, fontFamily: 'SpaceGrotesk'),
             ),
-            Text(
+            const Text(
               'TEST YOUR IQ & WIN BIG',
-              style: TextStyle(color: AppColors.primary.withOpacity(0.8), fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 2),
+              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 2),
             ),
           ],
         ),

@@ -5,6 +5,18 @@ All notable changes to Rivala will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Pass 1] - 2026-04-18 — Structural Stabilization
+
+### Pass 1 Added
+- **Zero-Error State**: Resolved 100+ compilation errors across all modules to reach `flutter analyze` 0 errors.
+- **RivalaMatch**: Global refactor from `Match` to `RivalaMatch` to eliminate Dart native naming conflicts.
+- **Deep-Linking**: Refactored `ChatRoomScreen` and router to handle direct room IDs with fallback room objects.
+- **Type Safety**: Implemented explicit casting for Supabase JSON responses and secured coin balance streams.
+
+### Pass 1 Fixed
+- **Const Violations**: Removed illegal `const` usages with `.tr()` in TabBars and Mission views.
+- **Query Optimization**: Corrected Supabase/Postgrest filter orders in repository layers.
+
 ## [1.0.0] - 2026-04-18
 
 ### Rivala MVP Official Launch

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/localization_ext.dart';
-import '../data/missions_repository.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/missions/data/missions_repository.dart';
 
 class MissionsScreen extends ConsumerWidget {
   const MissionsScreen({super.key});
@@ -16,13 +16,11 @@ class MissionsScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          elevation: 0,
-          title: const Text(
+          title: Text(
             'missions.title'.tr(),
-            style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w800),
+            style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w800),
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             indicatorColor: AppColors.primary,
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.mutedForeground,
@@ -164,8 +162,8 @@ class _MissionCard extends ConsumerWidget {
   Future<void> _claim(BuildContext context, WidgetRef ref) async {
     try {
       await ref.read(missionsRepositoryProvider).claimReward(
-        mission['id'], 
-        mission['period_key']
+        mission['id'] as String, 
+        mission['period_key'] as String
       );
       ref.invalidate(missionsWithProgressProvider);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -372,7 +370,7 @@ class _QuizHero extends StatelessWidget {
             ],
           ),
         ),
-        child: const Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
@@ -382,7 +380,7 @@ class _QuizHero extends StatelessWidget {
             ),
             Text(
               'quizzes.hero_subtitle'.tr(),
-              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 11),
+              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 11),
             ),
           ],
         ),

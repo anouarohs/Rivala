@@ -17,7 +17,7 @@ class MissionsRepository {
       'p_period_key': periodKey,
     });
     
-    return List<Map<String, dynamic>>.from(response);
+    return List<Map<String, dynamic>>.from(response as List);
   }
 
   Future<Map<String, dynamic>> claimReward(String missionId, String periodKey) async {
@@ -35,9 +35,9 @@ class MissionsRepository {
         .from('quizzes')
         .select('*, quiz_answers(score, max_score)')
         .eq('is_active', true)
-        .order('created_at', descending: true);
+        .order('created_at', ascending: false);
     
-    return List<Map<String, dynamic>>.from(response);
+    return List<Map<String, dynamic>>.from(response as List);
   }
 
   Future<Map<String, dynamic>> submitQuiz(String quizId, Map<int, int> answers) async {

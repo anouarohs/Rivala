@@ -32,7 +32,7 @@ class StoreRepository {
         .from('user_inventory')
         .select('*, store_items(*)')
         .eq('user_id', userId)
-        .order('acquired_at', descending: true);
+        .order('acquired_at', ascending: false);
     
     return List<Map<String, dynamic>>.from(response);
   }

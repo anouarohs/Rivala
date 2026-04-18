@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/localization_ext.dart';
-import '../data/missions_repository.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/missions/data/missions_repository.dart';
 
 class QuizPlayScreen extends ConsumerStatefulWidget {
   const QuizPlayScreen({super.key, required this.quiz});
@@ -62,7 +62,7 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                   ...List.generate(
                     (currentQ['options'] as List).length,
                     (index) => _OptionCard(
-                      label: currentQ['options'][index],
+                      label: currentQ['options'][index] as String,
                       isSelected: _selectedAnswers[_currentIdx] == index,
                       onTap: () {
                         setState(() {
@@ -116,7 +116,7 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
       });
       try {
         final result = await ref.read(missionsRepositoryProvider).submitQuiz(
-              widget.quiz['id'],
+              widget.quiz['id'] as String,
               _selectedAnswers,
             );
         
@@ -159,9 +159,9 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _RewardIcon(icon: Icons.monetization_on_outlined, value: result['coins_rewarded'], color: Colors.amber),
+                _RewardIcon(icon: Icons.monetization_on_outlined, value: result['coins_rewarded'] as int, color: Colors.amber),
                 const SizedBox(width: 16),
-                _RewardIcon(icon: Icons.bolt, value: result['xp_rewarded'], color: Colors.blue),
+                _RewardIcon(icon: Icons.bolt, value: result['xp_rewarded'] as int, color: Colors.blue),
               ],
             ),
             const SizedBox(height: 32),

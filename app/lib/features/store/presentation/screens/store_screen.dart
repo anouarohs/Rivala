@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/localization_ext.dart';
-import '../data/store_repository.dart';
+import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/store/data/store_repository.dart';
 
 class StoreScreen extends ConsumerWidget {
   const StoreScreen({super.key});
@@ -197,7 +199,7 @@ class _StoreItemCard extends ConsumerWidget {
                    const SizedBox(width: 4),
                    Text(
                      '${item['price_coins']}',
-                     style: const TextStyle(fontWeight: FontWeight.black, fontSize: 13),
+                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
                    ),
                 ],
               ),
@@ -210,7 +212,7 @@ class _StoreItemCard extends ConsumerWidget {
 
   Future<void> _purchase(BuildContext context, WidgetRef ref) async {
     try {
-      final result = await ref.read(storeRepositoryProvider).purchaseItem(item['id']);
+      final result = await ref.read(storeRepositoryProvider).purchaseItem(item['id'] as String);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

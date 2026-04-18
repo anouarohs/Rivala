@@ -8,7 +8,7 @@
 >
 > **Destinataires** : Claude Code, Codex (GPT-5), Cursor, Grok Code, tout agent qui code ce projet.
 
-**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.4 · **Sprint courant** : `UHD Transformation — P25` · **HEAD** : `feat(uhd): P25 UHD Transformation Complete (All Pass Finished)`
+**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.5 · **Sprint courant** : `Admin Ops & Marketplace — P27` · **HEAD** : `feat(aso): P26 Store Readiness Complete & P27 Foundation`
 
 ---
 
@@ -20,9 +20,9 @@
 
 - **HEAD** : `feat(stabilization): P22 Complete (0-errors)`
 - **Branche** : `main`
-- **Sprint courant** : `UHD Transformation — P25` (✅ COMPLETE)
-- **Sprint précédent** : `Stabilization — P22`
-- **Launch date target** : `2026-04-18` (LAUNCH READY)
+- **Sprint courant** : `Admin Ops — P27` (IN PROGRESS)
+- **Sprint précédent** : `Store Readiness — P26` (✅ COMPLETE)
+- **Launch date target** : `2026-04-18` (STORE READY)
 
 ## 0.2 Runtime truth
 
@@ -73,6 +73,8 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 | P23 | #8-10 | Penalty Shootout UHD (Interactive Flick & Engine) |
 | P24 | #11-12 | The Rival Wheel (Centered 3D & Immersive UX) |
 | P25 | #13 | Global UHD Polishing (Final High-Fid pass) |
+| P26 | #14-17 | Store Readiness & ASO (Android/iOS SEO, Deep Links) |
+| P27 | #18 | Admin Ops & Marketplace Foundation (Fraud Detection) |
 
 ---
 

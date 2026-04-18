@@ -282,7 +282,7 @@ class _StatBox extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 label,
-                style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.black, letterSpacing: 1),
+                style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1),
               ),
             ],
           ),

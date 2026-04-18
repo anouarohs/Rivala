@@ -3,7 +3,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/features/auth/data/auth_notifier.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
@@ -12,11 +13,12 @@ class AvatarShopScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authNotifierProvider).user;
+    final user = ref.watch(supabaseClientProvider).auth.currentUser;
     if (user == null) return const Scaffold();
 
     final avatars = ref.watch(avatarRepositoryProvider).getAvailableAvatars();
     final ownedAsync = ref.watch(ownedAvatarsProvider(user.id));
+    final balanceAsync = ref.watch(watchCoinBalanceProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -28,7 +30,7 @@ class AvatarShopScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
-          _buildCoinDisplay(ref),
+          _buildCoinDisplay(balanceAsync.valueOrNull ?? 0),
         ],
       ),
       body: ownedAsync.when(
@@ -39,8 +41,7 @@ class AvatarShopScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildCoinDisplay(WidgetRef ref) {
-    // Basic coin display, in a real app this would watch the profile's coins_balance
+  Widget _buildCoinDisplay(int balance) {
     return Container(
       margin: const EdgeInsets.only(right: 16, top: 12, bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -49,18 +50,39 @@ class AvatarShopScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.primary.withOpacity(0.3)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.monetization_on, color: Colors.amber, size: 18),
-          SizedBox(width: 4),
-          Text(
-            '500',
-            style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.foreground),
+          const Icon(Icons.toll_outlined, color: AppColors.primary, size: 18),
+          const SizedBox(width: 6),
+          AnimatedSwitcher(
+            duration: 300.ms,
+            child: Text(
+              '$balance',
+              key: ValueKey(balance),
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                color: AppColors.foreground,
+                fontFamily: 'JetBrainsMono',
+              ),
+            ),
           ),
         ],
       ),
     );
+  }
+
+  Color _getDivisionColor(String division) {
+    switch (division) {
+      case 'rookie': return const Color(0xFF78848F);
+      case 'starter': return const Color(0xFF3B82F6);
+      case 'captain': return const Color(0xFF10B981);
+      case 'ultra': return const Color(0xFF7C3AED);
+      case 'elite': return const Color(0xFFD4AF37);
+      case 'legend': return const Color(0xFFBE123C);
+      case 'icon': return const Color(0xFFD4AF37);
+      default: return AppColors.mutedForeground;
+    }
   }
 
   Widget _buildGrid(

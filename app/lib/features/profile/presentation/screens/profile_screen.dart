@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:confetti/confetti.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/providers/supabase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/localization_ext.dart';
@@ -10,15 +12,89 @@ import '../../tipsters/presentation/widgets/follow_button.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../../core/models/tipster_profile.dart';
 import '../widgets/referral_card.dart';
+import '../data/profile_local_repository.dart'; // To be created for persistence
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key, this.userId});
-
   final String? userId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final effectiveUserId = userId ?? ref.watch(currentUserProvider)?.id;
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  late ConfettiController _confettiController;
+  String? _lastDivision;
+
+  @override
+  void initState() {
+    super.initState();
+    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+  }
+
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
+  }
+
+  void _checkPromotion(dynamic profile) {
+    if (profile == null || widget.userId != null) return; // Only for own profile
+
+    final currentDivision = profile.division as String? ?? 'rookie';
+    if (_lastDivision != null && _lastDivision != currentDivision) {
+      // Check if it's a "level up" (simple check for now, ranking list would be better)
+      _confettiController.play();
+      HapticFeedback.heavyImpact();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _showPromotionModal(currentDivision);
+      });
+    }
+    _lastDivision = currentDivision;
+  }
+
+  void _showPromotionModal(String division) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('🏆', style: TextStyle(fontSize: 64)),
+            const SizedBox(height: 16),
+            Text(
+              'PROMOTION !',
+              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: 2),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Tu es maintenant dans la division',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.foreground, fontSize: 16),
+            ),
+            const SizedBox(height: 12),
+            _DivisionChip(division: division),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.background,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('CONTINUER →', style: TextStyle(fontWeight: FontWeight.w800)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final effectiveUserId = widget.userId ?? ref.watch(currentUserProvider)?.id;
 
     if (effectiveUserId == null) {
       return Scaffold(
@@ -31,35 +107,53 @@ class ProfileScreen extends ConsumerWidget {
     final currentUserId = ref.watch(currentUserProvider)?.id;
     final isOwnProfile = effectiveUserId == currentUserId;
 
+    // Listen for changes to trigger promotion
+    if (isOwnProfile) {
+      asyncProfile.whenData(_checkPromotion);
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: asyncProfile.when(
-        data: (profile) {
-          return CustomScrollView(
-            slivers: [
-              _SliverAppBar(profile: profile, isOwnProfile: isOwnProfile),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    children: [
-                      ReferralCard(
-                        referralCode: profile?.referralCode,
-                        isOwnProfile: isOwnProfile,
+      body: Stack(
+        children: [
+          asyncProfile.when(
+            data: (profile) {
+              return CustomScrollView(
+                slivers: [
+                  _SliverAppBar(profile: profile, isOwnProfile: isOwnProfile),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        children: [
+                          ReferralCard(
+                            referralCode: profile?.referralCode,
+                            isOwnProfile: isOwnProfile,
+                          ),
+                          const SizedBox(height: 16),
+                          _StatsGrid(profile: profile),
+                          const SizedBox(height: 24),
+                          if (isOwnProfile) _ActionList(),
+                        ],
                       ),
-                      const SizedBox(height: 16),
-                      _StatsGrid(profile: profile),
-                      const SizedBox(height: 24),
-                      if (isOwnProfile) _ActionList(),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ],
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (err, _) => Center(child: Text('common.error'.tr(namedArgs: {'error': err.toString()}), style: const TextStyle(color: AppColors.foreground))),
+                ],
+              );
+            },
+            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+            error: (err, _) => Center(child: Text('common.error'.tr(namedArgs: {'error': err.toString()}), style: const TextStyle(color: AppColors.foreground))),
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [AppColors.primary, Colors.blue, Colors.gold],
+            ),
+          ),
+        ],
       ),
     );
   }

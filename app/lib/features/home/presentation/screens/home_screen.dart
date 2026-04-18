@@ -9,6 +9,41 @@ import '../widgets/section_header.dart';
 import '../../../live/presentation/screens/match_detail_screen.dart';
 import '../../../stands/presentation/widgets/stand_widgets.dart';
 import '../widgets/activity_feed.dart';
+import '../../../../core/providers/supabase_provider.dart';
+
+// -- Country War Provider --
+final countryWarProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  final supabase = ref.watch(supabaseClientProvider);
+  
+  // Query leaderboard_snapshots JOINed with profiles to aggregate by country
+  final response = await supabase
+      .from('leaderboard_snapshots')
+      .select('''
+        points,
+        profiles!inner (
+          country_code
+        )
+      ''')
+      .eq('scope', 'weekly')
+      .limit(200); // Sample top 200 players for aggregation
+
+  final List<dynamic> data = response as List<dynamic>;
+  final Map<String, double> countryPoints = {};
+  
+  for (var entry in data) {
+    final country = entry['profiles']['country_code'] as String?;
+    if (country == null) continue;
+    countryPoints[country] = (countryPoints[country] ?? 0) + (entry['points'] as num).toDouble();
+  }
+
+  final sorted = countryPoints.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+
+  return sorted.map((e) => {
+    'country_code': e.key,
+    'points': e.value.toInt(),
+  }).take(5).toList();
+});
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -36,6 +71,9 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SliverToBoxAdapter(
                 child: ActivityFeed(),
+              ),
+              const SliverToBoxAdapter(
+                child: _CountryWarSection(),
               ),
 
               // Hero Banner
@@ -311,6 +349,123 @@ class _HomeHero extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _CountryWarSection extends ConsumerWidget {
+  const _CountryWarSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final warAsync = ref.watch(countryWarProvider);
+
+    return warAsync.when(
+      data: (countries) {
+        if (countries.isEmpty) return const SizedBox.shrink();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionHeader(
+              title: '📊  ' + 'home.country_war'.tr(),
+              trailing: Text(
+                'home.weekly_ranking'.tr(),
+                style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+            ),
+            SizedBox(
+              height: 70,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: countries.length,
+                itemBuilder: (context, index) {
+                  return _CountryWarItem(
+                    country: countries[index],
+                    rank: index + 1,
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        );
+      },
+      loading: () => const SizedBox(height: 100),
+      error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _CountryWarItem extends StatelessWidget {
+  const _CountryWarItem({required this.country, required this.rank});
+  final Map<String, dynamic> country;
+  final int rank;
+
+  @override
+  Widget build(BuildContext context) {
+    final code = country['country_code'] as String;
+    final points = country['points'] as int;
+    final flag = _getEmojiFlag(code);
+
+    return Container(
+      width: 140,
+      margin: const EdgeInsets.only(right: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.primary.withOpacity(0.1)),
+      ),
+      child: Row(
+        children: [
+          Text('$flag', style: const TextStyle(fontSize: 20)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  _getCountryName(code),
+                  style: const TextStyle(color: AppColors.foreground, fontSize: 13, fontWeight: FontWeight.w800),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  '${points.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]} ')} pts',
+                  style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '#$rank',
+            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getEmojiFlag(String code) {
+    return code.toUpperCase().replaceAllMapped(
+      RegExp(r'[A-Z]'),
+      (m) => String.fromCharCode(m.group(0)!.codeUnitAt(0) + 127397),
+    );
+  }
+
+  String _getCountryName(String code) {
+    final names = {
+      'MA': 'Maroc',
+      'DZ': 'Algérie',
+      'FR': 'France',
+      'TN': 'Tunisie',
+      'SA': 'Arabie S.',
+      'EG': 'Égypte',
+      'QA': 'Qatar',
+    };
+    return names[code.toUpperCase()] ?? code.toUpperCase();
   }
 }
 

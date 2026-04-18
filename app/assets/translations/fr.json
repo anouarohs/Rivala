@@ -94,5 +94,41 @@
     "otp_sent": "Code envoyé !",
     "verify_otp": "Vérifier le code",
     "resend_otp": "Renvoyer le code"
+  },
+  "home": {
+    "live_section": "EN DIRECT",
+    "today": "Aujourd'hui",
+    "tomorrow": "Demain",
+    "hero_title": "PRÊT POUR LE MATCH ?",
+    "hero_subtitle": "Fais tes pronos et grimpe au classement",
+    "empty_matches_title": "Pas de matchs",
+    "empty_matches_subtitle": "Il n'y a pas de matchs prévus pour le moment."
+  },
+  "missions": {
+    "title": "Objectifs",
+    "tab_missions": "MISSIONS",
+    "tab_quizzes": "QUIZZES",
+    "empty": "Aucune mission disponible pour le moment.",
+    "claim": "RÉCUPÉRER"
+  },
+  "quizzes": {
+    "hero_title": "Défi Quiz du Jour",
+    "hero_subtitle": "Montre tes connaissances et gagne des Coins",
+    "empty": "Aucun quiz disponible pour le moment.",
+    "reward_coins": "{amount} COINS à gagner"
+  },
+  "chat": {
+    "transverse": "Communauté",
+    "regional": "Régions",
+    "country": "Pays",
+    "league": "Ligues",
+    "match": "Matchs en cours",
+    "lounge_desc": "Écriture réservée aux tipsters vérifiés",
+    "general_desc": "Discussion générale",
+    "regional_desc": "Communauté régionale",
+    "country_desc": "Supporters et fans",
+    "league_desc": "Actualité et pronos",
+    "transverse_desc": "Pronos du jour — partagez vos picks",
+    "match_desc": "Live match"
   }
 }

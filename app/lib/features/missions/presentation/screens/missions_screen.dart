@@ -17,7 +17,7 @@ class MissionsScreen extends ConsumerWidget {
           backgroundColor: AppColors.surface,
           elevation: 0,
           title: const Text(
-            'Objectifs',
+            'missions.title'.tr(),
             style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w800),
           ),
           bottom: const TabBar(
@@ -25,8 +25,8 @@ class MissionsScreen extends ConsumerWidget {
             labelColor: AppColors.primary,
             unselectedLabelColor: AppColors.mutedForeground,
             tabs: [
-              Tab(text: 'MISSIONS'),
-              Tab(text: 'QUIZZES'),
+              Tab(text: 'missions.tab_missions'.tr()),
+              Tab(text: 'missions.tab_quizzes'.tr()),
             ],
           ),
         ),
@@ -51,7 +51,7 @@ class _MissionsList extends ConsumerWidget {
     return asyncMissions.when(
       data: (missions) {
         if (missions.isEmpty) {
-          return const Center(child: Text('Aucune mission disponible', style: TextStyle(color: AppColors.mutedForeground)));
+          return Center(child: Text('missions.empty'.tr(), style: const TextStyle(color: AppColors.mutedForeground)));
         }
 
         return RefreshIndicator(
@@ -140,7 +140,7 @@ class _MissionCard extends ConsumerWidget {
                     minimumSize: const Size(0, 32),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   ),
-                  child: const Text('RÉCUPÉRER', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                  child: Text('missions.claim'.tr(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                 ),
             ],
           ),
@@ -247,7 +247,7 @@ class _QuizzesList extends ConsumerWidget {
     return asyncQuizzes.when(
       data: (quizzes) {
         if (quizzes.isEmpty) {
-          return const Center(child: Text('Aucun quiz disponible', style: TextStyle(color: AppColors.mutedForeground)));
+          return Center(child: Text('quizzes.empty'.tr(), style: const TextStyle(color: AppColors.mutedForeground)));
         }
 
         return RefreshIndicator(
@@ -330,7 +330,7 @@ class _QuizCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              isCompleted ? 'Score: $score/$maxScore' : '${quiz['reward_perfect_coins']} COINS à gagner',
+              isCompleted ? 'Score: $score/$maxScore' : 'quizzes.reward_coins'.tr(namedArgs: {'amount': '${quiz['reward_perfect_coins']}'}),
               style: TextStyle(
                 color: isCompleted ? AppColors.mutedForeground : AppColors.primary,
                 fontSize: 11,
@@ -377,11 +377,11 @@ class _QuizHero extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Text(
-              'Défi Quiz du Jour',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
+              'quizzes.hero_title'.tr(),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
             ),
             Text(
-              'Montre tes connaissances et gagne des Coins',
+              'quizzes.hero_subtitle'.tr(),
               style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 11),
             ),
           ],

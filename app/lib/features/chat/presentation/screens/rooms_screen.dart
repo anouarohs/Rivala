@@ -17,13 +17,13 @@ const _categoryOrder = [
   'match',
 ];
 
-const _categoryLabels = {
-  'general': 'Général',
-  'transverse': 'Communauté',
-  'regional': 'Régions',
-  'country': 'Pays',
-  'league': 'Ligues',
-  'match': 'Matchs en cours',
+final _categoryLabels = {
+  'general': 'nav.chat'.tr(),
+  'transverse': 'chat.transverse'.tr(),
+  'regional': 'chat.regional'.tr(),
+  'country': 'chat.country'.tr(),
+  'league': 'chat.league'.tr(),
+  'match': 'chat.match'.tr(),
 };
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -40,8 +40,8 @@ class RoomsScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface2,
         elevation: 0,
-        title: const Text(
-          'Salons',
+        title: Text(
+          'nav.chat'.tr(),
           style: TextStyle(
             color: AppColors.foreground,
             fontWeight: FontWeight.w700,
@@ -276,20 +276,20 @@ class _RoomTile extends StatelessWidget {
   }
 
   String _roomSubtitle(ChatRoom room) {
-    if (room.isLounge) return 'Écriture réservée aux tipsters vérifiés';
+    if (room.isLounge) return 'chat.lounge_desc'.tr();
     switch (room.type) {
       case 'general':
-        return 'Discussion générale';
+        return 'chat.general_desc'.tr();
       case 'regional':
-        return 'Communauté régionale';
+        return 'chat.regional_desc'.tr();
       case 'country':
-        return 'Supporters et fans';
+        return 'chat.country_desc'.tr();
       case 'league':
-        return 'Actualité et pronos';
+        return 'chat.league_desc'.tr();
       case 'transverse':
-        return 'Pronos du jour — partagez vos picks';
+        return 'chat.transverse_desc'.tr();
       case 'match':
-        return 'Live match';
+        return 'chat.match_desc'.tr();
       default:
         return '';
     }

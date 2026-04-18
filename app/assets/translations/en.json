@@ -70,5 +70,32 @@
     "points_unit": "pts",
     "win_rate_abbr": "WR",
     "picks_abbr": "picks"
+  },
+  "missions": {
+    "title": "Objectives",
+    "tab_missions": "MISSIONS",
+    "tab_quizzes": "QUIZZES",
+    "empty": "No missions available at the moment.",
+    "claim": "CLAIM"
+  },
+  "quizzes": {
+    "hero_title": "Daily Quiz Challenge",
+    "hero_subtitle": "Test your knowledge and win Coins",
+    "empty": "No quizzes available at the moment.",
+    "reward_coins": "{amount} COINS at stake"
+  },
+  "chat": {
+    "transverse": "Community",
+    "regional": "Regions",
+    "country": "Countries",
+    "league": "Leagues",
+    "match": "Live Matches",
+    "lounge_desc": "Verified tipsters only",
+    "general_desc": "General discussion",
+    "regional_desc": "Regional community",
+    "country_desc": "Fans and supporters",
+    "league_desc": "News and picks",
+    "transverse_desc": "Daily picks — share your picks",
+    "match_desc": "Match live discussion"
   }
 }

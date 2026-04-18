@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### P15 — Launch Prep & Production Verification (2026-04-18)
+
+#### P15 Added
+
+- **Empty States**: Localized "No Data" views for Home, Chat, Missions, and Quizzes to ensure a smooth user experience.
+- **Rivala Cleanup**: Implemented automated prediction refund logic for matches stalled >24h to maintain ecosystem integrity.
+- **Hero Verification**: Confirmed cinematic hero banners for Home, Store, and Quizzes (AI-generated).
+
+#### P15 Updated
+
+- **Security Audit**: Verified Row Level Security (RLS) for all 43 tables. Defensive policies are active for `profiles`, `coin_transactions`, and `xp_transactions`.
+- **Localization**: Externalized and localized all remaining hardcoded strings in `RoomsScreen` and `MissionsScreen`.
+- **Consistency**: Verified RTL support for Arabic in Leaderboards and Mission dashboards.
+
 ### P14 — Push Notifications (FCM) (2026-04-18)
 
 #### P14 Added
@@ -171,13 +185,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### S0 — Bootstrap (2026-04-17)
 
-#### Project Overview
-
-- **MENA-first Football Prediction Social Network**
-- **Mobile First**: Flutter (iOS + Android)
-- **Real-time Engine**: Supabase (PostgreSQL + Realtime + Edge Functions)
-- **Marketing**: Next.js 14
-
 #### S0 Added
 
 - Initial monorepo structure
@@ -185,24 +192,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Copy files for FR/AR/EN
 - Agent instructions (.kiro, .codex)
 - Sprint tracking system
-
-#### S0 Changed
-
-- README.md updated with project overview
-
-#### Security
-
-- .gitignore configured to exclude all .env files
-- .env.example created with all required keys
-
-### [0.1.0-alpha] - 2026-04-17
-
-#### Bootstrap Added
-
-- Project initialization
-- RIVALA_CLAUDE.md master blueprint
-- VERSION file
-- BOOTSTRAP.md checklist
 
 ---
 

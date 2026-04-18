@@ -12,7 +12,7 @@ class MissionsRepository {
     final periodKey = _getCurrentDailyPeriodKey();
     
     // Fetch missions and left join with progress for current user
-    final response = await _supabase.rpc('get_missions_with_progress_v1', params: {
+    final response = await _supabase.rpc('get_missions_with_progress_v2', params: {
       'p_user_id': userId,
       'p_period_key': periodKey,
     });
@@ -41,7 +41,7 @@ class MissionsRepository {
   }
 
   Future<Map<String, dynamic>> submitQuiz(String quizId, Map<int, int> answers) async {
-    final response = await _supabase.rpc('submit_quiz_answers', params: {
+    final response = await _supabase.rpc('submit_quiz_answers_v2', params: {
       'p_quiz_id': quizId,
       'p_answers': answers.map((k, v) => MapEntry(k.toString(), v)),
     });

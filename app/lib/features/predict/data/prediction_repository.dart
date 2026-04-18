@@ -85,6 +85,14 @@ class PredictionRepository {
         .eq('id', userId)
         .map((rows) => rows.isEmpty ? 0 : (rows.first['coins_balance'] as int? ?? 0));
   }
+
+  /// [P12] Trigger social sharing activity in backend
+  Future<void> trackShareActivity() async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+    
+    await _client.rpc('track_share_activity', params: {'p_user_id': userId});
+  }
 }
 
 // ─── Exception ────────────────────────────────────────────────────────────────

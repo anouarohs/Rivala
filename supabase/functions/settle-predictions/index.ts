@@ -21,6 +21,7 @@ interface Prediction {
   }
 }
 
+// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   const corsRes = handleCors(req)
   if (corsRes) return corsRes
@@ -83,14 +84,38 @@ Deno.serve(async (req: Request) => {
       const status = isWin ? 'won' : 'lost'
       const potentialPayout = Math.floor(pred.stake_coins * pred.odds_snapshot * pred.booster_multiplier)
       const payoutCoins = isWin ? potentialPayout : 0
-      const xpReward = isWin ? 20 : 5 // Small XP for activity even if lost
+      const xpReward = isWin ? 25 : 5 // Consistent XP for wins/participation
 
-      const { error: rpcError } = await adminClient.rpc('settle_prediction', {
+      const { error: rpcError } = await adminClient.rpc('settle_prediction_v3', {
         p_prediction_id: pred.id,
         p_status: status,
+        p_stake_coins: pred.stake_coins, // For cashback calculation
         p_payout_coins: payoutCoins,
         p_xp_reward: xpReward
       })
+
+      // -- NOTIFICATION --
+      try {
+        const titleFr = isWin ? 'Pronostic Gagné ! 🏆' : 'Pronostic Terminé'
+        const titleAr = isWin ? 'تم فوز توقعك! 🏆' : 'انتهى التوقع'
+        const titleEn = isWin ? 'Prediction Won! 🏆' : 'Prediction Settled'
+        
+        const bodyFr = isWin ? `Félicitations ! Tu as gagné ${payoutCoins} coins.` : `Dommage ! Rivala Protect t'a remboursé 10% de ta mise.`
+        const bodyAr = isWin ? `مبروك! لقد ربحت ${payoutCoins} كوينز.` : `حظ أوفر! حماية ريفالا استردت لك 10% من رهانك.`
+        const bodyEn = isWin ? `Congrats! You won ${payoutCoins} coins.` : `Better luck next time! Rivala Protect refunded 10% of your stake.`
+
+        await adminClient.functions.invoke('send-push-notification', {
+          body: {
+            user_id: pred.user_id,
+            type: 'pick_settled',
+            title_fr: titleFr, title_ar: titleAr, title_en: titleEn,
+            body_fr: bodyFr, body_ar: bodyAr, body_en: bodyEn,
+            data: { match_id: pred.match_id, prediction_id: pred.id }
+          }
+        })
+      } catch (pushErr) {
+        console.error('[settle-predictions] Push notification failed:', pushErr)
+      }
 
       results.push({
         prediction_id: pred.id,
@@ -100,14 +125,22 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    // 2. [NEW] Cleanup: Refund abandoned matches (> 24h since kickoff)
+    const { data: refundData, error: refundErr } = await adminClient.rpc('refund_abandoned_predictions_v1')
+    if (refundErr) {
+      console.error('[settle-predictions] refund error:', refundErr)
+    }
+
     return jsonResponse({
       ok: true,
       processed: results.length,
+      refunded: refundData?.refunded_count ?? 0,
       results
     })
 
   } catch (err) {
-    console.error('[settle-predictions] fatal:', err.message)
-    return errorResponse(err.message, 500)
+    const error = err instanceof Error ? err : new Error(String(err))
+    console.error('[settle-predictions] fatal:', error.message)
+    return errorResponse(error.message, 500)
   }
 })

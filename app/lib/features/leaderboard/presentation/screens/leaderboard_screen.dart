@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../tipsters/data/tipster_repository.dart';
@@ -17,8 +17,8 @@ class LeaderboardScreen extends ConsumerWidget {
         appBar: AppBar(
           backgroundColor: AppColors.surface,
           elevation: 0,
-          title: const Text(
-            'Classement',
+          title: Text(
+            'leaderboard.title'.tr(),
             style: TextStyle(
               color: AppColors.foreground,
               fontWeight: FontWeight.w800,
@@ -32,8 +32,8 @@ class LeaderboardScreen extends ConsumerWidget {
             unselectedLabelColor: AppColors.mutedForeground,
             labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             tabs: [
-              Tab(text: 'HEBDOMADAIRE'),
-              Tab(text: 'GÉNÉRAL'),
+              Tab(text: 'leaderboard.weekly'.tr()),
+              Tab(text: 'leaderboard.global'.tr()),
             ],
           ),
         ),
@@ -59,9 +59,9 @@ class _LeaderboardList extends ConsumerWidget {
     return asyncEntries.when(
       data: (entries) {
         if (entries.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
-              'Le classement est en cours de calcul...',
+              'leaderboard.empty'.tr(),
               style: TextStyle(color: AppColors.mutedForeground),
             ),
           );
@@ -152,7 +152,7 @@ class _PodiumItem extends StatelessWidget {
           ),
         ),
         Text(
-          '${entry.points.toStringAsFixed(0)} pts',
+          '${entry.points.toStringAsFixed(0)} ${'leaderboard.points_unit'.tr()}',
           style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold),
         ),
       ],
@@ -213,14 +213,14 @@ class _LeaderboardTile extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  '${entry.picksCount} picks · WR ${entry.winRate.toStringAsFixed(0)}%',
+                  '${entry.picksCount} ${'leaderboard.picks_abbr'.tr()} · ${'leaderboard.win_rate_abbr'.tr()} ${entry.winRate.toStringAsFixed(0)}%',
                   style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11),
                 ),
               ],
             ),
           ),
           Text(
-            '${entry.points.toStringAsFixed(0)} pts',
+            '${entry.points.toStringAsFixed(0)} ${'leaderboard.points_unit'.tr()}',
             style: const TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.w800,
@@ -324,12 +324,12 @@ class _MeRankFooter extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'VOUS',
+                  'leaderboard.you'.tr(),
                   style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
               Text(
-                '${me.points.toStringAsFixed(0)} pts',
+                '${me.points.toStringAsFixed(0)} ${'leaderboard.points_unit'.tr()}',
                 style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800),
               ),
             ],

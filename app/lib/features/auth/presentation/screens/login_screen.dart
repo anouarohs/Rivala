@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/auth_notifier.dart';
 import '../widgets/rivala_logo.dart';
@@ -77,7 +77,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Connexion',
+                          'auth.login_title'.tr(),
                           style: TextStyle(
                             color: AppColors.foreground,
                             fontSize: 22,
@@ -86,7 +86,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Entre ton email. On t\'envoie un code.',
+                          'auth.login_subtitle'.tr(),
                           style: TextStyle(
                             color: AppColors.mutedForeground,
                             fontSize: 14,
@@ -100,7 +100,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           autocorrect: false,
                           style: const TextStyle(color: AppColors.foreground),
                           decoration: InputDecoration(
-                            hintText: 'ton@email.com',
+                            hintText: 'auth.email_hint'.tr(),
                             hintStyle: const TextStyle(color: AppColors.mutedForeground),
                             filled: true,
                             fillColor: AppColors.surface3,
@@ -123,11 +123,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Entre ton email';
+                              return 'auth.email_required'.tr();
                             }
                             final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
                             if (!emailRegex.hasMatch(value.trim())) {
-                              return 'Email invalide';
+                              return 'auth.email_invalid'.tr();
                             }
                             return null;
                           },
@@ -178,9 +178,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       color: AppColors.background,
                                     ),
                                   )
-                                : const Text(
-                                    'Recevoir le code',
-                                    style: TextStyle(
+                                : Text(
+                                    'auth.get_code'.tr(),
+                                    style: const TextStyle(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 15,
                                     ),
@@ -194,8 +194,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: 24),
                 Center(
                   child: Text(
-                    'Pas de mot de passe. Pas de spam.',
-                    style: TextStyle(
+                    'auth.no_spam'.tr(),
+                    style: const TextStyle(
                       color: AppColors.mutedForeground,
                       fontSize: 12,
                     ),

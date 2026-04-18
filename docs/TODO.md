@@ -3,19 +3,23 @@
 ## ✅ DONE
 
 ### S0 — Bootstrap ✅
+
 - [x] Monorepo structure, Next.js, Flutter skeleton, Supabase init
 
 ### P1 — Data Layer + Auth ✅
+
 - [x] 43 tables (0003–0017), RLS on all, append-only enforced
 - [x] 5 Edge Functions (cors, auth, api-football, sync-fixtures, sync-live-scores)
 - [x] Flutter auth (OTP + Google), 4 onboarding screens
 
 ### P2 — Home + Live Feed ✅
+
 - [x] Bottom nav (IndexedStack, 5 tabs)
 - [x] Home screen, match cards, live section, blinking badge
 - [x] Match detail with Realtime subscription
 
 ### P3 — Predictions + Coin Economy ✅
+
 - [x] `debit_coins_for_prediction` PL/pgSQL RPC (SELECT FOR UPDATE)
 - [x] `submit-prediction` Edge Function (lock check, atomic debit, UNIQUE guard)
 - [x] Prediction sheet (4 types, stake 10-1000, booster ×1/×2/×3)
@@ -23,6 +27,7 @@
 - [x] Disclaimer: coins are virtual, no cash-out
 
 ### P4 — Chat System ✅
+
 - [x] Migration 0019: 27 permanent rooms seeded
 - [x] ChatRoom + ChatMessage models
 - [x] ChatRepository + ChatRoomNotifier (realtime, presence, reactions, optimistic delete)
@@ -32,6 +37,7 @@
 - [x] `create-match-room` + `archive-match-room` Edge Functions
 
 ### P5 — Tipsters + Leaderboard ✅
+
 - [x] Migration 0020: RLS + follow/unfollow RPC
 - [x] TipsterProfile + LeaderboardEntry models
 - [x] TipsterRepository with filters + leaderboard
@@ -42,6 +48,7 @@
 - [x] Wire all tabs in main.dart
 
 ### P6 — Stands Marketplace + Stripe ✅
+
 - [x] Migration 0021: Telemetry & Stand fetching RPCs
 - [x] Edge Function `stripe-webhook` (booking activation)
 - [x] Web `/boost` dashboard + Stripe integration
@@ -50,12 +57,14 @@
 - [x] Integrated stands into Home and Chat screens
 
 ### P8 — Virtual Currency Loop + Pick Validation ✅
+
 - [x] Migration 0023: Settlement RPC + Win Rate logic
 - [x] Edge Function `settle-predictions` (1x2, score, BTTS, O/U)
 - [x] Automated payout (Stake * Odds * Booster) + XP
 - [x] Profile integration (Win Rate card)
 
 ### P9 — Quizzes + Daily Mission System ✅
+
 - [x] Migration 0024: Secure quiz submission RPC
 - [x] Migration 0025: Mission tracking engine + Claim RPC
 - [x] Migration 0026: Seed Quizzes and Missions
@@ -63,62 +72,69 @@
 - [x] QuizPlayScreen (Interactive player)
 
 ### P10 — Community & Social ✅
+
 - [x] Migration 0027: Referral logic & milestone rewards
 - [x] ActivityFeed widget (Real-time milestones)
 - [x] ReferralCard widget (Sharing & Code entry)
 - [x] Home & Profile integration
 
-### P12 — Final Polish & Production Prep ✅
-- [x] Premium Banners (Home, Store, Quizzes)
-- [x] Real-time data integrity (Wallets/XP)
-- [x] Final Methodology Audit
-- [x] Documentation Wrap-up
+### P11 — Store Revamp ✅
+
+- [x] Migration 0028: Item inventory & store logic
+- [x] Prediction sheet booster selector
+- [x] Store screen & categorized items
+
+### P12 — Final Polish & Production Ready ✅
+
+- [x] Premium cinematic assets (cinematic banners)
+- [x] Real-time data integrity (Wallet/XP Streams)
+- [x] **Rivala Protect**: 10% coin cashback for lost predictions
+- [x] **Engagement**: 5 XP participation reward for all picks
+- [x] **Match Integrity**: Automated refund for stalled/abandoned matches (>24h)
+- [x] **Viral Hook**: "Ambassadeur" Social Mission (Share-to-Earn)
+- [x] Methodical Technical Audit (Zero IDE warnings in edge functions)
+- [x] Documentation wrap-up (CHANGELOG, SPRINT, TODO, CLAUDE.md)
+
+### P13 — Localization Deep-Dive (AR/FR/EN) ✅
+
+- [x] Create `fr.json`, `ar.json`, `en.json` assets
+- [x] Configure `easy_localization` in `pubspec.yaml`
+- [x] Implement UI String abstraction layer
+- [x] Localize Club and League names (Database migration 0031)
+- [x] Arabic RTL support verification
+
+### P14 — Push Notifications (FCM) ✅
+
+- [x] Firebase Project & FlutterFire logic setup
+- [x] FCM token registration flow
+- [x] Notification dispatch Edge Function
+- [x] Automated triggers: Prediction Win/Loss alerts
+
+---
+
+## ⏳ P15 — Launch Prep
+
+- [ ] Security Audit (RLS double-check)
+- [ ] Final UI/UX Sweep
+- [ ] Pre-launch marketing assets
 
 ---
 
 ## 🚀 POST-MVP (Phase 2 & 3)
-- [ ] Push Notifications (FCM)
-- [ ] Multi-language (Arabic Support)
+
 - [ ] Advanced Anti-Fraud Analytics
 - [ ] Marketing Dashboard for Admins
+- [ ] Subscription Tiers (Stripe)
 
 ---
-
-## ⏳ P6 — Notifications + Push (future)
-
-- [ ] FCM token registration (device_installations)
-- [ ] Push for: prediction result, goal alert, tipster new pick
-- [ ] Notification center screen
-
-## ⏳ P7 — Badges + Missions (future)
-
-- [ ] Badge award trigger (first pick, first win, etc.)
-- [ ] Mission progress screen
-- [ ] XP transaction history
-
-## ⏳ P8 — IAP + Coin Packs (future)
-
-- [ ] RevenueCat integration
-- [ ] Coin pack purchase flow
-- [ ] IAP receipt validation Edge Function
-
-## ⏳ P9 — Stand / Sponsorship (future)
-
-- [ ] Stand booking flow
-- [ ] Sponsored pin display in chat
-- [ ] Impression / click tracking
-
-## ⏳ P10 — Admin Dashboard (future)
-
-- [ ] Moderation queue
-- [ ] User ban / shadow ban UI
-- [ ] Signal performance dashboard
 
 ## Technical Debt
 
 - `_repo._client` access in `ChatRoomNotifier.dispose()` — expose a `removeChannel` method on repo instead of accessing private field
 - `_OnlinePill` shows chevron only (full presence not wired in list to avoid 30+ channels — acceptable for MVP)
 
+---
+
 ## Bugs
 
-None known.
+- None known.

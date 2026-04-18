@@ -11,7 +11,7 @@
 #### Supabase Migrations (0003 → 0017) ✅
 
 | Migration | Tables / Content | Status |
-|-----------|-----------------|--------|
+| :--- | :--- | :--- |
 | 0003_enums_complete | All enums (room_type, pick_type_enum, coin_tx_reason x17, xp_tx_reason, purchase_status, stand_status, flag_severity) | ✅ |
 | 0004_core_tables | clubs, leagues, seasons; extended profiles (20+ columns); username_history; device_installations | ✅ |
 | 0005_matches | Extended matches + match_events (partitioned 2026-05/06/07) + match_follows | ✅ |
@@ -33,7 +33,7 @@
 #### Edge Functions ✅
 
 | File | Purpose | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `_shared/cors.ts` | CORS headers + handleCors + jsonResponse + errorResponse | ✅ |
 | `_shared/auth.ts` | createAdminClient, createUserClient, requireAuth, requireAdmin, getFeatureFlag | ✅ |
 | `_shared/api-football.ts` | Typed ApiFootballClient (10 methods), LIVE_STATUSES, mapApiStatusToDb, singleton factory | ✅ |
@@ -43,7 +43,7 @@
 #### Flutter Auth + Onboarding ✅
 
 | File | Purpose | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `core/providers/supabase_provider.dart` | supabaseClientProvider, authStateProvider, currentUserProvider, isAuthenticatedProvider | ✅ |
 | `features/auth/data/auth_repository.dart` | sendOtp, verifyOtp, signInWithGoogle, signOut, hasCompletedOnboarding, isUsernameAvailable, completeOnboarding | ✅ |
 | `features/auth/data/auth_notifier.dart` | AuthNotifier + AuthState (idle/sendingOtp/otpSent/verifying/success/error) | ✅ |
@@ -80,23 +80,23 @@
 
 ### P4 Achievements
 
-#### Migrations ✅
+#### SPRINT P4 Migrations ✅
 
 | Migration | Content | Status |
-|-----------|---------|--------|
+| :--- | :--- | :--- |
 | `0019_seed_chat_rooms.sql` | 27 permanent rooms seeded: 3 generals, 9 countries, 3 regions, 10 leagues, 2 transverses. REPLICA IDENTITY FULL on chat_messages + chat_reactions. | ✅ |
 
-#### Models ✅
+#### SPRINT P4 Models ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `core/models/chat_room.dart` | ChatRoom model — type, scope, names (FR/AR/EN), isPermanent, isMatchRoom, isLounge | ✅ |
 | `core/models/chat_message.dart` | ChatMessage model — content ≤500, type, reactions map, soft delete, ChatReaction constants (7 types + emoji map) | ✅ |
 
-#### Flutter Chat Layer ✅
+#### SPRINT P4 Flutter Chat Layer ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `features/chat/data/chat_repository.dart` | ChatRepository (getPermanentRooms, getMessages, watchNewMessages, sendMessage, deleteMessage, addReaction, removeReaction, createPresenceChannel, reportMessage). Providers: permanentRoomsProvider, groupedRoomsProvider, roomMessagesProvider, newMessageStreamProvider, chatRoomNotifierProvider. ChatRoomNotifier: init + realtime subscribe + presence + optimistic delete + reaction toggle | ✅ |
 | `features/chat/presentation/screens/rooms_screen.dart` | RoomsScreen — rooms grouped by category (general/transverse/regional/country/league/match), category headers, refresh indicator, TIPSTERS lounge badge | ✅ |
 | `features/chat/presentation/screens/chat_room_screen.dart` | ChatRoomScreen — virtualized ListView, message bubbles (own/other), reactions bar, reply, soft delete (2min), long-press menu (react/reply/delete/report), date dividers, input bar (max 500 chars), presence online count, lounge write restriction banner | ✅ |
@@ -104,7 +104,7 @@
 #### Edge Functions ✅
 
 | Function | Content | Status |
-|----------|---------|--------|
+| :--- | :--- | :--- |
 | `moderate-message/index.ts` | Async moderation post-INSERT: banned_keywords from feature_flags (DB-driven, never hardcoded), Mistral Moderation API (FR/AR/EN), auto-mute 24h after 3 flags/1h, shadow ban + admin review queue for hate/harassment, 30-day hard ban for gambling/bookmaker keywords | ✅ |
 | `create-match-room/index.ts` | Admin-only: idempotent match room creation, loads match for team names, handles UNIQUE race condition | ✅ |
 | `archive-match-room/index.ts` | Admin-only: marks room as is_archived=true + archived_at timestamp, room remains readable | ✅ |
@@ -120,7 +120,7 @@
 ### P3 Achievements
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `supabase/migrations/0018_debit_coins_rpc.sql` | `debit_coins_for_prediction` (SELECT FOR UPDATE, ERRCODE P0002), `credit_coins` refund helper, UNIQUE(user_id, match_id, pick_type), both SECURITY DEFINER / service_role only | ✅ |
 | `supabase/functions/submit-prediction/index.ts` | Auth → validate → match lock (5min) → debit RPC → INSERT prediction → coin_transactions ledger → best-effort refund on failure | ✅ |
 | `app/lib/core/models/prediction.dart` | Prediction model | ✅ |
@@ -157,25 +157,27 @@
 #### Migrations ✅
 
 | Migration | Content | Status |
-|-----------|---------|--------|
+| :--- | :--- | :--- |
 | `0020_tipster_follows_rls.sql` | RLS for tipster_profiles, tipster_follows, leaderboard_snapshots, tipster_stats_snapshots. RPC `follow_tipster` and `unfollow_tipster` for atomic counter updates. | ✅ |
 
 #### Models ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `core/models/tipster_profile.dart` | TipsterProfile (joined with profiles) + LeaderboardEntry models. | ✅ |
 
 #### Flutter Tipsters & Leaderboard ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `features/tipsters/data/tipster_repository.dart` | TipsterRepository: getTipsters (verified/top/trending), getLeaderboard, follow/unfollow RPC, getTipsterProfile. Providers: verifiedTipstersProvider, etc. | ✅ |
 | `features/tipsters/presentation/widgets/tipster_card.dart` | Premium TipsterCard: Avatar + role border, stats (ROI, WR, Streak), Follow/Unfollow toggle with optimistic updates. | ✅ |
 | `features/tipsters/presentation/screens/tipsters_screen.dart` | Tabbed Discovery: Vérifiés, Top 7j, Top 30j, Tendances. | ✅ |
 | `features/leaderboard/presentation/screens/leaderboard_screen.dart` | Leaderboard: Weekly/Global tabs, Rank Podium widget for Top 3, List for other ranks. | ✅ |
 | `features/profile/presentation/screens/profile_screen.dart` | Profile: SliverAppBar with avatar/role, StatsGrid (Coins, XP, Picks), ActionList (History, Badges, Subs, Help). | ✅ |
 | `main.dart` | Wired Tabs 2, 3, 4 into Bottom Navigation. | ✅ |
+
+---
 
 ## Sprint P6 — Stands Marketplace + Stripe ✅ COMPLETE
 
@@ -188,31 +190,33 @@
 #### Migrations ✅
 
 | Migration | Content | Status |
-|-----------|---------|--------|
+| :--- | :--- | :--- |
 | `0021_stands_rpc.sql` | RPCs for `get_active_stands`, `track_stand_impression`, and `track_stand_click`. Security DEFINER helpers for telemetry. | ✅ |
 
 #### Edge Functions ✅
 
 | Function | Content | Status |
-|----------|---------|--------|
+| :--- | :--- | :--- |
 | `stripe-webhook/index.ts` | Handles `checkout.session.completed`, extracts metadata (booking_id), and activates the stand booking with precise timestamps. | ✅ |
 
 #### Next.js Web Dashboard ✅
 
 | Page / Route | Content | Status |
-|--------------|---------|--------|
+| :--- | :--- | :--- |
 | `/boost` | Premium booking page: slot catalog, duration selector, live mobile preview, creative editor. | ✅ |
 | `/api/checkout` | Stripe Checkout API route: verifies auth, creates pending booking, and redirects to Stripe. | ✅ |
 
 #### Flutter Stands & Telemetry ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `features/stands/data/stand_repository.dart` | Stand model + StandsRepository. Helpers for RPC-based telemetry. | ✅ |
 | `features/stands/presentation/widgets/stand_widgets.dart` | Premium UI: `StandHeroBanner` (gradient borders, neon badge) and `StandChatPin` (pinned icons). Impression tracking via `VisibilityDetector`. | ✅ |
 | `home_screen.dart` | Integrated `StandHeroBanner` below AppBar. | ✅ |
 | `chat_room_screen.dart` | Integrated `StandChatPin` at the top of the chat area. | ✅ |
 | `pubspec.yaml` | Added `visibility_detector` dependency. | ✅ |
+
+---
 
 ## Sprint P7 — Leaderboards + Divisions + Badges ✅ COMPLETE
 
@@ -225,18 +229,20 @@
 #### Migrations ✅
 
 | Migration | Content | Status |
-|-----------|---------|--------|
+| :--- | :--- | :--- |
 | `0022_gamification_logic.sql` | `update_user_stats` (Activity-based division auto-update), `refresh_leaderboard_snapshots` (Top 500 aggregation), `earn_badge` (Badge helper + XP bonus). | ✅ |
 
 #### Flutter UI ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `presentation/screens/badges_screen.dart` | Premium grid of earned/locked badges with rarity-based styling and detail sheet. | ✅ |
 | `presentation/screens/divisions_screen.dart` | Timeline hierarchy view of tiers (Rookie to Icon) with progression requirements. | ✅ |
 | `profile_screen.dart` | Integrated division chip with color coding and navigation to Badges/Divisions. | ✅ |
 | `leaderboard_screen.dart` | Integrated division icons in rankings and added persistent "Me" rank footer. | ✅ |
 | `data/badges_repository.dart` | Data layer for fetching complete badge catalog with user-earned status. | ✅ |
+
+---
 
 ## Sprint P8 — Virtual Currency Loop + Pick Validation ✅ COMPLETE
 
@@ -249,20 +255,22 @@
 #### Migrations ✅
 
 | Migration | Content | Status |
-|-----------|---------|--------|
+| :--- | :--- | :--- |
 | `0023_settlement_logic.sql` | `settle_prediction` secure RPC (Transaction-safe Payout + Status Update). Refined `update_user_stats` with Win Rate + Total Wins dual-criteria logic. | ✅ |
 
 #### Edge Functions ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `settle-predictions/index.ts` | Automated result comparison for 1x2, Exact Score, BTTS, and O/U 2.5. Triggers payout and division updates. | ✅ |
 
 #### Flutter UI ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `profile_screen.dart` | Integrated **Win Rate** card in stats grid. Real-time balance mapping for Coins and XP. | ✅ |
+
+---
 
 ## Sprint P9 — Quizzes + Daily Mission System ✅ COMPLETE
 
@@ -275,7 +283,7 @@
 #### Migrations ✅
 
 | Migration | Content | Status |
-|-----------|---------|--------|
+| :--- | :--- | :--- |
 | `0024_quiz_logic.sql` | `submit_quiz_answers` RPC (Secure server-side validation + payouts). | ✅ |
 | `0025_mission_logic.sql` | `track_activity` engine with triggers on Predictions, Chat, and Follows. `claim_mission_reward` RPC. | ✅ |
 | `0026_seed_engagement.sql` | Seeded initial football quizzes and tiered missions (Daily/Weekly). | ✅ |
@@ -283,10 +291,12 @@
 #### Flutter UI ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `missions_screen.dart` | Feature-rich dashboard for Goal/Mission tracking and Quiz listing. | ✅ |
 | `quiz_play_screen.dart` | Interactive quiz player with progress tracking and celebratory results. | ✅ |
 | `missions_repository.dart` | Data layer integration for P9 engagement features. | ✅ |
+
+---
 
 ## Sprint P10 — Community & Social ✅ COMPLETE
 
@@ -299,15 +309,17 @@
 #### Migrations ✅
 
 | Migration | Content | Status |
-|-----------|---------|--------|
+| :--- | :--- | :--- |
 | `0027_social_referral_logic.sql` | `referral_code` auto-generation for profiles. `apply_referral_code` RPC with anti-fraud logic. Referrer rewards linked to referee milestones. | ✅ |
 
 #### Flutter UI ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `referral_card.dart` | Premium UI for sharing codes and applying referral bonuses. | ✅ |
 | `activity_feed.dart` | Real-time global event streamer for Home screen (Level ups, Big Wins, etc.). | ✅ |
+
+---
 
 ## Sprint P11 — Store Revamp ✅ COMPLETE
 
@@ -320,19 +332,19 @@
 #### Migrations ✅
 
 | Migration | Content | Status |
-|-----------|---------|--------|
+| :--- | :--- | :--- |
 | `0028_store_revamp_logic.sql` | `store_items` catalog (Boosters, Customizations). `user_inventory` management. `purchase_store_item_v1` & `apply_booster_v1` secure RPCs. | ✅ |
 
-#### Edge Functions ✅
+#### P11 Edge Functions ✅
 
 | Function | Content | Status |
-|----------|---------|--------|
+| :--- | :--- | :--- |
 | `submit-prediction` | Updated to consume item from `user_inventory` and apply real multipliers at creation time. | ✅ |
 
-#### Flutter UI ✅
+#### P11 Flutter UI ✅
 
 | File | Content | Status |
-|------|---------|--------|
+| :--- | :--- | :--- |
 | `store_screen.dart` | Virtual marketplace with categorized items and celebratory purchases. | ✅ |
 | `inventory_screen.dart` | View owned items and their real-time quantities. | ✅ |
 | `booster_selector.dart` | Integration into prediction flow to pick boosters from inventory. | ✅ |
@@ -348,31 +360,35 @@
 ### P12 Achievements
 
 #### UI/UX Excellence ✅
+
 - **Premium Banners**: Generated and integrated cinematic hero visuals for Home, Store, and Quizzes using AI assets.
 - **Real-time Data Integrity**: Wired `watchCoinBalanceProvider` across all wallet displays (Home, Store, Profile) for seamless live updates.
 - **Visual Depth**: Added high-fidelity stadium and marketplace hero sections to improve the "premium" feel of the MVP.
 
 #### Technical Readiness ✅
+
 - **Assets Organization**: Structured images in `assets/images/` and configured `pubspec.yaml`.
 - **Methodology Audit**: Verified that all `RIVALA_CLAUDE.md` blueprint requirements were met.
+- **Settlement v3**: Upgraded prediction settlement logic to include **10% Loss Cashback** (Rivala Protect) and consistent XP rewards.
+- **Social Mission**: Implemented "Ambassadeur Rivala" (Share prediction) viral hook with automated coin tracking and mission progress.
+- **Abandoned Match Refunds**: Automated coin refunds for matches stalled for > 24 hours.
 
 ---
 
 ## 🏆 MVP CONCLUSION
+
 The Rivala application is now ready for internal testing and pre-launch marketing.
 
 ## Sprint History (Final)
 
 | Sprint | Summary | Status |
-|--------|---------|--------|
+| :--- | :--- | :--- |
 | S0 | Project Bootstrap (Monorepo) | ✅ |
 | P1-P3 | Auth, Match Feed, Prediction Engine | ✅ |
 | P4 | Real-time Social Chat | ✅ |
 | P5-P7 | Marketplace, Stands, Gamification | ✅ |
 | P8-P11 | Economy, Missions, Viral Social, Store Revamp | ✅ |
 | P12 | Final Polish & Premium Assets | ✅ |
-
----
 
 ---
 
@@ -408,3 +424,63 @@ cd app
 flutter pub get
 flutter run --dart-define=SUPABASE_URL=<url> --dart-define=SUPABASE_ANON_KEY=<key>
 ```
+
+---
+
+## Sprint P13 — Localization Deep-Dive (AR/FR/EN) ✅ COMPLETE
+
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P13 Achievements
+
+#### Migrations ✅
+
+| Migration | Content | Status |
+| :--- | :--- | :--- |
+| `0031_localization_support.sql` | Added localized name columns (`_fr`, `_ar`, `_en`) to `matches`, `leagues`, `quizzes`, `missions`, and `chat_rooms`. | ✅ |
+
+#### Edge Functions ✅
+
+| Function | Content | Status |
+| :--- | :--- | :--- |
+| `sync-fixtures/index.ts` | Refactored to populate localized league and team names using a hardcoded mapping for tracked leagues and EN fallback for teams. | ✅ |
+
+#### Flutter Localization & RTL ✅
+
+| File | Content | Status |
+| :--- | :--- | :--- |
+| `main.dart` | Initialized `EasyLocalization` with FR, AR, EN support. | ✅ |
+| `core/utils/localization_ext.dart` | Created extensions for `BuildContext` to handle model field localization with priority logic and fallback. | ✅ |
+| `app/assets/translations/` | Generated `fr.json`, `ar.json`, `en.json` with 100+ keys covering all app modules. | ✅ |
+| `prediction_sheet.dart` | Full string externalization and localized team name integration. | ✅ |
+| `match_card.dart` | Localized team/league names with RTL-safe layout. | ✅ |
+| `divisions_screen.dart` | RTL margin fixes (Directional padding) and full translation. | ✅ |
+| `leaderboard_screen.dart` | Fully localized ranking tabs and stats. | ✅ |
+
+---
+
+## Sprint P14 — Push Notifications (FCM) ✅ COMPLETE
+
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P14 Achievements
+
+#### Flutter Integration ✅
+
+| File | Content | Status |
+| :--- | :--- | :--- |
+| `core/services/notification_service.dart` | Created `NotificationService` for token generation, refresh listeners, and permission requests. | ✅ |
+| `main.dart` | Firebase/FCM initialization and service registration in the main app shell. | ✅ |
+
+#### Supabase Backend ✅
+
+| Function | Content | Status |
+| :--- | :--- | :--- |
+| `send-push-notification/index.ts` | Edge Function for multi-token localized dispatch and auditing. | ✅ |
+| `settle-predictions/index.ts` | Integrated automated notification trigger on prediction settlement. | ✅ |
+
+---

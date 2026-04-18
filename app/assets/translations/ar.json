@@ -1,0 +1,108 @@
+{
+  "app_title": "ريفالا",
+  "nav": {
+    "home": "الرئيسية",
+    "chat": "الدردشة",
+    "predict": "توقع",
+    "leaderboard": "الترتيب",
+    "profile": "حسابي",
+    "share": "مشاركة",
+    "share_bonus": "مشاركة (+{bonus} كوينز)",
+    "coins_unit": "كوينز",
+    "free": "مجاني"
+  },
+  "common": {
+    "ok": "موافق",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "save": "حفظ",
+    "delete": "حذف",
+    "loading": "جاري التحميل...",
+    "error": "حدث خطأ ما",
+    "connection_error": "خطأ في الاتصال",
+    "retry": "إعادة المحاولة",
+    "close": "إغلاق"
+  },
+  "predict": {
+    "title": "توقّع",
+    "type_title": "نوع التوقعات",
+    "choice_title": "اختيارك",
+    "stake_title": "التحدي",
+    "booster_title": "المضاعف",
+    "reward_label": "الربح المحتمل",
+    "cost_label": "التكلفة",
+    "submit": "إرسال التوقع",
+    "submit_disabled": "التوقعات مغلقة",
+    "locked": "المباراة مغلقة",
+    "cashback_info": "حماية ريفالا: استرداد 10% في حال الخسارة",
+    "types": {
+      "1x2": "1X2",
+      "score": "النتيجة النهائية",
+      "ou25": "أكثر/أقل 2.5",
+      "btts": "الفريقين يسجلان"
+    },
+    "boosters": {
+      "x1_desc": "بدون مضاعف",
+      "x2_desc": "مضاعفة الربح",
+      "x3_desc": "ثلاثة أضعاف الربح"
+    },
+    "labels": {
+      "draw": "تعادل",
+      "over": "أكثر من 2.5",
+      "over_desc": "أكثر من 2.5 أهداف",
+      "under": "أقل من 2.5",
+      "under_desc": "أقل من 2.5 أهداف",
+      "yes": "نعم",
+      "yes_desc": "كلا الفريقين يسجلان",
+      "no": "لا",
+      "no_desc": "أحد الفريقين على الأقل لن يسجل"
+    },
+    "success": {
+      "title": "تم تسجيل توقعك!",
+      "subtitle": "تم خصم {stake} كوينز من رصيدك."
+    }
+  },
+  "profile": {
+    "divisions_title": "الأقسام",
+    "current_badge": "المستوى الحالي"
+  },
+  "leaderboard": {
+    "title": "الترتيب",
+    "weekly": "أسبوعي",
+    "global": "عام",
+    "empty": "جاري حساب الترتيب حالياً...",
+    "you": "أنت",
+    "points_unit": "نقطة",
+    "win_rate_abbr": "WR",
+    "picks_abbr": "توقع"
+  },
+  "disclaimer": {
+    "tokens": "الكوينز هي عملة افتراضية وليس لها قيمة مالية حقيقية.",
+    "service": "ريفالا هي لعبة توقعات رياضية وليست خدمة مراهنات."
+  },
+  "home": {
+    "live_section": "مباشر",
+    "today": "اليوم",
+    "tomorrow": "غداً",
+    "empty_matches_title": "لا توجد مباريات قادمة",
+    "empty_matches_subtitle": "سيتم تحديث مباريات الدورة القادمة قريباً.",
+    "hero_title": "ريفالا برو لايف",
+    "hero_subtitle": "توقع قمم كرة القدم"
+  },
+  "auth": {
+    "welcome": "مرحباً بك في ريفالا",
+    "tagline": "الكرة. لايف. بين المنافسين.",
+    "login_title": "تسجيل الدخول",
+    "login_subtitle": "أدخل بريدك الإلكتروني. سنرسل لك رمزاً.",
+    "email_hint": "user@example.com",
+    "email_required": "البريد الإلكتروني مطلوب",
+    "email_invalid": "بريد إلكتروني غير صالح",
+    "get_code": "استلام الرمز",
+    "no_spam": "لا كلمة سر. لا إزعاج.",
+    "otp_title": "التحقق",
+    "otp_subtitle": "تم إرسال الرمز إلى {email}",
+    "otp_sent": "تم إرسال الكود!",
+    "verify_otp": "تحقق من الكود",
+    "resend_otp": "إعادة إرسال الكود"
+  }
+}

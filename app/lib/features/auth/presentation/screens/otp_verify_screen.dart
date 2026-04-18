@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/auth_notifier.dart';
 import '../widgets/rivala_logo.dart';
@@ -92,7 +91,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
               const Center(child: RivalaLogo(showTagline: false)),
               const SizedBox(height: 40),
               Text(
-                'Vérifie ton email',
+                'auth.otp_title'.tr(),
                 style: TextStyle(
                   color: AppColors.foreground,
                   fontSize: 24,
@@ -109,14 +108,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                     fontSize: 14,
                   ),
                   children: [
-                    const TextSpan(text: 'Code envoyé à '),
-                    TextSpan(
-                      text: email,
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    TextSpan(text: 'auth.otp_subtitle'.tr(namedArgs: {'email': email})),
                   ],
                 ),
               ),
@@ -175,9 +167,9 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                             color: AppColors.background,
                           ),
                         )
-                      : const Text(
-                          'Confirmer',
-                          style: TextStyle(
+                      : Text(
+                          'common.confirm'.tr(),
+                          style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
                           ),
@@ -190,8 +182,8 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                   ref.read(authNotifierProvider.notifier).sendOtp(email);
                 },
                 child: Text(
-                  'Renvoyer le code',
-                  style: TextStyle(
+                  'auth.resend_otp'.tr(),
+                  style: const TextStyle(
                     color: AppColors.accent,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,

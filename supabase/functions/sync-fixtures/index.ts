@@ -6,8 +6,11 @@
 // Deploy: supabase functions deploy sync-fixtures
 // Invoke manually: supabase functions invoke sync-fixtures
 
-import { createAdminClient, getFeatureFlag } from '../_shared/auth.ts'
+// @ts-ignore: Deno remote import
 import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
+// @ts-ignore: Deno remote import
+import { createAdminClient, getFeatureFlag } from '../_shared/auth.ts'
+// @ts-ignore: Deno remote import
 import {
   getApiFootballClient,
   mapApiStatusToDb,
@@ -34,8 +37,27 @@ const TRACKED_LEAGUES: number[] = [
   307,  // Saudi PL
   435,  // UAE Pro League
   20,   // CAF Champions League
-  15,   // FIFA Club World Cup
+  41,   // FIFA Club World Cup
 ]
+
+const LEAGUE_LOCALIZATION: Record<number, { ar: string; fr: string; en: string }> = {
+  1: { ar: 'كأس العالم 2026', fr: 'Coupe du Monde 2026', en: 'World Cup 2026' },
+  2: { ar: 'دوري أبطال أوروبا', fr: 'Ligue des Champions', en: 'Champions League' },
+  3: { ar: 'الدوري الأوروبي', fr: 'Ligue Europa', en: 'Europa League' },
+  848: { ar: 'دوري المؤتمر الأوروبي', fr: 'Ligue Conférence', en: 'Conference League' },
+  6: { ar: 'كأس أمم أفريقيا', fr: 'Coupe d\'Afrique des Nations', en: 'Africa Cup of Nations' },
+  39: { ar: 'الدوري الإنجليزي الممتاز', fr: 'Premier League', en: 'Premier League' },
+  140: { ar: 'الدوري الإسباني', fr: 'La Liga', en: 'La Liga' },
+  78: { ar: 'الدوري الألماني', fr: 'Bundesliga', en: 'Bundesliga' },
+  135: { ar: 'الدوري الإيطالي', fr: 'Serie A', en: 'Serie A' },
+  61: { ar: 'الدوري الفرنسي', fr: 'Ligue 1', en: 'Ligue 1' },
+  200: { ar: 'البطولة الوطنية', fr: 'Botola Pro', en: 'Botola Pro' },
+  197: { ar: 'الدوري الجزائري', fr: 'Ligue 1 (DZ)', en: 'Algerian L1' },
+  201: { ar: 'الدوري التونسي', fr: 'Ligue 1 (TN)', en: 'Tunisian L1' },
+  233: { ar: 'الدوري المصري', fr: 'Premier League (EG)', en: 'Egyptian PL' },
+  307: { ar: 'الدوري السعودي', fr: 'Saudi Pro League', en: 'Saudi Pro League' },
+  435: { ar: 'الدوري الإماراتي', fr: 'UAE Pro League', en: 'UAE Pro League' },
+}
 
 const CURRENT_SEASON = 2025 // API-Football season year
 
@@ -77,6 +99,15 @@ async function upsertFixture(
     // using external_id mapping. We store names as fallback.
     home_team_name: teams.home.name,
     away_team_name: teams.away.name,
+    home_team_name_fr: teams.home.name,
+    home_team_name_en: teams.home.name,
+    home_team_name_ar: teams.home.name, // Localized names for specific teams would go here
+    away_team_name_fr: teams.away.name,
+    away_team_name_en: teams.away.name,
+    away_team_name_ar: teams.away.name,
+    league_name_fr: LEAGUE_LOCALIZATION[league.id]?.fr || league.name,
+    league_name_en: LEAGUE_LOCALIZATION[league.id]?.en || league.name,
+    league_name_ar: LEAGUE_LOCALIZATION[league.id]?.ar || league.name,
     home_team_logo: teams.home.logo,
     away_team_logo: teams.away.logo,
     home_external_id: String(teams.home.id),
@@ -110,6 +141,7 @@ async function recordQuotaUsage(
 
 // ─── Main handler ─────────────────────────────────────────────────────────
 
+// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   // CORS preflight
   const corsRes = handleCors(req)
@@ -168,8 +200,9 @@ Deno.serve(async (req: Request) => {
 
         console.log(`[sync-fixtures] ${date}: fetched ${fixtures.length}, upserted ${relevant.length}`)
       } catch (err) {
-        errors.push(`date ${date}: ${(err as Error).message}`)
-        console.error(`[sync-fixtures] date ${date} error:`, (err as Error).message)
+        const error = err instanceof Error ? err : new Error(String(err))
+        errors.push(`date ${date}: ${error.message}`)
+        console.error(`[sync-fixtures] date ${date} error:`, error.message)
       }
     }
 
@@ -187,7 +220,8 @@ Deno.serve(async (req: Request) => {
       quota_remaining: quotaInfo?.remaining,
     })
   } catch (err) {
-    console.error('[sync-fixtures] fatal error:', (err as Error).message)
-    return errorResponse(`Sync failed: ${(err as Error).message}`, 500)
+    const error = err instanceof Error ? err : new Error(String(err))
+    console.error('[sync-fixtures] fatal error:', error.message)
+    return errorResponse(`Sync failed: ${error.message}`, 500)
   }
 })

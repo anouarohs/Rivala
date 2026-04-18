@@ -45,6 +45,7 @@ const BASE_MULTIPLIERS: Record<PickType, number> = {
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
+// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   // CORS preflight
   const corsResp = handleCors(req)
@@ -94,7 +95,7 @@ Deno.serve(async (req: Request) => {
          return errorResponse('Booster introuvable dans ton inventaire');
        }
        if (inv.store_items.item_type !== 'booster') {
-         return errorResponse('Cet objet n''est pas un booster');
+         return errorResponse("Cet objet n'est pas un booster");
        }
        
        boosterMultiplier = (inv.store_items.metadata as any).multiplier ?? 1.0;
@@ -177,10 +178,10 @@ Deno.serve(async (req: Request) => {
         return errorResponse('Tu as déjà une prédiction pour ce type sur ce match')
       }
       console.error('[submit-prediction] insert prediction error:', predErr)
-      // Attempt to refund (best effort — the DB function committed; log for ops review)
+      // Attempt to refund stake
       await admin.rpc('credit_coins', {
         p_user_id: user.id,
-        p_amount: totalCost,
+        p_amount: stake_coins,
         p_reason: 'refund_prediction_insert_failed',
         p_reference_id: null,
       }).catch(() => {})
@@ -190,15 +191,14 @@ Deno.serve(async (req: Request) => {
     // ── 8. Append coin_transactions ledger entry ──
     await admin.from('coin_transactions').insert({
       user_id: user.id,
-      amount: -totalCost,
+      amount: -stake_coins,
       balance_after: balanceAfter,
       reason: 'pick_stake',
       reference_id: prediction.id,
       metadata: {
         pick_type,
         stake_coins,
-        booster_multiplier,
-        booster_cost: boosterCost,
+        booster_multiplier: boosterMultiplier,
         match_id,
       },
     })
@@ -207,7 +207,8 @@ Deno.serve(async (req: Request) => {
 
   } catch (err) {
     if (err instanceof Response) return err
-    console.error('[submit-prediction] unhandled error:', err)
+    const error = err instanceof Error ? err : new Error(String(err))
+    console.error('[submit-prediction] unhandled error:', error.message)
     return errorResponse('Erreur interne du serveur', 500)
   }
 })

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/models/match.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 
 /// Main match card used in home feed and live tab.
 /// Taps navigate to match detail screen.
@@ -40,11 +41,13 @@ class MatchCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showLeague && match.leagueName != null)
-              _LeagueBadge(
-                name: match.leagueName!,
-                isDerby: match.isDerby,
-              ),
+            if (showLeague) ...[
+              if (context.getLocalizedLeagueName(match).isNotEmpty)
+                _LeagueBadge(
+                  name: context.getLocalizedLeagueName(match),
+                  isDerby: match.isDerby,
+                ),
+            ],
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
@@ -52,7 +55,7 @@ class MatchCard extends StatelessWidget {
                   // Home team
                   Expanded(
                     child: _TeamSide(
-                      name: match.homeTeamName ?? '?',
+                      name: context.getLocalizedHomeTeamName(match),
                       logo: match.homeTeamLogo,
                       align: CrossAxisAlignment.start,
                       isWinner: match.isFinished &&
@@ -66,7 +69,7 @@ class MatchCard extends StatelessWidget {
                   // Away team
                   Expanded(
                     child: _TeamSide(
-                      name: match.awayTeamName ?? '?',
+                      name: context.getLocalizedAwayTeamName(match),
                       logo: match.awayTeamLogo,
                       align: CrossAxisAlignment.end,
                       isWinner: match.isFinished &&

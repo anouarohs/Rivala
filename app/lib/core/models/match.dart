@@ -5,8 +5,12 @@ class Match {
     required this.externalId,
     required this.status,
     required this.kickoffAt,
-    this.homeTeamName,
-    this.awayTeamName,
+    this.homeTeamNameAr,
+    this.homeTeamNameFr,
+    this.homeTeamNameEn,
+    this.awayTeamNameAr,
+    this.awayTeamNameFr,
+    this.awayTeamNameEn,
     this.homeTeamLogo,
     this.awayTeamLogo,
     this.homeScore,
@@ -19,7 +23,9 @@ class Match {
     this.isFinished = false,
     this.isFeatured = false,
     this.isDerby = false,
-    this.leagueName,
+    this.leagueNameAr,
+    this.leagueNameFr,
+    this.leagueNameEn,
     this.leagueLogo,
     this.apiLeagueId,
   });
@@ -28,8 +34,12 @@ class Match {
   final String externalId;
   final String status; // scheduled | live | finished | cancelled
   final DateTime kickoffAt;
-  final String? homeTeamName;
-  final String? awayTeamName;
+  final String? homeTeamNameAr;
+  final String? homeTeamNameFr;
+  final String? homeTeamNameEn;
+  final String? awayTeamNameAr;
+  final String? awayTeamNameFr;
+  final String? awayTeamNameEn;
   final String? homeTeamLogo;
   final String? awayTeamLogo;
   final int? homeScore;
@@ -42,7 +52,9 @@ class Match {
   final bool isFinished;
   final bool isFeatured;
   final bool isDerby;
-  final String? leagueName;
+  final String? leagueNameAr;
+  final String? leagueNameFr;
+  final String? leagueNameEn;
   final String? leagueLogo;
   final int? apiLeagueId;
 
@@ -53,8 +65,12 @@ class Match {
       externalId: json['external_id'] as String? ?? '',
       status: status,
       kickoffAt: DateTime.parse(json['kickoff_at'] as String),
-      homeTeamName: json['home_team_name'] as String?,
-      awayTeamName: json['away_team_name'] as String?,
+      homeTeamNameAr: json['home_team_name_ar'] as String?,
+      homeTeamNameFr: json['home_team_name_fr'] as String?,
+      homeTeamNameEn: json['home_team_name_en'] as String?,
+      awayTeamNameAr: json['away_team_name_ar'] as String?,
+      awayTeamNameFr: json['away_team_name_fr'] as String?,
+      awayTeamNameEn: json['away_team_name_en'] as String?,
       homeTeamLogo: json['home_team_logo'] as String?,
       awayTeamLogo: json['away_team_logo'] as String?,
       homeScore: json['home_score'] as int?,
@@ -67,7 +83,9 @@ class Match {
       isFinished: status == 'finished',
       isFeatured: json['is_featured'] as bool? ?? false,
       isDerby: json['is_derby'] as bool? ?? false,
-      leagueName: json['league_name'] as String?,
+      leagueNameAr: json['league_name_ar'] as String?,
+      leagueNameFr: json['league_name_fr'] as String?,
+      leagueNameEn: json['league_name_en'] as String?,
       leagueLogo: json['league_logo'] as String?,
       apiLeagueId: json['api_league_id'] as int?,
     );
@@ -85,8 +103,12 @@ class Match {
       externalId: externalId,
       status: s,
       kickoffAt: kickoffAt,
-      homeTeamName: homeTeamName,
-      awayTeamName: awayTeamName,
+      homeTeamNameAr: homeTeamNameAr,
+      homeTeamNameFr: homeTeamNameFr,
+      homeTeamNameEn: homeTeamNameEn,
+      awayTeamNameAr: awayTeamNameAr,
+      awayTeamNameFr: awayTeamNameFr,
+      awayTeamNameEn: awayTeamNameEn,
       homeTeamLogo: homeTeamLogo,
       awayTeamLogo: awayTeamLogo,
       homeScore: homeScore ?? this.homeScore,
@@ -99,7 +121,9 @@ class Match {
       isFinished: s == 'finished',
       isFeatured: isFeatured,
       isDerby: isDerby,
-      leagueName: leagueName,
+      leagueNameAr: leagueNameAr,
+      leagueNameFr: leagueNameFr,
+      leagueNameEn: leagueNameEn,
       leagueLogo: leagueLogo,
       apiLeagueId: apiLeagueId,
     );

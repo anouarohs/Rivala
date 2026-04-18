@@ -9,9 +9,12 @@
  * Called by the match outcome pipeline or a scheduled cron.
  */
 
+// @ts-ignore: Deno remote import
 import { corsHeaders, handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
+// @ts-ignore: Deno remote import
 import { createAdminClient, requireAdmin } from '../_shared/auth.ts'
 
+// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   const corsResp = handleCors(req)
   if (corsResp) return corsResp
@@ -72,7 +75,8 @@ Deno.serve(async (req: Request) => {
 
   } catch (err) {
     if (err instanceof Response) return err
-    console.error('[archive-match-room] unhandled error:', err)
-    return errorResponse('Internal server error', 500)
+    const error = err instanceof Error ? err : new Error(String(err))
+    console.error('[archive-match-room] unhandled error:', error.message)
+    return errorResponse(error.message, 500)
   }
 })

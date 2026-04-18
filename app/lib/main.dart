@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_colors.dart';
 import 'core/providers/supabase_provider.dart';
+import 'core/utils/localization_ext.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_language_screen.dart';
 import 'features/home/presentation/screens/home_screen.dart';
@@ -23,6 +24,14 @@ const _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
+
+  // Initialize Firebase (optional config files required)
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    print('Firebase initialization failed (likely missing config files): $e');
+  }
 
   await Supabase.initialize(
     url: _supabaseUrl,
@@ -34,8 +43,18 @@ void main() async {
   );
 
   runApp(
-    const ProviderScope(
-      child: RivalaApp(),
+    EasyLocalization(
+      supportedLocales: const [
+        Locale('fr'),
+        Locale('ar'),
+        Locale('en'),
+      ],
+      path: 'assets/translations',
+      fallbackLocale: const Locale('fr'), // FR is the primary market focus
+      useOnlyLangCode: true,
+      child: const ProviderScope(
+        child: RivalaApp(),
+      ),
     ),
   );
 }
@@ -51,6 +70,9 @@ class RivalaApp extends StatelessWidget {
       title: 'Rivala',
       theme: AppTheme.darkTheme,
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: context.localizationDelegates,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
       home: const _AuthGate(),
     );
   }
@@ -165,14 +187,23 @@ class _SplashScreen extends StatelessWidget {
 
 // ─── Main app shell — 5-tab bottom navigation ────────────────────────────────
 
-class _MainAppShell extends StatefulWidget {
-  const _MainAppShell();
+class _MainAppShell extends ConsumerStatefulWidget {
+  const _MainAppShell({super.key});
 
   @override
-  State<_MainAppShell> createState() => _MainAppShellState();
+  ConsumerState<_MainAppShell> createState() => _MainAppShellState();
 }
 
-class _MainAppShellState extends State<_MainAppShell> {
+class _MainAppShellState extends ConsumerState<_MainAppShell> {
+  @override
+  void initState() {
+    super.initState();
+    // Initialize push notifications
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(notificationServiceProvider).initialize();
+    });
+  }
+
   int _currentIndex = 0;
 
   // Screens indexed by tab. Lazy — only the selected tab builds.
@@ -233,35 +264,35 @@ class _RivalaBottomNav extends StatelessWidget {
               _NavItem(
                 icon: Icons.home_outlined,
                 activeIcon: Icons.home,
-                label: 'Accueil',
+                label: 'nav.home'.tr(),
                 isActive: currentIndex == 0,
                 onTap: () => onTap(0),
               ),
               _NavItem(
                 icon: Icons.chat_bubble_outline,
                 activeIcon: Icons.chat_bubble,
-                label: 'Salons',
+                label: 'nav.chat'.tr(),
                 isActive: currentIndex == 1,
                 onTap: () => onTap(1),
               ),
               _NavItem(
                 icon: Icons.emoji_events_outlined,
                 activeIcon: Icons.emoji_events,
-                label: 'Pronos',
+                label: 'nav.predict'.tr(),
                 isActive: currentIndex == 2,
                 onTap: () => onTap(2),
               ),
               _NavItem(
                 icon: Icons.bar_chart_outlined,
                 activeIcon: Icons.bar_chart,
-                label: 'Classement',
+                label: 'nav.leaderboard'.tr(),
                 isActive: currentIndex == 3,
                 onTap: () => onTap(3),
               ),
               _NavItem(
                 icon: Icons.person_outline,
                 activeIcon: Icons.person,
-                label: 'Profil',
+                label: 'nav.profile'.tr(),
                 isActive: currentIndex == 4,
                 onTap: () => onTap(4),
               ),

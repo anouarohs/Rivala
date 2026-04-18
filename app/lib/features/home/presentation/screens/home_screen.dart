@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../data/matches_repository.dart';
 import '../widgets/match_card.dart';
@@ -59,7 +59,7 @@ class HomeScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SectionHeader(
-                          title: '🔴  En direct',
+                          title: '🔴  ' + 'home.live_section'.tr(),
                           trailing: Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 3),
@@ -164,9 +164,9 @@ class HomeScreen extends ConsumerWidget {
           .inDays;
 
       if (diff == 0) {
-        label = "Aujourd'hui";
+        label = 'home.today'.tr();
       } else if (diff == 1) {
-        label = 'Demain';
+        label = 'home.tomorrow'.tr();
       } else {
         final weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
         final months = [
@@ -248,18 +248,18 @@ class _EmptyState extends StatelessWidget {
         children: [
           const Text('⚽', style: TextStyle(fontSize: 48)),
           const SizedBox(height: 16),
-          const Text(
-            'Aucun match à venir',
-            style: TextStyle(
+          Text(
+            'home.empty_matches_title'.tr(),
+            style: const TextStyle(
               color: AppColors.foreground,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Les fixtures du prochain cycle seront synchronisées bientôt.',
-            style: TextStyle(color: AppColors.mutedForeground, fontSize: 13),
+          Text(
+            'home.empty_matches_subtitle'.tr(),
+            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 13),
             textAlign: TextAlign.center,
           ),
         ],
@@ -303,17 +303,17 @@ class _HomeHero extends StatelessWidget {
             ],
           ),
         ),
-        child: const Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Text(
-              'Rivala Pro Live',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 24),
+              'home.hero_title'.tr(),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 24),
             ),
             Text(
-              'Prédis les sommets du football',
-              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
+              'home.hero_subtitle'.tr(),
+              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ],
         ),
@@ -334,9 +334,9 @@ class _ErrorState extends StatelessWidget {
         children: [
           const Icon(Icons.wifi_off, color: AppColors.mutedForeground, size: 40),
           const SizedBox(height: 16),
-          const Text(
-            'Erreur de connexion',
-            style: TextStyle(color: AppColors.foreground, fontSize: 16),
+          Text(
+            'common.connection_error'.tr(),
+            style: const TextStyle(color: AppColors.foreground, fontSize: 16),
           ),
           const SizedBox(height: 12),
           ElevatedButton(
@@ -345,7 +345,7 @@ class _ErrorState extends StatelessWidget {
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.background,
             ),
-            child: const Text('Réessayer'),
+            child: Text('common.retry'.tr()),
           ),
         ],
       ),

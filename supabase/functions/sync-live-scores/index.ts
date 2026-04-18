@@ -11,8 +11,11 @@
 // Deploy: supabase functions deploy sync-live-scores
 // External cron: call this endpoint every 20s (e.g. pg_cron via a wrapper)
 
-import { createAdminClient, getFeatureFlag } from '../_shared/auth.ts'
+// @ts-ignore: Deno remote import
 import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
+// @ts-ignore: Deno remote import
+import { createAdminClient, getFeatureFlag } from '../_shared/auth.ts'
+// @ts-ignore: Deno remote import
 import {
   getApiFootballClient,
   mapApiStatusToDb,
@@ -267,6 +270,7 @@ async function syncImminentMatches(
 
 // ─── Main handler ────────────────────────────────────────────────────────────
 
+// @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
   const corsRes = handleCors(req)
   if (corsRes) return corsRes
@@ -347,7 +351,8 @@ Deno.serve(async (req: Request) => {
       interval_seconds: intervalSeconds,
     })
   } catch (err) {
-    console.error('[sync-live-scores] fatal:', (err as Error).message)
-    return errorResponse(`Live sync failed: ${(err as Error).message}`, 500)
+    const error = err instanceof Error ? err : new Error(String(err))
+    console.error('[sync-live-scores] fatal:', error.message)
+    return errorResponse(`Live sync failed: ${error.message}`, 500)
   }
 })

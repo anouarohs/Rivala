@@ -1,0 +1,74 @@
+{
+  "app_title": "Rivala",
+  "nav": {
+    "home": "Home",
+    "chat": "Chat",
+    "predict": "Predict",
+    "leaderboard": "Ranking",
+    "profile": "Profile",
+    "share": "Share",
+    "share_bonus": "Share (+{bonus} coins)",
+    "coins_unit": "coins",
+    "free": "Free"
+  },
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "delete": "Delete",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "connection_error": "Connection Error",
+    "retry": "Retry",
+    "close": "Close"
+  },
+  "home": {
+    "live_section": "Live",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "empty_matches_title": "No upcoming matches",
+    "empty_matches_subtitle": "Fixtures for the next cycle will be synced soon.",
+    "hero_title": "Rivala Pro Live",
+    "hero_subtitle": "Predict football's peaks"
+  },
+  "auth": {
+    "welcome": "Welcome to Rivala",
+    "tagline": "Football. Live. Between Rivals.",
+    "login_title": "Login",
+    "login_subtitle": "Enter your email. We'll send you a code.",
+    "email_hint": "you@example.com",
+    "email_required": "Email is required",
+    "email_invalid": "Invalid email",
+    "get_code": "Get Code",
+    "no_spam": "No password. No spam.",
+    "otp_title": "Verification",
+    "otp_subtitle": "Code sent to {email}",
+    "otp_sent": "Code sent!",
+    "verify_otp": "Verify Code",
+    "resend_otp": "Resend Code"
+  },
+  "predict": {
+    "title": "Predictions",
+    "stake": "Stake",
+    "booster": "Booster",
+    "potential_reward": "Potential Reward",
+    "submit": "Submit Prediction",
+    "locked": "Match Locked",
+    "cashback_info": "Rivala Protect: 10% refund on failure"
+  },
+  "profile": {
+    "divisions_title": "DIVISIONS",
+    "current_badge": "CURRENT"
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "weekly": "WEEKLY",
+    "global": "GLOBAL",
+    "empty": "Leaderboard is being calculated...",
+    "you": "YOU",
+    "points_unit": "pts",
+    "win_rate_abbr": "WR",
+    "picks_abbr": "picks"
+  }
+}

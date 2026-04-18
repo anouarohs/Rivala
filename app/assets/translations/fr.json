@@ -1,0 +1,98 @@
+{
+  "app_title": "Rivala",
+  "nav": {
+    "home": "Accueil",
+    "chat": "Salons",
+    "predict": "Pronos",
+    "leaderboard": "Classement",
+    "profile": "Profil"
+  },
+  "common": {
+    "ok": "OK",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "loading": "Chargement...",
+    "error": "Une erreur est survenue",
+    "connection_error": "Erreur de connexion",
+    "retry": "Réessayer",
+    "share": "Partager",
+    "share_bonus": "Partager (+{bonus} coins)",
+    "coins_unit": "pièces",
+    "free": "Gratuit"
+  },
+  "predict": {
+    "title": "Pronostiquer",
+    "type_title": "Type de pronostic",
+    "choice_title": "Ton choix",
+    "stake_title": "Mise",
+    "booster_title": "Booster",
+    "reward_label": "Récompense potentielle",
+    "cost_label": "Dépense totale",
+    "submit": "Valider mon prono",
+    "submit_disabled": "Prédictions fermées",
+    "locked": "Match verrouillé",
+    "cashback_info": "Rivala Protect : Récupère 10% de ta mise en cas de défaite.",
+    "types": {
+      "1x2": "1X2",
+      "score": "Score exact",
+      "ou25": "Plus/Moins 2.5",
+      "btts": "Les deux marquent"
+    },
+    "boosters": {
+      "x1_desc": "Sans booster",
+      "x2_desc": "Double récompense",
+      "x3_desc": "Triple récompense"
+    },
+    "labels": {
+      "draw": "Nul",
+      "over": "Plus de 2.5",
+      "over_desc": "Plus de 2.5 buts",
+      "under": "Moins de 2.5",
+      "under_desc": "Moins de 2.5 buts",
+      "yes": "Oui",
+      "yes_desc": "Les deux équipes marquent",
+      "no": "Non",
+      "no_desc": "Au moins une équipe ne marque pas"
+    },
+    "success": {
+      "title": "Pronostic validé !",
+      "subtitle": "Ta mise de {stake} coins est placée."
+    }
+  },
+  "profile": {
+    "divisions_title": "DIVISIONS",
+    "current_badge": "ACTUELLE"
+  },
+  "leaderboard": {
+    "title": "Classement",
+    "weekly": "HEBDOMADAIRE",
+    "global": "GÉNÉRAL",
+    "empty": "Le classement est en cours de calcul...",
+    "you": "VOUS",
+    "points_unit": "pts",
+    "win_rate_abbr": "WR",
+    "picks_abbr": "picks"
+  },
+  "disclaimer": {
+    "tokens": "Les pièces sont virtuelles et n'ont aucune valeur monétaire réelle.",
+    "service": "Rivala est un jeu de prédiction sportif, pas un service de paris."
+  },
+  "auth": {
+    "welcome": "Bienvenue sur Rivala",
+    "tagline": "Le foot, en live, entre rivaux.",
+    "login_title": "Connexion",
+    "login_subtitle": "Entre ton email. On t'envoie un code.",
+    "email_hint": "ton@email.com",
+    "email_required": "Entre ton email",
+    "email_invalid": "Email invalide",
+    "get_code": "Recevoir le code",
+    "no_spam": "Pas de mot de passe. Pas de spam.",
+    "otp_title": "Vérification",
+    "otp_subtitle": "Code envoyé à {email}",
+    "otp_sent": "Code envoyé !",
+    "verify_otp": "Vérifier le code",
+    "resend_otp": "Renvoyer le code"
+  }
+}

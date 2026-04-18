@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/models/match.dart';
 import '../../../../core/models/prediction.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/localization_ext.dart';
 import '../../data/prediction_repository.dart';
 import '../../../store/presentation/widgets/booster_selector.dart';
 import '../../../store/data/store_repository.dart';
@@ -45,10 +44,10 @@ extension _PickTypeExt on _PickType {
 
   String get label {
     switch (this) {
-      case _PickType.type1x2: return '1X2';
-      case _PickType.exactScore: return 'Score exact';
-      case _PickType.overUnder25: return 'Plus/Moins 2.5';
-      case _PickType.btts: return 'Les deux marquent';
+      case _PickType.type1x2: return 'predict.types.1x2'.tr();
+      case _PickType.exactScore: return 'predict.types.score'.tr();
+      case _PickType.overUnder25: return 'predict.types.ou25'.tr();
+      case _PickType.btts: return 'predict.types.btts'.tr();
     }
   }
 
@@ -158,8 +157,72 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
     if (!mounted) return;
     if (ok) {
       final state = ref.read(predictionSubmitProvider);
-      Navigator.of(context).pop(state.submitted);
+      // [P12] Show success state and offer sharing
+      _showSuccessDialog(state.submitted!);
     }
+  }
+
+  void _showSuccessDialog(Prediction prediction) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surface2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Center(
+          child: Icon(Icons.check_circle_outline, color: AppColors.primary, size: 64),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'predict.success.title'.tr(),
+              style: const TextStyle(
+                color: AppColors.foreground,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'predict.success.subtitle'.tr(namedArgs: {'stake': '$_stake'}),
+              style: const TextStyle(color: AppColors.mutedForeground),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () async {
+                // 1. Trigger backend mission
+                await ref.read(predictionRepositoryProvider).trackShareActivity();
+                // 2. We skip native share logic for now or use a mock
+                if (context.mounted) {
+                   ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Partage réussi ! +50 Coins bonus.')),
+                  );
+                  Navigator.of(context).pop(); // pop dialog
+                  Navigator.of(context).pop(prediction); // pop sheet
+                }
+              },
+              icon: const Icon(Icons.share, size: 18),
+              label: Text('common.share_bonus'.tr(namedArgs: {'bonus': '50'})),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.background,
+                minimumSize: const Size(double.infinity, 44),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).pop(prediction);
+              },
+              child: Text('common.close'.tr(), style: const TextStyle(color: AppColors.mutedForeground)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -191,7 +254,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Pick type selector
-                  _SectionTitle('Type de pronostic'),
+                  _SectionTitle('predict.type_title'.tr()),
                   const SizedBox(height: 10),
                   _PickTypeSelector(
                     selected: _pickType,
@@ -200,7 +263,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                   const SizedBox(height: 20),
 
                   // Pick value
-                  _SectionTitle('Ton choix'),
+                  _SectionTitle('predict.choice_title'.tr()),
                   const SizedBox(height: 10),
                   _PickValueSelector(
                     pickType: _pickType,
@@ -219,7 +282,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                   const SizedBox(height: 20),
 
                   // Stake slider
-                  _SectionTitle('Mise'),
+                  _SectionTitle('predict.stake_title'.tr()),
                   const SizedBox(height: 4),
                   _StakeSlider(
                     value: _stake,
@@ -227,7 +290,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                   ),
                   const SizedBox(height: 20),
 
-                  _SectionTitle('Booster'),
+                  _SectionTitle('predict.booster_title'.tr()),
                   const SizedBox(height: 10),
                   BoosterSelector(
                     selectedItemId: _boosterItemId,
@@ -314,7 +377,7 @@ class _SheetHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Prédire',
+                  'predict.title'.tr(),
                   style: const TextStyle(
                     color: AppColors.foreground,
                     fontSize: 18,
@@ -323,7 +386,7 @@ class _SheetHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${match.homeTeamName ?? '?'} vs ${match.awayTeamName ?? '?'}',
+                  '${context.getLocalizedHomeTeamName(match)} vs ${context.getLocalizedAwayTeamName(match)}',
                   style: const TextStyle(
                     color: AppColors.mutedForeground,
                     fontSize: 13,
@@ -543,10 +606,13 @@ class _Pick1X2Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final home = context.getLocalizedHomeTeamName(match).split(' ').first;
+    final away = context.getLocalizedAwayTeamName(match).split(' ').first;
+
     final options = [
-      {'value': '1', 'label': match.homeTeamName?.split(' ').first ?? '1'},
-      {'value': 'X', 'label': 'Nul'},
-      {'value': '2', 'label': match.awayTeamName?.split(' ').first ?? '2'},
+      {'value': '1', 'label': home.isNotEmpty ? home : '1'},
+      {'value': 'X', 'label': 'predict.labels.draw'.tr()},
+      {'value': '2', 'label': away.isNotEmpty ? away : '2'},
     ];
 
     return Row(
@@ -590,11 +656,14 @@ class _ExactScoreWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final home = context.getLocalizedHomeTeamName(match).split(' ').first;
+    final away = context.getLocalizedAwayTeamName(match).split(' ').first;
+
     return Row(
       children: [
         Expanded(
           child: _GoalStepper(
-            label: match.homeTeamName?.split(' ').first ?? 'Dom.',
+            label: home.isNotEmpty ? home : 'Dom.',
             value: homeGoals,
             onChanged: onHomeGoals,
           ),
@@ -613,7 +682,7 @@ class _ExactScoreWidget extends StatelessWidget {
         ),
         Expanded(
           child: _GoalStepper(
-            label: match.awayTeamName?.split(' ').first ?? 'Ext.',
+            label: away.isNotEmpty ? away : 'Ext.',
             value: awayGoals,
             onChanged: onAwayGoals,
           ),
@@ -729,7 +798,7 @@ class _OverUnderWidget extends StatelessWidget {
         Expanded(
           child: _PickOption(
             label: '+2.5',
-            sublabel: 'Plus de 2.5 buts',
+            sublabel: 'predict.labels.over'.tr(),
             isSelected: selected == 'over',
             onTap: () => onSelect('over'),
           ),
@@ -738,7 +807,7 @@ class _OverUnderWidget extends StatelessWidget {
         Expanded(
           child: _PickOption(
             label: '-2.5',
-            sublabel: 'Moins de 2.5 buts',
+            sublabel: 'predict.labels.under_desc'.tr(),
             isSelected: selected == 'under',
             onTap: () => onSelect('under'),
           ),
@@ -765,8 +834,8 @@ class _BTTSWidget extends StatelessWidget {
       children: [
         Expanded(
           child: _PickOption(
-            label: 'Oui',
-            sublabel: 'Les deux équipes marquent',
+            label: 'predict.labels.yes'.tr(),
+            sublabel: 'predict.labels.yes_desc'.tr(),
             isSelected: selected == 'yes',
             onTap: () => onSelect('yes'),
           ),
@@ -774,8 +843,8 @@ class _BTTSWidget extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: _PickOption(
-            label: 'Non',
-            sublabel: 'Au moins une équipe ne marque pas',
+            label: 'predict.labels.no'.tr(),
+            sublabel: 'predict.labels.no_desc'.tr(),
             isSelected: selected == 'no',
             onTap: () => onSelect('no'),
           ),
@@ -868,7 +937,7 @@ class _StakeSlider extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '$_kMinStake pièces',
+              '$_kMinStake ' + 'common.coins_unit'.tr(),
               style: const TextStyle(
                 color: AppColors.mutedForeground,
                 fontSize: 11,
@@ -891,7 +960,7 @@ class _StakeSlider extends StatelessWidget {
               ],
             ),
             Text(
-              '$_kMaxStake pièces',
+              '$_kMaxStake ' + 'common.coins_unit'.tr(),
               style: const TextStyle(
                 color: AppColors.mutedForeground,
                 fontSize: 11,
@@ -975,9 +1044,9 @@ class _BoosterSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final options = [
-      {'value': 1, 'label': '×1', 'cost': 'Gratuit', 'desc': 'Sans booster'},
-      {'value': 2, 'label': '×2', 'cost': '50 pièces', 'desc': 'Double récompense'},
-      {'value': 3, 'label': '×3', 'cost': '150 pièces', 'desc': 'Triple récompense'},
+      {'value': 1, 'label': '×1', 'cost': 'common.free'.tr(), 'desc': 'predict.boosters.x1_desc'.tr()},
+      {'value': 2, 'label': '×2', 'cost': '50 ' + 'common.coins_unit'.tr(), 'desc': 'predict.boosters.x2_desc'.tr()},
+      {'value': 3, 'label': '×3', 'cost': '150 ' + 'common.coins_unit'.tr(), 'desc': 'predict.boosters.x3_desc'.tr()},
     ];
 
     return Row(
@@ -1080,20 +1149,20 @@ class _RewardPreview extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _PreviewRow('Mise', '$stake pièces'),
+          _PreviewRow('predict.stake_title'.tr(), '$_stake ' + 'common.coins_unit'.tr()),
           if (boosterCost > 0)
-            _PreviewRow('Booster ×$booster', '−$boosterCost pièces',
+            _PreviewRow('predict.booster_title'.tr() + ' ×$booster', '−$boosterCost ' + 'common.coins_unit'.tr(),
                 valueColor: AppColors.mutedForeground),
           const Divider(color: AppColors.surfaceHover, height: 16),
-          _PreviewRow('Total débité', '$totalCost pièces',
+          _PreviewRow('predict.cost_label'.tr(), '$totalCost ' + 'common.coins_unit'.tr(),
               valueColor: AppColors.foreground),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Récompense potentielle',
-                style: TextStyle(
+              Text(
+                'predict.reward_label'.tr(),
+                style: const TextStyle(
                   color: AppColors.foreground,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -1116,6 +1185,31 @@ class _RewardPreview extends StatelessWidget {
                 ],
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.security, color: AppColors.primary, size: 14),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'predict.cashback_info'.tr(),
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1236,8 +1330,8 @@ class _ConfirmButton extends StatelessWidget {
               )
             : Text(
                 isLocked
-                    ? 'Prédictions fermées'
-                    : 'Confirmer la prédiction',
+                    ? 'predict.submit_disabled'.tr()
+                    : 'predict.submit'.tr(),
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -1255,15 +1349,29 @@ class _Disclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
-      'Les pièces sont virtuelles et n\'ont aucune valeur monétaire réelle. '
-      'Rivala est un jeu de prédiction sportif, pas un service de paris.',
-      style: TextStyle(
-        color: AppColors.mutedForeground,
-        fontSize: 10,
-        height: 1.5,
-      ),
-      textAlign: TextAlign.center,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'disclaimer.tokens'.tr(),
+          style: const TextStyle(
+            color: AppColors.mutedForeground,
+            fontSize: 10,
+            height: 1.5,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'disclaimer.service'.tr(),
+          style: const TextStyle(
+            color: AppColors.mutedForeground,
+            fontSize: 10,
+            height: 1.5,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 }

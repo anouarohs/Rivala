@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class DivisionsScreen extends StatelessWidget {
   const DivisionsScreen({super.key, required this.currentDivision});
@@ -26,8 +26,8 @@ class DivisionsScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'DIVISIONS',
+        title: Text(
+          'profile.divisions_title'.tr(),
           style: TextStyle(
             color: AppColors.foreground,
             fontSize: 16,
@@ -133,15 +133,15 @@ class _DivisionStep extends StatelessWidget {
                       ),
                       if (isCurrent)
                         Container(
-                          margin: const EdgeInsets.only(left: 12),
+                          margin: const EdgeInsetsDirectional.only(start: 12),
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: color.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(color: color.withOpacity(0.5)),
                           ),
-                          child: const Text(
-                            'ACTUELLE',
+                          child: Text(
+                            'profile.current_badge'.tr(),
                             style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                           ),
                         ),

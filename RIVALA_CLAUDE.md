@@ -1,4 +1,5 @@
 # RIVALA — Master Build Blueprint v1.1
+
 ## CLAUDE.md · Repo Truth · CTO Mode · Solo Founder Edition
 
 > **Lis ce fichier en premier à chaque session.** C'est le guide opérateur et la mémoire produit. Si ce fichier et le repo divergent, **le repo gagne** — et ce fichier doit être patché dans le même commit.
@@ -7,7 +8,7 @@
 >
 > **Destinataires** : Claude Code, Codex (GPT-5), Cursor, Grok Code, tout agent qui code ce projet.
 
-**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.1 · **Sprint courant** : `P12 — Final Polish` · **HEAD** : `feat(P12)`
+**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.1 · **Sprint courant** : `P13 — Localization` · **HEAD** : `feat(P13)`
 
 ---
 
@@ -17,7 +18,7 @@
 
 ## 0.1 Current truth (2026-04-18)
 
-- **HEAD** : `feat(P12): final polish and premium assets`
+- **HEAD** : `feat(P12): production ready stage 1`
 - **Branche** : `master`
 - **Sprint courant** : `S0 — Bootstrap`
 - **Sprint précédent** : aucun
@@ -57,8 +58,10 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 *(vide — à remplir au fur et à mesure des passes, format MoneyBotOS)*
 
 | Pass | Commit | Summary |
-|------|--------|---------|
-| S0 | — | Bootstrap (en cours) |
+| :--- | :----- | :------ |
+| S0   | S0 | Bootstrap (complete) |
+| P1-P11 | — | Core MVP Implementation (complete) |
+| P12 | — | Final Polish, Rivala Protect, Social Missions & Technical Audit (verified) |
 
 ---
 
@@ -616,7 +619,6 @@ BackdropFilter(
 - Dashboard admin custom avec Retool pour monitoring ops
 
 ---
-
 
 # 6. SCHÉMA BASE DE DONNÉES (source de vérité)
 
@@ -1416,7 +1418,6 @@ Si score bot > 0.8 → Risk-based auth : demande OTP au prochain paiement.
 
 ---
 
-
 # 10. CHAT ARCHITECTURE
 
 ## 10.1 Deux couches distinctes
@@ -1963,7 +1964,6 @@ Mon code : RV26XK — prouve-le."
 | `badge_unlocked` | Nouveau badge | token individuel |
 | `chat_mention` | Tagué @pseudo | token individuel |
 | `room_hot` | Room suivie explose (>300 users) | topic `match_<id>` |
-| `stand_active` | Stand du tipster activé | token individuel |
 | `country_derby` | Grosse affiche nationale | topic `country_<code>` |
 
 ## 17.2 Règles anti-spam
@@ -2177,24 +2177,27 @@ Chaque passe a :
 
 Du 18 avril au 1er juin 2026 (launch target soft). Buffer jusqu'au 10 juin (hard).
 
-| Pass | Titre | Durée | Jours cumul |
-|---|---|---:|---:|
-| P0 | Bootstrap | 3j | 3 |
-| P1 | Data Layer + Auth | 5j | 8 |
-| P2 | Home + Live + Match Detail | 5j | 13 |
-| P3 | Predictions + Coins Economy | 4j | 17 |
-| P4 | Chat System | 5j | 22 |
-| P5 | Tipsters Tab + Profile + Follow | 4j | 26 |
-| P6 | Stands + Stripe | 4j | 30 |
-| P7 | Leaderboards + Divisions + Badges | 3j | 33 |
-| P8 | Quizzes + Missions + Streaks | 3j | 36 |
-| P9 | Referral + Notifications | 2j | 38 |
-| P10 | Web Companion MVP | 2j | 40 |
-| P11 | Polish + i18n + RTL + A11y | 2j | 42 |
-| P12 | QA + Beta Fermée | 2j | 44 |
-| P13 | Launch Prep | 1j | 45 |
-| P14 | Launch Day | — | — |
-| P15 | Post-Launch Iteration | rolling | — |
+
+| Pass | Titre | Durée | Jours cumul | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| P0 | Bootstrap | 3j | 3 | ✅ |
+| P1 | Data Layer + Auth | 5j | 8 | ✅ |
+| P2 | Home + Live + Match Detail | 5j | 13 | ✅ |
+| P3 | Predictions + Coins Economy | 4j | 17 | ✅ |
+| P4 | Chat System | 5j | 22 | ✅ |
+| P5 | Tipsters Tab + Profile + Follow | 4j | 26 | ✅ |
+| P6 | Stands + Stripe | 4j | 30 | ✅ |
+| P7 | Leaderboards + Divisions + Badges | 3j | 33 | ✅ |
+| P8 | Quizzes + Missions + Streaks | 3j | 36 | ✅ |
+| P9 | Referral + Notifications | 2j | 38 | ✅ |
+| P10 | Web Companion MVP | 2j | 40 | ✅ |
+| P11 | Polish + i18n + RTL + A11y | 2j | 42 | ✅ |
+| P12 | QA + Beta Fermée | 2j | 44 | ✅ |
+| P13 | Localization (AR/FR/EN) | 1j | 45 | ✅ |
+| P14 | Push Notifications (FCM) | 2j | 47 | ✅ |
+| P15 | Launch Prep | 1j | 48 | ⏳ |
+| P16 | Launch Day | — | — | 🚀 |
+
 
 ## 21.3 P0 — Bootstrap (3 jours)
 

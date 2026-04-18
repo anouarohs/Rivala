@@ -2,28 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../features/auth/presentation/screens/login_screen.dart';
-import '../../features/onboarding/presentation/screens/onboarding_language_screen.dart';
-import '../../features/onboarding/presentation/screens/onboarding_country_screen.dart';
-import '../../features/onboarding/presentation/screens/onboarding_club_screen.dart';
-import '../../features/onboarding/presentation/screens/onboarding_username_screen.dart';
-import '../../features/auth/presentation/screens/otp_verify_screen.dart';
-import '../../features/home/presentation/screens/home_screen.dart';
-import '../../features/chat/presentation/screens/rooms_screen.dart';
-import '../../features/chat/presentation/screens/chat_room_screen.dart';
-import '../../features/tipsters/presentation/screens/tipsters_screen.dart';
-import '../../features/tipsters/presentation/screens/tipster_profile_screen.dart';
-import '../../features/leaderboard/presentation/screens/leaderboard_screen.dart';
-import '../../features/profile/presentation/screens/profile_screen.dart';
-import '../../features/profile/presentation/screens/settings_screen.dart';
-import '../../features/profile/presentation/screens/badges_screen.dart';
-import '../../features/profile/presentation/screens/divisions_screen.dart';
-import '../../features/missions/presentation/screens/missions_screen.dart';
-import '../../features/missions/presentation/screens/quiz_play_screen.dart';
-import '../../features/store/presentation/screens/store_screen.dart';
-import '../../features/inventory/presentation/screens/inventory_screen.dart';
-import '../../features/live/presentation/screens/match_detail_screen.dart';
-import '../providers/supabase_provider.dart';
+import 'package:rivala/core/models/chat_room.dart';
+import 'package:rivala/features/auth/presentation/screens/login_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/onboarding_language_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/onboarding_country_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/onboarding_club_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/onboarding_username_screen.dart';
+import 'package:rivala/features/auth/presentation/screens/otp_verify_screen.dart';
+import 'package:rivala/features/home/presentation/screens/home_screen.dart';
+import 'package:rivala/features/chat/presentation/screens/rooms_screen.dart';
+import 'package:rivala/features/chat/presentation/screens/chat_room_screen.dart';
+import 'package:rivala/features/tipsters/presentation/screens/tipsters_screen.dart';
+import 'package:rivala/features/tipsters/presentation/screens/tipster_profile_screen.dart';
+import 'package:rivala/features/leaderboard/presentation/screens/leaderboard_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/profile_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/settings_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/badges_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/divisions_screen.dart';
+import 'package:rivala/features/missions/presentation/screens/missions_screen.dart';
+import 'package:rivala/features/missions/presentation/screens/quiz_play_screen.dart';
+import 'package:rivala/features/store/presentation/screens/store_screen.dart';
+import 'package:rivala/features/inventory/presentation/screens/inventory_screen.dart';
+import 'package:rivala/features/live/presentation/screens/match_detail_screen.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 // [NOTE] I'm defining the router here to keep main.dart clean
 // and to support deep-linking/notifications.
@@ -131,7 +132,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'room/:id',
                     builder: (context, state) {
                       final id = state.pathParameters['id']!;
-                      return ChatRoomScreen(roomId: id);
+                      final room = state.extra as ChatRoom?;
+                      return ChatRoomScreen(roomId: id, room: room);
                     },
                   ),
                 ],

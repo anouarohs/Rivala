@@ -81,9 +81,7 @@ class ChatRepository {
     int limit = 50,
     String? beforeId,
   }) async {
-    var query = _client
-        .from('chat_messages')
-        .select('''
+    var query = _client.from('chat_messages').select('''
           id, room_id, user_id, content, type, reply_to_id,
           is_flagged, is_deleted, moderation_result, created_at,
           profiles:user_id (
@@ -93,17 +91,16 @@ class ChatRepository {
             country,
             club
           )
-        ''')
-        .eq('room_id', roomId)
-        .order('created_at', ascending: false)
-        .limit(limit);
+        ''').eq('room_id', roomId);
 
     if (beforeId != null) {
       // cursor-based pagination — not used in MVP but wired
       query = query.lt('id', beforeId);
     }
 
-    final response = await query;
+    final response = await query
+        .order('created_at', ascending: false)
+        .limit(limit);
 
     final messages = (response as List<dynamic>).map((r) {
       final row = r as Map<String, dynamic>;

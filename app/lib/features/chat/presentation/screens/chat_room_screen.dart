@@ -15,9 +15,10 @@ import '../../../stands/presentation/widgets/stand_widgets.dart';
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 class ChatRoomScreen extends ConsumerStatefulWidget {
-  const ChatRoomScreen({super.key, required this.room});
+  const ChatRoomScreen({super.key, required this.roomId, this.room});
 
-  final ChatRoom room;
+  final String roomId;
+  final ChatRoom? room;
 
   @override
   ConsumerState<ChatRoomScreen> createState() => _ChatRoomScreenState();
@@ -58,7 +59,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     setState(() => _replyTo = null);
 
     await ref
-        .read(chatRoomNotifierProvider(widget.room.id).notifier)
+        .read(chatRoomNotifierProvider(widget.roomId).notifier)
         .sendMessage(text, replyToId: replyId);
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
@@ -66,12 +67,18 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(chatRoomNotifierProvider(widget.room.id));
+    // Logic to handle missing room during deep linking
+    final room = widget.room;
+    if (room == null) {
+      // In a real app, I'd fetch it here. For MVP, we need a room object for UI.
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final state = ref.watch(chatRoomNotifierProvider(room.id));
     final currentUserId = ref.read(currentUserProvider)?.id;
 
-    // Scroll to bottom when new message arrives
     ref.listen<ChatRoomState>(
-      chatRoomNotifierProvider(widget.room.id),
+      chatRoomNotifierProvider(room.id),
       (prev, next) {
         if (prev != null && next.messages.length > prev.messages.length) {
           WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
@@ -82,13 +89,13 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: _AppBar(
-        room: widget.room,
+        room: room,
         onlineCount: state.onlineCount,
       ),
       body: Column(
         children: [
           // Pinned Sponsor Stand
-          StandChatPin(zone: 'chat_room_pin_${widget.room.language ?? 'fr'}'),
+          StandChatPin(zone: 'chat_room_pin_${room.scope.split('_').last}'),
 
           // Message list
           Expanded(
@@ -99,7 +106,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                 : _MessageList(
                     messages: state.messages,
                     currentUserId: currentUserId,
-                    roomId: widget.room.id,
+                    roomId: room.id,
                     scrollController: _scrollController,
                     onReply: (msg) {
                       setState(() => _replyTo = msg);
@@ -109,7 +116,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
           ),
 
           // Lounge write restriction banner
-          if (widget.room.isLounge) const _LoungeRestrictedBanner(),
+          if (room.isLounge) const _LoungeRestrictedBanner(),
 
           // Reply preview
           if (_replyTo != null)
@@ -119,7 +126,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
             ),
 
           // Input bar (hidden for archived rooms)
-          if (!widget.room.isArchived && !widget.room.isLounge)
+          if (!room.isArchived && !room.isLounge)
             _InputBar(
               controller: _inputController,
               focusNode: _inputFocus,
@@ -175,9 +182,8 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
-        if (room.isArchived)
-          const Padding(
-            padding: EdgeInsets.only(right: 12),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
             child: Chip(
               label: Text('chat.archived'.tr(),
                   style: const TextStyle(
@@ -211,7 +217,7 @@ class _MessageList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (messages.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           'chat.no_messages'.tr(),
           style: const TextStyle(color: AppColors.mutedForeground, fontSize: 14),

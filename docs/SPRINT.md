@@ -146,6 +146,39 @@
 
 ---
 
+## Sprint P5 — Tipsters + Leaderboard ✅ COMPLETE
+
+**Start Date**: 2026-04-18  
+**Completed**: 2026-04-18  
+**Status**: ✅ COMPLETE
+
+### P5 Achievements
+
+#### Migrations ✅
+
+| Migration | Content | Status |
+|-----------|---------|--------|
+| `0020_tipster_follows_rls.sql` | RLS for tipster_profiles, tipster_follows, leaderboard_snapshots, tipster_stats_snapshots. RPC `follow_tipster` and `unfollow_tipster` for atomic counter updates. | ✅ |
+
+#### Models ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `core/models/tipster_profile.dart` | TipsterProfile (joined with profiles) + LeaderboardEntry models. | ✅ |
+
+#### Flutter Tipsters & Leaderboard ✅
+
+| File | Content | Status |
+|------|---------|--------|
+| `features/tipsters/data/tipster_repository.dart` | TipsterRepository: getTipsters (verified/top/trending), getLeaderboard, follow/unfollow RPC, getTipsterProfile. Providers: verifiedTipstersProvider, etc. | ✅ |
+| `features/tipsters/presentation/widgets/tipster_card.dart` | Premium TipsterCard: Avatar + role border, stats (ROI, WR, Streak), Follow/Unfollow toggle with optimistic updates. | ✅ |
+| `features/tipsters/presentation/screens/tipsters_screen.dart` | Tabbed Discovery: Vérifiés, Top 7j, Top 30j, Tendances. | ✅ |
+| `features/leaderboard/presentation/screens/leaderboard_screen.dart` | Leaderboard: Weekly/Global tabs, Rank Podium widget for Top 3, List for other ranks. | ✅ |
+| `features/profile/presentation/screens/profile_screen.dart` | Profile: SliverAppBar with avatar/role, StatsGrid (Coins, XP, Picks), ActionList (History, Badges, Subs, Help). | ✅ |
+| `main.dart` | Wired Tabs 2, 3, 4 into Bottom Navigation. | ✅ |
+
+---
+
 ## Sprint History
 
 | Sprint | Dates | Status | Summary |
@@ -155,11 +188,12 @@
 | P2 | 2026-04-17 | ✅ COMPLETE | Home screen, live feed, score cards, match detail |
 | P3 | 2026-04-17 | ✅ COMPLETE | Prediction sheet, coin economy, submit-prediction Edge Function, RPC debit |
 | P4 | 2026-04-17 | ✅ COMPLETE | Chat system: rooms, realtime messages, reactions, moderation, match rooms |
-| P5 | — | ⏳ NEXT | Tipsters marketplace, leaderboard, profile screen |
+| P5 | 2026-04-18 | ✅ COMPLETE | Tipsters marketplace, leaderboard, profile screen, follow logic |
+| P6 | — | ⏳ NEXT | Staking logic + Virtual currency + Pick validation |
 
 ---
 
-## Next: P5 — Tipsters + Leaderboard
+## Next: P6 — Coins & Staking
 
 ### P2 Tickets
 

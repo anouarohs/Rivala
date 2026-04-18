@@ -1,0 +1,266 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../tipsters/data/tipster_repository.dart';
+import '../../../../core/models/tipster_profile.dart';
+
+class LeaderboardScreen extends ConsumerWidget {
+  const LeaderboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+          title: const Text(
+            'Classement',
+            style: TextStyle(
+              color: AppColors.foreground,
+              fontWeight: FontWeight.w800,
+              fontSize: 22,
+            ),
+          ),
+          bottom: const TabBar(
+            indicatorColor: AppColors.primary,
+            indicatorWeight: 3,
+            labelColor: AppColors.primary,
+            unselectedLabelColor: AppColors.mutedForeground,
+            labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            tabs: [
+              Tab(text: 'HEBDOMADAIRE'),
+              Tab(text: 'GÉNÉRAL'),
+            ],
+          ),
+        ),
+        body: const TabBarView(
+          children: [
+            _LeaderboardList(scope: 'weekly'),
+            _LeaderboardList(scope: 'global'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LeaderboardList extends ConsumerWidget {
+  const _LeaderboardList({required this.scope});
+  final String scope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncEntries = ref.watch(leaderboardProvider(scope));
+
+    return asyncEntries.when(
+      data: (entries) {
+        if (entries.isEmpty) {
+          return const Center(
+            child: Text(
+              'Le classement est en cours de calcul...',
+              style: TextStyle(color: AppColors.mutedForeground),
+            ),
+          );
+        }
+
+        return RefreshIndicator(
+          onRefresh: () async => ref.invalidate(leaderboardProvider(scope)),
+          color: AppColors.primary,
+          child: Column(
+            children: [
+              // Top 3 Header (Optional, but looks premium)
+              if (entries.length >= 3) _TopThree(entries: entries.take(3).toList()),
+
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  itemCount: entries.length > 3 ? entries.length - 3 : entries.length,
+                  itemBuilder: (context, index) {
+                    final startIndex = entries.length >= 3 ? index + 3 : index;
+                    if (startIndex >= entries.length) return const SizedBox.shrink();
+                    final entry = entries[startIndex];
+                    return _LeaderboardTile(entry: entry);
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+      loading: () => const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      ),
+      error: (err, stack) => Center(
+        child: Text('Erreur: $err', style: const TextStyle(color: AppColors.foreground)),
+      ),
+    );
+  }
+}
+
+class _TopThree extends StatelessWidget {
+  const _TopThree({required this.entries});
+  final List<LeaderboardEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    // Reorder to 2nd, 1st, 3rd for visual podium
+    final first = entries[0];
+    final second = entries.length > 1 ? entries[1] : null;
+    final third = entries.length > 2 ? entries[2] : null;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      color: AppColors.surface,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (second != null) _PodiumItem(entry: second, rank: 2, height: 100),
+          _PodiumItem(entry: first, rank: 1, height: 130),
+          if (third != null) _PodiumItem(entry: third, rank: 3, height: 90),
+        ],
+      ),
+    );
+  }
+}
+
+class _PodiumItem extends StatelessWidget {
+  const _PodiumItem({required this.entry, required this.rank, required this.height});
+  final LeaderboardEntry entry;
+  final int rank;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(entry.rankMedal, style: const TextStyle(fontSize: 24)),
+        const SizedBox(height: 8),
+        _Avatar(entry: entry, size: rank == 1 ? 70 : 54),
+        const SizedBox(height: 8),
+        Text(
+          entry.displayName,
+          style: TextStyle(
+            color: AppColors.foreground,
+            fontWeight: rank == 1 ? FontWeight.bold : FontWeight.w600,
+            fontSize: rank == 1 ? 14 : 12,
+          ),
+        ),
+        Text(
+          '${entry.points.toStringAsFixed(0)} pts',
+          style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold),
+        ),
+      ],
+    );
+  }
+}
+
+class _LeaderboardTile extends StatelessWidget {
+  const _LeaderboardTile({required this.entry});
+  final LeaderboardEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 30,
+            child: Text(
+              '#${entry.rank}',
+              style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+            ),
+          ),
+          _Avatar(entry: entry, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      entry.displayName,
+                      style: const TextStyle(
+                        color: AppColors.foreground,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(entry.flag),
+                  ],
+                ),
+                Text(
+                  '${entry.picksCount} picks · WR ${entry.winRate.toStringAsFixed(0)}%',
+                  style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '${entry.points.toStringAsFixed(0)} pts',
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.entry, required this.size});
+  final LeaderboardEntry entry;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: entry.rank <= 3 ? AppColors.primary : AppColors.surface3,
+          width: entry.rank == 1 ? 2 : 1,
+        ),
+        image: entry.avatarUrl != null
+            ? DecorationImage(
+                image: NetworkImage(entry.avatarUrl!),
+                fit: BoxFit.cover,
+              )
+            : null,
+        color: AppColors.surface3,
+      ),
+      alignment: Alignment.center,
+      child: entry.avatarUrl == null
+          ? Text(
+              entry.username[0].toUpperCase(),
+              style: TextStyle(
+                color: AppColors.foreground,
+                fontSize: size * 0.4,
+                fontWeight: FontWeight.bold,
+              ),
+            )
+          : null,
+    );
+  }
+}

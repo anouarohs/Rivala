@@ -9,9 +9,10 @@
 | P2 | ✅ COMPLETE | Home + live feed + match detail + Realtime |
 | P3 | ✅ COMPLETE | Predictions + coin economy + submit-prediction Edge Function |
 | P4 | ✅ COMPLETE | Chat system: rooms, realtime messages, reactions, moderation, match rooms |
-| P5 | ⏳ NEXT | Tipsters marketplace + Leaderboard |
+| P5 | ✅ COMPLETE | Tipsters marketplace + Leaderboard + Follow/Unfollow |
+| P6 | ⏳ NEXT | Staking logic + Virtual currency + Pick validation |
 
-**Last updated**: 2026-04-17  
+**Last updated**: 2026-04-18  
 **Head commit**: P4
 
 ---

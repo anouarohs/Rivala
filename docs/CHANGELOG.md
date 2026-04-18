@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### P5 — Tipsters + Leaderboard (2026-04-18)
+
+#### Added
+- `supabase/migrations/0020_tipster_follows_rls.sql` — RLS policies and RPC `follow_tipster`/`unfollow_tipster`.
+- `core/models/tipster_profile.dart` — TipsterProfile and LeaderboardEntry models.
+- `features/tipsters/data/tipster_repository.dart` — TipsterRepository with filters, leaderboard, and follow logic.
+- `features/tipsters/presentation/widgets/tipster_card.dart` — Reusable premium card for tipster discovery.
+- `features/tipsters/presentation/screens/tipsters_screen.dart` — Tabbed discovery (Verified/Top/Trending).
+- `features/leaderboard/presentation/screens/leaderboard_screen.dart` — Rankings with Podium for Top 3.
+- `features/profile/presentation/screens/profile_screen.dart` — User profile overview with stats and actions.
+- Bottom navigation tabs 2, 3, 4 fully operational in `main.dart`.
+
 ### P4 — Chat System (2026-04-17)
 
 #### Added

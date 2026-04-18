@@ -8,6 +8,9 @@ import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_language_screen.dart';
 import 'features/home/presentation/screens/home_screen.dart';
 import 'features/chat/presentation/screens/rooms_screen.dart';
+import 'features/tipsters/presentation/screens/tipsters_screen.dart';
+import 'features/leaderboard/presentation/screens/leaderboard_screen.dart';
+import 'features/profile/presentation/screens/profile_screen.dart';
 
 // ─── Supabase config ────────────────────────────────────────────────────────
 // Loaded from --dart-define or env. Set these in your IDE run config:
@@ -177,9 +180,9 @@ class _MainAppShellState extends State<_MainAppShell> {
   static const List<Widget> _screens = [
     HomeScreen(),
     RoomsScreen(),
-    _PlaceholderScreen(icon: Icons.emoji_events, label: 'Pronos'),
-    _PlaceholderScreen(icon: Icons.bar_chart, label: 'Classement'),
-    _PlaceholderScreen(icon: Icons.person, label: 'Profil'),
+    TipstersScreen(),
+    LeaderboardScreen(),
+    ProfileScreen(),
   ];
 
   @override

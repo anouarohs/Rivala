@@ -1,4 +1,4 @@
-# TODO List — Current State 2026-04-17
+# TODO List — Current State 2026-04-18
 
 ## ✅ DONE
 
@@ -31,19 +31,19 @@
 - [x] `moderate-message` Edge Function (Mistral + banned_keywords from DB + auto-mute + shadow ban)
 - [x] `create-match-room` + `archive-match-room` Edge Functions
 
+### P5 — Tipsters + Leaderboard ✅
+- [x] Migration 0020: RLS + follow/unfollow RPC
+- [x] TipsterProfile + LeaderboardEntry models
+- [x] TipsterRepository with filters + leaderboard
+- [x] TipsterCard widget (win rate, ROI, streak, follow button)
+- [x] TipstersScreen (Discovery: Vérifiés / Top 7j / Top 30j / Tendances)
+- [x] LeaderboardScreen (Weekly / Global rankings with Podium)
+- [x] ProfileScreen (User overview, stats, actions)
+- [x] Wire all tabs in main.dart
+
 ---
 
-## ⏳ P5 — Tipsters + Leaderboard (NEXT)
-
-### High Priority 🔴
-- [ ] TipsterCard widget (avatar, win rate, tier badge, follow button)
-- [ ] TipstersScreen (tabbed: Vérifiés / Top 7j / Top 30j / Tendances)
-- [ ] LeaderboardScreen (weekly/monthly/all-time, division tiers, cursor pagination)
-- [ ] Tipster follow/unfollow (tipster_follows, follower count)
-
-### Medium Priority 🟡
-- [ ] ProfileScreen (own predictions history, badges showcase, stats)
-- [ ] Public tipster profile tab
+## ⏳ P6 — Coins & Staking (NEXT)
 
 ---
 

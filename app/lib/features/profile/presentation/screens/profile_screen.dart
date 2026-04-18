@@ -1,0 +1,245 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/providers/supabase_provider.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../tipsters/data/tipster_repository.dart';
+
+class ProfileScreen extends ConsumerWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentUser = ref.watch(currentUserProvider);
+    final userId = currentUser?.id;
+
+    if (userId == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(child: Text('Non connecté', style: TextStyle(color: AppColors.foreground))),
+      );
+    }
+
+    final asyncProfile = ref.watch(futureProviderForUserId(userId));
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: asyncProfile.when(
+        data: (profile) {
+          return CustomScrollView(
+            slivers: [
+              _SliverAppBar(profile: profile),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    children: [
+                      _StatsGrid(profile: profile),
+                      const SizedBox(height: 24),
+                      _ActionList(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        error: (err, _) => Center(child: Text('Erreur: $err', style: const TextStyle(color: AppColors.foreground))),
+      ),
+    );
+  }
+}
+
+// Simple family provider to fetch tipster profile
+final futureProviderForUserId = FutureProvider.family<dynamic, String>((ref, userId) {
+  return ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId);
+});
+
+class _SliverAppBar extends StatelessWidget {
+  const _SliverAppBar({required this.profile});
+  final dynamic profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final displayName = profile?.displayName ?? 'Utilisateur';
+
+    return SliverAppBar(
+      expandedHeight: 220,
+      pinned: true,
+      backgroundColor: AppColors.surface,
+      elevation: 0,
+      flexibleSpace: FlexibleSpaceBar(
+        background: Stack(
+          alignment: Alignment.center,
+          children: [
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(height: 40),
+                _Avatar(profile: profile),
+                const SizedBox(height: 12),
+                Text(
+                  displayName,
+                  style: const TextStyle(
+                    color: AppColors.foreground,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                  ),
+                ),
+                Text(
+                  profile?.roleLabel ?? 'Member',
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.settings_outlined, color: AppColors.foreground),
+          onPressed: () {},
+        ),
+      ],
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.profile});
+  final dynamic profile;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 80,
+      height: 80,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.primary, width: 2),
+        image: profile?.avatarUrl != null
+            ? DecorationImage(
+                image: NetworkImage(profile!.avatarUrl!),
+                fit: BoxFit.cover,
+              )
+            : null,
+        color: AppColors.surface3,
+      ),
+      alignment: Alignment.center,
+      child: profile?.avatarUrl == null
+          ? Text(
+              (profile?.displayName ?? '?')[0].toUpperCase(),
+              style: const TextStyle(color: AppColors.foreground, fontSize: 32, fontWeight: FontWeight.bold),
+            )
+          : null,
+    );
+  }
+}
+
+class _StatsGrid extends StatelessWidget {
+  const _StatsGrid({required this.profile});
+  final dynamic profile;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _StatCard(label: 'COINS', value: '1.2k', icon: Icons.monetization_on_outlined, color: Colors.amber),
+          _StatCard(label: 'XP', value: '450', icon: Icons.bolt, color: Colors.blue),
+          _StatCard(label: 'PICKS', value: '${profile?.totalPicks ?? 0}', icon: Icons.analytics_outlined, color: Colors.green),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({required this.label, required this.value, required this.icon, required this.color});
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: color, size: 24),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+}
+
+class _ActionList extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _ActionTile(icon: Icons.history, label: 'Historique des picks', onTap: () {}),
+        _ActionTile(icon: Icons.emoji_events_outlined, label: 'Mes badges', onTap: () {}),
+        _ActionTile(icon: Icons.people_outline, label: 'Mes abonnements', onTap: () {}),
+        _ActionTile(icon: Icons.help_outline, label: 'Centre d\'aide', onTap: () {}),
+        const SizedBox(height: 16),
+        _ActionTile(
+          icon: Icons.logout,
+          label: 'Déconnexion',
+          color: AppColors.loss,
+          onTap: () async {
+            // Placeholder auth logout
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({required this.icon, required this.label, required this.onTap, this.color});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? AppColors.foreground;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: c.withOpacity(0.1),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: c, size: 20),
+      ),
+      title: Text(
+        label,
+        style: TextStyle(color: c, fontSize: 15, fontWeight: FontWeight.w500),
+      ),
+      trailing: const Icon(Icons.chevron_right, color: AppColors.surface3),
+      onTap: onTap,
+    );
+  }
+}

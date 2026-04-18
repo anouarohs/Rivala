@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/core/models/match.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 // -- Country War Provider --
 final countryWarProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
@@ -76,6 +78,12 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SliverToBoxAdapter(
                 child: _CountryWarSection(),
+              ),
+              const SliverToBoxAdapter(
+                child: _MiniGameBanner(),
+              ),
+              const SliverToBoxAdapter(
+                child: _WheelBanner(),
               ),
 
               // Hero Banner
@@ -498,6 +506,163 @@ class _ErrorState extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MiniGameBanner extends StatelessWidget {
+  const _MiniGameBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => context.push('/profile/shootout'),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        height: 120,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: const LinearGradient(
+            colors: [Color(0xFF0D47A1), AppColors.primary],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          boxShadow: [
+            BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8)),
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -20,
+              bottom: -20,
+              child: Opacity(
+                opacity: 0.2,
+                child: const Icon(Icons.sports_soccer, size: 140, color: Colors.white),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'SHOOTOUT UHD',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'SpaceGrotesk',
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Win up to 75 coins!'.toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    child: const Icon(Icons.play_arrow_rounded, color: AppColors.primary, size: 30),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 3.seconds, color: Colors.white10),
+    );
+  }
+}
+
+class _WheelBanner extends StatelessWidget {
+  const _WheelBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => context.push('/profile/wheel'),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        height: 120,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: const LinearGradient(
+            colors: [Color(0xFF004D40), Color(0xFF00BFA5)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          boxShadow: [
+            BoxShadow(color: const Color(0xFF00BFA5).withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8)),
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -30,
+              top: -30,
+              child: Opacity(
+                opacity: 0.15,
+                child: Transform.rotate(
+                  angle: math.pi / 4,
+                  child: const Icon(Icons.blur_circular, size: 180, color: Colors.white),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'THE RIVAL WHEEL',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'SpaceGrotesk',
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Win 1000 coins every 72h!'.toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    child: const Icon(Icons.auto_awesome, color: Color(0xFF00BFA5), size: 30),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 4.seconds, color: Colors.white10),
     );
   }
 }

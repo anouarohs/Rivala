@@ -59,7 +59,10 @@
   },
   "profile": {
     "divisions_title": "DIVISIONS",
-    "current_badge": "CURRENT"
+    "current_badge": "CURRENT",
+    "avatar_shop": "AVATAR SHOP",
+    "avatar_shop_subtitle": "Unlock high-definition identities",
+    "total_coins": "TOTAL COINS"
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -76,13 +79,27 @@
     "tab_missions": "MISSIONS",
     "tab_quizzes": "QUIZZES",
     "empty": "No missions available at the moment.",
-    "claim": "CLAIM"
+    "claim": "CLAIM",
+    "shootout_title": "SHOOTOUT UHD",
+    "shootout_subtitle": "Flick to score and win up to 75 coins",
+    "wheel_title": "THE RIVAL WHEEL",
+    "wheel_subtitle": "Test your luck once every 72h"
   },
-  "quizzes": {
-    "hero_title": "Daily Quiz Challenge",
-    "hero_subtitle": "Test your knowledge and win Coins",
-    "empty": "No quizzes available at the moment.",
-    "reward_coins": "{amount} COINS for grabs"
+  "wheel": {
+    "title": "THE RIVAL WHEEL",
+    "tagline": "TEST YOUR LUCK, CLAIM YOUR GLORY",
+    "spin_free": "SPIN FOR FREE",
+    "spin_paid": "SPIN FOR {amount} COINS",
+    "next_free": "NEXT FREE SPIN IN: {time}",
+    "jackpot": "JACKPOT!",
+    "winner": "WINNER!"
+  },
+  "shootout": {
+    "title": "SHOOTOUT UHD",
+    "free_left": "FREE SHOTS: {count}/5",
+    "goal": "GOAL! ⚽",
+    "save": "SAVED! 🧤",
+    "miss": "MISSED! 🥅"
   },
   "chat": {
     "transverse": "Community",

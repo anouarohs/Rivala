@@ -3,9 +3,10 @@ import 'package:intl/intl.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
+import 'dart:ui';
+import 'package:flutter_animate/flutter_animate.dart';
 
-/// Main match card used in home feed and live tab.
-/// Taps navigate to match detail screen.
+/// Main match card used in home feed and live tab (UHD Edition).
 class MatchCard extends StatelessWidget {
   const MatchCard({
     super.key,
@@ -23,354 +24,196 @@ class MatchCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: match.isFeatured
-              ? AppColors.surface2.withOpacity(0.9)
-              : AppColors.surface2,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: match.isLive
-                ? AppColors.primary.withOpacity(0.4)
-                : match.isFeatured
-                    ? AppColors.accent.withOpacity(0.2)
-                    : AppColors.surfaceHover,
-            width: match.isLive ? 1.5 : 1,
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (showLeague) ...[
-              if (context.getLocalizedLeagueName(match).isNotEmpty)
-                _LeagueBadge(
-                  name: context.getLocalizedLeagueName(match),
-                  isDerby: match.isDerby,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+            child: Container(
+              decoration: BoxDecoration(
+                color: match.isLive 
+                    ? AppColors.surface.withOpacity(0.8) 
+                    : AppColors.surface.withOpacity(0.6),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: match.isLive 
+                      ? AppColors.primary.withOpacity(0.3) 
+                      : Colors.white.withOpacity(0.05),
+                  width: 1.5,
                 ),
-            ],
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
+                boxShadow: match.isLive ? [
+                  BoxShadow(color: AppColors.primary.withOpacity(0.1), blurRadius: 15, spreadRadius: 2)
+                ] : null,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Home team
-                  Expanded(
-                    child: _TeamSide(
-                      name: context.getLocalizedHomeTeamName(match),
-                      logo: match.homeTeamLogo,
-                      align: CrossAxisAlignment.start,
-                      isWinner: match.isFinished &&
-                          (match.homeScore ?? 0) > (match.awayScore ?? 0),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Score / status center
-                  _ScoreCenter(match: match),
-                  const SizedBox(width: 12),
-                  // Away team
-                  Expanded(
-                    child: _TeamSide(
-                      name: context.getLocalizedAwayTeamName(match),
-                      logo: match.awayTeamLogo,
-                      align: CrossAxisAlignment.end,
-                      isWinner: match.isFinished &&
-                          (match.awayScore ?? 0) > (match.homeScore ?? 0),
+                  if (showLeague) ...[
+                    if (context.getLocalizedLeagueName(match).isNotEmpty)
+                      _LeagueHeader(
+                        name: context.getLocalizedLeagueName(match),
+                        isLive: match.isLive,
+                        isDerby: match.isDerby,
+                      ),
+                  ],
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    child: Row(
+                      children: [
+                        // Home team
+                        Expanded(
+                          child: _TeamSide(
+                            name: context.getLocalizedHomeTeamName(match),
+                            logo: match.homeTeamLogo,
+                            align: CrossAxisAlignment.start,
+                          ),
+                        ),
+                        
+                        // Score Center
+                        _ScoreCenterUHD(match: match),
+
+                        // Away team
+                        Expanded(
+                          child: _TeamSide(
+                            name: context.getLocalizedAwayTeamName(match),
+                            logo: match.awayTeamLogo,
+                            align: CrossAxisAlignment.end,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ).animate().fadeIn(duration: 400.ms).slideX(begin: 0.05),
     );
   }
 }
 
-// ─── League badge row ────────────────────────────────────────────────────────
-
-class _LeagueBadge extends StatelessWidget {
-  const _LeagueBadge({required this.name, this.isDerby = false});
-
+class _LeagueHeader extends StatelessWidget {
+  const _LeagueHeader({required this.name, required this.isLive, required this.isDerby});
   final String name;
+  final bool isLive;
   final bool isDerby;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.surface3,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(14),
-          topRight: Radius.circular(14),
-        ),
+        color: isLive ? AppColors.primary.withOpacity(0.1) : Colors.white.withOpacity(0.02),
+        border: Border(bottom: BorderSide(color: Colors.white.withOpacity(0.05))),
       ),
       child: Row(
         children: [
-          if (isDerby) ...[
-            const Text('🔥', style: TextStyle(fontSize: 12)),
-            const SizedBox(width: 4),
+          if (isLive) ...[
+            Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(color: AppColors.loss, shape: BoxShape.circle),
+            ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 1.seconds),
+            const SizedBox(width: 8),
           ],
-          Expanded(
-            child: Text(
-              isDerby ? '$name · DERBY' : name,
-              style: TextStyle(
-                color: isDerby ? AppColors.warning : AppColors.mutedForeground,
-                fontSize: 11,
-                fontWeight:
-                    isDerby ? FontWeight.w700 : FontWeight.w500,
-                letterSpacing: 0.5,
-              ),
-              overflow: TextOverflow.ellipsis,
+          Text(
+            name.toUpperCase(),
+            style: TextStyle(
+              color: isLive ? AppColors.primary : Colors.white24,
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.5,
+              fontFamily: 'SpaceGrotesk',
             ),
           ),
+          if (isDerby) ...[
+            const Spacer(),
+            const Text('🔥 DERBY', style: TextStyle(color: AppColors.warning, fontSize: 9, fontWeight: FontWeight.black, letterSpacing: 1)),
+          ],
         ],
       ),
     );
   }
 }
 
-// ─── Team side (name + logo) ─────────────────────────────────────────────────
-
 class _TeamSide extends StatelessWidget {
-  const _TeamSide({
-    required this.name,
-    required this.align,
-    this.logo,
-    this.isWinner = false,
-  });
-
+  const _TeamSide({required this.name, required this.align, this.logo});
   final String name;
   final String? logo;
   final CrossAxisAlignment align;
-  final bool isWinner;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: align,
       children: [
-        // Team logo placeholder (replace with CachedNetworkImage when asset available)
         Container(
-          width: 40,
-          height: 40,
+          width: 48,
+          height: 48,
           decoration: BoxDecoration(
-            color: AppColors.surface3,
-            borderRadius: BorderRadius.circular(8),
+            color: Colors.black26,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white10),
           ),
-          child: logo != null && logo!.isNotEmpty
-              ? ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    logo!,
-                    width: 40,
-                    height: 40,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.sports_soccer,
-                      color: AppColors.mutedForeground,
-                      size: 20,
-                    ),
-                  ),
-                )
-              : const Icon(
-                  Icons.sports_soccer,
-                  color: AppColors.mutedForeground,
-                  size: 20,
-                ),
+          child: ClipOval(
+            child: logo != null ? Image.network(logo!, fit: BoxFit.contain) : const Icon(Icons.sports_soccer, color: Colors.white24),
+          ),
         ),
         const SizedBox(height: 8),
         Text(
-          _shortName(name),
-          style: TextStyle(
-            color: isWinner ? AppColors.foreground : AppColors.secondaryForeground,
-            fontSize: 13,
-            fontWeight: isWinner ? FontWeight.w700 : FontWeight.w500,
+          name,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            fontFamily: 'SpaceGrotesk',
           ),
-          textAlign: align == CrossAxisAlignment.start
-              ? TextAlign.left
-              : TextAlign.right,
-          maxLines: 2,
+          textAlign: align == CrossAxisAlignment.start ? TextAlign.left : TextAlign.right,
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
       ],
     );
   }
-
-  /// Shorten team name if needed
-  String _shortName(String name) {
-    if (name.length <= 16) return name;
-    // Try first word
-    final parts = name.split(' ');
-    if (parts.first.length >= 3) return parts.first;
-    return name.substring(0, 14) + '…';
-  }
 }
 
-// ─── Score center ─────────────────────────────────────────────────────────────
-
-class _ScoreCenter extends StatelessWidget {
-  const _ScoreCenter({required this.match});
-
+class _ScoreCenterUHD extends StatelessWidget {
+  const _ScoreCenterUHD({required this.match});
   final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (match.isLive) _LivePill(minute: match.minute),
-        const SizedBox(height: 6),
-        _scoreRow(),
-        const SizedBox(height: 4),
-        if (!match.isLive && !match.isFinished) _kickoffLabel(),
-        if (match.isFinished) _ftLabel(),
-        if (match.isLive && match.homeScoreHt != null) _htLabel(),
-      ],
-    );
-  }
-
-  Widget _scoreRow() {
-    final home = match.homeScore;
-    final away = match.awayScore;
     final showScore = match.isLive || match.isFinished;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          showScore ? (home?.toString() ?? '0') : '-',
-          style: TextStyle(
-            color: AppColors.foreground,
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'JetBrainsMono',
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text(
-            ':',
-            style: TextStyle(
-              color: AppColors.mutedForeground,
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              fontFamily: 'JetBrainsMono',
-            ),
-          ),
-        ),
-        Text(
-          showScore ? (away?.toString() ?? '0') : '-',
-          style: TextStyle(
-            color: AppColors.foreground,
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'JetBrainsMono',
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _kickoffLabel() {
-    final time = DateFormat('HH:mm').format(match.kickoffAt.toLocal());
-    return Text(
-      time,
-      style: const TextStyle(
-        color: AppColors.mutedForeground,
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-      ),
-    );
-  }
-
-  Widget _ftLabel() {
-    return Text(
-      'FT',
-      style: const TextStyle(
-        color: AppColors.mutedForeground,
-        fontSize: 11,
-        letterSpacing: 1,
-      ),
-    );
-  }
-
-  Widget _htLabel() {
-    return Text(
-      'HT: ${match.homeScoreHt}-${match.awayScoreHt}',
-      style: const TextStyle(
-        color: AppColors.mutedForeground,
-        fontSize: 10,
-      ),
-    );
-  }
-}
-
-// ─── Live pill ────────────────────────────────────────────────────────────────
-
-class _LivePill extends StatefulWidget {
-  const _LivePill({this.minute});
-  final int? minute;
-
-  @override
-  State<_LivePill> createState() => _LivePillState();
-}
-
-class _LivePillState extends State<_LivePill>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _opacity;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 1),
-    )..repeat(reverse: true);
-    _opacity = Tween<double>(begin: 0.4, end: 1.0).animate(_controller);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.loss.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.loss.withOpacity(0.4)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
         children: [
-          FadeTransition(
-            opacity: _opacity,
-            child: Container(
-              width: 6,
-              height: 6,
-              decoration: const BoxDecoration(
-                color: AppColors.loss,
-                shape: BoxShape.circle,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                showScore ? '${match.homeScore ?? 0}' : '-',
+                style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
               ),
-            ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                child: Text(':', style: TextStyle(color: Colors.white24, fontSize: 24, fontWeight: FontWeight.bold)),
+              ),
+              Text(
+                showScore ? '${match.awayScore ?? 0}' : '-',
+                style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+              ),
+            ],
           ),
-          const SizedBox(width: 5),
-          Text(
-            widget.minute != null ? "${widget.minute}'" : 'LIVE',
-            style: const TextStyle(
-              color: AppColors.loss,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-            ),
-          ),
+          if (match.isLive) 
+            Text('${match.minute}\'', style: const TextStyle(color: AppColors.loss, fontWeight: FontWeight.w900, fontSize: 13, fontFamily: 'JetBrainsMono')),
+          if (!match.isLive && !match.isFinished)
+            Text(DateFormat('HH:mm').format(match.kickoffAt.toLocal()), style: const TextStyle(color: Colors.white38, fontWeight: FontWeight.bold, fontSize: 11)),
+          if (match.isFinished)
+            const Text('FINISHED', style: TextStyle(color: Colors.white24, fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1)),
         ],
       ),
     );

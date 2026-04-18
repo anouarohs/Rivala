@@ -19,7 +19,10 @@ import 'package:rivala/features/profile/presentation/screens/profile_screen.dart
 import 'package:rivala/features/profile/presentation/screens/settings_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/badges_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/divisions_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/avatar_shop_screen.dart';
 import 'package:rivala/features/missions/presentation/screens/missions_screen.dart';
+import 'package:rivala/features/missions/presentation/screens/shootout_screen.dart';
+import 'package:rivala/features/missions/presentation/screens/rival_wheel_screen.dart';
 import 'package:rivala/features/missions/presentation/screens/quiz_play_screen.dart';
 import 'package:rivala/features/store/presentation/screens/store_screen.dart';
 import 'package:rivala/features/inventory/presentation/screens/inventory_screen.dart';
@@ -196,6 +199,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ],
                   ),
                   GoRoute(
+                    path: 'shootout',
+                    builder: (context, state) => const ShootoutScreen(),
+                  ),
+                  GoRoute(
+                    path: 'wheel',
+                    builder: (context, state) => const RivalWheelScreen(),
+                  ),
+                  GoRoute(
                     path: 'badges',
                     builder: (context, state) => const BadgesScreen(),
                   ),
@@ -213,6 +224,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       final div = state.extra as String? ?? 'rookie';
                       return DivisionsScreen(currentDivision: div);
                     },
+                  ),
+                  GoRoute(
+                    path: 'avatar-shop',
+                    builder: (context, state) => const AvatarShopScreen(),
                   ),
                 ],
               ),

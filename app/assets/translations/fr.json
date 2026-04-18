@@ -5,7 +5,11 @@
     "chat": "Salons",
     "predict": "Pronos",
     "leaderboard": "Classement",
-    "profile": "Profil"
+    "profile": "Profil",
+    "share": "Partager",
+    "share_bonus": "Partager (+{bonus} coins)",
+    "coins_unit": "pièces",
+    "free": "Gratuit"
   },
   "common": {
     "ok": "OK",
@@ -17,67 +21,16 @@
     "error": "Une erreur est survenue",
     "connection_error": "Erreur de connexion",
     "retry": "Réessayer",
-    "share": "Partager",
-    "share_bonus": "Partager (+{bonus} coins)",
-    "coins_unit": "pièces",
-    "free": "Gratuit"
+    "close": "Fermer"
   },
-  "predict": {
-    "title": "Pronostiquer",
-    "type_title": "Type de pronostic",
-    "choice_title": "Ton choix",
-    "stake_title": "Défi",
-    "booster_title": "Booster",
-    "reward_label": "Récompense potentielle",
-    "cost_label": "Dépense totale",
-    "submit": "Valider mon prono",
-    "submit_disabled": "Pronos fermés",
-    "locked": "Match verrouillé",
-    "cashback_info": "Rivala Protect : Récupère 10% de ton défi en cas de défaite.",
-    "types": {
-      "1x2": "1X2",
-      "score": "Score exact",
-      "ou25": "Plus/Moins 2.5",
-      "btts": "Les deux marquent"
-    },
-    "boosters": {
-      "x1_desc": "Sans booster",
-      "x2_desc": "Double récompense",
-      "x3_desc": "Triple récompense"
-    },
-    "labels": {
-      "draw": "Nul",
-      "over": "Plus de 2.5",
-      "over_desc": "Plus de 2.5 buts",
-      "under": "Moins de 2.5",
-      "under_desc": "Moins de 2.5 buts",
-      "yes": "Oui",
-      "yes_desc": "Les deux équipes marquent",
-      "no": "Non",
-      "no_desc": "Au moins une équipe ne marque pas"
-    },
-    "success": {
-      "title": "Pronostic validé !",
-      "subtitle": "Ton défi de {stake} coins est validé."
-    }
-  },
-  "profile": {
-    "divisions_title": "DIVISIONS",
-    "current_badge": "ACTUELLE"
-  },
-  "leaderboard": {
-    "title": "Classement",
-    "weekly": "HEBDOMADAIRE",
-    "global": "GÉNÉRAL",
-    "empty": "Le classement est en cours de calcul...",
-    "you": "VOUS",
-    "points_unit": "pts",
-    "win_rate_abbr": "WR",
-    "picks_abbr": "picks"
-  },
-  "disclaimer": {
-    "tokens": "Les pièces sont virtuelles et n'ont aucune valeur monétaire réelle.",
-    "service": "Rivala est un réseau social de pronos sportifs, sans aucun service de paris."
+  "home": {
+    "live_section": "EN DIRECT",
+    "today": "Aujourd'hui",
+    "tomorrow": "Demain",
+    "empty_matches_title": "Pas de matchs",
+    "hero_subtitle": "Prédictions football premium",
+    "country_war": "Guerre des Pays",
+    "weekly_ranking": "Classement Hebdo"
   },
   "auth": {
     "welcome": "Bienvenue sur Rivala",
@@ -85,7 +38,7 @@
     "login_title": "Connexion",
     "login_subtitle": "Entre ton email. On t'envoie un code.",
     "email_hint": "ton@email.com",
-    "email_required": "Entre ton email",
+    "email_required": "Email requis",
     "email_invalid": "Email invalide",
     "get_code": "Recevoir le code",
     "no_spam": "Pas de mot de passe. Pas de spam.",
@@ -95,43 +48,72 @@
     "verify_otp": "Vérifier le code",
     "resend_otp": "Renvoyer le code"
   },
-  "home": {
-    "live_section": "EN DIRECT",
-    "today": "Aujourd'hui",
-    "tomorrow": "Demain",
-    "hero_title": "PRÊT POUR LE MATCH ?",
-    "hero_subtitle": "Fais tes pronos et grimpe au classement",
-    "empty_matches_title": "Pas de matchs",
-    "empty_matches_subtitle": "Aucun rival ce soir. Reviens demain.",
-    "country_war": "Country War",
-    "weekly_ranking": "Classement de la semaine"
+  "predict": {
+    "title": "Pronos",
+    "stake": "Défi",
+    "booster": "Booster",
+    "potential_reward": "Récompense Potentielle",
+    "submit": "Valider",
+    "locked": "Match Verrouillé",
+    "cashback_info": "Rivala Protect : 10% remboursés en cas d'échec"
+  },
+  "profile": {
+    "divisions_title": "DIVISIONS",
+    "current_badge": "ACTUELLE",
+    "avatar_shop": "BOUTIQUE D'AVATARS",
+    "avatar_shop_subtitle": "Débloque des identités UHD",
+    "total_coins": "TOTAL PIÈCES"
+  },
+  "leaderboard": {
+    "title": "Classement",
+    "weekly": "HEBDO",
+    "global": "GÉNÉRAL",
+    "empty": "Calcul du classement en cours...",
+    "you": "VOUS",
+    "points_unit": "pts",
+    "win_rate_abbr": "WR",
+    "picks_abbr": "picks"
   },
   "missions": {
     "title": "Objectifs",
     "tab_missions": "MISSIONS",
     "tab_quizzes": "QUIZZES",
-    "empty": "Aucune mission disponible pour le moment.",
-    "claim": "RÉCUPÉRER"
+    "empty": "Aucune mission disponible.",
+    "claim": "RÉCUPÉRER",
+    "shootout_title": "SHOOTOUT UHD",
+    "shootout_subtitle": "Marque et gagne jusqu'à 75 coins",
+    "wheel_title": "THE RIVAL WHEEL",
+    "wheel_subtitle": "Tente ta chance toutes les 72h"
   },
-  "quizzes": {
-    "hero_title": "Défi Quiz du Jour",
-    "hero_subtitle": "Montre tes connaissances et gagne des Coins",
-    "empty": "Aucun quiz disponible pour le moment.",
-    "reward_coins": "{amount} COINS à gagner"
+  "wheel": {
+    "title": "THE RIVAL WHEEL",
+    "tagline": "TENTE TA CHANCE, RÉCLAME TA GLOIRE",
+    "spin_free": "LANCER GRATUITEMENT",
+    "spin_paid": "LANCER POUR {amount} COINS",
+    "next_free": "PROCHAIN LANCER : {time}",
+    "jackpot": "JACKPOT !",
+    "winner": "GAGNANT !"
+  },
+  "shootout": {
+    "title": "SHOOTOUT UHD",
+    "free_left": "TIRS GRATUITS : {count}/5",
+    "goal": "BUT ! ⚽",
+    "save": "ARRÊT ! 🧤",
+    "miss": "RATE ! 🥅"
   },
   "chat": {
     "transverse": "Communauté",
     "regional": "Régions",
     "country": "Pays",
     "league": "Ligues",
-    "match": "Matchs en cours",
-    "lounge_desc": "Écriture réservée aux tipsters vérifiés",
+    "match": "Matchs Live",
+    "lounge_desc": "Réservé aux tipsters vérifiés",
     "general_desc": "Discussion générale",
     "regional_desc": "Communauté régionale",
-    "country_desc": "Supporters et fans",
-    "league_desc": "Actualité et pronos",
-    "transverse_desc": "Pronos du jour — partagez vos picks",
-    "match_desc": "Live match"
+    "country_desc": "Fans et supporters",
+    "league_desc": "News et pronos",
+    "transverse_desc": "Partagez vos picks du jour",
+    "match_desc": "Live match discussion"
   },
   "store": {
     "booster_empty": "Aucun booster disponible. Visite la boutique !"

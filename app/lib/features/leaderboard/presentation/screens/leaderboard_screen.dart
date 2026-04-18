@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'dart:ui';
 
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
   const LeaderboardScreen({super.key});
@@ -17,23 +19,33 @@ class LeaderboardScreen extends ConsumerWidget {
       length: 2,
       child: Scaffold(
         backgroundColor: AppColors.background,
+        extendBodyBehindAppBar: true,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
+          backgroundColor: Colors.transparent,
           elevation: 0,
+          flexibleSpace: ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(color: AppColors.background.withOpacity(0.5)),
+            ),
+          ),
           title: Text(
             'leaderboard.title'.tr(),
-            style: TextStyle(
-              color: AppColors.foreground,
-              fontWeight: FontWeight.w800,
-              fontSize: 22,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              fontSize: 24,
+              fontFamily: 'SpaceGrotesk',
+              letterSpacing: 1,
             ),
           ),
           bottom: TabBar(
             indicatorColor: AppColors.primary,
-            indicatorWeight: 3,
+            indicatorWeight: 4,
+            dividerColor: Colors.transparent,
             labelColor: AppColors.primary,
-            unselectedLabelColor: AppColors.mutedForeground,
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            unselectedLabelColor: Colors.white60,
+            labelStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 1),
             tabs: [
               Tab(text: 'leaderboard.weekly'.tr()),
               Tab(text: 'leaderboard.global'.tr()),
@@ -65,7 +77,7 @@ class _LeaderboardList extends ConsumerWidget {
           return Center(
             child: Text(
               'leaderboard.empty'.tr(),
-              style: TextStyle(color: AppColors.mutedForeground),
+              style: const TextStyle(color: Colors.white60),
             ),
           );
         }
@@ -73,24 +85,29 @@ class _LeaderboardList extends ConsumerWidget {
         return RefreshIndicator(
           onRefresh: () async => ref.invalidate(leaderboardProvider(scope)),
           color: AppColors.primary,
-          child: Column(
-            children: [
-              // Top 3 Header (Optional, but looks premium)
-              if (entries.length >= 3) _TopThree(entries: entries.take(3).toList()),
+          child: CustomScrollView(
+            slivers: [
+              const SliverPadding(padding: EdgeInsets.only(top: 120)),
+              
+              // Top 3 Header (UHD Podium)
+              if (entries.length >= 3) 
+                SliverToBoxAdapter(child: _TopThree(entries: entries.take(3).toList())),
 
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  itemCount: entries.length > 3 ? entries.length - 3 : entries.length,
-                  itemBuilder: (context, index) {
-                    final startIndex = entries.length >= 3 ? index + 3 : index;
-                    if (startIndex >= entries.length) return const SizedBox.shrink();
-                    final entry = entries[startIndex];
-                    return _LeaderboardTile(entry: entry);
-                  },
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final startIndex = entries.length >= 3 ? index + 3 : index;
+                      if (startIndex >= entries.length) return null;
+                      final entry = entries[startIndex];
+                      return _LeaderboardTile(entry: entry);
+                    },
+                    childCount: entries.length > 3 ? entries.length - 3 : entries.length,
+                  ),
                 ),
               ),
-              _MeRankFooter(scope: scope),
+              const SliverPadding(padding: EdgeInsets.only(bottom: 150)),
             ],
           ),
         );
@@ -99,7 +116,7 @@ class _LeaderboardList extends ConsumerWidget {
         child: CircularProgressIndicator(color: AppColors.primary),
       ),
       error: (err, stack) => Center(
-        child: Text('Erreur: $err', style: const TextStyle(color: AppColors.foreground)),
+        child: Text('Error: $err', style: const TextStyle(color: Colors.white)),
       ),
     );
   }
@@ -111,21 +128,19 @@ class _TopThree extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Reorder to 2nd, 1st, 3rd for visual podium
     final first = entries[0];
     final second = entries.length > 1 ? entries[1] : null;
     final third = entries.length > 2 ? entries[2] : null;
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      color: AppColors.surface,
+      padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (second != null) _PodiumItem(entry: second, rank: 2, height: 100),
-          _PodiumItem(entry: first, rank: 1, height: 130),
-          if (third != null) _PodiumItem(entry: third, rank: 3, height: 90),
+          if (second != null) _PodiumItem(entry: second, rank: 2),
+          _PodiumItem(entry: first, rank: 1),
+          if (third != null) _PodiumItem(entry: third, rank: 3),
         ],
       ),
     );
@@ -133,30 +148,56 @@ class _TopThree extends StatelessWidget {
 }
 
 class _PodiumItem extends StatelessWidget {
-  const _PodiumItem({required this.entry, required this.rank, required this.height});
+  const _PodiumItem({required this.entry, required this.rank});
   final LeaderboardEntry entry;
   final int rank;
-  final double height;
 
   @override
   Widget build(BuildContext context) {
+    final double size = rank == 1 ? 100 : 75;
+    
     return Column(
       children: [
-        Text(entry.rankMedal, style: const TextStyle(fontSize: 24)),
-        const SizedBox(height: 8),
-        _Avatar(entry: entry, size: rank == 1 ? 70 : 54),
-        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(
+            color: rank == 1 ? AppColors.primary : AppColors.surface,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            '#$rank',
+            style: TextStyle(
+              color: rank == 1 ? Colors.black : Colors.white,
+              fontWeight: FontWeight.w900,
+              fontSize: 12,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        RivalaAvatar(
+          size: size,
+          avatarId: entry.avatarId,
+          division: entry.division ?? 'rookie',
+        ),
+        const SizedBox(height: 12),
         Text(
           entry.displayName,
           style: TextStyle(
-            color: AppColors.foreground,
-            fontWeight: rank == 1 ? FontWeight.bold : FontWeight.w600,
-            fontSize: rank == 1 ? 14 : 12,
+            color: Colors.white,
+            fontWeight: rank == 1 ? FontWeight.w900 : FontWeight.w700,
+            fontSize: rank == 1 ? 16 : 13,
+            fontFamily: 'SpaceGrotesk',
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         Text(
           '${entry.points.toStringAsFixed(0)} ${'leaderboard.points_unit'.tr()}',
-          style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.primary,
+            fontSize: rank == 1 ? 14 : 12,
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ],
     );
@@ -170,27 +211,33 @@ class _LeaderboardTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.surface.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.05)),
       ),
       child: Row(
         children: [
           SizedBox(
-            width: 30,
+            width: 35,
             child: Text(
-              '#${entry.rank}',
-              style: const TextStyle(
-                color: AppColors.mutedForeground,
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
+              '${entry.rank}',
+              style: TextStyle(
+                color: entry.rank <= 10 ? AppColors.primary : Colors.white38,
+                fontWeight: FontWeight.w900,
+                fontSize: 16,
+                fontFamily: 'JetBrainsMono',
               ),
             ),
           ),
-          _Avatar(entry: entry, size: 40),
-          const SizedBox(width: 12),
+          RivalaAvatar(
+            size: 45,
+            avatarId: entry.avatarId,
+            division: entry.division ?? 'rookie',
+          ),
+          const SizedBox(width: 15),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,147 +247,43 @@ class _LeaderboardTile extends StatelessWidget {
                     Text(
                       entry.displayName,
                       style: const TextStyle(
-                        color: AppColors.foreground,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        fontFamily: 'SpaceGrotesk',
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.workspace_premium,
-                      color: _divisionColor(entry.division),
-                      size: 12,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(entry.flag),
+                    const SizedBox(width: 6),
+                    Text(entry.flag, style: const TextStyle(fontSize: 12)),
                   ],
                 ),
                 Text(
-                  '${entry.picksCount} ${'leaderboard.picks_abbr'.tr()} · ${'leaderboard.win_rate_abbr'.tr()} ${entry.winRate.toStringAsFixed(0)}%',
-                  style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11),
+                  '${entry.picksCount} ${'leaderboard.picks_abbr'.tr()} · WR ${entry.winRate.toStringAsFixed(0)}%',
+                  style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
           ),
-          Text(
-            '${entry.points.toStringAsFixed(0)} ${'leaderboard.points_unit'.tr()}',
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Color _divisionColor(String? division) {
-    switch (division) {
-      case 'rookie': return AppColors.divRookie;
-      case 'starter': return AppColors.divStarter;
-      case 'captain': return AppColors.divCaptain;
-      case 'ultra': return AppColors.divUltra;
-      case 'elite': return AppColors.divElite;
-      case 'legend': return AppColors.divLegend;
-      case 'icon': return AppColors.primary;
-      default: return AppColors.divRookie;
-    }
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.entry, required this.size});
-  final LeaderboardEntry entry;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: entry.rank <= 3 ? AppColors.primary : AppColors.surface3,
-          width: entry.rank == 1 ? 2 : 1,
-        ),
-        image: entry.avatarUrl != null
-            ? DecorationImage(
-                image: NetworkImage(entry.avatarUrl!),
-                fit: BoxFit.cover,
-              )
-            : null,
-        color: AppColors.surface3,
-      ),
-      alignment: Alignment.center,
-      child: entry.avatarUrl == null
-          ? Text(
-              entry.username[0].toUpperCase(),
-              style: TextStyle(
-                color: AppColors.foreground,
-                fontSize: size * 0.4,
-                fontWeight: FontWeight.bold,
-              ),
-            )
-          : null,
-    );
-  }
-}
-
-class _MeRankFooter extends ConsumerWidget {
-  const _MeRankFooter({required this.scope});
-  final String scope;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentUserId = ref.watch(currentUserProvider)?.id;
-    if (currentUserId == null) return const SizedBox.shrink();
-
-    final asyncEntries = ref.watch(leaderboardProvider(scope));
-
-    return asyncEntries.when(
-      data: (entries) {
-        final myIndex = entries.indexWhere((e) => e.userId == currentUserId);
-        if (myIndex == -1) return const SizedBox.shrink();
-        
-        // Only show footer if I'm not in the top 3 (already prominent)
-        if (myIndex < 3) return const SizedBox.shrink();
-
-        final me = entries[myIndex];
-
-        return Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12 + 80), // Offset for bottom nav
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            border: const Border(top: BorderSide(color: AppColors.surface3, width: 1)),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 10)],
-          ),
-          child: Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '#${me.rank}',
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(width: 12),
-              _Avatar(entry: me, size: 36),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'leaderboard.you'.tr(),
-                  style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 13),
+                '${entry.points.toStringAsFixed(0)}',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                  fontFamily: 'JetBrainsMono',
                 ),
               ),
               Text(
-                '${me.points.toStringAsFixed(0)} ${'leaderboard.points_unit'.tr()}',
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800),
+                'leaderboard.points_unit'.tr().toUpperCase(),
+                style: const TextStyle(color: Colors.white24, fontSize: 9, fontWeight: FontWeight.black, letterSpacing: 1),
               ),
             ],
           ),
-        );
-      },
-      loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
+        ],
+      ),
     );
   }
 }

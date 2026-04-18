@@ -3,9 +3,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'core/theme/app_theme.dart';
-import 'core/providers/supabase_provider.dart';
-import 'core/router/app_router.dart';
+import 'package:rivala/core/theme/app_theme.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/router/app_router.dart';
+import 'package:rivala/features/profile/data/profile_local_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // ─── Supabase config ────────────────────────────────────────────────────────
 const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -32,6 +34,8 @@ void main() async {
     ),
   );
 
+  final prefs = await SharedPreferences.getInstance();
+
   runApp(
     EasyLocalization(
       supportedLocales: const [
@@ -42,8 +46,11 @@ void main() async {
       path: 'assets/translations',
       fallbackLocale: const Locale('fr'),
       useOnlyLangCode: true,
-      child: const ProviderScope(
-        child: RivalaApp(),
+      child: ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: const RivalaApp(),
       ),
     ),
   );

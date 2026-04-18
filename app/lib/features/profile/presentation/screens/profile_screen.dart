@@ -5,14 +5,16 @@ import 'package:go_router/go_router.dart';
 
 import 'package:confetti/confetti.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/providers/supabase_provider.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/localization_ext.dart';
-import '../../tipsters/presentation/widgets/follow_button.dart';
-import '../../../auth/data/auth_repository.dart';
-import '../../../../core/models/tipster_profile.dart';
-import '../widgets/referral_card.dart';
-import '../data/profile_local_repository.dart'; // To be created for persistence
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/tipsters/presentation/widgets/follow_button.dart';
+import 'package:rivala/features/auth/data/auth_repository.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/features/profile/presentation/widgets/referral_card.dart';
+import 'package:rivala/features/profile/data/profile_local_repository.dart';
+import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key, this.userId});
@@ -127,7 +129,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       child: Column(
                         children: [
                           ReferralCard(
-                            referralCode: profile?.referralCode,
+                            referralCode: profile?.referralCode as String?,
                             isOwnProfile: isOwnProfile,
                           ),
                           const SizedBox(height: 16),
@@ -150,7 +152,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               confettiController: _confettiController,
               blastDirectionality: BlastDirectionality.explosive,
               shouldLoop: false,
-              colors: const [AppColors.primary, Colors.blue, Colors.gold],
+              colors: const [AppColors.primary, Colors.blue, Colors.amber],
             ),
           ),
         ],
@@ -171,7 +173,7 @@ class _SliverAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayName = profile?.displayName ?? 'Utilisateur';
+    final displayName = (profile?.displayName as String?) ?? 'Utilisateur';
 
     return SliverAppBar(
       expandedHeight: 220,
@@ -197,7 +199,7 @@ class _SliverAppBar extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  profile?.roleLabel ?? 'profile.member'.tr(),
+                  (profile?.roleLabel as String?) ?? 'profile.member'.tr(),
                   style: const TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
@@ -207,14 +209,14 @@ class _SliverAppBar extends StatelessWidget {
                 const SizedBox(height: 8),
                 GestureDetector(
                   onTap: () {
-                    context.push('/profile/divisions', extra: profile?.division ?? 'rookie');
+                    context.push('/profile/divisions', extra: (profile?.division ?? 'rookie') as String);
                   },
-                  child: _DivisionChip(division: profile?.division),
+                  child: _DivisionChip(division: profile?.division as String?),
                 ),
                 if (profile is TipsterProfile && !isOwnProfile)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
-                    child: FollowButton(tipster: profile),
+                    child: FollowButton(tipster: profile as TipsterProfile),
                   ),
               ],
             ),
@@ -248,7 +250,7 @@ class _Avatar extends StatelessWidget {
         border: Border.all(color: AppColors.primary, width: 2),
         image: profile?.avatarUrl != null
             ? DecorationImage(
-                image: NetworkImage(profile!.avatarUrl!),
+                image: NetworkImage(profile!.avatarUrl as String),
                 fit: BoxFit.cover,
               )
             : null,
@@ -257,7 +259,7 @@ class _Avatar extends StatelessWidget {
       alignment: Alignment.center,
       child: profile?.avatarUrl == null
           ? Text(
-              (profile?.displayName ?? '?')[0].toUpperCase(),
+              ((profile?.displayName as String?) ?? '?')[0].toUpperCase(),
               style: const TextStyle(color: AppColors.foreground, fontSize: 32, fontWeight: FontWeight.bold),
             )
           : null,
@@ -302,7 +304,7 @@ class _DivisionChip extends StatelessWidget {
             style: TextStyle(
               color: color,
               fontSize: 10,
-              fontWeight: FontWeight.black,
+              fontWeight: FontWeight.w900,
               letterSpacing: 1,
             ),
           ),
@@ -357,7 +359,7 @@ class _StatsGrid extends ConsumerWidget {
           ),
           _StatCard(
             label: 'profile.stat_win_rate'.tr(),
-            value: profile is TipsterProfile ? profile.winRateDisplay : '—',
+            value: profile is TipsterProfile ? (profile as TipsterProfile).winRateDisplay : '—',
             icon: Icons.trending_up,
             color: AppColors.profit,
           ),

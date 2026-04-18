@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../data/store_repository.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/store/data/store_repository.dart';
 
 class BoosterSelector extends ConsumerWidget {
   const BoosterSelector({super.key, required this.selectedItemId, required this.onSelected});
@@ -43,7 +44,7 @@ class BoosterSelector extends ConsumerWidget {
                   if (isSelected) {
                     onSelected(null, 1.0);
                   } else {
-                    onSelected(itemId, multiplier);
+                    onSelected(itemId as String?, multiplier);
                   }
                 },
                 child: Container(

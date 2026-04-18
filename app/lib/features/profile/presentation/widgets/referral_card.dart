@@ -71,7 +71,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
                     const SizedBox(height: 2),
                     Text(
                       widget.referralCode ?? 'PIONNIER-001',
-                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.black, fontSize: 18, letterSpacing: 1),
+                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: 1),
                     ),
                   ],
                 ),
@@ -185,7 +185,7 @@ class _Badge extends StatelessWidget {
       decoration: BoxDecoration(color: color.withOpacity(0.15), borderRadius: BorderRadius.circular(6)),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.black),
+        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900),
       ),
     );
   }

@@ -26,24 +26,24 @@ class Stand {
 
   factory Stand.fromJson(Map<String, dynamic> json) {
     return Stand(
-      id: json['id'],
-      slotCode: json['slot_code'],
-      zone: json['zone'],
-      tipsterId: json['tipster_id'],
-      tipsterName: json['tipster_name'],
-      tipsterAvatar: json['tipster_avatar'],
-      creative: Map<String, dynamic>.from(json['creative']),
-      startsAt: DateTime.parse(json['starts_at']),
-      endsAt: DateTime.parse(json['ends_at']),
+      id: json['id'] as String,
+      slotCode: json['slot_code'] as String,
+      zone: json['zone'] as String,
+      tipsterId: json['tipster_id'] as String,
+      tipsterName: json['tipster_name'] as String,
+      tipsterAvatar: json['tipster_avatar'] as String?,
+      creative: Map<String, dynamic>.from(json['creative'] as Map),
+      startsAt: DateTime.parse(json['starts_at'] as String),
+      endsAt: DateTime.parse(json['ends_at'] as String),
     );
   }
 
   // Creative helper properties
-  String get title => creative['title'] ?? '';
-  String get headline => creative['headline'] ?? '';
-  String get ctaText => creative['cta_text'] ?? '';
-  String get ctaUrl => creative['cta_url'] ?? '';
-  String get bgColor => creative['bg_color'] ?? '#0D1924';
+  String get title => (creative['title'] ?? '') as String;
+  String get headline => (creative['headline'] ?? '') as String;
+  String get ctaText => (creative['cta_text'] ?? '') as String;
+  String get ctaUrl => (creative['cta_url'] ?? '') as String;
+  String get bgColor => (creative['bg_color'] ?? '#0D1924') as String;
 }
 
 class StandsRepository {
@@ -53,7 +53,7 @@ class StandsRepository {
   Future<List<Stand>> getActiveStands(String zone) async {
     final response = await _client.rpc('get_active_stands', params: {'p_zone': zone});
     final List<dynamic> data = response as List<dynamic>;
-    return data.map((json) => Stand.fromJson(json)).toList();
+    return data.map((json) => Stand.fromJson(json as Map<String, dynamic>)).toList();
   }
 
   Future<void> trackImpression(String bookingId, {String? source}) async {

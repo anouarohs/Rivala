@@ -17,7 +17,7 @@ class TipsterRepository {
   }) async {
     final myId = _client.auth.currentUser?.id;
 
-    var query = _client.from('tipster_profiles').select('''
+    dynamic query = _client.from('tipster_profiles').select('''
           *,
           profiles:user_id (
             username,

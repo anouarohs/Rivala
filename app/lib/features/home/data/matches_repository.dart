@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../core/models/match.dart';
-import '../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class MatchesRepository {
   MatchesRepository(this._client);
@@ -9,7 +9,7 @@ class MatchesRepository {
   final SupabaseClient _client;
 
   /// Fixtures for today + next 2 days (home feed)
-  Future<List<Match>> getUpcomingFixtures() async {
+  Future<List<RivalaMatch>> getUpcomingFixtures() async {
     final now = DateTime.now().toUtc();
     final threeDaysLater = now.add(const Duration(days: 3));
 
@@ -33,7 +33,7 @@ class MatchesRepository {
       final map = row as Map<String, dynamic>;
       // Flatten league join
       final league = map['leagues'] as Map<String, dynamic>?;
-      return Match.fromJson({
+      return RivalaMatch.fromJson({
         ...map,
         'league_name': league?['name'],
         'league_logo': league?['logo'],
@@ -42,7 +42,7 @@ class MatchesRepository {
   }
 
   /// All currently live matches
-  Future<List<Match>> getLiveMatches() async {
+  Future<List<RivalaMatch>> getLiveMatches() async {
     final response = await _client
         .from('matches')
         .select('''
@@ -58,7 +58,7 @@ class MatchesRepository {
     return (response as List<dynamic>).map((row) {
       final map = row as Map<String, dynamic>;
       final league = map['leagues'] as Map<String, dynamic>?;
-      return Match.fromJson({
+      return RivalaMatch.fromJson({
         ...map,
         'league_name': league?['name'],
         'league_logo': league?['logo'],
@@ -67,7 +67,7 @@ class MatchesRepository {
   }
 
   /// Single match by id
-  Future<Match?> getMatchById(String matchId) async {
+  Future<RivalaMatch?> getMatchById(String matchId) async {
     final response = await _client
         .from('matches')
         .select('''
@@ -82,7 +82,7 @@ class MatchesRepository {
 
     if (response == null) return null;
     final league = response['leagues'] as Map<String, dynamic>?;
-    return Match.fromJson({
+    return RivalaMatch.fromJson({
       ...response as Map<String, dynamic>,
       'league_name': league?['name'],
       'league_logo': league?['logo'],
@@ -90,24 +90,24 @@ class MatchesRepository {
   }
 
   /// Realtime stream for a single match (score updates)
-  Stream<Match> watchMatch(String matchId) {
+  Stream<RivalaMatch> watchMatch(String matchId) {
     return _client
         .from('matches')
         .stream(primaryKey: ['id'])
         .eq('id', matchId)
         .map((rows) {
           if (rows.isEmpty) throw Exception('Match not found');
-          return Match.fromJson(rows.first);
+          return RivalaMatch.fromJson(rows.first);
         });
   }
 
   /// Realtime stream for all live matches
-  Stream<List<Match>> watchLiveMatches() {
+  Stream<List<RivalaMatch>> watchLiveMatches() {
     return _client
         .from('matches')
         .stream(primaryKey: ['id'])
         .eq('status', 'live')
-        .map((rows) => rows.map((r) => Match.fromJson(r)).toList());
+        .map((rows) => rows.map((r) => RivalaMatch.fromJson(r)).toList());
   }
 }
 
@@ -117,24 +117,24 @@ final matchesRepositoryProvider = Provider<MatchesRepository>((ref) {
   return MatchesRepository(ref.watch(supabaseClientProvider));
 });
 
-final upcomingMatchesProvider = FutureProvider<List<Match>>((ref) {
+final upcomingMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
   return ref.watch(matchesRepositoryProvider).getUpcomingFixtures();
 });
 
-final liveMatchesProvider = FutureProvider<List<Match>>((ref) {
+final liveMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
   return ref.watch(matchesRepositoryProvider).getLiveMatches();
 });
 
-final matchByIdProvider = FutureProvider.family<Match?, String>((ref, id) {
+final matchByIdProvider = FutureProvider.family<RivalaMatch?, String>((ref, id) {
   return ref.watch(matchesRepositoryProvider).getMatchById(id);
 });
 
 /// Realtime stream provider for a single match
-final watchMatchProvider = StreamProvider.family<Match, String>((ref, matchId) {
+final watchMatchProvider = StreamProvider.family<RivalaMatch, String>((ref, matchId) {
   return ref.watch(matchesRepositoryProvider).watchMatch(matchId);
 });
 
 /// Realtime stream for all live matches
-final watchLiveMatchesProvider = StreamProvider<List<Match>>((ref) {
+final watchLiveMatchesProvider = StreamProvider<List<RivalaMatch>>((ref) {
   return ref.watch(matchesRepositoryProvider).watchLiveMatches();
 });

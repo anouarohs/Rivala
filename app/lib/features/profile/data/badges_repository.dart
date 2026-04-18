@@ -24,12 +24,12 @@ class RivalaBadge {
 
   factory RivalaBadge.fromJson(Map<String, dynamic> json, {bool isEarned = false, DateTime? earnedAt}) {
     return RivalaBadge(
-      id: json['id'],
-      code: json['code'],
-      name: json['name_fr'] ?? json['name_en'] ?? '',
-      description: json['description_fr'] ?? json['description_en'],
-      rarity: json['rarity'] ?? 'common',
-      iconUrl: json['icon_url'],
+      id: json['id'] as String,
+      code: json['code'] as String,
+      name: (json['name_fr'] ?? json['name_en'] ?? '') as String,
+      description: (json['description_fr'] ?? json['description_en']) as String?,
+      rarity: (json['rarity'] ?? 'common') as String,
+      iconUrl: json['icon_url'] as String?,
       isEarned: isEarned,
       earnedAt: earnedAt,
     );
@@ -50,13 +50,13 @@ class BadgesRepository {
     final List<dynamic> earnedData = earnedRes as List<dynamic>;
     
     final Map<String, DateTime> earnedMap = {
-      for (var e in earnedData) e['badge_id']: DateTime.parse(e['earned_at'])
+      for (var e in earnedData) (e as Map)['badge_id'] as String: DateTime.parse(e['earned_at'] as String)
     };
 
     return allBadgesData.map((json) {
-      final badgeId = json['id'];
+      final badgeId = (json as Map)['id'] as String;
       final isEarned = earnedMap.containsKey(badgeId);
-      return RivalaBadge.fromJson(json, isEarned: isEarned, earnedAt: earnedMap[badgeId]);
+      return RivalaBadge.fromJson(json as Map<String, dynamic>, isEarned: isEarned, earnedAt: earnedMap[badgeId]);
     }).toList();
   }
 }

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/providers/supabase_provider.dart';
-import '../data/badges_repository.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/features/profile/data/badges_repository.dart';
 
 class BadgesScreen extends ConsumerWidget {
   const BadgesScreen({super.key});
@@ -243,7 +243,7 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
               ),
               child: Text(
                 badge.rarity.toUpperCase(),
-                style: TextStyle(color: _rarityColor(badge.rarity), fontSize: 10, fontWeight: FontWeight.black, letterSpacing: 1),
+                style: TextStyle(color: _rarityColor(badge.rarity), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1),
               ),
             ),
             const SizedBox(height: 24),
@@ -261,7 +261,7 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
             else
               const Text(
                 'CONTINUEZ À JOUER POUR DÉBLOQUER',
-                style: TextStyle(color: AppColors.mutedForeground, fontSize: 11, fontWeight: FontWeight.black),
+                style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11, fontWeight: FontWeight.w900),
               ),
             const SizedBox(height: 16),
           ],

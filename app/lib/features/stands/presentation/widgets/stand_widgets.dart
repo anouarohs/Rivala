@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../data/stand_repository.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/stands/data/stand_repository.dart';
 
 class StandHeroBanner extends ConsumerStatefulWidget {
   const StandHeroBanner({super.key});

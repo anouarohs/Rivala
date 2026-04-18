@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../data/auth_notifier.dart';
-import '../widgets/rivala_logo.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/auth/data/auth_notifier.dart';
+import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});

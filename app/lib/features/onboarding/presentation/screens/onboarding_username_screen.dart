@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/constants/app_constants.dart';
-import '../../../../core/providers/supabase_provider.dart';
-import '../../../../core/utils/localization_ext.dart';
-import '../../../auth/data/auth_repository.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/constants/app_constants.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/auth/data/auth_repository.dart';
 import 'onboarding_language_screen.dart';
 
 // Debounce state for username check

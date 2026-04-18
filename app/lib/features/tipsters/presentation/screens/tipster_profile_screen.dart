@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/models/tipster_profile.dart';
-import '../data/tipster_repository.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 
 class TipsterProfileScreen extends ConsumerStatefulWidget {
   const TipsterProfileScreen({required this.userId, super.key});

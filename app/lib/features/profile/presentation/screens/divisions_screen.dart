@@ -43,8 +43,8 @@ class DivisionsScreen extends StatelessWidget {
         itemCount: divisions.length,
         itemBuilder: (context, index) {
           final div = divisions[index];
-          final isReached = _isReached(div['id']);
-          final isCurrent = div['id'] == currentDivision;
+          final isReached = _isReached(div['id'] as String);
+          final isCurrent = (div['id'] as String) == currentDivision;
 
           return _DivisionStep(
             division: div,
@@ -125,7 +125,7 @@ class _DivisionStep extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        division['name'],
+                        division['name'] as String,
                         style: TextStyle(
                           color: isReached ? color : AppColors.mutedForeground,
                           fontSize: 18,
@@ -144,14 +144,14 @@ class _DivisionStep extends StatelessWidget {
                           ),
                           child: Text(
                             'profile.current_badge'.tr(),
-                            style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                           ),
                         ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    division['desc'],
+                    division['desc'] as String,
                     style: TextStyle(
                       color: isReached ? AppColors.foreground : AppColors.mutedForeground.withOpacity(0.5),
                       fontSize: 13,

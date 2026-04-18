@@ -203,24 +203,22 @@ async function insertGoalEvents(
   if (homeGoalsDelta > 0) {
     eventsToInsert.push({
       match_id: diff.match_id,
-      event_type: 'goal',
-      team: 'home',
+      type: 'goal',
+      team_id: api.teams.home.id,
       minute: diff.minute,
-      home_score_after: diff.new_home,
-      away_score_after: diff.new_away,
-      occurred_at: new Date().toISOString(),
+      detail: 'Normal Goal',
+      created_at: new Date().toISOString(),
     })
   }
 
   if (awayGoalsDelta > 0) {
     eventsToInsert.push({
       match_id: diff.match_id,
-      event_type: 'goal',
-      team: 'away',
+      type: 'goal',
+      team_id: api.teams.away.id,
       minute: diff.minute,
-      home_score_after: diff.new_home,
-      away_score_after: diff.new_away,
-      occurred_at: new Date().toISOString(),
+      detail: 'Normal Goal',
+      created_at: new Date().toISOString(),
     })
   }
 

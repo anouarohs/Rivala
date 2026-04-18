@@ -82,7 +82,7 @@ async function upsertFixture(
   const { fixture: f, league, teams, goals, score } = fixture
 
   const matchData = {
-    external_id: String(f.id),
+    external_id: f.id,
     api_league_id: league.id,
     home_score: goals.home,
     away_score: goals.away,
@@ -110,8 +110,9 @@ async function upsertFixture(
     league_name_ar: LEAGUE_LOCALIZATION[league.id]?.ar || league.name,
     home_team_logo: teams.home.logo,
     away_team_logo: teams.away.logo,
-    home_external_id: String(teams.home.id),
-    away_external_id: String(teams.away.id),
+    league_logo: league.logo,
+    home_external_id: teams.home.id,
+    away_external_id: teams.away.id,
   }
 
   const { error } = await adminClient

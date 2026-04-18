@@ -18,7 +18,7 @@ import { requireAuth, createAdminClient } from '../_shared/auth.ts'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type PickType = 'pred_1x2' | 'pred_exact_score' | 'pred_ou25' | 'pred_btts'
+type PickType = '1x2' | 'exact_score' | 'over_under_25' | 'btts'
 
 interface RequestBody {
   match_id: string
@@ -30,17 +30,17 @@ interface RequestBody {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const VALID_PICK_TYPES: PickType[] = ['pred_1x2', 'pred_exact_score', 'pred_ou25', 'pred_btts']
+const VALID_PICK_TYPES: PickType[] = ['1x2', 'exact_score', 'over_under_25', 'btts']
 const MIN_STAKE = 10
 const MAX_STAKE = 1000
 const LOCK_MINUTES = 5
 
 // Approximate reward multipliers
 const BASE_MULTIPLIERS: Record<PickType, number> = {
-  pred_1x2: 2.0,
-  pred_exact_score: 8.0,
-  pred_ou25: 1.8,
-  pred_btts: 1.75,
+  '1x2': 2.0,
+  'exact_score': 8.0,
+  'over_under_25': 1.8,
+  'btts': 1.75,
 }
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
@@ -224,36 +224,31 @@ function validatePickValue(
   }
 
   switch (pickType) {
-    case 'pred_1x2': {
-      const p = pickValue['pick']
-      if (!['1', 'X', '2'].includes(p as string)) {
-        return 'pick_value.pick doit être "1", "X" ou "2"'
+    case '1x2': {
+      const side = pickValue['side']
+      if (!['home', 'draw', 'away'].includes(side as string)) {
+        return 'pick_value.side doit être "home", "draw" ou "away"'
       }
       return null
     }
-    case 'pred_exact_score': {
-      const home = pickValue['home']
-      const away = pickValue['away']
-      if (
-        !Number.isInteger(home) || !Number.isInteger(away) ||
-        (home as number) < 0 || (away as number) < 0 ||
-        (home as number) > 9 || (away as number) > 9
-      ) {
-        return 'pick_value.home et pick_value.away doivent être des entiers entre 0 et 9'
+    case 'exact_score': {
+      const score = pickValue['score']
+      if (typeof score !== 'string' || !/^\d-\d$/.test(score)) {
+        return 'pick_value.score doit être au format "H-A" (ex: "2-1")'
       }
       return null
     }
-    case 'pred_ou25': {
-      const p = pickValue['pick']
-      if (!['over', 'under'].includes(p as string)) {
-        return 'pick_value.pick doit être "over" ou "under"'
+    case 'over_under_25': {
+      const side = pickValue['side']
+      if (!['over', 'under'].includes(side as string)) {
+        return 'pick_value.side doit être "over" ou "under"'
       }
       return null
     }
-    case 'pred_btts': {
-      const p = pickValue['pick']
-      if (!['yes', 'no'].includes(p as string)) {
-        return 'pick_value.pick doit être "yes" ou "no"'
+    case 'btts': {
+      const answer = pickValue['answer']
+      if (!['yes', 'no'].includes(answer as string)) {
+        return 'pick_value.answer doit être "yes" ou "no"'
       }
       return null
     }
@@ -272,26 +267,26 @@ function getOddsForPick(
   if (!oddsSnapshot) return null
 
   switch (pickType) {
-    case 'pred_1x2': {
-      const pick = pickValue['pick'] as string
-      if (pick === '1') return oddsSnapshot['home'] ?? null
-      if (pick === 'X') return oddsSnapshot['draw'] ?? null
-      if (pick === '2') return oddsSnapshot['away'] ?? null
+    case '1x2': {
+      const side = pickValue['side'] as string
+      if (side === 'home') return oddsSnapshot['home'] ?? null
+      if (side === 'draw') return oddsSnapshot['draw'] ?? null
+      if (side === 'away') return oddsSnapshot['away'] ?? null
       return null
     }
-    case 'pred_ou25': {
-      const pick = pickValue['pick'] as string
-      if (pick === 'over') return oddsSnapshot['over_25'] ?? null
-      if (pick === 'under') return oddsSnapshot['under_25'] ?? null
+    case 'over_under_25': {
+      const side = pickValue['side'] as string
+      if (side === 'over') return oddsSnapshot['over_25'] ?? null
+      if (side === 'under') return oddsSnapshot['under_25'] ?? null
       return null
     }
-    case 'pred_btts': {
-      const pick = pickValue['pick'] as string
-      if (pick === 'yes') return oddsSnapshot['btts_yes'] ?? null
-      if (pick === 'no') return oddsSnapshot['btts_no'] ?? null
+    case 'btts': {
+      const answer = pickValue['answer'] as string
+      if (answer === 'yes') return oddsSnapshot['btts_yes'] ?? null
+      if (answer === 'no') return oddsSnapshot['btts_no'] ?? null
       return null
     }
-    case 'pred_exact_score':
+    case 'exact_score':
       // Exact score odds not typically available — use base
       return null
   }

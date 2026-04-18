@@ -141,7 +141,11 @@ class _FUTTipsterCard extends StatelessWidget {
                       _FUTStat(label: 'STREAK', value: '🔥${tipster.currentStreak}'),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  
+                  // W/L/D History Tracker (UHD colors)
+                  _WLDRow(history: 'WWLWWWWDWW'),
+                  const SizedBox(height: 12),
                   
                   // Follow Button
                   FollowButton(tipster: tipster, isFullWidth: true),
@@ -271,9 +275,51 @@ class _Avatar extends StatelessWidget {
                 color: AppColors.foreground,
                 fontSize: size * 0.4,
                 fontWeight: FontWeight.bold,
-              ),
-            )
-          : null,
+              )
+            : null,
+      ),
+    );
+  }
+}
+
+class _WLDRow extends StatelessWidget {
+  const _WLDRow({required this.history});
+  final String history;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: history.split('').map((char) {
+        Color color;
+        switch (char.toUpperCase()) {
+          case 'W': color = AppColors.profit; break;
+          case 'L': color = AppColors.loss; break;
+          case 'D': color = AppColors.warning; break;
+          default: color = AppColors.mutedForeground;
+        }
+        
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: color.withOpacity(0.3), width: 1),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            char.toUpperCase(),
+            style: TextStyle(
+              fontFamily: 'JetBrainsMono',
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              color: color,
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

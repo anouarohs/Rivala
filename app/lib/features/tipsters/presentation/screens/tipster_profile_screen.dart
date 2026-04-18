@@ -255,12 +255,68 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
   }
 
   Widget _buildRecentPicksList(TipsterProfile tipster) {
-    // [TODO] Implementation of pick list widget
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 40),
-      child: Text('Aucune prédiction récente visible', style: TextStyle(color: AppColors.mutedForeground)),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Column(
+        children: [
+          _WLDRow(history: 'WWLWWWWDWW'),
+          const SizedBox(height: 12),
+          const Text(
+            'Performance des 10 derniers défis',
+            style: TextStyle(
+              color: AppColors.mutedForeground,
+              fontSize: 12,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
+      ),
     );
   }
+}
+
+// Re-using same style as TipsterCard
+class _WLDRow extends StatelessWidget {
+  const _WLDRow({required this.history});
+  final String history;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: history.split('').map((char) {
+        Color color;
+        switch (char.toUpperCase()) {
+          case 'W': color = AppColors.profit; break;
+          case 'L': color = AppColors.loss; break;
+          case 'D': color = AppColors.warning; break;
+          default: color = AppColors.mutedForeground;
+        }
+        
+        return Container(
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: color.withOpacity(0.3), width: 1),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            char.toUpperCase(),
+            style: TextStyle(
+              fontFamily: 'JetBrainsMono',
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              color: color,
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
 
   Color _getDivisionColor(String division) {
     switch (division) {

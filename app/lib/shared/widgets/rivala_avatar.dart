@@ -16,6 +16,7 @@ class RivalaAvatar extends StatelessWidget {
     this.avatarUrl,
     this.division = 'rookie',
     this.showFrame = true,
+    this.isActive = false,
   });
 
   final double size;
@@ -23,15 +24,26 @@ class RivalaAvatar extends StatelessWidget {
   final String? avatarUrl;
   final String division;
   final bool showFrame;
+  final bool isActive;
 
   @override
   Widget build(BuildContext context) {
     // 1. Calculate frame thickness proportionally to size
     final frameSize = size * 1.15; // Frame is slightly larger than the avatar
 
-    return SizedBox(
+    return Container(
       width: frameSize,
       height: frameSize,
+      decoration: isActive ? BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.4),
+            blurRadius: size * 0.4,
+            spreadRadius: size * 0.1,
+          ),
+        ],
+      ) : null,
       child: Stack(
         alignment: CenterAlignment.center,
         children: [

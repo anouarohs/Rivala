@@ -104,21 +104,23 @@ L'appli utilise une signature visuelle **UHD (Ultra-High Definition)** reposant 
 - [x] **P38 : Arena Live Voice** : Salons vocaux d'élite UHD. [COMPLÉTÉ]
 - [x] **P39 : Arena Analytics** : Data-viz UHD (fl_chart). [COMPLÉTÉ]
 - [x] **P40 : Arena Seal** : Audit final et scellage v1.0.0-Beta. [SCELLÉ]
+- [x] **P41 : Chronologie UHD** : Historique temporel des matchs. [COMPLÉTÉ]
+- [x] **P42 : Trône Social** : Classement Global UHD & Sticky Rank. [SCELLÉ]
 
 ---
 
-## 🏆 Version 1.0.0-Beta.1 — SCELLÉE
+## 🏆 Version 1.0.0-Beta.1 — LE GRAND FINAL
 
-L'Arène Rivala est officiellement prête pour le lancement mondial. Chaque module a été propulsé au standard **Luxury Tech UHD (Ultra High Definition)**, offrant une expérience immersive combinant Intelligence Artificielle, Connectivité Sociale et Analytics de précision.
+L'Arène Rivala est désormais le summum du Prestige Footballistique Digital. Chaque module a été propulsé au standard **Luxury Tech UHD**, offrant une expérience qui transcende le simple jeu.
 
-### Standards de Prestige Actés :
-1.  **Visuels UHD** : ArenaScaffold, ArenaCard, Glassmorphism, Bordures Néons.
-2.  **Intelligence Tactique** : IA Analyst avec Typewriter Streaming.
-3.  **Communication Elite** : Salons Vocaux avec Waveforms réactives.
-4.  **Économie FUT** : Rareté des Avatars, Shimmer permanent, Badges de Prestige.
+### Sceaux de Prestige Actés :
+1.  **Visuels UHD** : ArenaScaffold, Global Leaderboard, Stadium Glow.
+2.  **Intelligence Tactique** : IA Analyst, Chronologie Immédiate.
+3.  **Communication Elite** : Salons Vocaux UHD, Waveforms réactives.
+4.  **Social Throne** : Compétition mondiale avec ranking persistant.
 
 ---
-*Dernière mise à jour : 19 Avril 2026 — L'Arène est Ouverte.*
+*Dernière mise à jour : 19 Avril 2026 — L'Épopée de Refonte est Close. L'Arène Brille.*
 
 > [!IMPORTANT]
 > **Rivala (v1.8)** est désormais un produit complet prêt pour le marché. L'Arène est vivante, intelligente et mondiale. Le cycle de développement initial est clos, ouvrant la voie à l'expansion stratégique et au recrutement massif des membres de l'Arène.

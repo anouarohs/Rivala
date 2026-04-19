@@ -74,11 +74,15 @@ class AvatarShopScreen extends ConsumerWidget {
   }
 
   Widget _buildGrid(BuildContext context, WidgetRef ref, List<AvatarMetadata> avatars, List<String> owned, String userId) {
+    // Current active avatar (simulated or from profile)
+    final profile = ref.watch(profileProvider(userId)).valueOrNull;
+    final activeId = profile?.avatarId;
+
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 110, 20, 150),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 150),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 0.78,
+        childAspectRatio: 0.72,
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
       ),
@@ -86,18 +90,22 @@ class AvatarShopScreen extends ConsumerWidget {
       itemBuilder: (context, index) {
         final avatar = avatars[index];
         final isOwned = owned.contains(avatar.id);
+        final isActive = avatar.id == activeId;
+        
         return _AvatarCardUHD(
           avatar: avatar,
           isOwned: isOwned,
+          isActive: isActive,
           onTap: () => _handleTap(context, ref, avatar, isOwned, userId),
         ).animate().fadeIn(delay: (index * 40).ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutCubic);
       },
-    );
+    ).animate().fadeIn(duration: 800.ms);
   }
 
   void _handleTap(BuildContext context, WidgetRef ref, AvatarMetadata avatar, bool isOwned, String userId) async {
     if (isOwned) {
       await ref.read(avatarRepositoryProvider).setActiveAvatar(userId, avatar.id);
+      ref.invalidate(profileProvider(userId)); // Force UHD Sync
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${avatar.name} activé !')));
     } else {
       _showPurchaseDialog(context, ref, avatar, userId);
@@ -135,8 +143,9 @@ class AvatarShopScreen extends ConsumerWidget {
                 onPressed: () async {
                   await ref.read(avatarRepositoryProvider).unlockAvatar(userId: userId, avatarId: avatar.id, price: avatar.price);
                   if (context.mounted) {
-                    Navigator.pop(context);
                     ref.invalidate(ownedAvatarsProvider(userId));
+                    ref.invalidate(profileProvider(userId)); // Update active avatar if it was changed or just to sync
+                    Navigator.pop(context);
                   }
                 },
                 child: const Text('CONFIRMER L\'ACHAT', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
@@ -151,16 +160,17 @@ class AvatarShopScreen extends ConsumerWidget {
 }
 
 class _AvatarCardUHD extends StatelessWidget {
-  const _AvatarCardUHD({required this.avatar, required this.isOwned, required this.onTap});
+  const _AvatarCardUHD({required this.avatar, required this.isOwned, required this.isActive, required this.onTap});
   final AvatarMetadata avatar;
   final bool isOwned;
+  final bool isActive;
   final VoidCallback onTap;
 
   Color _getRarityColor(String rarity) {
     switch (rarity) {
       case 'rare': return AppColors.accent;
-      case 'epic': return const Color(0xFF7C3AED);
-      case 'iconic': return const Color(0xFFD4AF37);
+      case 'epic': return const Color(0xFF8B5CF6);
+      case 'iconic': return const Color(0xFFFFD700);
       default: return AppColors.mutedForeground.withOpacity(0.5);
     }
   }
@@ -173,15 +183,15 @@ class _AvatarCardUHD extends StatelessWidget {
     return ArenaCard(
       padding: EdgeInsets.zero,
       onTap: onTap,
-      borderColor: isOwned ? AppColors.primary : rarityColor.withOpacity(0.3),
-      glowColor: isIconic ? rarityColor.withOpacity(0.1) : null,
+      borderColor: isActive ? AppColors.primary : (isOwned ? AppColors.surfaceHover : rarityColor.withOpacity(0.3)),
+      glowColor: isActive ? AppColors.primary.withOpacity(0.1) : (isIconic ? rarityColor.withOpacity(0.1) : null),
       child: Column(
         children: [
           Expanded(
             child: Stack(
               children: [
                 Center(
-                  child: RivalaAvatar(size: 70, avatarId: avatar.id, showFrame: isOwned),
+                  child: RivalaAvatar(size: 75, avatarId: avatar.id, showFrame: isOwned, isActive: isActive),
                 ),
                 if (!isOwned)
                   Positioned.fill(
@@ -189,51 +199,76 @@ class _AvatarCardUHD extends StatelessWidget {
                       clipBehavior: Clip.antiAlias,
                       decoration: const BoxDecoration(),
                       child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),
+                        filter: ImageFilter.blur(sigmaX: 0.5, sigmaY: 0.5),
                         child: Container(
-                          color: Colors.black.withOpacity(0.2),
-                          child: Center(child: Icon(Icons.lock_outline, color: rarityColor.withOpacity(0.8), size: 24)),
+                          color: Colors.black.withOpacity(0.1),
+                          child: Center(child: Icon(Icons.lock_outline, color: rarityColor.withOpacity(0.6), size: 24)),
                         ),
                       ),
                     ),
                   ),
+                // Rarity Tag
                 Positioned(
                   top: 12,
                   right: 12,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(color: rarityColor.withOpacity(0.2), borderRadius: BorderRadius.circular(4), border: Border.all(color: rarityColor.withOpacity(0.4))),
-                    child: Text(avatar.rarity.toUpperCase(), style: TextStyle(color: rarityColor, fontSize: 7, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(color: rarityColor.withOpacity(0.2), borderRadius: BorderRadius.circular(6), border: Border.all(color: rarityColor.withOpacity(0.4))),
+                    child: Text(avatar.rarity.toUpperCase(), style: TextStyle(color: rarityColor, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
                   ),
                 ),
+                // Equipped Badge
+                if (isActive)
+                  Positioned(
+                    top: 12,
+                    left: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(6), boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 4)]),
+                      child: const Text('ÉQUIPÉ', style: TextStyle(color: AppColors.background, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    ),
+                  ),
               ],
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
             width: double.infinity,
-            decoration: BoxDecoration(color: AppColors.surface.withOpacity(0.5), border: Border(top: BorderSide(color: Colors.white.withOpacity(0.05)))),
+            decoration: BoxDecoration(color: AppColors.surface.withOpacity(0.3), border: Border(top: BorderSide(color: Colors.white.withOpacity(0.05)))),
             child: Column(
               children: [
-                Text(avatar.name.toUpperCase(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'SpaceGrotesk')),
+                Text(avatar.name.toUpperCase(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'SpaceGrotesk')),
                 const SizedBox(height: 8),
                 if (!isOwned)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.toll, color: AppColors.primary, size: 12),
-                      const SizedBox(width: 4),
-                      Text('${avatar.price}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono', color: AppColors.foreground)),
-                    ],
-                  )
+                  _PriceDisplay(price: avatar.price)
+                else if (isActive)
+                  const Text('ACTUAL AVATAR', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: AppColors.primary, letterSpacing: 1.5))
                 else
-                  Text('DÉBLOQUÉ', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: AppColors.primary.withOpacity(0.7), letterSpacing: 1)),
+                  Text('POSSÉDÉ', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: AppColors.mutedForeground.withOpacity(0.7), letterSpacing: 1)),
               ],
             ),
           ),
         ],
       ),
-    ).animate(onPlay: (c) => isIconic ? c.repeat() : null).shimmer(duration: 3.seconds, delay: 2.seconds, color: rarityColor.withOpacity(0.1));
+    ).animate(onPlay: (c) => isIconic || isActive ? c.repeat() : null)
+     .shimmer(duration: isIconic ? 1.5.seconds : 3.seconds, delay: isIconic ? 500.ms : 2.seconds, color: rarityColor.withOpacity(0.2));
+  }
+}
+
+class _PriceDisplay extends StatelessWidget {
+  const _PriceDisplay({required this.price});
+  final int price;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.toll, color: AppColors.primary, size: 14),
+        const SizedBox(width: 6),
+        Text('$price', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono', color: AppColors.foreground)),
+      ],
+    );
   }
 }
 

@@ -19,6 +19,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
+import 'package:rivala/features/profile/data/avatar_repository.dart';
+
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key, this.userId});
   final String? userId;
@@ -52,7 +54,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       );
     }
 
-    final asyncProfile = ref.watch(futureProviderForUserId(effectiveUserId));
+    final asyncProfile = ref.watch(profileProvider(effectiveUserId));
     final currentUserId = ref.watch(currentUserProvider)?.id;
     final isOwnProfile = effectiveUserId == currentUserId;
 
@@ -101,10 +103,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 }
-
-final futureProviderForUserId = FutureProvider.family<dynamic, String>((ref, userId) {
-  return ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId);
-});
 
 class _UHDHeader extends StatelessWidget {
   const _UHDHeader({required this.profile, required this.isOwnProfile});

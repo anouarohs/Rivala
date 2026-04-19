@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 
 /// Data class representing an Avatar available in the shop/system
 class AvatarMetadata {
@@ -86,4 +87,8 @@ final avatarRepositoryProvider = Provider<AvatarRepository>((ref) {
 
 final ownedAvatarsProvider = FutureProvider.family<List<String>, String>((ref, userId) {
   return ref.watch(avatarRepositoryProvider).getOwnedAvatars(userId);
+});
+
+final profileProvider = FutureProvider.family<dynamic, String>((ref, userId) {
+  return ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId);
 });

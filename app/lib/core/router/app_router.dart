@@ -31,19 +31,21 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
 import 'package:rivala/shared/widgets/arena_ticker.dart';
 
-// [NOTE] I'm defining the router here to keep main.dart clean
-// and to support deep-linking/notifications.
+import 'package:rivala/features/onboarding/presentation/screens/arena_splash_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
   final supabase = ref.watch(supabaseClientProvider);
 
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: '/splash',
     refreshListenable: _SupabaseAuthListenable(supabase),
     redirect: (context, state) async {
       final session = supabase.auth.currentSession;
       final bool loggingIn = state.matchedLocation == '/login';
+      final bool splashing = state.matchedLocation == '/splash';
+
+      if (splashing) return null; // Let the splash finish
 
       // 1. Not logged in -> redirect to login
       if (session == null) {
@@ -73,6 +75,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const ArenaSplashScreen(),
+      ),
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),

@@ -11,6 +11,7 @@ class AvatarMetadata {
     required this.category, // 'mena', 'eu', 'latam', 'classic'
     required this.price,
     required this.rarity, // 'common', 'rare', 'epic', 'iconic'
+    required this.description,
   });
 
   final String id;
@@ -18,6 +19,16 @@ class AvatarMetadata {
   final String category;
   final int price;
   final String rarity;
+  final String description;
+
+  Color get auraColor {
+    return switch (rarity) {
+      'iconic' => const Color(0xFFFFD700), // Gold
+      'epic' => const Color(0xFFA335EE), // Purple
+      'rare' => const Color(0xFF0070DD), // Blue
+      _ => const Color(0xFF9D9D9D), // Common
+    };
+  }
 }
 
 class AvatarRepository {
@@ -25,28 +36,19 @@ class AvatarRepository {
   final SupabaseClient _client;
 
   /// Fetch the list of all available avatars in the system
-  /// (In a real app, this might come from a DB table, here we hardcode the 18 concepts)
   List<AvatarMetadata> getAvailableAvatars() {
     return [
       // MENA
-      const AvatarMetadata(id: 'referee', name: 'L''Arbitre', category: 'mena', price: 0, rarity: 'common'),
-      const AvatarMetadata(id: 'ultra_fan', name: 'Ultra Fan', category: 'mena', price: 500, rarity: 'rare'),
-      const AvatarMetadata(id: 'lion_atlas', name: 'Lion de l''Atlas', category: 'mena', price: 2000, rarity: 'epic'),
+      const AvatarMetadata(id: 'referee', name: 'L''Arbitre', category: 'mena', price: 0, rarity: 'common', description: 'Le gardien des règles de l''Arène.'),
+      const AvatarMetadata(id: 'ultra_fan', name: 'Ultra Fan', category: 'mena', price: 500, rarity: 'rare', description: 'Le cœur battant des tribunes Rivala.'),
+      const AvatarMetadata(id: 'lion_atlas', name: 'Lion de l''Atlas', category: 'mena', price: 2000, rarity: 'epic', description: 'La puissance et la fierté du Maghreb.'),
       
       // EU
-      const AvatarMetadata(id: 'gentleman_uk', name: 'Gentleman UK', category: 'eu', price: 1000, rarity: 'rare'),
-      const AvatarMetadata(id: 'icarus_it', name: 'Icarus IT', category: 'eu', price: 1000, rarity: 'rare'),
-      const AvatarMetadata(id: 'panzer_de', name: 'Panzer DE', category: 'eu', price: 1000, rarity: 'rare'),
-      const AvatarMetadata(id: 'matador_es', name: 'Matador ES', category: 'eu', price: 1000, rarity: 'rare'),
-      const AvatarMetadata(id: 'coq_fr', name: 'Coq FR', category: 'eu', price: 1500, rarity: 'epic'),
-      
-      // LATAM
-      const AvatarMetadata(id: 'samba_boy', name: 'Samba Boy', category: 'latam', price: 1500, rarity: 'epic'),
-      const AvatarMetadata(id: 'gaucho', name: 'Gaucho AR', category: 'latam', price: 1500, rarity: 'epic'),
-      const AvatarMetadata(id: 'magician_mx', name: 'Magicien MX', category: 'latam', price: 1000, rarity: 'rare'),
+      const AvatarMetadata(id: 'gentleman_uk', name: 'Gentleman UK', category: 'eu', price: 1000, rarity: 'rare', description: 'L''élégance tactique à l''anglaise.'),
+      const AvatarMetadata(id: 'coq_fr', name: 'Coq FR', category: 'eu', price: 1500, rarity: 'epic', description: 'Le prestige et le panache tricolore.'),
       
       // Special
-      const AvatarMetadata(id: 'wall_keeper', name: 'Wall Keeper', category: 'classic', price: 5000, rarity: 'iconic'),
+      const AvatarMetadata(id: 'wall_keeper', name: 'Wall Keeper', category: 'classic', price: 5000, rarity: 'iconic', description: 'Le protecteur légendaire du temple Rivala.'),
     ];
   }
 

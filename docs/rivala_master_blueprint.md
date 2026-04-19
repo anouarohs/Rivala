@@ -133,7 +133,11 @@ L'Arène Rivala est désormais le summum du Prestige Footballistique Digital. Ch
 ## Phase P58 — Global Activity Map v2 ✅
 - **Monitoring Station** : `GlobalActivityScreen` immersif avec balayages radar.
 - **Real-Time Pulse** : Visualisation géographique des hotspots d'activité (Matchs en direct).
-- **Interactive Radar** : Navigation vers les matchs via les pulsars de la carte mondiale.
+
+## Phase P59 — Arena Digital Twins ✅
+- **Glory Pedestal** : Vitrine d'avatars UHD avec piédestal technologique.
+- **Aura Identities** : Auras chromatiques et lore narratif pour chaque avatar.
+- **Showcase Interface** : Nouveau `AvatarShowcaseScreen` pour une personnalisation de prestige.
 
 ---
-**L'Arène Rivala (v2.2.5) est désormais scellée. La surveillance mondiale est active et l'intelligence tactique est totale.** 🏆⚽🔥✨
+**L'Arène Rivala (v2.2.6) est désormais scellée. L'identité numérique de prestige est une réalité et chaque membre possède un jumeau d'élite.** 🏆⚽🔥✨

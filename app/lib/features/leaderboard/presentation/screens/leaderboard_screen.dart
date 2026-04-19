@@ -56,6 +56,13 @@ class LeaderboardScreen extends ConsumerWidget {
                   letterSpacing: 2,
                 ),
               ),
+              actions: [
+                IconButton(
+                  onPressed: () => context.push('/hall-of-fame'),
+                  icon: const Icon(Icons.emoji_events_outlined, color: AppColors.primary),
+                ),
+                const SizedBox(width: 8),
+              ],
               bottom: TabBar(
                 indicatorColor: AppColors.primary,
                 indicatorWeight: 4,

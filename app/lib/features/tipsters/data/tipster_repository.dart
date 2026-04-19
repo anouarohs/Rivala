@@ -155,6 +155,19 @@ class TipsterRepository {
       isFollowedByMe: myFollows.contains(userId),
     );
   }
+  /// Fetch historical tournament snapshots.
+  Future<List<Map<String, dynamic>>> getPastTournaments() async {
+    // In a real app, we'd query a table of tournament seasons. 
+    // For Beta, we query distinct scopes from snapshots.
+    final response = await _client
+        .from('leaderboard_snapshots')
+        .select('scope, created_at')
+        .neq('scope', 'weekly')
+        .neq('scope', 'global')
+        .order('created_at', ascending: false);
+
+    return (response as List<dynamic>).map((e) => e as Map<String, dynamic>).toList();
+  }
 }
 
 // ─── Providers ────────────────────────────────────────────────────────────────
@@ -181,4 +194,8 @@ final trendingTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
 
 final leaderboardProvider = FutureProvider.family<List<LeaderboardEntry>, String>((ref, scope) {
   return ref.watch(tipsterRepositoryProvider).getLeaderboard(scope: scope);
+});
+
+final pastTournamentsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+  return ref.watch(tipsterRepositoryProvider).getPastTournaments();
 });

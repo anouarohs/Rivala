@@ -6,6 +6,8 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
+import 'package:rivala/features/leaderboard/presentation/widgets/arena_cup_reward_dialog.dart';
+
 class TournamentHubScreen extends StatelessWidget {
   const TournamentHubScreen({super.key});
 
@@ -97,7 +99,34 @@ class TournamentHubScreen extends StatelessWidget {
                 ),
               ),
 
-              // 4. Prizes Section
+              // 4. Claim Rewards Button
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  child: Container(
+                    width: double.infinity,
+                    height: 64,
+                    child: ElevatedButton(
+                      onPressed: () => ArenaCupRewardDialog.show(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.background,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        elevation: 0,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                           Text('CLAIM YOUR REWARDS'.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 14)),
+                           const Text('SESSION TERMINÉE', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5, fontSize: 9, opacity: 0.8)),
+                        ],
+                      ),
+                    ),
+                  ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
+                ),
+              ),
+
+              // 5. Prizes Section
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 48, 24, 16),

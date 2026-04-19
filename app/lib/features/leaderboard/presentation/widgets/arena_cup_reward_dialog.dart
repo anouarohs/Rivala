@@ -1,0 +1,153 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:confetti/confetti.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+
+class ArenaCupRewardDialog extends StatefulWidget {
+  const ArenaCupRewardDialog({super.key});
+
+  static Future<void> show(BuildContext context) {
+    return showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black.withOpacity(0.9),
+      transitionDuration: const Duration(milliseconds: 600),
+      pageBuilder: (context, anim1, anim2) => const ArenaCupRewardDialog(),
+    );
+  }
+
+  @override
+  State<ArenaCupRewardDialog> createState() => _ArenaCupRewardDialogState();
+}
+
+class _ArenaCupRewardDialogState extends State<ArenaCupRewardDialog> {
+  late ConfettiController _confettiController;
+  bool _showRewards = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _confettiController = ConfettiController(duration: const Duration(seconds: 5));
+    
+    // Trigger celebration after a small cinematic delay
+    Future.delayed(const Duration(milliseconds: 500), () {
+      _confettiController.play();
+      HapticFeedback.vibrate();
+      setState(() => _showRewards = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Stack(
+        alignment: Alignment.center,
+        children: [
+          // 1. Confetti Layer
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [AppColors.primary, AppColors.accent, Colors.white, Colors.amber],
+            ),
+          ),
+
+          // 2. Main Cinematic Content
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.emoji_events_rounded, color: AppColors.primary, size: 100)
+                  .animate()
+                  .scale(duration: 800.ms, curve: Curves.elasticOut)
+                  .shimmer(duration: 2.seconds),
+              const SizedBox(height: 24),
+              const Text(
+                'TRIOMPHE D\'ÉLITE',
+                style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk', letterSpacing: 2),
+              ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.2, end: 0),
+              const Text(
+                'VOUS AVEZ TERMINÉ DANS LE TOP 10',
+                style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1),
+              ).animate().fadeIn(delay: 600.ms),
+              const SizedBox(height: 60),
+
+              // 3. Staggered Rewards Reveal
+              if (_showRewards)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                       _RewardLootCard(icon: Icons.workspace_premium, label: 'BADGE ARGENT', color: const Color(0xFFC0C0C0), delay: 800.ms),
+                       const SizedBox(width: 16),
+                       _RewardLootCard(icon: Icons.monetization_on, label: '+15 000 COINS', color: AppColors.primary, delay: 1100.ms),
+                       const SizedBox(width: 16),
+                       _RewardLootCard(icon: Icons.bolt, label: '+500 XP', color: AppColors.accent, delay: 1400.ms),
+                    ],
+                  ),
+                ),
+
+              const SizedBox(height: 80),
+              
+              // 4. Final Claim Button
+              GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 20)],
+                  ),
+                  child: const Text('RÉCUPÉRER', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16)),
+                ),
+              ).animate().fadeIn(delay: 2.seconds).scale(delay: 2.seconds, curve: Curves.elasticOut),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RewardLootCard extends StatelessWidget {
+  const _RewardLootCard({required this.icon, required this.label, required this.color, required this.delay});
+  final IconData icon;
+  final String label;
+  final Color color;
+  final Duration delay;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: ArenaCard(
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
+        borderColor: color.withOpacity(0.4),
+        glowColor: color.withOpacity(0.1),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 32),
+            const SizedBox(height: 16),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+            ),
+          ],
+        ),
+      ).animate().fadeIn(delay: delay).scale(delay: delay, curve: Curves.backOut).shimmer(delay: delay + 500.ms),
+    );
+  }
+}

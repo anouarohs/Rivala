@@ -1,0 +1,121 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/home/data/arena_pulse_provider.dart';
+
+class ArenaTickerWidget extends ConsumerStatefulWidget {
+  const ArenaTickerWidget({super.key});
+
+  @override
+  ConsumerState<ArenaTickerWidget> createState() => _ArenaTickerWidgetState();
+}
+
+class _ArenaTickerWidgetState extends ConsumerState<ArenaTickerWidget> {
+  late ScrollController _scrollController;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startScrolling();
+    });
+  }
+
+  void _startScrolling() {
+    _timer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
+      if (_scrollController.hasClients) {
+        final maxScrollExtent = _scrollController.position.maxScrollExtent;
+        final currentPosition = _scrollController.position.pixels;
+        
+        if (currentPosition >= maxScrollExtent) {
+          _scrollController.jumpTo(0);
+        } else {
+          _scrollController.jumpTo(currentPosition + 1);
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pulseEvents = ref.watch(arenaPulseProvider);
+
+    return Container(
+      height: 30,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.05),
+        border: Border(
+          top: BorderSide(color: AppColors.primary.withOpacity(0.1), width: 0.5),
+          bottom: BorderSide(color: AppColors.primary.withOpacity(0.1), width: 0.5),
+        ),
+      ),
+      child: ListView.builder(
+        controller: _scrollController,
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          final event = pulseEvents[index % pulseEvents.length];
+          return _TickerItem(event: event);
+        },
+      ),
+    );
+  }
+}
+
+class _TickerItem extends StatelessWidget {
+  const _TickerItem({required this.event});
+  final ArenaPulseEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(_getIcon(event.type), color: _getColor(event.type), size: 10),
+          const SizedBox(width: 10),
+          Text(
+            event.text,
+            style: TextStyle(
+              color: AppColors.foreground.withOpacity(0.8),
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              fontFamily: 'JetBrainsMono',
+              letterSpacing: 1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _getIcon(String type) {
+    switch (type) {
+      case 'win': return Icons.emoji_events;
+      case 'ia': return Icons.psychology;
+      case 'voice': return Icons.graphic_eq;
+      default: return Icons.info_outline;
+    }
+  }
+
+  Color _getColor(String type) {
+    switch (type) {
+      case 'win': return Colors.amber;
+      case 'ia': return AppColors.primary;
+      case 'voice': return AppColors.accent;
+      default: return AppColors.mutedForeground;
+    }
+  }
+}

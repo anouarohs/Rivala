@@ -29,6 +29,7 @@ import 'package:rivala/features/inventory/presentation/screens/inventory_screen.
 import 'package:rivala/features/live/presentation/screens/match_detail_screen.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
+import 'package:rivala/shared/widgets/arena_ticker.dart';
 
 // [NOTE] I'm defining the router here to keep main.dart clean
 // and to support deep-linking/notifications.
@@ -262,8 +263,6 @@ class _SupabaseAuthListenable extends ChangeNotifier {
     });
   }
 }
-
-/// New Shell Widget that replaces _MainAppShell
 class MainAppShell extends StatelessWidget {
   const MainAppShell({required this.navigationShell, super.key});
   final StatefulNavigationShell navigationShell;
@@ -273,9 +272,15 @@ class MainAppShell extends StatelessWidget {
     return Scaffold(
       extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: ArenaBottomNav(
-        currentIndex: navigationShell.currentIndex,
-        onTap: (index) => navigationShell.goBranch(index),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const ArenaTickerWidget(),
+          ArenaBottomNav(
+            currentIndex: navigationShell.currentIndex,
+            onTap: (index) => navigationShell.goBranch(index),
+          ),
+        ],
       ),
     );
   }

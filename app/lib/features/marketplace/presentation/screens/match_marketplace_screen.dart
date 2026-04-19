@@ -141,7 +141,7 @@ class _StatColumn extends StatelessWidget {
 
 class _MatchMarketCard extends StatelessWidget {
   const _MatchMarketCard({required this.match});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {

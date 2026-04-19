@@ -1,7 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import '../utils/performance_utils.dart';
+import 'package:rivala/core/utils/performance_utils.dart';
+import 'dart:ui' as ui;
 
 class TipsterProfitChart extends StatelessWidget {
   const TipsterProfitChart({
@@ -13,7 +14,7 @@ class TipsterProfitChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spots = PerformanceUtils.generateProfitSpots(history);
+    final spots = PerformanceUtils.generateProfitSpots(20);
     final minY = PerformanceUtils.getMinY(spots);
     final maxY = PerformanceUtils.getMaxY(spots);
 
@@ -36,6 +37,7 @@ class TipsterProfitChart extends StatelessWidget {
                   return LineTooltipItem(
                     'PROFIT: ${spot.y.toStringAsFixed(0)}',
                     const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 10),
+                    textDirection: ui.TextDirection.ltr,
                   );
                 }).toList();
               },

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:rivala/features/auth/data/auth_notifier.dart'; // To help authState if needed
 
 /// Provider for the Supabase client instance.
 /// Optimized for P30 Global Scale with enhanced resilience.
@@ -28,6 +29,13 @@ final supabaseClientProvider = Provider<SupabaseClient>((ref) {
 /// Stream provider for catching current user's session safely.
 final supabaseSessionProvider = StreamProvider<Session?>((ref) {
   return ref.watch(supabaseClientProvider).auth.onAuthStateChange.map((data) => data.session);
+});
+
+/// World Cup 2026 Core: Auth state alias used by the router
+final authStateProvider = Provider<AuthStep>((ref) {
+  final session = ref.watch(supabaseSessionProvider).valueOrNull;
+  if (session == null) return AuthStep.idle;
+  return AuthStep.success;
 });
 
 /// Helper provider to check if the global sync is active.
@@ -59,11 +67,12 @@ final livePicksCountProvider = FutureProvider<int>((ref) async {
   try {
     final response = await supabase
         .from('predictions')
-        .select('id', const FetchOptions(count: CountOption.exact, head: true))
+        .select('id')
         .eq('status', 'pending')
-        .gt('created_at', oneDayAgo);
+        .gt('created_at', oneDayAgo)
+        .count(CountOption.exact);
         
-    return response.count ?? 0;
+    return response.count;
   } catch (e) {
     if (kDebugMode) print('⚠️ [HUD] Error fetching picks count: $e');
     return 0;
@@ -85,4 +94,17 @@ final featureFlagProvider = FutureProvider.family<String?, String>((ref, key) as
     if (kDebugMode) print('⚠️ [FLAGS] Error fetching flag $key: $e');
     return null;
   }
+});
+
+/// World Cup 2026 Core: Watch current user's coin balance in real-time
+final watchCoinBalanceProvider = StreamProvider<int>((ref) {
+  final supabase = ref.watch(supabaseClientProvider);
+  final user = ref.watch(currentUserProvider);
+  if (user == null) return Stream.value(0);
+  
+  return supabase
+      .from('profiles')
+      .stream(primaryKey: ['id'])
+      .eq('id', user.id)
+      .map((data) => data.isEmpty ? 0 : (data.first['coins'] as num? ?? 0).toInt());
 });

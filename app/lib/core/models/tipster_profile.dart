@@ -198,7 +198,6 @@ class TipsterProfile {
       role: profile['role'] as String?,
       division: profile['division'] as String?,
       xp: profile['xp'] as int?,
-      avatarId: profile['avatar_id'] as String?,
       isFollowedByMe: isFollowedByMe,
     );
   }

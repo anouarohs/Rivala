@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class ModerationRepository {
   ModerationRepository(this._client);
@@ -29,7 +29,7 @@ class ModerationRepository {
     required String reason,
     int durationHours = 24,
   }) async {
-    await _client.rpc('process_moderation_action', params: {
+    await _client.rpc<void>('process_moderation_action', params: {
       'p_target_type': targetType,
       'p_target_id': targetId,
       'p_action_type': actionType,

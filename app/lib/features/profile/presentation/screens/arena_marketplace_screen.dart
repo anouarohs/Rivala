@@ -8,6 +8,7 @@ import 'package:rivala/features/profile/presentation/widgets/pack_opening_dialog
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 final marketTabProvider = StateProvider<int>((ref) => 0);
 

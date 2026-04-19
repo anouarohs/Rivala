@@ -50,14 +50,14 @@ class _TradeHistoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final match = trade['matches'] as Map<String, dynamic>;
-    final double buyPrice = double.tryParse(trade['avg_buy_price'].toString()) ?? 0;
-    final double sellPrice = double.tryParse(trade['closing_price'].toString()) ?? 0;
-    final double shares = double.tryParse(trade['shares_count'].toString()) ?? 0;
+    final match = (trade['matches'] as Map<String, dynamic>?) ?? {};
+    final double buyPrice = double.tryParse(trade['avg_buy_price']?.toString() ?? '0') ?? 0;
+    final double sellPrice = double.tryParse(trade['closing_price']?.toString() ?? '0') ?? 0;
+    final double shares = double.tryParse(trade['shares_count']?.toString() ?? '0') ?? 0;
     
     final double pnl = (sellPrice - buyPrice) * shares;
     final bool isProfit = pnl >= 0;
-    final date = DateTime.parse(trade['closed_at']);
+    final date = DateTime.tryParse(trade['closed_at']?.toString() ?? '') ?? DateTime.now();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -72,12 +72,12 @@ class _TradeHistoryItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${match['home_team_name']} vs ${match['away_team_name']}',
+                      '${match['home_team_name'] ?? 'Unknown'} vs ${match['away_team_name'] ?? 'Unknown'}',
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${trade['outcome'].toString().toUpperCase()} • ${DateFormat('dd MMM HH:mm').format(date)}',
+                      '${trade['outcome']?.toString().toUpperCase() ?? 'N/A'} • ${DateFormat('dd MMM HH:mm').format(date)}',
                       style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold),
                     ),
                   ],

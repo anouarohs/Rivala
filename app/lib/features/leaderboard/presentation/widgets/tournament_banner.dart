@@ -12,81 +12,80 @@ class TournamentBanner extends StatelessWidget {
     return GestureDetector(
       onTap: () => context.push('/tournament-hub'),
       child: ArenaCard(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      borderColor: AppColors.primary.withOpacity(0.5),
-      glowColor: AppColors.primary.withOpacity(0.1),
-      child: Stack(
-        children: [
-          // Background Pulse Effect
-          Positioned(
-            right: -20,
-            top: -20,
-            child: Icon(
-              Icons.emoji_events,
-              size: 100,
-              color: AppColors.primary.withOpacity(0.05),
-            ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 3.seconds),
-          ),
-          
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Colors.redAccent,
-                      shape: BoxShape.circle,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        borderColor: AppColors.primary.withOpacity(0.5),
+        glowColor: AppColors.primary.withOpacity(0.1),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -20,
+              top: -20,
+              child: const Icon(
+                Icons.emoji_events,
+                size: 100,
+                color: Color(0x0D00F2FF), // AppColors.primary.withOpacity(0.05) fallback
+              ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 3.seconds),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: Colors.redAccent,
+                        shape: BoxShape.circle,
+                      ),
+                    ).animate(onPlay: (c) => c.repeat()).fade(duration: 1.seconds, curve: Curves.easeInOut),
+                    const SizedBox(width: 8),
+                    Text(
+                      'WEEKLY ARENA CUP — LIVE'.toUpperCase(),
+                      style: const TextStyle(
+                        color: Colors.redAccent,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'JetBrainsMono',
+                        letterSpacing: 2,
+                      ),
                     ),
-                  ).animate(onPlay: (c) => c.repeat()).fade(duration: 1.seconds, curve: Curves.easeInOut),
-                  const SizedBox(width: 8),
-                  Text(
-                    'WEEKLY ARENA CUP — LIVE'.toUpperCase(),
-                    style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'JetBrainsMono',
-                      letterSpacing: 2,
-                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'DOMINEZ L\'ARÈNE',
+                  style: TextStyle(
+                    color: AppColors.foreground,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'SpaceGrotesk',
+                    letterSpacing: 1,
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'DOMINEZ L\'ARÈNE',
-                style: TextStyle(
-                  color: AppColors.foreground,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  fontFamily: 'SpaceGrotesk',
-                  letterSpacing: 1,
                 ),
-              ),
-              const Text(
-                'Le Top 10 recevra des Badges Légendaires uniques.',
-                style: TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: 'Inter',
+                const Text(
+                  'Le Top 10 recevra des Badges Légendaires uniques.',
+                  style: TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: 'Inter',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  _TimerSegment(value: '02', label: 'JOURS'),
-                  _TimerSeparator(),
-                  _TimerSegment(value: '14', label: 'HRS'),
-                  _TimerSeparator(),
-                  _TimerSegment(value: '45', label: 'MIN'),
-                ],
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(height: 20),
+                const Row(
+                  children: [
+                    _TimerSegment(value: '02', label: 'JOURS'),
+                    _TimerSeparator(),
+                    _TimerSegment(value: '14', label: 'HRS'),
+                    _TimerSeparator(),
+                    _TimerSegment(value: '45', label: 'MIN'),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -126,6 +125,8 @@ class _TimerSegment extends StatelessWidget {
 }
 
 class _TimerSeparator extends StatelessWidget {
+  const _TimerSeparator({super.key});
+
   @override
   Widget build(BuildContext context) {
     return const Padding(

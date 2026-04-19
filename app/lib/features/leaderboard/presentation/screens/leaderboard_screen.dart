@@ -83,6 +83,8 @@ class LeaderboardScreen extends ConsumerWidget {
               ],
             ),
           ),
+        ],
+      ),
     );
   }
 }
@@ -103,10 +105,18 @@ class _LeaderboardList extends ConsumerWidget {
           return Center(child: Text('leaderboard.empty'.tr(), style: const TextStyle(color: AppColors.mutedForeground)));
         }
 
-        // Find my entry
         final myEntry = entries.firstWhere(
           (e) => e.userId == currentUser?.id, 
-          orElse: () => LeaderboardEntry(userId: '', points: 0, rank: 999, displayName: 'ME', avatarId: null, division: 'rookie', picksCount: 0, winRate: 0, flag: '')
+          orElse: () => const LeaderboardEntry(
+            rank: 999,
+            userId: '',
+            username: 'me',
+            displayName: 'ME',
+            points: 0,
+            winRate: 0,
+            picksCount: 0,
+            division: 'rookie',
+          ),
         );
 
         return Stack(
@@ -126,7 +136,6 @@ class _LeaderboardList extends ConsumerWidget {
                       ),
                     ),
 
-                  // Arena Podium Header
                   if (entries.length >= 3) 
                     SliverToBoxAdapter(
                       child: ArenaPodiumWidget(entries: entries.take(3).toList())
@@ -153,7 +162,6 @@ class _LeaderboardList extends ConsumerWidget {
               ),
             ),
             
-            // Floating My Rank Bar
             if (myEntry.userId.isNotEmpty)
               Align(
                 alignment: Alignment.bottomCenter,

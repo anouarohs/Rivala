@@ -51,7 +51,7 @@ class _SharedTradeCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              metadata['match_title'] ?? 'MATCH TRADING',
+              (metadata['match_title'] as String?) ?? 'MATCH TRADING',
               style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -111,7 +111,7 @@ class _SharedPredictionCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              metadata['match_title'] ?? 'PREDICTION',
+              (metadata['match_title'] as String?) ?? 'PREDICTION',
               style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),

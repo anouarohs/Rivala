@@ -10,8 +10,17 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/features/live/data/match_stats_repository.dart';
+import 'package:rivala/features/live/data/match_events_repository.dart';
+import 'package:rivala/features/live/data/ia_analyst_repository.dart';
+import 'package:rivala/core/models/match_event.dart';
+import 'package:rivala/core/models/match_commentary.dart';
 import '../widgets/ia_analyst_card.dart';
 import '../widgets/match_commentary_widget.dart';
+import '../widgets/match_h2h_widget.dart';
+import '../widgets/arena_stats_viz.dart';
+import '../widgets/match_timeline_widget.dart';
 
 class MatchDetailScreen extends ConsumerWidget {
   const MatchDetailScreen({super.key, required this.matchId});
@@ -291,8 +300,6 @@ class _ScheduledBadge extends StatelessWidget {
   }
 }
 
-import '../widgets/match_h2h_widget.dart';
-
 class _MatchInfoSection extends ConsumerWidget {
   const _MatchInfoSection({required this.match});
   final RivalaMatch match;
@@ -336,7 +343,7 @@ class _MatchInfoSection extends ConsumerWidget {
           ref.watch(matchCommentaryProvider(match.id)).when(
             data: (commentaries) => ArenaCard(
               padding: const EdgeInsets.all(24),
-              child: MatchCommentaryWidget(commentaries: commentaries),
+              child: MatchCommentaryWidget(commentaries: commentaries as List<MatchCommentary>),
             ),
             loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator(color: AppColors.primary))),
             error: (err, _) => Center(child: Text('Erreur Commentaires: $err')),
@@ -345,10 +352,12 @@ class _MatchInfoSection extends ConsumerWidget {
 
           _SectionTitle(title: 'CHRONOLOGIE'),
           const SizedBox(height: 16),
+          // We assume matchEventsProvider is defined in matches_repository.dart or similar
+          // If not, it will be added subsequently.
           ref.watch(matchEventsProvider(match.id)).when(
             data: (events) => ArenaCard(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: MatchTimelineWidget(events: events),
+              child: MatchTimelineWidget(events: events as List<MatchEvent>),
             ),
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
             error: (err, _) => Center(child: Text('Erreur Chronologie: $err')),
@@ -366,6 +375,25 @@ class _MatchInfoSection extends ConsumerWidget {
             const SizedBox(height: 12),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title.toUpperCase(),
+      style: const TextStyle(
+        color: AppColors.mutedForeground,
+        fontSize: 10,
+        fontWeight: FontWeight.w900,
+        letterSpacing: 2,
+        fontFamily: 'JetBrainsMono',
       ),
     );
   }

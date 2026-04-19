@@ -30,7 +30,9 @@ import 'package:rivala/features/live/presentation/screens/match_detail_screen.da
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
 import 'package:rivala/shared/widgets/arena_ticker.dart';
-
+import 'package:rivala/features/profile/data/economy_repository.dart';
+import 'package:rivala/core/services/sound_service.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/features/onboarding/presentation/screens/arena_splash_screen.dart';
 import 'package:rivala/features/marketplace/presentation/screens/match_marketplace_screen.dart';
 import 'package:rivala/features/marketplace/presentation/screens/match_trade_detail_screen.dart';
@@ -115,7 +117,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: ':id',
             builder: (context, state) {
-              final match = state.extra as Match;
+              final match = state.extra as RivalaMatch;
               return MatchTradeDetailScreen(match: match);
             },
           ),
@@ -311,9 +313,6 @@ class _SupabaseAuthListenable extends ChangeNotifier {
     });
   }
 }
-import 'package:rivala/features/profile/data/economy_repository.dart';
-import 'package:rivala/core/services/sound_service.dart';
-import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
 class MainAppShell extends ConsumerStatefulWidget {
   const MainAppShell({required this.navigationShell, super.key});

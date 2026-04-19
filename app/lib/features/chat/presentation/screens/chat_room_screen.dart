@@ -4,17 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/models/chat_message.dart';
-import '../../../../core/models/chat_room.dart';
-import '../../../../core/providers/supabase_provider.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/localization_ext.dart';
-import '../../data/chat_repository.dart';
-import '../../../stands/presentation/widgets/stand_widgets.dart';
+import 'package:rivala/core/models/chat_message.dart';
+import 'package:rivala/core/models/chat_room.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import '../widgets/voice_room_action.dart';
 import '../widgets/shared_content_bubble.dart';
 import '../widgets/emoji_rain_effect.dart';
-import '../../admin/data/moderation_repository.dart';
+import 'package:rivala/features/admin/data/moderation_repository.dart';
 import 'dart:async';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -458,7 +458,6 @@ class _MessageBubble extends ConsumerWidget {
     final canDelete = isOwn &&
         DateTime.now().difference(message.createdAt).inSeconds < 120;
 
-    final currentUserId = ref.read(currentUserProvider)?.id;
     final isAdmin = ref.read(isAdminProvider).valueOrNull ?? false;
 
     showModalBottomSheet<void>(

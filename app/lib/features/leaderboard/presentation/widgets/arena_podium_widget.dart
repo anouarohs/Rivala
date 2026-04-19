@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
 
 class ArenaPodiumWidget extends StatelessWidget {
   const ArenaPodiumWidget({super.key, required this.entries});

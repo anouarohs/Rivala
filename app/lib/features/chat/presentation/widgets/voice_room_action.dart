@@ -89,10 +89,10 @@ class _LiveBadge extends StatelessWidget {
             child: Container(
               width: 10,
               height: 10,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.primary,
                 shape: BoxShape.circle,
-                border: BorderSide(color: Color(0xFF010810), width: 2),
+                border: Border.all(color: const Color(0xFF010810), width: 2),
               ),
             ),
           ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1.seconds),

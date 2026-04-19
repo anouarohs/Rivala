@@ -1,24 +1,21 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/goal_post_icon.dart';
 
-import 'dart:ui';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
+
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/shared/widgets/goal_post_icon.dart';
 import 'package:rivala/shared/widgets/pulse_ripple.dart';
-import 'package:rivala/features/home/data/matches_repository.dart';
 
 /// The custom UHD bottom navigation bar for Rivala.
 /// Features 4 standard tabs and a central 'Goal Post' button.
 class ArenaBottomNav extends ConsumerWidget {
   const ArenaBottomNav({
-    super.key,
     required this.currentIndex,
     required this.onTap,
+    super.key,
   });
 
   final int currentIndex;
@@ -30,7 +27,7 @@ class ArenaBottomNav extends ConsumerWidget {
     const double centerButtonSize = 65;
 
     final liveMatchesAsync = ref.watch(watchLiveMatchesProvider);
-    final hasLiveMatches = liveMatchesAsync.valueOrNull?.isNotEmpty ?? false;
+    final bool hasLiveMatches = liveMatchesAsync.valueOrNull?.isNotEmpty ?? false;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -112,7 +109,7 @@ class ArenaBottomNav extends ConsumerWidget {
                         fontFamily: 'SpaceGrotesk',
                         fontSize: 9,
                         fontWeight: FontWeight.w900,
-                        letterSpacing: 2.0,
+                        letterSpacing: 2,
                       ),
                     ),
                     if (hasLiveMatches)

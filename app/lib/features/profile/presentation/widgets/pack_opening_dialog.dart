@@ -1,14 +1,14 @@
 import 'dart:ui';
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class PackOpeningDialog extends ConsumerStatefulWidget {
-  const PackOpeningDialog({super.key, required this.pack});
+  const PackOpeningDialog({required this.pack, super.key});
   final BoosterPack pack;
 
   @override
@@ -36,9 +36,9 @@ class _PackOpeningDialogState extends ConsumerState<PackOpeningDialog> with Tick
     if (_isOpened) return;
 
     // Phase 1: Vibration
-    HapticFeedback.vibrate();
+    await HapticFeedback.vibrate();
     _shakeController.repeat(reverse: true);
-    await Future.delayed(1500.ms);
+    await Future<void>.delayed(1500.ms);
     _shakeController.stop();
 
     // Phase 2: Opening Logic
@@ -50,7 +50,7 @@ class _PackOpeningDialogState extends ConsumerState<PackOpeningDialog> with Tick
     );
     
     // Phase 3: Explosion
-    HapticFeedback.heavyImpact();
+    await HapticFeedback.heavyImpact();
     setState(() {
       _revealedAvatar = result;
       _isOpened = true;

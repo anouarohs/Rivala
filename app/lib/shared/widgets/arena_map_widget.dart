@@ -1,3 +1,7 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'dart:math' as math;
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/models/match_hotspot.dart';
 
 class ArenaMapWidget extends StatefulWidget {

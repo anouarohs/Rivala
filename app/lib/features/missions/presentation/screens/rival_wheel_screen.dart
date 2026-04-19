@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -10,6 +11,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
 import 'package:confetti/confetti.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/utils/performance_utils.dart';
+import 'dart:ui' as ui;
 
 class RivalWheelScreen extends ConsumerStatefulWidget {
   const RivalWheelScreen({super.key});
@@ -108,7 +112,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
       }
       _showResultOverlay(_lastResult!);
       
-      final user = ref.read(authNotifierProvider).user;
+      final spots = PerformanceUtils.generateProfitSpots(20);
+      final user = ref.read(currentUserProvider);
       if (user != null) {
         ref.invalidate(wheelEligibilityProvider(user.id));
       }
@@ -171,7 +176,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authNotifierProvider).user;
+    final user = ref.watch(currentUserProvider);
     final eligibilityAsync = user != null ? ref.watch(wheelEligibilityProvider(user.id)) : null;
 
     return Scaffold(
@@ -499,7 +504,7 @@ class WheelPainter extends CustomPainter {
           shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 4)],
         ),
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: ui.TextDirection.ltr,
     );
     textPainter.layout();
     textPainter.paint(canvas, Offset(-textPainter.width / 2, -radius + 45));

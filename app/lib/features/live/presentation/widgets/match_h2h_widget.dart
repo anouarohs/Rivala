@@ -135,6 +135,6 @@ class _HistoryBubble extends StatelessWidget {
           style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900),
         ),
       ),
-    ).animate().scale(duration: 400.ms, curve: Curves.backOut);
+    ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack);
   }
 }

@@ -1,4 +1,12 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/core/services/ia_service.dart';
+import 'package:rivala/features/live/data/ia_analyst_repository.dart';
 
 class IAAnalystCard extends ConsumerWidget {
   const IAAnalystCard({super.key, required this.match});
@@ -58,7 +66,7 @@ class IAAnalystCard extends ConsumerWidget {
                 child: _MetricItem(
                   label: 'ia_analyst.win_prob'.tr(),
                   value: analysisAsync.when(
-                    data: (data) => '${((data['win_probability_home'] as num? ?? 0.5) * 100).toStringAsFixed(0)}%',
+                    data: (data) => '${(((data['win_probability_home'] as num? ?? 0.5) * 100).toStringAsFixed(0))}%',
                     loading: () => '--%',
                     error: (_, __) => 'N/A',
                   ),
@@ -81,7 +89,7 @@ class IAAnalystCard extends ConsumerWidget {
           ),
         ],
       ),
-    ).animate().fadeIn(duration: 800.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutCubic);
+    ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack);
   }
 }
 

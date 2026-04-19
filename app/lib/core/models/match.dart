@@ -28,6 +28,7 @@ class RivalaMatch {
     this.leagueNameEn,
     this.leagueLogo,
     this.apiLeagueId,
+    this.metadata,
   });
 
   final String id;
@@ -57,6 +58,12 @@ class RivalaMatch {
   final String? leagueNameEn;
   final String? leagueLogo;
   final int? apiLeagueId;
+  final Map<String, dynamic>? metadata;
+  
+  // Convenience Getters for UHD UI
+  String get homeTeamName => homeTeamNameEn ?? homeTeamNameFr ?? homeTeamNameAr ?? 'Unknown';
+  String get awayTeamName => awayTeamNameEn ?? awayTeamNameFr ?? awayTeamNameAr ?? 'Unknown';
+  String get leagueName => leagueNameEn ?? leagueNameFr ?? leagueNameAr ?? 'Unknown';
 
   factory RivalaMatch.fromJson(Map<String, dynamic> json) {
     final status = json['status'] as String? ?? 'scheduled';
@@ -88,6 +95,7 @@ class RivalaMatch {
       leagueNameEn: json['league_name_en'] as String?,
       leagueLogo: json['league_logo'] as String?,
       apiLeagueId: (json['api_league_id'] as num?)?.toInt(),
+      metadata: json['metadata'] as Map<String, dynamic>?,
     );
   }
 
@@ -126,26 +134,6 @@ class RivalaMatch {
       leagueNameEn: leagueNameEn,
       leagueLogo: leagueLogo,
       apiLeagueId: apiLeagueId,
-    );
-  }
-}
-
-class MatchCommentary {
-  const MatchCommentary({
-    required this.minute,
-    required this.text,
-    this.isCritical = false,
-  });
-
-  final int minute;
-  final String text;
-  final bool isCritical;
-
-  factory MatchCommentary.fromJson(Map<String, dynamic> json) {
-    return MatchCommentary(
-      minute: json['minute'] as int,
-      text: json['text'] as String,
-      isCritical: json['is_critical'] as bool? ?? false,
     );
   }
 }

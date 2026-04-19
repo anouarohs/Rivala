@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class MissionsRepository {
   MissionsRepository(this._supabase);
@@ -12,20 +12,20 @@ class MissionsRepository {
     final periodKey = _getCurrentDailyPeriodKey();
     
     // Fetch missions and left join with progress for current user
-    final response = await _supabase.rpc('get_missions_with_progress_v2', params: {
+    final response = await _supabase.rpc<List<dynamic>>('get_missions_with_progress_v2', params: {
       'p_user_id': userId,
       'p_period_key': periodKey,
     });
     
-    return List<Map<String, dynamic>>.from(response as List);
+    return List<Map<String, dynamic>>.from(response);
   }
 
   Future<Map<String, dynamic>> claimReward(String missionId, String periodKey) async {
-    final response = await _supabase.rpc('claim_mission_reward', params: {
+    final response = await _supabase.rpc<Map<String, dynamic>>('claim_mission_reward', params: {
       'p_mission_id': missionId,
       'p_period_key': periodKey,
     });
-    return response as Map<String, dynamic>;
+    return response;
   }
 
   // -- QUIZZES --
@@ -41,11 +41,11 @@ class MissionsRepository {
   }
 
   Future<Map<String, dynamic>> submitQuiz(String quizId, Map<int, int> answers) async {
-    final response = await _supabase.rpc('submit_quiz_answers_v2', params: {
+    final response = await _supabase.rpc<Map<String, dynamic>>('submit_quiz_answers_v2', params: {
       'p_quiz_id': quizId,
       'p_answers': answers.map((k, v) => MapEntry(k.toString(), v)),
     });
-    return response as Map<String, dynamic>;
+    return response;
   }
 
   String _getCurrentDailyPeriodKey() {

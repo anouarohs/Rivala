@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import '../data/match_stats_repository.dart';
+import 'package:rivala/features/live/data/match_stats_repository.dart';
 
 class ArenaStatsViz extends StatelessWidget {
   const ArenaStatsViz({super.key, required this.stats});
@@ -95,7 +95,7 @@ class _PossessionSide extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value.toString() + '%', style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+        Text('$value%', style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
         Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1)),
       ],
     );

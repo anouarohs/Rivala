@@ -6,7 +6,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/features/profile/presentation/widgets/elite_member_card_widget.dart';
+import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
 
 class HallOfFameScreen extends ConsumerWidget {
   const HallOfFameScreen({super.key});
@@ -77,7 +77,10 @@ class HallOfFameScreen extends ConsumerWidget {
                     itemBuilder: (context, index) {
                       final t = tournaments[index];
                       // For mock, we fetch the winner of this scope
-                      return _LegendSessionItem(scope: t['scope'], date: t['created_at']);
+                      return _LegendSessionItem(
+                        scope: t['scope'] as String? ?? 'ELITE',
+                        date: t['created_at'] as String? ?? '',
+                      );
                     },
                   ),
                 ),
@@ -134,10 +137,7 @@ class _LegendSessionItem extends ConsumerWidget {
                     ),
                     const SizedBox(height: 24),
                     EliteMemberCardWidget(
-                      displayName: champion.displayName,
-                      division: champion.division ?? 'rookie',
-                      xp: 12500, // Mock XP for legend
-                      memberSince: 'JAN 2024',
+                      profile: champion,
                     ),
                     const SizedBox(height: 24),
                     Row(

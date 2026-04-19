@@ -11,10 +11,11 @@ import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/core/services/sound_service.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/core/models/chat_message.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class MatchTradeDetailScreen extends ConsumerStatefulWidget {
   const MatchTradeDetailScreen({required this.match, super.key});
-  final Match match;
+  final RivalaMatch match;
 
   @override
   ConsumerState<MatchTradeDetailScreen> createState() => _MatchTradeDetailScreenState();
@@ -37,7 +38,9 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(
-          'TRADER: ${widget.match.homeTeamName.toUpperCase()}'.truncate(20),
+          'TRADER: ${widget.match.homeTeamName.toUpperCase()}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, fontFamily: 'SpaceGrotesk', letterSpacing: 1),
         ),
       ),
@@ -164,7 +167,7 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('POSITION SHARED TO ${room.nameFr.toUpperCase()}'),
+            content: Text('POSITION SHARED TO ${(room.nameFr ?? "ROOM").toUpperCase()}'),
             backgroundColor: AppColors.primary,
           ),
         );
@@ -244,7 +247,7 @@ class _SellActionBox extends StatelessWidget {
             width: double.infinity,
             height: 56,
             child: ElevatedButton(
-              onPressed: () => onSell(position['id']),
+              onPressed: () => onSell(position['id'] as String),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,

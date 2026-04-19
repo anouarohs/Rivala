@@ -22,6 +22,7 @@ class AppColors {
 
   // Brand
   static const Color primary = Color(0xFF14E7B8); // Teal neon
+  static const Color secondary = Color(0xFF1FD5FF); // Cyan
   static const Color accent = Color(0xFF1FD5FF); // Cyan
   static const Color neonPurple = Color(0xFFA46EF0);
 

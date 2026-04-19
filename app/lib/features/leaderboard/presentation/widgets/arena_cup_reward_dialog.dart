@@ -147,7 +147,7 @@ class _RewardLootCard extends StatelessWidget {
             ),
           ],
         ),
-      ).animate().fadeIn(delay: delay).scale(delay: delay, curve: Curves.backOut).shimmer(delay: delay + 500.ms),
+      ).animate().fadeIn(delay: delay).scale(delay: delay, curve: Curves.easeOutBack).shimmer(delay: delay + 500.ms),
     );
   }
 }

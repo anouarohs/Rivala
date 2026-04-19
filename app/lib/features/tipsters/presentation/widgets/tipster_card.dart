@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/core/utils/performance_utils.dart';
 import 'follow_button.dart';
 
 class TipsterCard extends StatelessWidget {
@@ -13,7 +14,7 @@ class TipsterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isElite = tipster.isVerified || (tipster.winRate ?? 0) >= 0.75;
+    final bool isElite = tipster.isVerified || (tipster.winRateLifetime ?? 0) >= 0.75;
 
     return ArenaCard(
       margin: const EdgeInsets.only(bottom: 16),

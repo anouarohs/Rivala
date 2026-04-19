@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:rivala/features/auth/data/auth_notifier.dart';
 import '../providers/supabase_provider.dart';
 
 /// Service responsible for FCM token management and notification handling
@@ -12,8 +13,7 @@ class NotificationService {
   NotificationService(this._ref) {
     // Listen for auth state changes to update token when user logs in
     _ref.listen(authStateProvider, (previous, next) {
-      final session = next.value?.session;
-      if (session != null) {
+      if (next == AuthStep.success) {
         _updateToken();
       }
     });

@@ -3,19 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:ui';
-import 'dart:math' as math;
 
 import 'package:confetti/confetti.dart';
 import 'package:flutter/services.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/features/tipsters/presentation/widgets/follow_button.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_repository.dart';
-import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/features/profile/presentation/widgets/referral_card.dart';
-import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
@@ -138,7 +135,14 @@ class _UHDHeader extends StatelessWidget {
             
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: EliteMemberCardWidget(profile: profile),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                   EliteMemberCardWidget(profile: profile),
+                   const SizedBox(height: 16),
+                   _DivisionBadgeUHD(division: profile?.division as String?),
+                ],
+              ),
             ),
           ],
         ),

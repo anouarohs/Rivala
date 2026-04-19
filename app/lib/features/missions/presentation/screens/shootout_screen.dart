@@ -1,6 +1,13 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:rivala/features/missions/data/shootout_repository.dart';
+import 'package:rivala/features/auth/data/auth_notifier.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class ShootoutScreen extends ConsumerStatefulWidget {
   const ShootoutScreen({super.key});
@@ -78,7 +85,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
         _ballOffset = Offset.zero;
       });
       // Refresh stats
-      final user = ref.read(authNotifierProvider).user;
+      final user = ref.read(currentUserProvider);
       if (user != null) ref.invalidate(shootoutStatsProvider(user.id));
     }
   }
@@ -125,7 +132,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authNotifierProvider).user;
+    final user = ref.watch(currentUserProvider);
     final statsAsync = user != null ? ref.watch(shootoutStatsProvider(user.id)) : null;
 
     return Scaffold(

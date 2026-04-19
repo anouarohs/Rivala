@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/models/chat_message.dart';
-import '../../../core/models/chat_room.dart';
-import '../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/models/chat_message.dart';
+import 'package:rivala/core/models/chat_room.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/features/auth/data/auth_notifier.dart';
+import 'package:rivala/features/chat/data/chat_repository.dart';
 
 // ─── Repository ───────────────────────────────────────────────────────────────
 
@@ -485,14 +487,13 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
       final count = presenceState.length;
       
       final typing = <String>{};
-      presenceState.forEach((key, list) {
-        for (final presence in list) {
-          final payload = presence.payload;
+      for (final presence in presenceState) {
+        for (final payload in (presence as dynamic).payloads as List) {
           if (payload['is_typing'] == true) {
             typing.add(payload['user_id'] as String);
           }
         }
-      });
+      }
 
       state = state.copyWith(onlineCount: count, typingUsers: typing);
     });

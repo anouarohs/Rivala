@@ -3,11 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
+import 'package:confetti/confetti.dart';
+import 'dart:ui' as ui;
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/prediction.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/core/utils/performance_utils.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/store/presentation/widgets/booster_selector.dart';
 import 'package:rivala/features/store/data/store_repository.dart';
 

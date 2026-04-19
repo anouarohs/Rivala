@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
@@ -109,7 +110,7 @@ class AvatarRepository {
     required String packId,
     required int price,
   }) async {
-    final response = await _client.rpc('open_pack', params: {
+    final response = await _client.rpc<Map<String, dynamic>>('open_pack', params: {
       'u_id': userId,
       'pack_id': packId,
       'p_cost': price,
@@ -139,7 +140,7 @@ class AvatarRepository {
     required String avatarId,
     required int price,
   }) async {
-    await _client.rpc('unlock_avatar', params: {
+    await _client.rpc<void>('unlock_avatar', params: {
       'u_id': userId,
       'a_id': avatarId,
       'a_price': price,

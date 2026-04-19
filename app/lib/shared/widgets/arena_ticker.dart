@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/data/arena_pulse_provider.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class ArenaTickerWidget extends ConsumerStatefulWidget {
   const ArenaTickerWidget({super.key});
@@ -150,6 +151,6 @@ class _AvatarBubble extends StatelessWidget {
         ),
       ),
       child: avatarId.isEmpty ? const Icon(Icons.person, size: 10, color: Colors.white24) : null,
-    ).animate().fadeIn().scale(duration: 400.ms, curve: Curves.backOut);
+    ).animate().fadeIn().scale(duration: 400.ms, curve: Curves.easeOutBack);
   }
 }

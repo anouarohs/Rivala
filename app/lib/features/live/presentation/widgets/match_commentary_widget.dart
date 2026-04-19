@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/models/match_commentary.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
 class MatchCommentaryWidget extends StatelessWidget {

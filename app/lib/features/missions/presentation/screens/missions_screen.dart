@@ -13,6 +13,10 @@ import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
+final featureFlagProvider = Provider.family<AsyncValue<String?>, String>((ref, flag) {
+  return const AsyncData('false'); // Default to false for launch
+});
+
 class MissionsScreen extends ConsumerWidget {
   const MissionsScreen({super.key});
 

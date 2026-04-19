@@ -2,14 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/models/match.dart';
 
-final marketplaceRepositoryProvider = Provider((ref) => MarketplaceRepository(ref));
+final marketplaceRepositoryProvider = Provider<MarketplaceRepository>((ref) => MarketplaceRepository(ref));
 
 class MarketplaceRepository {
   final Ref _ref;
   MarketplaceRepository(this._ref);
 
   /// Fetch hot matches for trading (Matches with odds)
-  Future<List<Match>> getTradeableMatches() async {
+  Future<List<RivalaMatch>> getTradeableMatches() async {
     final supabase = _ref.read(supabaseClientProvider);
     final response = await supabase
         .from('matches')
@@ -19,22 +19,21 @@ class MarketplaceRepository {
         .order('kickoff_at', ascending: true)
         .limit(20);
     
-    return (response as List).map((m) => Match.fromJson(m)).toList();
+    return (response as List).map((m) => RivalaMatch.fromJson(m as Map<String, dynamic>)).toList();
   }
 
-  /// Execute a trade (Buy Shares)
   Future<Map<String, dynamic>> buyShares({
     required String matchId,
     required String outcome,
     required int coins,
   }) async {
     final supabase = _ref.read(supabaseClientProvider);
-    final response = await supabase.rpc('buy_match_shares', params: {
+    final response = await supabase.rpc<Map<String, dynamic>>('buy_match_shares', params: {
       'p_match_id': matchId,
       'p_outcome': outcome,
       'p_coins_to_invest': coins,
     });
-    return response as Map<String, dynamic>;
+    return response;
   }
 
   /// Execute a trade (Sell Shares)
@@ -42,10 +41,10 @@ class MarketplaceRepository {
     required String positionId,
   }) async {
     final supabase = _ref.read(supabaseClientProvider);
-    final response = await supabase.rpc('sell_match_shares', params: {
+    final response = await supabase.rpc<Map<String, dynamic>>('sell_match_shares', params: {
       'p_position_id': positionId,
     });
-    return response as Map<String, dynamic>;
+    return response;
   }
 
   /// Get active position for a match
@@ -105,6 +104,6 @@ final tradeHistoryProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
   return ref.watch(marketplaceRepositoryProvider).getTradeHistory();
 });
 
-final tradeableMatchesProvider = FutureProvider<List<Match>>((ref) {
+final tradeableMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
   return ref.watch(marketplaceRepositoryProvider).getTradeableMatches();
 });

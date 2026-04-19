@@ -1,10 +1,15 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
-
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/global_arena_hud.dart';
-import 'dart:async';
+import 'package:rivala/features/leaderboard/presentation/widgets/arena_cup_reward_dialog.dart';
 
 class TournamentHubScreen extends ConsumerStatefulWidget {
   const TournamentHubScreen({super.key});
@@ -160,7 +165,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                            Text('CLAIM YOUR REWARDS'.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 14)),
-                           const Text('SESSION TERMINÉE', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5, fontSize: 9, opacity: 0.8)),
+                           const Text('SESSION TERMINÉE', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5, fontSize: 9, color: Colors.white70)),
                         ],
                       ),
                     ),
@@ -259,7 +264,7 @@ class _PrizeCard extends StatelessWidget {
               child: Text(rank, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
             ),
             const SizedBox(height: 20),
-            Icon(badgeIcon, color: color, size: 48).animate(onPlay: (c) => c.repeat()).pulse(duration: 2.seconds),
+            Icon(badgeIcon, color: color, size: 48).animate(onPlay: (c) => c.repeat()).scale(duration: 1.seconds, begin: const Offset(1, 1), end: const Offset(1.1, 1.1), curve: Curves.easeInOut).then().scale(duration: 1.seconds, begin: const Offset(1.1, 1.1), end: const Offset(1, 1), curve: Curves.easeInOut),
             const SizedBox(height: 20),
             Text(title, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk')),
             Text(reward, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5)),

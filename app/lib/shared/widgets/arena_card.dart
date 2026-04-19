@@ -15,6 +15,8 @@ class ArenaCard extends StatelessWidget {
     this.height,
     this.width,
     this.onTap,
+    this.margin,
+    this.blur = 10.0,
   });
 
   final Widget child;
@@ -24,6 +26,8 @@ class ArenaCard extends StatelessWidget {
   final double? height;
   final double? width;
   final VoidCallback? onTap;
+  final EdgeInsetsGeometry? margin;
+  final double blur;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +37,7 @@ class ArenaCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        margin: margin,
         height: height,
         width: width,
         decoration: BoxDecoration(
@@ -48,7 +53,7 @@ class ArenaCard extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
             child: Container(
               padding: padding,
               decoration: BoxDecoration(

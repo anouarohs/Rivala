@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/theme/app_colors.dart';
-import '../data/moderation_repository.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/admin/data/moderation_repository.dart';
 import 'package:go_router/go_router.dart';
 
 class AdminDashboardScreen extends ConsumerWidget {
@@ -155,8 +155,8 @@ class _ReportCard extends ConsumerWidget {
   Future<void> _handleAction(BuildContext context, WidgetRef ref, String action, String reason) async {
     try {
       await ref.read(moderationRepositoryProvider).executeAction(
-        targetType: report['target_type'],
-        targetId: report['target_id'],
+        targetType: report['target_type'] as String? ?? 'unknown',
+        targetId: report['target_id'] as String? ?? 'unknown',
         actionType: action,
         reason: reason,
       );

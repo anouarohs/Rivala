@@ -41,7 +41,7 @@ class _FieldPainter extends CustomPainter {
 
     for (double y = 0; y < size.height + hexHeight; y += hexHeight * 0.75) {
       final isOdd = (y / (hexHeight * 0.75)).round() % 2 == 1;
-      final xOffset = isOdd ? hexWidth * 0.75 : 0;
+      final xOffset = isOdd ? hexWidth * 0.75 : 0.0;
 
       for (double x = -xOffset; x < size.width + hexWidth; x += hexWidth * 1.5) {
         _drawHexagon(canvas, Offset(x, y), hexRadius, paint);

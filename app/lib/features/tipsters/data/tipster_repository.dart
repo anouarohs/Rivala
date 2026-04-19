@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/models/tipster_profile.dart';
-import '../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class TipsterRepository {
   TipsterRepository(this._client);
@@ -15,7 +15,6 @@ class TipsterRepository {
     required String filter,
     int limit = 20,
   }) async {
-    final myId = _client.auth.currentUser?.id;
 
     dynamic query = _client.from('tipster_profiles').select('''
           *,
@@ -105,12 +104,12 @@ class TipsterRepository {
 
   /// Follow a tipster using atomic RPC.
   Future<void> followTipster(String tipsterId) async {
-    await _client.rpc('follow_tipster', params: {'p_tipster_id': tipsterId});
+    await _client.rpc<void>('follow_tipster', params: {'p_tipster_id': tipsterId});
   }
 
   /// Unfollow a tipster using atomic RPC.
   Future<void> unfollowTipster(String tipsterId) async {
-    await _client.rpc('unfollow_tipster', params: {'p_tipster_id': tipsterId});
+    await _client.rpc<void>('unfollow_tipster', params: {'p_tipster_id': tipsterId});
   }
 
   /// Helper to get IDs of tipsters I follow.

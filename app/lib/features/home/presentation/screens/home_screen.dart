@@ -441,7 +441,7 @@ class _CountryWarSection extends ConsumerWidget {
                 style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'JetBrainsMono'),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: GestureDetector(
                 onTap: () => context.push('/global-activity'),

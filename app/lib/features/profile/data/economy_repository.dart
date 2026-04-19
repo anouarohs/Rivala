@@ -11,10 +11,10 @@ class EconomyRepository {
   /// Returns a map with {success, amount, new_balance} or {success, message}
   Future<Map<String, dynamic>> claimDailyBonus(String userId) async {
     try {
-      final response = await _client.rpc('claim_daily_bonus', params: {
+      final response = await _client.rpc<Map<String, dynamic>>('claim_daily_bonus', params: {
         'u_id': userId,
       });
-      return Map<String, dynamic>.from(response);
+      return Map<String, dynamic>.from(response as Map);
     } catch (e) {
       return {'success': false, 'message': e.toString()};
     }
@@ -24,10 +24,10 @@ class EconomyRepository {
   /// Returns a map with {success, new_shield_count, new_balance}
   Future<Map<String, dynamic>> buyStreakShield(String userId) async {
     try {
-      final response = await _client.rpc('buy_streak_shield', params: {
+      final response = await _client.rpc<Map<String, dynamic>>('buy_streak_shield', params: {
         'u_id': userId,
       });
-      return Map<String, dynamic>.from(response);
+      return Map<String, dynamic>.from(response as Map);
     } catch (e) {
       return {'success': false, 'message': e.toString()};
     }

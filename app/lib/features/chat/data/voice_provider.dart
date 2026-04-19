@@ -40,7 +40,7 @@ class VoiceNotifier extends StateNotifier<VoiceRoomState> {
   VoiceNotifier(this._audioService) : super(VoiceRoomState());
 
   final AudioService _audioService;
-  final List<StreamSubscription> _subscriptions = [];
+  final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   void connect(String roomId) async {
     state = state.copyWith(connectionState: VoiceConnectionState.connecting);

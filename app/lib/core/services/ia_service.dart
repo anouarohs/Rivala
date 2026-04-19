@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:flutter/foundation.dart';
 
 abstract class IAService {
@@ -69,7 +69,7 @@ class MockIAService implements IAService {
     required String currentScore,
     required int minute,
   }) async {
-    await Future.delayed(const Duration(seconds: 1));
+    await Future<void>.delayed(const Duration(seconds: 1));
     return {
       'insight': "L'Arène analyse une domination de $homeTeam. Le momentum est en faveur de l'attaque.",
       'win_probability_home': 0.65,

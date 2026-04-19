@@ -2,7 +2,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:confetti/confetti.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/utils/performance_utils.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/store/data/store_repository.dart';
@@ -13,7 +15,7 @@ class StoreScreen extends ConsumerWidget {
   const StoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return ArenaScaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,

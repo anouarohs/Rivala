@@ -123,10 +123,6 @@ final coinBalanceProvider = FutureProvider<int>((ref) {
   return ref.watch(predictionRepositoryProvider).getCoinBalance();
 });
 
-/// Realtime coin balance stream.
-final watchCoinBalanceProvider = StreamProvider<int>((ref) {
-  return ref.watch(predictionRepositoryProvider).watchCoinBalance();
-});
 
 // ─── Submit notifier ──────────────────────────────────────────────────────────
 

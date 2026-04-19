@@ -77,6 +77,9 @@ class _MissionsListUHD extends ConsumerWidget {
           return Center(child: Text('missions.empty'.tr(), style: const TextStyle(color: AppColors.mutedForeground)));
         }
 
+        final wcFlagAsync = ref.watch(featureFlagProvider('WC2026_mode'));
+        final isWCMode = wcFlagAsync.valueOrNull == 'true';
+
         return RefreshIndicator(
           onRefresh: () async => ref.invalidate(missionsWithProgressProvider),
           color: AppColors.primary,
@@ -84,6 +87,10 @@ class _MissionsListUHD extends ConsumerWidget {
             slivers: [
               const SliverPadding(padding: EdgeInsets.only(top: 130)),
               SliverToBoxAdapter(child: _StreakBanner().animate().fadeIn(duration: 600.ms)),
+              if (isWCMode) ...[
+                const SliverPadding(padding: EdgeInsets.only(top: 24)),
+                const SliverToBoxAdapter(child: _WorldCupPromoBanner()),
+              ],
               const SliverPadding(padding: EdgeInsets.only(top: 24)),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -108,6 +115,71 @@ class _MissionsListUHD extends ConsumerWidget {
       loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
       error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.foreground))),
     );
+  }
+}
+
+class _WorldCupPromoBanner extends StatelessWidget {
+  const _WorldCupPromoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      height: 140,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF800000), Color(0xFFB00000)], // World Cup Maroon
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(color: const Color(0xFF800000).withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -20,
+            top: -20,
+            child: Opacity(
+              opacity: 0.2,
+              child: const Icon(Icons.public, size: 160, color: Colors.white),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    const Text('🏆', style: TextStyle(fontSize: 24)),
+                    const SizedBox(width: 12),
+                    Text(
+                      'QUEST TO 2026'.toUpperCase(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'SpaceGrotesk',
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Exclusive WC Missions Active! Earn special badges and double coins on qualification matches.',
+                  style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.normal),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 4.seconds, color: Colors.white10);
   }
 }
 

@@ -42,7 +42,12 @@ class _PackOpeningDialogState extends ConsumerState<PackOpeningDialog> with Tick
     _shakeController.stop();
 
     // Phase 2: Opening Logic
-    final result = await ref.read(avatarRepositoryProvider).openPack(widget.pack.id);
+    final userId = ref.read(supabaseClientProvider).auth.currentUser!.id;
+    final result = await ref.read(avatarRepositoryProvider).openPack(
+      userId: userId,
+      packId: widget.pack.id,
+      price: widget.pack.price,
+    );
     
     // Phase 3: Explosion
     HapticFeedback.heavyImpact();

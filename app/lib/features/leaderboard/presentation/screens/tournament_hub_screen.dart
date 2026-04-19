@@ -3,15 +3,55 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 
-class TournamentHubScreen extends ConsumerWidget {
+import 'package:rivala/shared/widgets/global_arena_hud.dart';
+import 'dart:async';
+
+class TournamentHubScreen extends ConsumerStatefulWidget {
   const TournamentHubScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TournamentHubScreen> createState() => _TournamentHubScreenState();
+}
+
+class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
+  late Timer _timer;
+  Duration _timeLeft = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _updateTimeLeft();
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => _updateTimeLeft());
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  void _updateTimeLeft() {
+    final now = DateTime.now();
+    // Calculate next Sunday at 23:59:59
+    int daysUntilSunday = DateTime.sunday - now.weekday;
+    if (daysUntilSunday < 0) daysUntilSunday += 7;
+    
+    final nextSunday = DateTime(now.year, now.month, now.day + daysUntilSunday, 23, 59, 59);
+    setState(() {
+      _timeLeft = nextSunday.difference(now);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final userId = ref.watch(currentUserProvider)?.id;
     final profileAsync = userId != null ? ref.watch(profileProvider(userId)) : null;
     final profile = profileAsync?.valueOrNull as TipsterProfile?;
     final divisionName = (profile?.divisionLabel ?? 'ELITE').toUpperCase();
+
+    final days = _timeLeft.inDays;
+    final hours = _timeLeft.inHours % 24;
+    final minutes = _timeLeft.inMinutes % 60;
 
     return ArenaScaffold(
       showBackButton: true,
@@ -41,6 +81,8 @@ class TournamentHubScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(24, 60, 24, 40),
                   child: Column(
                     children: [
+                      const GlobalArenaHud(),
+                      const SizedBox(height: 32),
                       const Icon(Icons.emoji_events_rounded, color: AppColors.primary, size: 80)
                           .animate(onPlay: (c) => c.repeat())
                           .shimmer(duration: 3.seconds),
@@ -86,11 +128,11 @@ class TournamentHubScreen extends ConsumerWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _HubTimerSegment(value: '02', label: 'JOURS'),
+                            _HubTimerSegment(value: days.toString().padLeft(2, '0'), label: 'JOURS'),
                             _HubTimerSeparator(),
-                            _HubTimerSegment(value: '14', label: 'HEURES'),
+                            _HubTimerSegment(value: hours.toString().padLeft(2, '0'), label: 'HEURES'),
                             _HubTimerSeparator(),
-                            _HubTimerSegment(value: '45', label: 'MINUTES'),
+                            _HubTimerSegment(value: minutes.toString().padLeft(2, '0'), label: 'MINUTES'),
                           ],
                         ),
                       ],

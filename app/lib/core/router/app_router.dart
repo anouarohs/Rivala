@@ -281,22 +281,57 @@ class _SupabaseAuthListenable extends ChangeNotifier {
     });
   }
 }
-class MainAppShell extends StatelessWidget {
+import 'package:rivala/features/profile/data/economy_repository.dart';
+import 'package:rivala/core/services/sound_service.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+
+class MainAppShell extends ConsumerStatefulWidget {
   const MainAppShell({required this.navigationShell, super.key});
   final StatefulNavigationShell navigationShell;
+
+  @override
+  ConsumerState<MainAppShell> createState() => _MainAppShellState();
+}
+
+class _MainAppShellState extends ConsumerState<MainAppShell> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkDailyBonus());
+  }
+
+  Future<void> _checkDailyBonus() async {
+    final supabase = ref.read(supabaseClientProvider);
+    final user = supabase.auth.currentUser;
+    if (user == null) return;
+
+    final economyRepo = ref.read(economyRepositoryProvider);
+    final result = await economyRepo.claimDailyBonus(user.id);
+
+    if (mounted && result['success'] == true) {
+      // Sound & Visual Rewards UHD (P62-D)
+      ref.read(soundServiceProvider).playSuccess();
+      
+      FloatingRewardOverlay.show(
+        context, 
+        amount: (result['amount'] as num).toInt(),
+        type: RewardType.coins,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: navigationShell,
+      body: widget.navigationShell,
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const ArenaTickerWidget(),
           ArenaBottomNav(
-            currentIndex: navigationShell.currentIndex,
-            onTap: (index) => navigationShell.goBranch(index),
+            currentIndex: widget.navigationShell.currentIndex,
+            onTap: (index) => widget.navigationShell.goBranch(index),
           ),
         ],
       ),

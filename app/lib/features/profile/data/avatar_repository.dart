@@ -103,15 +103,24 @@ class AvatarRepository {
     ];
   }
 
-  /// Simulate opening a pack and return a random avatar
-  Future<AvatarMetadata> openPack(String packId) async {
-    final avatars = getAvailableAvatars();
-    // Simulate some logic based on packId
-    if (packId == 'mythic_chest') {
-      final highTier = avatars.where((a) => a.rarity == 'mythic' || a.rarity == 'iconic' || a.rarity == 'epic').toList();
-      return (highTier..shuffle()).first;
+  /// Open a pack using coins via Supabase RPC (P62 Ground Truth)
+  Future<AvatarMetadata> openPack({
+    required String userId,
+    required String packId,
+    required int price,
+  }) async {
+    final response = await _client.rpc('open_pack', params: {
+      'u_id': userId,
+      'pack_id': packId,
+      'p_cost': price,
+    });
+
+    if (response['success'] != true) {
+      throw Exception(response['message'] ?? 'Échec de l''ouverture du pack');
     }
-    return (avatars..shuffle()).first;
+
+    final winId = response['avatar_id'] as String;
+    return getAvailableAvatars().firstWhere((a) => a.id == winId);
   }
 
   /// Fetch user's owned avatar IDs

@@ -13,6 +13,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import '../widgets/arena_podium_widget.dart';
 import '../widgets/tournament_banner.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
@@ -75,8 +76,6 @@ class LeaderboardScreen extends ConsumerWidget {
               ],
             ),
           ),
-        ],
-      ),
     );
   }
 }
@@ -97,7 +96,7 @@ class _LeaderboardList extends ConsumerWidget {
           return Center(child: Text('leaderboard.empty'.tr(), style: const TextStyle(color: AppColors.mutedForeground)));
         }
 
-        // Find my entry in the first 100
+        // Find my entry
         final myEntry = entries.firstWhere(
           (e) => e.userId == currentUser?.id, 
           orElse: () => LeaderboardEntry(userId: '', points: 0, rank: 999, displayName: 'ME', avatarId: null, division: 'rookie', picksCount: 0, winRate: 0, flag: '')
@@ -120,10 +119,10 @@ class _LeaderboardList extends ConsumerWidget {
                       ),
                     ),
 
-                  // Top 3 Header
+                  // Arena Podium Header
                   if (entries.length >= 3) 
                     SliverToBoxAdapter(
-                      child: _TopThree(entries: entries.take(3).toList())
+                      child: ArenaPodiumWidget(entries: entries.take(3).toList())
                           .animate()
                           .fadeIn(duration: 600.ms)
                           .slideY(begin: 0.1, end: 0),
@@ -207,73 +206,6 @@ class _StickyMyRankBar extends StatelessWidget {
         ),
       ),
     ).animate().slideY(begin: 1, end: 0, duration: 800.ms, curve: Curves.easeOutCubic);
-  }
-}
-
-class _TopThree extends StatelessWidget {
-  const _TopThree({required this.entries});
-  final List<LeaderboardEntry> entries;
-
-  @override
-  Widget build(BuildContext context) {
-    final first = entries[0];
-    final second = entries.length > 1 ? entries[1] : null;
-    final third = entries.length > 2 ? entries[2] : null;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (second != null) _PodiumItem(entry: second, rank: 2),
-          _PodiumItem(entry: first, rank: 1),
-          if (third != null) _PodiumItem(entry: third, rank: 3),
-        ],
-      ),
-    );
-  }
-}
-
-class _PodiumItem extends StatelessWidget {
-  const _PodiumItem({required this.entry, required this.rank});
-  final LeaderboardEntry entry;
-  final int rank;
-
-  @override
-  Widget build(BuildContext context) {
-    final double size = rank == 1 ? 100 : 75;
-    final color = rank == 1 ? AppColors.primary : (rank == 2 ? const Color(0xFFC0C0C0) : const Color(0xFFCD7F32));
-    
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withOpacity(0.3)),
-          ),
-          child: Text('#$rank', style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 11, fontFamily: 'JetBrainsMono')),
-        ),
-        const SizedBox(height: 12),
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            if (rank == 1)
-              Container(
-                width: size + 30,
-                height: size + 30,
-                decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [color.withOpacity(0.15), Colors.transparent])),
-              ).animate(onPlay: (c) => c.repeat()).scale(duration: 2.seconds, begin: const Offset(0.8, 0.8), curve: Curves.easeInOut),
-            RivalaAvatar(size: size, avatarId: entry.avatarId, division: entry.division ?? 'rookie'),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(entry.displayName.toUpperCase(), style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: rank == 1 ? 14 : 11, fontFamily: 'SpaceGrotesk', letterSpacing: 0.5)),
-        Text('${entry.points.toStringAsFixed(0)} PTS', style: TextStyle(color: color, fontSize: rank == 1 ? 12 : 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
-      ],
-    );
   }
 }
 

@@ -16,6 +16,8 @@ import 'package:rivala/features/profile/presentation/widgets/referral_card.dart'
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key, this.userId});
@@ -27,7 +29,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late ConfettiController _confettiController;
-  String? _lastDivision;
 
   @override
   void initState() {
@@ -46,9 +47,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final effectiveUserId = widget.userId ?? ref.watch(currentUserProvider)?.id;
 
     if (effectiveUserId == null) {
-      return Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(child: Text('profile.not_connected'.tr(), style: const TextStyle(color: Colors.white60))),
+      return ArenaScaffold(
+        body: Center(child: Text('profile.not_connected'.tr(), style: const TextStyle(color: AppColors.mutedForeground))),
       );
     }
 
@@ -56,25 +56,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final currentUserId = ref.watch(currentUserProvider)?.id;
     final isOwnProfile = effectiveUserId == currentUserId;
 
-    return Scaffold(
-      backgroundColor: Colors.black,
+    return ArenaScaffold(
       body: Stack(
         children: [
-          // Background Glow
-          Positioned(
-            top: -100,
-            child: Container(
-              width: MediaQuery.of(context).size.width,
-              height: 400,
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  colors: [AppColors.primary.withOpacity(0.15), Colors.transparent],
-                  radius: 1.0,
-                ),
-              ),
-            ),
-          ),
-
           asyncProfile.when(
             data: (profile) {
               return CustomScrollView(
@@ -92,7 +76,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 30),
                         if (isOwnProfile) _ActionListUHD(),
-                        const SizedBox(height: 100),
+                        const SizedBox(height: 150),
                       ]),
                     ),
                   ),
@@ -100,7 +84,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               );
             },
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-            error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.white))),
+            error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.foreground))),
           ),
 
           Align(
@@ -132,7 +116,7 @@ class _UHDHeader extends StatelessWidget {
     final displayName = (profile?.displayName as String?) ?? 'RIVAL';
 
     return SliverAppBar(
-      expandedHeight: 300,
+      expandedHeight: 320,
       pinned: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -140,49 +124,58 @@ class _UHDHeader extends StatelessWidget {
         background: Stack(
           alignment: Alignment.center,
           children: [
-            // Perspective Tilt Effect
-            Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.001)
-                ..rotateX(-0.1),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const SizedBox(height: 60),
-                  GestureDetector(
-                    onTap: () => context.push('/profile/avatar-shop'),
-                    child: RivalaAvatar(
-                      size: 100,
-                      avatarId: profile?.avatarId as String?,
-                      division: (profile?.division as String?) ?? 'rookie',
-                    ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
+            // Ambient Glow Layer
+            Positioned(
+              top: -50,
+              child: Container(
+                width: 200,
+                height: 200,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [AppColors.primary.withOpacity(0.1), Colors.transparent],
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    displayName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 26,
-                      fontFamily: 'SpaceGrotesk',
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    ((profile?.roleLabel as String?) ?? 'profile.member'.tr()).toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 11,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _DivisionBadgeUHD(division: profile?.division as String?),
-                ],
+                ),
               ),
+            ),
+            
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(height: 60),
+                GestureDetector(
+                  onTap: () => context.push('/store'), // Redirect to store for avatars
+                  child: RivalaAvatar(
+                    size: 110,
+                    avatarId: profile?.avatarId as String?,
+                    division: (profile?.division as String?) ?? 'rookie',
+                  ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  displayName.toUpperCase(),
+                  style: const TextStyle(
+                    color: AppColors.foreground,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 28,
+                    fontFamily: 'SpaceGrotesk',
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  ((profile?.roleLabel as String?) ?? 'profile.member'.tr()).toUpperCase(),
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 11,
+                    fontFamily: 'JetBrainsMono',
+                    letterSpacing: 2,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _DivisionBadgeUHD(division: profile?.division as String?),
+              ],
             ),
           ],
         ),
@@ -190,7 +183,7 @@ class _UHDHeader extends StatelessWidget {
       actions: [
         if (isOwnProfile)
           IconButton(
-            icon: const Icon(Icons.settings_outlined, color: Colors.white),
+            icon: const Icon(Icons.settings_outlined, color: AppColors.foreground),
             onPressed: () => context.push('/profile/settings'),
           ),
       ],
@@ -205,11 +198,11 @@ class _DivisionBadgeUHD extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: AppColors.surface3.withOpacity(0.1),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: AppColors.surfaceHover.withOpacity(0.5)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -219,9 +212,10 @@ class _DivisionBadgeUHD extends StatelessWidget {
           Text(
             (division ?? 'rookie').toUpperCase(),
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.foreground,
               fontSize: 10,
               fontWeight: FontWeight.w900,
+              fontFamily: 'JetBrainsMono',
               letterSpacing: 1.5,
             ),
           ),
@@ -242,51 +236,43 @@ class _UHDStatsGrid extends ConsumerWidget {
 
     return Row(
       children: [
-        Expanded(child: _StatBox(label: 'COINS', value: '$balance', icon: Icons.toll)),
+        Expanded(child: _StatBox(label: 'COINS', value: '$balance', icon: Icons.toll, color: Colors.amber)),
         const SizedBox(width: 12),
-        Expanded(child: _StatBox(label: 'XP', value: '${profile?.xp ?? 0}', icon: Icons.bolt)),
+        Expanded(child: _StatBox(label: 'XP', value: '${profile?.xp ?? 0}', icon: Icons.bolt, color: Colors.blue)),
         const SizedBox(width: 12),
-        Expanded(child: _StatBox(label: 'RANK', value: '#${profile?.globalRank ?? '—'}', icon: Icons.emoji_events)),
+        Expanded(child: _StatBox(label: 'RANK', value: '#${profile?.globalRank ?? '—'}', icon: Icons.emoji_events, color: AppColors.primary)),
       ],
     );
   }
 }
 
 class _StatBox extends StatelessWidget {
-  const _StatBox({required this.label, required this.value, required this.icon});
+  const _StatBox({required this.label, required this.value, required this.icon, required this.color});
   final String label;
   final String value;
   final IconData icon;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withOpacity(0.05)),
+    return ArenaCard(
+      padding: const EdgeInsets.all(16),
+      borderColor: color,
+      glowColor: color.withOpacity(0.05),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 18),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 18, fontFamily: 'JetBrainsMono'),
           ),
-          child: Column(
-            children: [
-              Icon(icon, color: AppColors.primary, size: 18),
-              const SizedBox(height: 8),
-              Text(
-                value,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, fontFamily: 'JetBrainsMono'),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: const TextStyle(color: Colors.white38, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1),
-              ),
-            ],
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'JetBrainsMono'),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -297,10 +283,11 @@ class _ActionListUHD extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
-        _ActionTileUHD(icon: Icons.track_changes, label: 'MISSIONS & OBJECTIVES', onTap: () => context.push('/profile/missions')),
+        _ActionTileUHD(icon: Icons.emoji_events, label: 'CLASSEMENT MONDIAL', onTap: () => context.push('/leaderboard'), isPremium: true),
+        _ActionTileUHD(icon: Icons.track_changes, label: 'MISSIONS & OBJECTIVES', onTap: () => context.push('/missions')),
         _ActionTileUHD(icon: Icons.history, label: 'PREDICTION HISTORY', onTap: () {}),
-        _ActionTileUHD(icon: Icons.face_outlined, label: 'AVATAR SHOP', onTap: () => context.push('/profile/avatar-shop'), isPremium: true),
-        _ActionTileUHD(icon: Icons.inventory_2_outlined, label: 'MY INVENTORY', onTap: () => context.push('/profile/inventory')),
+        _ActionTileUHD(icon: Icons.face_outlined, label: 'AVATAR SHOP', onTap: () => context.push('/store'), isPremium: true),
+        _ActionTileUHD(icon: Icons.inventory_2_outlined, label: 'MY INVENTORY', onTap: () => context.push('/store')),
         _ActionTileUHD(icon: Icons.share, label: 'REFER & EARN', onTap: () {}),
         const SizedBox(height: 20),
         _ActionTileUHD(icon: Icons.logout, label: 'SIGN OUT', color: AppColors.loss, onTap: () async => await ref.read(authRepositoryProvider).signOut()),
@@ -319,21 +306,21 @@ class _ActionTileUHD extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? Colors.white;
+    final c = color ?? AppColors.foreground;
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.02),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(icon, color: isPremium ? AppColors.primary : c.withOpacity(0.6), size: 20),
-        title: Text(
-          label,
-          style: TextStyle(color: c.withOpacity(0.9), fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ArenaCard(
+        padding: EdgeInsets.zero,
+        borderColor: isPremium ? AppColors.primary : AppColors.surfaceHover,
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(icon, color: isPremium ? AppColors.primary : c.withOpacity(0.6), size: 20),
+          title: Text(
+            label,
+            style: TextStyle(color: c.withOpacity(0.9), fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 0.5, fontFamily: 'SpaceGrotesk'),
+          ),
+          trailing: const Icon(Icons.chevron_right, color: AppColors.surfaceHover, size: 18),
         ),
-        trailing: const Icon(Icons.chevron_right, color: Colors.white10, size: 18),
       ),
     );
   }

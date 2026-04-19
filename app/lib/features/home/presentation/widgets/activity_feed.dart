@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/supabase_provider.dart';
+import '../../../../shared/widgets/arena_card.dart';
 
 // Provider for Activity Events
 final activityFeedProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
   
-  // Realtime stream of the partitioned table is tricky in Supabase Flutter, 
-  // typically we listen to the parent table 'activity_events' via postgres_changes.
   return supabase
       .from('activity_events')
       .stream(primaryKey: ['id'])
@@ -28,18 +28,46 @@ class ActivityFeed extends ConsumerWidget {
       data: (events) {
         if (events.isEmpty) return const SizedBox.shrink();
 
-        return Container(
-          height: 100,
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: events.length,
-            itemBuilder: (context, index) {
-              final e = events[index];
-              return _ActivityItem(event: e);
-            },
-          ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                  ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1.seconds, color: Colors.white),
+                  const SizedBox(width: 8),
+                  Text(
+                    'ARENA PULSE — LIVE'.toUpperCase(),
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      fontFamily: 'JetBrainsMono',
+                      letterSpacing: 2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              height: 110,
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: events.length,
+                itemBuilder: (context, index) {
+                  final e = events[index];
+                  return _ActivityItem(event: e, index: index);
+                },
+              ),
+            ),
+          ],
         );
       },
       loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator(color: AppColors.primary))),
@@ -49,8 +77,9 @@ class ActivityFeed extends ConsumerWidget {
 }
 
 class _ActivityItem extends StatelessWidget {
-  const _ActivityItem({required this.event});
+  const _ActivityItem({required this.event, required this.index});
   final Map<String, dynamic> event;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
@@ -63,54 +92,64 @@ class _ActivityItem extends StatelessWidget {
 
     switch (type) {
       case 'quiz_perfect':
-        text = 'Un utilisateur a réussi un Quiz Parfait !';
+        text = 'Perfect Quiz! Someone just hit 100%';
         icon = Icons.psychology;
         color = Colors.amber;
         break;
       case 'division_up':
-        text = 'Promotion ! Quelqu''un est monté en division ${meta['division'] ?? ''}';
+        text = 'Promotion! ${meta['username'] ?? 'User'} is now ${meta['division'] ?? 'Elite'}';
         icon = Icons.trending_up;
         color = Colors.blue;
         break;
       case 'prediction_win':
-        text = 'Grosse victoire ! Un utilisateur a gagné ${meta['amount'] ?? ''} Coins';
+        text = 'Big Win! ${meta['amount'] ?? ''} coins collected';
         icon = Icons.emoji_events;
-        color = Colors.green;
+        color = AppColors.primary;
         break;
       default:
-        text = 'Nouvelle activité sur Rivala !';
+        text = 'New activity in the Arena!';
     }
 
     return Container(
-      width: 200,
+      width: 240,
       margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 16),
-              const SizedBox(width: 8),
-              const Text('FLASH INFO', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.foreground, fontSize: 12, fontWeight: FontWeight.w600),
+      child: ArenaCard(
+        padding: const EdgeInsets.all(12),
+        borderColor: color.withOpacity(0.3),
+        glowColor: color.withOpacity(0.05),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: color, size: 16),
+                const SizedBox(width: 8),
+                Text(
+                  type.replaceAll('_', ' ').toUpperCase(),
+                  style: TextStyle(color: color.withOpacity(0.8), fontSize: 9, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+                ),
+                const Spacer(),
+                const Icon(Icons.bolt, color: Colors.white24, size: 14),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 10),
+            Expanded(
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.foreground,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  fontFamily: 'SpaceGrotesk',
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    );
+    ).animate().fadeIn(delay: (100 * index).ms).slideX(begin: 0.2, curve: Curves.easeOutCubic);
   }
 }

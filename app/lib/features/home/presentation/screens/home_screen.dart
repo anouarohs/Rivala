@@ -14,6 +14,8 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
 
 // -- Country War Provider --
 final countryWarProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
@@ -57,137 +59,135 @@ class HomeScreen extends ConsumerWidget {
     final liveAsync = ref.watch(liveMatchesProvider);
     final upcomingAsync = ref.watch(upcomingMatchesProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: AppColors.primary,
-          backgroundColor: AppColors.surface2,
-          onRefresh: () async {
-            ref.invalidate(liveMatchesProvider);
-            ref.invalidate(upcomingMatchesProvider);
-          },
-          child: CustomScrollView(
-            slivers: [
-              // App bar
-              SliverToBoxAdapter(
-                child: _RivalaAppBar(),
-              ),
-              const SliverToBoxAdapter(
-                child: ActivityFeed(),
-              ),
-              const SliverToBoxAdapter(
-                child: _CountryWarSection(),
-              ),
-              const SliverToBoxAdapter(
-                child: _MiniGameBanner(),
-              ),
-              const SliverToBoxAdapter(
-                child: _WheelBanner(),
-              ),
+    return ArenaScaffold(
+      body: RefreshIndicator(
+        color: AppColors.primary,
+        backgroundColor: AppColors.surface2,
+        onRefresh: () async {
+          ref.invalidate(liveMatchesProvider);
+          ref.invalidate(upcomingMatchesProvider);
+        },
+        child: CustomScrollView(
+          slivers: [
+            // App bar
+            SliverToBoxAdapter(
+              child: _RivalaAppBar(),
+            ),
+            const SliverToBoxAdapter(
+              child: ActivityFeed(),
+            ),
+            const SliverToBoxAdapter(
+              child: _CountryWarSection(),
+            ),
+            const SliverToBoxAdapter(
+              child: _MiniGameBanner(),
+            ),
+            const SliverToBoxAdapter(
+              child: _WheelBanner(),
+            ),
 
-              // Hero Banner
-              const SliverToBoxAdapter(
-                child: _HomeHero(),
-              ),
+            // Hero Banner
+            const SliverToBoxAdapter(
+              child: _HomeHero(),
+            ),
 
-              // Sponsored Hero Stand
-              const SliverToBoxAdapter(
-                child: StandHeroBanner(),
-              ),
+            // Sponsored Hero Stand
+            const SliverToBoxAdapter(
+              child: StandHeroBanner(),
+            ),
 
-              // Live matches section
-              liveAsync.when(
-                loading: () => const SliverToBoxAdapter(
-                  child: SizedBox(height: 0),
-                ),
-                error: (_, __) => const SliverToBoxAdapter(child: SizedBox()),
-                data: (liveMatches) {
-                  if (liveMatches.isEmpty) return const SliverToBoxAdapter(child: SizedBox());
-                  return SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SectionHeader(
-                          title: '🔴  ' + 'home.live_section'.tr(),
-                          trailing: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppColors.loss.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              '${liveMatches.length}',
-                              style: const TextStyle(
-                                color: AppColors.loss,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
+            // Live matches section
+            liveAsync.when(
+              loading: () => const SliverToBoxAdapter(
+                child: SizedBox(height: 0),
+              ),
+              error: (_, __) => const SliverToBoxAdapter(child: SizedBox()),
+              data: (liveMatches) {
+                if (liveMatches.isEmpty) return const SliverToBoxAdapter(child: SizedBox());
+                return SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SectionHeader(
+                        title: '🔴  ' + 'home.live_section'.tr(),
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.loss.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            '${liveMatches.length}',
+                            style: const TextStyle(
+                              color: AppColors.loss,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'JetBrainsMono',
                             ),
                           ),
                         ),
-                        ...liveMatches.map((m) => MatchCard(
-                              match: m,
-                              onTap: () => _openDetail(context, m.id),
-                            )),
-                      ],
-                    ),
-                  );
-                },
-              ),
-
-              // Upcoming matches section
-              upcomingAsync.when(
-                loading: () => const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                        strokeWidth: 2,
                       ),
+                      ...liveMatches.map((m) => MatchCard(
+                            match: m,
+                            onTap: () => _openDetail(context, m.id),
+                          )),
+                    ],
+                  ),
+                );
+              },
+            ),
+
+            // Upcoming matches section
+            upcomingAsync.when(
+              loading: () => const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.primary,
+                      strokeWidth: 2,
                     ),
                   ),
                 ),
-                error: (err, _) => SliverToBoxAdapter(
-                  child: _ErrorState(onRetry: () {
-                    ref.invalidate(upcomingMatchesProvider);
-                  }),
-                ),
-                data: (matches) {
-                  if (matches.isEmpty) {
-                    return const SliverToBoxAdapter(
-                      child: _EmptyState(),
-                    );
-                  }
-                  // Group by date
-                  final groupedMatches = _groupByDate(context, matches);
-                  return SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final dateKey = groupedMatches.keys.elementAt(index);
-                        final dayMatches = groupedMatches[dateKey]!;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SectionHeader(title: dateKey),
-                            ...dayMatches.map((m) => MatchCard(
-                                  match: m,
-                                  onTap: () => _openDetail(context, m.id),
-                                )),
-                          ],
-                        );
-                      },
-                      childCount: groupedMatches.length,
-                    ),
-                  );
-                },
               ),
+              error: (err, _) => SliverToBoxAdapter(
+                child: _ErrorState(onRetry: () {
+                  ref.invalidate(upcomingMatchesProvider);
+                }),
+              ),
+              data: (matches) {
+                if (matches.isEmpty) {
+                  return const SliverToBoxAdapter(
+                    child: _EmptyState(),
+                  );
+                }
+                // Group by date
+                final groupedMatches = _groupByDate(context, matches);
+                return SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final dateKey = groupedMatches.keys.elementAt(index);
+                      final dayMatches = groupedMatches[dateKey]!;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SectionHeader(title: dateKey),
+                          ...dayMatches.map((m) => MatchCard(
+                                match: m,
+                                onTap: () => _openDetail(context, m.id),
+                              )),
+                        ],
+                      );
+                    },
+                    childCount: groupedMatches.length,
+                  ),
+                );
+              },
+            ),
 
-              const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
-            ],
-          ),
+            const SliverPadding(padding: EdgeInsets.only(bottom: 150)),
+          ],
         ),
       ),
     );
@@ -205,17 +205,14 @@ class HomeScreen extends ConsumerWidget {
     for (final m in matches) {
       final kickoff = m.kickoffAt.toLocal();
       final String label;
-      final diff = DateTime(kickoff.year, kickoff.month, kickoff.day)
-          .difference(DateTime(now.year, now.month, now.day))
-          .inDays;
+      final diff = kickoff.difference(DateTime(now.year, now.month, now.day)).inDays;
 
       if (diff == 0) {
-        label = 'home.today'.tr();
+        label = 'home.today'.tr().toUpperCase();
       } else if (diff == 1) {
-        label = 'home.tomorrow'.tr();
+        label = 'home.tomorrow'.tr().toUpperCase();
       } else {
-        // Localized date using Intl (integrated with easy_localization)
-        label = DateFormat('E d MMM', EasyLocalization.of(context)!.locale.languageCode).format(kickoff);
+        label = DateFormat('E d MMM', EasyLocalization.of(context)!.locale.languageCode).format(kickoff).toUpperCase();
       }
 
       grouped.putIfAbsent(label, () => []).add(m);
@@ -231,20 +228,51 @@ class _RivalaAppBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final balanceAsync = ref.watch(watchCoinBalanceProvider);
     final balance = balanceAsync.valueOrNull ?? 0;
+    final liveMatchesAsync = ref.watch(watchLiveMatchesProvider);
+    final hasLive = liveMatchesAsync.valueOrNull?.isNotEmpty ?? false;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
       child: Row(
         children: [
-          const Text(
-            'RIVALA',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 4,
-              color: AppColors.primary,
-              fontFamily: 'SpaceGrotesk',
-            ),
+          Row(
+            children: [
+              const Text(
+                'RIVALA',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 4,
+                  color: AppColors.primary,
+                  fontFamily: 'SpaceGrotesk',
+                ),
+              ),
+              if (hasLive) ...[
+                const SizedBox(width: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.redAccent.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: Colors.redAccent.withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                      ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1.5.seconds, color: Colors.white),
+                      const SizedBox(width: 6),
+                      const Text(
+                        'LIVE',
+                        style: TextStyle(color: Colors.redAccent, fontSize: 9, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+                      ),
+                    ],
+                  ),
+                ).animate().fadeIn().slideX(begin: -0.2),
+              ],
+            ],
           ),
           const Spacer(),
           _CoinBalanceChip(balance: balance),
@@ -320,13 +348,14 @@ class _EmptyState extends StatelessWidget {
             style: const TextStyle(
               color: AppColors.foreground,
               fontSize: 16,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w900,
+              fontFamily: 'SpaceGrotesk',
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'home.empty_matches_subtitle'.tr(),
-            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 13),
+            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 13, fontWeight: FontWeight.w500),
             textAlign: TextAlign.center,
           ),
         ],
@@ -351,8 +380,8 @@ class _HomeHero extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.2),
-            blurRadius: 20,
+            color: AppColors.primary.withOpacity(0.1),
+            blurRadius: 30,
             offset: const Offset(0, 10),
           ),
         ],
@@ -365,7 +394,7 @@ class _HomeHero extends StatelessWidget {
             begin: Alignment.bottomRight,
             end: Alignment.topLeft,
             colors: [
-              Colors.black.withOpacity(0.8),
+              AppColors.background.withOpacity(0.8),
               Colors.transparent,
             ],
           ),
@@ -375,17 +404,17 @@ class _HomeHero extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Text(
-              'home.hero_title'.tr(),
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 24),
+              'home.hero_title'.tr().toUpperCase(),
+              style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 24, fontFamily: 'SpaceGrotesk', letterSpacing: 1),
             ),
             Text(
               'home.hero_subtitle'.tr(),
-              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
+              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 1),
             ),
           ],
         ),
       ),
-    );
+    ).animate().fadeIn(duration: 600.ms).scale(begin: const Offset(0.95, 0.95));
   }
 }
 
@@ -406,12 +435,12 @@ class _CountryWarSection extends ConsumerWidget {
             SectionHeader(
               title: '📊  ' + 'home.country_war'.tr(),
               trailing: Text(
-                'home.weekly_ranking'.tr(),
-                style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11, fontWeight: FontWeight.w600),
+                'home.weekly_ranking'.tr().toUpperCase(),
+                style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'JetBrainsMono'),
               ),
             ),
             SizedBox(
-              height: 70,
+              height: 90,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -446,41 +475,39 @@ class _CountryWarItem extends StatelessWidget {
     final flag = _getEmojiFlag(code);
 
     return Container(
-      width: 140,
+      width: 150,
       margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primary.withOpacity(0.1)),
-      ),
-      child: Row(
-        children: [
-          Text('$flag', style: const TextStyle(fontSize: 20)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  _getCountryName(code),
-                  style: const TextStyle(color: AppColors.foreground, fontSize: 13, fontWeight: FontWeight.w800),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  '${points.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]} ')} pts',
-                  style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w600),
-                ),
-              ],
+      child: ArenaCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        borderColor: rank == 1 ? AppColors.primary : AppColors.surfaceHover,
+        child: Row(
+          children: [
+            Text('$flag', style: const TextStyle(fontSize: 20)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _getCountryName(code),
+                    style: const TextStyle(color: AppColors.foreground, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    '${points.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]} ')} pts',
+                    style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Text(
-            '#$rank',
-            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold),
-          ),
-        ],
+            Text(
+              '#$rank',
+              style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -520,16 +547,17 @@ class _ErrorState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'common.connection_error'.tr(),
-            style: const TextStyle(color: AppColors.foreground, fontSize: 16),
+            style: const TextStyle(color: AppColors.foreground, fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           ElevatedButton(
             onPressed: onRetry,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.background,
+              foregroundColor: Colors.black,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text('common.retry'.tr()),
+            child: Text('common.retry'.tr(), style: const TextStyle(fontWeight: FontWeight.w900)),
           ),
         ],
       ),
@@ -543,9 +571,9 @@ class _MiniGameBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => context.push('/profile/shootout'),
+      onTap: () => context.push('/missions/shootout'),
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         height: 120,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
@@ -593,7 +621,8 @@ class _MiniGameBanner extends StatelessWidget {
                           style: const TextStyle(
                             color: Colors.white70,
                             fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
                           ),
                         ),
                       ],
@@ -620,7 +649,7 @@ class _WheelBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => context.push('/profile/wheel'),
+      onTap: () => context.push('/missions/wheel'),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         height: 120,
@@ -673,7 +702,8 @@ class _WheelBanner extends StatelessWidget {
                           style: const TextStyle(
                             color: Colors.white70,
                             fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
                           ),
                         ),
                       ],

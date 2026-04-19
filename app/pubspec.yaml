@@ -1,7 +1,7 @@
 name: rivala
 description: Le réseau social foot où les rivaux se mesurent
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0-beta.1+1
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

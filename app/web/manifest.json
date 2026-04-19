@@ -1,11 +1,11 @@
 {
-    "name": "rivala",
-    "short_name": "rivala",
+    "name": "Rivala — Pro Football Analytics",
+    "short_name": "Rivala",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#010810",
+    "theme_color": "#00F5A0",
+    "description": "Dominez l'Arène Sociale du Football UHD. Prédictions, Analytics et Compétition Mondiale.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

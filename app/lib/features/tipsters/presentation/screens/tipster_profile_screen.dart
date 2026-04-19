@@ -1,11 +1,16 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
-import 'package:rivala/shared/widgets/stat_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import '../widgets/tipster_profit_chart.dart';
+import '../widgets/tipster_activity_heatmap.dart';
 
 class TipsterProfileScreen extends ConsumerStatefulWidget {
   const TipsterProfileScreen({required this.userId, super.key});
@@ -27,7 +32,6 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
       } else {
         await repo.followTipster(tipster.userId);
       }
-      // Refresh the profile data
       ref.invalidate(tipsterProfileProvider(widget.userId));
     } finally {
       setState(() => _isFollowingLoading = false);
@@ -38,22 +42,23 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
   Widget build(BuildContext context) {
     final tipsterAsync = ref.watch(tipsterProfileProvider(widget.userId));
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return ArenaScaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        flexibleSpace: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(color: AppColors.background.withOpacity(0.5)),
+          ),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.foreground),
+          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
           onPressed: () => context.pop(),
         ),
-        title: const Text(
-          'Profil Tipster',
-          style: TextStyle(
-            color: AppColors.foreground,
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
+        title: Text(
+          'ANALYTICS HUB'.toUpperCase(),
+          style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'SpaceGrotesk', letterSpacing: 2),
         ),
         centerTitle: true,
       ),
@@ -63,14 +68,18 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
             : SingleChildScrollView(
                 child: Column(
                   children: [
+                    const SizedBox(height: 100),
                     _buildHero(tipster),
                     const SizedBox(height: 24),
                     _buildStats(tipster),
+                    const SizedBox(height: 24),
+                    _buildDeepMuseSection(tipster),
                     const SizedBox(height: 24),
                     _buildActions(tipster),
                     const SizedBox(height: 32),
                     _buildRecentPicksHeader(),
                     _buildRecentPicksList(tipster),
+                    const SizedBox(height: 120),
                   ],
                 ),
               ),
@@ -85,72 +94,50 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         children: [
-          CircleAvatar(
-            radius: 50,
-            backgroundColor: AppColors.surface,
-            backgroundImage: tipster.avatarUrl != null ? NetworkImage(tipster.avatarUrl!) : null,
-            child: tipster.avatarUrl == null
-                ? const Icon(Icons.person, size: 50, color: AppColors.mutedForeground)
-                : null,
-          ),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.primary.withOpacity(0.5), width: 2),
+            ),
+            child: CircleAvatar(
+              radius: 46,
+              backgroundColor: AppColors.surface,
+              backgroundImage: tipster.avatarUrl != null ? NetworkImage(tipster.avatarUrl!) : null,
+              child: tipster.avatarUrl == null
+                  ? const Icon(Icons.person, size: 50, color: AppColors.mutedForeground)
+                  : null,
+            ),
+          ).animate().scale(delay: 200.ms, curve: Curves.easeOutBack),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                tipster.displayName,
-                style: const TextStyle(
-                  color: AppColors.foreground,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                ),
+                tipster.displayName.toUpperCase(),
+                style: const TextStyle(color: AppColors.foreground, fontSize: 22, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk', letterSpacing: 1),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
               Text(tipster.flag, style: const TextStyle(fontSize: 18)),
               if (tipster.isVerified) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 const Icon(Icons.verified, color: AppColors.primary, size: 20),
               ],
             ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            '@${tipster.username}',
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
-              fontSize: 14,
-            ),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
               color: _getDivisionColor(tipster.division ?? 'rookie').withOpacity(0.1),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _getDivisionColor(tipster.division ?? 'rookie').withOpacity(0.5)),
+              border: Border.all(color: _getDivisionColor(tipster.division ?? 'rookie').withOpacity(0.3)),
             ),
             child: Text(
               tipster.divisionLabel.toUpperCase(),
-              style: TextStyle(
-                color: _getDivisionColor(tipster.division ?? 'rookie'),
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-              ),
+              style: TextStyle(color: _getDivisionColor(tipster.division ?? 'rookie'), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 2, fontFamily: 'JetBrainsMono'),
             ),
           ),
-          if (tipster.pitch != null) ...[
-            const SizedBox(height: 16),
-            Text(
-              tipster.pitch!,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.secondaryForeground,
-                fontSize: 14,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -159,33 +146,69 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
   Widget _buildStats(TipsterProfile tipster) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            Expanded(child: _StatisticTile(label: 'ROI 30D', value: tipster.roiDisplay, color: AppColors.primary)),
+            VerticalDivider(color: Colors.white.withOpacity(0.1), width: 1, indent: 10, endIndent: 10),
+            Expanded(child: _StatisticTile(label: 'WIN RATE', value: tipster.winRateDisplay, color: AppColors.profit)),
+            VerticalDivider(color: Colors.white.withOpacity(0.1), width: 1, indent: 10, endIndent: 10),
+            Expanded(child: _StatisticTile(label: 'FOLLOWERS', value: '${tipster.followersCount}', color: Colors.blueAccent)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDeepMuseSection(TipsterProfile tipster) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
         children: [
-          Expanded(
-            child: StatCard(
-              label: 'stat_card.win_rate'.tr(),
-              value: tipster.winRateDisplay,
-              color: AppColors.profit,
-              icon: Icons.trending_up,
+          // 1. Profit Analysis
+          ArenaCard(
+            padding: const EdgeInsets.all(20),
+            borderColor: AppColors.primary.withOpacity(0.2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('PROFIT EVOLUTION (30D)', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5, fontFamily: 'JetBrainsMono')),
+                    Text(tipster.roiDisplay, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: 12, fontFamily: 'JetBrainsMono')),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                const TipsterProfitChart(history: 'WWLWWWWDWWLW'),
+                const SizedBox(height: 12),
+                const Align(
+                  alignment: Alignment.centerRight,
+                  child: Text('LIVE DATA SYNC', style: TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: StatCard(
-              label: 'stat_card.total_picks'.tr(),
-              value: '${tipster.totalPicks}',
-              color: AppColors.primary,
-              icon: Icons.sports_soccer,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: StatCard(
-              label: 'stat_card.streak'.tr(),
-              value: '${tipster.currentStreak}',
-              subLabel: 'En cours',
-              color: AppColors.warning,
-              icon: Icons.fireplace,
+          const SizedBox(height: 16),
+          // 2. Consistency & Activity
+          ArenaCard(
+            padding: const EdgeInsets.all(20),
+            borderColor: Colors.blueAccent.withOpacity(0.1),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('CONSISTENCY HEATMAP', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5, fontFamily: 'JetBrainsMono')),
+                const SizedBox(height: 20),
+                const Center(child: TipsterActivityHeatmap()),
+                const SizedBox(height: 16),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Last activity: 2h ago', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontStyle: FontStyle.italic)),
+                    Text('HIGH VOLUME', style: TextStyle(color: Colors.blueAccent, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
@@ -195,60 +218,40 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
 
   Widget _buildActions(TipsterProfile tipster) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           Expanded(
             child: ElevatedButton(
               onPressed: _isFollowingLoading ? null : () => _toggleFollow(tipster),
               style: ElevatedButton.styleFrom(
-                backgroundColor: tipster.isFollowedByMe ? AppColors.surface : AppColors.primary,
+                backgroundColor: tipster.isFollowedByMe ? AppColors.surface2 : AppColors.primary,
                 foregroundColor: tipster.isFollowedByMe ? AppColors.foreground : AppColors.background,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                elevation: 0,
               ),
               child: _isFollowingLoading
                   ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : Text(
-                      tipster.isFollowedByMe ? 'SUIVI' : 'SUIVRE',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      (tipster.isFollowedByMe ? 'STOP FOLLOWING' : 'ENTER ARENA — FOLLOW').toUpperCase(),
+                      style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 12),
                     ),
             ),
           ),
-          if (tipster.telegramUrl != null || tipster.whatsappUrl != null) ...[
-            const SizedBox(width: 12),
-            _buildSocialChip(Icons.send, AppColors.primary),
-          ],
         ],
       ),
     );
   }
 
-  Widget _buildSocialChip(IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
-      ),
-      child: Icon(icon, color: color, size: 24),
-    );
-  }
-
   Widget _buildRecentPicksHeader() {
     return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      padding: EdgeInsets.fromLTRB(24, 40, 24, 16),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
-          'DERNIÈRES PRÉDICTIONS',
-          style: TextStyle(
-            color: AppColors.mutedForeground,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
-          ),
+          'HISTORIQUE DE COMBAT',
+          style: TextStyle(color: AppColors.mutedForeground, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 2, fontFamily: 'JetBrainsMono'),
         ),
       ),
     );
@@ -256,26 +259,43 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
 
   Widget _buildRecentPicksList(TipsterProfile tipster) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Column(
-        children: [
-          _WLDRow(history: 'WWLWWWWDWW'),
-          const SizedBox(height: 12),
-          const Text(
-            'Performance des 10 derniers défis',
-            style: TextStyle(
-              color: AppColors.mutedForeground,
-              fontSize: 12,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: _WLDRow(history: 'WWLWWWWDWW'),
+    );
+  }
+
+  Color _getDivisionColor(String division) {
+    switch (division) {
+      case 'rookie': return const Color(0xFF78848F);
+      case 'starter': return const Color(0xFF3B82F6);
+      case 'captain': return const Color(0xFF10B981);
+      case 'ultra': return const Color(0xFF7C3AED);
+      case 'elite': return const Color(0xFFD4AF37);
+      case 'legend': return const Color(0xFFBE123C);
+      case 'icon': return const Color(0xFFD4AF37);
+      default: return AppColors.mutedForeground;
+    }
+  }
+}
+
+class _StatisticTile extends StatelessWidget {
+  const _StatisticTile({required this.label, required this.value, required this.color});
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(value, style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1)),
+      ],
     );
   }
 }
 
-// Re-using same style as TipsterCard
 class _WLDRow extends StatelessWidget {
   const _WLDRow({required this.history});
   final String history;
@@ -294,45 +314,24 @@ class _WLDRow extends StatelessWidget {
         }
         
         return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 3),
-          width: 24,
-          height: 24,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          width: 28,
+          height: 28,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: color.withOpacity(0.3), width: 1),
+            color: color.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: color.withOpacity(0.2), width: 1.5),
           ),
           alignment: Alignment.center,
           child: Text(
             char.toUpperCase(),
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
-              fontSize: 12,
-              fontWeight: FontWeight.w900,
-              color: color,
-            ),
+            style: TextStyle(fontFamily: 'JetBrainsMono', fontSize: 12, fontWeight: FontWeight.w900, color: color),
           ),
         );
       }).toList(),
     );
   }
 }
-
-  Color _getDivisionColor(String division) {
-    switch (division) {
-      case 'rookie': return const Color(0xFF78848F);
-      case 'starter': return const Color(0xFF3B82F6);
-      case 'captain': return const Color(0xFF10B981);
-      case 'ultra': return const Color(0xFF7C3AED);
-      case 'elite': return const Color(0xFFD4AF37);
-      case 'legend': return const Color(0xFFBE123C);
-      case 'icon': return const Color(0xFFD4AF37);
-      default: return AppColors.mutedForeground;
-    }
-  }
-}
-
-// ─── Data Provider ────────────────────────────────────────────────────────────
 
 final tipsterProfileProvider = FutureProvider.family<TipsterProfile?, String>((ref, userId) {
   return ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId);

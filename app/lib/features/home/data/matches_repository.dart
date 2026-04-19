@@ -138,3 +138,16 @@ final watchMatchProvider = StreamProvider.family<RivalaMatch, String>((ref, matc
 final watchLiveMatchesProvider = StreamProvider<List<RivalaMatch>>((ref) {
   return ref.watch(matchesRepositoryProvider).watchLiveMatches();
 });
+
+final matchCommentaryProvider = FutureProvider.family<List<MatchCommentary>, String>((ref, matchId) async {
+  // Simulate network latency
+  await Future.delayed(const Duration(milliseconds: 500));
+  
+  return [
+    const MatchCommentary(minute: 45, text: "L'ambiance monte d'un cran dans l'Arène ! Le public pousse fort."),
+    const MatchCommentary(minute: 38, text: "Pression intense de l'équipe à domicile. La défense adverse tient bon.", isCritical: true),
+    const MatchCommentary(minute: 32, text: "Le milieu de terrain est une véritable zone de guerre tactique."),
+    const MatchCommentary(minute: 25, text: "Double parade magistrale ! Le gardien est en feu ce soir.", isCritical: true),
+    const MatchCommentary(minute: 15, text: "Premières escarmouches, le rythme est déjà très élevé."),
+  ];
+});

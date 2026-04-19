@@ -129,3 +129,23 @@ class RivalaMatch {
     );
   }
 }
+
+class MatchCommentary {
+  const MatchCommentary({
+    required this.minute,
+    required this.text,
+    this.isCritical = false,
+  });
+
+  final int minute;
+  final String text;
+  final bool isCritical;
+
+  factory MatchCommentary.fromJson(Map<String, dynamic> json) {
+    return MatchCommentary(
+      minute: json['minute'] as int,
+      text: json['text'] as String,
+      isCritical: json['is_critical'] as bool? ?? false,
+    );
+  }
+}

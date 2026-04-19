@@ -11,6 +11,7 @@ import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import '../widgets/ia_analyst_card.dart';
+import '../widgets/match_commentary_widget.dart';
 
 class MatchDetailScreen extends ConsumerWidget {
   const MatchDetailScreen({super.key, required this.matchId});
@@ -313,6 +314,18 @@ class _MatchInfoSection extends StatelessWidget {
             ),
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
             error: (err, _) => Center(child: Text('Erreur Analytics: $err')),
+          ),
+          const SizedBox(height: 32),
+
+          _SectionTitle(title: 'LIVE HEAT COMMENTARY'),
+          const SizedBox(height: 16),
+          ref.watch(matchCommentaryProvider(match.id)).when(
+            data: (commentaries) => ArenaCard(
+              padding: const EdgeInsets.all(24),
+              child: MatchCommentaryWidget(commentaries: commentaries),
+            ),
+            loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator(color: AppColors.primary))),
+            error: (err, _) => Center(child: Text('Erreur Commentaires: $err')),
           ),
           const SizedBox(height: 32),
 

@@ -17,6 +17,7 @@ import 'package:rivala/core/models/match.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_map_widget.dart';
 
 // -- Country War Provider --
 final countryWarProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
@@ -440,6 +441,11 @@ class _CountryWarSection extends ConsumerWidget {
                 style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'JetBrainsMono'),
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: ArenaMapWidget(),
+            ),
+            const SizedBox(height: 20),
             SizedBox(
               height: 90,
               child: ListView.builder(

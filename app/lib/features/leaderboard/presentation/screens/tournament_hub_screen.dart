@@ -1,0 +1,226 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+
+class TournamentHubScreen extends StatelessWidget {
+  const TournamentHubScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ArenaScaffold(
+      showBackButton: true,
+      body: Stack(
+        children: [
+          // 1. Glory Background Glow
+          Positioned(
+            top: -100,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 400,
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  colors: [AppColors.primary.withOpacity(0.15), Colors.transparent],
+                  radius: 1.2,
+                ),
+              ),
+            ),
+          ),
+
+          CustomScrollView(
+            slivers: [
+              // 2. Header: Arena Cup Title
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 60, 24, 40),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.emoji_events_rounded, color: AppColors.primary, size: 80)
+                          .animate(onPlay: (c) => c.repeat())
+                          .shimmer(duration: 3.seconds),
+                      const SizedBox(height: 16),
+                      Text(
+                        'WEEKLY ARENA CUP'.toUpperCase(),
+                        style: const TextStyle(
+                          color: AppColors.foreground,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          fontFamily: 'SpaceGrotesk',
+                          letterSpacing: 2,
+                        ),
+                      ),
+                      Text(
+                        'DIVISION : DIAMOND ELITE'.toUpperCase(),
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          fontFamily: 'JetBrainsMono',
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // 3. Grand Countdown
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: ArenaCard(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'FIN DE LA SESSION DANS',
+                          style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _HubTimerSegment(value: '02', label: 'JOURS'),
+                            _HubTimerSeparator(),
+                            _HubTimerSegment(value: '14', label: 'HEURES'),
+                            _HubTimerSeparator(),
+                            _HubTimerSegment(value: '45', label: 'MINUTES'),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // 4. Prizes Section
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 48, 24, 16),
+                  child: Text(
+                    'RÉCOMPENSES DE STATUT'.toUpperCase(),
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 2,
+                      fontFamily: 'JetBrainsMono',
+                    ),
+                  ),
+                ),
+              ),
+
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 240,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    children: [
+                      _PrizeCard(
+                        rank: 'TOP 1',
+                        title: 'CHELICE D\'OR',
+                        reward: '50 000 COINS',
+                        badgeIcon: Icons.workspace_premium,
+                        color: AppColors.primary,
+                      ),
+                      _PrizeCard(
+                        rank: 'TOP 10',
+                        title: 'ÉPÉE D\'ARGENT',
+                        reward: '15 000 COINS',
+                        badgeIcon: Icons.auto_awesome,
+                        color: const Color(0xFFC0C0C0),
+                      ),
+                      _PrizeCard(
+                        rank: 'TOP 50',
+                        title: 'BOUCLIER BRONZE',
+                        reward: '5 000 COINS',
+                        badgeIcon: Icons.military_tech,
+                        color: const Color(0xFFCD7F32),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SliverPadding(padding: EdgeInsets.only(bottom: 60)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrizeCard extends StatelessWidget {
+  const _PrizeCard({
+    required this.rank,
+    required this.title,
+    required this.reward,
+    required this.badgeIcon,
+    required this.color,
+  });
+
+  final String rank;
+  final String title;
+  final String reward;
+  final IconData badgeIcon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 180,
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      child: ArenaCard(
+        borderColor: color.withOpacity(0.3),
+        glowColor: color.withOpacity(0.05),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+              child: Text(rank, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+            ),
+            const SizedBox(height: 20),
+            Icon(badgeIcon, color: color, size: 48).animate(onPlay: (c) => c.repeat()).pulse(duration: 2.seconds),
+            const SizedBox(height: 20),
+            Text(title, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk')),
+            Text(reward, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HubTimerSegment extends StatelessWidget {
+  const _HubTimerSegment({required this.value, required this.label});
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(value, style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
+      ],
+    );
+  }
+}
+
+class _HubTimerSeparator extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16),
+      child: Text(':', style: TextStyle(color: AppColors.mutedForeground, fontSize: 24, fontWeight: FontWeight.w900)),
+    );
+  }
+}

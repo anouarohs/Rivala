@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
@@ -8,7 +9,9 @@ class TournamentBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ArenaCard(
+    return GestureDetector(
+      onTap: () => context.push('/tournament-hub'),
+      child: ArenaCard(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       borderColor: AppColors.primary.withOpacity(0.5),
       glowColor: AppColors.primary.withOpacity(0.1),

@@ -84,6 +84,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const HallOfFameScreen(),
       ),
       GoRoute(
+        path: '/tournament-hub',
+        builder: (context, state) => const TournamentHubScreen(),
+      ),
+      GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),
         routes: [

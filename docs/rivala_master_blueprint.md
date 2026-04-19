@@ -142,7 +142,11 @@ L'Arène Rivala est désormais le summum du Prestige Footballistique Digital. Ch
 ## Phase P60 — Arena Social Pulse (Ticker v2) ✅
 - **Pulse Bubbles** : Incarnation humaine du flux via les micro-avatars des membres.
 - **Pulse Glow** : Effets de pulsation lumineuse UHD pour les événements sociaux.
-- **V2 Expansion Cycle 1** : Cycle de prestige social et analytique officiellement scellé.
+
+## Phase P61 — The Arena Marketplace ✅
+- **Booster Packs** : Système d'acquisition cinématique avec packs régionaux et légendaires.
+- **Pack Opening Sequence** : Climax multisensoriel UHD (Vibration, Explosion, Révélation).
+- **Luxury Economy** : Interface de place de marché de prestige avec raretés "MYTHIC".
 
 ---
-**L'Arène Rivala (v2.2.7) est désormais scellée. Le pouls est vivant, l'identité est souveraine et la vision est totale.** 🏆⚽🔥✨
+**L'Arène Rivala (v2.2.8) est désormais scellée. L'économie est souveraine, le pouls est vivant et la vision est totale.** 🏆⚽🔥✨

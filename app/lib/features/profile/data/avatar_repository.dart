@@ -3,6 +3,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 
+/// Data class representing a Booster Pack in the marketplace
+class BoosterPack {
+  const BoosterPack({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.imageAsset,
+    required this.rarity, // 'classic', 'elite', 'legend'
+    required this.description,
+  });
+
+  final String id;
+  final String name;
+  final int price;
+  final String imageAsset;
+  final String rarity;
+  final String description;
+}
+
 /// Data class representing an Avatar available in the shop/system
 class AvatarMetadata {
   const AvatarMetadata({
@@ -23,6 +42,7 @@ class AvatarMetadata {
 
   Color get auraColor {
     return switch (rarity) {
+      'mythic' => const Color(0xFFFF3CAC), // Neon Pink/Purple
       'iconic' => const Color(0xFFFFD700), // Gold
       'epic' => const Color(0xFFA335EE), // Purple
       'rare' => const Color(0xFF0070DD), // Blue
@@ -49,7 +69,49 @@ class AvatarRepository {
       
       // Special
       const AvatarMetadata(id: 'wall_keeper', name: 'Wall Keeper', category: 'classic', price: 5000, rarity: 'iconic', description: 'Le protecteur légendaire du temple Rivala.'),
+      const AvatarMetadata(id: 'arena_oracle', name: 'L''Oracle d''Or', category: 'classic', price: 10000, rarity: 'mythic', description: 'Celui qui voit l''issue de chaque bataille.'),
     ];
+  }
+
+  /// Fetch available booster packs
+  List<BoosterPack> getAvailablePacks() {
+    return [
+      const BoosterPack(
+        id: 'starter_pack',
+        name: 'STARTER PACK',
+        price: 250,
+        rarity: 'classic',
+        imageAsset: 'assets/images/packs/pack_starter.png',
+        description: 'Idéal pour débuter votre collection.',
+      ),
+      const BoosterPack(
+        id: 'elite_pack',
+        name: 'ELITE PACK',
+        price: 750,
+        rarity: 'elite',
+        imageAsset: 'assets/images/packs/pack_elite.png',
+        description: 'Chances accrues d''obtenir des items Epic.',
+      ),
+      const BoosterPack(
+        id: 'mythic_chest',
+        name: 'MYTHIC CHEST',
+        price: 2500,
+        rarity: 'legend',
+        imageAsset: 'assets/images/packs/pack_mythic.png',
+        description: 'Contient obligatoirement un item Rare+ et 5% de chance de MYTHIC.',
+      ),
+    ];
+  }
+
+  /// Simulate opening a pack and return a random avatar
+  Future<AvatarMetadata> openPack(String packId) async {
+    final avatars = getAvailableAvatars();
+    // Simulate some logic based on packId
+    if (packId == 'mythic_chest') {
+      final highTier = avatars.where((a) => a.rarity == 'mythic' || a.rarity == 'iconic' || a.rarity == 'epic').toList();
+      return (highTier..shuffle()).first;
+    }
+    return (avatars..shuffle()).first;
   }
 
   /// Fetch user's owned avatar IDs

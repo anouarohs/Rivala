@@ -185,6 +185,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                       final room = state.extra as ChatRoom?;
                       return ChatRoomScreen(roomId: id, room: room);
                     },
+                    routes: [
+                      GoRoute(
+                        path: 'voice',
+                        builder: (context, state) {
+                          final id = state.pathParameters['id']!;
+                          return VoiceRoomScreen(roomId: id);
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),

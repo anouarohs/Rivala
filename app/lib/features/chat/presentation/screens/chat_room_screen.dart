@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/localization_ext.dart';
 import '../../data/chat_repository.dart';
 import '../../../stands/presentation/widgets/stand_widgets.dart';
+import '../widgets/voice_room_action.dart';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -96,6 +97,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
         children: [
           // Pinned Sponsor Stand
           StandChatPin(zone: 'chat_room_pin_${room.scope.split('_').last}'),
+
+          // Voice Action Banner
+          VoiceRoomAction(roomId: room.id),
 
           // Message list
           Expanded(

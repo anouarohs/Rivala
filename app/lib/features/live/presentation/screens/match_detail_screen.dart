@@ -301,7 +301,7 @@ class _MatchInfoSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const IAAnalystCard(),
+          IAAnalystCard(matchId: match.id),
           const SizedBox(height: 16),
           if ((match.isLive || match.isFinished) && match.homeScoreHt != null) ...[
             _InfoCard(label: 'Score Mi-temps', value: '${match.homeScoreHt} - ${match.awayScoreHt}'),

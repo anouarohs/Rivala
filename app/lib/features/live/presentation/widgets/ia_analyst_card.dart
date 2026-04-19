@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/features/live/data/ia_analyst_repository.dart';
 
-class IAAnalystCard extends StatelessWidget {
-  const IAAnalystCard({super.key});
+class IAAnalystCard extends ConsumerWidget {
+  const IAAnalystCard({super.key, required this.matchId});
+  final String matchId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final insightAsync = ref.watch(insightStreamProvider(matchId));
+
     return ArenaCard(
       padding: const EdgeInsets.all(24),
       borderColor: AppColors.primary.withOpacity(0.3),
@@ -31,13 +36,17 @@ class IAAnalystCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              _GeneratingBadge(),
+              _GeneratingBadge(isGenerating: insightAsync.isLoading || !insightAsync.hasValue),
             ],
           ),
           const SizedBox(height: 24),
           _InsightSection(
             label: 'ia_analyst.tactical_view'.tr(),
-            value: 'L\'équipe à domicile domine la possession (62%) mais l\'Arène détecte un manque de verticalité. Bloc adverse très compact.',
+            value: insightAsync.when(
+              data: (text) => text,
+              loading: () => '...',
+              error: (err, _) => 'Erreur technique de l\'Arène.',
+            ),
           ),
           const SizedBox(height: 24),
           Row(
@@ -66,6 +75,9 @@ class IAAnalystCard extends StatelessWidget {
 }
 
 class _GeneratingBadge extends StatelessWidget {
+  const _GeneratingBadge({required this.isGenerating});
+  final bool isGenerating;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -73,19 +85,22 @@ class _GeneratingBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.primary.withOpacity(0.1),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+        border: Border.all(color: AppColors.primary.withOpacity(isGenerating ? 0.6 : 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(
-            width: 8,
-            height: 8,
-            child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.primary),
-          ),
+          if (isGenerating)
+            const SizedBox(
+              width: 8,
+              height: 8,
+              child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.primary),
+            )
+          else
+            const Icon(Icons.check_circle, color: AppColors.primary, size: 10),
           const SizedBox(width: 10),
           Text(
-            'ia_analyst.generating'.tr().toUpperCase(),
+            (isGenerating ? 'ia_analyst.generating'.tr() : 'SMART SCAN').toUpperCase(),
             style: const TextStyle(
               color: AppColors.primary,
               fontSize: 8,
@@ -95,7 +110,7 @@ class _GeneratingBadge extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ).animate(onPlay: (c) => isGenerating ? c.repeat() : null).shimmer(duration: 2.seconds);
   }
 }
 
@@ -120,14 +135,17 @@ class _InsightSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Text(
-          value,
-          style: const TextStyle(
-            color: AppColors.foreground,
-            fontSize: 14,
-            height: 1.6,
-            fontWeight: FontWeight.w500,
-            fontFamily: 'Inter',
+        SizedBox(
+          height: 60, // Fixed height to prevent layout jumps during streaming
+          child: Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.foreground,
+              fontSize: 14,
+              height: 1.6,
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Inter',
+            ),
           ),
         ),
       ],

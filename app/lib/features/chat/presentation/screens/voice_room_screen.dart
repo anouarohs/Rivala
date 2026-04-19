@@ -147,7 +147,11 @@ class _ArenaVoiceHub extends StatelessWidget {
           ),
           
           // Audio Wave Visualizer
-          _UHDWaveVisualizer(controller: waveCtrl, active: state.connectionState == VoiceConnectionState.connected && !state.isMuted),
+          _UHDWaveVisualizer(
+            controller: waveCtrl, 
+            active: state.connectionState == VoiceConnectionState.connected && !state.isMuted,
+            volume: state.currentVolume,
+          ),
           
           // Participant Circle (Mock)
           ...List.generate(6, (i) {
@@ -164,9 +168,10 @@ class _ArenaVoiceHub extends StatelessWidget {
 }
 
 class _UHDWaveVisualizer extends StatelessWidget {
-  const _UHDWaveVisualizer({required this.controller, required this.active});
+  const _UHDWaveVisualizer({required this.controller, required this.active, required this.volume});
   final AnimationController controller;
   final bool active;
+  final double volume;
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +180,7 @@ class _UHDWaveVisualizer extends StatelessWidget {
       builder: (context, child) {
         return CustomPaint(
           size: const Size(220, 220),
-          painter: _WavePainter(progress: controller.value, active: active),
+          painter: _WavePainter(progress: controller.value, active: active, volume: volume),
         );
       },
     );
@@ -270,7 +275,8 @@ class _ControlButton extends StatelessWidget {
 class _WavePainter extends CustomPainter {
   final double progress;
   final bool active;
-  _WavePainter({required this.progress, required this.active});
+  final double volume;
+  _WavePainter({required this.progress, required this.active, required this.volume});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -285,11 +291,15 @@ class _WavePainter extends CustomPainter {
       return;
     }
 
+    // Adjust base radius and expansion based on real volume
+    final double baseRadius = 60 + (20 * volume);
+    final double maxExpansion = 80 + (40 * volume);
+
     for (int i = 0; i < 3; i++) {
         final double currentProgress = (progress + (i * 0.3)) % 1.0;
-        final double radius = 60 + (80 * currentProgress);
+        final double radius = baseRadius + (maxExpansion * currentProgress);
         final double opacity = 1.0 - currentProgress;
-        paint.color = AppColors.primary.withOpacity(opacity * 0.4);
+        paint.color = AppColors.primary.withOpacity(opacity * 0.4 * volume.clamp(0.2, 1.0));
         canvas.drawCircle(center, radius, paint);
     }
   }

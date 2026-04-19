@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/services/audio_service.dart';
 
 enum VoiceConnectionState { disconnected, connecting, connected, error }
 
@@ -8,12 +9,14 @@ class VoiceRoomState {
   final bool isMuted;
   final List<String> activeSpeakingUserIds;
   final int participantCount;
+  final double currentVolume;
 
   VoiceRoomState({
     this.connectionState = VoiceConnectionState.disconnected,
     this.isMuted = false,
     this.activeSpeakingUserIds = const [],
     this.participantCount = 0,
+    this.currentVolume = 0.0,
   });
 
   VoiceRoomState copyWith({
@@ -21,61 +24,72 @@ class VoiceRoomState {
     bool? isMuted,
     List<String>? activeSpeakingUserIds,
     int? participantCount,
+    double? currentVolume,
   }) {
     return VoiceRoomState(
       connectionState: connectionState ?? this.connectionState,
       isMuted: isMuted ?? this.isMuted,
       activeSpeakingUserIds: activeSpeakingUserIds ?? this.activeSpeakingUserIds,
       participantCount: participantCount ?? this.participantCount,
+      currentVolume: currentVolume ?? this.currentVolume,
     );
   }
 }
 
 class VoiceNotifier extends StateNotifier<VoiceRoomState> {
-  VoiceNotifier() : super(VoiceRoomState());
+  VoiceNotifier(this._audioService) : super(VoiceRoomState());
 
-  Timer? _mockSpeakTimer;
+  final AudioService _audioService;
+  final List<StreamSubscription> _subscriptions = [];
 
   void connect(String roomId) async {
     state = state.copyWith(connectionState: VoiceConnectionState.connecting);
-    
-    // Simulate connection delay for premium feel
-    await Future.delayed(const Duration(seconds: 2));
-    
-    state = state.copyWith(
-      connectionState: VoiceConnectionState.connected,
-      participantCount: 12, // Mock count
-    );
 
-    _startMockSpeaking();
+    try {
+      await _audioService.joinChannel(roomId);
+
+      _subscriptions.add(_audioService.volumeStream.listen((vol) {
+        state = state.copyWith(currentVolume: vol);
+      }));
+
+      _subscriptions.add(_audioService.speakingUsersStream.listen((speakers) {
+        state = state.copyWith(activeSpeakingUserIds: speakers);
+      }));
+
+      _subscriptions.add(_audioService.participantCountStream.listen((count) {
+        state = state.copyWith(participantCount: count);
+      }));
+
+      state = state.copyWith(connectionState: VoiceConnectionState.connected);
+    } catch (e) {
+      state = state.copyWith(connectionState: VoiceConnectionState.error);
+    }
   }
 
   void disconnect() {
-    _mockSpeakTimer?.cancel();
+    for (var sub in _subscriptions) {
+      sub.cancel();
+    }
+    _subscriptions.clear();
+    _audioService.leaveChannel();
     state = VoiceRoomState();
   }
 
   void toggleMute() {
-    state = state.copyWith(isMuted: !state.isMuted);
-  }
-
-  void _startMockSpeaking() {
-    _mockSpeakTimer = Timer.periodic(const Duration(milliseconds: 800), (timer) {
-      if (state.connectionState == VoiceConnectionState.connected) {
-        // Randomly simulate 1-3 people speaking
-        final speakers = (List.generate(3, (i) => "user_$i")..shuffle()).take(2).toList();
-        state = state.copyWith(activeSpeakingUserIds: speakers);
-      }
-    });
+    final newMute = !state.isMuted;
+    state = state.copyWith(isMuted: newMute);
+    _audioService.toggleMute(newMute);
   }
 
   @override
   void dispose() {
-    _mockSpeakTimer?.cancel();
+    for (var sub in _subscriptions) {
+      sub.cancel();
+    }
     super.dispose();
   }
 }
 
 final voiceProvider = StateNotifierProvider.family<VoiceNotifier, VoiceRoomState, String>((ref, roomId) {
-  return VoiceNotifier();
+  return VoiceNotifier(ref.watch(audioServiceProvider));
 });

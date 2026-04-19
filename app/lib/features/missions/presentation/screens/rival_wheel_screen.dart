@@ -9,6 +9,8 @@ import 'package:rivala/features/missions/data/wheel_repository.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
+import 'package:confetti/confetti.dart';
+
 class RivalWheelScreen extends ConsumerStatefulWidget {
   const RivalWheelScreen({super.key});
 
@@ -16,9 +18,10 @@ class RivalWheelScreen extends ConsumerStatefulWidget {
   ConsumerState<RivalWheelScreen> createState() => _RivalWheelScreenState();
 }
 
-class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with SingleTickerProviderStateMixin {
+class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with TickerProviderStateMixin {
   late AnimationController _spinController;
   late Animation<double> _animation;
+  late ConfettiController _confettiController;
   double _currentRotation = 0.0;
   bool _isSpinning = false;
   WheelSpinResult? _lastResult;
@@ -29,12 +32,11 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
     super.initState();
     _spinController = AnimationController(vsync: this, duration: const Duration(seconds: 5));
     _animation = CurvedAnimation(parent: _spinController, curve: Curves.easeOutQuart);
+    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
     
     _spinController.addListener(() {
       setState(() {
-         // Add friction/suspense noise
          _currentRotation = _spinController.value;
-         // Trigger haptic tick every 45 degrees
          if ((_currentRotation * 360 * 10).toInt() % 450 == 0) {
            HapticFeedback.lightImpact();
          }
@@ -51,6 +53,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
   @override
   void dispose() {
     _spinController.dispose();
+    _confettiController.dispose();
     super.dispose();
   }
 
@@ -69,11 +72,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
         _isSpinning = true;
       });
 
-      // Calculate target rotation
-      // Segment 0 is at -22.5 to 22.5
-      // Each segment is 45 degrees
-      // We want to stop at segmentIndex
-      const fullRotations = 5;
+      const fullRotations = 6;
       final targetAngle = (360 * fullRotations) + (result.segmentIndex * 45.0);
       
       _spinController.reset();
@@ -94,6 +93,12 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
     });
 
     if (_lastResult != null) {
+      HapticFeedback.heavyImpact();
+      
+      if (_lastResult!.prizeType == 'jackpot' || _lastResult!.prizeValue >= 250) {
+        _confettiController.play();
+      }
+
       if (_lastResult!.prizeValue > 0) {
         FloatingRewardOverlay.show(
           context,
@@ -102,7 +107,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
         );
       }
       _showResultOverlay(_lastResult!);
-      // Refresh balance and eligibility
+      
       final user = ref.read(authNotifierProvider).user;
       if (user != null) {
         ref.invalidate(wheelEligibilityProvider(user.id));
@@ -111,42 +116,54 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
   }
 
   void _showResultOverlay(WheelSpinResult result) {
-    showDialog(
+    showGeneralDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              result.prizeType == 'jackpot' ? 'wheel.jackpot'.tr() : 'wheel.winner'.tr(),
-              style: const TextStyle(
-                fontSize: 48,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-                fontFamily: 'SpaceGrotesk',
-              ),
-            ).animate().scale(duration: 400.ms, curve: Curves.elasticOut).shimmer(),
-            const SizedBox(height: 10),
-            Text(
-              'reward.coins_earned'.tr(namedArgs: {'amount': result.prizeValue.toString()}),
-              style: const TextStyle(
-                fontFamily: 'JetBrainsMono',
-                fontSize: 28,
-                color: AppColors.primary,
-                fontWeight: FontWeight.w900,
-              ),
-            ).animate().fadeIn(delay: 200.ms),
-            const SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 15),
-              ),
-              child: const Text('EXCELLENT', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-            ),
-          ],
+      barrierColor: Colors.black.withOpacity(0.85),
+      transitionDuration: const Duration(milliseconds: 400),
+      pageBuilder: (context, anim1, anim2) => Center(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                result.prizeType == 'jackpot' ? 'WHEEL JACKPOT!' : 'MAGNIFIQUE!',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 42,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                  fontFamily: 'SpaceGrotesk',
+                  letterSpacing: -1,
+                ),
+              ).animate().scale(duration: 600.ms, curve: Curves.elasticOut).shimmer(),
+              const SizedBox(height: 12),
+              Text(
+                '+${result.prizeValue} COINS',
+                style: const TextStyle(
+                  fontFamily: 'JetBrainsMono',
+                  fontSize: 32,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2,
+                ),
+              ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.2, end: 0),
+              const SizedBox(height: 60),
+              GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 20)],
+                  ),
+                  child: const Text('RÉCUPÉRER', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16)),
+                ),
+              ).animate().fadeIn(delay: 600.ms),
+            ],
+          ),
         ),
       ),
     );
@@ -187,17 +204,46 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Outer Glow
-                  Container(
-                    width: 340,
-                    height: 340,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 60, spreadRadius: 10),
-                      ],
-                    ),
+                  // Outer Glow (Dynamic based on spin speed)
+                  AnimatedBuilder(
+                    animation: _spinController,
+                    builder: (context, child) {
+                      final intensity = _isSpinning ? (1.0 - (_spinController.value * 0.5)) : 0.0;
+                      return Container(
+                        width: 340,
+                        height: 340,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primary.withOpacity(0.2 + (0.3 * intensity)),
+                              blurRadius: 40 + (40 * intensity),
+                              spreadRadius: 5 + (15 * intensity),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
+
+                  // Light Trails (Speed sensitive)
+                  if (_isSpinning)
+                    ...List.generate(3, (i) => 
+                      RotationTransition(
+                        turns: AlwaysStoppedAnimation(_spinController.value * (1 + i * 0.1)),
+                        child: Container(
+                          width: 330,
+                          height: 330,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.primary.withOpacity(0.1 - (i * 0.03)),
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ).animate().fadeIn(duration: 500.ms),
+                    ),
 
                   // The Rotating Wheel
                   RotationTransition(
@@ -210,23 +256,35 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
 
                   // Center Pin
                   Container(
-                    width: 60,
-                    height: 60,
+                    width: 70,
+                    height: 70,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 10)],
-                      gradient: const RadialGradient(colors: [Colors.white, Color(0xFFB0BEC5)]),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 15)],
+                      gradient: const RadialGradient(
+                        colors: [Colors.white, Color(0xFF90A4AE)],
+                        stops: [0.3, 1.0],
+                      ),
                     ),
                     child: Center(
-                      child: Image.asset('assets/images/rivala_logo.png', width: 40, errorBuilder: (_, __, ___) => const Icon(Icons.star, color: AppColors.primary)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Image.asset(
+                          'assets/images/rivala_logo.png', 
+                          errorBuilder: (_, __, ___) => const Icon(Icons.star, color: Colors.blueGrey, size: 30),
+                        ),
+                      ),
                     ),
                   ),
 
-                  // Indicator (Fixed)
+                  // Indicator (Fixed) - Reactive to ticks
                   Positioned(
-                    top: 0,
-                    child: const Icon(Icons.arrow_drop_down, color: Colors.white, size: 50).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(end: 5, duration: 1.seconds),
+                    top: -10,
+                    child: const Icon(Icons.arrow_drop_down, color: Colors.white, size: 60)
+                        .animate(target: _isSpinning ? 1 : 0)
+                        .shake(hz: 8, rotation: 0.1)
+                        .moveY(end: 5),
                   ),
                 ],
               ),
@@ -243,6 +301,18 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
             ),
           ),
 
+          // 5. Celebration (Confetti)
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [AppColors.primary, AppColors.accent, Colors.white, Colors.amber],
+              createParticlePath: _drawStar,
+            ),
+          ),
+
           // Back Button
           Positioned(
             top: 50,
@@ -255,6 +325,26 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Single
         ],
       ),
     );
+  }
+
+  Path _drawStar(Size size) {
+    // Basic star path for particles
+    double degToRad(double deg) => deg * (math.pi / 180.0);
+    const numberOfPoints = 5;
+    final halfWidth = size.width / 2;
+    final externalRadius = halfWidth;
+    final internalRadius = halfWidth / 2.5;
+    final degreesPerStep = degToRad(360 / numberOfPoints);
+    final halfDegreesPerStep = degreesPerStep / 2;
+    final path = Path();
+    final fullAngle = degToRad(360);
+    path.moveTo(size.width, halfWidth);
+    for (double step = 0; step < fullAngle; step += degreesPerStep) {
+      path.lineTo(halfWidth + externalRadius * math.cos(step), halfWidth + externalRadius * math.sin(step));
+      path.lineTo(halfWidth + internalRadius * math.cos(step + halfDegreesPerStep), halfWidth + internalRadius * math.sin(step + halfDegreesPerStep));
+    }
+    path.close();
+    return path;
   }
 
   Widget _buildHUD(AsyncValue<WheelEligibility>? eligibilityAsync) {
@@ -319,62 +409,111 @@ class WheelPainter extends CustomPainter {
     final paint = Paint()..style = PaintingStyle.fill;
     
     final List<Color> colors = [
-      const Color(0xFF0D47A1), // Blue
-      const Color(0xFF1976D2),
+      const Color(0xFF0D47A1), // Deep Blue
+      const Color(0xFF1565C0),
       const Color(0xFF0D47A1),
-      const Color(0xFF1976D2),
-      const Color(0xFF2196F3),
+      const Color(0xFF1565C0),
+      const Color(0xFF1E88E5),
       const Color(0xFF1565C0),
       const Color(0xFF004D40), // Dark Teal
-      const Color(0xFF00BFA5), // Neon Teal (JACKPOT)
+      const Color(0xFFFFD700), // PURE GOLD (JACKPOT)
     ];
 
     const double segmentAngle = math.pi * 2 / 8;
 
     for (int i = 0; i < 8; i++) {
-      paint.color = colors[i % colors.length];
-      canvas.drawArc(rect, i * segmentAngle - (math.pi / 2) - (segmentAngle / 2), segmentAngle, true, paint);
+      final startAngle = i * segmentAngle - (math.pi / 2) - (segmentAngle / 2);
       
-      // Draw border
+      // 1. Segment Base with Gradient
+      paint.shader = RadialGradient(
+        colors: [
+          colors[i % colors.length].withOpacity(0.9),
+          colors[i % colors.length].withOpacity(0.6),
+        ],
+        center: Alignment.center,
+        radius: 0.8,
+      ).createShader(rect);
+      
+      canvas.drawArc(rect, startAngle, segmentAngle, true, paint);
+      
+      // 2. Segment Highlights (Specular edge)
+      final highlightPaint = Paint()
+        ..color = Colors.white.withOpacity(0.1)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1;
+      canvas.drawArc(rect.deflate(2), startAngle, segmentAngle, true, highlightPaint);
+
+      // 3. Segment Borders (Neon lines)
       final borderPaint = Paint()
-        ..color = Colors.white.withOpacity(0.2)
+        ..color = i == 7 ? Colors.amber.withOpacity(0.5) : Colors.white.withOpacity(0.2)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2;
-      canvas.drawArc(rect, i * segmentAngle - (math.pi / 2) - (segmentAngle / 2), segmentAngle, true, borderPaint);
+      canvas.drawArc(rect, startAngle, segmentAngle, true, borderPaint);
 
-      // Draw values (Simplified icons)
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(i * segmentAngle);
-      
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: _getPrizeLabel(i),
-          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
-        ),
-        textDirection: TextDirection.ltr,
-      );
-      textPainter.layout();
-      textPainter.paint(canvas, Offset(-textPainter.width / 2, -radius + 40));
-      canvas.restore();
+      // 4. Rim Pins (Neon Dots)
+      _drawRimPin(canvas, center, radius, i * segmentAngle - (math.pi / 2));
+
+      // 5. Draw Value Labels
+      _drawLabel(canvas, center, radius, i);
     }
 
-    // Outer ring
+    // Outer Hub (Metallic Ring)
     final ringPaint = Paint()
-      ..color = Colors.white
+      ..shader = const LinearGradient(
+        colors: [Colors.white, Color(0xFF78909C), Colors.white],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(rect)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 8;
+      ..strokeWidth = 10;
     canvas.drawCircle(center, radius, ringPaint);
+  }
+
+  void _drawRimPin(Canvas canvas, Offset center, double radius, double angle) {
+    final pinPos = Offset(
+      center.dx + radius * math.cos(angle),
+      center.dy + radius * math.sin(angle),
+    );
+    
+    // Pin Glow
+    canvas.drawCircle(pinPos, 6, Paint()..color = Colors.white.withOpacity(0.2)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    // Pin Core
+    canvas.drawCircle(pinPos, 3, Paint()..color = Colors.white);
+  }
+
+  void _drawLabel(Canvas canvas, Offset center, double radius, int i) {
+    const double segmentAngle = math.pi * 2 / 8;
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(i * segmentAngle);
+    
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: _getPrizeLabel(i),
+        style: TextStyle(
+          color: i == 7 ? Colors.black : Colors.white,
+          fontSize: i == 7 ? 16 : 14,
+          fontWeight: FontWeight.w900,
+          fontFamily: 'SpaceGrotesk',
+          letterSpacing: 1,
+          shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 4)],
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    );
+    textPainter.layout();
+    textPainter.paint(canvas, Offset(-textPainter.width / 2, -radius + 45));
+    canvas.restore();
   }
 
   String _getPrizeLabel(int i) {
     return switch (i) {
-      0 => '50 🪙',
+      0 => '50 🔥',
       1 => '100 🪙',
       2 => 'XP x2',
-      3 => '⚡',
-      4 => '250 🪙',
-      5 => '🎁',
+      3 => '50 ⚡',
+      4 => '250 💎',
+      5 => 'GIFT 🎁',
       6 => '500 🪙',
       7 => 'JACKPOT',
       _ => '',

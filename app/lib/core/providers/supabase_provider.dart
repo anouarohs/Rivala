@@ -46,3 +46,26 @@ final currentUserProvider = Provider<User?>((ref) {
 final isAuthenticatedProvider = Provider<bool>((ref) {
   return ref.watch(currentUserProvider) != null;
 });
+
+/// World Cup 2026 Ready: Real-time counter for pending predictions
+/// Implements Bug #3 fix for Ground Truth Reset (P62)
+final livePicksCountProvider = FutureProvider<int>((ref) async {
+  final supabase = ref.watch(supabaseClientProvider);
+  
+  // We count pending predictions from the last 24 hours to ensure the HUD is alive
+  // even in low-traffic periods during Beta. 
+  final oneDayAgo = DateTime.now().subtract(const Duration(hours: 24)).toIso8601String();
+  
+  try {
+    final response = await supabase
+        .from('predictions')
+        .select('id', const FetchOptions(count: CountOption.exact, head: true))
+        .eq('status', 'pending')
+        .gt('created_at', oneDayAgo);
+        
+    return response.count ?? 0;
+  } catch (e) {
+    if (kDebugMode) print('⚠️ [HUD] Error fetching picks count: $e');
+    return 0;
+  }
+});

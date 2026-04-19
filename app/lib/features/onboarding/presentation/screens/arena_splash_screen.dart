@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
 
 class ArenaSplashScreen extends ConsumerStatefulWidget {
   const ArenaSplashScreen({super.key});
@@ -58,16 +59,8 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen> {
                       ),
                     ],
                   ),
-                  child: Center(
-                    child: Image.asset(
-                      'assets/images/rivala_logo.png',
-                      width: 80,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.star_rounded,
-                        color: AppColors.primary,
-                        size: 60,
-                      ),
-                    ),
+                  child: const Center(
+                    child: RivalaLogo(isSmall: true, size: 45),
                   ),
                 )
                 .animate()

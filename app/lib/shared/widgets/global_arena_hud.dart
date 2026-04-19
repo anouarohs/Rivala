@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
-class GlobalArenaHud extends StatelessWidget {
+class GlobalArenaHud extends ConsumerWidget {
   const GlobalArenaHud({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final countAsync = ref.watch(livePicksCountProvider);
+    final count = countAsync.valueOrNull ?? 0;
+    
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -33,9 +38,9 @@ class GlobalArenaHud extends StatelessWidget {
             ),
           ).animate(onPlay: (c) => c.repeat()).fade(duration: 800.ms, curve: Curves.easeInOut),
           const SizedBox(width: 8),
-          const Text(
-            '1,248 PREDICTIONS LIVE',
-            style: TextStyle(
+          Text(
+            '${_formatCount(count)} PREDICTIONS LIVE',
+            style: const TextStyle(
               color: AppColors.foreground,
               fontSize: 9,
               fontWeight: FontWeight.w900,
@@ -58,5 +63,10 @@ class GlobalArenaHud extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _formatCount(int n) {
+    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
+    return n.toString();
   }
 }

@@ -79,23 +79,31 @@ class _TickerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isSocial = event.type == 'social' || event.type == 'win';
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(_getIcon(event.type), color: _getColor(event.type), size: 10),
-          const SizedBox(width: 10),
+          if (event.userAvatarId != null) ...[
+            _AvatarBubble(avatarId: event.userAvatarId!),
+            const SizedBox(width: 8),
+          ] else ...[
+            Icon(_getIcon(event.type), color: _getColor(event.type), size: 10),
+            const SizedBox(width: 10),
+          ],
           Text(
             event.text,
             style: TextStyle(
-              color: AppColors.foreground.withOpacity(0.8),
+              color: isSocial ? AppColors.primary : AppColors.foreground.withOpacity(0.8),
               fontSize: 9,
               fontWeight: FontWeight.w900,
               fontFamily: 'JetBrainsMono',
               letterSpacing: 1,
+              shadows: isSocial ? [Shadow(color: AppColors.primary.withOpacity(0.5), blurRadius: 4)] : null,
             ),
-          ),
+          ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 3.seconds, delay: isSocial ? 0.ms : 10.seconds),
         ],
       ),
     );
@@ -106,6 +114,7 @@ class _TickerItem extends StatelessWidget {
       case 'win': return Icons.emoji_events;
       case 'ia': return Icons.psychology;
       case 'voice': return Icons.graphic_eq;
+      case 'social': return Icons.person_add;
       default: return Icons.info_outline;
     }
   }
@@ -115,7 +124,32 @@ class _TickerItem extends StatelessWidget {
       case 'win': return Colors.amber;
       case 'ia': return AppColors.primary;
       case 'voice': return AppColors.accent;
+      case 'social': return AppColors.primary;
       default: return AppColors.mutedForeground;
     }
+  }
+}
+
+class _AvatarBubble extends StatelessWidget {
+  const _AvatarBubble({required this.avatarId});
+  final String avatarId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 0.5),
+        image: DecorationImage(
+          image: AssetImage('assets/images/avatars/$avatarId.png'),
+          fit: BoxFit.cover,
+          onError: (_, __) {},
+        ),
+      ),
+      child: avatarId.isEmpty ? const Icon(Icons.person, size: 10, color: Colors.white24) : null,
+    ).animate().fadeIn().scale(duration: 400.ms, curve: Curves.backOut);
   }
 }

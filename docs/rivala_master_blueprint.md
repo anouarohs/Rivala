@@ -139,5 +139,10 @@ L'Arène Rivala est désormais le summum du Prestige Footballistique Digital. Ch
 - **Aura Identities** : Auras chromatiques et lore narratif pour chaque avatar.
 - **Showcase Interface** : Nouveau `AvatarShowcaseScreen` pour une personnalisation de prestige.
 
+## Phase P60 — Arena Social Pulse (Ticker v2) ✅
+- **Pulse Bubbles** : Incarnation humaine du flux via les micro-avatars des membres.
+- **Pulse Glow** : Effets de pulsation lumineuse UHD pour les événements sociaux.
+- **V2 Expansion Cycle 1** : Cycle de prestige social et analytique officiellement scellé.
+
 ---
-**L'Arène Rivala (v2.2.6) est désormais scellée. L'identité numérique de prestige est une réalité et chaque membre possède un jumeau d'élite.** 🏆⚽🔥✨
+**L'Arène Rivala (v2.2.7) est désormais scellée. Le pouls est vivant, l'identité est souveraine et la vision est totale.** 🏆⚽🔥✨

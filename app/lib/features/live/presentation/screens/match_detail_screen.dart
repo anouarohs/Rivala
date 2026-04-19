@@ -316,6 +316,18 @@ class _MatchInfoSection extends StatelessWidget {
           ),
           const SizedBox(height: 32),
 
+          _SectionTitle(title: 'CHRONOLOGIE'),
+          const SizedBox(height: 16),
+          ref.watch(matchEventsProvider(match.id)).when(
+            data: (events) => ArenaCard(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: MatchTimelineWidget(events: events),
+            ),
+            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+            error: (err, _) => Center(child: Text('Erreur Chronologie: $err')),
+          ),
+          const SizedBox(height: 32),
+
           if ((match.isLive || match.isFinished) && match.homeScoreHt != null) ...[
             _InfoCard(label: 'Score Mi-temps', value: '${match.homeScoreHt} - ${match.awayScoreHt}'),
             const SizedBox(height: 16),

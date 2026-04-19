@@ -291,19 +291,33 @@ class _ScheduledBadge extends StatelessWidget {
   }
 }
 
-class _MatchInfoSection extends StatelessWidget {
+import '../widgets/match_h2h_widget.dart';
+
+class _MatchInfoSection extends ConsumerWidget {
   const _MatchInfoSection({required this.match});
   final RivalaMatch match;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           IAAnalystCard(matchId: match.id),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
+
+          _SectionTitle(title: 'CONFRONTATIONS HISTORIQUES'),
+          const SizedBox(height: 16),
+          ref.watch(matchH2HProvider(match.id)).when(
+            data: (h2h) => ArenaCard(
+              padding: const EdgeInsets.all(24),
+              child: MatchH2HWidget(h2h: h2h),
+            ),
+            loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator(color: AppColors.primary))),
+            error: (err, _) => Center(child: Text('Erreur H2H: $err')),
+          ),
+          const SizedBox(height: 32),
           
           _SectionTitle(title: 'ANALYTICS UHD'),
           const SizedBox(height: 16),

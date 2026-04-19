@@ -1,12 +1,34 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/models/match_h2h.dart';
 
 class MatchesRepository {
   MatchesRepository(this._client);
 
   final SupabaseClient _client;
+
+  /// Head-to-Head history for a match
+  Future<MatchH2H> getMatchH2H(String matchId) async {
+    // Simulate network delay
+    await Future.delayed(const Duration(milliseconds: 600));
+
+    // Mock H2H data based on matchId
+    final hash = matchId.hashCode;
+    return MatchH2H(
+      homeWins: 12 + (hash % 5),
+      awayWins: 8 + (hash % 3),
+      draws: 5 + (hash % 4),
+      avgGoals: 2.8 + (hash % 10 / 10),
+      lastHistory: [
+        H2HResult.win,
+        H2HResult.draw,
+        H2HResult.win,
+        H2HResult.loss,
+        H2HResult.win,
+      ],
+    );
+  }
 
   /// Fixtures for today + next 2 days (home feed)
   Future<List<RivalaMatch>> getUpcomingFixtures() async {
@@ -137,6 +159,10 @@ final watchMatchProvider = StreamProvider.family<RivalaMatch, String>((ref, matc
 /// Realtime stream for all live matches
 final watchLiveMatchesProvider = StreamProvider<List<RivalaMatch>>((ref) {
   return ref.watch(matchesRepositoryProvider).watchLiveMatches();
+});
+
+final matchH2HProvider = FutureProvider.family<MatchH2H, String>((ref, matchId) {
+  return ref.watch(matchesRepositoryProvider).getMatchH2H(matchId);
 });
 
 final matchCommentaryProvider = FutureProvider.family<List<MatchCommentary>, String>((ref, matchId) async {

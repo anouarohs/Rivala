@@ -9,6 +9,7 @@ import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_share_sheet.dart';
 import '../widgets/tipster_profit_chart.dart';
 import '../widgets/tipster_activity_heatmap.dart';
 
@@ -61,6 +62,13 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
           style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'SpaceGrotesk', letterSpacing: 2),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.ios_share, color: AppColors.primary, size: 22),
+            onPressed: () => _showShareSheet(context, tipsterAsync.value),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: tipsterAsync.when(
         data: (tipster) => tipster == null
@@ -261,6 +269,29 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: _WLDRow(history: 'WWLWWWWDWW'),
+    );
+  }
+
+  void _showShareSheet(BuildContext context, TipsterProfile? tipster) {
+    if (tipster == null) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => ArenaShareSheet(
+        title: tipster.displayName,
+        subtitle: 'PRO PERFORMANCE: ${tipster.roiDisplay}',
+        child: Column(
+          children: [
+            Text(
+              '${tipster.totalPicks} PICKS ANALYZÉS',
+              style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
+            ),
+            const SizedBox(height: 8),
+            _WLDRow(history: 'WWLWWWWDWW'),
+          ],
+        ),
+      ),
     );
   }
 

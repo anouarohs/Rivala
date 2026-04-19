@@ -130,5 +130,10 @@ L'Arène Rivala est désormais le summum du Prestige Footballistique Digital. Ch
 - **Deep Muse H2H** : Comparaison historique UHD entre deux équipes.
 - **Dual Analytics** : Barres de progression duales et timeline de résultats récents (W/D/L).
 
+## Phase P58 — Global Activity Map v2 ✅
+- **Monitoring Station** : `GlobalActivityScreen` immersif avec balayages radar.
+- **Real-Time Pulse** : Visualisation géographique des hotspots d'activité (Matchs en direct).
+- **Interactive Radar** : Navigation vers les matchs via les pulsars de la carte mondiale.
+
 ---
-**L'Arène Rivala (v2.2.4) est désormais scellée. L'intelligence analytique est omnisciente et chaque confrontation est dignement documentée.** 🏆⚽🔥✨
+**L'Arène Rivala (v2.2.5) est désormais scellée. La surveillance mondiale est active et l'intelligence tactique est totale.** 🏆⚽🔥✨

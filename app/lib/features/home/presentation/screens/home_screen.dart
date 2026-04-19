@@ -443,7 +443,10 @@ class _CountryWarSection extends ConsumerWidget {
             ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: ArenaMapWidget(),
+              child: GestureDetector(
+                onTap: () => context.push('/global-activity'),
+                child: ArenaMapWidget(),
+              ),
             ),
             const SizedBox(height: 20),
             SizedBox(

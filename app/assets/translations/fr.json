@@ -136,5 +136,18 @@
     "current": "🔥 {days} jours de streak !",
     "bonus_today": "+{amount} bonus si tu joues aujourd'hui",
     "progress": "{current}/{target} pour le badge"
+  },
+  "arena": {
+    "nav_label": "ARÈNE",
+    "cup_title": "ARENA CUP",
+    "cup_subtitle": "DOMINE LE CLASSEMENT HEBDO",
+    "global_activity": "ACTIVITÉ MONDIALE EN DIRECT"
+  },
+  "ia_analyst": {
+    "title": "IA ANALYST INSIGHTS",
+    "tactical_view": "LECTURE TACTIQUE",
+    "win_prob": "PROBABILITÉ VICTOIRE",
+    "key_stat": "STATISTIQUE CLÉ",
+    "generating": "Génération de l'intelligence tactique..."
   }
 }

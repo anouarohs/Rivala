@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
@@ -9,67 +10,88 @@ class IAAnalystCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ArenaCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       borderColor: AppColors.primary.withOpacity(0.3),
+      glowColor: AppColors.primary.withOpacity(0.05),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.psychology_outlined, color: AppColors.primary, size: 20),
-              const SizedBox(width: 8),
-              const Text(
-                'IA ANALYST — INSIGHT TACTIQUE',
-                style: TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 10,
+              const Icon(Icons.psychology_outlined, color: AppColors.primary, size: 22),
+              const SizedBox(width: 12),
+              Text(
+                'ia_analyst.title'.tr(),
+                style: const TextStyle(
+                  color: AppColors.foreground,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono',
+                  fontSize: 14,
+                  fontFamily: 'SpaceGrotesk',
                   letterSpacing: 1.5,
                 ),
               ),
               const Spacer(),
-              _ScanningIndicator(),
+              _GeneratingBadge(),
             ],
           ),
-          const SizedBox(height: 16),
-          const Text(
-            'L\'Arène détecte un bloc bas compact chez l\'équipe visiteuse. Les transitions rapides et les centres depuis les ailes seront cruciaux lors des 15 prochaines minutes.',
-            style: TextStyle(
-              color: AppColors.foreground,
-              fontSize: 13,
-              height: 1.5,
-              fontWeight: FontWeight.w500,
-              fontFamily: 'Inter',
-            ),
-          ).animate().fadeIn(duration: 800.ms, curve: Curves.easeIn),
-          const SizedBox(height: 16),
-          _InsightMetric(label: 'INTENSITÉ DÉTECTÉE', value: 'ÉLEVÉE'),
+          const SizedBox(height: 24),
+          _InsightSection(
+            label: 'ia_analyst.tactical_view'.tr(),
+            value: 'L\'équipe à domicile domine la possession (62%) mais l\'Arène détecte un manque de verticalité. Bloc adverse très compact.',
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: _MetricItem(
+                  label: 'ia_analyst.win_prob'.tr(),
+                  value: '64%',
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: _MetricItem(
+                  label: 'ia_analyst.key_stat'.tr(),
+                  value: '8.2 xG',
+                  color: AppColors.accent,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
-    );
+    ).animate().fadeIn(duration: 800.ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutCubic);
   }
 }
 
-class _ScanningIndicator extends StatelessWidget {
+class _GeneratingBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 40,
-      height: 2,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.primary.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(1),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
       ),
-      child: Stack(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Positioned(
-            left: 0,
-            child: Container(
-              width: 10,
-              height: 2,
+          const SizedBox(
+            width: 8,
+            height: 8,
+            child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.primary),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            'ia_analyst.generating'.tr().toUpperCase(),
+            style: const TextStyle(
               color: AppColors.primary,
-            ).animate(onPlay: (c) => c.repeat()).moveX(begin: 0, end: 30, duration: 1.5.seconds, curve: Curves.easeInOut),
+              fontSize: 8,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.5,
+            ),
           ),
         ],
       ),
@@ -77,25 +99,81 @@ class _ScanningIndicator extends StatelessWidget {
   }
 }
 
-class _InsightMetric extends StatelessWidget {
-  const _InsightMetric({required this.label, required this.value});
+class _InsightSection extends StatelessWidget {
+  const _InsightSection({required this.label, required this.value});
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
-          style: const TextStyle(color: AppColors.mutedForeground, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+          label.toUpperCase(),
+          style: const TextStyle(
+            color: AppColors.mutedForeground,
+            fontSize: 9,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 2,
+            fontFamily: 'JetBrainsMono',
+          ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(height: 12),
         Text(
           value,
-          style: const TextStyle(color: AppColors.primary, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1),
+          style: const TextStyle(
+            color: AppColors.foreground,
+            fontSize: 14,
+            height: 1.6,
+            fontWeight: FontWeight.w500,
+            fontFamily: 'Inter',
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _MetricItem extends StatelessWidget {
+  const _MetricItem({required this.label, required this.value, required this.color});
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              color: color.withOpacity(0.7),
+              fontSize: 8,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppColors.foreground,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              fontFamily: 'JetBrainsMono',
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

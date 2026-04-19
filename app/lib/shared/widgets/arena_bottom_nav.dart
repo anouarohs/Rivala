@@ -6,6 +6,7 @@ import 'package:rivala/shared/widgets/goal_post_icon.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/goal_post_icon.dart';
 import 'package:rivala/shared/widgets/pulse_ripple.dart';
@@ -105,7 +106,7 @@ class ArenaBottomNav extends ConsumerWidget {
                   clipBehavior: Clip.none,
                   children: [
                     Text(
-                      'ARENA',
+                      'arena.nav_label'.tr(),
                       style: TextStyle(
                         color: hasLiveMatches ? Colors.redAccent : AppColors.primary.withOpacity(0.9),
                         fontFamily: 'SpaceGrotesk',
@@ -138,37 +139,6 @@ class ArenaBottomNav extends ConsumerWidget {
       ],
     );
   }
-
-  Widget _buildTab(BuildContext context, int index, IconData icon, String label) {
-    final isSelected = currentIndex == index;
-    final color = isSelected ? AppColors.primary : AppColors.mutedForeground.withOpacity(0.6);
-
-    return Expanded(
-      flex: 2,
-      child: GestureDetector(
-        onTap: () => onTap(index),
-        behavior: HitTestBehavior.opaque,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(height: 6),
-            Text(
-              label.toUpperCase(),
-              style: TextStyle(
-                color: color,
-                fontFamily: 'SpaceGrotesk',
-                fontSize: 8,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
   Widget _buildTab(BuildContext context, int index, IconData icon, String label) {
     final isSelected = currentIndex == index;

@@ -302,10 +302,23 @@ class _MatchInfoSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           IAAnalystCard(matchId: match.id),
+          const SizedBox(height: 24),
+          
+          _SectionTitle(title: 'ANALYTICS UHD'),
           const SizedBox(height: 16),
+          ref.watch(matchStatsProvider(match.id)).when(
+            data: (stats) => ArenaCard(
+              padding: const EdgeInsets.all(24),
+              child: ArenaStatsViz(stats: stats),
+            ),
+            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+            error: (err, _) => Center(child: Text('Erreur Analytics: $err')),
+          ),
+          const SizedBox(height: 32),
+
           if ((match.isLive || match.isFinished) && match.homeScoreHt != null) ...[
             _InfoCard(label: 'Score Mi-temps', value: '${match.homeScoreHt} - ${match.awayScoreHt}'),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
           ],
           _InfoCard(label: 'Coup d\'envoi', value: DateFormat('EEEE d MMMM y · HH:mm', 'fr').format(match.kickoffAt.toLocal())),
           const SizedBox(height: 12),

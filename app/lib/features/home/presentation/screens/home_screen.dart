@@ -474,38 +474,57 @@ class _CountryWarItem extends StatelessWidget {
     final code = country['country_code'] as String;
     final points = country['points'] as int;
     final flag = _getEmojiFlag(code);
+    final isLeader = rank == 1;
 
     return Container(
-      width: 150,
+      width: 160,
       margin: const EdgeInsets.only(right: 12),
       child: ArenaCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        borderColor: rank == 1 ? AppColors.primary : AppColors.surfaceHover,
-        child: Row(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        borderColor: isLeader ? AppColors.primary.withOpacity(0.5) : AppColors.surfaceHover,
+        glowColor: isLeader ? AppColors.primary.withOpacity(0.05) : null,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('$flag', style: const TextStyle(fontSize: 20)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    _getCountryName(code),
-                    style: const TextStyle(color: AppColors.foreground, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            Row(
+              children: [
+                Text(flag, style: const TextStyle(fontSize: 22)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _getCountryName(code).toUpperCase(),
+                        style: const TextStyle(color: AppColors.foreground, fontSize: 11, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk', letterSpacing: 0.5),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        '${points.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]} ')} pts',
+                        style: TextStyle(color: isLeader ? AppColors.primary : AppColors.mutedForeground, fontSize: 9, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+                      ),
+                    ],
                   ),
-                  Text(
-                    '${points.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]} ')} pts',
-                    style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
-                  ),
-                ],
-              ),
+                ),
+                Text('#$rank', style: const TextStyle(color: Colors.white24, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+              ],
             ),
-            Text(
-              '#$rank',
-              style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+            const SizedBox(height: 10),
+            // Micro Progress Bar
+            Stack(
+              children: [
+                Container(height: 3, width: double.infinity, decoration: BoxDecoration(color: Colors.white.withOpacity(0.05), borderRadius: BorderRadius.circular(2))),
+                Container(
+                  height: 3,
+                  width: (points / 20000).clamp(0.1, 1.0) * 130, // Mock scaling
+                  decoration: BoxDecoration(
+                    color: isLeader ? AppColors.primary : AppColors.mutedForeground.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(2),
+                    boxShadow: isLeader ? [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 4)] : null,
+                  ),
+                ).animate().scaleX(begin: 0, duration: 1.seconds, curve: Curves.easeOutCubic),
+              ],
             ),
           ],
         ),

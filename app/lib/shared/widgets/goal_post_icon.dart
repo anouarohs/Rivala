@@ -5,8 +5,9 @@ import 'package:rivala/core/theme/app_colors.dart';
 /// A premium, animated Goal Post icon for the central navigation button.
 /// Features a glowing net and sharp neon poles.
 class GoalPostIcon extends StatefulWidget {
-  const GoalPostIcon({super.key, this.size = 48});
+  const GoalPostIcon({super.key, this.size = 48, this.isLive = false});
   final double size;
+  final bool isLive;
 
   @override
   State<GoalPostIcon> createState() => _GoalPostIconState();
@@ -20,8 +21,17 @@ class _GoalPostIconState extends State<GoalPostIcon> with SingleTickerProviderSt
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 2),
+      duration: Duration(milliseconds: widget.isLive ? 1200 : 2000),
     )..repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(GoalPostIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isLive != widget.isLive) {
+      _controller.duration = Duration(milliseconds: widget.isLive ? 1200 : 2000);
+      if (!_controller.isAnimating) _controller.repeat(reverse: true);
+    }
   }
 
   @override
@@ -39,8 +49,9 @@ class _GoalPostIconState extends State<GoalPostIcon> with SingleTickerProviderSt
           size: Size(widget.size, widget.size * 0.8),
           painter: _GoalPostPainter(
             glowFactor: _controller.value,
-            primaryColor: AppColors.primary,
-            accentColor: AppColors.accent,
+            primaryColor: widget.isLive ? Colors.redAccent : AppColors.primary,
+            accentColor: widget.isLive ? Colors.white : AppColors.accent,
+            isLive: widget.isLive,
           ),
         );
       },
@@ -53,24 +64,33 @@ class _GoalPostPainter extends CustomPainter {
     required this.glowFactor,
     required this.primaryColor,
     required this.accentColor,
+    required this.isLive,
   });
 
   final double glowFactor;
   final Color primaryColor;
   final Color accentColor;
+  final bool isLive;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
 
-    // 1. NO rectangular glow (removed for 'epuré' feel)
+    // 1. Live Ambient Aura (if live)
+    if (isLive) {
+      final auraPaint = Paint()
+        ..color = primaryColor.withOpacity(0.1 * glowFactor)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
+      canvas.drawCircle(Offset(w / 2, h / 2), w * 0.4, auraPaint);
+    }
 
     // 2. Draw the NET (Crystalline, very thin)
+    final netOpacity = isLive ? (0.15 + (0.1 * glowFactor)) : (0.08 + (0.04 * glowFactor));
     final netPaint = Paint()
-      ..color = Colors.white.withOpacity(0.08 + (0.04 * glowFactor))
+      ..color = Colors.white.withOpacity(netOpacity)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.3;
+      ..strokeWidth = isLive ? 0.4 : 0.3;
 
     // Horizontal net lines
     final netRect = Rect.fromLTWH(w * 0.12, h * 0.15, w * 0.76, h * 0.85);
@@ -98,13 +118,13 @@ class _GoalPostPainter extends CustomPainter {
         end: Alignment.centerRight,
         colors: [
           primaryColor.withOpacity(0.8),
-          Colors.white.withOpacity(0.9), // The "Spark" / Reflection
+          isLive ? Colors.red : Colors.white.withOpacity(0.9), // The "Spark"
           accentColor.withOpacity(0.8),
         ],
         stops: const [0.35, 0.5, 0.65],
       ).createShader(Rect.fromLTWH(0, 0, w, h))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
+      ..strokeWidth = isLive ? 2.5 : 2.0
       ..strokeCap = StrokeCap.round;
 
     final polePath = Path()
@@ -117,7 +137,7 @@ class _GoalPostPainter extends CustomPainter {
     canvas.drawPath(
       polePath,
       Paint()
-        ..color = primaryColor.withOpacity(0.15 * glowFactor)
+        ..color = primaryColor.withOpacity(isLive ? (0.3 * glowFactor) : (0.15 * glowFactor))
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4.0
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
@@ -127,12 +147,12 @@ class _GoalPostPainter extends CustomPainter {
     
     // 4. Draw a tiny "light catcher" dot at the corner
     final sparkPaint = Paint()
-      ..color = Colors.white.withOpacity(0.8 * glowFactor)
+      ..color = (isLive ? Colors.red : Colors.white).withOpacity(0.8 * glowFactor)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1);
     canvas.drawCircle(Offset(w * 0.1, h * 0.1), 1.0, sparkPaint);
   }
 
   @override
   bool shouldRepaint(covariant _GoalPostPainter oldDelegate) => 
-      oldDelegate.glowFactor != glowFactor;
+      oldDelegate.glowFactor != glowFactor || oldDelegate.isLive != isLive;
 }

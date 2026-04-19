@@ -18,6 +18,7 @@ import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
 
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 
@@ -111,8 +112,6 @@ class _UHDHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayName = (profile?.displayName as String?) ?? 'RIVAL';
-
     return SliverAppBar(
       expandedHeight: 320,
       pinned: true,
@@ -126,54 +125,20 @@ class _UHDHeader extends StatelessWidget {
             Positioned(
               top: -50,
               child: Container(
-                width: 200,
-                height: 200,
+                width: 300,
+                height: 300,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [AppColors.primary.withOpacity(0.1), Colors.transparent],
+                    colors: [AppColors.primary.withOpacity(0.05), Colors.transparent],
                   ),
                 ),
               ),
             ),
             
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 60),
-                GestureDetector(
-                  onTap: () => context.push('/store'), // Redirect to store for avatars
-                  child: RivalaAvatar(
-                    size: 110,
-                    avatarId: profile?.avatarId as String?,
-                    division: (profile?.division as String?) ?? 'rookie',
-                  ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  displayName.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.foreground,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 28,
-                    fontFamily: 'SpaceGrotesk',
-                    letterSpacing: 1,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  ((profile?.roleLabel as String?) ?? 'profile.member'.tr()).toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 11,
-                    fontFamily: 'JetBrainsMono',
-                    letterSpacing: 2,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _DivisionBadgeUHD(division: profile?.division as String?),
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: EliteMemberCardWidget(profile: profile),
             ),
           ],
         ),

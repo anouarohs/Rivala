@@ -8,17 +8,17 @@
 >
 > **Destinataires** : Claude Code, Codex (GPT-5), Cursor, Grok Code, tout agent qui code ce projet.
 
-**Dernière mise à jour** : 2026-04-19 · **Version doc** : v2.0 · **Sprint courant** : `Match Marketplace & Trading — P63` · **HEAD** : `feat(arena): P62 Ground Truth Reset COMPLETE`
+**Dernière mise à jour** : 2026-04-19 · **Version doc** : v2.1 · **Sprint courant** : `Stability & Security Audit — P66` · **HEAD** : `feat: Rivala Arena v1.0.0-Beta - Launch Ready`
 
 ---
 
 ## 0. STATUS OVERRIDE — VÉRITÉ P62 (2026-04-19)
 
 ```
-HEAD        : feat(arena): P62 Ground Truth Reset COMPLETE
-Version     : 1.0.0-Beta.2+9 (STABLE ARENA)
-Sprint courant : P63 — Match Marketplace & Trading (STARTING)
-Sprint précédent : P62 — Ground Truth Reset (COMPLETE)
+HEAD        : feat: Rivala Arena v1.0.0-Beta - Launch Ready
+Version     : 1.0.0-Beta.2+10 (LAUNCH GATE CERTIFIED)
+Sprint courant : P67 — Launch Preparation (READY)
+Sprint précédent : P66 — Launch Gate: Stability & Security Audit (COMPLETE)
 WC2026      : 11 juin 2026 — 52 JOURS. Store target : 1er juin 2026.
 ```
 
@@ -26,8 +26,8 @@ WC2026      : 11 juin 2026 — 52 JOURS. Store target : 1er juin 2026.
 
 | Composant | Status | Notes |
 |-----------|--------|-------|
-| Flutter app | BUILDABLE (0 warning, 0 error) | Analyse P62-FINAL effectuée |
-| Supabase migrations | 0001→0041 présentes | Migrations 0039, 0040, 0041 déployées |
+| Flutter app | BUILDABLE (Launch Certified) | P66-Audit OK |
+| Supabase migrations | 0001→0045 présentes | Migrations 0042-0045 déployées |
 | Voice Rooms | ⛔ DÉSACTIVÉ | Flag WC2026_mode contrôlé |
 | IA Analyst | ✅ IA RÉELLE (Groq) | Connecté via Edge Functions |
 | GlobalArenaHud | ✅ DYNAMIQUE | Branché sur livePicksCountProvider |
@@ -96,6 +96,10 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 | P27 | #18 | UHD Visual Overhaul & Dopamine Layer (verified) |
 | P28-P61 | — | Infrastructure, Social & Marketplace buildup |
 | P62 | #78b3761 | Ground Truth Reset: AI, Economy, HUD & WC22026 Sealing (COMPLETE) |
+| P63 | #c9804ae | Match Marketplace & Trading: Orders, PnL, History |
+| P64 | #c9804ae | Social Live Chat v2: Emoji Rain, Rich Sharing, Presence |
+| P65 | #c9804ae | Admin Ops & Moderation v2: Founder Dashboard, Mute/Ban |
+| P66 | #c9804ae | Launch Gate: App Check, Rate-Limit, Health Service |
 
 ---
 

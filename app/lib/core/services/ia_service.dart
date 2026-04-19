@@ -1,46 +1,84 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/providers/supabase_provider.dart';
+import 'package:flutter/foundation.dart';
 
 abstract class IAService {
-  /// Streams a tactical analysis of the match.
-  Stream<String> streamAnalysis(String matchId);
-  
-  /// Returns the current win probability for the home team.
-  Future<double> getWinProbability(String matchId);
+  /// Fetches a tactical analysis of the match.
+  Future<Map<String, dynamic>> getAnalysis({
+    required String matchId,
+    required String homeTeam,
+    required String awayTeam,
+    required String currentScore,
+    required int minute,
+  });
 }
 
-class MockIAService implements IAService {
-  final List<String> _insights = [
-    "L'Arène analyse un déséquilibre dans le couloir gauche. L'équipe à domicile exploite 72% de ses attaques via cet axe.",
-    "Intelligence Tactique : Le bloc défensif adverse s'étire. Une transition rapide pourrait être fatale dans les 5 prochaines minutes.",
-    "Données Deep Muse : La fatigue commence à impacter la précision des tirs (chute de 12%). Le momentum est incertain.",
-    "Diagnostic d'Elite : Le meneur de jeu est sous haute surveillance. Sa zone d'influence a été réduite de 40% par le pressing.",
-    "Observation Magistrale : Le rythme du match s'accélère. L'Arène détecte une hausse de l'agressivité dans les duels aériens.",
-  ];
+/// Real Implementation calling Supabase Edge Function
+class SupabaseIAService implements IAService {
+  SupabaseIAService(this._ref);
+  final Ref _ref;
 
   @override
-  Stream<String> streamAnalysis(String matchId) async* {
-    // Pick a deterministic insight for the matchId
-    final text = _insights[matchId.hashCode % _insights.length];
+  Future<Map<String, dynamic>> getAnalysis({
+    required String matchId,
+    required String homeTeam,
+    required String awayTeam,
+    required String currentScore,
+    required int minute,
+  }) async {
+    final supabase = _ref.read(supabaseClientProvider);
     
-    // Simulate "Cognitive Thought" delay
-    await Future.delayed(const Duration(seconds: 1));
-    
-    String current = "";
-    for (int i = 0; i < text.length; i++) {
-      await Future.delayed(const Duration(milliseconds: 25));
-      current += text[i];
-      yield current;
+    try {
+      final response = await supabase.functions.invoke(
+        'ia-analyst',
+        body: {
+          'matchId': matchId,
+          'homeTeam': homeTeam,
+          'awayTeam': awayTeam,
+          'currentScore': currentScore,
+          'minute': minute,
+        },
+      );
+
+      if (response.status != 200) {
+        throw Exception('IA Analysis Failed: ${response.status}');
+      }
+
+      return response.data as Map<String, dynamic>;
+    } catch (e) {
+      if (kDebugMode) print('⚠️ [IA] Function error: $e');
+      // Fallback to minimal mock-like data
+      return {
+        'insight': "L'Oracle Rivala analyse les flux de données...",
+        'win_probability_home': 0.5,
+        'momentum': 'balanced'
+      };
     }
   }
+}
 
+/// Fallback Mock Implementation
+class MockIAService implements IAService {
   @override
-  Future<double> getWinProbability(String matchId) async {
-    // Random but stable probability for the session
-    return 0.45 + (0.35 * (matchId.hashCode % 100) / 100);
+  Future<Map<String, dynamic>> getAnalysis({
+    required String matchId,
+    required String homeTeam,
+    required String awayTeam,
+    required String currentScore,
+    required int minute,
+  }) async {
+    await Future.delayed(const Duration(seconds: 1));
+    return {
+      'insight': "L'Arène analyse une domination de $homeTeam. Le momentum est en faveur de l'attaque.",
+      'win_probability_home': 0.65,
+      'momentum': 'home'
+    };
   }
 }
 
 final iaServiceProvider = Provider<IAService>((ref) {
-  return MockIAService();
+  final isReal = ref.watch(featureFlagProvider('ia_analyst_real')).valueOrNull == 'true';
+  return isReal ? SupabaseIAService(ref) : MockIAService();
 });

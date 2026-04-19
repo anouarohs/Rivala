@@ -1,19 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/features/live/data/ia_analyst_repository.dart';
+import 'package:rivala/core/models/match.dart';
 
 class IAAnalystCard extends ConsumerWidget {
-  const IAAnalystCard({super.key, required this.matchId});
-  final String matchId;
+  const IAAnalystCard({super.key, required this.match});
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final insightAsync = ref.watch(insightStreamProvider(matchId));
-    final winProbAsync = ref.watch(winProbabilityProvider(matchId));
+    // Prepare params for the unified provider
+    final params = {
+      'matchId': match.id,
+      'homeTeam': match.homeTeamName,
+      'awayTeam': match.awayTeamName,
+      'currentScore': '${match.homeScore ?? 0}-${match.awayScore ?? 0}',
+      'minute': match.minute ?? 0,
+    };
+
+    final analysisAsync = ref.watch(iaAnalysisProvider(params));
 
     return ArenaCard(
       padding: const EdgeInsets.all(24),
@@ -37,16 +39,16 @@ class IAAnalystCard extends ConsumerWidget {
                 ),
               ),
               const Spacer(),
-              _GeneratingBadge(isGenerating: insightAsync.isLoading),
+              _GeneratingBadge(isGenerating: analysisAsync.isLoading),
             ],
           ),
           const SizedBox(height: 24),
           _InsightSection(
             label: 'ia_analyst.tactical_view'.tr(),
-            value: insightAsync.when(
-              data: (text) => text,
-              loading: () => '...',
-              error: (err, _) => 'Erreur technique de l\'Arène.',
+            value: analysisAsync.when(
+              data: (data) => data['insight'] as String? ?? '...',
+              loading: () => 'Exploration tactique en cours...',
+              error: (err, _) => 'L\'Oracle est temporairement indisponible.',
             ),
           ),
           const SizedBox(height: 24),
@@ -55,8 +57,8 @@ class IAAnalystCard extends ConsumerWidget {
               Expanded(
                 child: _MetricItem(
                   label: 'ia_analyst.win_prob'.tr(),
-                  value: winProbAsync.when(
-                    data: (v) => '${(v * 100).toStringAsFixed(0)}%',
+                  value: analysisAsync.when(
+                    data: (data) => '${((data['win_probability_home'] as num? ?? 0.5) * 100).toStringAsFixed(0)}%',
                     loading: () => '--%',
                     error: (_, __) => 'N/A',
                   ),
@@ -66,8 +68,12 @@ class IAAnalystCard extends ConsumerWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: _MetricItem(
-                  label: 'ia_analyst.key_stat'.tr(),
-                  value: '${(matchId.hashCode % 10 / 2).toStringAsFixed(1)} xG',
+                  label: 'MOMENTUM',
+                  value: analysisAsync.when(
+                    data: (data) => (data['momentum'] as String? ?? 'BALANCED').toUpperCase(),
+                    loading: () => '...',
+                    error: (_, __) => '...',
+                  ),
                   color: AppColors.accent,
                 ),
               ),

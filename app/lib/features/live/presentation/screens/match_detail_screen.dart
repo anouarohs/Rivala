@@ -304,7 +304,7 @@ class _MatchInfoSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IAAnalystCard(matchId: match.id),
+          IAAnalystCard(match: match),
           const SizedBox(height: 32),
 
           _SectionTitle(title: 'CONFRONTATIONS HISTORIQUES'),

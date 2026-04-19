@@ -98,8 +98,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
           // Pinned Sponsor Stand
           StandChatPin(zone: 'chat_room_pin_${room.scope.split('_').last}'),
 
-          // Voice Action Banner
-          VoiceRoomAction(roomId: room.id),
+          // Voice Action Banner (UHD Feature Flagged - Bug #4)
+          if (ref.watch(featureFlagProvider('voice_rooms_enabled')).valueOrNull == 'true')
+            VoiceRoomAction(roomId: room.id),
 
           // Message list
           Expanded(

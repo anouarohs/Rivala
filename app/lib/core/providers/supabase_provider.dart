@@ -69,3 +69,20 @@ final livePicksCountProvider = FutureProvider<int>((ref) async {
     return 0;
   }
 });
+
+/// World Cup 2026 Core: Generic Feature Flag Provider
+/// Allows dynamic control of UI blocks (Voice, real AI, etc.) 
+final featureFlagProvider = FutureProvider.family<String?, String>((ref, key) async {
+  final supabase = ref.watch(supabaseClientProvider);
+  try {
+    final response = await supabase
+        .from('feature_flags')
+        .select('value')
+        .eq('key', key)
+        .maybeSingle();
+    return response?['value'] as String?;
+  } catch (e) {
+    if (kDebugMode) print('⚠️ [FLAGS] Error fetching flag $key: $e');
+    return null;
+  }
+});

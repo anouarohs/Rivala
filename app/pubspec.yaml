@@ -19,7 +19,10 @@ dependencies:
   # Navigation
   go_router: ^14.0.0
   
-  # HTTP & API
+  # Sound Design
+  audioplayers: ^6.1.0
+
+  # Haptic & Feedback
   dio: ^5.4.3
   retrofit: ^4.1.0
   json_annotation: ^4.9.0
@@ -88,6 +91,7 @@ flutter:
     - assets/icons/
     - assets/lottie/
     - assets/translations/
+    - assets/sounds/
   
   fonts:
     - family: SpaceGrotesk

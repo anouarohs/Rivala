@@ -7,13 +7,21 @@ class IAAnalystRepository {
 
   final IAService _iaService;
 
-  /// Simulates a streaming typewriter effect of insights via the IA Service
-  Stream<String> watchLiveInsight(String matchId) {
-    return _iaService.streamAnalysis(matchId);
-  }
-
-  Future<double> getWinProbability(String matchId) {
-    return _iaService.getWinProbability(matchId);
+  /// Fetch full tactical analysis from the IA Service
+  Future<Map<String, dynamic>> getTacticalAnalysis({
+    required String matchId,
+    required String homeTeam,
+    required String awayTeam,
+    required String currentScore,
+    required int minute,
+  }) {
+    return _iaService.getAnalysis(
+      matchId: matchId,
+      homeTeam: homeTeam,
+      awayTeam: awayTeam,
+      currentScore: currentScore,
+      minute: minute,
+    );
   }
 }
 
@@ -21,10 +29,13 @@ final iaAnalystRepositoryProvider = Provider<IAAnalystRepository>((ref) {
   return IAAnalystRepository(ref.watch(iaServiceProvider));
 });
 
-final insightStreamProvider = StreamProvider.family<String, String>((ref, matchId) {
-  return ref.watch(iaAnalystRepositoryProvider).watchLiveInsight(matchId);
-});
-
-final winProbabilityProvider = FutureProvider.family<double, String>((ref, matchId) {
-  return ref.watch(iaAnalystRepositoryProvider).getWinProbability(matchId);
+/// World Cup 2026 Ready: Unified tactical analysis provider
+final iaAnalysisProvider = FutureProvider.family<Map<String, dynamic>, Map<String, dynamic>>((ref, params) {
+  return ref.watch(iaAnalystRepositoryProvider).getTacticalAnalysis(
+    matchId: params['matchId'] as String,
+    homeTeam: params['homeTeam'] as String,
+    awayTeam: params['awayTeam'] as String,
+    currentScore: params['currentScore'] as String,
+    minute: params['minute'] as int,
+  );
 });

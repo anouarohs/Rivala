@@ -12,40 +12,59 @@
 
 ---
 
-## 0. STATUS OVERRIDE (source de vérité à l'instant T)
+## 0. STATUS OVERRIDE — VÉRITÉ P61 (2026-04-19)
 
-*Ce bloc est la seule vérité de planning. Il override tout ce qui suit quand il y a conflit.*
+```
+HEAD        : feat(market): P61 Arena Marketplace + Booster Packs COMPLETE
+Version     : 1.0.0-Beta.2+9 (MARKET MASTER)
+Sprint courant : P62 — Ground Truth Reset + Fixes Critiques (IN PROGRESS)
+Sprint précédent : P61 — Arena Marketplace (COMPLETE)
+WC2026      : 11 juin 2026 — 52 JOURS. Store target : 1er juin 2026.
+```
 
-## 0.1 Current truth (2026-04-18)
+### 0.1 État réel du repo P61 (audit CTO 2026-04-19)
 
-- **HEAD** : `feat(stabilization): P22 Complete (0-errors)`
-- **Branche** : `main`
-- **Sprint courant** : `Admin Ops — P27` (IN PROGRESS)
-- **Sprint précédent** : `Store Readiness — P26` (✅ COMPLETE)
-- **Launch date target** : `2026-04-18` (STORE READY)
+| Composant | Status | Notes |
+|-----------|--------|-------|
+| Flutter app | BUILDABLE (1468 issues in analyzer) | Audit P62-META effectué |
+| Supabase migrations | 0001→0038 seules présentes | P28-P61 = mocks SQL (0 migrations) |
+| Voice Rooms | ⛔ MOCK TOTAL | Désactivé via Feature Flag en P62 |
+| IA Analyst | ⛔ MOCK TOTAL | Connexion Groq prévue en P62 |
+| GlobalArenaHud | ⛔ HARDCODÉ | Fix en P62-A |
+| Arena Splash | ⛔ ASSET MANQUANT | rivala_logo.png absent → RivalaLogo widget fix |
+| Tournament Hub | ⚠️ DIVISION FAUSSE | Fix en P62-A |
+| RIVALA_CLAUDE.md | ✅ SYNCHRONISÉ | Mis à jour en P62-META |
+| Audio Sound design | ❌ ABSENT | audioplayers integration en P62-B |
+| Stripe live | ❌ NON CONFIGURÉ | Webhook prêt mais keys absentes |
+| Supabase prod | ❌ NON ACTIVÉ | Free tier — upgrade Pro requis |
 
-## 0.2 Runtime truth
+### 0.2 Nouvelles features P27→P61 (audit complet)
 
-- **Mobile app (Flutter)** : `MVP_COMPLETE`
-- **Web companion (Next.js)** : `MVP_COMPLETE`
-- **Supabase project** : `PRODUCTION_READY`
-- **API-Football subscription** : `ACTIVE (Tier dependant)`
-- **Stripe account** : `INFRASTRUCTURE_READY`
-- **FCM project** : `INFRASTRUCTURE_READY`
-- **Domains** : `READY_FOR_MAPPING`
+**P27** : Double-R logo SVG, FootballFieldPattern, ArenaBottomNav + GoalPost icon, Match Card V2, login_hero.png
+**P28-P35** : StatCard, tipster_activity, performance_utils, arena_card, arena_scaffold
+**P36-P42** : Elite Store revamp, pack system, arena_share_sheet, arena_ticker v1
+**P43-P50** : arena_splash_screen, match_commentary, match_h2h, match_timeline, ia_analyst_card (mock), elite_member_card (3D), arena_map_widget (radar), arena_podium_widget
+**P51-P55** : hall_of_fame_screen, global_activity_screen, avatar_showcase_screen, match_event.dart, match_h2h.dart, match_hotspot.dart models
+**P56-P61** : voice_room (mock), arena_pulse_provider, arena_ticker v2, arena_marketplace_screen, pack_opening_dialog, ia_service (mock)
 
-## 0.3 Hard launch blockers (config, pas code)
+### 0.3 Hard Launch Blockers — ÉTAT ACTUEL
 
-1. `rivala.app` + `rivala.co` enregistrés
-2. Apple Developer enrolled (délai 24-48h incompressible)
-3. Google Play Console enrolled
-4. Supabase Pro activé avec région EU (Frankfurt)
-5. API-Football Pro activé ($19/mo)
-6. Stripe live keys
-7. FCM server key production
-8. IAP products approuvés Apple + Google
-9. Privacy Policy + ToS URLs live
-10. 30 tipsters seed contactés et onboardés
+```
+❌ BLOQUANT : rivala.app domain non configuré
+❌ BLOQUANT : Apple Developer non enrolled
+❌ BLOQUANT : Google Play Console non enrolled
+❌ BLOQUANT : Supabase Pro non activé
+❌ BLOQUANT : API-Football Pro non activé
+❌ BLOQUANT : Stripe live keys absentes
+❌ BLOQUANT : Privacy Policy URL non live
+❌ BLOQUANT : Terms of Service URL non live
+❌ BLOQUANT : Age gate 18+ absent
+❌ BLOQUANT : 12 bugs critiques non résolus (voir Master Prompt P62)
+❌ BLOQUANT : targetSdk 35 non vérifié
+⚠️ PENDING  : 30 tipsters seeds non contactés
+⚠️ PENDING  : App store assets (screenshots, icon 1024px)
+⚠️ PENDING  : TestFlight beta (0 testeurs actuels)
+```
 
 ## 0.4 Next pass: S0 (Bootstrap)
 

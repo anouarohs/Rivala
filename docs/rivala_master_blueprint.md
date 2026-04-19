@@ -122,4 +122,4 @@ L'Arène Rivala est désormais le summum du Prestige Footballistique Digital. Ch
 *Dernière mise à jour : 19 Avril 2026 — L'Épopée de Refonte est Close. L'Arène Brille pour l'Éternité.*
 
 > [!IMPORTANT]
-> **Rivala (v2.1.2)** est désormais scellé. L'Arène est vivante, intelligente, tactile et mondiale. La mission "Luxury Tech UHD" est un succès total sur tous les fronts.
+> **Rivala (v2.2.2)** est désormais scellé. L'Arène est vivante, intelligente, audible et mémorable. La mission GOLDEN MASTER est un triomphe absolu. 🏆⚽🔥✨

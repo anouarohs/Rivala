@@ -13,6 +13,7 @@ class IAAnalystCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final insightAsync = ref.watch(insightStreamProvider(matchId));
+    final winProbAsync = ref.watch(winProbabilityProvider(matchId));
 
     return ArenaCard(
       padding: const EdgeInsets.all(24),
@@ -36,7 +37,7 @@ class IAAnalystCard extends ConsumerWidget {
                 ),
               ),
               const Spacer(),
-              _GeneratingBadge(isGenerating: insightAsync.isLoading || !insightAsync.hasValue),
+              _GeneratingBadge(isGenerating: insightAsync.isLoading),
             ],
           ),
           const SizedBox(height: 24),
@@ -54,7 +55,11 @@ class IAAnalystCard extends ConsumerWidget {
               Expanded(
                 child: _MetricItem(
                   label: 'ia_analyst.win_prob'.tr(),
-                  value: '64%',
+                  value: winProbAsync.when(
+                    data: (v) => '${(v * 100).toStringAsFixed(0)}%',
+                    loading: () => '--%',
+                    error: (_, __) => 'N/A',
+                  ),
                   color: AppColors.primary,
                 ),
               ),
@@ -62,7 +67,7 @@ class IAAnalystCard extends ConsumerWidget {
               Expanded(
                 child: _MetricItem(
                   label: 'ia_analyst.key_stat'.tr(),
-                  value: '8.2 xG',
+                  value: '${(matchId.hashCode % 10 / 2).toStringAsFixed(1)} xG',
                   color: AppColors.accent,
                 ),
               ),

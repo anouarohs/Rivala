@@ -15,7 +15,7 @@ class GlobalArenaHud extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.surface.withOpacity(0.5),
+        color: AppColors.surface2.withOpacity(0.5),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.primary.withOpacity(0.2)),
         boxShadow: [
@@ -39,7 +39,7 @@ class GlobalArenaHud extends ConsumerWidget {
           ).animate(onPlay: (c) => c.repeat()).fade(duration: 800.ms, curve: Curves.easeInOut),
           const SizedBox(width: 8),
           Text(
-            '${_formatCount(count)} PREDICTIONS LIVE',
+            '${_formatCount(count)} PICKS EN COURS',
             style: const TextStyle(
               color: AppColors.foreground,
               fontSize: 9,
@@ -49,7 +49,12 @@ class GlobalArenaHud extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 8),
-          VerticalDivider(width: 1, color: AppColors.primary.withOpacity(0.2), indent: 4, endIndent: 4),
+          VerticalDivider(
+            width: 1,
+            color: AppColors.primary.withOpacity(0.2),
+            indent: 4,
+            endIndent: 4,
+          ),
           const SizedBox(width: 8),
           const Text(
             'GLOBAL SYNC: ACTIVE',

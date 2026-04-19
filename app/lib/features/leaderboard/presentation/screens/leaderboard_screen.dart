@@ -13,8 +13,8 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
-import '../widgets/arena_podium_widget.dart';
-import '../widgets/tournament_banner.dart';
+import 'package:rivala/features/leaderboard/presentation/widgets/arena_podium_widget.dart';
+import 'package:rivala/features/leaderboard/presentation/widgets/tournament_banner.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
   const LeaderboardScreen({super.key});

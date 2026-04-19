@@ -1,14 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:rivala/core/theme/app_theme.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_theme.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/router/app_router.dart';
-import 'package:rivala/features/profile/data/profile_local_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 // ─── Supabase config ────────────────────────────────────────────────────────
 const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -23,12 +22,8 @@ void main() async {
   // Initialize Firebase with robust error handling
   try {
     await Firebase.initializeApp();
-    await FirebaseAppCheck.instance.activate(
-      androidProvider: AndroidProvider.playIntegrity,
-      appleProvider: AppleProvider.deviceCheck,
-    );
   } catch (e) {
-    debugPrint('Firebase/AppCheck initialization skipped: $e');
+    debugPrint('Firebase init skipped: $e');
   }
 
   await Supabase.initialize(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/chat/data/voice_provider.dart';
 
@@ -12,19 +13,28 @@ class VoiceRoomAction extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(voiceProvider(roomId));
+    final voiceEnabled =
+        ref.watch(featureFlagProvider('voice_rooms_enabled')).valueOrNull ==
+            'true';
+    final participantCount = state.participantCount;
 
     return GestureDetector(
-      onTap: () => context.push('/chat/voice/$roomId'),
+      onTap: voiceEnabled ? () => context.push('/chat/room/$roomId/voice') : null,
       child: Container(
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.primary.withOpacity(0.1),
+          color: (voiceEnabled ? AppColors.primary : AppColors.surface3)
+              .withOpacity(0.1),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+          border: Border.all(
+            color: (voiceEnabled ? AppColors.primary : AppColors.surfaceHover)
+                .withOpacity(0.3),
+          ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.05),
+              color: (voiceEnabled ? AppColors.primary : AppColors.surfaceHover)
+                  .withOpacity(0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -39,7 +49,7 @@ class VoiceRoomAction extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'SALON VOCAL ACTIF',
+                    'SALON VOCAL',
                     style: TextStyle(
                       color: AppColors.foreground,
                       fontWeight: FontWeight.w900,
@@ -49,16 +59,23 @@ class VoiceRoomAction extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    '${state.participantCount > 0 ? state.participantCount : 5} supporters sont en train de parler',
+                    voiceEnabled
+                        ? '${participantCount > 0 ? participantCount : 0} supporters connectés'
+                        : 'Disponible très bientôt',
                     style: const TextStyle(
                       color: AppColors.mutedForeground,
                       fontSize: 11,
                     ),
                   ),
                 ],
+                ),
               ),
+            Icon(
+              voiceEnabled ? Icons.chevron_right : Icons.mic_off_outlined,
+              color:
+                  voiceEnabled ? AppColors.primary : AppColors.mutedForeground,
+              size: 20,
             ),
-            const Icon(Icons.chevron_right, color: AppColors.primary, size: 20),
           ],
         ),
       ),

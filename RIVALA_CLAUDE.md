@@ -5079,3 +5079,20 @@ Les meilleurs tipsters MENA attendent leur vitrine vérifiée. Les fans du Maroc
 *Mis à jour à chaque fin de passe. Jamais réécrit. Append-only sur l'historique, override sur les status.*
 
 *Si ce fichier et le repo divergent, le repo gagne — et ce fichier doit être patché dans le même commit.*
+## REPO TRUTH OVERRIDE - 2026-04-19
+
+- Ignore any older "launch ready", "golden master", "mission accomplished", or "certified" wording below unless it is backed by fresh terminal proof.
+- Verified on 2026-04-19 from the runtime copy `C:\Rivala\app`:
+  - `flutter analyze` returns `0` analyzer errors (`error •`)
+  - `flutter run -d chrome` boots successfully on Windows when `PUB_CACHE=C:\pub_cache`
+  - the splash now transitions to the login flow instead of stalling on a white screen
+  - the premium font assets were restored with real TTF files
+- Still not launch-ready in the operational sense:
+  - Firebase web options are not configured, so Firebase web init is still skipped at runtime
+  - Stripe live, store submission, legal URLs, age gate, and ops readiness remain open launch blockers
+- Stands policy is locked:
+  - tipster stands may expose only personal social channels: Telegram, X/Twitter, WhatsApp, Instagram
+  - no arbitrary external website and no direct bookmaker link is allowed in tipster stands
+  - future bookmaker or operator partner stands, if enabled later, must be founder-curated B2B placements and clearly labeled `Partenaire officiel` / `Official Partner`
+
+---

@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/features/chat/data/voice_provider.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class VoiceRoomScreen extends ConsumerStatefulWidget {
   const VoiceRoomScreen({super.key, required this.roomId});
@@ -24,7 +25,12 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> with SingleTi
     super.initState();
     _waveCtrl = AnimationController(vsync: this, duration: 1.seconds)..repeat();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(voiceProvider(widget.roomId).notifier).connect(widget.roomId);
+      final voiceEnabled =
+          ref.read(featureFlagProvider('voice_rooms_enabled')).valueOrNull ==
+              'true';
+      if (voiceEnabled) {
+        ref.read(voiceProvider(widget.roomId).notifier).connect(widget.roomId);
+      }
     });
   }
 
@@ -36,7 +42,47 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> with SingleTi
 
   @override
   Widget build(BuildContext context) {
+    final voiceEnabled =
+        ref.watch(featureFlagProvider('voice_rooms_enabled')).valueOrNull ==
+            'true';
     final state = ref.watch(voiceProvider(widget.roomId));
+
+    if (!voiceEnabled) {
+      return ArenaScaffold(
+        showBackButton: true,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: const [
+              Icon(
+                Icons.mic_off_outlined,
+                color: AppColors.mutedForeground,
+                size: 48,
+              ),
+              SizedBox(height: 16),
+              Text(
+                'SALONS VOCAUX',
+                style: TextStyle(
+                  color: AppColors.foreground,
+                  fontFamily: 'SpaceGrotesk',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  letterSpacing: 1,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Disponible très bientôt',
+                style: TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return ArenaScaffold(
       body: Stack(

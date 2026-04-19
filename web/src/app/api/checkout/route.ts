@@ -1,90 +1,120 @@
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
-import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
-import Stripe from 'stripe';
+import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2022-11-15' as any,
-});
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+
+const ALLOWED_SOCIAL_HOSTS = [
+  "t.me",
+  "telegram.me",
+  "x.com",
+  "twitter.com",
+  "wa.me",
+  "whatsapp.com",
+  "chat.whatsapp.com",
+  "instagram.com",
+];
+
+function isAllowedSocialUrl(value?: string) {
+  if (!value?.trim()) return true;
+
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+
+    return ALLOWED_SOCIAL_HOSTS.some(
+      (allowedHost) => host === allowedHost || host.endsWith(`.${allowedHost}`),
+    );
+  } catch {
+    return false;
+  }
+}
 
 export async function POST(req: Request) {
   try {
     const supabase = createRouteHandlerClient({ cookies });
-    const { data: { session: authSession } } = await supabase.auth.getSession();
+    const {
+      data: { session: authSession },
+    } = await supabase.auth.getSession();
 
     if (!authSession) {
-      return new NextResponse('Unauthorized', { status: 401 });
+      return new NextResponse("Unauthorized", { status: 401 });
     }
 
     const { slotId, duration, creative } = await req.json();
 
-    // 1. Fetch slot details for pricing
+    if (!isAllowedSocialUrl(creative?.cta_url)) {
+      return new NextResponse(
+        "Only Telegram, X, WhatsApp, and Instagram links are allowed for tipster stands.",
+        { status: 400 },
+      );
+    }
+
     const { data: slot, error: slotError } = await supabase
-      .from('stand_slots')
-      .select('*')
-      .eq('id', slotId)
+      .from("stand_slots")
+      .select("*")
+      .eq("id", slotId)
       .single();
 
     if (slotError || !slot) {
-      return new NextResponse('Slot not found', { status: 404 });
+      return new NextResponse("Slot not found", { status: 404 });
     }
 
-    // 2. Determine price and duration days
     let amount = 0;
     let durationDays = 1;
-    if (duration === '24h') {
+
+    if (duration === "24h") {
       amount = slot.price_24h_usd;
       durationDays = 1;
-    } else if (duration === '7d') {
+    } else if (duration === "7d") {
       amount = slot.price_7d_usd;
       durationDays = 7;
-    } else if (duration === '30d') {
+    } else if (duration === "30d") {
       amount = slot.price_30d_usd;
       durationDays = 30;
     }
 
     if (!amount) {
-      return new NextResponse('Invalid duration', { status: 400 });
+      return new NextResponse("Invalid duration", { status: 400 });
     }
 
-    // 3. Create a pending booking in Supabase to get an ID
     const { data: booking, error: bookingError } = await supabase
-      .from('stand_bookings')
+      .from("stand_bookings")
       .insert({
         slot_id: slotId,
         tipster_user_id: authSession.user.id,
-        status: 'pending',
-        creative: creative,
-        starts_at: new Date().toISOString(), // Temporary, will be updated by webhook
-        ends_at: new Date(Date.now() + 86400000).toISOString(), // Temporary
+        status: "pending",
+        creative,
+        starts_at: new Date().toISOString(),
+        ends_at: new Date(Date.now() + 86400000).toISOString(),
       })
       .select()
       .single();
 
     if (bookingError) {
-      console.error('Booking error:', bookingError);
-      return new NextResponse('Internal error', { status: 500 });
+      console.error("Booking error:", bookingError);
+      return new NextResponse("Internal error", { status: 500 });
     }
 
-    // 4. Create Stripe Checkout Session
     const checkoutSession = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+      payment_method_types: ["card"],
       line_items: [
         {
           price_data: {
-            currency: 'usd',
+            currency: "usd",
             product_data: {
               name: `Rivala Stand: ${slot.description_fr}`,
-              description: `Durée : ${duration}`,
+              description: `Duree : ${duration}`,
             },
             unit_amount: Math.round(amount * 100),
           },
           quantity: 1,
         },
       ],
-      mode: 'payment',
-      success_url: `${req.headers.get('origin')}/boost?success=true&booking_id=${booking.id}`,
-      cancel_url: `${req.headers.get('origin')}/boost?canceled=true`,
+      mode: "payment",
+      success_url: `${req.headers.get("origin")}/boost?success=true&booking_id=${booking.id}`,
+      cancel_url: `${req.headers.get("origin")}/boost?canceled=true`,
       metadata: {
         booking_id: booking.id,
         duration_days: durationDays.toString(),
@@ -92,8 +122,10 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ url: checkoutSession.url });
-  } catch (err: any) {
-    console.error('Checkout error:', err);
-    return new NextResponse(err.message, { status: 500 });
+  } catch (err) {
+    console.error("Checkout error:", err);
+    const message =
+      err instanceof Error ? err.message : "Unknown checkout error";
+    return new NextResponse(message, { status: 500 });
   }
 }

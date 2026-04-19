@@ -150,3 +150,20 @@ L'Arène Rivala est désormais le summum du Prestige Footballistique Digital. Ch
 
 ---
 **L'Arène Rivala (v2.2.8) est désormais scellée. L'économie est souveraine, le pouls est vivant et la vision est totale.** 🏆⚽🔥✨
+## REPO TRUTH OVERRIDE - 2026-04-19
+
+- Treat the legacy "mission accomplished" language in this file as historical hype, not current proof.
+- Current verified truth:
+  - Flutter runtime validation is done from `C:\Rivala\app`
+  - `flutter analyze` currently reports `0` analyzer errors (`error •`)
+  - `flutter run -d chrome` now boots past splash into the login flow on Windows when `PUB_CACHE=C:\pub_cache`
+  - premium font files were repaired; the old static-shell look was partly caused by broken assets
+- Current non-ready items remain real:
+  - Firebase web options are still missing
+  - legal, store, billing, and operator launch blockers are still open
+- Stands rule:
+  - tipster stands are for social channels only (`Telegram`, `X`, `WhatsApp`, `Instagram`)
+  - no open website field and no bookmaker site link for tipster stands
+  - later official bookmaker/partner stands are a founder-curated B2B layer, not a self-serve tipster feature
+
+---

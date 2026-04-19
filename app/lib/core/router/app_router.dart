@@ -39,13 +39,12 @@ import 'package:rivala/features/marketplace/presentation/screens/match_trade_det
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/features/leaderboard/presentation/screens/hall_of_fame_screen.dart';
 import 'package:rivala/features/leaderboard/presentation/screens/tournament_hub_screen.dart';
-import 'package:rivala/features/live/presentation/screens/global_activity_screen.dart';
+import 'package:rivala/features/home/presentation/screens/global_activity_screen.dart';
 import 'package:rivala/features/chat/presentation/screens/voice_room_screen.dart';
 import 'package:rivala/features/marketplace/presentation/screens/trading_history_screen.dart';
 import 'package:rivala/features/admin/presentation/screens/admin_dashboard_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
   final supabase = ref.watch(supabaseClientProvider);
 
   return GoRouter(

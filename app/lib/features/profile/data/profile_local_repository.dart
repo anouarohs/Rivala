@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 /// Repository for handling local persistence of user settings and profile cache
 class ProfileLocalRepository {
@@ -35,10 +36,6 @@ class ProfileLocalRepository {
     return val != null ? DateTime.parse(val) : null;
   }
 }
-
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('Initialize this in main.dart with a ProviderScope override');
-});
 
 final profileLocalRepositoryProvider = Provider<ProfileLocalRepository>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);

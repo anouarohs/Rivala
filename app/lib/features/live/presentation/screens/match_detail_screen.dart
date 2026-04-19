@@ -16,11 +16,11 @@ import 'package:rivala/features/live/data/match_events_repository.dart';
 import 'package:rivala/features/live/data/ia_analyst_repository.dart';
 import 'package:rivala/core/models/match_event.dart';
 import 'package:rivala/core/models/match_commentary.dart';
-import '../widgets/ia_analyst_card.dart';
-import '../widgets/match_commentary_widget.dart';
-import '../widgets/match_h2h_widget.dart';
-import '../widgets/arena_stats_viz.dart';
-import '../widgets/match_timeline_widget.dart';
+import 'package:rivala/features/live/presentation/widgets/arena_stats_viz.dart';
+import 'package:rivala/features/live/presentation/widgets/ia_analyst_card.dart';
+import 'package:rivala/features/live/presentation/widgets/match_commentary_widget.dart';
+import 'package:rivala/features/live/presentation/widgets/match_h2h_widget.dart';
+import 'package:rivala/features/live/presentation/widgets/match_timeline_widget.dart';
 
 class MatchDetailScreen extends ConsumerWidget {
   const MatchDetailScreen({super.key, required this.matchId});

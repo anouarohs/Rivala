@@ -119,7 +119,7 @@ final myPicksForMatchProvider =
 });
 
 /// Coin balance (one-shot, invalidated after submit).
-final coinBalanceProvider = FutureProvider<int>((ref) {
+final predictionCoinBalanceProvider = FutureProvider<int>((ref) {
   return ref.watch(predictionRepositoryProvider).getCoinBalance();
 });
 

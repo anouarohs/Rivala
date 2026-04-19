@@ -10,6 +10,8 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/core/providers/profile_provider.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
 
 class MissionsScreen extends ConsumerWidget {
   const MissionsScreen({super.key});
@@ -18,22 +20,20 @@ class MissionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return DefaultTabController(
       length: 2,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        extendBodyBehindAppBar: true,
+      child: ArenaScaffold(
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           flexibleSpace: ClipRect(
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: Container(color: Colors.black.withOpacity(0.5)),
+              child: Container(color: AppColors.background.withOpacity(0.5)),
             ),
           ),
           title: Text(
             'missions.title'.tr(),
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.foreground,
               fontWeight: FontWeight.w900,
               fontSize: 24,
               fontFamily: 'SpaceGrotesk',
@@ -45,7 +45,7 @@ class MissionsScreen extends ConsumerWidget {
             indicatorWeight: 4,
             dividerColor: Colors.transparent,
             labelColor: AppColors.primary,
-            unselectedLabelColor: Colors.white38,
+            unselectedLabelColor: AppColors.mutedForeground.withOpacity(0.5),
             labelStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 1),
             tabs: [
               Tab(text: 'missions.tab_missions'.tr()),
@@ -74,7 +74,7 @@ class _MissionsListUHD extends ConsumerWidget {
     return asyncMissions.when(
       data: (missions) {
         if (missions.isEmpty) {
-          return Center(child: Text('missions.empty'.tr(), style: const TextStyle(color: Colors.white38)));
+          return Center(child: Text('missions.empty'.tr(), style: const TextStyle(color: AppColors.mutedForeground)));
         }
 
         return RefreshIndicator(
@@ -83,27 +83,30 @@ class _MissionsListUHD extends ConsumerWidget {
           child: CustomScrollView(
             slivers: [
               const SliverPadding(padding: EdgeInsets.only(top: 130)),
-              SliverToBoxAdapter(child: _StreakBanner()),
-              const SliverPadding(padding: EdgeInsets.only(top: 16)),
+              SliverToBoxAdapter(child: _StreakBanner().animate().fadeIn(duration: 600.ms)),
+              const SliverPadding(padding: EdgeInsets.only(top: 24)),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final m = missions[index];
-                      return _MissionCardUHD(mission: m);
+                      return _MissionCardUHD(mission: m)
+                          .animate()
+                          .fadeIn(delay: (index * 50).ms, duration: 400.ms)
+                          .slideX(begin: 0.05, end: 0, curve: Curves.easeOutCubic);
                     },
                     childCount: missions.length,
                   ),
                 ),
               ),
-              const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
+              const SliverPadding(padding: EdgeInsets.only(bottom: 150)),
             ],
           ),
         );
       },
       loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-      error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.white))),
+      error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.foreground))),
     );
   }
 }
@@ -122,82 +125,73 @@ class _MissionCardUHD extends ConsumerWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isCompleted && !isClaimed 
-                    ? AppColors.primary.withOpacity(0.3) 
-                    : Colors.white.withOpacity(0.05),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: ArenaCard(
+        padding: const EdgeInsets.all(24),
+        borderColor: isCompleted && !isClaimed ? AppColors.primary : AppColors.surfaceHover,
+        glowColor: isCompleted && !isClaimed ? AppColors.primary.withOpacity(0.15) : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: (isCompleted ? AppColors.primary : Colors.white10).withOpacity(0.1),
-                        shape: BoxShape.circle,
-                        border: isCompleted ? Border.all(color: AppColors.primary.withOpacity(0.5)) : null,
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: (isCompleted ? AppColors.primary : AppColors.surface3).withOpacity(0.1),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: (isCompleted ? AppColors.primary : AppColors.surfaceHover).withOpacity(0.5)),
+                  ),
+                  child: Icon(
+                    isCompleted ? Icons.workspace_premium : Icons.stars_outlined,
+                    color: isCompleted ? AppColors.primary : AppColors.mutedForeground,
+                    size: 24,
+                  ),
+                ).animate(onPlay: (c) => isCompleted && !isClaimed ? c.repeat() : null).shimmer(duration: 2.seconds),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.getLocalizedName(mission, 'name').toUpperCase(),
+                        style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'SpaceGrotesk', letterSpacing: 0.5),
                       ),
-                      child: Icon(
-                        isCompleted ? Icons.check_circle : Icons.star_border,
-                        color: isCompleted ? AppColors.primary : Colors.white38,
-                        size: 22,
+                      const SizedBox(height: 2),
+                      Text(
+                        context.getLocalizedName(mission, 'description'),
+                        style: const TextStyle(color: AppColors.mutedForeground, fontSize: 12, fontWeight: FontWeight.w500),
                       ),
-                    ).animate(onPlay: (c) => isCompleted ? null : c.repeat(reverse: true)).shimmer(delay: 2.seconds, duration: 2.seconds),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.getLocalizedName(mission, 'name'),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'SpaceGrotesk'),
-                          ),
-                          Text(
-                            context.getLocalizedName(mission, 'description'),
-                            style: const TextStyle(color: Colors.white38, fontSize: 12, fontWeight: FontWeight.w500),
-                          ),
-                        ],
-                      ),
+                    ],
+                  ),
+                ),
+                if (isCompleted && !isClaimed)
+                  ElevatedButton(
+                    onPressed: () => _claim(context, ref),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.background,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      elevation: 0,
                     ),
-                    if (isCompleted && !isClaimed)
-                      ElevatedButton(
-                        onPressed: () => _claim(context, ref),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        ),
-                        child: Text('missions.claim'.tr(), style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 10)),
-                      ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                _UHDProgressBar(pct: pct, label: '$progress / $target'),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _UHDRewardChip(icon: Icons.toll, value: mission['reward_coins'], color: Colors.amber),
-                    const SizedBox(width: 12),
-                    _UHDRewardChip(icon: Icons.bolt, value: mission['reward_xp'], color: Colors.blue),
-                  ],
-                ),
+                    child: const Text('RÉCLAMER', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1)),
+                  ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
               ],
             ),
-          ),
+            const SizedBox(height: 24),
+            _UHDProgressBar(pct: pct, label: '$progress / $target'),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                _UHDRewardChip(icon: Icons.toll, value: mission['reward_coins'], color: Colors.amber),
+                const SizedBox(width: 12),
+                _UHDRewardChip(icon: Icons.bolt, value: mission['reward_xp'], color: AppColors.primary),
+              ],
+            ),
+          ],
         ),
       ),
-    ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.1);
+    );
   }
 
   Future<void> _claim(BuildContext context, WidgetRef ref) async {
@@ -233,53 +227,49 @@ class _StreakBanner extends ConsumerWidget {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.warning.withOpacity(0.3)),
-        boxShadow: [
-          BoxShadow(color: AppColors.warning.withOpacity(0.05), blurRadius: 20, spreadRadius: 2),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.warning.withOpacity(0.1),
-              shape: BoxShape.circle,
+      child: ArenaCard(
+        borderColor: AppColors.warning,
+        glowColor: AppColors.warning.withOpacity(0.1),
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.warning.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Text('🔥', style: TextStyle(fontSize: 24))
+                  .animate(onPlay: (c) => c.repeat(reverse: true))
+                  .scale(begin: const Offset(1, 1), end: const Offset(1.2, 1.2), duration: 800.ms),
             ),
-            child: const Text('🔥', style: TextStyle(fontSize: 24))
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scale(begin: const Offset(1, 1), end: const Offset(1.2, 1.2), duration: 800.ms),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'streak.current'.tr(namedArgs: {'days': streak.toString()}),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 18,
-                    fontFamily: 'SpaceGrotesk',
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'streak.current'.tr(namedArgs: {'days': streak.toString()}),
+                    style: const TextStyle(
+                      color: AppColors.foreground,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18,
+                      fontFamily: 'SpaceGrotesk',
+                    ),
                   ),
-                ),
-                Text(
-                  'streak.bonus_today'.tr(namedArgs: {'amount': '50'}),
-                  style: const TextStyle(
-                    color: AppColors.warning,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                  Text(
+                    'streak.bonus_today'.tr(namedArgs: {'amount': '50'}),
+                    style: const TextStyle(
+                      color: AppColors.warning,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -305,7 +295,7 @@ class _UHDProgressBar extends StatelessWidget {
         Container(
           height: 8,
           width: double.infinity,
-          decoration: BoxDecoration(color: Colors.white.withOpacity(0.05), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.surface3, borderRadius: BorderRadius.circular(10)),
           child: FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: pct,
@@ -363,7 +353,7 @@ class _QuizzesListUHD extends ConsumerWidget {
     return asyncQuizzes.when(
       data: (quizzes) {
         if (quizzes.isEmpty) {
-          return Center(child: Text('quizzes.empty'.tr(), style: const TextStyle(color: Colors.white38)));
+          return Center(child: Text('quizzes.empty'.tr(), style: const TextStyle(color: AppColors.mutedForeground)));
         }
 
         return RefreshIndicator(
@@ -391,12 +381,13 @@ class _QuizzesListUHD extends ConsumerWidget {
                   ),
                 ),
               ),
+              const SliverPadding(padding: EdgeInsets.only(bottom: 150)),
             ],
           ),
         );
       },
       loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-      error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.white))),
+      error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.foreground))),
     );
   }
 }
@@ -410,40 +401,34 @@ class _QuizCardUHD extends StatelessWidget {
     final answers = quiz['quiz_answers'] as List?;
     final isCompleted = answers != null && answers.isNotEmpty;
 
-    return GestureDetector(
-      onTap: isCompleted ? null : () => context.push('/profile/missions/quiz/${quiz['id']}', extra: quiz),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: isCompleted ? Colors.transparent : AppColors.primary.withOpacity(0.2)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isCompleted ? Icons.verified : Icons.help_center_outlined,
-              color: isCompleted ? Colors.white24 : AppColors.primary,
-              size: 32,
-            ),
-            const Spacer(),
+    return ArenaCard(
+      padding: const EdgeInsets.all(20),
+      onTap: isCompleted ? null : () => context.push('/missions/quiz/${quiz['id']}', extra: quiz),
+      borderColor: isCompleted ? Colors.transparent : AppColors.primary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isCompleted ? Icons.verified : Icons.help_center_outlined,
+            color: isCompleted ? AppColors.mutedForeground.withOpacity(0.3) : AppColors.primary,
+            size: 32,
+          ),
+          const Spacer(),
+          Text(
+            context.getLocalizedName(quiz, 'title'),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 14, fontFamily: 'SpaceGrotesk'),
+          ),
+          if (!isCompleted)
             Text(
-              context.getLocalizedName(quiz, 'title'),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14, fontFamily: 'SpaceGrotesk'),
+              'CLAIM ${quiz['reward_perfect_coins']} COINS',
+              style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1),
             ),
-            if (!isCompleted)
-              Text(
-                'CLAIM ${quiz['reward_perfect_coins']} COINS',
-                style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1),
-              ),
-          ],
-        ),
+        ],
       ),
-    ).animate().scale(duration: 300.ms);
+    );
   }
 }
 

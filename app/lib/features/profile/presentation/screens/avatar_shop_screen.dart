@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,8 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
 
 class AvatarShopScreen extends ConsumerWidget {
   const AvatarShopScreen({super.key});
@@ -20,22 +23,28 @@ class AvatarShopScreen extends ConsumerWidget {
     final ownedAsync = ref.watch(ownedAvatarsProvider(user.id));
     final balanceAsync = ref.watch(watchCoinBalanceProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return ArenaScaffold(
       appBar: AppBar(
-        title: const Text(
-          'BOUTIQUE D''AVATARS',
-          style: TextStyle(fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.bold),
-        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        flexibleSpace: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(color: AppColors.background.withOpacity(0.5)),
+          ),
+        ),
+        title: Text(
+          'ARENA SHOP — AVATARS'.toUpperCase(),
+          style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 18, fontFamily: 'SpaceGrotesk', letterSpacing: 2),
+        ),
+        centerTitle: true,
         actions: [
           _buildCoinDisplay(balanceAsync.valueOrNull ?? 0),
         ],
       ),
       body: ownedAsync.when(
         data: (owned) => _buildGrid(context, ref, avatars, owned, user.id),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
         error: (e, _) => Center(child: Text('Erreur: $e')),
       ),
     );
@@ -43,60 +52,33 @@ class AvatarShopScreen extends ConsumerWidget {
 
   Widget _buildCoinDisplay(int balance) {
     return Container(
-      margin: const EdgeInsets.only(right: 16, top: 12, bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      margin: const EdgeInsets.only(right: 16, top: 10, bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.surface2,
+        color: AppColors.surface.withOpacity(0.8),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.primary.withOpacity(0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.toll_outlined, color: AppColors.primary, size: 18),
-          const SizedBox(width: 6),
-          AnimatedSwitcher(
-            duration: 300.ms,
-            child: Text(
-              '$balance',
-              key: ValueKey(balance),
-              style: const TextStyle(
-                fontWeight: FontWeight.w900,
-                color: AppColors.foreground,
-                fontFamily: 'JetBrainsMono',
-              ),
-            ),
+          const Icon(Icons.toll, color: AppColors.primary, size: 16),
+          const SizedBox(width: 8),
+          Text(
+            '$balance',
+            style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 13, fontFamily: 'JetBrainsMono'),
           ),
         ],
       ),
-    );
+    ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack);
   }
 
-  Color _getDivisionColor(String division) {
-    switch (division) {
-      case 'rookie': return const Color(0xFF78848F);
-      case 'starter': return const Color(0xFF3B82F6);
-      case 'captain': return const Color(0xFF10B981);
-      case 'ultra': return const Color(0xFF7C3AED);
-      case 'elite': return const Color(0xFFD4AF37);
-      case 'legend': return const Color(0xFFBE123C);
-      case 'icon': return const Color(0xFFD4AF37);
-      default: return AppColors.mutedForeground;
-    }
-  }
-
-  Widget _buildGrid(
-    BuildContext context,
-    WidgetRef ref,
-    List<AvatarMetadata> avatars,
-    List<String> owned,
-    String userId,
-  ) {
+  Widget _buildGrid(BuildContext context, WidgetRef ref, List<AvatarMetadata> avatars, List<String> owned, String userId) {
     return GridView.builder(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 110, 20, 150),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 0.85,
+        childAspectRatio: 0.78,
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
       ),
@@ -104,175 +86,154 @@ class AvatarShopScreen extends ConsumerWidget {
       itemBuilder: (context, index) {
         final avatar = avatars[index];
         final isOwned = owned.contains(avatar.id);
-
-        return _AvatarCard(
+        return _AvatarCardUHD(
           avatar: avatar,
           isOwned: isOwned,
           onTap: () => _handleTap(context, ref, avatar, isOwned, userId),
-        )
-            .animate()
-            .fadeIn(delay: (index * 50).ms, duration: 400.ms)
-            .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad);
+        ).animate().fadeIn(delay: (index * 40).ms).slideY(begin: 0.1, end: 0, curve: Curves.easeOutCubic);
       },
     );
   }
 
-  void _handleTap(
-    BuildContext context,
-    WidgetRef ref,
-    AvatarMetadata avatar,
-    bool isOwned,
-    String userId,
-  ) async {
+  void _handleTap(BuildContext context, WidgetRef ref, AvatarMetadata avatar, bool isOwned, String userId) async {
     if (isOwned) {
-      // Set as active
       await ref.read(avatarRepositoryProvider).setActiveAvatar(userId, avatar.id);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${avatar.name} activé !')),
-        );
-      }
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${avatar.name} activé !')));
     } else {
-      // Show purchase confirmation
       _showPurchaseDialog(context, ref, avatar, userId);
     }
   }
 
-  void _showPurchaseDialog(
-    BuildContext context,
-    WidgetRef ref,
-    AvatarMetadata avatar,
-    String userId,
-  ) {
-    showDialog(
+  void _showPurchaseDialog(BuildContext context, WidgetRef ref, AvatarMetadata avatar, String userId) {
+    showModalBottomSheet(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface2,
-        title: Text('Débloquer ${avatar.name} ?'),
-        content: Text('Prix : ${avatar.price} coins'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler', style: TextStyle(color: AppColors.mutedForeground)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-            onPressed: () async {
-              try {
-                await ref.read(avatarRepositoryProvider).unlockAvatar(
-                      userId: userId,
-                      avatarId: avatar.id,
-                      price: avatar.price,
-                    );
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  ref.invalidate(ownedAvatarsProvider(userId));
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Erreur: $e')),
-                  );
-                }
-              }
-            },
-            child: const Text('Acheter', style: TextStyle(color: AppColors.background)),
-          ),
-        ],
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(32),
+        decoration: const BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('DÉBLOQUER L\'ARENA ITEM', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
+            const SizedBox(height: 16),
+            Text(avatar.name.toUpperCase(), style: const TextStyle(color: AppColors.foreground, fontSize: 24, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk')),
+            const SizedBox(height: 32),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.toll, color: AppColors.primary, size: 24),
+                const SizedBox(width: 12),
+                Text('${avatar.price}', style: const TextStyle(color: AppColors.foreground, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+              ],
+            ),
+            const SizedBox(height: 48),
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.background, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                onPressed: () async {
+                  await ref.read(avatarRepositoryProvider).unlockAvatar(userId: userId, avatarId: avatar.id, price: avatar.price);
+                  if (context.mounted) {
+                    Navigator.pop(context);
+                    ref.invalidate(ownedAvatarsProvider(userId));
+                  }
+                },
+                child: const Text('CONFIRMER L\'ACHAT', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _AvatarCard extends StatelessWidget {
-  const _AvatarCard({
-    required this.avatar,
-    required this.isOwned,
-    required this.onTap,
-  });
-
+class _AvatarCardUHD extends StatelessWidget {
+  const _AvatarCardUHD({required this.avatar, required this.isOwned, required this.onTap});
   final AvatarMetadata avatar;
   final bool isOwned;
   final VoidCallback onTap;
 
+  Color _getRarityColor(String rarity) {
+    switch (rarity) {
+      case 'rare': return AppColors.accent;
+      case 'epic': return const Color(0xFF7C3AED);
+      case 'iconic': return const Color(0xFFD4AF37);
+      default: return AppColors.mutedForeground.withOpacity(0.5);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final rarityColor = _getRarityColor(avatar.rarity);
+    final isIconic = avatar.rarity == 'iconic';
+
+    return ArenaCard(
+      padding: EdgeInsets.zero,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface2,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isOwned ? AppColors.primary.withOpacity(0.5) : Colors.white10,
-            width: isOwned ? 2 : 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Center(
-                    child: RivalaAvatar(
-                      size: 60,
-                      avatarId: avatar.id,
-                      showFrame: isOwned,
-                      division: 'ultra', // Placeholder for concept
-                    ),
-                  ),
-                  if (!isOwned)
-                    Positioned.fill(
-                      child: Container(
-                        color: Colors.black45,
-                        child: const Icon(Icons.lock_outline, color: Colors.white, size: 24),
+      borderColor: isOwned ? AppColors.primary : rarityColor.withOpacity(0.3),
+      glowColor: isIconic ? rarityColor.withOpacity(0.1) : null,
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                Center(
+                  child: RivalaAvatar(size: 70, avatarId: avatar.id, showFrame: isOwned),
+                ),
+                if (!isOwned)
+                  Positioned.fill(
+                    child: Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: const BoxDecoration(),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),
+                        child: Container(
+                          color: Colors.black.withOpacity(0.2),
+                          child: Center(child: Icon(Icons.lock_outline, color: rarityColor.withOpacity(0.8), size: 24)),
+                        ),
                       ),
                     ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(12),
-              width: double.infinity,
-              color: Colors.black26,
-              child: Column(
-                children: [
-                  Text(
-                    avatar.name.toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
-                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 4),
-                  if (!isOwned)
-                    Row(
-                      mainAxisAlignment: MainValue.center,
-                      children: [
-                        const Icon(Icons.monetization_on, color: Colors.amber, size: 14),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${avatar.price}',
-                          style: const TextStyle(fontSize: 12, color: Colors.amber),
-                        ),
-                      ],
-                    )
-                  else
-                    const Text(
-                      'DÉBLOQUÉ',
-                      style: TextStyle(fontSize: 10, color: AppColors.primary),
-                    ),
-                ],
-              ),
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: rarityColor.withOpacity(0.2), borderRadius: BorderRadius.circular(4), border: Border.all(color: rarityColor.withOpacity(0.4))),
+                    child: Text(avatar.rarity.toUpperCase(), style: TextStyle(color: rarityColor, fontSize: 7, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+            width: double.infinity,
+            decoration: BoxDecoration(color: AppColors.surface.withOpacity(0.5), border: Border(top: BorderSide(color: Colors.white.withOpacity(0.05)))),
+            child: Column(
+              children: [
+                Text(avatar.name.toUpperCase(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'SpaceGrotesk')),
+                const SizedBox(height: 8),
+                if (!isOwned)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.toll, color: AppColors.primary, size: 12),
+                      const SizedBox(width: 4),
+                      Text('${avatar.price}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono', color: AppColors.foreground)),
+                    ],
+                  )
+                else
+                  Text('DÉBLOQUÉ', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: AppColors.primary.withOpacity(0.7), letterSpacing: 1)),
+              ],
+            ),
+          ),
+        ],
       ),
-    );
+    ).animate(onPlay: (c) => isIconic ? c.repeat() : null).shimmer(duration: 3.seconds, delay: 2.seconds, color: rarityColor.withOpacity(0.1));
   }
 }
 

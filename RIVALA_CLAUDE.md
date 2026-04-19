@@ -8,33 +8,33 @@
 >
 > **Destinataires** : Claude Code, Codex (GPT-5), Cursor, Grok Code, tout agent qui code ce projet.
 
-**Dernière mise à jour** : 2026-04-18 · **Version doc** : v1.5 · **Sprint courant** : `Admin Ops & Marketplace — P27` · **HEAD** : `feat(aso): P26 Store Readiness Complete & P27 Foundation`
+**Dernière mise à jour** : 2026-04-19 · **Version doc** : v2.0 · **Sprint courant** : `Match Marketplace & Trading — P63` · **HEAD** : `feat(arena): P62 Ground Truth Reset COMPLETE`
 
 ---
 
-## 0. STATUS OVERRIDE — VÉRITÉ P61 (2026-04-19)
+## 0. STATUS OVERRIDE — VÉRITÉ P62 (2026-04-19)
 
 ```
-HEAD        : feat(market): P61 Arena Marketplace + Booster Packs COMPLETE
-Version     : 1.0.0-Beta.2+9 (MARKET MASTER)
-Sprint courant : P62 — Ground Truth Reset + Fixes Critiques (IN PROGRESS)
-Sprint précédent : P61 — Arena Marketplace (COMPLETE)
+HEAD        : feat(arena): P62 Ground Truth Reset COMPLETE
+Version     : 1.0.0-Beta.2+9 (STABLE ARENA)
+Sprint courant : P63 — Match Marketplace & Trading (STARTING)
+Sprint précédent : P62 — Ground Truth Reset (COMPLETE)
 WC2026      : 11 juin 2026 — 52 JOURS. Store target : 1er juin 2026.
 ```
 
-### 0.1 État réel du repo P61 (audit CTO 2026-04-19)
+### 0.1 État réel du repo P62 (audit CTO 2026-04-19)
 
 | Composant | Status | Notes |
 |-----------|--------|-------|
-| Flutter app | BUILDABLE (1468 issues in analyzer) | Audit P62-META effectué |
-| Supabase migrations | 0001→0038 seules présentes | P28-P61 = mocks SQL (0 migrations) |
-| Voice Rooms | ⛔ MOCK TOTAL | Désactivé via Feature Flag en P62 |
-| IA Analyst | ⛔ MOCK TOTAL | Connexion Groq prévue en P62 |
-| GlobalArenaHud | ⛔ HARDCODÉ | Fix en P62-A |
-| Arena Splash | ⛔ ASSET MANQUANT | rivala_logo.png absent → RivalaLogo widget fix |
-| Tournament Hub | ⚠️ DIVISION FAUSSE | Fix en P62-A |
-| RIVALA_CLAUDE.md | ✅ SYNCHRONISÉ | Mis à jour en P62-META |
-| Audio Sound design | ❌ ABSENT | audioplayers integration en P62-B |
+| Flutter app | BUILDABLE (0 warning, 0 error) | Analyse P62-FINAL effectuée |
+| Supabase migrations | 0001→0041 présentes | Migrations 0039, 0040, 0041 déployées |
+| Voice Rooms | ⛔ DÉSACTIVÉ | Flag WC2026_mode contrôlé |
+| IA Analyst | ✅ IA RÉELLE (Groq) | Connecté via Edge Functions |
+| GlobalArenaHud | ✅ DYNAMIQUE | Branché sur livePicksCountProvider |
+| Arena Splash | ✅ FIXÉ | RivalaLogo widget opérationnel |
+| Tournament Hub | ✅ DYNAMIQUE | Countdown + Divisions réelles |
+| RIVALA_CLAUDE.md | ✅ SYNCHRONISÉ | Scellé en P62 |
+| Audio Sound design | ✅ ACTIF | SoundService UHD intégré |
 | Stripe live | ❌ NON CONFIGURÉ | Webhook prêt mais keys absentes |
 | Supabase prod | ❌ NON ACTIVÉ | Free tier — upgrade Pro requis |
 
@@ -94,6 +94,8 @@ Premier objectif mesurable : repo monorepo créé, Flutter + Next.js init, Supab
 | P25 | #13 | Global UHD Polishing (Final High-Fid pass) |
 | P26 | #14-17 | Store Readiness & ASO (Android/iOS SEO, Deep Links) |
 | P27 | #18 | UHD Visual Overhaul & Dopamine Layer (verified) |
+| P28-P61 | — | Infrastructure, Social & Marketplace buildup |
+| P62 | #78b3761 | Ground Truth Reset: AI, Economy, HUD & WC22026 Sealing (COMPLETE) |
 
 ---
 

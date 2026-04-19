@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
+import 'package:rivala/core/services/app_health_service.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
 
 class ArenaSplashScreen extends ConsumerStatefulWidget {
   const ArenaSplashScreen({super.key});
@@ -18,13 +20,20 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen> {
   @override
   void initState() {
     super.initState();
-    _startReveal();
+    // Use addPostFrameCallback to handle navigation after health check
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkGate());
   }
 
-  void _startReveal() async {
+  void _checkGate() async {
+    // 1. Minimum display time for brand impact
     await Future.delayed(const Duration(milliseconds: 3500));
-    if (mounted) {
-      context.go('/login'); // Handshake will redirect to Home if already logged in
+    
+    // 2. Refresh health
+    await ref.read(appHealthProvider.notifier).checkHealth();
+    
+    final health = ref.read(appHealthProvider);
+    if (health.status == AppHealthStatus.healthy && mounted) {
+      context.go('/login');
     }
   }
 
@@ -137,7 +146,58 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen> {
               ),
             ),
           ),
+          // 4. Overlays (Blocking)
+          _buildHealthOverlay(),
         ],
+      ),
+    );
+  }
+
+  Widget _buildHealthOverlay() {
+    final health = ref.watch(appHealthProvider);
+    if (health.status == AppHealthStatus.healthy || health.status == AppHealthStatus.error) {
+      // We allow error to pass for now to not block if API fails, or we can handle differently
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      color: Colors.black.withOpacity(0.9),
+      padding: const EdgeInsets.all(40),
+      child: Center(
+        child: ArenaCard(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                health.status == AppHealthStatus.maintenance ? Icons.engineering : Icons.system_update,
+                color: AppColors.primary,
+                size: 48,
+              ),
+              const SizedBox(height: 24),
+              Text(
+                health.status == AppHealthStatus.maintenance ? 'MAINTENANCE' : 'UPDATE REQUIRED',
+                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                health.message ?? '',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.mutedForeground, fontSize: 13),
+              ),
+              const SizedBox(height: 32),
+              if (health.status == AppHealthStatus.updateRequired)
+                 SizedBox(
+                   width: double.infinity,
+                   child: ElevatedButton(
+                     onPressed: () { /* Link to Store */ },
+                     style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black),
+                     child: const Text('GO TO STORE', style: TextStyle(fontWeight: FontWeight.w900)),
+                   ),
+                 ),
+            ],
+          ),
+        ),
       ),
     );
   }

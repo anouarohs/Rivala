@@ -32,6 +32,15 @@ import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
 import 'package:rivala/shared/widgets/arena_ticker.dart';
 
 import 'package:rivala/features/onboarding/presentation/screens/arena_splash_screen.dart';
+import 'package:rivala/features/marketplace/presentation/screens/match_marketplace_screen.dart';
+import 'package:rivala/features/marketplace/presentation/screens/match_trade_detail_screen.dart';
+import 'package:rivala/core/models/match.dart';
+import 'package:rivala/features/leaderboard/presentation/screens/hall_of_fame_screen.dart';
+import 'package:rivala/features/leaderboard/presentation/screens/tournament_hub_screen.dart';
+import 'package:rivala/features/live/presentation/screens/global_activity_screen.dart';
+import 'package:rivala/features/chat/presentation/screens/voice_room_screen.dart';
+import 'package:rivala/features/marketplace/presentation/screens/trading_history_screen.dart';
+import 'package:rivala/features/admin/presentation/screens/admin_dashboard_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
@@ -90,6 +99,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/global-activity',
         builder: (context, state) => const GlobalActivityScreen(),
+      ),
+      GoRoute(
+        path: '/admin',
+        builder: (context, state) => const AdminDashboardScreen(),
+      ),
+      GoRoute(
+        path: '/marketplace/match',
+        builder: (context, state) => const MatchMarketplaceScreen(),
+        routes: [
+          GoRoute(
+            path: 'history',
+            builder: (context, state) => const TradingHistoryScreen(),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (context, state) {
+              final match = state.extra as Match;
+              return MatchTradeDetailScreen(match: match);
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: '/login',

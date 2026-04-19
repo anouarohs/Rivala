@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
+import 'package:intl/intl.dart';
+
+class TradingHistoryScreen extends ConsumerWidget {
+  const TradingHistoryScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final historyAsync = ref.watch(tradeHistoryProvider);
+
+    return ArenaScaffold(
+      showBackButton: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        title: const Text(
+          'TRADING HISTORY',
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'SpaceGrotesk', letterSpacing: 2),
+        ),
+      ),
+      body: historyAsync.when(
+        data: (history) => history.isEmpty 
+          ? const Center(child: Text('NO CLOSED POSITIONS YET', style: TextStyle(color: AppColors.mutedForeground, letterSpacing: 1)))
+          : ListView.builder(
+              padding: const EdgeInsets.all(24),
+              itemCount: history.length,
+              itemBuilder: (context, index) {
+                final trade = history[index];
+                return _TradeHistoryItem(trade: trade)
+                    .animate()
+                    .fadeIn(delay: (index * 50).ms)
+                    .slideY(begin: 0.1, end: 0);
+              },
+            ),
+        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.white))),
+      ),
+    );
+  }
+}
+
+class _TradeHistoryItem extends StatelessWidget {
+  const _TradeHistoryItem({required this.trade});
+  final Map<String, dynamic> trade;
+
+  @override
+  Widget build(BuildContext context) {
+    final match = trade['matches'] as Map<String, dynamic>;
+    final double buyPrice = double.tryParse(trade['avg_buy_price'].toString()) ?? 0;
+    final double sellPrice = double.tryParse(trade['closing_price'].toString()) ?? 0;
+    final double shares = double.tryParse(trade['shares_count'].toString()) ?? 0;
+    
+    final double pnl = (sellPrice - buyPrice) * shares;
+    final bool isProfit = pnl >= 0;
+    final date = DateTime.parse(trade['closed_at']);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: ArenaCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${match['home_team_name']} vs ${match['away_team_name']}',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${trade['outcome'].toString().toUpperCase()} • ${DateFormat('dd MMM HH:mm').format(date)}',
+                      style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: (isProfit ? Colors.green : Colors.red).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: (isProfit ? Colors.green : Colors.red).withOpacity(0.3)),
+                  ),
+                  child: Text(
+                    '${isProfit ? "+" : ""}${pnl.toStringAsFixed(0)} Ҝ',
+                    style: TextStyle(color: isProfit ? Colors.green : Colors.red, fontWeight: FontWeight.w900, fontSize: 12, fontFamily: 'JetBrainsMono'),
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 24, color: Colors.white10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _HistoryStat(label: 'SHARES', value: shares.toStringAsFixed(1)),
+                _HistoryStat(label: 'BUY', value: buyPrice.toStringAsFixed(1)),
+                _HistoryStat(label: 'SELL', value: sellPrice.toStringAsFixed(1)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HistoryStat extends StatelessWidget {
+  const _HistoryStat({required this.label, required this.value});
+  final String label;
+  final String value;
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8)),
+        Text(value, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'JetBrainsMono')),
+      ],
+    );
+  }
+}

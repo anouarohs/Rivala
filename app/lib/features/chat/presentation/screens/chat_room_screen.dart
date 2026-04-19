@@ -12,6 +12,10 @@ import '../../../../core/utils/localization_ext.dart';
 import '../../data/chat_repository.dart';
 import '../../../stands/presentation/widgets/stand_widgets.dart';
 import '../widgets/voice_room_action.dart';
+import '../widgets/shared_content_bubble.dart';
+import '../widgets/emoji_rain_effect.dart';
+import '../../admin/data/moderation_repository.dart';
+import 'dart:async';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -31,6 +35,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   final _inputFocus = FocusNode();
 
   ChatMessage? _replyTo;
+  String? _rainEmoji;
 
   @override
   void dispose() {
@@ -82,6 +87,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       chatRoomNotifierProvider(room.id),
       (prev, next) {
         if (prev != null && next.messages.length > prev.messages.length) {
+          final newMsg = next.messages.last;
+          _checkEmojiRain(newMsg.content);
           WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
         }
       },
@@ -104,21 +111,32 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
           // Message list
           Expanded(
-            child: state.isLoading
-                ? const Center(
-                    child:
-                        CircularProgressIndicator(color: AppColors.primary))
-                : _MessageList(
-                    messages: state.messages,
-                    currentUserId: currentUserId,
-                    roomId: room.id,
-                    scrollController: _scrollController,
-                    onReply: (msg) {
-                      setState(() => _replyTo = msg);
-                      _inputFocus.requestFocus();
-                    },
-                  ),
+            child: Stack(
+              children: [
+                state.isLoading
+                    ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                    : _MessageList(
+                        messages: state.messages,
+                        currentUserId: currentUserId,
+                        roomId: room.id,
+                        scrollController: _scrollController,
+                        onReply: (msg) {
+                          setState(() => _replyTo = msg);
+                          _inputFocus.requestFocus();
+                        },
+                      ),
+                if (_rainEmoji != null)
+                   EmojiRainEffect(
+                     emoji: _rainEmoji!,
+                     onFinished: () => setState(() => _rainEmoji = null),
+                   ),
+              ],
+            ),
           ),
+
+          // Typing Indicator Overlay
+          if (state.typingUsers.isNotEmpty)
+             _TypingIndicator(typingUsers: state.typingUsers, roomId: room.id),
 
           // Lounge write restriction banner
           if (room.isLounge) const _LoungeRestrictedBanner(),
@@ -137,8 +155,40 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
               focusNode: _inputFocus,
               isSending: state.isSending,
               onSend: _send,
+              onChanged: (val) {
+                ref.read(chatRoomNotifierProvider(room.id).notifier).setTyping(val.isNotEmpty);
+              },
             ),
         ],
+      ),
+    );
+  }
+
+  void _checkEmojiRain(String content) {
+    final lower = content.toLowerCase();
+    if (lower.contains('but') || lower.contains('goal')) {
+      setState(() => _rainEmoji = '⚽');
+    } else if (lower.contains('masterclass') || lower.contains('🎯')) {
+      setState(() => _rainEmoji = '🎯');
+    } else if (lower.contains('scam') || lower.contains('🚨')) {
+      setState(() => _rainEmoji = '🚨');
+    }
+  }
+}
+
+class _TypingIndicator extends StatelessWidget {
+  const _TypingIndicator({required this.typingUsers, required this.roomId});
+  final Set<String> typingUsers;
+  final String roomId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      alignment: Alignment.centerLeft,
+      child: Text(
+        '${typingUsers.length} Rivala ${typingUsers.length > 1 ? 'écrivent' : 'écrit'}...',
+        style: const TextStyle(color: AppColors.primary, fontSize: 10, fontStyle: FontStyle.italic),
       ),
     );
   }
@@ -246,6 +296,8 @@ class _MessageList extends StatelessWidget {
             if (showDate) _DateDivider(date: msg.createdAt),
             if (msg.isSystem)
               _SystemMessage(content: msg.content)
+            else if (msg.isRichMessage)
+               SharedContentBubble(message: msg)
             else
               _MessageBubble(
                 message: msg,
@@ -406,6 +458,9 @@ class _MessageBubble extends ConsumerWidget {
     final canDelete = isOwn &&
         DateTime.now().difference(message.createdAt).inSeconds < 120;
 
+    final currentUserId = ref.read(currentUserProvider)?.id;
+    final isAdmin = ref.read(isAdminProvider).valueOrNull ?? false;
+
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface2,
@@ -416,18 +471,39 @@ class _MessageBubble extends ConsumerWidget {
         message: message,
         roomId: roomId,
         canDelete: canDelete,
+        isAdmin: isAdmin,
+        currentUserId: currentUserId,
         onReply: () {
           context.pop();
           onReply();
         },
-        onDelete: canDelete
+        onDelete: canDelete || isAdmin
             ? () async {
                 context.pop();
-                await ref
-                    .read(chatRoomNotifierProvider(roomId).notifier)
-                    .deleteMessage(message.id, message.createdAt);
+                if (isAdmin && !isOwn) {
+                   await ref.read(moderationRepositoryProvider).executeAction(
+                     targetType: 'message',
+                     targetId: message.id,
+                     actionType: 'delete',
+                     reason: 'Admin moderation',
+                   );
+                } else {
+                  await ref
+                      .read(chatRoomNotifierProvider(roomId).notifier)
+                      .deleteMessage(message.id, message.createdAt);
+                }
               }
             : null,
+        onMute: (isAdmin && !isOwn)
+           ? () async {
+             context.pop();
+             await ref.read(moderationRepositoryProvider).executeAction(
+               targetType: 'user',
+               targetId: message.userId,
+               actionType: 'mute',
+               reason: 'Toxicity',
+             );
+           } : null,
         onReport: () async {
           context.pop();
           await ref.read(chatRepositoryProvider).reportMessage(
@@ -544,19 +620,25 @@ class _MessageMenu extends StatelessWidget {
     required this.message,
     required this.roomId,
     required this.canDelete,
+    required this.isAdmin,
+    required this.currentUserId,
     required this.onReply,
     required this.onReport,
     required this.onReact,
     this.onDelete,
+    this.onMute,
   });
 
   final ChatMessage message;
   final String roomId;
   final bool canDelete;
+  final bool isAdmin;
+  final String? currentUserId;
   final VoidCallback onReply;
   final VoidCallback onReport;
   final ValueChanged<String> onReact;
   final VoidCallback? onDelete;
+  final VoidCallback? onMute;
 
   @override
   Widget build(BuildContext context) {
@@ -597,12 +679,19 @@ class _MessageMenu extends StatelessWidget {
               label: 'chat.menu_reply'.tr(),
               onTap: onReply,
             ),
-            if (canDelete)
+            if (canDelete || (isAdmin && onDelete != null))
               _MenuAction(
                 icon: Icons.delete_outline,
-                label: 'chat.menu_delete'.tr(),
+                label: isAdmin && message.userId != currentUserId ? 'SUPPRIMER (MODO)' : 'chat.menu_delete'.tr(),
                 color: AppColors.loss,
                 onTap: onDelete!,
+              ),
+            if (isAdmin && onMute != null)
+              _MenuAction(
+                icon: Icons.volume_off_outlined,
+                label: 'MUTER L''UTILISATEUR',
+                color: Colors.orange,
+                onTap: onMute!,
               ),
             _MenuAction(
               icon: Icons.flag_outlined,
@@ -916,12 +1005,14 @@ class _InputBar extends StatelessWidget {
     required this.focusNode,
     required this.isSending,
     required this.onSend,
+    this.onChanged,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool isSending;
   final VoidCallback onSend;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -946,6 +1037,7 @@ class _InputBar extends StatelessWidget {
               child: TextField(
                 controller: controller,
                 focusNode: focusNode,
+                onChanged: onChanged,
                 maxLength: 500,
                 maxLines: 4,
                 minLines: 1,

@@ -188,6 +188,8 @@ class ChatRepository {
     required String roomId,
     required String content,
     String? replyToId,
+    String type = 'text',
+    Map<String, dynamic>? metadata,
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw Exception('not_authenticated');
@@ -198,11 +200,12 @@ class ChatRepository {
           'room_id': roomId,
           'user_id': userId,
           'content': content,
-          'type': 'text',
+          'type': type,
           if (replyToId != null) 'reply_to_id': replyToId,
+          if (metadata != null) 'metadata': metadata,
         })
         .select('''
-          id, room_id, user_id, content, type, reply_to_id,
+          id, room_id, user_id, content, type, reply_to_id, metadata,
           is_flagged, is_deleted, created_at,
           profiles:user_id (username, avatar_url, role, country, club)
         ''')
@@ -320,11 +323,22 @@ class ChatRepository {
         channel.track({
           'user_id': userId,
           'joined_at': DateTime.now().toIso8601String(),
+          'is_typing': false,
         });
       }
     });
 
     return channel;
+  }
+
+  /// Broadcast typing status to the room.
+  Future<void> updateTypingStatus(RealtimeChannel channel, bool isTyping) async {
+    final userId = _client.auth.currentUser?.id ?? 'anon';
+    await channel.track({
+      'user_id': userId,
+      'is_typing': isTyping,
+      'joined_at': DateTime.now().toIso8601String(),
+    });
   }
 
   // ── Report ─────────────────────────────────────────────────────────────────
@@ -403,6 +417,7 @@ class ChatRoomState {
     this.isLoading = true,
     this.error,
     this.onlineCount = 0,
+    this.typingUsers = const {},
     this.isSending = false,
   });
 
@@ -410,6 +425,7 @@ class ChatRoomState {
   final bool isLoading;
   final String? error;
   final int onlineCount;
+  final Set<String> typingUsers; // IDs/Usernames of people typing
   final bool isSending;
 
   ChatRoomState copyWith({
@@ -417,6 +433,7 @@ class ChatRoomState {
     bool? isLoading,
     String? error,
     int? onlineCount,
+    Set<String>? typingUsers,
     bool? isSending,
   }) {
     return ChatRoomState(
@@ -424,6 +441,7 @@ class ChatRoomState {
       isLoading: isLoading ?? this.isLoading,
       error: error,
       onlineCount: onlineCount ?? this.onlineCount,
+      typingUsers: typingUsers ?? this.typingUsers,
       isSending: isSending ?? this.isSending,
     );
   }
@@ -439,6 +457,7 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
   final String _roomId;
   StreamSubscription<ChatMessage>? _msgSub;
   RealtimeChannel? _presenceChannel;
+  Timer? _typingTimer;
 
   Future<void> _init() async {
     try {
@@ -462,19 +481,54 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
     // Presence
     _presenceChannel = _repo.createPresenceChannel(_roomId);
     _presenceChannel!.onPresenceSync((_) {
-      final count = _presenceChannel!.presenceState().length;
-      state = state.copyWith(onlineCount: count);
+      final presenceState = _presenceChannel!.presenceState();
+      final count = presenceState.length;
+      
+      final typing = <String>{};
+      presenceState.forEach((key, list) {
+        for (final presence in list) {
+          final payload = presence.payload;
+          if (payload['is_typing'] == true) {
+            typing.add(payload['user_id'] as String);
+          }
+        }
+      });
+
+      state = state.copyWith(onlineCount: count, typingUsers: typing);
     });
   }
 
-  Future<void> sendMessage(String content, {String? replyToId}) async {
-    if (content.trim().isEmpty) return;
+  /// Update typing status with a debounce/auto-stop
+  void setTyping(bool isTyping) {
+    if (_presenceChannel == null) return;
+    
+    _repo.updateTypingStatus(_presenceChannel!, isTyping);
+    
+    if (isTyping) {
+      _typingTimer?.cancel();
+      _typingTimer = Timer(const Duration(seconds: 3), () {
+        setTyping(false);
+      });
+    }
+  }
+
+  Future<void> sendMessage(String content, {
+    String? replyToId,
+    String type = 'text',
+    Map<String, dynamic>? metadata,
+  }) async {
+    if (content.trim().isEmpty && metadata == null) return;
     state = state.copyWith(isSending: true);
+    
+    setTyping(false);
+
     try {
       final msg = await _repo.sendMessage(
         roomId: _roomId,
         content: content.trim(),
         replyToId: replyToId,
+        type: type,
+        metadata: metadata,
       );
       // Optimistic: add to list (realtime will also arrive, deduplicated)
       final exists = state.messages.any((m) => m.id == msg.id);

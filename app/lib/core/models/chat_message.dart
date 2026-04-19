@@ -11,6 +11,7 @@ class ChatMessage {
     required this.createdAt,
     this.replyToId,
     this.moderationResult,
+    this.metadata,
     this.authorUsername,
     this.authorAvatarUrl,
     this.authorRole,
@@ -26,7 +27,7 @@ class ChatMessage {
   final String userId;
   final String content;
 
-  /// 'text' | 'reaction' | 'system' | 'sponsored_pin'
+  /// 'text' | 'reaction' | 'system' | 'sponsored_pin' | 'shared_prediction' | 'shared_trade'
   final String type;
 
   final String? replyToId;
@@ -34,6 +35,7 @@ class ChatMessage {
   final bool isFlagged;
   final bool isDeleted;
   final Map<String, dynamic>? moderationResult;
+  final Map<String, dynamic>? metadata;
   final DateTime createdAt;
 
   // Joined from profiles (populated by repository)
@@ -53,6 +55,9 @@ class ChatMessage {
   bool get isText => type == 'text';
   bool get isSystem => type == 'system';
   bool get isSponsoredPin => type == 'sponsored_pin';
+  bool get isSharedPrediction => type == 'shared_prediction';
+  bool get isSharedTrade => type == 'shared_trade';
+  bool get isRichMessage => isSharedPrediction || isSharedTrade;
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     // reactions may come as a separate aggregated map
@@ -71,6 +76,7 @@ class ChatMessage {
       isFlagged: json['is_flagged'] as bool? ?? false,
       isDeleted: json['is_deleted'] as bool? ?? false,
       moderationResult: json['moderation_result'] as Map<String, dynamic>?,
+      metadata: json['metadata'] as Map<String, dynamic>?,
       createdAt: DateTime.parse(json['created_at'] as String),
       authorUsername: json['author_username'] as String?,
       authorAvatarUrl: json['author_avatar_url'] as String?,
@@ -97,6 +103,7 @@ class ChatMessage {
       isFlagged: isFlagged,
       isDeleted: isDeleted ?? this.isDeleted,
       moderationResult: moderationResult,
+      metadata: metadata,
       createdAt: createdAt,
       authorUsername: authorUsername,
       authorAvatarUrl: authorAvatarUrl,

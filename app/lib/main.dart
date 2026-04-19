@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -21,8 +22,12 @@ void main() async {
   // Initialize Firebase with robust error handling
   try {
     await Firebase.initializeApp();
+    await FirebaseAppCheck.instance.activate(
+      androidProvider: AndroidProvider.playIntegrity,
+      appleProvider: AppleProvider.deviceCheck,
+    );
   } catch (e) {
-    debugPrint('Firebase initialization skipped (missing config): $e');
+    debugPrint('Firebase/AppCheck initialization skipped: $e');
   }
 
   await Supabase.initialize(
@@ -72,6 +77,50 @@ class RivalaApp extends ConsumerWidget {
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       routerConfig: router,
+      builder: (context, child) {
+        ErrorWidget.builder = (details) => _ArenaErrorWidget(details: details);
+        return child!;
+      },
+    );
+  }
+}
+
+class _ArenaErrorWidget extends StatelessWidget {
+  const _ArenaErrorWidget({required this.details});
+  final FlutterErrorDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(40),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.warning_amber_rounded, color: AppColors.primary, size: 64),
+              const SizedBox(height: 24),
+              const Text(
+                'SYSTEM CRITICAL ERROR',
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'L''Arène a rencontré une turbulence inattendue. Nos ingénieurs sont sur le coup.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.mutedForeground, fontSize: 12),
+              ),
+              const SizedBox(height: 32),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black),
+                child: const Text('RETOUR AU TERMINAL', style: TextStyle(fontWeight: FontWeight.w900)),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

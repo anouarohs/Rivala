@@ -26,6 +26,9 @@ This file tracks the real remaining work. It is not a marketing artifact.
   - message author metadata now carries division and club badge URL from repo-truth joins
   - message bubbles now expose division dot + club badge and stronger own-message styling
   - chat send CTA now only activates when the composer has content
+- S66 leaderboard pass landed:
+  - leaderboard rows now expose division badges directly in the standings
+  - tournament banner now reads a real Supabase countdown instead of hardcoded values
 - Store screen upgraded with:
   - premium 1-column coin packs
   - rarity-aware badge unlock cards
@@ -37,7 +40,6 @@ This file tracks the real remaining work. It is not a marketing artifact.
 ### P0
 
 - [ ] Match detail premium stats pass
-- [ ] Leaderboard trust/status pass
 - [ ] Revenue atoms pass:
   - NativeAdCard
   - stand CTA verification across all surfaces

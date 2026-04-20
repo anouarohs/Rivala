@@ -42,7 +42,6 @@ The product has a strong technical and product base, but the current truth is:
 - several premium redesign blocks are now in progress or partially completed
 - S66 foundation work has started and repo-truth DB column mismatches were corrected in client code
 - important surfaces are still incomplete:
-  - Leaderboard credibility polish
   - Match detail stats polish
   - Revenue atoms and native ad pass
   - Onboarding premium pass
@@ -126,18 +125,23 @@ These items are already implemented in the repo and should not be re-described a
   - stronger own-message bubble styling with teal tint and explicit border
   - send CTA only activates when the composer has content
 
+### 2.9 Leaderboard
+
+- `leaderboard_screen.dart` now surfaces `DivisionBadgeWidget` directly in leaderboard rows and in the sticky self-status bar
+- `tournament_banner.dart` now reads `feature_flags.tournament_end_date` and renders a real countdown instead of hardcoded timer values
+- the tournament banner now collapses cleanly when no tournament end date is configured in Supabase
+
 ---
 
 ## 3. Remaining Priority Backlog
 
 The next high-value work items are:
 
-1. Leaderboard trust/status pass
-2. Revenue atoms and stand CTA verification
-3. Onboarding premium pass
-4. Match detail premium stats pass
-5. Web landing + privacy + terms
-6. withOpacity to withValues cleanup across the whole codebase
+1. Revenue atoms and stand CTA verification
+2. Onboarding premium pass
+3. Match detail premium stats pass
+4. Web landing + privacy + terms
+5. withOpacity to withValues cleanup across the whole codebase
 
 ---
 

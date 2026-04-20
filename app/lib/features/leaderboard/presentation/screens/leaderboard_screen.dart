@@ -1,20 +1,21 @@
+import 'dart:ui';
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'dart:ui';
-import 'dart:math' as math;
 
-import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
-import 'package:rivala/shared/widgets/rivala_avatar.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/leaderboard/presentation/widgets/arena_podium_widget.dart';
 import 'package:rivala/features/leaderboard/presentation/widgets/tournament_banner.dart';
+import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/division_badge_widget.dart';
+import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
   const LeaderboardScreen({super.key});
@@ -37,13 +38,16 @@ class LeaderboardScreen extends ConsumerWidget {
           ),
 
           ArenaScaffold(
+            showFieldPattern: false,
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
               flexibleSpace: ClipRect(
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(color: AppColors.background.withOpacity(0.5)),
+                  child: Container(
+                    color: AppColors.background.withValues(alpha: 0.5),
+                  ),
                 ),
               ),
               title: Text(
@@ -59,7 +63,10 @@ class LeaderboardScreen extends ConsumerWidget {
               actions: [
                 IconButton(
                   onPressed: () => context.push('/hall-of-fame'),
-                  icon: const Icon(Icons.emoji_events_outlined, color: AppColors.primary),
+                  icon: const Icon(
+                    Icons.emoji_events_outlined,
+                    color: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(width: 8),
               ],
@@ -68,8 +75,14 @@ class LeaderboardScreen extends ConsumerWidget {
                 indicatorWeight: 4,
                 dividerColor: Colors.transparent,
                 labelColor: AppColors.primary,
-                unselectedLabelColor: AppColors.mutedForeground.withOpacity(0.5),
-                labelStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 1.5, fontFamily: 'JetBrainsMono'),
+                unselectedLabelColor:
+                    AppColors.mutedForeground.withValues(alpha: 0.5),
+                labelStyle: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                  letterSpacing: 1.5,
+                  fontFamily: 'JetBrainsMono',
+                ),
                 tabs: [
                   Tab(text: 'leaderboard.weekly'.tr().toUpperCase()),
                   Tab(text: 'leaderboard.global'.tr().toUpperCase()),
@@ -78,8 +91,11 @@ class LeaderboardScreen extends ConsumerWidget {
             ),
             body: const TabBarView(
               children: [
-                _LeaderboardList(scope: 'weekly', isTournament: true),
-                _LeaderboardList(scope: 'global', isTournament: false),
+                _LeaderboardList(
+                  scope: 'weekly',
+                  isTournament: true,
+                ),
+                _LeaderboardList(scope: 'global'),
               ],
             ),
           ),
@@ -98,15 +114,22 @@ class _LeaderboardList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncEntries = ref.watch(leaderboardProvider(scope));
     final currentUser = ref.watch(currentUserProvider);
+    final tournamentEndDate =
+        isTournament ? ref.watch(tournamentEndDateProvider).valueOrNull : null;
 
     return asyncEntries.when(
       data: (entries) {
         if (entries.isEmpty) {
-          return Center(child: Text('leaderboard.empty'.tr(), style: const TextStyle(color: AppColors.mutedForeground)));
+          return Center(
+            child: Text(
+              'leaderboard.empty'.tr(),
+              style: const TextStyle(color: AppColors.mutedForeground),
+            ),
+          );
         }
 
         final myEntry = entries.firstWhere(
-          (e) => e.userId == currentUser?.id, 
+          (e) => e.userId == currentUser?.id,
           orElse: () => const LeaderboardEntry(
             rank: 999,
             userId: '',
@@ -127,41 +150,48 @@ class _LeaderboardList extends ConsumerWidget {
               child: CustomScrollView(
                 slivers: [
                   const SliverPadding(padding: EdgeInsets.only(top: 20)),
-                  
-                  if (isTournament)
-                    const SliverToBoxAdapter(
+                  if (isTournament && tournamentEndDate != null)
+                    SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        child: TournamentBanner(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: TournamentBanner(endDate: tournamentEndDate),
                       ),
                     ),
-
-                  if (entries.length >= 3) 
+                  if (entries.length >= 3)
                     SliverToBoxAdapter(
-                      child: ArenaPodiumWidget(entries: entries.take(3).toList())
-                          .animate()
-                          .fadeIn(duration: 600.ms)
-                          .slideY(begin: 0.1, end: 0),
+                      child:
+                          ArenaPodiumWidget(entries: entries.take(3).toList())
+                              .animate()
+                              .fadeIn(duration: 600.ms)
+                              .slideY(begin: 0.1, end: 0),
                     ),
-
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate(
                         (context, index) {
-                          final startIndex = entries.length >= 3 ? index + 3 : index;
+                          final startIndex =
+                              entries.length >= 3 ? index + 3 : index;
                           if (startIndex >= entries.length) return null;
                           final entry = entries[startIndex];
-                          return _LeaderboardTile(entry: entry, index: index, isMe: entry.userId == currentUser?.id);
+                          return _LeaderboardTile(
+                            entry: entry,
+                            index: index,
+                            isMe: entry.userId == currentUser?.id,
+                          );
                         },
-                        childCount: entries.length > 3 ? entries.length - 3 : entries.length,
+                        childCount: entries.length > 3
+                            ? entries.length - 3
+                            : entries.length,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            
             if (myEntry.userId.isNotEmpty)
               Align(
                 alignment: Alignment.bottomCenter,
@@ -170,8 +200,15 @@ class _LeaderboardList extends ConsumerWidget {
           ],
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-      error: (err, stack) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.foreground))),
+      loading: () => const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      ),
+      error: (err, stack) => Center(
+        child: Text(
+          'Error: $err',
+          style: const TextStyle(color: AppColors.foreground),
+        ),
+      ),
     );
   }
 }
@@ -190,27 +227,68 @@ class _StickyMyRankBar extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
           child: ArenaCard(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            borderColor: AppColors.primary.withOpacity(0.6),
-            glowColor: AppColors.primary.withOpacity(0.1),
+            borderColor: AppColors.primary.withValues(alpha: 0.6),
+            glowColor: AppColors.primary.withValues(alpha: 0.1),
             child: Row(
               children: [
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('MON RANG', style: TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
-                    Text('#${entry.rank}', style: const TextStyle(color: AppColors.primary, fontSize: 20, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+                    const Text(
+                      'MON RANG',
+                      style: TextStyle(
+                        color: AppColors.mutedForeground,
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                    Text(
+                      '#${entry.rank}',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'JetBrainsMono',
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(width: 20),
-                const RivalaAvatar(size: 40, avatarId: null, division: 'rookie'),
+                const RivalaAvatar(size: 40),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('VOUS', style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 13, fontFamily: 'SpaceGrotesk')),
-                      Text('${entry.points.toStringAsFixed(0)} POINTS', style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                      Row(
+                        children: [
+                          const Text(
+                            'VOUS',
+                            style: TextStyle(
+                              color: AppColors.foreground,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 13,
+                              fontFamily: 'SpaceGrotesk',
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          DivisionBadgeWidget(
+                            division: entry.division ?? 'rookie',
+                            size: 14,
+                          ),
+                        ],
+                      ),
+                      Text(
+                        '${entry.points.toStringAsFixed(0)} POINTS',
+                        style: const TextStyle(
+                          color: AppColors.mutedForeground,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -220,12 +298,18 @@ class _StickyMyRankBar extends StatelessWidget {
           ),
         ),
       ),
-    ).animate().slideY(begin: 1, end: 0, duration: 800.ms, curve: Curves.easeOutCubic);
+    )
+        .animate()
+        .slideY(begin: 1, end: 0, duration: 800.ms, curve: Curves.easeOutCubic);
   }
 }
 
 class _LeaderboardTile extends StatelessWidget {
-  const _LeaderboardTile({required this.entry, required this.index, this.isMe = false});
+  const _LeaderboardTile({
+    required this.entry,
+    required this.index,
+    this.isMe = false,
+  });
   final LeaderboardEntry entry;
   final int index;
   final bool isMe;
@@ -236,16 +320,32 @@ class _LeaderboardTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ArenaCard(
         padding: const EdgeInsets.all(12),
-        borderColor: isMe ? AppColors.primary.withOpacity(0.5) : AppColors.surfaceHover,
-        glowColor: isMe ? AppColors.primary.withOpacity(0.05) : null,
+        borderColor: isMe
+            ? AppColors.primary.withValues(alpha: 0.5)
+            : AppColors.surfaceHover,
+        glowColor: isMe ? AppColors.primary.withValues(alpha: 0.05) : null,
         child: Row(
           children: [
             SizedBox(
               width: 40,
-              child: Text('#${entry.rank}', style: TextStyle(color: entry.rank <= 10 ? AppColors.primary : AppColors.mutedForeground.withOpacity(0.3), fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'JetBrainsMono')),
+              child: Text(
+                '#${entry.rank}',
+                style: TextStyle(
+                  color: entry.rank <= 10
+                      ? AppColors.primary
+                      : AppColors.mutedForeground.withValues(alpha: 0.3),
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                  fontFamily: 'JetBrainsMono',
+                ),
+              ),
             ),
             const SizedBox(width: 8),
-            RivalaAvatar(size: 44, avatarId: entry.avatarId, division: entry.division ?? 'rookie'),
+            RivalaAvatar(
+              size: 44,
+              avatarId: entry.avatarId,
+              division: entry.division ?? 'rookie',
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -253,24 +353,69 @@ class _LeaderboardTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(entry.displayName, style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w800, fontSize: 14, fontFamily: 'SpaceGrotesk')),
-                      if (entry.flag.isNotEmpty) ...[const SizedBox(width: 6), Text(entry.flag, style: const TextStyle(fontSize: 11))],
+                      Text(
+                        entry.displayName,
+                        style: const TextStyle(
+                          color: AppColors.foreground,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          fontFamily: 'SpaceGrotesk',
+                        ),
+                      ),
+                      if (entry.flag.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          entry.flag,
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                      ],
+                      const SizedBox(width: 8),
+                      DivisionBadgeWidget(
+                        division: entry.division ?? 'rookie',
+                        size: 16,
+                      ),
                     ],
                   ),
-                  Text('WR ${entry.winRate.toStringAsFixed(0)}% · ${entry.picksCount} PRONOS', style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold)),
+                  Text(
+                    'WR ${entry.winRate.toStringAsFixed(0)}% · ${entry.picksCount} PRONOS',
+                    style: const TextStyle(
+                      color: AppColors.mutedForeground,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('${entry.points.toStringAsFixed(0)}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: 18, fontFamily: 'JetBrainsMono')),
-                const Text('POINTS', style: TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                Text(
+                  entry.points.toStringAsFixed(0),
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    fontFamily: 'JetBrainsMono',
+                  ),
+                ),
+                const Text(
+                  'POINTS',
+                  style: TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
               ],
             ),
           ],
         ),
       ),
-    ).animate().fadeIn(delay: (30 * (index % 10)).ms).slideX(begin: 0.05, end: 0);
+    )
+        .animate()
+        .fadeIn(delay: (30 * (index % 10)).ms)
+        .slideX(begin: 0.05, end: 0);
   }
 }

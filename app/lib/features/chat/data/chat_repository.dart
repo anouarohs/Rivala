@@ -1,13 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
-import 'package:rivala/features/auth/data/auth_notifier.dart';
-import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 // ─── Repository ───────────────────────────────────────────────────────────────
 
@@ -25,8 +22,13 @@ class ChatRepository {
         .select()
         .eq('is_active', true)
         .eq('is_archived', false)
-        .inFilter('type', ['general', 'country', 'regional', 'league', 'transverse'])
-        .order('created_at', ascending: true);
+        .inFilter('type', [
+      'general',
+      'country',
+      'regional',
+      'league',
+      'transverse',
+    ]).order('created_at', ascending: true);
 
     return (response as List<dynamic>)
         .map((r) => ChatRoom.fromJson(r as Map<String, dynamic>))
@@ -59,7 +61,7 @@ class ChatRepository {
         .maybeSingle();
 
     if (response == null) return null;
-    return ChatRoom.fromJson(response as Map<String, dynamic>);
+    return ChatRoom.fromJson(response);
   }
 
   /// Fetch a single room by id.
@@ -71,7 +73,7 @@ class ChatRepository {
         .maybeSingle();
 
     if (response == null) return null;
-    return ChatRoom.fromJson(response as Map<String, dynamic>);
+    return ChatRoom.fromJson(response);
   }
 
   // ── Messages ───────────────────────────────────────────────────────────────
@@ -90,8 +92,13 @@ class ChatRepository {
             username,
             avatar_url,
             role,
-            country,
-            club
+            country_code,
+            division,
+            club:club_id (
+              name,
+              short_name,
+              logo_url
+            )
           )
         ''').eq('room_id', roomId);
 
@@ -100,20 +107,25 @@ class ChatRepository {
       query = query.lt('id', beforeId);
     }
 
-    final response = await query
-        .order('created_at', ascending: false)
-        .limit(limit);
+    final response =
+        await query.order('created_at', ascending: false).limit(limit);
 
     final messages = (response as List<dynamic>).map((r) {
       final row = r as Map<String, dynamic>;
       final profile = row['profiles'] as Map<String, dynamic>?;
+      final club = profile?['club'] as Map<String, dynamic>?;
       return ChatMessage.fromJson({
         ...row,
         'author_username': profile?['username'],
         'author_avatar_url': profile?['avatar_url'],
         'author_role': profile?['role'],
-        'author_country': profile?['country'],
-        'author_club': profile?['club'],
+        'author_country': profile?['country_code'],
+        'author_club': club?['short_name'] ?? club?['name'],
+        'metadata': _mergeAuthorMetadata(
+          row['metadata'],
+          division: profile?['division'] as String?,
+          clubBadgeUrl: club?['logo_url'] as String?,
+        ),
       });
     }).toList();
 
@@ -160,23 +172,38 @@ class ChatRepository {
       final userId = row['user_id'] as String?;
       if (userId == null) return;
 
-      final profile = await _client
-          .from('profiles')
-          .select('username, avatar_url, role, country, club')
-          .eq('id', userId)
-          .maybeSingle();
+      final profile = await _client.from('profiles').select('''
+            username,
+            avatar_url,
+            role,
+            country_code,
+            division,
+            club:club_id (
+              name,
+              short_name,
+              logo_url
+            )
+          ''').eq('id', userId).maybeSingle();
 
       if (!controller.isClosed) {
-        controller.add(ChatMessage.fromJson({
-          ...row,
-          'author_username': profile?['username'],
-          'author_avatar_url': profile?['avatar_url'],
-          'author_role': profile?['role'],
-          'author_country': profile?['country'],
-          'author_club': profile?['club'],
-        }));
+        final club = profile?['club'] as Map<String, dynamic>?;
+        controller.add(
+          ChatMessage.fromJson({
+            ...row,
+            'author_username': profile?['username'],
+            'author_avatar_url': profile?['avatar_url'],
+            'author_role': profile?['role'],
+            'author_country': profile?['country_code'],
+            'author_club': club?['short_name'] ?? club?['name'],
+            'metadata': _mergeAuthorMetadata(
+              row['metadata'],
+              division: profile?['division'] as String?,
+              clubBadgeUrl: club?['logo_url'] as String?,
+            ),
+          }),
+        );
       }
-    } catch (_) {
+    } on Object {
       // Emit without profile enrichment on failure
       if (!controller.isClosed) {
         controller.add(ChatMessage.fromJson(row));
@@ -196,31 +223,44 @@ class ChatRepository {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) throw Exception('not_authenticated');
 
-    final response = await _client
-        .from('chat_messages')
-        .insert({
-          'room_id': roomId,
-          'user_id': userId,
-          'content': content,
-          'type': type,
-          if (replyToId != null) 'reply_to_id': replyToId,
-          if (metadata != null) 'metadata': metadata,
-        })
-        .select('''
+    final response = await _client.from('chat_messages').insert({
+      'room_id': roomId,
+      'user_id': userId,
+      'content': content,
+      'type': type,
+      if (replyToId != null) 'reply_to_id': replyToId,
+      if (metadata != null) 'metadata': metadata,
+    }).select('''
           id, room_id, user_id, content, type, reply_to_id, metadata,
           is_flagged, is_deleted, created_at,
-          profiles:user_id (username, avatar_url, role, country, club)
-        ''')
-        .single();
+          profiles:user_id (
+            username,
+            avatar_url,
+            role,
+            country_code,
+            division,
+            club:club_id (
+              name,
+              short_name,
+              logo_url
+            )
+          )
+        ''').single();
 
     final profile = response['profiles'] as Map<String, dynamic>?;
+    final club = profile?['club'] as Map<String, dynamic>?;
     return ChatMessage.fromJson({
       ...response,
       'author_username': profile?['username'],
       'author_avatar_url': profile?['avatar_url'],
       'author_role': profile?['role'],
-      'author_country': profile?['country'],
-      'author_club': profile?['club'],
+      'author_country': profile?['country_code'],
+      'author_club': club?['short_name'] ?? club?['name'],
+      'metadata': _mergeAuthorMetadata(
+        response['metadata'],
+        division: profile?['division'] as String?,
+        clubBadgeUrl: club?['logo_url'] as String?,
+      ),
     });
   }
 
@@ -247,7 +287,7 @@ class ChatRepository {
         .select('message_id, reaction')
         .inFilter('message_id', messageIds);
 
-    final Map<String, Map<String, int>> result = {};
+    final result = <String, Map<String, int>>{};
     for (final row in response as List<dynamic>) {
       final msgId = row['message_id'] as String;
       final reaction = row['reaction'] as String;
@@ -334,7 +374,10 @@ class ChatRepository {
   }
 
   /// Broadcast typing status to the room.
-  Future<void> updateTypingStatus(RealtimeChannel channel, bool isTyping) async {
+  Future<void> updateTypingStatus(
+    RealtimeChannel channel, {
+    required bool isTyping,
+  }) async {
     final userId = _client.auth.currentUser?.id ?? 'anon';
     await channel.track({
       'user_id': userId,
@@ -356,10 +399,30 @@ class ChatRepository {
         'reporter_id': userId,
         'reason': reason,
       });
-    } catch (_) {
+    } on Object {
       // Table doesn't exist in MVP schema; ignore
     }
   }
+}
+
+Map<String, dynamic>? _mergeAuthorMetadata(
+  dynamic rawMetadata, {
+  String? division,
+  String? clubBadgeUrl,
+}) {
+  final metadata = <String, dynamic>{};
+
+  if (rawMetadata is Map) {
+    metadata.addAll(rawMetadata.cast<String, dynamic>());
+  }
+  if (division != null && division.isNotEmpty) {
+    metadata['division'] = division;
+  }
+  if (clubBadgeUrl != null && clubBadgeUrl.isNotEmpty) {
+    metadata['club_badge_url'] = clubBadgeUrl;
+  }
+
+  return metadata.isEmpty ? null : metadata;
 }
 
 // ─── Exception ────────────────────────────────────────────────────────────────
@@ -387,7 +450,7 @@ final permanentRoomsProvider = FutureProvider<List<ChatRoom>>((ref) {
 final groupedRoomsProvider =
     FutureProvider<Map<String, List<ChatRoom>>>((ref) async {
   final rooms = await ref.watch(permanentRoomsProvider.future);
-  final Map<String, List<ChatRoom>> grouped = {};
+  final grouped = <String, List<ChatRoom>>{};
   for (final room in rooms) {
     grouped.putIfAbsent(room.type, () => []).add(room);
   }
@@ -450,8 +513,7 @@ class ChatRoomState {
 }
 
 class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
-  ChatRoomNotifier(this._repo, this._roomId)
-      : super(const ChatRoomState()) {
+  ChatRoomNotifier(this._repo, this._roomId) : super(const ChatRoomState()) {
     _init();
   }
 
@@ -465,7 +527,7 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
     try {
       final messages = await _repo.getMessages(_roomId);
       state = state.copyWith(messages: messages, isLoading: false);
-    } catch (e) {
+    } on Object catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
 
@@ -485,7 +547,7 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
     _presenceChannel!.onPresenceSync((_) {
       final presenceState = _presenceChannel!.presenceState();
       final count = presenceState.length;
-      
+
       final typing = <String>{};
       for (final presence in presenceState) {
         for (final payload in (presence as dynamic).payloads as List) {
@@ -500,28 +562,29 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
   }
 
   /// Update typing status with a debounce/auto-stop
-  void setTyping(bool isTyping) {
+  void setTyping({required bool isTyping}) {
     if (_presenceChannel == null) return;
-    
-    _repo.updateTypingStatus(_presenceChannel!, isTyping);
-    
+
+    _repo.updateTypingStatus(_presenceChannel!, isTyping: isTyping);
+
     if (isTyping) {
       _typingTimer?.cancel();
       _typingTimer = Timer(const Duration(seconds: 3), () {
-        setTyping(false);
+        setTyping(isTyping: false);
       });
     }
   }
 
-  Future<void> sendMessage(String content, {
+  Future<void> sendMessage(
+    String content, {
     String? replyToId,
     String type = 'text',
     Map<String, dynamic>? metadata,
   }) async {
     if (content.trim().isEmpty && metadata == null) return;
     state = state.copyWith(isSending: true);
-    
-    setTyping(false);
+
+    setTyping(isTyping: false);
 
     try {
       final msg = await _repo.sendMessage(
@@ -541,7 +604,7 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
       } else {
         state = state.copyWith(isSending: false);
       }
-    } catch (e) {
+    } on Object catch (e) {
       state = state.copyWith(isSending: false, error: e.toString());
     }
   }
@@ -555,7 +618,7 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
     );
     try {
       await _repo.deleteMessage(messageId, createdAt);
-    } catch (_) {
+    } on Object {
       // Revert on failure
       state = state.copyWith(
         messages: state.messages.map((m) {

@@ -22,7 +22,7 @@ If this file disagrees with the codebase, the codebase wins and this file must b
 The following are currently proven, not assumed:
 
 - `flutter analyze` on `C:\Rivala\app` returns `ERROR_COUNT=0`
-- the same full runtime analyze still reports repo-wide warning debt (`WARNING_COUNT=74`)
+- the same full runtime analyze still reports repo-wide analyzer debt (`1080 issues`, mostly info/lint)
 - `flutter run -d chrome` reaches the app shell and login flow
 - English is the default locale
 - Shared premium shell primitives are in place:
@@ -42,10 +42,10 @@ The product has a strong technical and product base, but the current truth is:
 - several premium redesign blocks are now in progress or partially completed
 - S66 foundation work has started and repo-truth DB column mismatches were corrected in client code
 - important surfaces are still incomplete:
-  - Chat identity polish
   - Leaderboard credibility polish
   - Match detail stats polish
-  - Shootout premium animation pass
+  - Revenue atoms and native ad pass
+  - Onboarding premium pass
   - Web landing and legal pages
 
 Any document or prompt claiming "launch ready", "production ready", or "worldwide deployment ready" is stale unless backed by fresh validation in the same pass.
@@ -113,16 +113,29 @@ These items are already implemented in the repo and should not be re-described a
   - `ar.json`
 - shared coin balance provider is now resilient to both `coins` and `coins_balance` payloads from profile rows
 
+### 2.8 Chat
+
+- `chat_repository.dart` now enriches chat messages with repo-truth author identity data:
+  - `country_code`
+  - `division`
+  - `club.logo_url`
+- `chat_room_screen.dart` now exposes that identity in the conversation layer:
+  - division dot beside usernames
+  - club badge beside usernames
+  - `JetBrainsMono` time labels for message meta
+  - stronger own-message bubble styling with teal tint and explicit border
+  - send CTA only activates when the composer has content
+
 ---
 
 ## 3. Remaining Priority Backlog
 
 The next high-value work items are:
 
-1. Chat message identity pass
-2. Leaderboard trust/status pass
-3. Match detail premium stats pass
-4. Shootout premium animation pass
+1. Leaderboard trust/status pass
+2. Revenue atoms and stand CTA verification
+3. Onboarding premium pass
+4. Match detail premium stats pass
 5. Web landing + privacy + terms
 6. withOpacity to withValues cleanup across the whole codebase
 

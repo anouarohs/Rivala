@@ -22,6 +22,10 @@ This file tracks the real remaining work. It is not a marketing artifact.
   - `profiles.coins` now used consistently in auth and prediction client code
   - profile status copy now shows XP remaining to the next division
   - shared division color mapping now lives in `AppColors.divisionColor()`
+- S66 chat identity pass landed:
+  - message author metadata now carries division and club badge URL from repo-truth joins
+  - message bubbles now expose division dot + club badge and stronger own-message styling
+  - chat send CTA now only activates when the composer has content
 - Store screen upgraded with:
   - premium 1-column coin packs
   - rarity-aware badge unlock cards
@@ -33,18 +37,17 @@ This file tracks the real remaining work. It is not a marketing artifact.
 ### P0
 
 - [ ] Match detail premium stats pass
-- [ ] Chat identity pass:
-  - division dot
-  - club badge
-  - own-message alignment
 - [ ] Leaderboard trust/status pass
+- [ ] Revenue atoms pass:
+  - NativeAdCard
+  - stand CTA verification across all surfaces
 - [ ] Web landing rewrite
 - [ ] Privacy page
 - [ ] Terms page
 
 ### P1
 
-- [ ] Shootout premium animation pass
+- [ ] Onboarding premium redesign
 - [ ] Replace remaining `withOpacity` usages with `withValues`
 - [ ] Fill remaining i18n gaps cleanly across EN / FR / AR
 - [ ] Clean stale launch-ready claims across all remaining docs
@@ -52,7 +55,7 @@ This file tracks the real remaining work. It is not a marketing artifact.
 ## Validation Gates
 
 - [ ] `flutter analyze` in `C:\Rivala\app` stays at `ERROR_COUNT=0`
-- [ ] repo-wide warning debt reduced from the current `WARNING_COUNT=74`
+- [ ] repo-wide analyzer debt reduced from the current `1080 issues` baseline
 - [ ] `flutter run -d chrome` still reaches the app shell and auth flow
 - [ ] Next.js web passes its type/build checks after landing/legal work
 

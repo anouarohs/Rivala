@@ -1,26 +1,27 @@
+import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
-import 'package:rivala/features/chat/data/chat_repository.dart';
-import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
-import '../widgets/voice_room_action.dart';
-import '../widgets/shared_content_bubble.dart';
-import '../widgets/emoji_rain_effect.dart';
 import 'package:rivala/features/admin/data/moderation_repository.dart';
-import 'dart:async';
+import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/features/chat/presentation/widgets/emoji_rain_effect.dart';
+import 'package:rivala/features/chat/presentation/widgets/shared_content_bubble.dart';
+import 'package:rivala/features/chat/presentation/widgets/voice_room_action.dart';
+import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 class ChatRoomScreen extends ConsumerStatefulWidget {
-  const ChatRoomScreen({super.key, required this.roomId, this.room});
+  const ChatRoomScreen({required this.roomId, super.key, this.room});
 
   final String roomId;
   final ChatRoom? room;
@@ -38,11 +39,24 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   String? _rainEmoji;
 
   @override
+  void initState() {
+    super.initState();
+    _inputController.addListener(_handleInputChanged);
+  }
+
+  @override
   void dispose() {
+    _inputController.removeListener(_handleInputChanged);
     _scrollController.dispose();
     _inputController.dispose();
     _inputFocus.dispose();
     super.dispose();
+  }
+
+  void _handleInputChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _scrollToBottom() {
@@ -59,7 +73,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     final text = _inputController.text.trim();
     if (text.isEmpty) return;
 
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     _inputController.clear();
     final replyId = _replyTo?.id;
     setState(() => _replyTo = null);
@@ -89,7 +103,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
         if (prev != null && next.messages.length > prev.messages.length) {
           final newMsg = next.messages.last;
           _checkEmojiRain(newMsg.content);
-          WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => _scrollToBottom());
         }
       },
     );
@@ -106,37 +121,43 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
           StandChatPin(zone: 'chat_room_pin_${room.scope.split('_').last}'),
 
           // Voice Action Banner (UHD Feature Flagged - Bug #4)
-          if (ref.watch(featureFlagProvider('voice_rooms_enabled')).valueOrNull == 'true')
+          if (ref
+                  .watch(featureFlagProvider('voice_rooms_enabled'))
+                  .valueOrNull ==
+              'true')
             VoiceRoomAction(roomId: room.id),
 
           // Message list
           Expanded(
             child: Stack(
               children: [
-                state.isLoading
-                    ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
-                    : _MessageList(
-                        messages: state.messages,
-                        currentUserId: currentUserId,
-                        roomId: room.id,
-                        scrollController: _scrollController,
-                        onReply: (msg) {
-                          setState(() => _replyTo = msg);
-                          _inputFocus.requestFocus();
-                        },
-                      ),
+                if (state.isLoading)
+                  const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
+                else
+                  _MessageList(
+                    messages: state.messages,
+                    currentUserId: currentUserId,
+                    roomId: room.id,
+                    scrollController: _scrollController,
+                    onReply: (msg) {
+                      setState(() => _replyTo = msg);
+                      _inputFocus.requestFocus();
+                    },
+                  ),
                 if (_rainEmoji != null)
-                   EmojiRainEffect(
-                     emoji: _rainEmoji!,
-                     onFinished: () => setState(() => _rainEmoji = null),
-                   ),
+                  EmojiRainEffect(
+                    emoji: _rainEmoji!,
+                    onFinished: () => setState(() => _rainEmoji = null),
+                  ),
               ],
             ),
           ),
 
           // Typing Indicator Overlay
           if (state.typingUsers.isNotEmpty)
-             _TypingIndicator(typingUsers: state.typingUsers, roomId: room.id),
+            _TypingIndicator(typingUsers: state.typingUsers, roomId: room.id),
 
           // Lounge write restriction banner
           if (room.isLounge) const _LoungeRestrictedBanner(),
@@ -153,10 +174,13 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
             _InputBar(
               controller: _inputController,
               focusNode: _inputFocus,
+              hasText: _inputController.text.trim().isNotEmpty,
               isSending: state.isSending,
               onSend: _send,
               onChanged: (val) {
-                ref.read(chatRoomNotifierProvider(room.id).notifier).setTyping(val.isNotEmpty);
+                ref
+                    .read(chatRoomNotifierProvider(room.id).notifier)
+                    .setTyping(isTyping: val.isNotEmpty);
               },
             ),
         ],
@@ -188,7 +212,11 @@ class _TypingIndicator extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Text(
         '${typingUsers.length} Rivala ${typingUsers.length > 1 ? 'écrivent' : 'écrit'}...',
-        style: const TextStyle(color: AppColors.primary, fontSize: 10, fontStyle: FontStyle.italic),
+        style: const TextStyle(
+          color: AppColors.primary,
+          fontSize: 10,
+          fontStyle: FontStyle.italic,
+        ),
       ),
     );
   }
@@ -211,8 +239,11 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: AppColors.surface2,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios_new,
-            color: AppColors.foreground, size: 18),
+        icon: const Icon(
+          Icons.arrow_back_ios_new,
+          color: AppColors.foreground,
+          size: 18,
+        ),
         onPressed: () => context.pop(),
       ),
       title: Column(
@@ -231,22 +262,29 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
               'chat.online_count'.tr(namedArgs: {'count': '$onlineCount'}),
               style: const TextStyle(
                 color: AppColors.primary,
-                fontSize: 11,
+                fontSize: 10,
+                fontFamily: 'JetBrainsMono',
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
               ),
             ),
         ],
       ),
       actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Chip(
-              label: Text('chat.archived'.tr(),
-                  style: const TextStyle(
-                      color: AppColors.mutedForeground, fontSize: 11)),
-              backgroundColor: AppColors.surface3,
-              visualDensity: VisualDensity.compact,
+        Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: Chip(
+            label: Text(
+              'chat.archived'.tr(),
+              style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 11,
+              ),
             ),
+            backgroundColor: AppColors.surface3,
+            visualDensity: VisualDensity.compact,
           ),
+        ),
       ],
     );
   }
@@ -275,7 +313,8 @@ class _MessageList extends StatelessWidget {
       return Center(
         child: Text(
           'chat.no_messages'.tr(),
-          style: const TextStyle(color: AppColors.mutedForeground, fontSize: 14),
+          style:
+              const TextStyle(color: AppColors.mutedForeground, fontSize: 14),
         ),
       );
     }
@@ -297,7 +336,7 @@ class _MessageList extends StatelessWidget {
             if (msg.isSystem)
               _SystemMessage(content: msg.content)
             else if (msg.isRichMessage)
-               SharedContentBubble(message: msg)
+              SharedContentBubble(message: msg)
             else
               _MessageBubble(
                 message: msg,
@@ -333,6 +372,10 @@ class _MessageBubble extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final metadata = message.metadata ?? const <String, dynamic>{};
+    final clubBadgeUrl = metadata['club_badge_url'] as String?;
+    final userDivision = metadata['division'] as String?;
+
     if (message.isDeleted) {
       return _DeletedMessage(isOwn: isOwn);
     }
@@ -366,14 +409,41 @@ class _MessageBubble extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 2),
                       child: Row(
                         children: [
-                          Text(
-                            message.authorUsername ?? 'Utilisateur',
-                            style: TextStyle(
-                              color: _roleColor(message.authorRole),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12,
+                          Container(
+                            width: 6,
+                            height: 6,
+                            margin: const EdgeInsets.only(right: 6),
+                            decoration: BoxDecoration(
+                              color: AppColors.divisionColor(userDivision),
+                              shape: BoxShape.circle,
                             ),
                           ),
+                          Text(
+                            message.authorUsername ?? 'Utilisateur',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.foreground,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                              fontFamily: 'Inter',
+                            ),
+                          ),
+                          if (clubBadgeUrl != null) ...[
+                            const SizedBox(width: 5),
+                            CachedNetworkImage(
+                              imageUrl: clubBadgeUrl,
+                              width: 16,
+                              height: 16,
+                              memCacheWidth: 80,
+                              maxWidthDiskCache: 160,
+                              fadeInDuration: const Duration(milliseconds: 200),
+                              placeholder: (_, __) =>
+                                  const SizedBox(width: 16, height: 16),
+                              errorWidget: (_, __, ___) =>
+                                  const SizedBox(width: 16, height: 16),
+                            ),
+                          ],
                           if (message.authorCountry != null) ...[
                             const SizedBox(width: 4),
                             Text(
@@ -387,6 +457,8 @@ class _MessageBubble extends ConsumerWidget {
                             style: const TextStyle(
                               color: AppColors.mutedForeground,
                               fontSize: 10,
+                              fontFamily: 'JetBrainsMono',
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -404,16 +476,23 @@ class _MessageBubble extends ConsumerWidget {
                   // Bubble
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: isOwn
-                          ? AppColors.primary.withOpacity(0.15)
+                          ? AppColors.primary.withValues(alpha: 0.09)
                           : AppColors.surface3,
+                      border: Border.all(
+                        color: isOwn
+                            ? AppColors.primary.withValues(alpha: 0.18)
+                            : AppColors.border.withValues(alpha: 0.45),
+                      ),
                       borderRadius: BorderRadius.only(
-                        topLeft: const Radius.circular(16),
-                        topRight: const Radius.circular(16),
-                        bottomLeft: Radius.circular(isOwn ? 16 : 4),
-                        bottomRight: Radius.circular(isOwn ? 4 : 16),
+                        topLeft: Radius.circular(isOwn ? 18 : 4),
+                        topRight: Radius.circular(isOwn ? 4 : 18),
+                        bottomLeft: const Radius.circular(18),
+                        bottomRight: const Radius.circular(18),
                       ),
                     ),
                     child: Text(
@@ -422,6 +501,7 @@ class _MessageBubble extends ConsumerWidget {
                         color: AppColors.foreground,
                         fontSize: 14,
                         height: 1.4,
+                        fontFamily: 'Inter',
                       ),
                     ),
                   ),
@@ -455,8 +535,8 @@ class _MessageBubble extends ConsumerWidget {
   void _showMessageMenu(BuildContext context, WidgetRef ref) {
     final currentUserId = ref.read(currentUserProvider)?.id;
     final isOwn = message.userId == currentUserId;
-    final canDelete = isOwn &&
-        DateTime.now().difference(message.createdAt).inSeconds < 120;
+    final canDelete =
+        isOwn && DateTime.now().difference(message.createdAt).inSeconds < 120;
 
     final isAdmin = ref.read(isAdminProvider).valueOrNull ?? false;
 
@@ -480,12 +560,12 @@ class _MessageBubble extends ConsumerWidget {
             ? () async {
                 context.pop();
                 if (isAdmin && !isOwn) {
-                   await ref.read(moderationRepositoryProvider).executeAction(
-                     targetType: 'message',
-                     targetId: message.id,
-                     actionType: 'delete',
-                     reason: 'Admin moderation',
-                   );
+                  await ref.read(moderationRepositoryProvider).executeAction(
+                        targetType: 'message',
+                        targetId: message.id,
+                        actionType: 'delete',
+                        reason: 'Admin moderation',
+                      );
                 } else {
                   await ref
                       .read(chatRoomNotifierProvider(roomId).notifier)
@@ -494,15 +574,16 @@ class _MessageBubble extends ConsumerWidget {
               }
             : null,
         onMute: (isAdmin && !isOwn)
-           ? () async {
-             context.pop();
-             await ref.read(moderationRepositoryProvider).executeAction(
-               targetType: 'user',
-               targetId: message.userId,
-               actionType: 'mute',
-               reason: 'Toxicity',
-             );
-           } : null,
+            ? () async {
+                context.pop();
+                await ref.read(moderationRepositoryProvider).executeAction(
+                      targetType: 'user',
+                      targetId: message.userId,
+                      actionType: 'mute',
+                      reason: 'Toxicity',
+                    );
+              }
+            : null,
         onReport: () async {
           context.pop();
           await ref.read(chatRepositoryProvider).reportMessage(
@@ -520,7 +601,7 @@ class _MessageBubble extends ConsumerWidget {
         },
         onReact: (reaction) async {
           context.pop();
-          HapticFeedback.selectionClick();
+          unawaited(HapticFeedback.selectionClick());
           final myReactions = await ref
               .read(chatRepositoryProvider)
               .getMyReactionsForMessages([message.id]);
@@ -539,25 +620,10 @@ class _MessageBubble extends ConsumerWidget {
     );
   }
 
-  Color _roleColor(String? role) {
-    switch (role) {
-      case 'verified_tipster':
-        return AppColors.roleTipster;
-      case 'sponsor':
-        return AppColors.roleSponsor;
-      case 'founder':
-        return AppColors.roleFounder;
-      case 'premium':
-        return AppColors.rolePremium;
-      default:
-        return AppColors.mutedForeground;
-    }
-  }
-
   String _countryFlag(String countryCode) {
     // Convert 2-letter code to flag emoji
     if (countryCode.length != 2) return '';
-    final offset = 0x1F1E6 - 0x41;
+    const offset = 0x1F1E6 - 0x41;
     final chars = countryCode.toUpperCase().codeUnits;
     return String.fromCharCode(chars[0] + offset) +
         String.fromCharCode(chars[1] + offset);
@@ -580,9 +646,8 @@ class _ReactionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nonZero = message.reactions.entries
-        .where((e) => e.value > 0)
-        .toList();
+    final nonZero =
+        message.reactions.entries.where((e) => e.value > 0).toList();
 
     return Wrap(
       spacing: 4,
@@ -602,7 +667,9 @@ class _ReactionBar extends StatelessWidget {
               Text(
                 '${entry.value}',
                 style: const TextStyle(
-                    color: AppColors.mutedForeground, fontSize: 11),
+                  color: AppColors.mutedForeground,
+                  fontSize: 11,
+                ),
               ),
             ],
           ),
@@ -662,7 +729,9 @@ class _MessageMenu extends StatelessWidget {
                       Text(
                         r,
                         style: const TextStyle(
-                            color: AppColors.mutedForeground, fontSize: 9),
+                          color: AppColors.mutedForeground,
+                          fontSize: 9,
+                        ),
                       ),
                     ],
                   ),
@@ -681,14 +750,16 @@ class _MessageMenu extends StatelessWidget {
             if (canDelete || (isAdmin && onDelete != null))
               _MenuAction(
                 icon: Icons.delete_outline,
-                label: isAdmin && message.userId != currentUserId ? 'SUPPRIMER (MODO)' : 'chat.menu_delete'.tr(),
+                label: isAdmin && message.userId != currentUserId
+                    ? 'SUPPRIMER (MODO)'
+                    : 'chat.menu_delete'.tr(),
                 color: AppColors.loss,
                 onTap: onDelete!,
               ),
             if (isAdmin && onMute != null)
               _MenuAction(
                 icon: Icons.volume_off_outlined,
-                label: 'MUTER L''UTILISATEUR',
+                label: 'MUTER L' 'UTILISATEUR',
                 color: Colors.orange,
                 onTap: onMute!,
               ),
@@ -865,11 +936,11 @@ class _DateDivider extends StatelessWidget {
     if (date.year == now.year &&
         date.month == now.month &&
         date.day == now.day) {
-      label = "chat.today".tr();
+      label = 'chat.today'.tr();
     } else if (date.year == now.year &&
         date.month == now.month &&
         date.day == now.day - 1) {
-      label = "chat.yesterday".tr();
+      label = 'chat.yesterday'.tr();
     } else {
       label = '${date.day}/${date.month}/${date.year}';
     }
@@ -898,7 +969,7 @@ class _DateDivider extends StatelessWidget {
 // ─── Reply context ────────────────────────────────────────────────────────────
 
 class _ReplyContext extends StatelessWidget {
-  const _ReplyContext({this.author, required this.content});
+  const _ReplyContext({required this.content, this.author});
 
   final String? author;
   final String content;
@@ -922,9 +993,10 @@ class _ReplyContext extends StatelessWidget {
             Text(
               author!,
               style: const TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600),
+                color: AppColors.primary,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           Text(
             content.length > 80 ? '${content.substring(0, 80)}…' : content,
@@ -969,23 +1041,28 @@ class _ReplyPreview extends StatelessWidget {
               children: [
                 Text(
                   message.authorUsername ?? 'Utilisateur',
-                  style: const TextStyle(
-                      color: AppColors.primary, fontSize: 11),
+                  style:
+                      const TextStyle(color: AppColors.primary, fontSize: 11),
                 ),
                 Text(
                   message.content.length > 60
                       ? '${message.content.substring(0, 60)}…'
                       : message.content,
                   style: const TextStyle(
-                      color: AppColors.mutedForeground, fontSize: 12),
+                    color: AppColors.mutedForeground,
+                    fontSize: 12,
+                  ),
                   maxLines: 1,
                 ),
               ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close,
-                color: AppColors.mutedForeground, size: 16),
+            icon: const Icon(
+              Icons.close,
+              color: AppColors.mutedForeground,
+              size: 16,
+            ),
             onPressed: onClose,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
@@ -1002,6 +1079,7 @@ class _InputBar extends StatelessWidget {
   const _InputBar({
     required this.controller,
     required this.focusNode,
+    required this.hasText,
     required this.isSending,
     required this.onSend,
     this.onChanged,
@@ -1009,6 +1087,7 @@ class _InputBar extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode focusNode;
+  final bool hasText;
   final bool isSending;
   final VoidCallback onSend;
   final ValueChanged<String>? onChanged;
@@ -1048,22 +1127,32 @@ class _InputBar extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: 'Votre message…',
                   hintStyle: const TextStyle(
-                      color: AppColors.mutedForeground, fontSize: 14),
+                    color: AppColors.mutedForeground,
+                    fontSize: 14,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(20),
                     borderSide: BorderSide.none,
                   ),
                   filled: true,
                   fillColor: AppColors.surface3,
-                  contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   counterText: '',
                 ),
-                onSubmitted: (_) => onSend(),
+                onSubmitted: (_) {
+                  if (hasText && !isSending) {
+                    onSend();
+                  }
+                },
               ),
             ),
             const SizedBox(width: 8),
-            _SendButton(isSending: isSending, onSend: onSend),
+            _SendButton(
+              isSending: isSending,
+              hasText: hasText,
+              onSend: onSend,
+            ),
           ],
         ),
       ),
@@ -1072,20 +1161,27 @@ class _InputBar extends StatelessWidget {
 }
 
 class _SendButton extends StatelessWidget {
-  const _SendButton({required this.isSending, required this.onSend});
+  const _SendButton({
+    required this.isSending,
+    required this.hasText,
+    required this.onSend,
+  });
 
   final bool isSending;
+  final bool hasText;
   final VoidCallback onSend;
 
   @override
   Widget build(BuildContext context) {
+    final isEnabled = hasText && !isSending;
+
     return GestureDetector(
-      onTap: isSending ? null : onSend,
+      onTap: isEnabled ? onSend : null,
       child: Container(
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: AppColors.primary,
+          color: isEnabled ? AppColors.primary : AppColors.surfaceHover,
           shape: BoxShape.circle,
         ),
         child: isSending
@@ -1096,7 +1192,13 @@ class _SendButton extends StatelessWidget {
                   color: AppColors.background,
                 ),
               )
-            : const Icon(Icons.send, color: AppColors.background, size: 18),
+            : Icon(
+                Icons.send_rounded,
+                color: isEnabled
+                    ? AppColors.background
+                    : AppColors.mutedForeground,
+                size: 18,
+              ),
       ),
     );
   }
@@ -1111,9 +1213,9 @@ class _LoungeRestrictedBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: AppColors.warning.withOpacity(0.08),
-      child: Row(
-        children: const [
+      color: AppColors.warning.withValues(alpha: 0.08),
+      child: const Row(
+        children: [
           Icon(Icons.lock_outline, color: AppColors.warning, size: 16),
           SizedBox(width: 8),
           Expanded(

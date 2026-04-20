@@ -13,12 +13,14 @@ All notable changes to Rivala are documented here.
   - `auth_repository.dart`
 - added shared `AppColors.divisionColor()` mapping for status-driven UI surfaces
 - tightened profile progression copy so numeric progress stays in `JetBrainsMono` and now exposes XP remaining to the next division
+- upgraded the chat identity surface so message rows now show repo-truth division and club badge metadata, stronger own-message styling, and content-aware send CTA activation
 
 #### Validation
 
 - targeted analyze on the S66-1 files returned `No issues found!`
+- targeted analyze on `chat_repository.dart` and `chat_room_screen.dart` returned `No issues found!`
 - full runtime analyze on `C:\Rivala\app` returned `ERROR_COUNT=0`
-- repo-wide warning debt remains and is now tracked explicitly as `WARNING_COUNT=74`
+- repo-wide analyzer debt remains and is now tracked explicitly as `1080 issues` (mostly info/lint)
 
 ### S65 - 2026-04-20
 

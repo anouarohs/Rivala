@@ -1,29 +1,31 @@
-# Rivala Roadmap — MISSION ACCOMPLISHED (v1.0.0-Beta.2+9)
+# Rivala Next Steps
 
-L'Arène Rivala a achevé ses cycles de refonte légendaires. De l'identité cinématique au "Marketplace de Luxe", chaque pilier du produit a été élevé au standard d'excellence absolu "GOLDEN MASTER".
+Last updated: 2026-04-20
 
-## ✅ [COMPLÉTÉ] Cycle P36 — P55 : Golden Master Foundations
-- **P36 - P40** : Smart Arena & IA Analyst Infrastructure.
-- **P41 - P45** : Kinetic Prestige & Elite Store.
-- **P46 - P52** : Cinematic Experience & Radar Monitoring.
-- **P53 - P55** : Tournament Hub & Intelligence Bridge.
+## Current Priority Order
 
-## ✅ [COMPLÉTÉ] Cycle P56 — P61 : Expansion V2 (The Live Pulse)
-- **P56** : Reward Sequence Climax (Cinematic Loot Reveal).
-- **P57** : H2H Tactical Comparison (Deep Muse Analytics).
-- **P58** : Global Monitoring v2 (Radar Sweeps & Hotspots).
-- **P59** : Arena Digital Twins (Avatar Pedestal Showcase).
-- **P60** : Arena Social Pulse (Ticker v2 with Micro-Avatars).
-- **P61** : Arena Marketplace (Booster Packs & Cinematic Reveal).
+1. `Store` premium monetization pass
+2. `Match Detail` premium stats and feature-flag hygiene
+3. `Chat` social identity pass
+4. `Leaderboard` credibility pass
+5. `Shootout` motion pass
+6. `web/` landing + privacy + terms
 
----
+## Why This Order
 
-## 🚀 Prochaine Étape : Version 2.0 (Massive Social Scale)
-L'Arène est vivante, mondiale et intelligente. La suite consistera à étendre l'empire Rivala vers de nouveaux sommets tactiques et sociaux.
+- Store is the cleanest direct revenue surface still visibly under-finished.
+- Match and Chat are the highest-frequency product surfaces after Home.
+- Leaderboard and Profile reinforce status retention.
+- Web landing and legal pages are required for real distribution readiness.
 
-1.  **Agora/LiveKit Integration** : Audio "Real-Time" broadcast.
-2.  **Tournament Engine 2.0** : Automatisation totale des coupes.
-3.  **Real-Time LLM** : Branchement GenAI en production massive.
+## Delivery Rule
 
-**Version Actuelle** : 1.0.0-Beta.2+9 (MARKET MASTER)  
-**Statut de l'Arène** : **SCELLÉ — PRÊT POUR LE DÉPLOIEMENT MONDIAL**
+Do not mark Rivala as finished after a feature pass unless all of the following are true for that pass:
+
+- code is validated
+- docs are synchronized
+- changes are committed by logical block
+
+## Current Reality
+
+Rivala has a stabilized premium shell and several upgraded surfaces, but it is still in structured delivery mode, not final launch mode.

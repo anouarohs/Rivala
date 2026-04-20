@@ -29,6 +29,10 @@ This file tracks the real remaining work. It is not a marketing artifact.
 - S66 leaderboard pass landed:
   - leaderboard rows now expose division badges directly in the standings
   - tournament banner now reads a real Supabase countdown instead of hardcoded values
+- S66 revenue atoms pass landed:
+  - `NativeAdCard` now exists and can be injected into the home upcoming feed without breaking the premium card hierarchy
+  - the top tipster rail can now surface a sponsored stand card with impression tracking
+  - stand CTA handling is unified through the same social-links bottom sheet across hero, chat pin, and sponsored feed placements
 - Store screen upgraded with:
   - premium 1-column coin packs
   - rarity-aware badge unlock cards
@@ -40,9 +44,6 @@ This file tracks the real remaining work. It is not a marketing artifact.
 ### P0
 
 - [ ] Match detail premium stats pass
-- [ ] Revenue atoms pass:
-  - NativeAdCard
-  - stand CTA verification across all surfaces
 - [ ] Web landing rewrite
 - [ ] Privacy page
 - [ ] Terms page
@@ -57,7 +58,7 @@ This file tracks the real remaining work. It is not a marketing artifact.
 ## Validation Gates
 
 - [ ] `flutter analyze` in `C:\Rivala\app` stays at `ERROR_COUNT=0`
-- [ ] repo-wide analyzer debt reduced from the current `1080 issues` baseline
+- [ ] repo-wide analyzer debt reduced from the current `1032 issues` baseline
 - [ ] `flutter run -d chrome` still reaches the app shell and auth flow
 - [ ] Next.js web passes its type/build checks after landing/legal work
 

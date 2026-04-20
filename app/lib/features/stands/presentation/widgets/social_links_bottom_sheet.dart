@@ -127,7 +127,7 @@ class SocialLinksBottomSheet extends StatelessWidget {
                 if (showSponsoredFootnote) ...[
                   const SizedBox(height: 12),
                   const Text(
-                    'Sponsored content · Social links only · No external betting sites',
+                    'Sponsored content · Social links only · No external websites',
                     style: TextStyle(
                       color: AppColors.mutedForeground,
                       fontSize: 10,

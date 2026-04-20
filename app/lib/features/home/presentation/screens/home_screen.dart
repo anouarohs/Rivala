@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -6,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
@@ -17,6 +15,7 @@ import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
 import 'package:rivala/features/home/presentation/widgets/match_card.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
+import 'package:rivala/features/stands/data/stand_repository.dart';
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart';
@@ -24,6 +23,7 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_map_widget.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/widgets/native_ad_card.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 final countryWarProvider =
@@ -53,10 +53,12 @@ final countryWarProvider =
     ..sort((a, b) => b.value.compareTo(a.value));
 
   return sorted
-      .map((entry) => <String, dynamic>{
-            'country_code': entry.key,
-            'points': entry.value.toInt(),
-          })
+      .map(
+        (entry) => <String, dynamic>{
+          'country_code': entry.key,
+          'points': entry.value.toInt(),
+        },
+      )
       .take(5)
       .toList();
 });
@@ -68,17 +70,24 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final liveAsync = ref.watch(liveMatchesProvider);
     final upcomingAsync = ref.watch(upcomingMatchesProvider);
+    final homepageStands = ref.watch(activeStandsProvider('homepage_hero'));
+    final homepageStand = switch (homepageStands.valueOrNull) {
+      final stands? when stands.isNotEmpty => stands.first,
+      _ => null,
+    };
 
     return ArenaScaffold(
       body: RefreshIndicator(
         color: AppColors.primary,
         backgroundColor: AppColors.surface2,
         onRefresh: () async {
-          ref.invalidate(liveMatchesProvider);
-          ref.invalidate(upcomingMatchesProvider);
-          ref.invalidate(countryWarProvider);
-          ref.invalidate(top7dTipstersProvider);
-          ref.invalidate(permanentRoomsProvider);
+          ref
+            ..invalidate(liveMatchesProvider)
+            ..invalidate(upcomingMatchesProvider)
+            ..invalidate(countryWarProvider)
+            ..invalidate(top7dTipstersProvider)
+            ..invalidate(permanentRoomsProvider)
+            ..invalidate(activeStandsProvider('homepage_hero'));
         },
         child: CustomScrollView(
           slivers: [
@@ -101,7 +110,9 @@ class HomeScreen extends ConsumerWidget {
                         'home.live_section'.tr(),
                         trailing: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.loss.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(20),
@@ -154,26 +165,11 @@ class HomeScreen extends ConsumerWidget {
                 }
 
                 final groupedMatches = _groupByDate(context, matches);
-                return SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final dateKey = groupedMatches.keys.elementAt(index);
-                      final dayMatches = groupedMatches[dateKey]!;
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SectionHeader(dateKey),
-                          ...dayMatches.map(
-                            (match) => MatchCard(
-                              match: match,
-                              onTap: () => _openDetail(context, match.id),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                    childCount: groupedMatches.length,
-                  ),
+                return _buildUpcomingSliver(
+                  context,
+                  ref,
+                  groupedMatches,
+                  sponsorStand: homepageStand,
                 );
               },
             ),
@@ -219,6 +215,84 @@ class HomeScreen extends ConsumerWidget {
 
     return grouped;
   }
+
+  SliverList _buildUpcomingSliver(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, List<RivalaMatch>> groupedMatches, {
+    Stand? sponsorStand,
+  }) {
+    final dateKeys = groupedMatches.keys.toList();
+    final sectionOffsets = <String, int>{};
+    var totalMatchesSeen = 0;
+
+    for (final key in dateKeys) {
+      sectionOffsets[key] = totalMatchesSeen;
+      totalMatchesSeen += groupedMatches[key]!.length;
+    }
+
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final dateKey = dateKeys[index];
+          final dayMatches = groupedMatches[dateKey]!;
+          final sectionStart = sectionOffsets[dateKey] ?? 0;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionHeader(dateKey),
+              ...dayMatches.asMap().entries.map((entry) {
+                final globalMatchIndex = sectionStart + entry.key;
+                final shouldInsertAd = sponsorStand != null &&
+                    globalMatchIndex > 0 &&
+                    globalMatchIndex % 6 == 0;
+
+                return Column(
+                  children: [
+                    if (shouldInsertAd)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: NativeAdCard(
+                          adId: sponsorStand.id,
+                          title: sponsorStand.title.isNotEmpty
+                              ? sponsorStand.title
+                              : sponsorStand.tipsterName,
+                          description: sponsorStand.headline.isNotEmpty
+                              ? sponsorStand.headline
+                              : 'Official partner spotlight',
+                          ctaLabel: sponsorStand.ctaText.isNotEmpty
+                              ? sponsorStand.ctaText
+                              : 'View',
+                          fallbackLabel: sponsorStand.tipsterName,
+                          avatarUrl: sponsorStand.tipsterAvatar,
+                          onImpression: () {
+                            ref.read(standsRepositoryProvider).trackImpression(
+                                  sponsorStand.id,
+                                  source: 'home_native_feed',
+                                );
+                          },
+                          onTap: () => showStandLinksSheet(
+                            context,
+                            ref,
+                            sponsorStand,
+                          ),
+                        ),
+                      ),
+                    MatchCard(
+                      match: entry.value,
+                      onTap: () => _openDetail(context, entry.value.id),
+                    ),
+                  ],
+                );
+              }),
+            ],
+          );
+        },
+        childCount: dateKeys.length,
+      ),
+    );
+  }
 }
 
 class _RivalaAppBar extends ConsumerWidget {
@@ -246,7 +320,7 @@ class _RivalaAppBar extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const RivalaLogo(size: 22, showTagline: false),
+                  const RivalaLogo(size: 22),
                   if (hasLive) ...[
                     const SizedBox(width: 10),
                     const _LiveBadge(),
@@ -349,8 +423,11 @@ class _CoinBalanceChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.bolt_rounded,
-                    color: AppColors.warning, size: 15),
+                const Icon(
+                  Icons.bolt_rounded,
+                  color: AppColors.warning,
+                  size: 15,
+                ),
                 const SizedBox(width: 5),
                 TweenAnimationBuilder<int>(
                   tween: IntTween(begin: 0, end: balance),
@@ -395,17 +472,23 @@ class _HomeHero extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
       child: liveAsync.when(
         loading: () => const ShimmerCard(
-            height: 208, margin: EdgeInsets.zero, borderRadius: 24),
+          height: 208,
+          margin: EdgeInsets.zero,
+          borderRadius: 24,
+        ),
         error: (_, __) => _HeroFallback(
-            match: upcomingAsync.valueOrNull?.isNotEmpty == true
-                ? upcomingAsync.valueOrNull!.first
-                : null),
+          match: switch (upcomingAsync.valueOrNull) {
+            final matches? when matches.isNotEmpty => matches.first,
+            _ => null,
+          },
+        ),
         data: (liveMatches) {
           final heroMatch = liveMatches.isNotEmpty
               ? liveMatches.first
-              : (upcomingAsync.valueOrNull?.isNotEmpty == true
-                  ? upcomingAsync.valueOrNull!.first
-                  : null);
+              : switch (upcomingAsync.valueOrNull) {
+                  final matches? when matches.isNotEmpty => matches.first,
+                  _ => null,
+                };
           return _HeroFallback(match: heroMatch);
         },
       ),
@@ -422,7 +505,6 @@ class _HeroFallback extends StatelessWidget {
   Widget build(BuildContext context) {
     if (match == null) {
       return ArenaCard(
-        level: ArenaCardLevel.standard,
         padding: const EdgeInsets.all(24),
         borderRadius: 24,
         borderColor: AppColors.primary.withValues(alpha: 0.16),
@@ -460,11 +542,10 @@ class _HeroFallback extends StatelessWidget {
         ? '${heroMatch.homeScore ?? 0} - ${heroMatch.awayScore ?? 0}'
         : DateFormat('HH:mm').format(heroMatch.kickoffAt.toLocal());
     final subLabel = isLive
-        ? '${heroMatch.minute ?? 0}\''
+        ? "${heroMatch.minute ?? 0}'"
         : heroMatch.leagueName.toUpperCase();
 
     return ArenaCard(
-      level: ArenaCardLevel.standard,
       padding: const EdgeInsets.all(24),
       borderRadius: 24,
       borderColor: isLive
@@ -579,9 +660,9 @@ class _HeroFallback extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              child: Text(
-                'LOCK IN MY PICK'.toUpperCase(),
-                style: const TextStyle(
+              child: const Text(
+                'LOCK IN MY PICK',
+                style: TextStyle(
                   fontFamily: 'SpaceGrotesk',
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
@@ -602,6 +683,12 @@ class _TopTipsterBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tipstersAsync = ref.watch(top7dTipstersProvider);
+    final sponsoredStandAsync =
+        ref.watch(activeStandsProvider('homepage_hero'));
+    final sponsoredStand = switch (sponsoredStandAsync.valueOrNull) {
+      final stands? when stands.isNotEmpty => stands.first,
+      _ => null,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -615,20 +702,51 @@ class _TopTipsterBar extends ConsumerWidget {
           child: tipstersAsync.when(
             data: (tipsters) {
               if (tipsters.isEmpty) {
-                return const SizedBox.shrink();
+                if (sponsoredStand == null) {
+                  return const SizedBox.shrink();
+                }
               }
+
+              final visibleTipsters =
+                  tipsters.take(sponsoredStand == null ? 3 : 2).toList();
+              final itemCount =
+                  visibleTipsters.length + (sponsoredStand == null ? 0 : 1);
+
               return ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: math.min(tipsters.length, 3),
+                itemCount: itemCount,
                 separatorBuilder: (_, __) => const SizedBox(width: 12),
                 itemBuilder: (context, index) {
+                  if (sponsoredStand != null && index == 0) {
+                    return SizedBox(
+                      width: 280,
+                      child: StandFeedCard(
+                        stand: sponsoredStand,
+                        onImpression: () {
+                          ref.read(standsRepositoryProvider).trackImpression(
+                                sponsoredStand.id,
+                                source: 'home_tipster_bar',
+                              );
+                        },
+                        onTap: () => showStandLinksSheet(
+                          context,
+                          ref,
+                          sponsoredStand,
+                        ),
+                      ),
+                    );
+                  }
+
+                  final tipsterIndex =
+                      sponsoredStand == null ? index : index - 1;
                   return SizedBox(
                     width: 280,
                     child: TipsterCard(
-                      tipster: tipsters[index],
-                      onTap: () => context
-                          .push('/explore/tipster/${tipsters[index].userId}'),
+                      tipster: visibleTipsters[tipsterIndex],
+                      onTap: () => context.push(
+                        '/explore/tipster/${visibleTipsters[tipsterIndex].userId}',
+                      ),
                     ),
                   );
                 },
@@ -639,16 +757,18 @@ class _TopTipsterBar extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: const [
                 ShimmerCard(
-                    width: 280,
-                    height: 220,
-                    margin: EdgeInsets.zero,
-                    borderRadius: 20),
+                  width: 280,
+                  height: 220,
+                  margin: EdgeInsets.zero,
+                  borderRadius: 20,
+                ),
                 SizedBox(width: 12),
                 ShimmerCard(
-                    width: 280,
-                    height: 220,
-                    margin: EdgeInsets.zero,
-                    borderRadius: 20),
+                  width: 280,
+                  height: 220,
+                  margin: EdgeInsets.zero,
+                  borderRadius: 20,
+                ),
               ],
             ),
             error: (_, __) => const SizedBox.shrink(),
@@ -702,16 +822,20 @@ class _ActiveRoomsRow extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(
-                    child: ShimmerCard(
-                        height: 106,
-                        margin: EdgeInsets.zero,
-                        borderRadius: 18)),
+                  child: ShimmerCard(
+                    height: 106,
+                    margin: EdgeInsets.zero,
+                    borderRadius: 18,
+                  ),
+                ),
                 SizedBox(width: 12),
                 Expanded(
-                    child: ShimmerCard(
-                        height: 106,
-                        margin: EdgeInsets.zero,
-                        borderRadius: 18)),
+                  child: ShimmerCard(
+                    height: 106,
+                    margin: EdgeInsets.zero,
+                    borderRadius: 18,
+                  ),
+                ),
               ],
             ),
           ),
@@ -942,7 +1066,10 @@ class _CountryWarItem extends StatelessWidget {
                         : null,
                   ),
                 ).animate().scaleX(
-                    begin: 0, duration: 1.seconds, curve: Curves.easeOutCubic),
+                      begin: 0,
+                      duration: 1.seconds,
+                      curve: Curves.easeOutCubic,
+                    ),
               ],
             ),
           ],
@@ -960,7 +1087,7 @@ class _CountryWarItem extends StatelessWidget {
 
   String _getEmojiFlag(String code) {
     return code.toUpperCase().replaceAllMapped(
-          RegExp(r'[A-Z]'),
+          RegExp('[A-Z]'),
           (match) =>
               String.fromCharCode(match.group(0)!.codeUnitAt(0) + 127397),
         );
@@ -998,8 +1125,11 @@ class _ErrorState extends StatelessWidget {
       padding: const EdgeInsets.all(48),
       child: Column(
         children: [
-          const Icon(Icons.wifi_off,
-              color: AppColors.mutedForeground, size: 40),
+          const Icon(
+            Icons.wifi_off,
+            color: AppColors.mutedForeground,
+            size: 40,
+          ),
           const SizedBox(height: 16),
           Text(
             'common.connection_error'.tr(),

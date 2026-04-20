@@ -1,9 +1,11 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
 import 'package:rivala/features/stands/presentation/widgets/social_links_bottom_sheet.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class StandHeroBanner extends ConsumerStatefulWidget {
@@ -122,7 +124,7 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
   }
 
   void _handleTap(BuildContext context, Stand stand) {
-    _openStandLinksSheet(context, ref, stand);
+    showStandLinksSheet(context, ref, stand);
   }
 
   Color _parseColor(String hex) {
@@ -172,7 +174,13 @@ class _StandAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.primary, width: 2),
         image: url != null
-            ? DecorationImage(image: NetworkImage(url!), fit: BoxFit.cover)
+            ? DecorationImage(
+                image: CachedNetworkImageProvider(
+                  url!,
+                  maxWidth: 160,
+                ),
+                fit: BoxFit.cover,
+              )
             : null,
         color: AppColors.surface3,
       ),
@@ -230,7 +238,7 @@ class StandChatPin extends ConsumerWidget {
                 ),
               ),
               TextButton(
-                onPressed: () => _openStandLinksSheet(context, ref, stand),
+                onPressed: () => showStandLinksSheet(context, ref, stand),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   minimumSize: Size.zero,
@@ -255,7 +263,139 @@ class StandChatPin extends ConsumerWidget {
   }
 }
 
-Future<void> _openStandLinksSheet(
+class StandFeedCard extends StatefulWidget {
+  const StandFeedCard({
+    required this.stand,
+    required this.onTap,
+    this.onImpression,
+    super.key,
+  });
+
+  final Stand stand;
+  final VoidCallback onTap;
+  final VoidCallback? onImpression;
+
+  @override
+  State<StandFeedCard> createState() => _StandFeedCardState();
+}
+
+class _StandFeedCardState extends State<StandFeedCard> {
+  bool _hasTrackedImpression = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return VisibilityDetector(
+      key: Key('stand_feed_${widget.stand.id}'),
+      onVisibilityChanged: (info) {
+        if (!_hasTrackedImpression && info.visibleFraction > 0.45) {
+          _hasTrackedImpression = true;
+          widget.onImpression?.call();
+        }
+      },
+      child: ArenaCard(
+        padding: const EdgeInsets.all(18),
+        borderRadius: 20,
+        borderColor: AppColors.divElite.withValues(alpha: 0.45),
+        glowColor: AppColors.divElite.withValues(alpha: 0.12),
+        onTap: widget.onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.warning.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.warning.withValues(alpha: 0.38),
+                    ),
+                  ),
+                  child: const Text(
+                    'SPONSORED',
+                    style: TextStyle(
+                      color: AppColors.warning,
+                      fontSize: 8,
+                      fontWeight: FontWeight.w800,
+                      fontFamily: 'JetBrainsMono',
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  widget.stand.tipsterName.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Inter',
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _StandAvatar(
+                  url: widget.stand.tipsterAvatar,
+                  name: widget.stand.tipsterName,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.stand.title.isNotEmpty
+                            ? widget.stand.title
+                            : widget.stand.tipsterName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.foreground,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'SpaceGrotesk',
+                          height: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        widget.stand.headline,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.mutedForeground,
+                          fontSize: 12,
+                          fontFamily: 'Inter',
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const Spacer(),
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: _CtaButton(label: widget.stand.ctaText),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showStandLinksSheet(
   BuildContext context,
   WidgetRef ref,
   Stand stand,

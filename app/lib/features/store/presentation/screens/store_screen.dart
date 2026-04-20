@@ -19,6 +19,7 @@ class StoreScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 3,
       child: ArenaScaffold(
+        showFieldPattern: false,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -282,9 +283,8 @@ class _BadgesTab extends ConsumerWidget {
     final asyncItems = ref.watch(storeItemsProvider);
     return asyncItems.when(
       data: (items) {
-        final badges = items
-            .where((i) => i['item_type'] == 'customization')
-            .toList();
+        final badges =
+            items.where((i) => i['item_type'] == 'customization').toList();
         if (badges.isEmpty) {
           return const Center(
             child: Text(
@@ -308,10 +308,11 @@ class _BadgesTab extends ConsumerWidget {
               .scale(begin: const Offset(0.95, 0.95)),
         );
       },
-      loading: () =>
-          const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.primary)),
       error: (e, _) => Center(
-          child: Text('$e', style: const TextStyle(color: AppColors.foreground))),
+          child:
+              Text('$e', style: const TextStyle(color: AppColors.foreground))),
     );
   }
 }
@@ -326,7 +327,8 @@ class _BadgePackCard extends ConsumerWidget {
         (item['metadata'] as Map<String, dynamic>?)?['rarity'] as String? ??
             'common';
     final color = _rarityColor(rarity);
-    final isShimmer = rarity == 'epic' || rarity == 'legendary' || rarity == 'mythic';
+    final isShimmer =
+        rarity == 'epic' || rarity == 'legendary' || rarity == 'mythic';
 
     Widget card = ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -356,8 +358,7 @@ class _BadgePackCard extends ConsumerWidget {
             children: [
               // Rarity chip
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
                   color: color.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(5),
@@ -425,9 +426,7 @@ class _BadgePackCard extends ConsumerWidget {
     );
 
     if (isShimmer) {
-      card = card
-          .animate(onPlay: (c) => c.repeat())
-          .shimmer(
+      card = card.animate(onPlay: (c) => c.repeat()).shimmer(
             duration: rarity == 'mythic' ? 2.seconds : 3.seconds,
             color: color.withOpacity(0.2),
           );
@@ -491,10 +490,11 @@ class _BoostersTab extends ConsumerWidget {
               .slideY(begin: 0.06, end: 0),
         );
       },
-      loading: () =>
-          const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.primary)),
       error: (e, _) => Center(
-          child: Text('$e', style: const TextStyle(color: AppColors.foreground))),
+          child:
+              Text('$e', style: const TextStyle(color: AppColors.foreground))),
     );
   }
 }
@@ -659,7 +659,8 @@ class _CoinsDisplay extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.bolt_rounded, color: AppColors.warning, size: 15),
+              const Icon(Icons.bolt_rounded,
+                  color: AppColors.warning, size: 15),
               const SizedBox(width: 5),
               Text(
                 '$balance',

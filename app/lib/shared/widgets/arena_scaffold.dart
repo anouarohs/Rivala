@@ -14,6 +14,7 @@ class ArenaScaffold extends StatelessWidget {
     this.extendBody = true,
     this.floatingActionButton,
     this.showBackButton = false,
+    this.showFieldPattern = true,
   });
 
   final Widget body;
@@ -23,6 +24,7 @@ class ArenaScaffold extends StatelessWidget {
   final bool extendBody;
   final Widget? floatingActionButton;
   final bool showBackButton;
+  final bool showFieldPattern;
 
   @override
   Widget build(BuildContext context) {
@@ -32,30 +34,34 @@ class ArenaScaffold extends StatelessWidget {
         const Scaffold(
           backgroundColor: AppColors.background,
         ),
-        
+
         // 2. Football Pattern Layer
-        const Positioned.fill(
-          child: FootballFieldPattern(
-            opacity: 0.03,
-            color: AppColors.primary,
+        if (showFieldPattern)
+          const Positioned.fill(
+            child: FootballFieldPattern(
+              opacity: 0.03,
+              color: AppColors.primary,
+            ),
           ),
-        ),
 
         // 3. The Active Scaffold
         Scaffold(
           backgroundColor: Colors.transparent, // Let DNA show through
           extendBodyBehindAppBar: extendBodyBehindAppBar,
           extendBody: extendBody,
-          appBar: appBar != null 
-            ? appBar 
-            : (showBackButton ? AppBar(
-                backgroundColor: Colors.transparent, 
-                elevation: 0, 
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
-                  onPressed: () => Navigator.maybePop(context),
-                ),
-              ) : null),
+          appBar: appBar != null
+              ? appBar
+              : (showBackButton
+                  ? AppBar(
+                      backgroundColor: Colors.transparent,
+                      elevation: 0,
+                      leading: IconButton(
+                        icon: const Icon(Icons.arrow_back_ios_new,
+                            color: Colors.white, size: 20),
+                        onPressed: () => Navigator.maybePop(context),
+                      ),
+                    )
+                  : null),
           body: body,
           bottomNavigationBar: bottomNavigationBar,
           floatingActionButton: floatingActionButton,

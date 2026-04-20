@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
-/// Reusable section header with optional subtitle and "See all" action.
 class SectionHeader extends StatelessWidget {
   const SectionHeader(
     this.title, {
@@ -17,7 +16,6 @@ class SectionHeader extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onAction;
   final String? actionLabel;
-  // Legacy compat
   final VoidCallback? onSeeAll;
   final Widget? trailing;
 
@@ -59,7 +57,7 @@ class SectionHeader extends StatelessWidget {
             GestureDetector(
               onTap: effectiveAction,
               child: Text(
-                actionLabel ?? 'See all →',
+                actionLabel ?? 'See all',
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 12,

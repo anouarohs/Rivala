@@ -8,8 +8,10 @@ import 'package:rivala/core/theme/app_colors.dart';
 enum ArenaCardLevel {
   /// Subtle — cards on top of backgrounds
   subtle,
+
   /// Standard — default ArenaCard, modals
   standard,
+
   /// Heavy — BottomSheet, full-screen overlays
   heavy,
 }
@@ -28,7 +30,7 @@ class ArenaCard extends StatelessWidget {
     this.blur = 12.0,
     this.level = ArenaCardLevel.standard,
     this.borderRadius,
-    this.animate = true,
+    this.enableEntryAnimation = true,
   });
 
   final Widget child;
@@ -42,7 +44,7 @@ class ArenaCard extends StatelessWidget {
   final double blur;
   final ArenaCardLevel level;
   final double? borderRadius;
-  final bool animate;
+  final bool enableEntryAnimation;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +67,7 @@ class ArenaCard extends StatelessWidget {
       ArenaCardLevel.heavy => 1.0,
     };
 
-    final effectiveBorder = borderColor ?? Colors.white.withOpacity(0.07);
+    final effectiveBorder = borderColor ?? Colors.white.withValues(alpha: 0.07);
     final effectiveGlow = glowColor;
 
     Widget card = ClipRRect(
@@ -75,7 +77,7 @@ class ArenaCard extends StatelessWidget {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: AppColors.surface2.withOpacity(bgOpacity),
+            color: AppColors.surface2.withValues(alpha: bgOpacity),
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(
               color: effectiveBorder,
@@ -86,7 +88,7 @@ class ArenaCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Colors.white.withOpacity(0.04),
+                Colors.white.withValues(alpha: 0.04),
                 Colors.transparent,
                 Colors.transparent,
               ],
@@ -112,7 +114,7 @@ class ArenaCard extends StatelessWidget {
               spreadRadius: -4,
             ),
           BoxShadow(
-            color: Colors.black.withOpacity(0.25),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -125,11 +127,9 @@ class ArenaCard extends StatelessWidget {
       container = GestureDetector(onTap: onTap, child: container);
     }
 
-    if (animate) {
-      return container
-          .animate()
-          .fadeIn(duration: 350.ms)
-          .slideY(begin: 0.04, end: 0, duration: 350.ms, curve: Curves.easeOutCubic);
+    if (enableEntryAnimation) {
+      return container.animate().fadeIn(duration: 350.ms).slideY(
+          begin: 0.04, end: 0, duration: 350.ms, curve: Curves.easeOutCubic);
     }
     return container;
   }

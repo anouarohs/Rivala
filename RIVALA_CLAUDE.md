@@ -40,7 +40,6 @@ The product has a strong technical and product base, but the current truth is:
 - core shell is stabilized
 - several premium redesign blocks are now in progress or partially completed
 - important surfaces are still incomplete:
-  - Store premium revenue flow
   - Match detail stats polish
   - Chat identity polish
   - Leaderboard credibility polish
@@ -91,19 +90,32 @@ These items are already implemented in the repo and should not be re-described a
   - division progression surface
   - recent form surface based on repo-truth data
 
+### 2.6 Store
+
+- `store_screen.dart` now has:
+  - 1-column premium coin pack surfaces
+  - popularity and value badges
+  - cleaner no-noise monetization hierarchy
+  - badge pack rarity treatments
+  - badge unlock reveal dialog
+- store translations were expanded in:
+  - `en.json`
+  - `fr.json`
+  - `ar.json`
+- shared coin balance provider is now resilient to both `coins` and `coins_balance` payloads from profile rows
+
 ---
 
 ## 3. Remaining Priority Backlog
 
 The next high-value work items are:
 
-1. Store premium monetization pass
-2. Match detail premium stats pass
-3. Chat message identity pass
-4. Leaderboard trust/status pass
-5. Shootout premium animation pass
-6. Web landing + privacy + terms
-7. withOpacity to withValues cleanup across the whole codebase
+1. Match detail premium stats pass
+2. Chat message identity pass
+3. Leaderboard trust/status pass
+4. Shootout premium animation pass
+5. Web landing + privacy + terms
+6. withOpacity to withValues cleanup across the whole codebase
 
 ---
 

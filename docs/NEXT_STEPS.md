@@ -13,7 +13,7 @@ Last updated: 2026-04-20
 
 ## Why This Order
 
-- Store is the cleanest direct revenue surface still visibly under-finished.
+- Store is now in a credible premium state and no longer blocks the next product passes.
 - Match and Chat are the highest-frequency product surfaces after Home.
 - Leaderboard and Profile reinforce status retention.
 - Web landing and legal pages are required for real distribution readiness.

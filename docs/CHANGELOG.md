@@ -23,6 +23,12 @@ All notable changes to Rivala are documented here.
 - Missions screen cleaned to rely on the real shared feature flag provider
 - Tipsters discovery upgraded with typed filters, shimmer loading, and empty states
 - Stands now route through curated social-link exposure instead of raw direct URL launches
+- Store upgraded with:
+  - 1-column premium coin pack hierarchy
+  - rarity-aware badge unlock cards
+  - cosmetic reveal dialog
+  - expanded storefront i18n copy
+  - safer coin balance provider fallback for live profile rows
 
 #### Docs
 

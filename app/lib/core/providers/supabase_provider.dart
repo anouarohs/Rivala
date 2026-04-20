@@ -56,7 +56,9 @@ final coinBalanceProvider = StreamProvider<int>((ref) {
       .eq('id', userId)
       .map((rows) {
         if (rows.isEmpty) return 0;
-        return (rows.first['coins_balance'] as num? ?? 0).toInt();
+        final profile = rows.first;
+        return ((profile['coins'] ?? profile['coins_balance']) as num? ?? 0)
+            .toInt();
       });
 });
 
@@ -77,7 +79,7 @@ final livePicksCountProvider = FutureProvider<int>((ref) async {
         .count(CountOption.exact);
 
     return response.count;
-  } catch (error) {
+  } on Object catch (error) {
     if (kDebugMode) {
       debugPrint('⚠️ [HUD] Error fetching picks count: $error');
     }
@@ -96,7 +98,7 @@ final featureFlagProvider =
         .eq('key', key)
         .maybeSingle();
     return response?['value'] as String?;
-  } catch (error) {
+  } on Object catch (error) {
     if (kDebugMode) {
       debugPrint('⚠️ [FLAGS] Error fetching flag $key: $error');
     }

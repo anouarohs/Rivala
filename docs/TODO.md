@@ -18,15 +18,16 @@ This file tracks the real remaining work. It is not a marketing artifact.
 - Tipsters screen upgraded with real filters, shimmer, and empty states
 - Stands CTA flow redirected to a social-links bottom sheet
 - Profile screen upgraded with division progress and recent form
+- Store screen upgraded with:
+  - premium 1-column coin packs
+  - rarity-aware badge unlock cards
+  - reveal dialog for cosmetic unlocks
+  - expanded EN / FR / AR storefront copy
 
 ## Must Finish Before Delivery
 
 ### P0
 
-- [ ] Store premium pass:
-  - 1-column packs
-  - popularity/value badges
-  - pack reveal flow
 - [ ] Match detail premium stats pass
 - [ ] Chat identity pass:
   - division dot

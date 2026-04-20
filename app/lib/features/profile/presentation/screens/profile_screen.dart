@@ -5,12 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'dart:ui';
 
 import 'package:confetti/confetti.dart';
-import 'package:flutter/services.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/referral_card.dart';
-import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
@@ -30,7 +28,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    _confettiController =
+        ConfettiController(duration: const Duration(seconds: 3));
   }
 
   @override
@@ -45,7 +44,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     if (effectiveUserId == null) {
       return ArenaScaffold(
-        body: Center(child: Text('profile.not_connected'.tr(), style: const TextStyle(color: AppColors.mutedForeground))),
+        showFieldPattern: false,
+        body: Center(
+            child: Text('profile.not_connected'.tr(),
+                style: const TextStyle(color: AppColors.mutedForeground))),
       );
     }
 
@@ -54,6 +56,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final isOwnProfile = effectiveUserId == currentUserId;
 
     return ArenaScaffold(
+      showFieldPattern: false,
       body: Stack(
         children: [
           asyncProfile.when(
@@ -62,10 +65,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 slivers: [
                   _UHDHeader(profile: profile, isOwnProfile: isOwnProfile),
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 20),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
                         _UHDStatsGrid(profile: profile),
+                        const SizedBox(height: 16),
+                        _DivisionProgressPanel(profile: profile),
+                        const SizedBox(height: 16),
+                        _RecentFormPanel(profile: profile),
                         const SizedBox(height: 20),
                         ReferralCard(
                           referralCode: profile?.referralCode as String?,
@@ -80,10 +88,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ],
               );
             },
-            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-            error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: AppColors.foreground))),
+            loading: () => const Center(
+                child: CircularProgressIndicator(color: AppColors.primary)),
+            error: (err, _) => Center(
+                child: Text('Error: $err',
+                    style: const TextStyle(color: AppColors.foreground))),
           ),
-
           Align(
             alignment: Alignment.topCenter,
             child: ConfettiWidget(
@@ -124,20 +134,23 @@ class _UHDHeader extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [AppColors.primary.withOpacity(0.05), Colors.transparent],
+                    colors: [
+                      AppColors.primary.withOpacity(0.05),
+                      Colors.transparent
+                    ],
                   ),
                 ),
               ),
             ),
-            
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                   EliteMemberCardWidget(profile: profile),
-                   const SizedBox(height: 16),
-                   _DivisionBadgeUHD(division: profile?.division as String?),
+                  EliteMemberCardWidget(profile: profile),
+                  const SizedBox(height: 16),
+                  _DivisionBadgeUHD(division: profile?.division as String?),
                 ],
               ),
             ),
@@ -147,7 +160,8 @@ class _UHDHeader extends StatelessWidget {
       actions: [
         if (isOwnProfile)
           IconButton(
-            icon: const Icon(Icons.settings_outlined, color: AppColors.foreground),
+            icon: const Icon(Icons.settings_outlined,
+                color: AppColors.foreground),
             onPressed: () => context.push('/profile/settings'),
           ),
       ],
@@ -171,7 +185,8 @@ class _DivisionBadgeUHD extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.workspace_premium, color: AppColors.primary, size: 14),
+          const Icon(Icons.workspace_premium,
+              color: AppColors.primary, size: 14),
           const SizedBox(width: 8),
           Text(
             (division ?? 'rookie').toUpperCase(),
@@ -252,13 +267,13 @@ class _StatBox extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
           decoration: BoxDecoration(
-            color: AppColors.surface2.withOpacity(0.72),
+            color: AppColors.surface2.withValues(alpha: 0.72),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: color.withOpacity(0.25)),
+            border: Border.all(color: color.withValues(alpha: 0.25)),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [color.withOpacity(0.07), Colors.transparent],
+              colors: [color.withValues(alpha: 0.07), Colors.transparent],
             ),
           ),
           child: Column(
@@ -293,26 +308,266 @@ class _StatBox extends StatelessWidget {
   }
 }
 
+class _DivisionProgressPanel extends StatelessWidget {
+  const _DivisionProgressPanel({required this.profile});
+
+  final dynamic profile;
+
+  static const List<_DivisionMilestone> _milestones = [
+    _DivisionMilestone(id: 'rookie', label: 'STARTER', winsRequired: 5),
+    _DivisionMilestone(id: 'starter', label: 'CAPTAIN', winsRequired: 15),
+    _DivisionMilestone(id: 'captain', label: 'ULTRA', winsRequired: 35),
+    _DivisionMilestone(id: 'ultra', label: 'ELITE', winsRequired: 75),
+    _DivisionMilestone(id: 'elite', label: 'LEGEND', winsRequired: 150),
+    _DivisionMilestone(id: 'legend', label: 'ICON', winsRequired: 500),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final division = (profile?.division as String? ?? 'rookie').toLowerCase();
+    final wins = profile?.picksWon as int? ?? 0;
+    final milestoneIndex =
+        _milestones.indexWhere((entry) => entry.id == division);
+
+    if (division == 'icon' || milestoneIndex == -1) {
+      return ArenaCard(
+        level: ArenaCardLevel.subtle,
+        padding: const EdgeInsets.all(18),
+        borderColor: AppColors.divElite.withValues(alpha: 0.18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'DIVISION STATUS',
+              style: TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                fontFamily: 'Inter',
+                letterSpacing: 1.3,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'ICON TIER REACHED',
+              style: TextStyle(
+                color: AppColors.foreground,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'SpaceGrotesk',
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '$wins WINS · TOP PRESTIGE UNLOCKED',
+              style: const TextStyle(
+                color: AppColors.divElite,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'JetBrainsMono',
+                letterSpacing: 0.6,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final previousThreshold =
+        milestoneIndex == 0 ? 0 : _milestones[milestoneIndex - 1].winsRequired;
+    final nextMilestone = _milestones[milestoneIndex];
+    final winsToNext = (nextMilestone.winsRequired - wins).clamp(0, 9999);
+    final progress = ((wins - previousThreshold) /
+            (nextMilestone.winsRequired - previousThreshold))
+        .clamp(0.0, 1.0);
+
+    return ArenaCard(
+      level: ArenaCardLevel.subtle,
+      padding: const EdgeInsets.all(18),
+      borderColor: AppColors.primary.withValues(alpha: 0.18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'DIVISION PROGRESS',
+            style: TextStyle(
+              color: AppColors.mutedForeground,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'Inter',
+              letterSpacing: 1.3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$winsToNext WINS TO ${nextMilestone.label}',
+            style: const TextStyle(
+              color: AppColors.foreground,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              fontFamily: 'SpaceGrotesk',
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '$wins / ${nextMilestone.winsRequired} WINS',
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              fontFamily: 'JetBrainsMono',
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 7,
+              backgroundColor: AppColors.border,
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecentFormPanel extends StatelessWidget {
+  const _RecentFormPanel({required this.profile});
+
+  final dynamic profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final rawForm = (profile?.recentForm as String?)?.trim() ?? '';
+    final visibleForm = rawForm.isEmpty ? '----------' : rawForm;
+
+    return ArenaCard(
+      level: ArenaCardLevel.subtle,
+      padding: const EdgeInsets.all(18),
+      borderColor: AppColors.border,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'RECENT FORM',
+            style: TextStyle(
+              color: AppColors.mutedForeground,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'Inter',
+              letterSpacing: 1.3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Last public results in the arena',
+            style: TextStyle(
+              color: AppColors.foreground,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              fontFamily: 'SpaceGrotesk',
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: visibleForm.split('').take(10).map((result) {
+              final color = switch (result) {
+                'W' => AppColors.profit,
+                'L' => AppColors.loss,
+                'D' => AppColors.warning,
+                _ => AppColors.mutedForeground,
+              };
+
+              return Container(
+                width: 28,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: color.withValues(alpha: 0.24)),
+                ),
+                child: Text(
+                  result,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'JetBrainsMono',
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DivisionMilestone {
+  const _DivisionMilestone({
+    required this.id,
+    required this.label,
+    required this.winsRequired,
+  });
+
+  final String id;
+  final String label;
+  final int winsRequired;
+}
+
 class _ActionListUHD extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
-        _ActionTileUHD(icon: Icons.emoji_events, label: 'GLOBAL LEADERBOARD', onTap: () => context.push('/leaderboard'), isPremium: true),
-        _ActionTileUHD(icon: Icons.track_changes, label: 'MISSIONS & OBJECTIVES', onTap: () => context.push('/missions')),
-        _ActionTileUHD(icon: Icons.history, label: 'PREDICTION HISTORY', onTap: () {}),
-        _ActionTileUHD(icon: Icons.face_outlined, label: 'AVATAR SHOP', onTap: () => context.push('/store'), isPremium: true),
-        _ActionTileUHD(icon: Icons.inventory_2_outlined, label: 'MY INVENTORY', onTap: () => context.push('/store')),
+        _ActionTileUHD(
+            icon: Icons.emoji_events,
+            label: 'GLOBAL LEADERBOARD',
+            onTap: () => context.push('/leaderboard'),
+            isPremium: true),
+        _ActionTileUHD(
+            icon: Icons.track_changes,
+            label: 'MISSIONS & OBJECTIVES',
+            onTap: () => context.push('/missions')),
+        _ActionTileUHD(
+            icon: Icons.history, label: 'PREDICTION HISTORY', onTap: () {}),
+        _ActionTileUHD(
+            icon: Icons.face_outlined,
+            label: 'AVATAR SHOP',
+            onTap: () => context.push('/store'),
+            isPremium: true),
+        _ActionTileUHD(
+            icon: Icons.inventory_2_outlined,
+            label: 'MY INVENTORY',
+            onTap: () => context.push('/store')),
         _ActionTileUHD(icon: Icons.share, label: 'REFER & EARN', onTap: () {}),
         const SizedBox(height: 20),
-        _ActionTileUHD(icon: Icons.logout, label: 'SIGN OUT', color: AppColors.loss, onTap: () async => await ref.read(authRepositoryProvider).signOut()),
+        _ActionTileUHD(
+            icon: Icons.logout,
+            label: 'SIGN OUT',
+            color: AppColors.loss,
+            onTap: () async =>
+                await ref.read(authRepositoryProvider).signOut()),
       ],
     );
   }
 }
 
 class _ActionTileUHD extends StatelessWidget {
-  const _ActionTileUHD({required this.icon, required this.label, required this.onTap, this.color, this.isPremium = false});
+  const _ActionTileUHD(
+      {required this.icon,
+      required this.label,
+      required this.onTap,
+      this.color,
+      this.isPremium = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -329,12 +584,20 @@ class _ActionTileUHD extends StatelessWidget {
         borderColor: isPremium ? AppColors.primary : AppColors.surfaceHover,
         child: ListTile(
           onTap: onTap,
-          leading: Icon(icon, color: isPremium ? AppColors.primary : c.withOpacity(0.6), size: 20),
+          leading: Icon(icon,
+              color: isPremium ? AppColors.primary : c.withOpacity(0.6),
+              size: 20),
           title: Text(
             label,
-            style: TextStyle(color: c.withOpacity(0.9), fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 0.5, fontFamily: 'SpaceGrotesk'),
+            style: TextStyle(
+                color: c.withOpacity(0.9),
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.5,
+                fontFamily: 'SpaceGrotesk'),
           ),
-          trailing: const Icon(Icons.chevron_right, color: AppColors.surfaceHover, size: 18),
+          trailing: const Icon(Icons.chevron_right,
+              color: AppColors.surfaceHover, size: 18),
         ),
       ),
     );

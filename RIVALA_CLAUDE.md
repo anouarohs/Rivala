@@ -22,6 +22,7 @@ If this file disagrees with the codebase, the codebase wins and this file must b
 The following are currently proven, not assumed:
 
 - `flutter analyze` on `C:\Rivala\app` returns `ERROR_COUNT=0`
+- the same full runtime analyze still reports repo-wide warning debt (`WARNING_COUNT=74`)
 - `flutter run -d chrome` reaches the app shell and login flow
 - English is the default locale
 - Shared premium shell primitives are in place:
@@ -39,10 +40,11 @@ The product has a strong technical and product base, but the current truth is:
 
 - core shell is stabilized
 - several premium redesign blocks are now in progress or partially completed
+- S66 foundation work has started and repo-truth DB column mismatches were corrected in client code
 - important surfaces are still incomplete:
-  - Match detail stats polish
   - Chat identity polish
   - Leaderboard credibility polish
+  - Match detail stats polish
   - Shootout premium animation pass
   - Web landing and legal pages
 
@@ -88,9 +90,16 @@ These items are already implemented in the repo and should not be re-described a
 
 - `profile_screen.dart` now includes:
   - division progression surface
+  - an XP-to-next-division helper label aligned with repo constants
   - recent form surface based on repo-truth data
 
-### 2.6 Store
+### 2.6 Data correctness
+
+- `prediction_repository.dart` now reads the repo-truth `profiles.coins` column
+- `auth_repository.dart` onboarding upsert now seeds `coins`, not stale `coins_balance`
+- `AppColors.divisionColor()` now centralizes division-to-color mapping for status surfaces
+
+### 2.7 Store
 
 - `store_screen.dart` now has:
   - 1-column premium coin pack surfaces
@@ -110,9 +119,9 @@ These items are already implemented in the repo and should not be re-described a
 
 The next high-value work items are:
 
-1. Match detail premium stats pass
-2. Chat message identity pass
-3. Leaderboard trust/status pass
+1. Chat message identity pass
+2. Leaderboard trust/status pass
+3. Match detail premium stats pass
 4. Shootout premium animation pass
 5. Web landing + privacy + terms
 6. withOpacity to withValues cleanup across the whole codebase
@@ -238,6 +247,12 @@ chore(docs): sync S65 repo truth <S65-DOCS>
 ---
 
 ## 8. Immediate Next Action
+
+Close the next delivery block in this order:
+
+1. `S66-2` Chat identity polish
+2. `S66-3` Leaderboard and tipsters trust pass
+3. `S66-4` Revenue atoms and stand CTA verification
 
 If you are opening this file in a new session, the next priority is:
 

@@ -18,6 +18,10 @@ This file tracks the real remaining work. It is not a marketing artifact.
 - Tipsters screen upgraded with real filters, shimmer, and empty states
 - Stands CTA flow redirected to a social-links bottom sheet
 - Profile screen upgraded with division progress and recent form
+- S66 foundation fixes landed:
+  - `profiles.coins` now used consistently in auth and prediction client code
+  - profile status copy now shows XP remaining to the next division
+  - shared division color mapping now lives in `AppColors.divisionColor()`
 - Store screen upgraded with:
   - premium 1-column coin packs
   - rarity-aware badge unlock cards
@@ -48,6 +52,7 @@ This file tracks the real remaining work. It is not a marketing artifact.
 ## Validation Gates
 
 - [ ] `flutter analyze` in `C:\Rivala\app` stays at `ERROR_COUNT=0`
+- [ ] repo-wide warning debt reduced from the current `WARNING_COUNT=74`
 - [ ] `flutter run -d chrome` still reaches the app shell and auth flow
 - [ ] Next.js web passes its type/build checks after landing/legal work
 

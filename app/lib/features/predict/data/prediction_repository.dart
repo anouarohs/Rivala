@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/models/prediction.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 // ─── Repository ───────────────────────────────────────────────────────────────
 
@@ -40,7 +40,8 @@ class PredictionRepository {
     } on FunctionException catch (e) {
       final body = e.details as Map<String, dynamic>?;
       throw PredictionException(
-          body?['error'] as String? ?? 'Error submitting prediction');
+        body?['error'] as String? ?? 'Error submitting prediction',
+      );
     }
   }
 
@@ -68,11 +69,11 @@ class PredictionRepository {
 
     final response = await _client
         .from('profiles')
-        .select('coins_balance')
+        .select('coins')
         .eq('id', userId)
         .maybeSingle();
 
-    return (response?['coins_balance'] as int?) ?? 0;
+    return ((response?['coins'] as num?) ?? 0).toInt();
   }
 
   /// Realtime stream for coin balance.
@@ -84,15 +85,21 @@ class PredictionRepository {
         .from('profiles')
         .stream(primaryKey: ['id'])
         .eq('id', userId)
-        .map((rows) => (rows as List).isEmpty ? 0 : ((rows as List).first['coins_balance'] as int? ?? 0));
+        .map(
+          (rows) =>
+              rows.isEmpty ? 0 : ((rows.first['coins'] as num?) ?? 0).toInt(),
+        );
   }
 
   /// [P12] Trigger social sharing activity in backend
   Future<void> trackShareActivity() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return;
-    
-    await _client.rpc('track_share_activity', params: {'p_user_id': userId});
+
+    await _client.rpc<dynamic>(
+      'track_share_activity',
+      params: {'p_user_id': userId},
+    );
   }
 }
 
@@ -122,7 +129,6 @@ final myPicksForMatchProvider =
 final predictionCoinBalanceProvider = FutureProvider<int>((ref) {
   return ref.watch(predictionRepositoryProvider).getCoinBalance();
 });
-
 
 // ─── Submit notifier ──────────────────────────────────────────────────────────
 
@@ -154,8 +160,7 @@ class PredictionSubmitState {
   }
 }
 
-class PredictionSubmitNotifier
-    extends StateNotifier<PredictionSubmitState> {
+class PredictionSubmitNotifier extends StateNotifier<PredictionSubmitState> {
   PredictionSubmitNotifier(this._repo) : super(const PredictionSubmitState());
 
   final PredictionRepository _repo;
@@ -181,7 +186,7 @@ class PredictionSubmitNotifier
     } on PredictionException catch (e) {
       state = PredictionSubmitState(error: e.message);
       return false;
-    } catch (e) {
+    } on Object {
       state = PredictionSubmitState(error: 'common.error_generic'.tr());
       return false;
     }

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Auth repository — wraps Supabase Auth calls
 class AuthRepository {
@@ -13,7 +13,6 @@ class AuthRepository {
     await _client.auth.signInWithOtp(
       email: email,
       shouldCreateUser: true,
-      emailRedirectTo: null, // mobile: no redirect needed
     );
   }
 
@@ -94,7 +93,7 @@ class AuthRepository {
       'country_code': country,
       if (clubId != null) 'club_id': clubId,
       if (favoriteLeagueId != null) 'favorite_league_id': favoriteLeagueId,
-      'coins_balance': 500, // signup_bonus_coins from feature_flags
+      'coins': 500, // signup_bonus_coins from feature_flags
       'updated_at': DateTime.now().toIso8601String(),
     });
   }

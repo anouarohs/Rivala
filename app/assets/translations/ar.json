@@ -105,6 +105,23 @@
     "verify_otp": "تحقق من الكود",
     "resend_otp": "إعادة إرسال الكود"
   },
+  "tipsters": {
+    "follow": "FOLLOW",
+    "following": "FOLLOWING",
+    "verified": "VERIFIED",
+    "sponsored": "SPONSORED",
+    "partner": "PARTNER",
+    "screen_subtitle": "Follow the strongest public form and social channels.",
+    "live_badge": "EXPERTS LIVE",
+    "top_7d": "TOP 7D",
+    "top_30d": "TOP 30D",
+    "trending": "TRENDING",
+    "my_country": "MY COUNTRY",
+    "empty": "No tipsters found.",
+    "empty_title": "No tipsters found",
+    "empty_subtitle": "Try another filter or check back later.",
+    "empty_my_country": "No public tipsters are active in your country yet."
+  },
   "missions": {
     "title": "الأهداف",
     "tab_missions": "المهام",

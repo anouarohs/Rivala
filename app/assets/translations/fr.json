@@ -57,6 +57,23 @@
     "locked": "Match Verrouillé",
     "cashback_info": "Rivala Protect : 10% remboursés en cas d'échec"
   },
+  "tipsters": {
+    "follow": "SUIVRE",
+    "following": "ABONNE",
+    "verified": "VERIFIE",
+    "sponsored": "SPONSORISE",
+    "partner": "PARTENAIRE",
+    "screen_subtitle": "Suis les profils les plus solides et leurs canaux sociaux.",
+    "live_badge": "EXPERTS LIVE",
+    "top_7d": "TOP 7J",
+    "top_30d": "TOP 30J",
+    "trending": "TENDANCE",
+    "my_country": "MON PAYS",
+    "empty": "Aucun tipster trouve.",
+    "empty_title": "Aucun tipster disponible",
+    "empty_subtitle": "Essaie un autre filtre ou reviens plus tard.",
+    "empty_my_country": "Aucun tipster public actif dans ton pays pour le moment."
+  },
   "profile": {
     "divisions_title": "DIVISIONS",
     "current_badge": "ACTUELLE",

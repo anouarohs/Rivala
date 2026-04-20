@@ -111,10 +111,16 @@
     "verified": "VERIFIED",
     "sponsored": "SPONSORED",
     "partner": "PARTNER",
+    "screen_subtitle": "Follow the sharpest public form and social channels.",
+    "live_badge": "EXPERTS LIVE",
     "top_7d": "TOP 7D",
     "top_30d": "TOP 30D",
     "trending": "TRENDING",
-    "empty": "No tipsters found."
+    "my_country": "MY COUNTRY",
+    "empty": "No tipsters found.",
+    "empty_title": "No tipsters found",
+    "empty_subtitle": "Try another ranking or check back later.",
+    "empty_my_country": "No public tipsters are active in your country yet."
   },
   "profile": {
     "not_connected": "Not connected",

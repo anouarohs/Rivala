@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:visibility_detector/visibility_detector.dart';
-
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
+import 'package:rivala/features/stands/presentation/widgets/social_links_bottom_sheet.dart';
+import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 class StandHeroBanner extends ConsumerStatefulWidget {
   const StandHeroBanner({super.key});
@@ -30,7 +30,9 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
           onVisibilityChanged: (info) {
             if (info.visibleFraction > 0.5 && !_hasTrackedImpression) {
               _hasTrackedImpression = true;
-              ref.read(standsRepositoryProvider).trackImpression(stand.id, source: 'homepage_hero');
+              ref
+                  .read(standsRepositoryProvider)
+                  .trackImpression(stand.id, source: 'homepage_hero');
             }
           },
           child: GestureDetector(
@@ -45,7 +47,8 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
                 ),
               ),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                 decoration: BoxDecoration(
                   color: _parseColor(stand.bgColor),
                   borderRadius: BorderRadius.circular(14),
@@ -57,11 +60,16 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.warning.withOpacity(0.15),
+                              color: AppColors.warning.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: AppColors.warning.withOpacity(0.4)),
+                              border: Border.all(
+                                color: AppColors.warning.withValues(alpha: 0.4),
+                              ),
                             ),
                             child: const Text(
                               'SPONSORED',
@@ -87,7 +95,7 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
                           Text(
                             stand.headline,
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 13,
                             ),
                           ),
@@ -97,7 +105,10 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    _StandAvatar(url: stand.tipsterAvatar, name: stand.tipsterName),
+                    _StandAvatar(
+                      url: stand.tipsterAvatar,
+                      name: stand.tipsterName,
+                    ),
                   ],
                 ),
               ),
@@ -111,18 +122,13 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
   }
 
   void _handleTap(BuildContext context, Stand stand) {
-    ref.read(standsRepositoryProvider).trackClick(stand.id);
-    if (stand.ctaUrl.startsWith('http')) {
-      launchUrl(Uri.parse(stand.ctaUrl));
-    } else {
-      // Internal navigation placeholder
-    }
+    _openStandLinksSheet(context, ref, stand);
   }
 
   Color _parseColor(String hex) {
     try {
       return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
+    } on Object {
       return AppColors.surface3;
     }
   }
@@ -174,7 +180,11 @@ class _StandAvatar extends StatelessWidget {
       child: url == null
           ? Text(
               name[0].toUpperCase(),
-              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
             )
           : null,
     );
@@ -182,7 +192,7 @@ class _StandAvatar extends StatelessWidget {
 }
 
 class StandChatPin extends ConsumerWidget {
-  const StandChatPin({super.key, required this.zone});
+  const StandChatPin({required this.zone, super.key});
   final String zone;
 
   @override
@@ -198,7 +208,7 @@ class StandChatPin extends ConsumerWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
+            color: AppColors.primary.withValues(alpha: 0.1),
             border: const Border(
               bottom: BorderSide(color: AppColors.primary, width: 0.5),
             ),
@@ -210,18 +220,17 @@ class StandChatPin extends ConsumerWidget {
               Expanded(
                 child: Text(
                   stand.headline,
-                  style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               TextButton(
-                onPressed: () {
-                  ref.read(standsRepositoryProvider).trackClick(stand.id);
-                  if (stand.ctaUrl.startsWith('http')) {
-                    launchUrl(Uri.parse(stand.ctaUrl));
-                  }
-                },
+                onPressed: () => _openStandLinksSheet(context, ref, stand),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   minimumSize: Size.zero,
@@ -229,7 +238,11 @@ class StandChatPin extends ConsumerWidget {
                 ),
                 child: Text(
                   stand.ctaText.toUpperCase(),
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -240,4 +253,37 @@ class StandChatPin extends ConsumerWidget {
       error: (_, __) => const SizedBox.shrink(),
     );
   }
+}
+
+Future<void> _openStandLinksSheet(
+  BuildContext context,
+  WidgetRef ref,
+  Stand stand,
+) async {
+  final tipster = await ref.read(tipsterRepositoryProvider).getTipsterProfile(
+        stand.tipsterId,
+      );
+
+  if (!context.mounted || tipster == null) {
+    await ref.read(standsRepositoryProvider).trackClick(
+          stand.id,
+        );
+    return;
+  }
+
+  await showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (context) => SocialLinksBottomSheet(
+      tipster: tipster,
+      showSponsoredFootnote: true,
+      onDestinationTap: (destinationType) async {
+        await ref.read(standsRepositoryProvider).trackClick(
+              stand.id,
+              destinationType: destinationType,
+            );
+      },
+    ),
+  );
 }

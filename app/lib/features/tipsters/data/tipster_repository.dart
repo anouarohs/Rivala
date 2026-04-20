@@ -1,8 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+enum TipsterFilter {
+  verified,
+  top7d,
+  top30d,
+  trending,
+  myCountry,
+}
 
 class TipsterRepository {
   TipsterRepository(this._client);
@@ -10,11 +17,13 @@ class TipsterRepository {
   final SupabaseClient _client;
 
   /// Fetch tipsters based on various filters.
-  /// [filter] can be 'verified', 'top_7d', 'top_30d', 'trending'.
+  /// Keeps the sort logic centralized so list screens and home stay consistent.
   Future<List<TipsterProfile>> getTipsters({
-    required String filter,
+    required TipsterFilter filter,
     int limit = 20,
+    String? countryCode,
   }) async {
+    var resolvedLimit = limit;
 
     dynamic query = _client.from('tipster_profiles').select('''
           *,
@@ -30,28 +39,32 @@ class TipsterRepository {
         ''').eq('is_active', true);
 
     switch (filter) {
-      case 'verified':
-        query = query.eq('is_verified', true).order('win_rate_lifetime', ascending: false);
+      case TipsterFilter.verified:
+        query = query
+            .eq('is_verified', true)
+            .order('win_rate_lifetime', ascending: false);
         break;
-      case 'top_7d':
+      case TipsterFilter.top7d:
         query = query.order('roi_7d', ascending: false);
         break;
-      case 'top_30d':
+      case TipsterFilter.top30d:
         query = query.order('roi_30d', ascending: false);
         break;
-      case 'trending':
+      case TipsterFilter.trending:
         query = query.order('followers_count', ascending: false);
         break;
-      default:
-        query = query.order('win_rate_lifetime', ascending: false);
+      case TipsterFilter.myCountry:
+        query = query.order('followers_count', ascending: false);
+        resolvedLimit = limit < 48 ? 48 : limit;
+        break;
     }
 
-    final response = await query.limit(limit);
+    final response = await query.limit(resolvedLimit);
 
     // Fetch my follows to compute isFollowedByMe locally
     final myFollows = await _getMyFollowIds();
 
-    return (response as List<dynamic>).map((r) {
+    final mapped = (response as List<dynamic>).map((r) {
       final json = r as Map<String, dynamic>;
       final userId = json['user_id'] as String;
       return TipsterProfile.fromJson(
@@ -59,6 +72,23 @@ class TipsterRepository {
         isFollowedByMe: myFollows.contains(userId),
       );
     }).toList();
+
+    if (filter == TipsterFilter.myCountry) {
+      final normalizedCountry = countryCode?.trim().toUpperCase();
+      if (normalizedCountry == null || normalizedCountry.isEmpty) {
+        return const <TipsterProfile>[];
+      }
+
+      return mapped
+          .where(
+            (tipster) =>
+                (tipster.countryCode ?? '').toUpperCase() == normalizedCountry,
+          )
+          .take(20)
+          .toList();
+    }
+
+    return mapped;
   }
 
   /// Fetch leaderboard entries for a specific scope and period.
@@ -104,12 +134,14 @@ class TipsterRepository {
 
   /// Follow a tipster using atomic RPC.
   Future<void> followTipster(String tipsterId) async {
-    await _client.rpc<void>('follow_tipster', params: {'p_tipster_id': tipsterId});
+    await _client
+        .rpc<void>('follow_tipster', params: {'p_tipster_id': tipsterId});
   }
 
   /// Unfollow a tipster using atomic RPC.
   Future<void> unfollowTipster(String tipsterId) async {
-    await _client.rpc<void>('unfollow_tipster', params: {'p_tipster_id': tipsterId});
+    await _client
+        .rpc<void>('unfollow_tipster', params: {'p_tipster_id': tipsterId});
   }
 
   /// Helper to get IDs of tipsters I follow.
@@ -129,9 +161,7 @@ class TipsterRepository {
 
   /// Fetch a specific tipster profile by userId.
   Future<TipsterProfile?> getTipsterProfile(String userId) async {
-    final response = await _client
-        .from('tipster_profiles')
-        .select('''
+    final response = await _client.from('tipster_profiles').select('''
           *,
           profiles:user_id (
             username,
@@ -142,21 +172,20 @@ class TipsterRepository {
             division,
             xp
           )
-        ''')
-        .eq('user_id', userId)
-        .maybeSingle();
+        ''').eq('user_id', userId).maybeSingle();
 
     if (response == null) return null;
 
     final myFollows = await _getMyFollowIds();
     return TipsterProfile.fromJson(
-      response as Map<String, dynamic>,
+      response,
       isFollowedByMe: myFollows.contains(userId),
     );
   }
+
   /// Fetch historical tournament snapshots.
   Future<List<Map<String, dynamic>>> getPastTournaments() async {
-    // In a real app, we'd query a table of tournament seasons. 
+    // In a real app, we'd query a table of tournament seasons.
     // For Beta, we query distinct scopes from snapshots.
     final response = await _client
         .from('leaderboard_snapshots')
@@ -165,7 +194,9 @@ class TipsterRepository {
         .neq('scope', 'global')
         .order('created_at', ascending: false);
 
-    return (response as List<dynamic>).map((e) => e as Map<String, dynamic>).toList();
+    return (response as List<dynamic>)
+        .map((e) => e as Map<String, dynamic>)
+        .toList();
   }
 }
 
@@ -176,25 +207,51 @@ final tipsterRepositoryProvider = Provider<TipsterRepository>((ref) {
 });
 
 final verifiedTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
-  return ref.watch(tipsterRepositoryProvider).getTipsters(filter: 'verified');
+  return ref.watch(tipsterRepositoryProvider).getTipsters(
+        filter: TipsterFilter.verified,
+      );
 });
 
 final top7dTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
-  return ref.watch(tipsterRepositoryProvider).getTipsters(filter: 'top_7d');
+  return ref.watch(tipsterRepositoryProvider).getTipsters(
+        filter: TipsterFilter.top7d,
+      );
 });
 
 final top30dTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
-  return ref.watch(tipsterRepositoryProvider).getTipsters(filter: 'top_30d');
+  return ref.watch(tipsterRepositoryProvider).getTipsters(
+        filter: TipsterFilter.top30d,
+      );
 });
 
 final trendingTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
-  return ref.watch(tipsterRepositoryProvider).getTipsters(filter: 'trending');
+  return ref.watch(tipsterRepositoryProvider).getTipsters(
+        filter: TipsterFilter.trending,
+      );
 });
 
-final leaderboardProvider = FutureProvider.family<List<LeaderboardEntry>, String>((ref, scope) {
+final tipstersByFilterProvider =
+    FutureProvider.family<List<TipsterProfile>, TipsterFilter>(
+        (ref, filter) async {
+  String? countryCode;
+
+  if (filter == TipsterFilter.myCountry) {
+    final currentProfile = await ref.watch(currentProfileStreamProvider.future);
+    countryCode = currentProfile?['country_code'] as String?;
+  }
+
+  return ref.watch(tipsterRepositoryProvider).getTipsters(
+        filter: filter,
+        countryCode: countryCode,
+      );
+});
+
+final leaderboardProvider =
+    FutureProvider.family<List<LeaderboardEntry>, String>((ref, scope) {
   return ref.watch(tipsterRepositoryProvider).getLeaderboard(scope: scope);
 });
 
-final pastTournamentsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+final pastTournamentsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) {
   return ref.watch(tipsterRepositoryProvider).getPastTournaments();
 });

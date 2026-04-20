@@ -1,13 +1,19 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'follow_button.dart';
+import 'package:rivala/features/tipsters/presentation/widgets/follow_button.dart';
 
 class TipsterCard extends StatelessWidget {
-  const TipsterCard({super.key, required this.tipster, this.onTap});
+  const TipsterCard({
+    super.key,
+    required this.tipster,
+    this.onTap,
+  });
+
   final TipsterProfile tipster;
   final VoidCallback? onTap;
 
@@ -18,14 +24,14 @@ class TipsterCard extends StatelessWidget {
     final isElite = isVerified || winRate >= 0.75;
 
     final borderColor = isElite
-        ? AppColors.divElite.withOpacity(0.6)
-        : Colors.white.withOpacity(0.07);
-    final glowColor = isElite ? AppColors.divElite.withOpacity(0.12) : null;
+        ? AppColors.divElite.withValues(alpha: 0.6)
+        : Colors.white.withValues(alpha: 0.07);
+    final glowColor = isElite ? AppColors.divElite.withValues(alpha: 0.12) : null;
 
     return GestureDetector(
       onTap: onTap ??
           () => context.push(
-                '/predict/tipster/${tipster.userId}',
+                '/explore/tipster/${tipster.userId}',
                 extra: tipster,
               ),
       child: Container(
@@ -40,7 +46,7 @@ class TipsterCard extends StatelessWidget {
                 spreadRadius: -4,
               ),
             BoxShadow(
-              color: Colors.black.withOpacity(0.28),
+              color: Colors.black.withValues(alpha: 0.28),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -53,25 +59,25 @@ class TipsterCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppColors.surface2.withOpacity(0.75),
+                color: AppColors.surface2.withValues(alpha: 0.75),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: borderColor, width: 1.0),
+                border: Border.all(color: borderColor),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withOpacity(isElite ? 0.06 : 0.03),
+                    Colors.white.withValues(alpha: isElite ? 0.06 : 0.03),
                     Colors.transparent,
                   ],
                 ),
               ),
               child: Column(
                 children: [
-                  _buildHeader(isElite),
+                  _Header(tipster: tipster, isElite: isElite),
                   const SizedBox(height: 16),
-                  _buildStats(),
+                  _Stats(tipster: tipster),
                   const SizedBox(height: 14),
-                  _buildWLDRow(),
+                  _WldRow(record: tipster.recentForm),
                 ],
               ),
             ),
@@ -81,13 +87,32 @@ class TipsterCard extends StatelessWidget {
     )
         .animate()
         .fadeIn(duration: 350.ms)
-        .slideY(begin: 0.04, end: 0, duration: 350.ms, curve: Curves.easeOutCubic);
+        .slideY(
+          begin: 0.04,
+          end: 0,
+          duration: 350.ms,
+          curve: Curves.easeOutCubic,
+        );
   }
+}
 
-  Widget _buildHeader(bool isElite) {
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.tipster,
+    required this.isElite,
+  });
+
+  final TipsterProfile tipster;
+  final bool isElite;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
-        _Avatar(tipster: tipster, isElite: isElite),
+        _Avatar(
+          tipster: tipster,
+          isElite: isElite,
+        ),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
@@ -112,13 +137,13 @@ class TipsterCard extends StatelessWidget {
                   if (tipster.isVerified)
                     Container(
                       margin: const EdgeInsets.only(left: 6),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppColors.divElite.withOpacity(0.15),
+                        color: AppColors.divElite.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
-                            color: AppColors.divElite.withOpacity(0.4)),
+                          color: AppColors.divElite.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: const Text(
                         'VERIFIED',
@@ -136,7 +161,10 @@ class TipsterCard extends StatelessWidget {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Text(tipster.flag, style: const TextStyle(fontSize: 12)),
+                  Text(
+                    tipster.flag,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     tipster.roleLabel.toUpperCase(),
@@ -157,14 +185,21 @@ class TipsterCard extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _buildStats() {
+class _Stats extends StatelessWidget {
+  const _Stats({required this.tipster});
+
+  final TipsterProfile tipster;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.03),
+        color: Colors.white.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.04)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -174,26 +209,34 @@ class TipsterCard extends StatelessWidget {
             value: tipster.winRateDisplay,
             color: AppColors.profit,
           ),
-          _Divider(),
+          const _Divider(),
           _Stat(
             label: 'PICKS',
             value: '${tipster.totalPicks}',
             color: AppColors.foreground,
           ),
-          _Divider(),
+          const _Divider(),
           _Stat(
             label: 'STREAK',
-            value: '🔥 ${tipster.currentStreak}',
+            value: '${tipster.currentStreak}',
             color: AppColors.warning,
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildWLDRow() {
-    // Use real history from tipster if available, fallback to placeholder
-    final history = tipster.recentForm ?? 'WWLWWWDWWL';
+class _WldRow extends StatelessWidget {
+  const _WldRow({required this.record});
+
+  final String? record;
+
+  @override
+  Widget build(BuildContext context) {
+    final rawRecord = record?.trim() ?? '';
+    final normalizedRecord = rawRecord.isEmpty ? '----------' : rawRecord;
+
     return Row(
       children: [
         const Text(
@@ -207,12 +250,14 @@ class TipsterCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        ...history.split('').take(10).map((char) {
+        ...normalizedRecord.split('').take(10).map((char) {
           final color = switch (char) {
             'W' => AppColors.profit,
             'L' => AppColors.loss,
+            '-' => AppColors.mutedForeground,
             _ => AppColors.warning,
           };
+
           return Padding(
             padding: const EdgeInsets.only(right: 3),
             child: Text(
@@ -231,10 +276,12 @@ class TipsterCard extends StatelessWidget {
   }
 }
 
-// ─── Avatar ───────────────────────────────────────────────────────────────────
-
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.tipster, required this.isElite});
+  const _Avatar({
+    required this.tipster,
+    required this.isElite,
+  });
+
   final TipsterProfile tipster;
   final bool isElite;
 
@@ -246,44 +293,64 @@ class _Avatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: isElite ? AppColors.divElite : Colors.white.withOpacity(0.12),
+          color: isElite
+              ? AppColors.divElite
+              : Colors.white.withValues(alpha: 0.12),
           width: isElite ? 2 : 1.5,
         ),
         boxShadow: isElite
             ? [
                 BoxShadow(
-                  color: AppColors.divElite.withOpacity(0.25),
+                  color: AppColors.divElite.withValues(alpha: 0.25),
                   blurRadius: 12,
-                )
+                ),
               ]
             : null,
       ),
       child: ClipOval(
         child: tipster.avatarUrl != null
-            ? Image.network(tipster.avatarUrl!, fit: BoxFit.cover)
-            : Container(
-                color: AppColors.surface3,
-                child: Center(
-                  child: Text(
-                    tipster.displayName[0].toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.foreground,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
-                      fontFamily: 'SpaceGrotesk',
-                    ),
-                  ),
-                ),
-              ),
+            ? Image.network(
+                tipster.avatarUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => _FallbackAvatar(name: tipster.displayName),
+              )
+            : _FallbackAvatar(name: tipster.displayName),
       ),
     );
   }
 }
 
-// ─── Stat column ──────────────────────────────────────────────────────────────
+class _FallbackAvatar extends StatelessWidget {
+  const _FallbackAvatar({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.surface3,
+      child: Center(
+        child: Text(
+          name.isEmpty ? 'R' : name[0].toUpperCase(),
+          style: const TextStyle(
+            color: AppColors.foreground,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+            fontFamily: 'SpaceGrotesk',
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, required this.color});
+  const _Stat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
   final String label;
   final String value;
   final Color color;
@@ -318,19 +385,18 @@ class _Stat extends StatelessWidget {
 }
 
 class _Divider extends StatelessWidget {
+  const _Divider();
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 1,
       height: 28,
-      color: Colors.white.withOpacity(0.06),
+      color: Colors.white.withValues(alpha: 0.06),
     );
   }
 }
 
-// ─── Standalone W/L/D builder (reusable) ─────────────────────────────────────
-
-/// Use this anywhere a W/L/D record needs to be displayed.
 Widget buildWLDRecord(String record) {
   return Row(
     mainAxisSize: MainAxisSize.min,
@@ -338,8 +404,10 @@ Widget buildWLDRecord(String record) {
       final color = switch (char) {
         'W' => AppColors.profit,
         'L' => AppColors.loss,
+        '-' => AppColors.mutedForeground,
         _ => AppColors.warning,
       };
+
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 1.5),
         child: Text(

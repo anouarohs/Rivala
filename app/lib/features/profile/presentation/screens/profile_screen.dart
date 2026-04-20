@@ -1,18 +1,19 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:go_router/go_router.dart';
 import 'dart:ui';
 
 import 'package:confetti/confetti.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_repository.dart';
-import 'package:rivala/features/profile/presentation/widgets/referral_card.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
+import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
+import 'package:rivala/features/profile/presentation/widgets/referral_card.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key, this.userId});
@@ -46,8 +47,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       return ArenaScaffold(
         showFieldPattern: false,
         body: Center(
-            child: Text('profile.not_connected'.tr(),
-                style: const TextStyle(color: AppColors.mutedForeground))),
+          child: Text(
+            'profile.not_connected'.tr(),
+            style: const TextStyle(color: AppColors.mutedForeground),
+          ),
+        ),
       );
     }
 
@@ -66,7 +70,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   _UHDHeader(profile: profile, isOwnProfile: isOwnProfile),
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 20),
+                      horizontal: 16,
+                      vertical: 20,
+                    ),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
                         _UHDStatsGrid(profile: profile),
@@ -89,17 +95,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               );
             },
             loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary)),
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
             error: (err, _) => Center(
-                child: Text('Error: $err',
-                    style: const TextStyle(color: AppColors.foreground))),
+              child: Text(
+                'Error: $err',
+                style: const TextStyle(color: AppColors.foreground),
+              ),
+            ),
           ),
           Align(
             alignment: Alignment.topCenter,
             child: ConfettiWidget(
               confettiController: _confettiController,
               blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
               colors: const [AppColors.primary, Colors.blue, Colors.amber],
             ),
           ),
@@ -135,8 +144,8 @@ class _UHDHeader extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      AppColors.primary.withOpacity(0.05),
-                      Colors.transparent
+                      AppColors.primary.withValues(alpha: 0.05),
+                      Colors.transparent,
                     ],
                   ),
                 ),
@@ -160,8 +169,10 @@ class _UHDHeader extends StatelessWidget {
       actions: [
         if (isOwnProfile)
           IconButton(
-            icon: const Icon(Icons.settings_outlined,
-                color: AppColors.foreground),
+            icon: const Icon(
+              Icons.settings_outlined,
+              color: AppColors.foreground,
+            ),
             onPressed: () => context.push('/profile/settings'),
           ),
       ],
@@ -178,15 +189,19 @@ class _DivisionBadgeUHD extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.surface3.withOpacity(0.1),
+        color: AppColors.surface3.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: AppColors.surfaceHover.withOpacity(0.5)),
+        border:
+            Border.all(color: AppColors.surfaceHover.withValues(alpha: 0.5)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.workspace_premium,
-              color: AppColors.primary, size: 14),
+          Icon(
+            Icons.workspace_premium,
+            color: AppColors.divisionColor(division),
+            size: 14,
+          ),
           const SizedBox(width: 8),
           Text(
             (division ?? 'rookie').toUpperCase(),
@@ -377,6 +392,11 @@ class _DivisionProgressPanel extends StatelessWidget {
         milestoneIndex == 0 ? 0 : _milestones[milestoneIndex - 1].winsRequired;
     final nextMilestone = _milestones[milestoneIndex];
     final winsToNext = (nextMilestone.winsRequired - wins).clamp(0, 9999);
+    final currentXp = (profile?.xp as num? ?? 0).toInt();
+    final nextDivisionKey = nextMilestone.label.toLowerCase();
+    final nextDivisionXp =
+        AppConstants.divisionThresholds[nextDivisionKey] ?? currentXp;
+    final xpToNext = (nextDivisionXp - currentXp).clamp(0, 999999);
     final progress = ((wins - previousThreshold) /
             (nextMilestone.winsRequired - previousThreshold))
         .clamp(0.0, 1.0);
@@ -405,7 +425,7 @@ class _DivisionProgressPanel extends StatelessWidget {
               color: AppColors.foreground,
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              fontFamily: 'SpaceGrotesk',
+              fontFamily: 'JetBrainsMono',
             ),
           ),
           const SizedBox(height: 4),
@@ -427,6 +447,17 @@ class _DivisionProgressPanel extends StatelessWidget {
               minHeight: 7,
               backgroundColor: AppColors.border,
               color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$xpToNext XP TO ${nextMilestone.label}',
+            style: const TextStyle(
+              color: AppColors.mutedForeground,
+              fontSize: 11,
+              fontFamily: 'JetBrainsMono',
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
             ),
           ),
         ],
@@ -529,45 +560,57 @@ class _ActionListUHD extends ConsumerWidget {
     return Column(
       children: [
         _ActionTileUHD(
-            icon: Icons.emoji_events,
-            label: 'GLOBAL LEADERBOARD',
-            onTap: () => context.push('/leaderboard'),
-            isPremium: true),
+          icon: Icons.emoji_events,
+          label: 'GLOBAL LEADERBOARD',
+          onTap: () => context.push('/leaderboard'),
+          isPremium: true,
+        ),
         _ActionTileUHD(
-            icon: Icons.track_changes,
-            label: 'MISSIONS & OBJECTIVES',
-            onTap: () => context.push('/missions')),
+          icon: Icons.track_changes,
+          label: 'MISSIONS & OBJECTIVES',
+          onTap: () => context.push('/missions'),
+        ),
         _ActionTileUHD(
-            icon: Icons.history, label: 'PREDICTION HISTORY', onTap: () {}),
+          icon: Icons.history,
+          label: 'PREDICTION HISTORY',
+          onTap: () {},
+        ),
         _ActionTileUHD(
-            icon: Icons.face_outlined,
-            label: 'AVATAR SHOP',
-            onTap: () => context.push('/store'),
-            isPremium: true),
+          icon: Icons.face_outlined,
+          label: 'AVATAR SHOP',
+          onTap: () => context.push('/store'),
+          isPremium: true,
+        ),
         _ActionTileUHD(
-            icon: Icons.inventory_2_outlined,
-            label: 'MY INVENTORY',
-            onTap: () => context.push('/store')),
-        _ActionTileUHD(icon: Icons.share, label: 'REFER & EARN', onTap: () {}),
+          icon: Icons.inventory_2_outlined,
+          label: 'MY INVENTORY',
+          onTap: () => context.push('/store'),
+        ),
+        _ActionTileUHD(
+          icon: Icons.share,
+          label: 'REFER & EARN',
+          onTap: () {},
+        ),
         const SizedBox(height: 20),
         _ActionTileUHD(
-            icon: Icons.logout,
-            label: 'SIGN OUT',
-            color: AppColors.loss,
-            onTap: () async =>
-                await ref.read(authRepositoryProvider).signOut()),
+          icon: Icons.logout,
+          label: 'SIGN OUT',
+          color: AppColors.loss,
+          onTap: () => ref.read(authRepositoryProvider).signOut(),
+        ),
       ],
     );
   }
 }
 
 class _ActionTileUHD extends StatelessWidget {
-  const _ActionTileUHD(
-      {required this.icon,
-      required this.label,
-      required this.onTap,
-      this.color,
-      this.isPremium = false});
+  const _ActionTileUHD({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color,
+    this.isPremium = false,
+  });
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -584,20 +627,26 @@ class _ActionTileUHD extends StatelessWidget {
         borderColor: isPremium ? AppColors.primary : AppColors.surfaceHover,
         child: ListTile(
           onTap: onTap,
-          leading: Icon(icon,
-              color: isPremium ? AppColors.primary : c.withOpacity(0.6),
-              size: 20),
+          leading: Icon(
+            icon,
+            color: isPremium ? AppColors.primary : c.withValues(alpha: 0.6),
+            size: 20,
+          ),
           title: Text(
             label,
             style: TextStyle(
-                color: c.withOpacity(0.9),
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.5,
-                fontFamily: 'SpaceGrotesk'),
+              color: c.withValues(alpha: 0.9),
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.5,
+              fontFamily: 'SpaceGrotesk',
+            ),
           ),
-          trailing: const Icon(Icons.chevron_right,
-              color: AppColors.surfaceHover, size: 18),
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: AppColors.surfaceHover,
+            size: 18,
+          ),
         ),
       ),
     );

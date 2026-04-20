@@ -47,4 +47,16 @@ class AppColors {
   static const Color roleVerified = Color(0xFF4A90E2);
   static const Color roleSponsor = Color(0xFFF59E0B);
   static const Color roleFounder = Color(0xFFE5E4E2);
+
+  static Color divisionColor(String? division) {
+    return switch ((division ?? 'rookie').toLowerCase()) {
+      'starter' => divStarter,
+      'captain' => divCaptain,
+      'ultra' => divUltra,
+      'elite' => divElite,
+      'legend' => divLegend,
+      'icon' => divElite,
+      _ => divRookie,
+    };
+  }
 }

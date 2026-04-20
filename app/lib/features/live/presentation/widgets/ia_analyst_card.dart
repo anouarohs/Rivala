@@ -23,12 +23,16 @@ class IAAnalystCard extends ConsumerWidget {
       'minute': match.minute ?? 0,
     };
 
-    final analysisAsync = ref.watch(iaAnalysisProvider(params));
+    final analysisAsync = ref.watch(iaAnalysisProvider(match.id));
 
-    return ArenaCard(
+    return Container(
       padding: const EdgeInsets.all(24),
-      borderColor: AppColors.primary.withOpacity(0.3),
-      glowColor: AppColors.primary.withOpacity(0.05),
+      decoration: BoxDecoration(
+        color: AppColors.surface2.withOpacity(0.75),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 1.0),
+        boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.05), blurRadius: 20)],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -55,8 +59,8 @@ class IAAnalystCard extends ConsumerWidget {
             label: 'ia_analyst.tactical_view'.tr(),
             value: analysisAsync.when(
               data: (data) => data['insight'] as String? ?? '...',
-              loading: () => 'Exploration tactique en cours...',
-              error: (err, _) => 'L\'Oracle est temporairement indisponible.',
+              loading: () => 'Generating tactical intelligence...',
+              error: (err, _) => 'AI Analyst temporarily unavailable.',
             ),
           ),
           const SizedBox(height: 24),

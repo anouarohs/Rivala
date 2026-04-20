@@ -69,7 +69,7 @@ class ShootoutRepository {
     });
 
     if (response.status != 200) {
-      throw Exception('Erreur serveur: ${response.data}');
+      throw Exception('Server error: ${response.data}');
     }
 
     return ShootoutResult.fromJson(response.data as Map<String, dynamic>);

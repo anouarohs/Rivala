@@ -72,7 +72,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
       ),
       body: tipsterAsync.when(
         data: (tipster) => tipster == null
-            ? const Center(child: Text('Tipster non trouvé', style: TextStyle(color: Colors.white)))
+            ? const Center(child: Text('Tipster not found', style: TextStyle(color: Colors.white)))
             : SingleChildScrollView(
                 child: Column(
                   children: [
@@ -92,7 +92,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                 ),
               ),
         loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (e, __) => Center(child: Text('Erreur: $e', style: const TextStyle(color: AppColors.loss))),
+        error: (e, __) => Center(child: Text('Error: $e', style: const TextStyle(color: AppColors.loss))),
       ),
     );
   }
@@ -233,8 +233,9 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
             child: ElevatedButton(
               onPressed: _isFollowingLoading ? null : () => _toggleFollow(tipster),
               style: ElevatedButton.styleFrom(
-                backgroundColor: tipster.isFollowedByMe ? AppColors.surface2 : AppColors.primary,
-                foregroundColor: tipster.isFollowedByMe ? AppColors.foreground : AppColors.background,
+                backgroundColor: tipster.isFollowedByMe ? Colors.transparent : AppColors.primary,
+                foregroundColor: tipster.isFollowedByMe ? AppColors.primary : AppColors.background,
+                side: tipster.isFollowedByMe ? const BorderSide(color: AppColors.primary, width: 1.5) : null,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 elevation: 0,
@@ -242,7 +243,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
               child: _isFollowingLoading
                   ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : Text(
-                      (tipster.isFollowedByMe ? 'STOP FOLLOWING' : 'ENTER ARENA — FOLLOW').toUpperCase(),
+                      (tipster.isFollowedByMe ? 'FOLLOWING ✓' : 'FOLLOW').toUpperCase(),
                       style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 12),
                     ),
             ),
@@ -258,7 +259,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
-          'HISTORIQUE DE COMBAT',
+          'COMBAT HISTORY',
           style: TextStyle(color: AppColors.mutedForeground, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 2, fontFamily: 'JetBrainsMono'),
         ),
       ),

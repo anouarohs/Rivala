@@ -250,7 +250,7 @@ class _MissionCardUHD extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       elevation: 0,
                     ),
-                    child: const Text('RÉCLAMER', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1)),
+                    child: const Text('CLAIM', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1)),
                   ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
               ],
             ),

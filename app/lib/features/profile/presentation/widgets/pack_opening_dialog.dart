@@ -117,7 +117,7 @@ class _PackOpeningDialogState extends ConsumerState<PackOpeningDialog> with Tick
                   padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.white.withOpacity(0.1))),
                 ),
-                child: const Text('REJOINDRE L\'ARÈNE', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+                child: const Text('JOIN THE ARENA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
               ).animate().fadeIn(delay: 2.seconds),
             ],
           ],

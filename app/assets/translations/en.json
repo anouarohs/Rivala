@@ -1,5 +1,6 @@
 {
   "app_title": "Rivala",
+  "app.tagline": "Football · Live · Rivals",
   "nav": {
     "home": "Home",
     "explore": "Explore",
@@ -19,29 +20,39 @@
     "delete": "Delete",
     "loading": "Loading...",
     "error": "An error occurred",
+    "error_generic": "Something went wrong. Please try again.",
     "connection_error": "Connection Error",
     "retry": "Retry",
-    "close": "Close"
+    "close": "Close",
+    "share_bonus": "Share (+{bonus} coins)",
+    "coins_unit": "coins"
   },
   "home": {
-    "live_section": "Live",
+    "live_section": "LIVE NOW",
+    "upcoming_section": "COMING UP",
+    "tipsters_section": "TOP TIPSTERS",
+    "rooms_section": "HOT ROOMS",
+    "country_war": "COUNTRY WAR",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "empty_matches_title": "No upcoming matches",
-    "hero_subtitle": "Predict football's peaks",
-    "country_war": "Country War",
+    "empty_matches_subtitle": "Check back soon for the next fixtures.",
+    "hero_title": "The Rivalry Starts Here",
+    "hero_subtitle": "Football. Live. Between rivals.",
     "weekly_ranking": "Weekly Ranking"
   },
   "auth": {
-    "welcome": "Welcome to Rivala",
-    "tagline": "Football. Live. Between Rivals.",
-    "login_title": "Login",
-    "login_subtitle": "Enter your email. We'll send you a code.",
-    "email_hint": "you@example.com",
+    "welcome": "The Rivalry\nStarts Here",
+    "tagline": "Football. Live. Between rivals.",
+    "login_title": "Sign In",
+    "login_subtitle": "Enter your email. 6-digit code. No password.",
+    "email_hint": "your@email.com",
     "email_required": "Email is required",
     "email_invalid": "Invalid email",
     "get_code": "ENTER THE ARENA",
-    "no_spam": "No password. No spam.",
+    "cta": "ENTER THE ARENA",
+    "trust": "Virtual coins only · No real money · 18+",
+    "no_spam": "NO PASSWORD · NO SPAM · 18+",
     "otp_title": "Verification",
     "otp_subtitle": "Code sent to {email}",
     "otp_sent": "Code sent!",
@@ -49,15 +60,64 @@
     "resend_otp": "Resend Code"
   },
   "predict": {
-    "title": "Pronos",
-    "stake": "Challenge",
-    "booster": "Booster",
-    "potential_reward": "Potential Reward",
-    "submit": "Submit Pick",
+    "title": "Make Your Pick",
+    "type_title": "Pick Type",
+    "choice_title": "Your Choice",
+    "stake_title": "YOUR WAGER",
+    "booster_title": "MULTIPLIER",
+    "stake": "YOUR WAGER",
+    "stake_label": "YOUR WAGER",
+    "booster": "MULTIPLIER",
+    "multiplier": "MULTIPLIER",
+    "potential_reward": "POTENTIAL REWARD",
+    "reward_label": "POTENTIAL REWARD",
+    "cost_label": "TOTAL COST",
+    "submit": "LOCK IN MY PICK",
+    "submit_disabled": "Match Locked",
+    "cta": "LOCK IN MY PICK",
     "locked": "Match Locked",
-    "cashback_info": "Rivala Protect: 10% refund on challenge failure"
+    "disclaimer": "Virtual coins only · No real money",
+    "cashback_info": "Rivala Protect: 10% refund if you lose",
+    "types": {
+      "1x2": "Match Result",
+      "score": "Exact Score",
+      "ou25": "Over / Under 2.5",
+      "btts": "Both Teams Score"
+    },
+    "boosters": {
+      "x1_desc": "No multiplier",
+      "x2_desc": "Double your reward",
+      "x3_desc": "Triple your reward"
+    },
+    "labels": {
+      "draw": "Draw",
+      "over": "Over",
+      "under": "Under",
+      "under_desc": "Under 2.5",
+      "yes": "Yes",
+      "no": "No",
+      "yes_desc": "Both score",
+      "no_desc": "Not both"
+    },
+    "success": {
+      "title": "Pick Locked In!",
+      "subtitle": "{stake} coins wagered. Good luck!",
+      "shared": "Shared successfully!"
+    }
+  },
+  "tipsters": {
+    "follow": "FOLLOW",
+    "following": "FOLLOWING",
+    "verified": "VERIFIED",
+    "sponsored": "SPONSORED",
+    "partner": "PARTNER",
+    "top_7d": "TOP 7D",
+    "top_30d": "TOP 30D",
+    "trending": "TRENDING",
+    "empty": "No tipsters found."
   },
   "profile": {
+    "not_connected": "Not connected",
     "divisions_title": "DIVISIONS",
     "current_badge": "CURRENT",
     "avatar_shop": "AVATAR SHOP",
@@ -75,27 +135,30 @@
     "picks_abbr": "picks"
   },
   "missions": {
-    "title": "Objectives",
+    "title": "Missions",
     "tab_missions": "MISSIONS",
     "tab_quizzes": "QUIZZES",
     "empty": "No missions available at the moment.",
     "claim": "CLAIM",
-    "shootout_title": "SHOOTOUT UHD",
-    "shootout_subtitle": "Flick to score and win up to 75 coins",
-    "wheel_title": "THE RIVAL WHEEL",
-    "wheel_subtitle": "Test your luck once every 72h"
+    "shootout_title": "SHOOTOUT",
+    "shootout_subtitle": "5 shots · Win up to 75 coins",
+    "wheel_title": "RIVAL WHEEL",
+    "wheel_subtitle": "Spin every 72h · Win 1000 coins",
+    "streak": {
+      "active": "🔥 {n}-day streak · +{bonus} coins today",
+      "start": "Start your streak today → +25 coins"
+    }
   },
   "wheel": {
-    "title": "THE RIVAL WHEEL",
-    "tagline": "TEST YOUR LUCK, CLAIM YOUR GLORY",
+    "title": "RIVAL WHEEL",
+    "tagline": "SPIN · WIN · REPEAT",
     "spin_free": "SPIN FOR FREE",
     "spin_paid": "SPIN FOR {amount} COINS",
     "next_free": "NEXT FREE SPIN IN: {time}",
-    "jackpot": "JACKPOT!",
     "winner": "WINNER!"
   },
   "shootout": {
-    "title": "SHOOTOUT UHD",
+    "title": "SHOOTOUT",
     "free_left": "FREE SHOTS: {count}/5",
     "goal": "GOAL! ⚽",
     "save": "SAVED! 🧤",
@@ -113,9 +176,29 @@
     "country_desc": "Fans and supporters",
     "league_desc": "News and picks",
     "transverse_desc": "Daily picks — share your picks",
-    "match_desc": "Match live discussion"
+    "match_desc": "Match live discussion",
+    "online_count": "{count} online",
+    "no_messages": "No messages yet. Start the conversation!",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "archived": "Archived",
+    "reported_success": "Message reported.",
+    "message_deleted": "Message deleted.",
+    "menu_reply": "Reply",
+    "menu_delete": "Delete",
+    "menu_report": "Report"
   },
   "store": {
+    "title": "ARENA STORE",
+    "tab": {
+      "coins": "COINS",
+      "badges": "BADGES",
+      "boosters": "BOOSTERS"
+    },
+    "hero_title": "Arena Store",
+    "hero_subtitle": "Fuel your rivalry",
+    "section_boosters": "BOOSTERS",
+    "section_customization": "BADGES",
     "booster_empty": "No boosters available. Visit the store!"
   },
   "stat_card": {
@@ -136,5 +219,27 @@
     "current": "🔥 {days}-day streak!",
     "bonus_today": "+{amount} bonus if you play today",
     "progress": "{current}/{target} for the badge"
+  },
+  "quizzes": {
+    "empty": "No quizzes available right now.",
+    "hero_title": "Football IQ",
+    "hero_subtitle": "Test your knowledge · Win coins"
+  },
+  "arena": {
+    "nav_label": "ARENA",
+    "cup_title": "ARENA CUP",
+    "cup_subtitle": "DOMINATE THE WEEKLY LEADERBOARD",
+    "global_activity": "GLOBAL LIVE ACTIVITY"
+  },
+  "ia_analyst": {
+    "title": "AI ANALYST INSIGHTS",
+    "tactical_view": "TACTICAL OVERVIEW",
+    "win_prob": "WIN PROBABILITY",
+    "key_stat": "KEY STAT",
+    "generating": "Generating tactical intelligence..."
+  },
+  "disclaimer": {
+    "tokens": "Coins are virtual currency with no real monetary value.",
+    "service": "Rivala is a sports prediction game, not a betting service."
   }
 }

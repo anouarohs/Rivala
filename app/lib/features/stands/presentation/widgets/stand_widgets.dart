@@ -37,11 +37,11 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
             onTap: () => _handleTap(context, stand),
             child: Container(
               margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(2), // Neon border
+              padding: const EdgeInsets.all(2), // Prestige border
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.accent],
+                  colors: [AppColors.divElite, AppColors.warning],
                 ),
               ),
               child: Container(
@@ -59,16 +59,18 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.1),
+                              color: AppColors.warning.withOpacity(0.15),
                               borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: AppColors.warning.withOpacity(0.4)),
                             ),
                             child: const Text(
-                              'SPONSORISÉ',
+                              'SPONSORED',
                               style: TextStyle(
-                                color: AppColors.primary,
+                                color: AppColors.warning,
                                 fontSize: 9,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w900,
                                 letterSpacing: 1,
+                                fontFamily: 'JetBrainsMono',
                               ),
                             ),
                           ),

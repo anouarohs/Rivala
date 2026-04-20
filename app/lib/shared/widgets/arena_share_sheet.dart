@@ -70,7 +70,7 @@ class ArenaShareSheet extends StatelessWidget {
                 ],
                 const SizedBox(height: 32),
                 const Text(
-                  'REJOIGNEZ L\'ARÈNE — RIVALA.APP',
+                  'JOIN THE ARENA — RIVALA.APP',
                   style: TextStyle(
                     color: AppColors.primary,
                     fontSize: 10,
@@ -89,9 +89,9 @@ class ArenaShareSheet extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _ShareAction(icon: Icons.copy, label: 'COPIER LE LIEN'),
-              _ShareAction(icon: Icons.camera_alt, label: 'SAUVER IMAGE'),
-              _ShareAction(icon: Icons.share, label: 'AUTRES', isPrimary: true),
+              _ShareAction(icon: Icons.copy, label: 'COPY LINK'),
+              _ShareAction(icon: Icons.camera_alt, label: 'SAVE IMAGE'),
+              _ShareAction(icon: Icons.share, label: 'MORE', isPrimary: true),
             ],
           ),
           const SizedBox(height: 32),

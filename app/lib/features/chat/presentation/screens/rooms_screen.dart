@@ -70,13 +70,13 @@ class RoomsScreen extends ConsumerWidget {
               const Icon(Icons.error_outline, color: AppColors.loss, size: 40),
               const SizedBox(height: 12),
               Text(
-                'Impossible de charger les salons',
+                'Unable to load rooms',
                 style: TextStyle(color: AppColors.mutedForeground),
               ),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => ref.invalidate(groupedRoomsProvider),
-                child: const Text('Réessayer',
+                child: const Text('Retry',
                     style: TextStyle(color: AppColors.primary)),
               ),
             ],

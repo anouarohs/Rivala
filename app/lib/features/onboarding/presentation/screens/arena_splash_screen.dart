@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/services/app_health_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 
 class ArenaSplashScreen extends ConsumerStatefulWidget {
@@ -16,24 +16,36 @@ class ArenaSplashScreen extends ConsumerStatefulWidget {
   ConsumerState<ArenaSplashScreen> createState() => _ArenaSplashScreenState();
 }
 
-class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen> {
+class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _progressController;
+
   @override
   void initState() {
     super.initState();
+    _progressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2800),
+    )..forward();
+
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkGate());
   }
 
+  @override
+  void dispose() {
+    _progressController.dispose();
+    super.dispose();
+  }
+
   Future<void> _checkGate() async {
-    await Future.delayed(const Duration(milliseconds: 3000));
+    await Future.delayed(const Duration(milliseconds: 2800));
+    if (!mounted) return;
     await ref.read(appHealthProvider.notifier).checkHealth();
-
+    if (!mounted) return;
     final health = ref.read(appHealthProvider);
-    final canEnterArena = health.status == AppHealthStatus.healthy ||
+    final canEnter = health.status == AppHealthStatus.healthy ||
         health.status == AppHealthStatus.error;
-
-    if (canEnterArena && mounted) {
-      context.go('/login');
-    }
+    if (canEnter) context.go('/login');
   }
 
   @override
@@ -42,168 +54,150 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen> {
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
+          // Layer 0 — deep gradient
           const Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                gradient: RadialGradient(
+                  center: Alignment(0, -0.3),
+                  radius: 1.2,
                   colors: [
-                    Color(0xFF02070A),
+                    Color(0xFF071A22),
                     AppColors.background,
-                    Color(0xFF02070A),
                   ],
                 ),
               ),
             ),
           ),
+
+          // Layer 1 — football field texture
           const Positioned.fill(
             child: FootballFieldPattern(
-              opacity: 0.025,
+              opacity: 0.04,
               color: AppColors.primary,
             ),
           ),
+
+          // Layer 2 — radial floodlight glow
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0, -0.2),
+                    radius: 0.65,
+                    colors: [
+                      AppColors.primary.withOpacity(0.07),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Layer 3 — energy paths
           Positioned.fill(
             child: CustomPaint(
               painter: _EnergyPathPainter(),
-            ).animate().fadeIn(duration: 1.seconds),
+            ).animate().fadeIn(duration: 1200.ms),
           ),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
+
+          // Layer 4 — center content
+          SafeArea(
+            child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Logo glow container
                   Container(
-                    width: 132,
-                    height: 132,
+                    width: 120,
+                    height: 120,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          AppColors.primary.withOpacity(0.18),
+                          AppColors.primary.withOpacity(0.16),
                           AppColors.primary.withOpacity(0.04),
                           Colors.transparent,
                         ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withOpacity(0.24),
-                          blurRadius: 56,
-                          spreadRadius: 8,
+                          color: AppColors.primary.withOpacity(0.22),
+                          blurRadius: 60,
+                          spreadRadius: 4,
                         ),
                       ],
                     ),
-                    child: const Center(
-                      child: RivalaLogo(isSmall: true, size: 54),
+                    child: Center(
+                      child: RivalaLogo(size: 28, showTagline: false),
                     ),
                   )
                       .animate()
                       .scale(
-                        begin: const Offset(0.55, 0.55),
-                        duration: 1400.ms,
+                        begin: const Offset(0.6, 0.6),
+                        duration: 900.ms,
                         curve: Curves.easeOutBack,
                       )
-                      .shimmer(
-                        delay: 900.ms,
-                        duration: 1700.ms,
-                        color: Colors.white24,
-                      )
-                      .blurXY(begin: 10, end: 0, duration: 1700.ms),
-                  const SizedBox(height: 28),
+                      .fadeIn(duration: 600.ms),
+
+                  const SizedBox(height: 24),
+
+                  // Tagline
                   const Text(
-                    'RIVALA',
-                    textAlign: TextAlign.center,
+                    'FOOTBALL · LIVE · RIVALS',
                     style: TextStyle(
-                      color: AppColors.foreground,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 7,
-                      fontFamily: 'SpaceGrotesk',
+                      fontFamily: 'JetBrainsMono',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.mutedForeground,
+                      letterSpacing: 3.5,
                     ),
-                  ).animate().fadeIn(delay: 350.ms, duration: 900.ms).slideY(
-                        begin: 0.18,
-                        end: 0,
-                        duration: 900.ms,
-                        curve: Curves.easeOutCubic,
-                      ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Le foot. En live. Entre rivaux.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.secondaryForeground,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.3,
-                    ),
-                  ).animate().fadeIn(delay: 800.ms, duration: 700.ms),
-                  const SizedBox(height: 20),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
+                  )
+                      .animate(delay: 300.ms)
+                      .fadeIn(duration: 500.ms),
+
+                  const SizedBox(height: 32),
+
+                  // Product pills — liquid glass style
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: const [
-                      _SplashPill(
-                        icon: Icons.sports_soccer_rounded,
-                        label: 'Pronos',
-                      ),
-                      _SplashPill(
-                        icon: Icons.chat_bubble_outline_rounded,
-                        label: 'Chat live',
-                      ),
-                      _SplashPill(
-                        icon: Icons.workspace_premium_outlined,
-                        label: 'Coins',
-                      ),
+                      _SplashPill(icon: Icons.sports_soccer_rounded, label: 'Live Scores'),
+                      SizedBox(width: 8),
+                      _SplashPill(icon: Icons.bolt_rounded, label: 'Predictions'),
+                      SizedBox(width: 8),
+                      _SplashPill(icon: Icons.people_outline_rounded, label: 'Community'),
                     ],
                   )
-                      .animate()
-                      .fadeIn(delay: 1050.ms, duration: 800.ms)
-                      .slideY(begin: 0.22, end: 0, duration: 800.ms),
+                      .animate(delay: 500.ms)
+                      .slideY(begin: 0.3, duration: 500.ms, curve: Curves.easeOutCubic)
+                      .fadeIn(duration: 500.ms),
                 ],
               ),
             ),
           ),
+
+          // Layer 5 — progress bar (bottom edge, full width, 2px)
           Positioned(
-            bottom: 80,
+            bottom: 0,
             left: 0,
             right: 0,
-            child: Center(
-              child: Container(
-                width: 40,
-                height: 2,
-                decoration: BoxDecoration(
-                  color: AppColors.surface2,
-                  borderRadius: BorderRadius.circular(1),
-                ),
-                child: Stack(
-                  children: [
-                    Container(
-                      width: 0,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(1),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: AppColors.primary,
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                    ).animate().custom(
-                          duration: 3.seconds,
-                          builder: (context, value, child) =>
-                              FractionallySizedBox(
-                            widthFactor: value,
-                            child: child,
-                          ),
-                        ),
-                  ],
-                ),
-              ),
+            child: AnimatedBuilder(
+              animation: _progressController,
+              builder: (context, _) {
+                return LinearProgressIndicator(
+                  value: _progressController.value,
+                  minHeight: 2,
+                  backgroundColor: AppColors.surface3,
+                  valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                );
+              },
             ),
           ),
+
+          // Health overlay
           _buildHealthOverlay(),
         ],
       ),
@@ -217,60 +211,58 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen> {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      color: Colors.black.withOpacity(0.9),
-      padding: const EdgeInsets.all(40),
-      child: Center(
-        child: ArenaCard(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                health.status == AppHealthStatus.maintenance
-                    ? Icons.engineering
-                    : Icons.system_update,
-                color: AppColors.primary,
-                size: 48,
-              ),
-              const SizedBox(height: 24),
-              Text(
-                health.status == AppHealthStatus.maintenance
-                    ? 'MAINTENANCE'
-                    : 'UPDATE REQUIRED',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
+    return Positioned.fill(
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            color: Colors.black.withOpacity(0.85),
+            child: Center(
+              child: Container(
+                margin: const EdgeInsets.all(32),
+                padding: const EdgeInsets.all(32),
+                decoration: BoxDecoration(
+                  color: AppColors.surface2.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: Colors.white.withOpacity(0.08)),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                health.message ?? '',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 32),
-              if (health.status == AppHealthStatus.updateRequired)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.black,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      health.status == AppHealthStatus.maintenance
+                          ? Icons.engineering
+                          : Icons.system_update,
+                      color: AppColors.primary,
+                      size: 48,
                     ),
-                    child: const Text(
-                      'GO TO STORE',
-                      style: TextStyle(fontWeight: FontWeight.w900),
+                    const SizedBox(height: 20),
+                    Text(
+                      health.status == AppHealthStatus.maintenance
+                          ? 'MAINTENANCE'
+                          : 'UPDATE REQUIRED',
+                      style: const TextStyle(
+                        color: AppColors.foreground,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'SpaceGrotesk',
+                        letterSpacing: 1.5,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    Text(
+                      health.message ?? '',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.mutedForeground,
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ),
@@ -278,27 +270,27 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen> {
   }
 }
 
+// ─── Energy path painter ──────────────────────────────────────────────────────
+
 class _EnergyPathPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.primary.withOpacity(0.08)
+      ..color = AppColors.primary.withOpacity(0.05)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
     final random = math.Random(42);
-    for (int i = 0; i < 15; i++) {
+    for (int i = 0; i < 12; i++) {
       final path = Path();
       final startY = random.nextDouble() * size.height;
       path.moveTo(0, startY);
-
       path.quadraticBezierTo(
         size.width / 2,
-        startY + (random.nextDouble() - 0.5) * 200,
+        startY + (random.nextDouble() - 0.5) * 180,
         size.width,
         random.nextDouble() * size.height,
       );
-
       canvas.drawPath(path, paint);
     }
   }
@@ -307,45 +299,45 @@ class _EnergyPathPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _SplashPill extends StatelessWidget {
-  const _SplashPill({
-    required this.icon,
-    required this.label,
-  });
+// ─── Splash pill ──────────────────────────────────────────────────────────────
 
+class _SplashPill extends StatelessWidget {
+  const _SplashPill({required this.icon, required this.label});
   final IconData icon;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: AppColors.primary.withOpacity(0.18),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            color: AppColors.primary,
-            size: 13,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: AppColors.primary.withOpacity(0.20),
             ),
           ),
-        ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: AppColors.primary, size: 13),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

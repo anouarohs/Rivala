@@ -74,11 +74,11 @@ class _ArenaCupRewardDialogState extends State<ArenaCupRewardDialog> {
                   .shimmer(duration: 2.seconds),
               const SizedBox(height: 24),
               const Text(
-                'TRIOMPHE D\'ÉLITE',
+                'ELITE TRIUMPH',
                 style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk', letterSpacing: 2),
               ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.2, end: 0),
               const Text(
-                'VOUS AVEZ TERMINÉ DANS LE TOP 10',
+                'YOU FINISHED IN THE TOP 10',
                 style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1),
               ).animate().fadeIn(delay: 600.ms),
               const SizedBox(height: 60),
@@ -90,9 +90,9 @@ class _ArenaCupRewardDialogState extends State<ArenaCupRewardDialog> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                       _RewardLootCard(icon: Icons.workspace_premium, label: 'BADGE ARGENT', color: const Color(0xFFC0C0C0), delay: 800.ms),
+                       _RewardLootCard(icon: Icons.workspace_premium, label: 'SILVER BADGE', color: const Color(0xFFC0C0C0), delay: 800.ms),
                        const SizedBox(width: 16),
-                       _RewardLootCard(icon: Icons.monetization_on, label: '+15 000 COINS', color: AppColors.primary, delay: 1100.ms),
+                       _RewardLootCard(icon: Icons.monetization_on, label: '+15,000 COINS', color: AppColors.primary, delay: 1100.ms),
                        const SizedBox(width: 16),
                        _RewardLootCard(icon: Icons.bolt, label: '+500 XP', color: AppColors.accent, delay: 1400.ms),
                     ],
@@ -111,7 +111,7 @@ class _ArenaCupRewardDialogState extends State<ArenaCupRewardDialog> {
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 20)],
                   ),
-                  child: const Text('RÉCUPÉRER', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16)),
+                  child: const Text('CLAIM REWARD', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16)),
                 ),
               ).animate().fadeIn(delay: 2.seconds).scale(delay: 2.seconds, curve: Curves.elasticOut),
             ],
@@ -131,23 +131,26 @@ class _RewardLootCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: ArenaCard(
-        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
-        borderColor: color.withOpacity(0.4),
-        glowColor: color.withOpacity(0.1),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 32),
-            const SizedBox(height: 16),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
-            ),
-          ],
-        ),
-      ).animate().fadeIn(delay: delay).scale(delay: delay, curve: Curves.easeOutBack).shimmer(delay: delay + 500.ms),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface2.withOpacity(0.75),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.4), width: 1.5),
+        boxShadow: [BoxShadow(color: color.withOpacity(0.1), blurRadius: 16, spreadRadius: -4)],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 32),
+          const SizedBox(height: 16),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+          ),
+        ],
+      ),
     );
   }
 }

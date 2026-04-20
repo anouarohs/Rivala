@@ -39,12 +39,13 @@ void main() async {
   runApp(
     EasyLocalization(
       supportedLocales: const [
+        Locale('en'),
         Locale('fr'),
         Locale('ar'),
-        Locale('en'),
       ],
       path: 'assets/translations',
-      fallbackLocale: const Locale('fr'),
+      startLocale: const Locale('en'),
+      fallbackLocale: const Locale('en'),
       useOnlyLangCode: true,
       child: ProviderScope(
         overrides: [
@@ -103,7 +104,7 @@ class _ArenaErrorWidget extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               const Text(
-                'L''Arène a rencontré une turbulence inattendue. Nos ingénieurs sont sur le coup.',
+                'The Arena encountered an unexpected issue. Our engineers are on it.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.mutedForeground, fontSize: 12),
               ),
@@ -111,7 +112,7 @@ class _ArenaErrorWidget extends StatelessWidget {
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black),
-                child: const Text('RETOUR AU TERMINAL', style: TextStyle(fontWeight: FontWeight.w900)),
+                child: const Text('BACK TO ARENA', style: TextStyle(fontWeight: FontWeight.w900)),
               ),
             ],
           ),

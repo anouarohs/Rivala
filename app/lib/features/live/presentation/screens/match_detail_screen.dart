@@ -135,7 +135,7 @@ class _PredictBar extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 elevation: 0,
               ),
-              child: const Text('ENVOYER PRÉDICTION UHD', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 13)),
+              child: const Text('PREDICT THIS MATCH →', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 13)),
             ),
           ),
         ),
@@ -269,7 +269,7 @@ class _LiveStatusBadgeState extends State<_LiveStatusBadge> with SingleTickerPro
         children: [
           FadeTransition(opacity: Tween(begin: 0.4, end: 1.0).animate(_ctrl), child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.loss, shape: BoxShape.circle))),
           const SizedBox(width: 10),
-          Text(widget.minute != null ? "${widget.minute}' DIRECT" : 'EN DIRECT', style: const TextStyle(color: AppColors.loss, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1)),
+          Text(widget.minute != null ? "${widget.minute}' LIVE" : 'LIVE', style: const TextStyle(color: AppColors.loss, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1)),
         ],
       ),
     );
@@ -282,7 +282,7 @@ class _FinishedBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(color: AppColors.surface3, borderRadius: BorderRadius.circular(24)),
-      child: const Text('TERMINÉ', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+      child: const Text('FINISHED', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
     );
   }
 }
@@ -314,7 +314,7 @@ class _MatchInfoSection extends ConsumerWidget {
           IAAnalystCard(match: match),
           const SizedBox(height: 32),
 
-          _SectionTitle(title: 'CONFRONTATIONS HISTORIQUES'),
+          _SectionTitle(title: 'HEAD TO HEAD'),
           const SizedBox(height: 16),
           ref.watch(matchH2HProvider(match.id)).when(
             data: (h2h) => ArenaCard(
@@ -322,11 +322,11 @@ class _MatchInfoSection extends ConsumerWidget {
               child: MatchH2HWidget(h2h: h2h),
             ),
             loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator(color: AppColors.primary))),
-            error: (err, _) => Center(child: Text('Erreur H2H: $err')),
+            error: (err, _) => Center(child: Text('H2H Error: $err')),
           ),
           const SizedBox(height: 32),
           
-          _SectionTitle(title: 'ANALYTICS UHD'),
+          _SectionTitle(title: 'MATCH ANALYTICS'),
           const SizedBox(height: 16),
           ref.watch(matchStatsProvider(match.id)).when(
             data: (stats) => ArenaCard(
@@ -334,11 +334,11 @@ class _MatchInfoSection extends ConsumerWidget {
               child: ArenaStatsViz(stats: stats),
             ),
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-            error: (err, _) => Center(child: Text('Erreur Analytics: $err')),
+            error: (err, _) => Center(child: Text('Analytics Error: $err')),
           ),
           const SizedBox(height: 32),
 
-          _SectionTitle(title: 'LIVE HEAT COMMENTARY'),
+          _SectionTitle(title: 'LIVE COMMENTARY'),
           const SizedBox(height: 16),
           ref.watch(matchCommentaryProvider(match.id)).when(
             data: (commentaries) => ArenaCard(
@@ -346,11 +346,11 @@ class _MatchInfoSection extends ConsumerWidget {
               child: MatchCommentaryWidget(commentaries: commentaries as List<MatchCommentary>),
             ),
             loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator(color: AppColors.primary))),
-            error: (err, _) => Center(child: Text('Erreur Commentaires: $err')),
+            error: (err, _) => Center(child: Text('Commentary Error: $err')),
           ),
           const SizedBox(height: 32),
 
-          _SectionTitle(title: 'CHRONOLOGIE'),
+          _SectionTitle(title: 'TIMELINE'),
           const SizedBox(height: 16),
           // We assume matchEventsProvider is defined in matches_repository.dart or similar
           // If not, it will be added subsequently.
@@ -360,18 +360,18 @@ class _MatchInfoSection extends ConsumerWidget {
               child: MatchTimelineWidget(events: events as List<MatchEvent>),
             ),
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-            error: (err, _) => Center(child: Text('Erreur Chronologie: $err')),
+            error: (err, _) => Center(child: Text('Timeline Error: $err')),
           ),
           const SizedBox(height: 32),
 
           if ((match.isLive || match.isFinished) && match.homeScoreHt != null) ...[
-            _InfoCard(label: 'Score Mi-temps', value: '${match.homeScoreHt} - ${match.awayScoreHt}'),
+            _InfoCard(label: 'Half-Time Score', value: '${match.homeScoreHt} - ${match.awayScoreHt}'),
             const SizedBox(height: 16),
           ],
-          _InfoCard(label: 'Coup d\'envoi', value: DateFormat('EEEE d MMMM y · HH:mm', 'fr').format(match.kickoffAt.toLocal())),
+          _InfoCard(label: 'Kick-off', value: DateFormat('EEE d MMM y · HH:mm').format(match.kickoffAt.toLocal())),
           const SizedBox(height: 12),
           if (match.venue != null) ...[
-            _InfoCard(label: 'Arène / Stade', value: match.venue!),
+            _InfoCard(label: 'Venue', value: match.venue!),
             const SizedBox(height: 12),
           ],
         ],
@@ -443,9 +443,9 @@ class _ErrorView extends StatelessWidget {
             const Spacer(),
             const Icon(Icons.wifi_off, color: AppColors.mutedForeground, size: 40),
             const SizedBox(height: 16),
-            const Text('Erreur de connexion', style: TextStyle(color: AppColors.foreground, fontSize: 16)),
+            const Text('Connection Error', style: TextStyle(color: AppColors.foreground, fontSize: 16)),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: onRetry, style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.background), child: const Text('Réessayer')),
+            ElevatedButton(onPressed: onRetry, style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.background), child: const Text('Retry')),
             const Spacer(),
           ],
         ),

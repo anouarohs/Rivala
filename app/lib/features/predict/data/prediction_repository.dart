@@ -40,7 +40,7 @@ class PredictionRepository {
     } on FunctionException catch (e) {
       final body = e.details as Map<String, dynamic>?;
       throw PredictionException(
-          body?['error'] as String? ?? 'Erreur lors de la prédiction');
+          body?['error'] as String? ?? 'Error submitting prediction');
     }
   }
 

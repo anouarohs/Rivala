@@ -180,12 +180,19 @@ class _AvatarCardUHD extends StatelessWidget {
     final rarityColor = _getRarityColor(avatar.rarity);
     final isIconic = avatar.rarity == 'iconic';
 
-    return ArenaCard(
-      padding: EdgeInsets.zero,
+    return GestureDetector(
       onTap: onTap,
-      borderColor: isActive ? AppColors.primary : (isOwned ? AppColors.surfaceHover : rarityColor.withOpacity(0.3)),
-      glowColor: isActive ? AppColors.primary.withOpacity(0.1) : (isIconic ? rarityColor.withOpacity(0.1) : null),
-      child: Column(
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface2.withOpacity(0.75),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isActive ? AppColors.primary : (isOwned ? AppColors.surfaceHover : rarityColor.withOpacity(0.3)),
+            width: 1.0,
+          ),
+          boxShadow: isActive ? [BoxShadow(color: AppColors.primary.withOpacity(0.1), blurRadius: 20)] : (isIconic ? [BoxShadow(color: rarityColor.withOpacity(0.1), blurRadius: 20)] : null),
+        ),
+        child: Column(
         children: [
           Expanded(
             child: Stack(
@@ -225,7 +232,7 @@ class _AvatarCardUHD extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(6), boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 4)]),
-                      child: const Text('ÉQUIPÉ', style: TextStyle(color: AppColors.background, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                      child: const Text('EQUIPPED', style: TextStyle(color: AppColors.background, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
                     ),
                   ),
               ],
@@ -244,14 +251,14 @@ class _AvatarCardUHD extends StatelessWidget {
                 else if (isActive)
                   const Text('ACTUAL AVATAR', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: AppColors.primary, letterSpacing: 1.5))
                 else
-                  Text('POSSÉDÉ', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: AppColors.mutedForeground.withOpacity(0.7), letterSpacing: 1)),
+                  Text('OWNED', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: AppColors.mutedForeground.withOpacity(0.7), letterSpacing: 1)),
               ],
             ),
           ),
         ],
       ),
-    ).animate(onPlay: (c) => isIconic || isActive ? c.repeat() : null)
-     .shimmer(duration: isIconic ? 1.5.seconds : 3.seconds, delay: isIconic ? 500.ms : 2.seconds, color: rarityColor.withOpacity(0.2));
+    ),
+    );
   }
 }
 

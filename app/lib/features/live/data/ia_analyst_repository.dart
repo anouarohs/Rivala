@@ -30,12 +30,13 @@ final iaAnalystRepositoryProvider = Provider<IAAnalystRepository>((ref) {
 });
 
 /// World Cup 2026 Ready: Unified tactical analysis provider
-final iaAnalysisProvider = FutureProvider.family<Map<String, dynamic>, Map<String, dynamic>>((ref, params) {
+/// Takes matchId as String for proper equality comparison
+final iaAnalysisProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, matchId) {
   return ref.watch(iaAnalystRepositoryProvider).getTacticalAnalysis(
-    matchId: params['matchId'] as String,
-    homeTeam: params['homeTeam'] as String,
-    awayTeam: params['awayTeam'] as String,
-    currentScore: params['currentScore'] as String,
-    minute: params['minute'] as int,
+    matchId: matchId,
+    homeTeam: '',
+    awayTeam: '',
+    currentScore: '0-0',
+    minute: 0,
   );
 });

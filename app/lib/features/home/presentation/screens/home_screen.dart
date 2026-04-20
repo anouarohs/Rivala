@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/match_card.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
@@ -84,9 +85,6 @@ class HomeScreen extends ConsumerWidget {
             const SliverToBoxAdapter(
               child: _MiniGameBanner(),
             ),
-            const SliverToBoxAdapter(
-              child: _WheelBanner(),
-            ),
 
             // Hero Banner
             const SliverToBoxAdapter(
@@ -111,7 +109,7 @@ class HomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SectionHeader(
-                        title: '🔴  ' + 'home.live_section'.tr(),
+                        '🔴  ' + 'home.live_section'.tr(),
                         trailing: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
@@ -174,7 +172,7 @@ class HomeScreen extends ConsumerWidget {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SectionHeader(title: dateKey),
+                          SectionHeader(dateKey),
                           ...dayMatches.map((m) => MatchCard(
                                 match: m,
                                 onTap: () => _openDetail(context, m.id),
@@ -233,59 +231,92 @@ class _RivalaAppBar extends ConsumerWidget {
     final liveMatchesAsync = ref.watch(watchLiveMatchesProvider);
     final hasLive = liveMatchesAsync.valueOrNull?.isNotEmpty ?? false;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-      child: Row(
-        children: [
-          Row(
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 20, 12, 10),
+          decoration: BoxDecoration(
+            color: AppColors.background.withOpacity(0.85),
+            border: Border(
+              bottom: BorderSide(color: Colors.white.withOpacity(0.05)),
+            ),
+          ),
+          child: Row(
             children: [
-              const Text(
-                'RIVALA',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 4,
-                  color: AppColors.primary,
-                  fontFamily: 'SpaceGrotesk',
-                ),
+              // Logo
+              Row(
+                children: [
+                  RivalaLogo(size: 22, showTagline: false),
+                  if (hasLive) ...[
+                    const SizedBox(width: 10),
+                    _LiveBadge(),
+                  ],
+                ],
               ),
-              if (hasLive) ...[
-                const SizedBox(width: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.redAccent.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: Colors.redAccent.withOpacity(0.3)),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
-                      ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1.5.seconds, color: Colors.white),
-                      const SizedBox(width: 6),
-                      const Text(
-                        'LIVE',
-                        style: TextStyle(color: Colors.redAccent, fontSize: 9, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
-                      ),
-                    ],
-                  ),
-                ).animate().fadeIn().slideX(begin: -0.2),
-              ],
+              const Spacer(),
+              // Coin balance chip
+              _CoinBalanceChip(balance: balance),
+              const SizedBox(width: 6),
+              // Notification bell
+              IconButton(
+                icon: const Icon(
+                  Icons.notifications_outlined,
+                  color: AppColors.mutedForeground,
+                  size: 22,
+                ),
+                onPressed: () {},
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              ),
             ],
           ),
-          const Spacer(),
-          _CoinBalanceChip(balance: balance),
-          const SizedBox(width: 8),
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined, color: AppColors.foreground),
-            onPressed: () {},
+        ),
+      ),
+    );
+  }
+}
+
+class _LiveBadge extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.loss.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: AppColors.loss.withOpacity(0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(
+              color: AppColors.loss,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: AppColors.loss.withOpacity(0.6), blurRadius: 4),
+              ],
+            ),
+          )
+              .animate(onPlay: (c) => c.repeat())
+              .fade(begin: 0.4, end: 1.0, duration: 900.ms),
+          const SizedBox(width: 5),
+          const Text(
+            'LIVE',
+            style: TextStyle(
+              color: AppColors.loss,
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              fontFamily: 'JetBrainsMono',
+              letterSpacing: 0.8,
+            ),
           ),
         ],
       ),
-    );
+    ).animate().fadeIn().slideX(begin: -0.15);
   }
 }
 
@@ -295,38 +326,51 @@ class _CoinBalanceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.1),
+    return GestureDetector(
+      onTap: () => context.push('/store'),
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withOpacity(0.2)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.toll_outlined, color: AppColors.primary, size: 16),
-          const SizedBox(width: 6),
-          AnimatedSwitcher(
-            duration: 300.ms,
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                position: Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero).animate(animation),
-                child: child,
-              ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withOpacity(0.10),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.warning.withOpacity(0.25)),
             ),
-            child: Text(
-              '$balance',
-              key: ValueKey(balance),
-              style: const TextStyle(
-                color: AppColors.foreground,
-                fontWeight: FontWeight.w900,
-                fontSize: 13,
-                fontFamily: 'JetBrainsMono',
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.bolt_rounded, color: AppColors.warning, size: 15),
+                const SizedBox(width: 5),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.4),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: Text(
+                    '$balance',
+                    key: ValueKey(balance),
+                    style: const TextStyle(
+                      color: AppColors.warning,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      fontFamily: 'JetBrainsMono',
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -435,7 +479,7 @@ class _CountryWarSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionHeader(
-              title: '📊  ' + 'home.country_war'.tr(),
+              '📊  ' + 'home.country_war'.tr(),
               trailing: Text(
                 'home.weekly_ranking'.tr().toUpperCase(),
                 style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'JetBrainsMono'),
@@ -550,13 +594,20 @@ class _CountryWarItem extends StatelessWidget {
 
   String _getCountryName(String code) {
     final names = {
-      'MA': 'Maroc',
-      'DZ': 'Algérie',
+      'MA': 'Morocco',
+      'DZ': 'Algeria',
       'FR': 'France',
-      'TN': 'Tunisie',
-      'SA': 'Arabie S.',
-      'EG': 'Égypte',
+      'TN': 'Tunisia',
+      'SA': 'Saudi Arabia',
+      'EG': 'Egypt',
       'QA': 'Qatar',
+      'GB': 'England',
+      'ES': 'Spain',
+      'DE': 'Germany',
+      'IT': 'Italy',
+      'PT': 'Portugal',
+      'BR': 'Brazil',
+      'AR': 'Argentina',
     };
     return names[code.toUpperCase()] ?? code.toUpperCase();
   }
@@ -599,156 +650,109 @@ class _MiniGameBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.push('/missions/shootout'),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        height: 120,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF0D47A1), AppColors.primary],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: _MiniGameTile(
+              icon: Icons.sports_soccer_rounded,
+              title: 'SHOOTOUT',
+              subtitle: '5 shots · Win coins',
+              color: AppColors.primary,
+              onTap: () => context.push('/missions/shootout'),
+            ),
           ),
-          boxShadow: [
-            BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8)),
-          ],
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -20,
-              bottom: -20,
-              child: Opacity(
-                opacity: 0.2,
-                child: const Icon(Icons.sports_soccer, size: 140, color: Colors.white),
-              ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _MiniGameTile(
+              icon: Icons.rotate_right_rounded,
+              title: 'RIVAL WHEEL',
+              subtitle: 'Spin · Win 1000 coins',
+              color: AppColors.neonPurple,
+              onTap: () => context.push('/missions/wheel'),
             ),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          'SHOOTOUT UHD',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'SpaceGrotesk',
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Win up to 75 coins!'.toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.play_arrow_rounded, color: AppColors.primary, size: 30),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 3.seconds, color: Colors.white10),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _WheelBanner extends StatelessWidget {
-  const _WheelBanner();
+class _MiniGameTile extends StatelessWidget {
+  const _MiniGameTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => context.push('/missions/wheel'),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        height: 120,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF004D40), Color(0xFF00BFA5)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(color: const Color(0xFF00BFA5).withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8)),
-          ],
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -30,
-              top: -30,
-              child: Opacity(
-                opacity: 0.15,
-                child: Transform.rotate(
-                  angle: math.pi / 4,
-                  child: const Icon(Icons.blur_circular, size: 180, color: Colors.white),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          'THE RIVAL WHEEL',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'SpaceGrotesk',
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Win 1000 coins every 72h!'.toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.auto_awesome, color: Color(0xFF00BFA5), size: 30),
-                  ),
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.surface2.withOpacity(0.75),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: color.withOpacity(0.25)),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  color.withOpacity(0.08),
+                  Colors.transparent,
                 ],
               ),
             ),
-          ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: color, size: 20),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: AppColors.foreground,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'SpaceGrotesk',
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-      ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 4.seconds, color: Colors.white10),
+      ),
     );
   }
 }

@@ -8,15 +8,12 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/services.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/core/providers/supabase_provider.dart';
-import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/referral_card.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
-
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -203,18 +200,44 @@ class _UHDStatsGrid extends ConsumerWidget {
 
     return Row(
       children: [
-        Expanded(child: _StatBox(label: 'COINS', value: '$balance', icon: Icons.toll, color: Colors.amber)),
-        const SizedBox(width: 12),
-        Expanded(child: _StatBox(label: 'XP', value: '${profile?.xp ?? 0}', icon: Icons.bolt, color: Colors.blue)),
-        const SizedBox(width: 12),
-        Expanded(child: _StatBox(label: 'RANK', value: '#${profile?.globalRank ?? '—'}', icon: Icons.emoji_events, color: AppColors.primary)),
+        Expanded(
+          child: _StatBox(
+            label: 'COINS',
+            value: '$balance',
+            icon: Icons.bolt_rounded,
+            color: AppColors.warning,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _StatBox(
+            label: 'XP',
+            value: '${profile?.xp ?? 0}',
+            icon: Icons.star_rounded,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _StatBox(
+            label: 'RANK',
+            value: '#${profile?.globalRank ?? '—'}',
+            icon: Icons.emoji_events_rounded,
+            color: AppColors.divElite,
+          ),
+        ),
       ],
     );
   }
 }
 
 class _StatBox extends StatelessWidget {
-  const _StatBox({required this.label, required this.value, required this.icon, required this.color});
+  const _StatBox({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
   final String label;
   final String value;
   final IconData icon;
@@ -222,24 +245,49 @@ class _StatBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ArenaCard(
-      padding: const EdgeInsets.all(16),
-      borderColor: color,
-      glowColor: color.withOpacity(0.05),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 18, fontFamily: 'JetBrainsMono'),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+          decoration: BoxDecoration(
+            color: AppColors.surface2.withOpacity(0.72),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: color.withOpacity(0.25)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [color.withOpacity(0.07), Colors.transparent],
+            ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'JetBrainsMono'),
+          child: Column(
+            children: [
+              Icon(icon, color: color, size: 18),
+              const SizedBox(height: 7),
+              Text(
+                value,
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 17,
+                  fontFamily: 'JetBrainsMono',
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'JetBrainsMono',
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -250,7 +298,7 @@ class _ActionListUHD extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       children: [
-        _ActionTileUHD(icon: Icons.emoji_events, label: 'CLASSEMENT MONDIAL', onTap: () => context.push('/leaderboard'), isPremium: true),
+        _ActionTileUHD(icon: Icons.emoji_events, label: 'GLOBAL LEADERBOARD', onTap: () => context.push('/leaderboard'), isPremium: true),
         _ActionTileUHD(icon: Icons.track_changes, label: 'MISSIONS & OBJECTIVES', onTap: () => context.push('/missions')),
         _ActionTileUHD(icon: Icons.history, label: 'PREDICTION HISTORY', onTap: () {}),
         _ActionTileUHD(icon: Icons.face_outlined, label: 'AVATAR SHOP', onTap: () => context.push('/store'), isPremium: true),

@@ -52,7 +52,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
                 ),
               )
             : Text(
-                isFollowed ? 'Suivi' : 'Suivre',
+                isFollowed ? 'FOLLOWING' : 'FOLLOW',
                 style: TextStyle(
                   fontSize: widget.isFullWidth ? 14 : 12,
                   fontWeight: FontWeight.w800,
@@ -88,7 +88,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: ${e.toString()}')),
+          SnackBar(content: Text('Error: ${e.toString()}')),
         );
       }
     } finally {

@@ -1,9 +1,11 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/features/missions/data/shootout_repository.dart';
 import 'package:rivala/features/auth/data/auth_notifier.dart';
@@ -77,7 +79,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
         _showResultOverlay(result);
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
     } finally {
       setState(() {
         _isLoading = false;
@@ -122,7 +124,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
             ElevatedButton(
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15)),
-              child: const Text('CONTINUER', style: TextStyle(color: AppColors.background, fontWeight: FontWeight.bold)),
+              child: const Text('CONTINUE', style: TextStyle(color: AppColors.background, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -147,19 +149,39 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
             ).animate().blur(begin: const Offset(0, 0), end: const Offset(5, 5), duration: 1.seconds),
           ),
           
-          Container(color: Colors.black45),
+          // 2. FootballFieldPattern overlay
+          const Positioned.fill(
+            child: FootballFieldPattern(
+              opacity: 0.08,
+              color: AppColors.primary,
+            ),
+          ),
+          
+          // 3. Gradient overlay
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.surface2.withOpacity(0.3),
+                  AppColors.background.withOpacity(0.7),
+                ],
+              ),
+            ),
+          ),
 
-          // 2. The Goal (High-Def Frame)
+          // 4. The Goal (High-Def Frame)
           _buildGoalArea(),
 
-          // 3. Goalkeeper (Animated)
+          // 5. Goalkeeper (Animated)
           _buildGoalkeeper(),
 
-          // 4. The Ball (Interactive)
+          // 6. The Ball (Interactive)
           if (!_isShooting) _buildBallInteractive(),
           if (_isShooting) _buildBallAnimated(),
 
-          // 5. HUD (Stats & Coins)
+          // 7. HUD (Stats & Coins)
           _buildHUD(statsAsync),
 
           // Back Button
@@ -182,17 +204,8 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
       left: 20,
       right: 20,
       height: 250,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.white70, width: 4),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(8),
-            topRight: Radius.circular(8),
-          ),
-          boxShadow: [
-            BoxShadow(color: AppColors.primary.withOpacity(0.2), blurRadius: 40, spreadRadius: 10),
-          ],
-        ),
+      child: CustomPaint(
+        painter: _GoalPainter(),
       ),
     );
   }
@@ -280,7 +293,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
       child: Column(
         children: [
           const Text(
-            'TIR AU BUT UHD',
+            'SHOOTOUT',
             style: TextStyle(
               color: Colors.white,
               fontSize: 28,
@@ -299,15 +312,62 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
                 border: Border.all(color: AppColors.primary.withOpacity(0.5)),
               ),
               child: Text(
-                'TIRS GRATUITS : ${stats.freeShotsToday}/5',
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                'FREE SHOTS: ${stats.freeShotsToday}/5',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'JetBrainsMono',
+                ),
               ),
             ),
-            loading: () => const Text('Chargement...', style: TextStyle(color: Colors.white70)),
+            loading: () => const Text('Loading...', style: TextStyle(color: Colors.white70)),
             error: (_, __) => const SizedBox.shrink(),
           ) ?? const SizedBox.shrink(),
         ],
       ),
     );
   }
+}
+
+
+// ─── Goal Painter (Football-Authentic Design) ────────────────────────────────
+
+class _GoalPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Outer posts
+    final postPaint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 4
+      ..style = PaintingStyle.stroke;
+    
+    // Draw goal frame
+    final goalRect = Rect.fromLTWH(0, 0, size.width, size.height);
+    canvas.drawRect(goalRect, postPaint);
+    
+    // Net pattern
+    final netPaint = Paint()
+      ..color = Colors.white.withOpacity(0.08)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    
+    // Vertical lines
+    for (double x = 0; x <= size.width; x += 20) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), netPaint);
+    }
+    
+    // Horizontal lines
+    for (double y = 0; y <= size.height; y += 20) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), netPaint);
+    }
+    
+    // Glow effect
+    final glowPaint = Paint()
+      ..color = AppColors.primary.withOpacity(0.15)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
+    canvas.drawRect(goalRect, glowPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

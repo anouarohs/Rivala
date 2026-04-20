@@ -93,12 +93,16 @@ class _BoosterPackCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final color = _getPackColor(pack.rarity);
 
-    return ArenaCard(
-      padding: EdgeInsets.zero,
+    return GestureDetector(
       onTap: () => _openPack(context, ref, pack),
-      borderColor: color.withOpacity(0.4),
-      glowColor: color.withOpacity(0.05),
-      child: Row(
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface2.withOpacity(0.75),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withOpacity(0.4), width: 1.0),
+          boxShadow: [BoxShadow(color: color.withOpacity(0.05), blurRadius: 20)],
+        ),
+        child: Row(
         children: [
           // Pack Image / Icon
           Container(
@@ -156,7 +160,8 @@ class _BoosterPackCard extends ConsumerWidget {
           ),
         ],
       ),
-    ).animate().shimmer(duration: 4.seconds, color: color.withOpacity(0.1));
+    ),
+  );
   }
 
   Color _getPackColor(String rarity) {

@@ -1,10 +1,9 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/core/utils/performance_utils.dart';
 import 'follow_button.dart';
 
 class TipsterCard extends StatelessWidget {
@@ -14,46 +13,140 @@ class TipsterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isElite = tipster.isVerified || (tipster.winRateLifetime ?? 0) >= 0.75;
+    final isVerified = tipster.isVerified;
+    final winRate = tipster.winRateLifetime ?? 0;
+    final isElite = isVerified || winRate >= 0.75;
 
-    return ArenaCard(
-      margin: const EdgeInsets.only(bottom: 16),
-      onTap: onTap ?? () => context.push('/predict/tipster/${tipster.userId}', extra: tipster),
-      borderColor: isElite ? AppColors.primary.withOpacity(0.5) : AppColors.surfaceHover,
-      glowColor: isElite ? AppColors.primary.withOpacity(0.1) : null,
-      child: Column(
-        children: [
-          _buildHeader(context, isElite),
-          const SizedBox(height: 16),
-          _buildBody(),
-          const SizedBox(height: 20),
-          _buildFooter(),
-        ],
+    final borderColor = isElite
+        ? AppColors.divElite.withOpacity(0.6)
+        : Colors.white.withOpacity(0.07);
+    final glowColor = isElite ? AppColors.divElite.withOpacity(0.12) : null;
+
+    return GestureDetector(
+      onTap: onTap ??
+          () => context.push(
+                '/predict/tipster/${tipster.userId}',
+                extra: tipster,
+              ),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            if (glowColor != null)
+              BoxShadow(
+                color: glowColor,
+                blurRadius: 24,
+                spreadRadius: -4,
+              ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.28),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.surface2.withOpacity(0.75),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: borderColor, width: 1.0),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withOpacity(isElite ? 0.06 : 0.03),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+              child: Column(
+                children: [
+                  _buildHeader(isElite),
+                  const SizedBox(height: 16),
+                  _buildStats(),
+                  const SizedBox(height: 14),
+                  _buildWLDRow(),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
-    ).animate(onPlay: (c) => isElite ? c.repeat() : null).shimmer(duration: 3.seconds, delay: 2.seconds, color: AppColors.primary.withOpacity(0.15));
+    )
+        .animate()
+        .fadeIn(duration: 350.ms)
+        .slideY(begin: 0.04, end: 0, duration: 350.ms, curve: Curves.easeOutCubic);
   }
 
-  Widget _buildHeader(BuildContext context, bool isElite) {
+  Widget _buildHeader(bool isElite) {
     return Row(
       children: [
-        _AvatarUHD(tipster: tipster, size: 50, isElite: isElite),
+        _Avatar(tipster: tipster, isElite: isElite),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                tipster.displayName.toUpperCase(),
-                style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'SpaceGrotesk', letterSpacing: 0.5),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      tipster.displayName.toUpperCase(),
+                      style: const TextStyle(
+                        color: AppColors.foreground,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        fontFamily: 'SpaceGrotesk',
+                        letterSpacing: 0.3,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (tipster.isVerified)
+                    Container(
+                      margin: const EdgeInsets.only(left: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.divElite.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                            color: AppColors.divElite.withOpacity(0.4)),
+                      ),
+                      child: const Text(
+                        'VERIFIED',
+                        style: TextStyle(
+                          color: AppColors.divElite,
+                          fontSize: 7,
+                          fontWeight: FontWeight.w900,
+                          fontFamily: 'JetBrainsMono',
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Row(
                 children: [
                   Text(tipster.flag, style: const TextStyle(fontSize: 12)),
                   const SizedBox(width: 6),
                   Text(
                     tipster.roleLabel.toUpperCase(),
-                    style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono', letterSpacing: 1),
+                    style: const TextStyle(
+                      color: AppColors.mutedForeground,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'JetBrainsMono',
+                      letterSpacing: 1,
+                    ),
                   ),
                 ],
               ),
@@ -65,61 +158,132 @@ class TipsterCard extends StatelessWidget {
     );
   }
 
-  Widget _buildBody() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        _FUTStatUHD(label: 'WIN RATE', value: tipster.winRateDisplay, color: AppColors.profit),
-        _buildDivider(),
-        _FUTStatUHD(label: 'PICKS', value: '${tipster.totalPicks}', color: AppColors.foreground),
-        _buildDivider(),
-        _FUTStatUHD(label: 'STREAK', value: '🔥 ${tipster.currentStreak}', color: AppColors.warning),
-      ],
-    );
-  }
-
-  Widget _buildFooter() {
+  Widget _buildStats() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(color: Colors.white.withOpacity(0.03), borderRadius: BorderRadius.circular(12)),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.03),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withOpacity(0.04)),
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          const Text('RECENTS', style: TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.5, fontFamily: 'JetBrainsMono')),
-          _WLDRowUHD(history: 'WWLWWW'),
+          _Stat(
+            label: 'WIN RATE',
+            value: tipster.winRateDisplay,
+            color: AppColors.profit,
+          ),
+          _Divider(),
+          _Stat(
+            label: 'PICKS',
+            value: '${tipster.totalPicks}',
+            color: AppColors.foreground,
+          ),
+          _Divider(),
+          _Stat(
+            label: 'STREAK',
+            value: '🔥 ${tipster.currentStreak}',
+            color: AppColors.warning,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildDivider() => Container(width: 1, height: 24, color: Colors.white.withOpacity(0.05));
+  Widget _buildWLDRow() {
+    // Use real history from tipster if available, fallback to placeholder
+    final history = tipster.recentForm ?? 'WWLWWWDWWL';
+    return Row(
+      children: [
+        const Text(
+          'FORM',
+          style: TextStyle(
+            color: AppColors.mutedForeground,
+            fontSize: 8,
+            fontWeight: FontWeight.w900,
+            fontFamily: 'JetBrainsMono',
+            letterSpacing: 1.5,
+          ),
+        ),
+        const SizedBox(width: 10),
+        ...history.split('').take(10).map((char) {
+          final color = switch (char) {
+            'W' => AppColors.profit,
+            'L' => AppColors.loss,
+            _ => AppColors.warning,
+          };
+          return Padding(
+            padding: const EdgeInsets.only(right: 3),
+            child: Text(
+              char,
+              style: TextStyle(
+                color: color,
+                fontFamily: 'JetBrainsMono',
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
 }
 
-class _AvatarUHD extends StatelessWidget {
-  const _AvatarUHD({required this.tipster, required this.size, required this.isElite});
+// ─── Avatar ───────────────────────────────────────────────────────────────────
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.tipster, required this.isElite});
   final TipsterProfile tipster;
-  final double size;
   final bool isElite;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: size,
-      height: size,
+      width: 52,
+      height: 52,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: isElite ? AppColors.primary : AppColors.surfaceHover, width: 2),
-        boxShadow: isElite ? [BoxShadow(color: AppColors.primary.withOpacity(0.2), blurRadius: 10)] : null,
+        border: Border.all(
+          color: isElite ? AppColors.divElite : Colors.white.withOpacity(0.12),
+          width: isElite ? 2 : 1.5,
+        ),
+        boxShadow: isElite
+            ? [
+                BoxShadow(
+                  color: AppColors.divElite.withOpacity(0.25),
+                  blurRadius: 12,
+                )
+              ]
+            : null,
       ),
       child: ClipOval(
-        child: tipster.avatarUrl != null ? Image.network(tipster.avatarUrl!, fit: BoxFit.cover) : Container(color: AppColors.surface3, child: Center(child: Text(tipster.displayName[0], style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold)))),
+        child: tipster.avatarUrl != null
+            ? Image.network(tipster.avatarUrl!, fit: BoxFit.cover)
+            : Container(
+                color: AppColors.surface3,
+                child: Center(
+                  child: Text(
+                    tipster.displayName[0].toUpperCase(),
+                    style: const TextStyle(
+                      color: AppColors.foreground,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                      fontFamily: 'SpaceGrotesk',
+                    ),
+                  ),
+                ),
+              ),
       ),
     );
   }
 }
 
-class _FUTStatUHD extends StatelessWidget {
-  const _FUTStatUHD({required this.label, required this.value, required this.color});
+// ─── Stat column ──────────────────────────────────────────────────────────────
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value, required this.color});
   final String label;
   final String value;
   final Color color;
@@ -128,31 +292,66 @@ class _FUTStatUHD extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: 1)),
-        const SizedBox(height: 6),
-        Text(value, style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.mutedForeground,
+            fontSize: 8,
+            fontWeight: FontWeight.w700,
+            fontFamily: 'JetBrainsMono',
+            letterSpacing: 1,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          value,
+          style: TextStyle(
+            color: color,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            fontFamily: 'JetBrainsMono',
+          ),
+        ),
       ],
     );
   }
 }
 
-class _WLDRowUHD extends StatelessWidget {
-  const _WLDRowUHD({required this.history});
-  final String history;
-
+class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: history.split('').map((char) {
-        final color = char == 'W' ? AppColors.profit : (char == 'L' ? AppColors.loss : AppColors.warning);
-        return Container(
-          margin: const EdgeInsets.only(left: 4),
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds, delay: 1.seconds);
-      }).toList(),
+    return Container(
+      width: 1,
+      height: 28,
+      color: Colors.white.withOpacity(0.06),
     );
   }
+}
+
+// ─── Standalone W/L/D builder (reusable) ─────────────────────────────────────
+
+/// Use this anywhere a W/L/D record needs to be displayed.
+Widget buildWLDRecord(String record) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: record.split('').map((char) {
+      final color = switch (char) {
+        'W' => AppColors.profit,
+        'L' => AppColors.loss,
+        _ => AppColors.warning,
+      };
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1.5),
+        child: Text(
+          char,
+          style: TextStyle(
+            color: color,
+            fontFamily: 'JetBrainsMono',
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
+        ),
+      );
+    }).toList(),
+  );
 }

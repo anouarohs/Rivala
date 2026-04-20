@@ -41,6 +41,7 @@ class TipsterProfile {
     this.xp,
     // Computed at query time
     required this.isFollowedByMe,
+    this.recentForm,
   });
 
   final String userId;
@@ -85,6 +86,9 @@ class TipsterProfile {
 
   // Not in DB, computed at query time
   final bool isFollowedByMe;
+
+  // Recent form string e.g. "WWLWWWDWWL" — derived from picks history
+  final String? recentForm;
 
   // ── Computed ──────────────────────────────────────────────────────────────
 
@@ -199,6 +203,7 @@ class TipsterProfile {
       division: profile['division'] as String?,
       xp: profile['xp'] as int?,
       isFollowedByMe: isFollowedByMe,
+      recentForm: json['recent_form'] as String?,
     );
   }
 
@@ -206,6 +211,7 @@ class TipsterProfile {
     bool? isFollowedByMe,
     int? followersCount,
     String? avatarId,
+    String? recentForm,
   }) {
     return TipsterProfile(
       userId: userId,
@@ -242,6 +248,7 @@ class TipsterProfile {
       division: division,
       xp: xp,
       isFollowedByMe: isFollowedByMe ?? this.isFollowedByMe,
+      recentForm: recentForm ?? this.recentForm,
     );
   }
 }

@@ -1308,7 +1308,10 @@ class _ConfirmButton extends StatelessWidget {
       width: double.infinity,
       height: 52,
       child: ElevatedButton(
-        onPressed: disabled ? null : onConfirm,
+        onPressed: disabled ? null : () {
+          HapticFeedback.mediumImpact();
+          onConfirm();
+        },
         style: ElevatedButton.styleFrom(
           backgroundColor: isLocked
               ? AppColors.surfaceHover

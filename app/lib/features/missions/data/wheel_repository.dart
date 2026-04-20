@@ -61,7 +61,7 @@ class WheelRepository {
     final response = await _client.functions.invoke('wheel-engine');
 
     if (response.status != 200) {
-      throw Exception('Erreur serveur: ${response.data}');
+      throw Exception('Server error: ${response.data}');
     }
 
     return WheelSpinResult.fromJson(response.data as Map<String, dynamic>);

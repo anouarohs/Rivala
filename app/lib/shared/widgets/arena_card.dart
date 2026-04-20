@@ -3,8 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
-/// A premium, UHD card widget with glassmorphism and metallic borders.
-/// Serves as the base for Missions, Shop Items, and Tipster cards.
+/// Rivala premium glass card — iOS 26 liquid glass aesthetic.
+/// Three levels of depth via [level] param.
+enum ArenaCardLevel {
+  /// Subtle — cards on top of backgrounds
+  subtle,
+  /// Standard — default ArenaCard, modals
+  standard,
+  /// Heavy — BottomSheet, full-screen overlays
+  heavy,
+}
+
 class ArenaCard extends StatelessWidget {
   const ArenaCard({
     super.key,
@@ -16,7 +25,10 @@ class ArenaCard extends StatelessWidget {
     this.width,
     this.onTap,
     this.margin,
-    this.blur = 10.0,
+    this.blur = 12.0,
+    this.level = ArenaCardLevel.standard,
+    this.borderRadius,
+    this.animate = true,
   });
 
   final Widget child;
@@ -28,47 +40,97 @@ class ArenaCard extends StatelessWidget {
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? margin;
   final double blur;
+  final ArenaCardLevel level;
+  final double? borderRadius;
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBorderColor = borderColor ?? AppColors.surfaceHover;
-    final effectiveGlowColor = glowColor ?? effectiveBorderColor.withOpacity(0.1);
+    final radius = borderRadius ??
+        switch (level) {
+          ArenaCardLevel.subtle => 16.0,
+          ArenaCardLevel.standard => 20.0,
+          ArenaCardLevel.heavy => 24.0,
+        };
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: margin,
-        height: height,
-        width: width,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: effectiveGlowColor,
-              blurRadius: 20,
-              spreadRadius: -2,
+    final bgOpacity = switch (level) {
+      ArenaCardLevel.subtle => 0.55,
+      ArenaCardLevel.standard => 0.72,
+      ArenaCardLevel.heavy => 0.90,
+    };
+
+    final borderWidth = switch (level) {
+      ArenaCardLevel.subtle => 1.0,
+      ArenaCardLevel.standard => 1.0,
+      ArenaCardLevel.heavy => 1.0,
+    };
+
+    final effectiveBorder = borderColor ?? Colors.white.withOpacity(0.07);
+    final effectiveGlow = glowColor;
+
+    Widget card = ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: AppColors.surface2.withOpacity(bgOpacity),
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(
+              color: effectiveBorder,
+              width: borderWidth,
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-            child: Container(
-              padding: padding,
-              decoration: BoxDecoration(
-                color: AppColors.surface2.withOpacity(0.6),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: effectiveBorderColor.withOpacity(0.3),
-                  width: 1.5,
-                ),
-              ),
-              child: child,
+            // Specular highlight — top edge catches "light"
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withOpacity(0.04),
+                Colors.transparent,
+                Colors.transparent,
+              ],
+              stops: const [0.0, 0.3, 1.0],
             ),
           ),
+          child: child,
         ),
-      ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.05, end: 0),
+      ),
     );
+
+    Widget container = Container(
+      margin: margin,
+      height: height,
+      width: width,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: [
+          if (effectiveGlow != null)
+            BoxShadow(
+              color: effectiveGlow,
+              blurRadius: 24,
+              spreadRadius: -4,
+            ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.25),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: card,
+    );
+
+    if (onTap != null) {
+      container = GestureDetector(onTap: onTap, child: container);
+    }
+
+    if (animate) {
+      return container
+          .animate()
+          .fadeIn(duration: 350.ms)
+          .slideY(begin: 0.04, end: 0, duration: 350.ms, curve: Curves.easeOutCubic);
+    }
+    return container;
   }
 }

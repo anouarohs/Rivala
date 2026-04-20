@@ -1,108 +1,122 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
-/// Rivala brand icon + wordmark widget
-/// Implements the "Double-R Mirror" concept for UHD branding (P27.5)
+/// Rivala brand logo — wordmark "RIVALA" with a football dot above the R.
+/// Replaces the old double-R mirror concept entirely.
 class RivalaLogo extends StatelessWidget {
   const RivalaLogo({
-    super.key, 
-    this.showTagline = true,
-    this.size = 40,
+    super.key,
+    this.size = 32,
+    this.color,
+    this.showTagline = false,
+    // Legacy compat params — ignored
     this.isSmall = false,
   });
 
-  final bool showTagline;
   final double size;
+  final Color? color;
+  final bool showTagline;
   final bool isSmall;
 
   @override
   Widget build(BuildContext context) {
-    if (isSmall) {
-      return _buildDoubleRICON(size * 0.8);
-    }
+    final logoColor = color ?? AppColors.primary;
+    final ballSize = size * 0.22;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildDoubleRICON(size),
-        const SizedBox(height: 16),
-        Text(
-          'RIVALA',
-          style: TextStyle(
-            fontFamily: 'SpaceGrotesk',
-            fontSize: size,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 4,
-            color: AppColors.foreground,
-          ),
-        ),
-        if (showTagline) ...[
-          const SizedBox(height: 8),
-          Container(
-            width: size * 3,
-            height: 1.5,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary.withOpacity(0),
-                  AppColors.primary,
-                  AppColors.accent,
-                  AppColors.accent.withOpacity(0),
-                ],
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Text(
+              'RIVALA',
+              style: TextStyle(
+                fontFamily: 'SpaceGrotesk',
+                fontSize: size,
+                fontWeight: FontWeight.w700,
+                color: logoColor,
+                letterSpacing: size * 0.04,
+                height: 1.0,
               ),
             ),
-          ),
-          const SizedBox(height: 12),
+            Positioned(
+              top: -(ballSize * 1.1),
+              left: size * 0.04,
+              child: _FootballDot(size: ballSize, color: logoColor),
+            ),
+          ],
+        ),
+        if (showTagline) ...[
+          const SizedBox(height: 6),
           Text(
-            'FOOTBALL • LIVE • RIVALS',
+            'FOOTBALL · LIVE · RIVALS',
             style: TextStyle(
               fontFamily: 'JetBrainsMono',
-              fontSize: size * 0.25,
+              fontSize: size * 0.24,
               fontWeight: FontWeight.w600,
-              letterSpacing: 2,
-              color: AppColors.mutedForeground,
+              color: logoColor.withOpacity(0.55),
+              letterSpacing: size * 0.06,
             ),
           ),
         ],
       ],
     );
   }
+}
 
-  Widget _buildDoubleRICON(double size) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        // Mirrored R (Left)
-        Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.001)
-            ..rotateY(math.pi),
-          child: Text(
-            'R',
-            style: TextStyle(
-              fontFamily: 'SpaceGrotesk',
-              fontSize: size * 1.5,
-              fontWeight: FontWeight.w900,
-              color: AppColors.primary,
-            ),
-          ),
-        ),
-        // Normal R (Right)
-        Padding(
-          padding: EdgeInsets.only(left: size * 0.6),
-          child: Text(
-            'R',
-            style: TextStyle(
-              fontFamily: 'SpaceGrotesk',
-              fontSize: size * 1.5,
-              fontWeight: FontWeight.w900,
-              color: AppColors.accent,
-            ),
-          ),
-        ),
-      ],
+class _FootballDot extends StatelessWidget {
+  const _FootballDot({required this.size, required this.color});
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _FootballPainter(color: color)),
     );
   }
+}
+
+class _FootballPainter extends CustomPainter {
+  const _FootballPainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+
+    final fillPaint = Paint()
+      ..color = color.withOpacity(0.15)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius * 0.85, fillPaint);
+
+    final circlePaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.12;
+    canvas.drawCircle(center, radius * 0.85, circlePaint);
+
+    final patchPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius * 0.22, patchPaint);
+
+    final patchRadius = radius * 0.10;
+    final patchDist = radius * 0.52;
+    for (int i = 0; i < 5; i++) {
+      final angle = (i * 72 - 90) * math.pi / 180;
+      final px = center.dx + patchDist * math.cos(angle);
+      final py = center.dy + patchDist * math.sin(angle);
+      canvas.drawCircle(Offset(px, py), patchRadius, patchPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FootballPainter old) => old.color != color;
 }

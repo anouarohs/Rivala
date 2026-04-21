@@ -56,9 +56,9 @@ class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProvid
         height: widget.height,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: AppColors.surface.withOpacity(0.3),
+          color: AppColors.surface.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.surfaceHover.withOpacity(0.5)),
+          border: Border.all(color: AppColors.surfaceHover.withValues(alpha: 0.5)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -105,7 +105,7 @@ class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProvid
               child: Text(
                 'LIVE SECTOR SCAN...'.toUpperCase(),
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha: 0.3),
                   fontSize: 7,
                   fontWeight: FontWeight.w900,
                   fontFamily: 'JetBrainsMono',
@@ -127,7 +127,7 @@ class _ArenaMapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.04)
+      ..color = Colors.white.withValues(alpha: 0.04)
       ..style = PaintingStyle.fill;
 
     // 1. Draw Stylized Dotted World Map
@@ -179,7 +179,7 @@ class _ArenaMapPainter extends CustomPainter {
         center: Alignment.center,
         startAngle: angle - 0.5,
         endAngle: angle,
-        colors: [Colors.transparent, AppColors.primary.withOpacity(0.15)],
+        colors: [Colors.transparent, AppColors.primary.withValues(alpha: 0.15)],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.fill;
 
@@ -187,7 +187,7 @@ class _ArenaMapPainter extends CustomPainter {
     
     // Sweep line
     final lineEnd = Offset(center.dx + radius * math.cos(angle), center.dy + radius * math.sin(angle));
-    canvas.drawLine(center, lineEnd, Paint()..color = AppColors.primary.withOpacity(0.2)..strokeWidth = 1.5);
+    canvas.drawLine(center, lineEnd, Paint()..color = AppColors.primary.withValues(alpha: 0.2)..strokeWidth = 1.5);
   }
 
   void _drawPing(Canvas canvas, Offset pos, double heat) {
@@ -195,14 +195,15 @@ class _ArenaMapPainter extends CustomPainter {
     final double opacity = (1.0 - ((pulseValue * 2) % 1.0)).clamp(0.0, 1.0);
 
     final pingPaint = Paint()
-      ..color = AppColors.primary.withOpacity(opacity * 0.3 * heat)
+      ..color = AppColors.primary.withValues(alpha: opacity * 0.3 * heat)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
 
     canvas.drawCircle(pos, pingRadius, pingPaint);
-    canvas.drawCircle(pos, 3, Paint()..color = AppColors.primary.withOpacity(0.8 * heat));
+    canvas.drawCircle(pos, 3, Paint()..color = AppColors.primary.withValues(alpha: 0.8 * heat));
   }
 
   @override
   bool shouldRepaint(covariant _ArenaMapPainter oldDelegate) => true;
 }
+

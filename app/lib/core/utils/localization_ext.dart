@@ -45,3 +45,4 @@ extension LocalizationContext on BuildContext {
     return room.nameEn ?? room.scope ?? '';
   }
 }
+

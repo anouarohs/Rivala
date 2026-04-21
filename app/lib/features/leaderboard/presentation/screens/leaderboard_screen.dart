@@ -419,3 +419,4 @@ class _LeaderboardTile extends StatelessWidget {
         .slideX(begin: 0.05, end: 0);
   }
 }
+

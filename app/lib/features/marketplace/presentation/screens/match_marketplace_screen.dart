@@ -98,7 +98,7 @@ class _MarketStatsBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return ArenaCard(
       padding: const EdgeInsets.all(24),
-      borderColor: AppColors.primary.withOpacity(0.3),
+      borderColor: AppColors.primary.withValues(alpha: 0.3),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -182,9 +182,9 @@ class _MatchMarketCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: AppColors.surface3.withOpacity(0.5),
+                color: AppColors.surface3.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
               ),
               child: Column(
                 children: [
@@ -209,3 +209,4 @@ class _MatchMarketCard extends StatelessWidget {
     return 100 / val;
   }
 }
+

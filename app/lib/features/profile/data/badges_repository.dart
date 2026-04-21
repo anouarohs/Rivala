@@ -68,3 +68,4 @@ final badgesRepositoryProvider = Provider<BadgesRepository>((ref) {
 final userBadgesProvider = FutureProvider.family<List<RivalaBadge>, String>((ref, userId) {
   return ref.watch(badgesRepositoryProvider).getAllBadgesWithStatus(userId);
 });
+

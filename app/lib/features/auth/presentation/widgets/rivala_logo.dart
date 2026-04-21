@@ -57,7 +57,7 @@ class RivalaLogo extends StatelessWidget {
               fontFamily: 'JetBrainsMono',
               fontSize: size * 0.24,
               fontWeight: FontWeight.w600,
-              color: logoColor.withOpacity(0.55),
+              color: logoColor.withValues(alpha: 0.55),
               letterSpacing: size * 0.06,
             ),
           ),
@@ -92,7 +92,7 @@ class _FootballPainter extends CustomPainter {
     final radius = size.width / 2;
 
     final fillPaint = Paint()
-      ..color = color.withOpacity(0.15)
+      ..color = color.withValues(alpha: 0.15)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, radius * 0.85, fillPaint);
 
@@ -120,3 +120,4 @@ class _FootballPainter extends CustomPainter {
   @override
   bool shouldRepaint(_FootballPainter old) => old.color != color;
 }
+

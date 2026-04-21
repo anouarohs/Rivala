@@ -123,3 +123,4 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with Singl
     );
   }
 }
+

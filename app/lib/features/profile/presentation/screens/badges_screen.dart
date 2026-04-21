@@ -27,7 +27,7 @@ class BadgesScreen extends ConsumerWidget {
         flexibleSpace: ClipRect(
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(color: AppColors.background.withOpacity(0.5)),
+            child: Container(color: AppColors.background.withValues(alpha: 0.5)),
           ),
         ),
         leading: IconButton(
@@ -194,9 +194,9 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: AppColors.background.withOpacity(0.8),
+          color: AppColors.background.withValues(alpha: 0.8),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-          border: Border.all(color: Colors.white.withOpacity(0.1)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -209,9 +209,9 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
               height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: color.withOpacity(0.1),
+                color: color.withValues(alpha: 0.1),
                 boxShadow: [
-                  BoxShadow(color: color.withOpacity(0.2), blurRadius: 40, spreadRadius: 10),
+                  BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 40, spreadRadius: 10),
                 ],
               ),
               child: Center(
@@ -227,9 +227,9 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.2),
+                color: color.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color.withOpacity(0.5)),
+                border: Border.all(color: color.withValues(alpha: 0.5)),
               ),
               child: Text(
                 badge.rarity.toUpperCase(),
@@ -262,3 +262,4 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
     );
   }
 }
+

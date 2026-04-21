@@ -93,7 +93,7 @@ class _PodiumPedestal extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
-                    colors: [color.withOpacity(0.2), Colors.transparent],
+                    colors: [color.withValues(alpha: 0.2), Colors.transparent],
                   ),
                 ),
               ).animate(onPlay: (c) => c.repeat()).scale(duration: 2.seconds, begin: const Offset(0.8, 0.8), curve: Curves.easeInOut),
@@ -111,7 +111,7 @@ class _PodiumPedestal extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: color,
                   borderRadius: BorderRadius.circular(20),
-                  boxShadow: [BoxShadow(color: color.withOpacity(0.5), blurRadius: 10)],
+                  boxShadow: [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10)],
                 ),
                 child: Text(
                   '#$rank',
@@ -137,14 +137,14 @@ class _PodiumPedestal extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                color.withOpacity(0.4),
-                color.withOpacity(0.05),
+                color.withValues(alpha: 0.4),
+                color.withValues(alpha: 0.05),
               ],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            border: Border.all(color: color.withOpacity(0.3), width: 1),
+            border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -179,3 +179,4 @@ class _PodiumPedestal extends StatelessWidget {
     );
   }
 }
+

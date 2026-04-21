@@ -15,3 +15,4 @@ class MatchHotspot {
   final double heatLevel;
   final bool isLive;
 }
+

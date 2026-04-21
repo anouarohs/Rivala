@@ -255,3 +255,4 @@ final pastTournamentsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) {
   return ref.watch(tipsterRepositoryProvider).getPastTournaments();
 });
+

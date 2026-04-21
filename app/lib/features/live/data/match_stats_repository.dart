@@ -53,3 +53,4 @@ final matchStatsRepositoryProvider = Provider<MatchStatsRepository>((ref) {
 final matchStatsProvider = FutureProvider.family<MatchStats, String>((ref, matchId) {
   return ref.watch(matchStatsRepositoryProvider).getMatchStats(matchId);
 });
+

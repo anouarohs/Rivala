@@ -102,10 +102,10 @@ class _CardMesh extends StatelessWidget {
       height: 220,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color.withOpacity(0.3), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             blurRadius: 40,
             spreadRadius: -10,
           ),
@@ -121,8 +121,8 @@ class _CardMesh extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      AppColors.background.withOpacity(0.8),
-                      AppColors.surface.withOpacity(0.95),
+                      AppColors.background.withValues(alpha: 0.8),
+                      AppColors.surface.withValues(alpha: 0.95),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -149,7 +149,7 @@ class _CardMesh extends StatelessWidget {
                       Text(
                         'ARENA PASS v1.0'.toUpperCase(),
                         style: TextStyle(
-                          color: color.withOpacity(0.6),
+                          color: color.withValues(alpha: 0.6),
                           fontSize: 10,
                           fontWeight: FontWeight.w900,
                           fontFamily: 'JetBrainsMono',
@@ -215,11 +215,11 @@ class _HolographicOverlay extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Colors.white.withOpacity(0.0),
-            color.withOpacity(0.05),
-            Colors.white.withOpacity(0.1),
-            color.withOpacity(0.05),
-            Colors.white.withOpacity(0.0),
+            Colors.white.withValues(alpha: 0.0),
+            color.withValues(alpha: 0.05),
+            Colors.white.withValues(alpha: 0.1),
+            color.withValues(alpha: 0.05),
+            Colors.white.withValues(alpha: 0.0),
           ],
           stops: const [0.0, 0.4, 0.5, 0.6, 1.0],
           begin: Alignment.topLeft,
@@ -242,7 +242,7 @@ class _LogoBadge extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: AppColors.background,
-        border: Border.all(color: color.withOpacity(0.5)),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Center(
         child: Icon(Icons.star_rounded, color: color, size: 18),
@@ -250,3 +250,4 @@ class _LogoBadge extends StatelessWidget {
     );
   }
 }
+

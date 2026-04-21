@@ -27,10 +27,10 @@ class MatchTimelineWidget extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    AppColors.primary.withOpacity(0),
-                    AppColors.primary.withOpacity(0.3),
-                    AppColors.primary.withOpacity(0.3),
-                    AppColors.primary.withOpacity(0),
+                    AppColors.primary.withValues(alpha: 0),
+                    AppColors.primary.withValues(alpha: 0.3),
+                    AppColors.primary.withValues(alpha: 0.3),
+                    AppColors.primary.withValues(alpha: 0),
                   ],
                 ),
               ),
@@ -95,8 +95,8 @@ class _TimelineNode extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.background,
               shape: BoxShape.circle,
-              border: Border.all(color: _getEventColor(event.type).withOpacity(0.5), width: 1.5),
-              boxShadow: [BoxShadow(color: _getEventColor(event.type).withOpacity(0.2), blurRadius: 10)],
+              border: Border.all(color: _getEventColor(event.type).withValues(alpha: 0.5), width: 1.5),
+              boxShadow: [BoxShadow(color: _getEventColor(event.type).withValues(alpha: 0.2), blurRadius: 10)],
             ),
             child: Icon(_getEventIcon(event.type), color: _getEventColor(event.type), size: 14),
           ),
@@ -166,3 +166,4 @@ class _EventDetails extends StatelessWidget {
     );
   }
 }
+

@@ -40,3 +40,4 @@ final iaAnalysisProvider = FutureProvider.family<Map<String, dynamic>, String>((
     minute: 0,
   );
 });
+

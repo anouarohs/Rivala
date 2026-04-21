@@ -39,3 +39,4 @@ class PerformanceUtils {
     return max + 20;
   }
 }
+

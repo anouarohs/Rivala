@@ -43,3 +43,4 @@ class OnboardingState {
 
 final onboardingStateProvider =
     StateProvider<OnboardingState>((ref) => const OnboardingState());
+

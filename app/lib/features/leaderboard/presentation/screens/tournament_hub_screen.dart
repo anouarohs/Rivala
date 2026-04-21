@@ -71,7 +71,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
               height: 400,
               decoration: BoxDecoration(
                 gradient: RadialGradient(
-                  colors: [AppColors.primary.withOpacity(0.15), Colors.transparent],
+                  colors: [AppColors.primary.withValues(alpha: 0.15), Colors.transparent],
                   radius: 1.2,
                 ),
               ),
@@ -253,14 +253,14 @@ class _PrizeCard extends StatelessWidget {
       width: 180,
       margin: const EdgeInsets.symmetric(horizontal: 8),
       child: ArenaCard(
-        borderColor: color.withOpacity(0.3),
-        glowColor: color.withOpacity(0.05),
+        borderColor: color.withValues(alpha: 0.3),
+        glowColor: color.withValues(alpha: 0.05),
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
               child: Text(rank, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
             ),
             const SizedBox(height: 20),
@@ -300,3 +300,4 @@ class _HubTimerSeparator extends StatelessWidget {
     );
   }
 }
+

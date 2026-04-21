@@ -78,3 +78,4 @@ final appHealthProvider =
     StateNotifierProvider<AppHealthService, AppHealthState>((ref) {
   return AppHealthService(ref.watch(supabaseClientProvider));
 });
+

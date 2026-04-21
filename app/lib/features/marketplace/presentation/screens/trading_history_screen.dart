@@ -85,9 +85,9 @@ class _TradeHistoryItem extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: (isProfit ? Colors.green : Colors.red).withOpacity(0.1),
+                    color: (isProfit ? Colors.green : Colors.red).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: (isProfit ? Colors.green : Colors.red).withOpacity(0.3)),
+                    border: Border.all(color: (isProfit ? Colors.green : Colors.red).withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     '${isProfit ? "+" : ""}${pnl.toStringAsFixed(0)} Ҝ',
@@ -126,3 +126,4 @@ class _HistoryStat extends StatelessWidget {
     );
   }
 }
+

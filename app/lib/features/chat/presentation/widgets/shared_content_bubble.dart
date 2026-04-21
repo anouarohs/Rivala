@@ -31,7 +31,7 @@ class _SharedTradeCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: ArenaCard(
         padding: const EdgeInsets.all(16),
-        borderColor: AppColors.primary.withOpacity(0.4),
+        borderColor: AppColors.primary.withValues(alpha: 0.4),
         onTap: () {
            final matchId = metadata['match_id'];
            if (matchId != null) context.push('/marketplace/match/$matchId');
@@ -68,7 +68,7 @@ class _SharedTradeCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 6),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
+                color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: const Text('VIEW MARKET', style: TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w900)),
@@ -91,7 +91,7 @@ class _SharedPredictionCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: ArenaCard(
         padding: const EdgeInsets.all(16),
-        borderColor: Colors.blue.withOpacity(0.4),
+        borderColor: Colors.blue.withValues(alpha: 0.4),
         onTap: () {
            final matchId = metadata['match_id'];
            if (matchId != null) context.push('/match/$matchId');
@@ -144,3 +144,4 @@ class _MiniStat extends StatelessWidget {
     );
   }
 }
+

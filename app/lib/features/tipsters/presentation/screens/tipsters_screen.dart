@@ -344,3 +344,4 @@ class _TipstersErrorState extends StatelessWidget {
     );
   }
 }
+

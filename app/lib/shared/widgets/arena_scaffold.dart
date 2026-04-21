@@ -70,3 +70,4 @@ class ArenaScaffold extends StatelessWidget {
     );
   }
 }
+

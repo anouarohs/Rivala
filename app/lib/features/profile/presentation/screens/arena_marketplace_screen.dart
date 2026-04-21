@@ -97,10 +97,10 @@ class _BoosterPackCard extends ConsumerWidget {
       onTap: () => _openPack(context, ref, pack),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface2.withOpacity(0.75),
+          color: AppColors.surface2.withValues(alpha: 0.75),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withOpacity(0.4), width: 1.0),
-          boxShadow: [BoxShadow(color: color.withOpacity(0.05), blurRadius: 20)],
+          border: Border.all(color: color.withValues(alpha: 0.4), width: 1.0),
+          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.05), blurRadius: 20)],
         ),
         child: Row(
         children: [
@@ -109,7 +109,7 @@ class _BoosterPackCard extends ConsumerWidget {
             width: 120,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [color.withOpacity(0.2), Colors.transparent],
+                colors: [color.withValues(alpha: 0.2), Colors.transparent],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -140,7 +140,7 @@ class _BoosterPackCard extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     pack.description,
-                    style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 11),
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
                     maxLines: 2,
                   ),
                   const Spacer(),
@@ -175,7 +175,7 @@ class _BoosterPackCard extends ConsumerWidget {
   Future<void> _openPack(BuildContext context, WidgetRef ref, BoosterPack pack) async {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.95),
+      barrierColor: Colors.black.withValues(alpha: 0.95),
       builder: (context) => PackOpeningDialog(pack: pack),
     );
   }
@@ -211,7 +211,7 @@ class _LimitedItemCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.account_circle, size: 48, color: avatar.auraColor.withOpacity(0.5)),
+          Icon(Icons.account_circle, size: 48, color: avatar.auraColor.withValues(alpha: 0.5)),
           const SizedBox(height: 12),
           Text(avatar.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(height: 8),
@@ -259,7 +259,7 @@ class _MarketTabItem extends ConsumerWidget {
             height: 2,
             decoration: BoxDecoration(
               color: isActive ? AppColors.primary : Colors.transparent,
-              boxShadow: isActive ? [BoxShadow(color: AppColors.primary.withOpacity(0.5), blurRadius: 4)] : null,
+              boxShadow: isActive ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 4)] : null,
             ),
           ),
         ],
@@ -280,7 +280,7 @@ class _MarketCoinChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface2,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -296,3 +296,4 @@ class _MarketCoinChip extends StatelessWidget {
     );
   }
 }
+

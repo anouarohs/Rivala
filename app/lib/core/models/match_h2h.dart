@@ -21,3 +21,4 @@ class MatchH2H {
   double get awayWinRate => totalMatches == 0 ? 0 : awayWins / totalMatches;
   double get drawRate => totalMatches == 0 ? 0 : draws / totalMatches;
 }
+

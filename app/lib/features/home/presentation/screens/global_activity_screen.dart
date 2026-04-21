@@ -54,7 +54,7 @@ class GlobalActivityScreen extends ConsumerWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Colors.transparent, AppColors.background.withOpacity(0.9), AppColors.background],
+                      colors: [Colors.transparent, AppColors.background.withValues(alpha: 0.9), AppColors.background],
                       stops: const [0, 0.1, 0.2],
                     ),
                   ),
@@ -76,7 +76,7 @@ class GlobalActivityScreen extends ConsumerWidget {
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(color: AppColors.loss.withOpacity(0.1), borderRadius: BorderRadius.circular(4)),
+                            decoration: BoxDecoration(color: AppColors.loss.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                             child: const Text('LIVE SCAN', style: TextStyle(color: AppColors.loss, fontSize: 8, fontWeight: FontWeight.w900)),
                           ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
                         ],
@@ -158,7 +158,7 @@ class _ActivityIndicator extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
       child: Center(
         child: Stack(
           alignment: Alignment.center,
@@ -167,7 +167,7 @@ class _ActivityIndicator extends StatelessWidget {
             Container(
               width: 20,
               height: 20,
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color.withOpacity(0.3))),
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color.withValues(alpha: 0.3))),
             ).animate(onPlay: (c) => c.repeat()).scale(duration: 2.seconds, end: const Offset(1.5, 1.5)).fadeOut(),
           ],
         ),
@@ -175,3 +175,4 @@ class _ActivityIndicator extends StatelessWidget {
     );
   }
 }
+

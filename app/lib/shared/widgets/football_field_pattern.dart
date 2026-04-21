@@ -30,7 +30,7 @@ class _FieldPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = lineColor.withOpacity(opacity)
+      ..color = lineColor.withValues(alpha: opacity)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
 
@@ -50,7 +50,7 @@ class _FieldPainter extends CustomPainter {
 
     // Draw subtle pitch lines (center circle and midline)
     final pitchPaint = Paint()
-      ..color = lineColor.withOpacity(opacity * 1.5)
+      ..color = lineColor.withValues(alpha: opacity * 1.5)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
@@ -86,3 +86,4 @@ class _FieldPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+

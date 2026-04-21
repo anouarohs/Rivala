@@ -125,9 +125,9 @@ class _HistoryBubble extends StatelessWidget {
       height: 28,
       margin: const EdgeInsets.only(right: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         shape: BoxShape.circle,
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Center(
         child: Text(
@@ -138,3 +138,4 @@ class _HistoryBubble extends StatelessWidget {
     ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack);
   }
 }
+

@@ -50,7 +50,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
         flexibleSpace: ClipRect(
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(color: AppColors.background.withOpacity(0.5)),
+            child: Container(color: AppColors.background.withValues(alpha: 0.5)),
           ),
         ),
         leading: IconButton(
@@ -106,7 +106,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.primary.withOpacity(0.5), width: 2),
+              border: Border.all(color: AppColors.primary.withValues(alpha: 0.5), width: 2),
             ),
             child: CircleAvatar(
               radius: 46,
@@ -137,9 +137,9 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: _getDivisionColor(tipster.division ?? 'rookie').withOpacity(0.1),
+              color: _getDivisionColor(tipster.division ?? 'rookie').withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _getDivisionColor(tipster.division ?? 'rookie').withOpacity(0.3)),
+              border: Border.all(color: _getDivisionColor(tipster.division ?? 'rookie').withValues(alpha: 0.3)),
             ),
             child: Text(
               tipster.divisionLabel.toUpperCase(),
@@ -158,9 +158,9 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
         child: Row(
           children: [
             Expanded(child: _StatisticTile(label: 'ROI 30D', value: tipster.roiDisplay, color: AppColors.primary)),
-            VerticalDivider(color: Colors.white.withOpacity(0.1), width: 1, indent: 10, endIndent: 10),
+            VerticalDivider(color: Colors.white.withValues(alpha: 0.1), width: 1, indent: 10, endIndent: 10),
             Expanded(child: _StatisticTile(label: 'WIN RATE', value: tipster.winRateDisplay, color: AppColors.profit)),
-            VerticalDivider(color: Colors.white.withOpacity(0.1), width: 1, indent: 10, endIndent: 10),
+            VerticalDivider(color: Colors.white.withValues(alpha: 0.1), width: 1, indent: 10, endIndent: 10),
             Expanded(child: _StatisticTile(label: 'FOLLOWERS', value: '${tipster.followersCount}', color: Colors.blueAccent)),
           ],
         ),
@@ -176,7 +176,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
           // 1. Profit Analysis
           ArenaCard(
             padding: const EdgeInsets.all(20),
-            borderColor: AppColors.primary.withOpacity(0.2),
+            borderColor: AppColors.primary.withValues(alpha: 0.2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -201,7 +201,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
           // 2. Consistency & Activity
           ArenaCard(
             padding: const EdgeInsets.all(20),
-            borderColor: Colors.blueAccent.withOpacity(0.1),
+            borderColor: Colors.blueAccent.withValues(alpha: 0.1),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -350,9 +350,9 @@ class _WLDRow extends StatelessWidget {
           width: 28,
           height: 28,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.05),
+            color: color.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: color.withOpacity(0.2), width: 1.5),
+            border: Border.all(color: color.withValues(alpha: 0.2), width: 1.5),
           ),
           alignment: Alignment.center,
           child: Text(
@@ -368,3 +368,4 @@ class _WLDRow extends StatelessWidget {
 final tipsterProfileProvider = FutureProvider.family<TipsterProfile?, String>((ref, userId) {
   return ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId);
 });
+

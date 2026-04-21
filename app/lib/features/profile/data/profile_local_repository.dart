@@ -41,3 +41,4 @@ final profileLocalRepositoryProvider = Provider<ProfileLocalRepository>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);
   return ProfileLocalRepository(prefs);
 });
+

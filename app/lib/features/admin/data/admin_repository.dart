@@ -28,3 +28,4 @@ class AdminRepository {
 final adminRepositoryProvider = Provider<AdminRepository>((ref) {
   return AdminRepository(ref.watch(supabaseClientProvider));
 });
+

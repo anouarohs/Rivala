@@ -672,3 +672,4 @@ final chatRoomNotifierProvider = StateNotifierProvider.autoDispose
   final repo = ref.watch(chatRepositoryProvider);
   return ChatRoomNotifier(repo, roomId);
 });
+

@@ -96,7 +96,7 @@ class _DivisionStep extends StatelessWidget {
                   color: isReached ? color : AppColors.surface3,
                   border: isCurrent ? Border.all(color: Colors.white, width: 2) : null,
                   boxShadow: isCurrent ? [
-                    BoxShadow(color: color.withOpacity(0.5), blurRadius: 10, spreadRadius: 2)
+                    BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 2)
                   ] : null,
                 ),
                 child: Icon(
@@ -109,7 +109,7 @@ class _DivisionStep extends StatelessWidget {
                 Expanded(
                   child: Container(
                     width: 2,
-                    color: isReached ? color.withOpacity(0.3) : AppColors.surface3,
+                    color: isReached ? color.withValues(alpha: 0.3) : AppColors.surface3,
                   ),
                 ),
             ],
@@ -138,9 +138,9 @@ class _DivisionStep extends StatelessWidget {
                           margin: const EdgeInsetsDirectional.only(start: 12),
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: color.withOpacity(0.2),
+                            color: color.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: color.withOpacity(0.5)),
+                            border: Border.all(color: color.withValues(alpha: 0.5)),
                           ),
                           child: Text(
                             'profile.current_badge'.tr(),
@@ -153,7 +153,7 @@ class _DivisionStep extends StatelessWidget {
                   Text(
                     division['desc'] as String,
                     style: TextStyle(
-                      color: isReached ? AppColors.foreground : AppColors.mutedForeground.withOpacity(0.5),
+                      color: isReached ? AppColors.foreground : AppColors.mutedForeground.withValues(alpha: 0.5),
                       fontSize: 13,
                     ),
                   ),
@@ -161,7 +161,7 @@ class _DivisionStep extends StatelessWidget {
                   Text(
                     'profile.division_requirement'.tr(namedArgs: {'count': '${division['wins']}'}),
                     style: TextStyle(
-                      color: isReached ? color.withOpacity(0.7) : AppColors.mutedForeground.withOpacity(0.3),
+                      color: isReached ? color.withValues(alpha: 0.7) : AppColors.mutedForeground.withValues(alpha: 0.3),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -175,3 +175,4 @@ class _DivisionStep extends StatelessWidget {
     );
   }
 }
+

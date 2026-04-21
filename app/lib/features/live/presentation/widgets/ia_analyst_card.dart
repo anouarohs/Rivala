@@ -28,10 +28,10 @@ class IAAnalystCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surface2.withOpacity(0.75),
+        color: AppColors.surface2.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 1.0),
-        boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.05), blurRadius: 20)],
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 1.0),
+        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.05), blurRadius: 20)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,9 +106,9 @@ class _GeneratingBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.1),
+        color: AppColors.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.primary.withOpacity(isGenerating ? 0.6 : 0.2)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: isGenerating ? 0.6 : 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -187,9 +187,9 @@ class _MetricItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.05),
+        color: color.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.1)),
+        border: Border.all(color: color.withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,7 +197,7 @@ class _MetricItem extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: TextStyle(
-              color: color.withOpacity(0.7),
+              color: color.withValues(alpha: 0.7),
               fontSize: 8,
               fontWeight: FontWeight.bold,
               letterSpacing: 1,
@@ -218,3 +218,4 @@ class _MetricItem extends StatelessWidget {
     );
   }
 }
+

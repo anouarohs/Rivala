@@ -59,3 +59,4 @@ class RateLimitException extends AppException {
           'RATE_LIMIT',
         );
 }
+

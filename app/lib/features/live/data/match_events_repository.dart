@@ -56,3 +56,4 @@ final matchEventsRepositoryProvider = Provider<MatchEventsRepository>((ref) {
 final matchEventsProvider = FutureProvider.family<List<MatchEvent>, String>((ref, matchId) {
   return ref.watch(matchEventsRepositoryProvider).getMatchEvents(matchId);
 });
+

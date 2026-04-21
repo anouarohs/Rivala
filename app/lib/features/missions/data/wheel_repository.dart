@@ -75,3 +75,4 @@ final wheelRepositoryProvider = Provider<WheelRepository>((ref) {
 final wheelEligibilityProvider = FutureProvider.family<WheelEligibility, String>((ref, userId) {
   return ref.watch(wheelRepositoryProvider).getEligibility(userId);
 });
+

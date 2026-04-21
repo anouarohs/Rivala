@@ -98,3 +98,4 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
     }
   }
 }
+

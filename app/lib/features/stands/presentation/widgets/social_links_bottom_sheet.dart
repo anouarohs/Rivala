@@ -356,3 +356,4 @@ class _SocialLinkData {
   final String destinationType;
   final Color color;
 }
+

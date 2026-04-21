@@ -78,3 +78,4 @@ final standsRepositoryProvider = Provider<StandsRepository>((ref) {
 final activeStandsProvider = FutureProvider.family<List<Stand>, String>((ref, zone) {
   return ref.watch(standsRepositoryProvider).getActiveStands(zone);
 });
+

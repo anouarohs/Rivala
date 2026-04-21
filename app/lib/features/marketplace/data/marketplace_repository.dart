@@ -107,3 +107,4 @@ final tradeHistoryProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
 final tradeableMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
   return ref.watch(marketplaceRepositoryProvider).getTradeableMatches();
 });
+

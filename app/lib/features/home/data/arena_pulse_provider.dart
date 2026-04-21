@@ -24,3 +24,4 @@ final arenaPulseProvider = Provider<List<ArenaPulseEvent>>((ref) {
     ArenaPulseEvent(text: "TOP RIVAL DU JOUR : MOHAMED_PSG (#1 GLOBAL)", type: 'win', userAvatarId: 'gentleman_uk'),
   ];
 });
+

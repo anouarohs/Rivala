@@ -124,7 +124,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
     showGeneralDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.85),
+      barrierColor: Colors.black.withValues(alpha: 0.85),
       transitionDuration: const Duration(milliseconds: 400),
       pageBuilder: (context, anim1, anim2) => Center(
         child: BackdropFilter(
@@ -162,7 +162,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 20)],
+                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 20)],
                   ),
                   child: const Text('RÉCUPÉRER', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16)),
                 ),
@@ -221,7 +221,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary.withOpacity(0.2 + (0.3 * intensity)),
+                              color: AppColors.primary.withValues(alpha: 0.2 + (0.3 * intensity)),
                               blurRadius: 40 + (40 * intensity),
                               spreadRadius: 5 + (15 * intensity),
                             ),
@@ -242,7 +242,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: AppColors.primary.withOpacity(0.1 - (i * 0.03)),
+                              color: AppColors.primary.withValues(alpha: 0.1 - (i * 0.03)),
                               width: 2,
                             ),
                           ),
@@ -266,7 +266,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 15)],
+                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 15)],
                       gradient: const RadialGradient(
                         colors: [Colors.white, Color(0xFF90A4AE)],
                         stops: [0.3, 1.0],
@@ -372,7 +372,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
           const SizedBox(height: 8),
           Text(
             'TEST YOUR LUCK, CLAIM YOUR GLORY',
-            style: TextStyle(color: AppColors.primary.withOpacity(0.8), fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1),
+            style: TextStyle(color: AppColors.primary.withValues(alpha: 0.8), fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1),
           ).animate().fadeIn(delay: 400.ms),
         ],
       ),
@@ -390,7 +390,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
           borderRadius: BorderRadius.circular(40),
           gradient: const LinearGradient(colors: [Colors.white, Color(0xFFCFD8DC)]),
           boxShadow: [
-            BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 5)),
+            BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 20, offset: const Offset(0, 5)),
           ],
         ),
         child: _isLoading 
@@ -432,8 +432,8 @@ class WheelPainter extends CustomPainter {
       // 1. Segment Base with Gradient
       paint.shader = RadialGradient(
         colors: [
-          colors[i % colors.length].withOpacity(0.9),
-          colors[i % colors.length].withOpacity(0.6),
+          colors[i % colors.length].withValues(alpha: 0.9),
+          colors[i % colors.length].withValues(alpha: 0.6),
         ],
         center: Alignment.center,
         radius: 0.8,
@@ -443,14 +443,14 @@ class WheelPainter extends CustomPainter {
       
       // 2. Segment Highlights (Specular edge)
       final highlightPaint = Paint()
-        ..color = Colors.white.withOpacity(0.1)
+        ..color = Colors.white.withValues(alpha: 0.1)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1;
       canvas.drawArc(rect.deflate(2), startAngle, segmentAngle, true, highlightPaint);
 
       // 3. Segment Borders (Neon lines)
       final borderPaint = Paint()
-        ..color = i == 7 ? Colors.amber.withOpacity(0.5) : Colors.white.withOpacity(0.2)
+        ..color = i == 7 ? Colors.amber.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.2)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2;
       canvas.drawArc(rect, startAngle, segmentAngle, true, borderPaint);
@@ -481,7 +481,7 @@ class WheelPainter extends CustomPainter {
     );
     
     // Pin Glow
-    canvas.drawCircle(pinPos, 6, Paint()..color = Colors.white.withOpacity(0.2)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    canvas.drawCircle(pinPos, 6, Paint()..color = Colors.white.withValues(alpha: 0.2)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
     // Pin Core
     canvas.drawCircle(pinPos, 3, Paint()..color = Colors.white);
   }
@@ -501,7 +501,7 @@ class WheelPainter extends CustomPainter {
           fontWeight: FontWeight.w900,
           fontFamily: 'SpaceGrotesk',
           letterSpacing: 1,
-          shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 4)],
+          shadows: [Shadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 4)],
         ),
       ),
       textDirection: ui.TextDirection.ltr,
@@ -528,3 +528,4 @@ class WheelPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
+

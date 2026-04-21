@@ -13,7 +13,7 @@ class ArenaCupRewardDialog extends StatefulWidget {
     return showGeneralDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.9),
+      barrierColor: Colors.black.withValues(alpha: 0.9),
       transitionDuration: const Duration(milliseconds: 600),
       pageBuilder: (context, anim1, anim2) => const ArenaCupRewardDialog(),
     );
@@ -109,7 +109,7 @@ class _ArenaCupRewardDialogState extends State<ArenaCupRewardDialog> {
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 20)],
+                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 20)],
                   ),
                   child: const Text('CLAIM REWARD', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16)),
                 ),
@@ -134,10 +134,10 @@ class _RewardLootCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
       decoration: BoxDecoration(
-        color: AppColors.surface2.withOpacity(0.75),
+        color: AppColors.surface2.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.4), width: 1.5),
-        boxShadow: [BoxShadow(color: color.withOpacity(0.1), blurRadius: 16, spreadRadius: -4)],
+        border: Border.all(color: color.withValues(alpha: 0.4), width: 1.5),
+        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.1), blurRadius: 16, spreadRadius: -4)],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -154,3 +154,4 @@ class _RewardLootCard extends StatelessWidget {
     );
   }
 }
+

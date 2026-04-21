@@ -164,8 +164,8 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.surface2.withOpacity(0.3),
-                  AppColors.background.withOpacity(0.7),
+                  AppColors.surface2.withValues(alpha: 0.3),
+                  AppColors.background.withValues(alpha: 0.7),
                 ],
               ),
             ),
@@ -309,7 +309,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
               decoration: BoxDecoration(
                 color: Colors.black54,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.primary.withOpacity(0.5)),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
               ),
               child: Text(
                 'FREE SHOTS: ${stats.freeShotsToday}/5',
@@ -347,7 +347,7 @@ class _GoalPainter extends CustomPainter {
     
     // Net pattern
     final netPaint = Paint()
-      ..color = Colors.white.withOpacity(0.08)
+      ..color = Colors.white.withValues(alpha: 0.08)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     
@@ -363,7 +363,7 @@ class _GoalPainter extends CustomPainter {
     
     // Glow effect
     final glowPaint = Paint()
-      ..color = AppColors.primary.withOpacity(0.15)
+      ..color = AppColors.primary.withValues(alpha: 0.15)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
     canvas.drawRect(goalRect, glowPaint);
   }
@@ -371,3 +371,4 @@ class _GoalPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+

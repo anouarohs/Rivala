@@ -105,8 +105,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     begin: Alignment.centerRight,
                     end: Alignment.centerLeft,
                     colors: [
-                      AppColors.background.withOpacity(0),
-                      AppColors.background.withOpacity(0.75),
+                      AppColors.background.withValues(alpha: 0),
+                      AppColors.background.withValues(alpha: 0.75),
                     ],
                   ),
                 ),
@@ -250,20 +250,20 @@ class _SignInCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: AppColors.surface2.withOpacity(0.72),
+            color: AppColors.surface2.withValues(alpha: 0.72),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withOpacity(0.08)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Colors.white.withOpacity(0.05),
+                Colors.white.withValues(alpha: 0.05),
                 Colors.transparent,
               ],
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.3),
+                color: Colors.black.withValues(alpha: 0.3),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
@@ -306,10 +306,10 @@ class _SignInCard extends StatelessWidget {
                   ),
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: AppColors.surface3.withOpacity(0.8),
+                    fillColor: AppColors.surface3.withValues(alpha: 0.8),
                     hintText: 'your@email.com',
                     hintStyle: TextStyle(
-                      color: AppColors.mutedForeground.withOpacity(0.5),
+                      color: AppColors.mutedForeground.withValues(alpha: 0.5),
                       fontSize: 14,
                     ),
                     contentPadding: const EdgeInsets.symmetric(
@@ -319,13 +319,13 @@ class _SignInCard extends StatelessWidget {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide(
-                        color: Colors.white.withOpacity(0.07),
+                        color: Colors.white.withValues(alpha: 0.07),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide(
-                        color: Colors.white.withOpacity(0.07),
+                        color: Colors.white.withValues(alpha: 0.07),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -464,13 +464,13 @@ class _HeroStatCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color: AppColors.surface3.withOpacity(0.85),
+            color: AppColors.surface3.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(12),
             border: Border(
               left: BorderSide(color: color, width: 3),
-              top: BorderSide(color: Colors.white.withOpacity(0.05)),
-              right: BorderSide(color: Colors.white.withOpacity(0.03)),
-              bottom: BorderSide(color: Colors.black.withOpacity(0.2)),
+              top: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+              right: BorderSide(color: Colors.white.withValues(alpha: 0.03)),
+              bottom: BorderSide(color: Colors.black.withValues(alpha: 0.2)),
             ),
           ),
           child: Row(
@@ -482,7 +482,7 @@ class _HeroStatCard extends StatelessWidget {
                   color: color,
                   shape: BoxShape.circle,
                   boxShadow: [
-                    BoxShadow(color: color.withOpacity(0.5), blurRadius: 6),
+                    BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 6),
                   ],
                 ),
               ),
@@ -522,3 +522,4 @@ class _HeroStatCard extends StatelessWidget {
         .fadeIn(duration: 500.ms);
   }
 }
+

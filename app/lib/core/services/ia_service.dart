@@ -84,3 +84,4 @@ final iaServiceProvider = Provider<IAService>((ref) {
       ref.watch(featureFlagProvider('ia_analyst_real')).valueOrNull == 'true';
   return isReal ? SupabaseIAService(ref) : MockIAService();
 });
+

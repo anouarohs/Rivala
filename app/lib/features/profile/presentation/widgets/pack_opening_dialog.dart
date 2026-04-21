@@ -88,7 +88,7 @@ class _PackOpeningDialogState extends ConsumerState<PackOpeningDialog> with Tick
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           boxShadow: [
-                            BoxShadow(color: AppColors.primary.withOpacity(0.2), blurRadius: 100, spreadRadius: 20),
+                            BoxShadow(color: AppColors.primary.withValues(alpha: 0.2), blurRadius: 100, spreadRadius: 20),
                           ],
                         ),
                       ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(duration: 800.ms, begin: const Offset(0.8, 0.8)),
@@ -112,10 +112,10 @@ class _PackOpeningDialogState extends ConsumerState<PackOpeningDialog> with Tick
               ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white.withOpacity(0.1),
+                  backgroundColor: Colors.white.withValues(alpha: 0.1),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.white.withOpacity(0.1))),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30), side: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
                 ),
                 child: const Text('JOIN THE ARENA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
               ).animate().fadeIn(delay: 2.seconds),
@@ -146,7 +146,7 @@ class _ItemRevealSequence extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 boxShadow: [
-                  BoxShadow(color: avatar.auraColor.withOpacity(0.3), blurRadius: 150, spreadRadius: 30),
+                  BoxShadow(color: avatar.auraColor.withValues(alpha: 0.3), blurRadius: 150, spreadRadius: 30),
                 ],
               ),
             ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack, begin: const Offset(0, 0)),
@@ -158,8 +158,8 @@ class _ItemRevealSequence extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: avatar.auraColor.withOpacity(0.5), width: 2),
-                boxShadow: [BoxShadow(color: avatar.auraColor.withOpacity(0.1), blurRadius: 20)],
+                border: Border.all(color: avatar.auraColor.withValues(alpha: 0.5), width: 2),
+                boxShadow: [BoxShadow(color: avatar.auraColor.withValues(alpha: 0.1), blurRadius: 20)],
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -185,3 +185,4 @@ class _ItemRevealSequence extends StatelessWidget {
     );
   }
 }
+

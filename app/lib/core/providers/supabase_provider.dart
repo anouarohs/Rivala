@@ -118,3 +118,4 @@ final currentProfileStreamProvider =
       .eq('id', userId)
       .map((rows) => rows.isNotEmpty ? rows.first : null);
 });
+

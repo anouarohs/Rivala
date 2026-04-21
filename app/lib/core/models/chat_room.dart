@@ -72,3 +72,4 @@ class ChatRoom {
   /// lounge_tipsters has restricted write access
   bool get isLounge => scope == 'lounge_tipsters';
 }
+

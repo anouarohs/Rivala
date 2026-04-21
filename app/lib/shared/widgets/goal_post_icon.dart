@@ -79,7 +79,7 @@ class _GoalPostPainter extends CustomPainter {
     // 1. Live Ambient Aura (if live)
     if (isLive) {
       final auraPaint = Paint()
-        ..color = primaryColor.withOpacity(0.1 * glowFactor)
+        ..color = primaryColor.withValues(alpha: 0.1 * glowFactor)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
       canvas.drawCircle(Offset(w / 2, h / 2), w * 0.4, auraPaint);
     }
@@ -87,7 +87,7 @@ class _GoalPostPainter extends CustomPainter {
     // 2. Draw the NET (Crystalline, very thin)
     final netOpacity = isLive ? (0.15 + (0.1 * glowFactor)) : (0.08 + (0.04 * glowFactor));
     final netPaint = Paint()
-      ..color = Colors.white.withOpacity(netOpacity)
+      ..color = Colors.white.withValues(alpha: netOpacity)
       ..style = PaintingStyle.stroke
       ..strokeWidth = isLive ? 0.4 : 0.3;
 
@@ -116,9 +116,9 @@ class _GoalPostPainter extends CustomPainter {
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
         colors: [
-          primaryColor.withOpacity(0.8),
-          isLive ? Colors.red : Colors.white.withOpacity(0.9), // The "Spark"
-          accentColor.withOpacity(0.8),
+          primaryColor.withValues(alpha: 0.8),
+          isLive ? Colors.red : Colors.white.withValues(alpha: 0.9), // The "Spark"
+          accentColor.withValues(alpha: 0.8),
         ],
         stops: const [0.35, 0.5, 0.65],
       ).createShader(Rect.fromLTWH(0, 0, w, h))
@@ -136,7 +136,7 @@ class _GoalPostPainter extends CustomPainter {
     canvas.drawPath(
       polePath,
       Paint()
-        ..color = primaryColor.withOpacity(isLive ? (0.3 * glowFactor) : (0.15 * glowFactor))
+        ..color = primaryColor.withValues(alpha: isLive ? (0.3 * glowFactor) : (0.15 * glowFactor))
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4.0
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
@@ -146,7 +146,7 @@ class _GoalPostPainter extends CustomPainter {
     
     // 4. Draw a tiny "light catcher" dot at the corner
     final sparkPaint = Paint()
-      ..color = (isLive ? Colors.red : Colors.white).withOpacity(0.8 * glowFactor)
+      ..color = (isLive ? Colors.red : Colors.white).withValues(alpha: 0.8 * glowFactor)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1);
     canvas.drawCircle(Offset(w * 0.1, h * 0.1), 1.0, sparkPaint);
   }
@@ -155,3 +155,4 @@ class _GoalPostPainter extends CustomPainter {
   bool shouldRepaint(covariant _GoalPostPainter oldDelegate) => 
       oldDelegate.glowFactor != glowFactor || oldDelegate.isLive != isLive;
 }
+

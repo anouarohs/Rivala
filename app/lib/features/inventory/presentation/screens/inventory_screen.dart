@@ -68,7 +68,7 @@ class InventoryScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: (type == 'booster' ? Colors.blue : Colors.amber).withOpacity(0.1),
+                        color: (type == 'booster' ? Colors.blue : Colors.amber).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -116,3 +116,4 @@ class InventoryScreen extends ConsumerWidget {
     );
   }
 }
+

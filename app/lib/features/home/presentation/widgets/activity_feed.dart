@@ -115,8 +115,8 @@ class _ActivityItem extends StatelessWidget {
       margin: const EdgeInsets.only(right: 12),
       child: ArenaCard(
         padding: const EdgeInsets.all(12),
-        borderColor: color.withOpacity(0.3),
-        glowColor: color.withOpacity(0.05),
+        borderColor: color.withValues(alpha: 0.3),
+        glowColor: color.withValues(alpha: 0.05),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -126,7 +126,7 @@ class _ActivityItem extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   type.replaceAll('_', ' ').toUpperCase(),
-                  style: TextStyle(color: color.withOpacity(0.8), fontSize: 9, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+                  style: TextStyle(color: color.withValues(alpha: 0.8), fontSize: 9, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
                 ),
                 const Spacer(),
                 const Icon(Icons.bolt, color: Colors.white24, size: 14),
@@ -153,3 +153,4 @@ class _ActivityItem extends StatelessWidget {
     ).animate().fadeIn(delay: (100 * index).ms).slideX(begin: 0.2, curve: Curves.easeOutCubic);
   }
 }
+

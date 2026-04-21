@@ -1492,3 +1492,4 @@ String _formatNumber(int value) {
   final reversed = buffer.toString().split('').reversed.join();
   return value < 0 ? '-$reversed' : reversed;
 }
+

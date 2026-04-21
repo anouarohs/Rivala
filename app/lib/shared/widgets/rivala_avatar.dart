@@ -38,7 +38,7 @@ class RivalaAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.4),
+            color: AppColors.primary.withValues(alpha: 0.4),
             blurRadius: size * 0.4,
             spreadRadius: size * 0.1,
           ),
@@ -114,7 +114,7 @@ class RivalaAvatar extends StatelessWidget {
 
     switch (division.toLowerCase()) {
       case 'rookie':
-        frameColor = Colors.grey.withOpacity(0.5);
+        frameColor = Colors.grey.withValues(alpha: 0.5);
         break;
       case 'starter':
         frameColor = Colors.blueGrey.shade400;
@@ -154,7 +154,7 @@ class RivalaAvatar extends StatelessWidget {
         boxShadow: glowIntensity > 0
             ? [
                 BoxShadow(
-                  color: frameColor.withOpacity(0.3),
+                  color: frameColor.withValues(alpha: 0.3),
                   blurRadius: 10 * glowIntensity,
                   spreadRadius: 2 * glowIntensity,
                 )
@@ -191,3 +191,4 @@ class RivalaAvatar extends StatelessWidget {
 class CenterAlignment {
   static const Alignment center = Alignment.center;
 }
+

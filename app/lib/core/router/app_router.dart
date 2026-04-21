@@ -367,3 +367,4 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
     );
   }
 }
+

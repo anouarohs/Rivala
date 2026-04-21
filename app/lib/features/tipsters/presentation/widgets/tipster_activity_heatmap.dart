@@ -30,11 +30,11 @@ class _HeatmapSquare extends StatelessWidget {
   Widget build(BuildContext context) {
     Color color;
     if (level == 0) {
-      color = Colors.white.withOpacity(0.05);
+      color = Colors.white.withValues(alpha: 0.05);
     } else if (level < 2) {
-      color = AppColors.primary.withOpacity(0.2);
+      color = AppColors.primary.withValues(alpha: 0.2);
     } else if (level < 4) {
-      color = AppColors.primary.withOpacity(0.5);
+      color = AppColors.primary.withValues(alpha: 0.5);
     } else {
       color = AppColors.primary;
     }
@@ -49,3 +49,4 @@ class _HeatmapSquare extends StatelessWidget {
     );
   }
 }
+

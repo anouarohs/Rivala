@@ -55,10 +55,10 @@ class _ArenaTickerWidgetState extends ConsumerState<ArenaTickerWidget> {
       height: 30,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.05),
+        color: AppColors.primary.withValues(alpha: 0.05),
         border: Border(
-          top: BorderSide(color: AppColors.primary.withOpacity(0.1), width: 0.5),
-          bottom: BorderSide(color: AppColors.primary.withOpacity(0.1), width: 0.5),
+          top: BorderSide(color: AppColors.primary.withValues(alpha: 0.1), width: 0.5),
+          bottom: BorderSide(color: AppColors.primary.withValues(alpha: 0.1), width: 0.5),
         ),
       ),
       child: ListView.builder(
@@ -97,12 +97,12 @@ class _TickerItem extends StatelessWidget {
           Text(
             event.text,
             style: TextStyle(
-              color: isSocial ? AppColors.primary : AppColors.foreground.withOpacity(0.8),
+              color: isSocial ? AppColors.primary : AppColors.foreground.withValues(alpha: 0.8),
               fontSize: 9,
               fontWeight: FontWeight.w900,
               fontFamily: 'JetBrainsMono',
               letterSpacing: 1,
-              shadows: isSocial ? [Shadow(color: AppColors.primary.withOpacity(0.5), blurRadius: 4)] : null,
+              shadows: isSocial ? [Shadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 4)] : null,
             ),
           ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 3.seconds, delay: isSocial ? 0.ms : 10.seconds),
         ],
@@ -143,7 +143,7 @@ class _AvatarBubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 0.5),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 0.5),
         image: DecorationImage(
           image: AssetImage('assets/images/avatars/$avatarId.png'),
           fit: BoxFit.cover,
@@ -154,3 +154,4 @@ class _AvatarBubble extends StatelessWidget {
     ).animate().fadeIn().scale(duration: 400.ms, curve: Curves.easeOutBack);
   }
 }
+

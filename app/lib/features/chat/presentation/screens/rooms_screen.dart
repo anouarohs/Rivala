@@ -160,7 +160,7 @@ class _RoomTile extends StatelessWidget {
         onTap: () {
           context.push('/chat/${room.id}', extra: room);
         },
-        splashColor: AppColors.primary.withOpacity(0.08),
+        splashColor: AppColors.primary.withValues(alpha: 0.08),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: const BoxDecoration(
@@ -206,7 +206,7 @@ class _RoomTile extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: AppColors.warning.withOpacity(0.15),
+                              color: AppColors.warning.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: const Text(
@@ -316,3 +316,4 @@ class _OnlinePillState extends ConsumerState<_OnlinePill> {
     );
   }
 }
+

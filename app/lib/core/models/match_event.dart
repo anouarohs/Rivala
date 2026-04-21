@@ -45,3 +45,4 @@ class MatchEvent {
   final bool isHomeTeam;
   final String? description;
 }
+

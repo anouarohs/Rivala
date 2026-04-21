@@ -238,7 +238,7 @@ class _SellActionBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return ArenaCard(
       padding: const EdgeInsets.all(24),
-      borderColor: Colors.red.withOpacity(0.3),
+      borderColor: Colors.red.withValues(alpha: 0.3),
       child: Column(
         children: [
           const Text('CLOSE POSITION TO REALIZE PnL', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
@@ -316,7 +316,7 @@ class _OrderBook extends ConsumerWidget {
               LinearProgressIndicator(
                 value: pct,
                 backgroundColor: Colors.white10,
-                color: AppColors.primary.withOpacity(0.6),
+                color: AppColors.primary.withValues(alpha: 0.6),
                 minHeight: 4,
               ),
             ],
@@ -344,7 +344,7 @@ class _ActivePositionCard extends StatelessWidget {
     return Column(
       children: [
         ArenaCard(
-          borderColor: isProfit ? Colors.green.withOpacity(0.5) : Colors.red.withOpacity(0.5),
+          borderColor: isProfit ? Colors.green.withValues(alpha: 0.5) : Colors.red.withValues(alpha: 0.5),
           child: Column(
             children: [
               Row(
@@ -435,7 +435,7 @@ class _TradingChart extends StatelessWidget {
       height: 180,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.surface2.withOpacity(0.5),
+        color: AppColors.surface2.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white10),
       ),
@@ -477,3 +477,4 @@ extension StringExtension on String {
     return (this.length <= length) ? this : '${substring(0, length)}...';
   }
 }
+

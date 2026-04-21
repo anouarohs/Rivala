@@ -30,7 +30,7 @@ class AvatarShopScreen extends ConsumerWidget {
         flexibleSpace: ClipRect(
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(color: AppColors.background.withOpacity(0.5)),
+            child: Container(color: AppColors.background.withValues(alpha: 0.5)),
           ),
         ),
         title: Text(
@@ -55,9 +55,9 @@ class AvatarShopScreen extends ConsumerWidget {
       margin: const EdgeInsets.only(right: 16, top: 10, bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.surface.withOpacity(0.8),
+        color: AppColors.surface.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -171,7 +171,7 @@ class _AvatarCardUHD extends StatelessWidget {
       case 'rare': return AppColors.accent;
       case 'epic': return const Color(0xFF8B5CF6);
       case 'iconic': return const Color(0xFFFFD700);
-      default: return AppColors.mutedForeground.withOpacity(0.5);
+      default: return AppColors.mutedForeground.withValues(alpha: 0.5);
     }
   }
 
@@ -184,13 +184,13 @@ class _AvatarCardUHD extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface2.withOpacity(0.75),
+          color: AppColors.surface2.withValues(alpha: 0.75),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isActive ? AppColors.primary : (isOwned ? AppColors.surfaceHover : rarityColor.withOpacity(0.3)),
+            color: isActive ? AppColors.primary : (isOwned ? AppColors.surfaceHover : rarityColor.withValues(alpha: 0.3)),
             width: 1.0,
           ),
-          boxShadow: isActive ? [BoxShadow(color: AppColors.primary.withOpacity(0.1), blurRadius: 20)] : (isIconic ? [BoxShadow(color: rarityColor.withOpacity(0.1), blurRadius: 20)] : null),
+          boxShadow: isActive ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.1), blurRadius: 20)] : (isIconic ? [BoxShadow(color: rarityColor.withValues(alpha: 0.1), blurRadius: 20)] : null),
         ),
         child: Column(
         children: [
@@ -208,8 +208,8 @@ class _AvatarCardUHD extends StatelessWidget {
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 0.5, sigmaY: 0.5),
                         child: Container(
-                          color: Colors.black.withOpacity(0.1),
-                          child: Center(child: Icon(Icons.lock_outline, color: rarityColor.withOpacity(0.6), size: 24)),
+                          color: Colors.black.withValues(alpha: 0.1),
+                          child: Center(child: Icon(Icons.lock_outline, color: rarityColor.withValues(alpha: 0.6), size: 24)),
                         ),
                       ),
                     ),
@@ -220,7 +220,7 @@ class _AvatarCardUHD extends StatelessWidget {
                   right: 12,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: rarityColor.withOpacity(0.2), borderRadius: BorderRadius.circular(6), border: Border.all(color: rarityColor.withOpacity(0.4))),
+                    decoration: BoxDecoration(color: rarityColor.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(6), border: Border.all(color: rarityColor.withValues(alpha: 0.4))),
                     child: Text(avatar.rarity.toUpperCase(), style: TextStyle(color: rarityColor, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
                   ),
                 ),
@@ -231,7 +231,7 @@ class _AvatarCardUHD extends StatelessWidget {
                     left: 12,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(6), boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 4)]),
+                      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(6), boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 4)]),
                       child: const Text('EQUIPPED', style: TextStyle(color: AppColors.background, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
                     ),
                   ),
@@ -241,7 +241,7 @@ class _AvatarCardUHD extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
             width: double.infinity,
-            decoration: BoxDecoration(color: AppColors.surface.withOpacity(0.3), border: Border(top: BorderSide(color: Colors.white.withOpacity(0.05)))),
+            decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.3), border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.05)))),
             child: Column(
               children: [
                 Text(avatar.name.toUpperCase(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'SpaceGrotesk')),
@@ -251,7 +251,7 @@ class _AvatarCardUHD extends StatelessWidget {
                 else if (isActive)
                   const Text('ACTUAL AVATAR', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: AppColors.primary, letterSpacing: 1.5))
                 else
-                  Text('OWNED', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: AppColors.mutedForeground.withOpacity(0.7), letterSpacing: 1)),
+                  Text('OWNED', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: AppColors.mutedForeground.withValues(alpha: 0.7), letterSpacing: 1)),
               ],
             ),
           ),
@@ -283,3 +283,4 @@ class _PriceDisplay extends StatelessWidget {
 class MainValue {
   static const MainAxisAlignment center = MainAxisAlignment.center;
 }
+

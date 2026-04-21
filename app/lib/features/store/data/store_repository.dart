@@ -69,3 +69,4 @@ final userInventoryProvider =
   if (user == null) return [];
   return ref.watch(storeRepositoryProvider).getInventory(user.id);
 });
+

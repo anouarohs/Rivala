@@ -22,7 +22,7 @@ If this file disagrees with the codebase, the codebase wins and this file must b
 The following are currently proven, not assumed:
 
 - `flutter analyze` on `C:\Rivala\app` returns `ERROR_COUNT=0`
-- the same full runtime analyze still reports repo-wide analyzer debt (`879 issues`, mostly info/lint)
+- the same full runtime analyze still reports repo-wide analyzer debt (`621 issues`, mostly info/lint)
 - `flutter run -d chrome` reaches the app shell and login flow
 - `npm run build` in `web/` succeeds
 - `npm run type-check` in `web/` succeeds
@@ -54,10 +54,13 @@ The product has a strong technical and product base, but the current truth is:
   - `arena_bottom_nav.dart` isolates the pulsing center-button shell
   - `floating_reward_overlay.dart` now uses `RepaintBoundary` and heavy haptics for reward events
   - `arena_stats_viz.dart` now restores teal home values and cyan away values to match the visual comparison grammar
+- S67 codebase cleanup truth improved materially:
+  - `withOpacity` usage in `app/lib` has been replaced with `withValues(alpha: ...)`
+  - repo-wide analyzer debt dropped from `879 issues` to `621 issues`
 - important surfaces are still incomplete:
-  - global withOpacity cleanup
   - store submission assets and release pipeline
   - final match detail premium pass
+  - final i18n/doc polish pass
 
 Any document or prompt claiming "launch ready", "production ready", or "worldwide deployment ready" is stale unless backed by fresh validation in the same pass.
 
@@ -183,8 +186,8 @@ These items are already implemented in the repo and should not be re-described a
 The next high-value work items are:
 
 1. Match detail premium stats pass
-2. withOpacity to withValues cleanup across the whole codebase
-3. store submission assets and release pipeline
+2. store submission assets and release pipeline
+3. final i18n/doc polish pass
 
 ---
 
@@ -326,8 +329,8 @@ chore(docs): sync S65 repo truth <S65-DOCS>
 Close the next delivery block in this order:
 
 1. `S66-3/Live` Match detail premium stats pass
-2. `S66-6` Web landing + legal pages
-3. `S66-7` withOpacity cleanup pass
+2. store submission assets and release pipeline
+3. final i18n/doc polish pass
 
 If you are opening this file in a new session, the next priority is:
 

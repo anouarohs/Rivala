@@ -23,6 +23,7 @@ All notable changes to Rivala are documented here.
 - `floating_reward_overlay.dart` now isolates the overlay subtree with `RepaintBoundary` and uses heavy haptics for reward emergence
 - `arena_stats_viz.dart` now restores teal home values and cyan away values to match the comparison bars
 - `pulse_ripple.dart` now uses `withValues` in the animated ripple paint path
+- remaining `withOpacity` usage across `app/lib` was replaced with `withValues(alpha: ...)`
 
 #### Validation
 
@@ -36,7 +37,7 @@ All notable changes to Rivala are documented here.
   - `pulse_ripple.dart`
   returned `No issues found!`
 - full runtime analyze on `C:\Rivala\app` returned `ERROR_COUNT=0`
-- repo-wide analyzer debt baseline is now `879 issues`
+- repo-wide analyzer debt baseline is now `621 issues`
 
 ### S66 - 2026-04-20
 

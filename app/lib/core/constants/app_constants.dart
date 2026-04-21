@@ -50,3 +50,4 @@ class AppConstants {
   static const Duration matchCacheDuration = Duration(minutes: 1);
   static const Duration leaderboardCacheDuration = Duration(minutes: 10);
 }
+

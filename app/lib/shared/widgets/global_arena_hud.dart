@@ -28,9 +28,9 @@ class GlobalArenaHud extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           decoration: BoxDecoration(
-            color: AppColors.surface2.withOpacity(0.5),
+            color: AppColors.surface2.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.primary.withOpacity(0.18)),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -45,7 +45,7 @@ class GlobalArenaHud extends ConsumerWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.6),
+                        color: AppColors.primary.withValues(alpha: 0.6),
                         blurRadius: 6,
                       ),
                     ],
@@ -63,7 +63,7 @@ class GlobalArenaHud extends ConsumerWidget {
                   width: 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: AppColors.mutedForeground.withOpacity(0.4),
+                    color: AppColors.mutedForeground.withValues(alpha: 0.4),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -85,3 +85,4 @@ class GlobalArenaHud extends ConsumerWidget {
     );
   }
 }
+

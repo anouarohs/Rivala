@@ -41,8 +41,8 @@ class ArenaBadgeCard extends StatelessWidget {
         opacity: opacity,
         child: ArenaCard(
           padding: const EdgeInsets.all(8),
-          borderColor: color.withOpacity(0.5),
-          glowColor: isEarned ? color.withOpacity(0.1) : Colors.transparent,
+          borderColor: color.withValues(alpha: 0.5),
+          glowColor: isEarned ? color.withValues(alpha: 0.1) : Colors.transparent,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -53,7 +53,7 @@ class ArenaBadgeCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
                       colors: [
-                        color.withOpacity(0.15),
+                        color.withValues(alpha: 0.15),
                         Colors.transparent,
                       ],
                     ),
@@ -86,7 +86,7 @@ class ArenaBadgeCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -106,3 +106,4 @@ class ArenaBadgeCard extends StatelessWidget {
     );
   }
 }
+

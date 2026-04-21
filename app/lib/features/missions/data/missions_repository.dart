@@ -67,3 +67,4 @@ final missionsWithProgressProvider = FutureProvider<List<Map<String, dynamic>>>(
   if (user == null) return [];
   return ref.watch(missionsRepositoryProvider).getMissionsWithProgress(user.id);
 });
+

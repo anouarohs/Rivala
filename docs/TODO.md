@@ -47,6 +47,10 @@ This file tracks the real remaining work. It is not a marketing artifact.
   - reward emergence now uses heavy haptics instead of medium haptics
   - arena stat comparison values now use teal for home and cyan for away
   - targeted analyze on the touched Flutter files returned `No issues found!`
+- S67 lint debt pass landed:
+  - `withOpacity` usage in `app/lib` has been replaced with `withValues(alpha: ...)`
+  - full runtime analyze still returns `ERROR_COUNT=0`
+  - repo-wide analyzer debt dropped from `879 issues` to `621 issues`
 - Store screen upgraded with:
   - premium 1-column coin packs
   - rarity-aware badge unlock cards
@@ -61,15 +65,16 @@ This file tracks the real remaining work. It is not a marketing artifact.
 
 ### P1
 
-- [ ] Replace remaining `withOpacity` usages with `withValues`
 - [ ] Fill remaining i18n gaps cleanly across EN / FR / AR
 - [ ] Clean stale launch-ready claims across all remaining docs
+- [ ] Ship store submission assets and release pipeline proof
 
 ## Validation Gates
 
 - [ ] `flutter analyze` in `C:\Rivala\app` stays at `ERROR_COUNT=0`
 - [x] repo-wide analyzer debt reduced from the current `1032 issues` baseline
-- [ ] repo-wide analyzer debt reduced further from the current `879 issues` baseline
+- [x] repo-wide analyzer debt reduced further from the current `879 issues` baseline
+- [ ] repo-wide analyzer debt reduced further from the current `621 issues` baseline
 - [ ] `flutter run -d chrome` still reaches the app shell and auth flow
 - [x] Next.js web passes its type/build checks after landing/legal work
 

@@ -34,3 +34,4 @@ class GlobalActivityScreen extends StatelessWidget {
     );
   }
 }
+

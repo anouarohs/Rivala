@@ -22,3 +22,4 @@ class MatchCommentary {
         'is_critical': isCritical,
       };
 }
+

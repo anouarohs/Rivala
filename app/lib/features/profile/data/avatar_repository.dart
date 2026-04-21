@@ -166,3 +166,4 @@ final ownedAvatarsProvider = FutureProvider.family<List<String>, String>((ref, u
 final profileProvider = FutureProvider.family<dynamic, String>((ref, userId) {
   return ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId);
 });
+

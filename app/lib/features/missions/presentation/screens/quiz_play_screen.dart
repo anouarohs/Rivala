@@ -202,7 +202,7 @@ class _OptionCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withOpacity(0.1) : AppColors.surface3,
+          color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface3,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? AppColors.primary : Colors.transparent,
@@ -249,3 +249,4 @@ class _RewardIcon extends StatelessWidget {
     );
   }
 }
+

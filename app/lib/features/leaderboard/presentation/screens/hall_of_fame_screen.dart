@@ -38,7 +38,7 @@ class HallOfFameScreen extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.emoji_events_outlined, size: 80, color: AppColors.mutedForeground.withOpacity(0.2)),
+                  Icon(Icons.emoji_events_outlined, size: 80, color: AppColors.mutedForeground.withValues(alpha: 0.2)),
                   const SizedBox(height: 16),
                   const Text(
                     'L\'HISTOIRE S\'ÉCRIT AUJOURD\'HUI',
@@ -130,7 +130,7 @@ class _LegendSessionItem extends ConsumerWidget {
                     Text(
                       DateFormat('MMMM yyyy').format(DateTime.parse(date)).toUpperCase(),
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -176,3 +176,4 @@ class _StatBox extends StatelessWidget {
     );
   }
 }
+

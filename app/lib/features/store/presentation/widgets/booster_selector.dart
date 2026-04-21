@@ -51,7 +51,7 @@ class BoosterSelector extends ConsumerWidget {
                   width: 80,
                   margin: const EdgeInsets.only(right: 12),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primary.withOpacity(0.1) : AppColors.surface2,
+                    color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface2,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: isSelected ? AppColors.primary : AppColors.surfaceHover,
@@ -87,3 +87,4 @@ class BoosterSelector extends ConsumerWidget {
     );
   }
 }
+

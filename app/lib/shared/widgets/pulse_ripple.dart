@@ -94,3 +94,4 @@ class _PulseRippleState extends State<PulseRipple> with SingleTickerProviderStat
     );
   }
 }
+

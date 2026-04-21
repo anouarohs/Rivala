@@ -32,3 +32,4 @@ class ShimmerCard extends StatelessWidget {
         );
   }
 }
+

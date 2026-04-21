@@ -83,3 +83,4 @@ final shootoutRepositoryProvider = Provider<ShootoutRepository>((ref) {
 final shootoutStatsProvider = FutureProvider.family<ShootoutStats, String>((ref, userId) {
   return ref.watch(shootoutRepositoryProvider).getStats(userId);
 });
+

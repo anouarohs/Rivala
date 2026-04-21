@@ -38,3 +38,4 @@ class EconomyRepository {
 final economyRepositoryProvider = Provider<EconomyRepository>((ref) {
   return EconomyRepository(ref.watch(supabaseClientProvider));
 });
+

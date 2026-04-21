@@ -37,7 +37,7 @@ class MatchDetailScreen extends ConsumerWidget {
         flexibleSpace: ClipRect(
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(color: AppColors.background.withOpacity(0.5)),
+            child: Container(color: AppColors.background.withValues(alpha: 0.5)),
           ),
         ),
         leading: IconButton(
@@ -118,8 +118,8 @@ class _PredictBar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
           decoration: BoxDecoration(
-            color: AppColors.surface.withOpacity(0.8),
-            border: Border(top: BorderSide(color: AppColors.primary.withOpacity(0.1))),
+            color: AppColors.surface.withValues(alpha: 0.8),
+            border: Border(top: BorderSide(color: AppColors.primary.withValues(alpha: 0.1))),
           ),
           child: SizedBox(
             width: double.infinity,
@@ -263,7 +263,7 @@ class _LiveStatusBadgeState extends State<_LiveStatusBadge> with SingleTickerPro
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(color: AppColors.loss.withOpacity(0.1), borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.loss.withOpacity(0.3))),
+      decoration: BoxDecoration(color: AppColors.loss.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.loss.withValues(alpha: 0.3))),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -453,3 +453,4 @@ class _ErrorView extends StatelessWidget {
     );
   }
 }
+

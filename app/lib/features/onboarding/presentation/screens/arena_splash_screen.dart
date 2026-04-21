@@ -87,7 +87,7 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                     center: const Alignment(0, -0.2),
                     radius: 0.65,
                     colors: [
-                      AppColors.primary.withOpacity(0.07),
+                      AppColors.primary.withValues(alpha: 0.07),
                       Colors.transparent,
                     ],
                   ),
@@ -117,14 +117,14 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          AppColors.primary.withOpacity(0.16),
-                          AppColors.primary.withOpacity(0.04),
+                          AppColors.primary.withValues(alpha: 0.16),
+                          AppColors.primary.withValues(alpha: 0.04),
                           Colors.transparent,
                         ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withOpacity(0.22),
+                          color: AppColors.primary.withValues(alpha: 0.22),
                           blurRadius: 60,
                           spreadRadius: 4,
                         ),
@@ -216,15 +216,15 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
-            color: Colors.black.withOpacity(0.85),
+            color: Colors.black.withValues(alpha: 0.85),
             child: Center(
               child: Container(
                 margin: const EdgeInsets.all(32),
                 padding: const EdgeInsets.all(32),
                 decoration: BoxDecoration(
-                  color: AppColors.surface2.withOpacity(0.9),
+                  color: AppColors.surface2.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withOpacity(0.08)),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -276,7 +276,7 @@ class _EnergyPathPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.primary.withOpacity(0.05)
+      ..color = AppColors.primary.withValues(alpha: 0.05)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
@@ -315,10 +315,10 @@ class _SplashPill extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.08),
+            color: AppColors.primary.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: AppColors.primary.withOpacity(0.20),
+              color: AppColors.primary.withValues(alpha: 0.20),
             ),
           ),
           child: Row(
@@ -342,3 +342,4 @@ class _SplashPill extends StatelessWidget {
     );
   }
 }
+

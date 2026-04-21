@@ -25,16 +25,16 @@ class VoiceRoomAction extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: (voiceEnabled ? AppColors.primary : AppColors.surface3)
-              .withOpacity(0.1),
+              .withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: (voiceEnabled ? AppColors.primary : AppColors.surfaceHover)
-                .withOpacity(0.3),
+                .withValues(alpha: 0.3),
           ),
           boxShadow: [
             BoxShadow(
               color: (voiceEnabled ? AppColors.primary : AppColors.surfaceHover)
-                  .withOpacity(0.05),
+                  .withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -93,7 +93,7 @@ class _LiveBadge extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.2),
+        color: AppColors.primary.withValues(alpha: 0.2),
         shape: BoxShape.circle,
       ),
       child: Stack(
@@ -118,3 +118,4 @@ class _LiveBadge extends StatelessWidget {
     );
   }
 }
+

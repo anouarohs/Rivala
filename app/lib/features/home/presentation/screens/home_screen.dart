@@ -1271,3 +1271,4 @@ class _MiniGameTile extends StatelessWidget {
     );
   }
 }
+

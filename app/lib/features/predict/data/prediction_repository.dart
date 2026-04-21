@@ -199,3 +199,4 @@ final predictionSubmitProvider = StateNotifierProvider.autoDispose<
     PredictionSubmitNotifier, PredictionSubmitState>((ref) {
   return PredictionSubmitNotifier(ref.watch(predictionRepositoryProvider));
 });
+

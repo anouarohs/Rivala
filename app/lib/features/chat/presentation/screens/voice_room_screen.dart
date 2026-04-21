@@ -187,8 +187,8 @@ class _ArenaVoiceHub extends StatelessWidget {
             height: 200,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.primary.withOpacity(0.05),
-              boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.1), blurRadius: 100, spreadRadius: 20)],
+              color: AppColors.primary.withValues(alpha: 0.05),
+              boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.1), blurRadius: 100, spreadRadius: 20)],
             ),
           ),
           
@@ -252,7 +252,7 @@ class _ParticipantNode extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(color: isSpeaking ? AppColors.primary : Colors.white24, width: isSpeaking ? 3 : 1),
-          boxShadow: isSpeaking ? [BoxShadow(color: AppColors.primary.withOpacity(0.4), blurRadius: 15)] : null,
+          boxShadow: isSpeaking ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 15)] : null,
         ),
         child: ClipOval(child: Container(color: AppColors.surface3, child: const Center(child: Icon(Icons.person, color: Colors.white24, size: 24)))),
       ).animate(target: isSpeaking ? 1 : 0).scale(begin: const Offset(1, 1), end: const Offset(1.15, 1.15), duration: 200.ms, curve: Curves.easeOutBack),
@@ -281,7 +281,7 @@ class _VoiceControls extends StatelessWidget {
               isLarge: true,
             ),
             const SizedBox(width: 32),
-            _ControlButton(icon: Icons.exit_to_app, color: AppColors.loss.withOpacity(0.8), onTap: () {
+            _ControlButton(icon: Icons.exit_to_app, color: AppColors.loss.withValues(alpha: 0.8), onTap: () {
               ref.read(voiceProvider(roomId).notifier).disconnect();
               context.pop();
             }),
@@ -308,9 +308,9 @@ class _ControlButton extends StatelessWidget {
         height: isLarge ? 72 : 56,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: (color ?? Colors.white10).withOpacity(0.1),
-          border: Border.all(color: (color ?? Colors.white24).withOpacity(0.3)),
-          boxShadow: isLarge ? [BoxShadow(color: (color ?? AppColors.primary).withOpacity(0.1), blurRadius: 20)] : null,
+          color: (color ?? Colors.white10).withValues(alpha: 0.1),
+          border: Border.all(color: (color ?? Colors.white24).withValues(alpha: 0.3)),
+          boxShadow: isLarge ? [BoxShadow(color: (color ?? AppColors.primary).withValues(alpha: 0.1), blurRadius: 20)] : null,
         ),
         child: Icon(icon, color: color ?? Colors.white70, size: isLarge ? 32 : 24),
       ),
@@ -328,7 +328,7 @@ class _WavePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final paint = Paint()
-      ..color = AppColors.primary.withOpacity(active ? 0.3 : 0.05)
+      ..color = AppColors.primary.withValues(alpha: active ? 0.3 : 0.05)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
@@ -345,7 +345,7 @@ class _WavePainter extends CustomPainter {
         final double currentProgress = (progress + (i * 0.3)) % 1.0;
         final double radius = baseRadius + (maxExpansion * currentProgress);
         final double opacity = 1.0 - currentProgress;
-        paint.color = AppColors.primary.withOpacity(opacity * 0.4 * volume.clamp(0.2, 1.0));
+        paint.color = AppColors.primary.withValues(alpha: opacity * 0.4 * volume.clamp(0.2, 1.0));
         canvas.drawCircle(center, radius, paint);
     }
   }
@@ -368,3 +368,4 @@ class _GridPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+

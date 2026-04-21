@@ -27,3 +27,4 @@ class PerformanceUtils {
     return (profit / investment) * 100;
   }
 }
+

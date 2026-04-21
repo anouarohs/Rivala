@@ -423,9 +423,9 @@ class _CoinBadge extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.12),
+        color: AppColors.primary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -495,7 +495,7 @@ class _PickTypeSelector extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.primary.withOpacity(0.15)
+                      ? AppColors.primary.withValues(alpha: 0.15)
                       : AppColors.surface3,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
@@ -889,7 +889,7 @@ class _PickOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primary.withOpacity(0.12)
+              ? AppColors.primary.withValues(alpha: 0.12)
               : AppColors.surface3,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
@@ -914,7 +914,7 @@ class _PickOption extends StatelessWidget {
               sublabel,
               style: TextStyle(
                 color: isSelected
-                    ? AppColors.primary.withOpacity(0.8)
+                    ? AppColors.primary.withValues(alpha: 0.8)
                     : AppColors.mutedForeground,
                 fontSize: 10,
               ),
@@ -979,7 +979,7 @@ class _StakeSlider extends StatelessWidget {
             activeTrackColor: AppColors.primary,
             inactiveTrackColor: AppColors.surfaceHover,
             thumbColor: AppColors.primary,
-            overlayColor: AppColors.primary.withOpacity(0.12),
+            overlayColor: AppColors.primary.withValues(alpha: 0.12),
             trackHeight: 3,
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
           ),
@@ -1008,7 +1008,7 @@ class _StakeSlider extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.primary.withOpacity(0.15)
+                      ? AppColors.primary.withValues(alpha: 0.15)
                       : AppColors.surface3,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
@@ -1075,7 +1075,7 @@ class _BoosterSelector extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.accent.withOpacity(0.12)
+                      ? AppColors.accent.withValues(alpha: 0.12)
                       : AppColors.surface3,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
@@ -1195,9 +1195,9 @@ class _RewardPreview extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.08),
+              color: AppColors.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+              border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
             ),
             child: Row(
               children: [
@@ -1267,9 +1267,9 @@ class _ErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.loss.withOpacity(0.1),
+        color: AppColors.loss.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.loss.withOpacity(0.3)),
+        border: Border.all(color: AppColors.loss.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -1321,7 +1321,7 @@ class _ConfirmButton extends StatelessWidget {
               : AppColors.background,
           disabledBackgroundColor: isLocked
               ? AppColors.surfaceHover
-              : AppColors.primary.withOpacity(0.5),
+              : AppColors.primary.withValues(alpha: 0.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -1383,3 +1383,4 @@ class _Disclaimer extends StatelessWidget {
     );
   }
 }
+

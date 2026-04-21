@@ -179,3 +179,4 @@ final matchCommentaryProvider = FutureProvider.family<List<MatchCommentary>, Str
     const MatchCommentary(minute: 15, text: "Premières escarmouches, le rythme est déjà très élevé."),
   ];
 });
+

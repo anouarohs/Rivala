@@ -65,3 +65,4 @@ final pendingReportsProvider =
 final isAdminProvider = FutureProvider<bool>((ref) {
   return ref.watch(moderationRepositoryProvider).isCurrentUserAdmin();
 });
+

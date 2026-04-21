@@ -39,7 +39,7 @@ class ArenaShareSheet extends StatelessWidget {
           // Share Preview Card
           ArenaCard(
             padding: const EdgeInsets.all(24),
-            borderColor: AppColors.primary.withOpacity(0.3),
+            borderColor: AppColors.primary.withValues(alpha: 0.3),
             child: Column(
               children: [
                 const Icon(Icons.shield_outlined, color: AppColors.primary, size: 48)
@@ -117,7 +117,7 @@ class _ShareAction extends StatelessWidget {
           decoration: BoxDecoration(
             color: isPrimary ? AppColors.primary : AppColors.surface,
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
           ),
           child: Icon(icon, color: isPrimary ? AppColors.background : AppColors.foreground),
         ),
@@ -136,3 +136,4 @@ class _ShareAction extends StatelessWidget {
     );
   }
 }
+

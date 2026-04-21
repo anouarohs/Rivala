@@ -66,7 +66,7 @@ class SettingsScreen extends ConsumerWidget {
           Center(
             child: Text(
               'Version 1.0.0 (MVP)',
-              style: TextStyle(color: AppColors.mutedForeground.withOpacity(0.5), fontSize: 12),
+              style: TextStyle(color: AppColors.mutedForeground.withValues(alpha: 0.5), fontSize: 12),
             ),
           ),
         ],
@@ -188,3 +188,4 @@ class _LanguageOption extends StatelessWidget {
     );
   }
 }
+

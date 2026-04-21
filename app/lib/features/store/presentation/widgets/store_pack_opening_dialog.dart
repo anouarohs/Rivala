@@ -327,3 +327,4 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
     );
   }
 }
+

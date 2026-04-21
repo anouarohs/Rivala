@@ -79,3 +79,4 @@ class EmptyStateWidget extends StatelessWidget {
     ).animate().fadeIn(duration: 500.ms);
   }
 }
+

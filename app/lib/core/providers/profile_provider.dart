@@ -12,3 +12,4 @@ final currentUserProfileProvider = StreamProvider<Map<String, dynamic>?>((ref) {
       .eq('id', user.id)
       .map((rows) => rows.isEmpty ? null : rows.first);
 });
+

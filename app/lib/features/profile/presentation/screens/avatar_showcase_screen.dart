@@ -33,7 +33,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                   center: Alignment.center,
                   radius: 0.8,
                   colors: [
-                    current.auraColor.withOpacity(0.1),
+                    current.auraColor.withValues(alpha: 0.1),
                     Colors.black,
                   ],
                 ),
@@ -59,7 +59,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: current.auraColor.withOpacity(0.15),
+                          color: current.auraColor.withValues(alpha: 0.15),
                           blurRadius: 80,
                           spreadRadius: 20,
                         ),
@@ -79,7 +79,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                     child: Image.asset(
                       'assets/images/avatars/${current.id}.png',
                       height: 180,
-                      errorBuilder: (context, _, __) => Icon(Icons.account_circle, size: 180, color: current.auraColor.withOpacity(0.5)),
+                      errorBuilder: (context, _, __) => Icon(Icons.account_circle, size: 180, color: current.auraColor.withValues(alpha: 0.5)),
                     )
                     .animate(onPlay: (c) => c.repeat(reverse: true))
                     .scale(duration: 4.seconds, begin: const Offset(0.95, 0.95))
@@ -129,7 +129,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: current.auraColor,
                             borderRadius: BorderRadius.circular(16),
-                            boxShadow: [BoxShadow(color: current.auraColor.withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 4))],
+                            boxShadow: [BoxShadow(color: current.auraColor.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4))],
                           ),
                           child: const Center(
                             child: Text('ÉQUIPER LE JUMEAU', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1)),
@@ -162,7 +162,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                     width: 80,
                     margin: const EdgeInsets.only(right: 16),
                     decoration: BoxDecoration(
-                      color: isSelected ? avatar.auraColor.withOpacity(0.1) : AppColors.surface,
+                      color: isSelected ? avatar.auraColor.withValues(alpha: 0.1) : AppColors.surface,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: isSelected ? avatar.auraColor : Colors.transparent, width: 2),
                     ),
@@ -191,7 +191,7 @@ class _GloryPedestalPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color.withOpacity(0.2)
+      ..color = color.withValues(alpha: 0.2)
       ..style = PaintingStyle.fill;
 
     final path = Path();
@@ -202,7 +202,7 @@ class _GloryPedestalPainter extends CustomPainter {
     path.close();
 
     // Shadow for depth
-    canvas.drawPath(path, Paint()..color = Colors.black.withOpacity(0.5)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
+    canvas.drawPath(path, Paint()..color = Colors.black.withValues(alpha: 0.5)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
     
     // Main base
     canvas.drawPath(path, paint);
@@ -218,10 +218,11 @@ class _GloryPedestalPainter extends CustomPainter {
     canvas.drawLine(
       Offset(size.width * 0.4, size.height * 0.5),
       Offset(size.width * 0.6, size.height * 0.5),
-      Paint()..color = color.withOpacity(0.4)..strokeWidth = 1,
+      Paint()..color = color.withValues(alpha: 0.4)..strokeWidth = 1,
     );
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
+

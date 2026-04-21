@@ -30,9 +30,9 @@ class _CommentaryItem extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: commentary.isCritical ? AppColors.primary.withOpacity(0.1) : AppColors.surface3,
+              color: commentary.isCritical ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface3,
               borderRadius: BorderRadius.circular(4),
-              border: commentary.isCritical ? Border.all(color: AppColors.primary.withOpacity(0.3)) : null,
+              border: commentary.isCritical ? Border.all(color: AppColors.primary.withValues(alpha: 0.3)) : null,
             ),
             child: Text(
               "${commentary.minute}'",
@@ -61,3 +61,4 @@ class _CommentaryItem extends StatelessWidget {
     ).animate().fadeIn(duration: 400.ms).slideX(begin: 0.1, end: 0);
   }
 }
+

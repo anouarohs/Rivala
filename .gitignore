@@ -21,6 +21,7 @@ web/out/
 web/node_modules/
 web/.vercel
 web/.turbo
+web/tsconfig.tsbuildinfo
 
 # Supabase
 supabase/.branches
@@ -31,6 +32,7 @@ supabase/.temp
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+.claude/
 *.swp
 *.swo
 *~

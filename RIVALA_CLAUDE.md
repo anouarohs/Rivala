@@ -49,6 +49,7 @@ The product has a strong technical and product base, but the current truth is:
   - landing page
   - privacy policy page
   - terms of service page
+  - support page
 - S67 motion/performance truth improvements are now in place on critical looping surfaces:
   - `match_card.dart` wraps the live animated border in `RepaintBoundary`
   - `arena_bottom_nav.dart` isolates the pulsing center-button shell
@@ -57,9 +58,15 @@ The product has a strong technical and product base, but the current truth is:
 - S67 codebase cleanup truth improved materially:
   - `withOpacity` usage in `app/lib` has been replaced with `withValues(alpha: ...)`
   - repo-wide analyzer debt dropped from `879 issues` to `621 issues`
+- S67 release pipeline groundwork is now in place:
+  - `docs/STORE_SUBMISSION_RC1.md` captures metadata, screenshots, build commands, TestFlight, and WC2026 rollout
+  - `app/assets/icon/icon_1024.png` now exists as the Rivala master icon
+  - `app/assets/icon/icon_512.png` now exists for store packaging support
+  - iOS AppIcon, Android launcher icons, and Flutter web icons no longer point at the default Flutter brand mark
 - important surfaces are still incomplete:
-  - store submission assets and release pipeline
   - final match detail premium pass
+  - screenshot capture set
+  - release build proof for Android/iOS
   - final i18n/doc polish pass
 
 Any document or prompt claiming "launch ready", "production ready", or "worldwide deployment ready" is stale unless backed by fresh validation in the same pass.
@@ -186,7 +193,7 @@ These items are already implemented in the repo and should not be re-described a
 The next high-value work items are:
 
 1. Match detail premium stats pass
-2. store submission assets and release pipeline
+2. screenshot capture and release build proof
 3. final i18n/doc polish pass
 
 ---
@@ -201,8 +208,22 @@ The next high-value work items are:
   - WC2026 call-to-action
 - `web/src/app/privacy/page.tsx` now exists for App Store metadata compliance
 - `web/src/app/terms/page.tsx` now exists for App Store metadata compliance
+- `web/src/app/support/page.tsx` now exists for App Store support metadata and beta feedback routing
 - `web/src/app/api/checkout/route.ts` no longer crashes `next build` when Stripe secrets are absent during build-time module evaluation
 - `web/src/app/boost/page.tsx` now degrades safely when public Supabase env vars are not configured in the local build environment instead of crashing prerender
+
+## 3.2 S67 Release Surface
+
+- `docs/STORE_SUBMISSION_RC1.md` now tracks:
+  - public URLs
+  - store metadata
+  - screenshot plan
+  - build commands
+  - TestFlight matrix
+  - WC2026 feature-flag rollout
+- `app/assets/icon/icon_1024.png` is now the Rivala master icon
+- `app/assets/icon/icon_512.png` now exists for store packaging support
+- `docs/LAUNCH_CHECKLIST.md` now reflects the live privacy, terms, support, and icon truth instead of stale bootstrap assumptions
 
 ---
 
@@ -329,7 +350,7 @@ chore(docs): sync S65 repo truth <S65-DOCS>
 Close the next delivery block in this order:
 
 1. `S66-3/Live` Match detail premium stats pass
-2. store submission assets and release pipeline
+2. screenshot capture and release build proof
 3. final i18n/doc polish pass
 
 If you are opening this file in a new session, the next priority is:

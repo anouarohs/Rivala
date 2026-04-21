@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'Rivala - Le foot, en live, entre rivaux',
   description:
-    'Le réseau social foot où les rivaux se mesurent. Prédictions, live scores, chat et marketplace tipsters.',
+    'Le reseau social foot ou les rivaux se mesurent. Predictions, live scores, chat et marketplace tipsters.',
   keywords: ['football', 'soccer', 'predictions', 'live scores', 'tipsters', 'MENA'],
 };
 

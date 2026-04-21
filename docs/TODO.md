@@ -41,6 +41,7 @@ This file tracks the real remaining work. It is not a marketing artifact.
 - S67 web credibility pass landed:
   - the placeholder homepage is replaced by a real public landing page
   - privacy and terms pages now exist for store/legal metadata
+  - support page now exists for public support routing and store metadata
   - the boost flow no longer breaks local `next build` when Stripe or Supabase public env is absent during prerender
 - S67 motion hardening pass landed:
   - `RepaintBoundary` now protects the live match border, the arena pulse shell, and the floating reward overlay
@@ -51,6 +52,10 @@ This file tracks the real remaining work. It is not a marketing artifact.
   - `withOpacity` usage in `app/lib` has been replaced with `withValues(alpha: ...)`
   - full runtime analyze still returns `ERROR_COUNT=0`
   - repo-wide analyzer debt dropped from `879 issues` to `621 issues`
+- S67 release groundwork landed:
+  - `docs/STORE_SUBMISSION_RC1.md` now captures metadata, screenshot plan, build commands, TestFlight matrix, and WC2026 rollout
+  - Rivala icon assets now exist in `app/assets/icon/` with 1024 and 512 exports
+  - iOS AppIcon, Android launcher icons, and Flutter web icons no longer use the default Flutter blue mark
 - Store screen upgraded with:
   - premium 1-column coin packs
   - rarity-aware badge unlock cards
@@ -67,7 +72,8 @@ This file tracks the real remaining work. It is not a marketing artifact.
 
 - [ ] Fill remaining i18n gaps cleanly across EN / FR / AR
 - [ ] Clean stale launch-ready claims across all remaining docs
-- [ ] Ship store submission assets and release pipeline proof
+- [ ] Capture screenshot set for App Store and Play listing
+- [ ] Produce release build proof for Android AAB and iOS release
 
 ## Validation Gates
 
@@ -77,6 +83,7 @@ This file tracks the real remaining work. It is not a marketing artifact.
 - [ ] repo-wide analyzer debt reduced further from the current `621 issues` baseline
 - [ ] `flutter run -d chrome` still reaches the app shell and auth flow
 - [x] Next.js web passes its type/build checks after landing/legal work
+- [x] public support page exists and builds in Next.js
 
 ## Commit Discipline
 

@@ -4,9 +4,9 @@
 
 ### Legal & Compliance
 
-- [ ] Privacy Policy published (rivala.app/privacy)
-- [ ] Terms of Service published (rivala.app/terms)
-- [ ] Age gate 18+ implemented
+- [x] Privacy Policy published (rivala.app/privacy)
+- [x] Terms of Service published (rivala.app/terms)
+- [x] Age gate 18+ implemented
 - [ ] GDPR compliance verified (EU users)
 - [ ] No gambling vocabulary in UI
 - [ ] Zero cash-out policy enforced
@@ -43,7 +43,7 @@
 - [ ] Provisioning profiles generated
 - [ ] Push notification certificate
 - [ ] IAP products created and approved
-- [ ] App icon (1024x1024)
+- [x] App icon (1024x1024)
 - [ ] Screenshots (all required sizes)
 - [ ] App preview video (optional)
 - [ ] App Store description (FR/AR/EN)
@@ -57,7 +57,7 @@
 - [ ] Package name: app.rivala.mobile
 - [ ] Signing key generated and secured
 - [ ] IAP products created and approved
-- [ ] App icon (512x512)
+- [x] App icon (512x512)
 - [ ] Feature graphic (1024x500)
 - [ ] Screenshots (all required sizes)
 - [ ] Store listing (FR/AR/EN)
@@ -103,6 +103,7 @@
 - [ ] Moderation guidelines published
 - [ ] First moderators recruited
 - [ ] FAQ page published
+- [x] Support page published (rivala.app/support)
 - [ ] Support email configured (support@rivala.app)
 - [ ] Social media accounts created (Twitter, Instagram, TikTok)
 
@@ -180,6 +181,6 @@
 
 ---
 
-**Last Updated**: 2026-04-17  
+**Last Updated**: 2026-04-21  
 **Owner**: Solo Founder  
-**Status**: Pre-Launch (S0 Bootstrap)
+**Status**: RC1 Delivery In Progress

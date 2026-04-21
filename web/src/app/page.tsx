@@ -112,13 +112,9 @@ function FeatureCard({
         >
           {icon}
         </div>
-        <h3 className="font-display text-h3 font-bold text-foreground">
-          {title}
-        </h3>
+        <h3 className="font-display text-h3 font-bold text-foreground">{title}</h3>
       </div>
-      <p className="font-body text-body text-muted-foreground leading-relaxed">
-        {body}
-      </p>
+      <p className="font-body text-body leading-relaxed text-muted-foreground">{body}</p>
       {badge ? (
         <p className="self-start rounded border border-white/5 px-2 py-1 font-mono text-micro text-muted-foreground/60">
           {badge}
@@ -181,7 +177,7 @@ export default function HomePage() {
               className="self-start rounded-full border border-primary/20 bg-primary/10 px-4 py-2"
             >
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
                 <span className="font-mono text-micro font-bold tracking-wider text-primary">
                   WC2026 READY
                 </span>
@@ -208,8 +204,8 @@ export default function HomePage() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="max-w-md font-body text-body-large leading-relaxed text-muted-foreground"
             >
-              Scores en direct. Prédictions sociales. Marketplace tipsters.
-              Rejoins plus de 50 000 fans à travers le MENA et l&apos;Europe.
+              Scores en direct. Predictions sociales. Marketplace tipsters.
+              Rejoins plus de 50 000 fans a travers le MENA et l&apos;Europe.
             </motion.p>
 
             <motion.div
@@ -238,7 +234,7 @@ export default function HomePage() {
                 Already have it? Open Rivala
               </a>
               <p className="font-body text-caption text-muted-foreground/50">
-                Coins virtuels uniquement · Aucun argent réel · 18+
+                Virtual coins only · No real money · 18+
               </p>
             </motion.div>
           </div>
@@ -269,18 +265,14 @@ export default function HomePage() {
                         <span className="font-body text-micro uppercase tracking-[0.2em] text-primary">
                           Live now
                         </span>
-                        <span className="font-mono text-caption font-bold text-warning">
-                          78&apos;
-                        </span>
+                        <span className="font-mono text-caption font-bold text-warning">78&apos;</span>
                       </div>
                       <div className="flex items-end justify-between gap-3">
                         <div>
                           <p className="font-body text-micro text-muted-foreground">Morocco</p>
                           <p className="font-body text-micro text-muted-foreground">Brazil</p>
                         </div>
-                        <p className="font-mono text-[2rem] font-bold leading-none text-foreground">
-                          2-1
-                        </p>
+                        <p className="font-mono text-[2rem] font-bold leading-none text-foreground">2-1</p>
                       </div>
                     </div>
 
@@ -324,7 +316,7 @@ export default function HomePage() {
         <InViewWrapper>
           <div className="mb-16 text-center">
             <h2 className="font-display text-h1 font-bold text-foreground">
-              Tout le foot. Dans une seule arène.
+              Tout le foot. Dans une seule arene.
             </h2>
             <p className="mx-auto mt-4 max-w-xl font-body text-body text-muted-foreground">
               La couche sociale que le football attendait.
@@ -337,24 +329,24 @@ export default function HomePage() {
             <FeatureCard
               icon="🔴"
               title="Scores en direct"
-              body="Résultats, événements, statistiques xG et commentaires match après match, sans quitter l'app."
+              body="Resultats, evenements, statistiques xG et commentaires match apres match, sans quitter l app."
               accent="#D93636"
             />
           </InViewWrapper>
           <InViewWrapper delay={0.1}>
             <FeatureCard
               icon="⚡"
-              title="Prédictions sociales"
+              title="Predictions sociales"
               body="Pose ton pick avec des coins virtuels, grimpe dans les divisions et montre que tu connais vraiment le jeu."
               accent="#14E7B8"
-              badge="Coins virtuels · Pas d'argent réel · 18+"
+              badge="Virtual coins only · No real money · 18+"
             />
           </InViewWrapper>
           <InViewWrapper delay={0.2}>
             <FeatureCard
               icon="🏆"
               title="Marketplace tipsters"
-              body="Découvre les meilleurs pronostiqueurs vérifiés, suis leurs résultats et rejoins leurs communautés."
+              body="Decouvre les meilleurs pronostiqueurs verifies, suis leurs resultats et rejoins leurs communautes."
               accent="#F5A524"
             />
           </InViewWrapper>
@@ -366,20 +358,20 @@ export default function HomePage() {
           <InViewWrapper>
             <div className="flex flex-col gap-6">
               <h2 className="font-display text-h1 font-bold text-foreground">
-                Tu as des abonnés.
+                Tu as des abonnes.
                 <br />
                 <span className="text-primary">Fais-les compter.</span>
               </h2>
               <p className="font-body text-body leading-relaxed text-muted-foreground">
-                Tes picks face à des milliers de fans par jour. Ton Telegram, ton X ou ton Instagram
-                directement dans l&apos;app, sans polluer l&apos;expérience avec des liens externes non curés.
+                Tes picks face a des milliers de fans par jour. Ton Telegram, ton X ou ton Instagram
+                directement dans l app, sans polluer l experience avec des liens externes non cures.
               </p>
               <ul className="flex flex-col gap-3">
                 {[
                   'Telegram, X, WhatsApp ou Instagram visibles en un tap',
                   'Badge VERIFIED TIPSTER sur le profil public',
-                  'Impressions et clics tracés pour chaque stand',
-                  'Curatelle opérateur pour garder une vitrine premium',
+                  'Impressions et clics traces pour chaque stand',
+                  'Curatelle operateur pour garder une vitrine premium',
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-3">
                     <span className="text-lg text-primary">✓</span>
@@ -393,7 +385,7 @@ export default function HomePage() {
                 whileTap={{ scale: 0.98 }}
                 className="self-start rounded-xl bg-primary px-6 py-3 font-display text-caption font-bold text-background transition-colors hover:bg-primary/90"
               >
-                RÉSERVER UN STAND →
+                RESERVER UN STAND →
               </motion.a>
             </div>
           </InViewWrapper>
@@ -415,15 +407,15 @@ export default function HomePage() {
               </div>
               <p className="mb-1 font-display text-h3 font-bold text-foreground">TIPSTER STAND</p>
               <p className="mb-6 font-mono text-4xl font-bold text-primary">
-                À partir de <span className="text-3xl">$49</span>
-                <span className="font-body text-caption font-normal text-muted-foreground">/mois</span>
+                From <span className="text-3xl">$49</span>
+                <span className="font-body text-caption font-normal text-muted-foreground">/month</span>
               </p>
               {[
-                ['Stand Tipsters Feed', '$49/mois'],
-                ['Stand Chat Room Pin', '$79/mois'],
-                ['Stand Leaderboard', '$99/mois'],
-                ['Stand Homepage Hero', '$149/mois'],
-                ['Package WC2026', '$299/mois'],
+                ['Stand Tipsters Feed', '$49/month'],
+                ['Stand Chat Room Pin', '$79/month'],
+                ['Stand Leaderboard', '$99/month'],
+                ['Stand Homepage Hero', '$149/month'],
+                ['WC2026 Package', '$299/month'],
               ].map(([label, price]) => (
                 <div key={label} className="flex justify-between border-b border-white/5 py-2 last:border-0">
                   <span className="font-body text-caption text-muted-foreground">{label}</span>
@@ -431,7 +423,7 @@ export default function HomePage() {
                 </div>
               ))}
               <p className="mt-4 font-body text-micro text-muted-foreground/50">
-                Liens sociaux uniquement · Contenu curé par l&apos;opérateur
+                Social links only · Curated by the operator
               </p>
             </div>
           </InViewWrapper>
@@ -450,9 +442,7 @@ export default function HomePage() {
           <InViewWrapper>
             <div className="flex flex-col items-center gap-8">
               <div className="rounded-full border border-primary/30 bg-primary/10 px-4 py-2">
-                <span className="font-body text-caption font-semibold text-primary">
-                  🏆 WC2026 READY
-                </span>
+                <span className="font-body text-caption font-semibold text-primary">WC2026 READY</span>
               </div>
               <div className="flex items-center gap-3 text-5xl">
                 <span>🇲🇦</span>
@@ -463,14 +453,14 @@ export default function HomePage() {
                 className="font-display font-bold leading-tight text-foreground"
                 style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
               >
-                Le plus grand événement football
+                Le plus grand evenement football
                 <br />
-                <span className="text-primary">de la décennie.</span>
+                <span className="text-primary">de la decennie.</span>
               </h2>
               <p className="max-w-lg font-body text-body-large text-muted-foreground">
-                104 matchs. 48 équipes. Maroc vs Brésil, 13 juin 2026.
+                104 matchs. 48 equipes. Maroc vs Bresil, 13 juin 2026.
                 <br />
-                Ton arène est prête.
+                Ton arene est prete.
               </p>
               <motion.a
                 href="https://apps.apple.com/app/rivala"
@@ -478,7 +468,7 @@ export default function HomePage() {
                 whileTap={{ scale: 0.96 }}
                 className="rounded-2xl bg-primary px-10 py-4 font-display text-h3 font-bold text-background shadow-[0_0_40px_rgba(20,231,184,0.2)] transition-colors hover:bg-primary/90"
               >
-                REJOINDRE LA RIVALITÉ →
+                REJOINDRE LA RIVALITE →
               </motion.a>
               <p className="font-body text-micro text-muted-foreground/40">
                 Disponible sur iOS · Android · Gratuit
@@ -494,7 +484,7 @@ export default function HomePage() {
             <div className="flex flex-col gap-4">
               <p className="font-display text-h3 font-bold text-primary">RIVALA</p>
               <p className="font-body text-caption text-muted-foreground">
-                Le réseau social football où les rivaux se mesurent.
+                Le reseau social football ou les rivaux se mesurent.
               </p>
               <div className="flex gap-3 text-xl">
                 <span>🇫🇷</span>
@@ -507,9 +497,10 @@ export default function HomePage() {
                 Produit
               </p>
               {[
-                ['Réserver un stand', '/boost'],
-                ['Politique de confidentialité', '/privacy'],
-                ['Conditions d\'utilisation', '/terms'],
+                ['Reserver un stand', '/boost'],
+                ['Politique de confidentialite', '/privacy'],
+                ['Conditions d utilisation', '/terms'],
+                ['Support', '/support'],
               ].map(([label, href]) => (
                 <Link
                   key={href}
@@ -522,7 +513,7 @@ export default function HomePage() {
             </div>
             <div className="flex flex-col gap-3">
               <p className="font-display text-caption font-bold uppercase tracking-wider text-foreground">
-                Communauté
+                Communaute
               </p>
               {[
                 ['X / Twitter', 'https://x.com/rivalapp'],
@@ -542,9 +533,9 @@ export default function HomePage() {
           </div>
           <div className="border-t border-white/5 pt-8">
             <p className="text-center font-body text-micro text-muted-foreground/40">
-              © 2026 Rivala. Coins virtuels uniquement. Aucun argent réel. 18+ uniquement.
+              © 2026 Rivala. Virtual coins only. No real money. 18+ only.
               <span className="mx-2">·</span>
-              Jeu de prédictions social · Pas un service de paris · Pas un bookmaker
+              Social prediction platform · Not a betting service · Not a bookmaker
             </p>
           </div>
         </div>

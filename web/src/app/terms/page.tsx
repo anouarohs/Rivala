@@ -2,8 +2,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 export const metadata = {
-  title: "Conditions d'utilisation - Rivala",
-  description: "Les règles d'utilisation de l'application Rivala.",
+  title: 'Conditions d utilisation - Rivala',
+  description: "Les regles d utilisation de l application Rivala.",
 };
 
 export default function TermsPage() {
@@ -15,27 +15,27 @@ export default function TermsPage() {
         </Link>
 
         <h1 className="mb-4 font-display text-h1 font-bold text-foreground">
-          Conditions d&apos;utilisation
+          Conditions d utilisation
         </h1>
         <p className="mb-12 font-mono text-micro text-muted-foreground">
-          Dernière mise à jour : 1er mai 2026
+          Derniere mise a jour : 1er mai 2026
         </p>
 
         <div className="flex flex-col gap-10 font-body text-body leading-relaxed text-muted-foreground">
           <Section title="1. Acceptation">
-            En utilisant Rivala, vous acceptez les présentes conditions.
-            L&apos;application est réservée aux personnes âgées de 18 ans et plus.
-            Si vous n&apos;acceptez pas ces conditions, n&apos;utilisez pas le service.
+            En utilisant Rivala, vous acceptez les presentes conditions.
+            L application est reservee aux personnes agees de 18 ans et plus.
+            Si vous n acceptez pas ces conditions, n utilisez pas le service.
           </Section>
 
           <Section title="2. Nature du service">
             <>
-              Rivala est un réseau social de prédictions footballistiques.
+              Rivala est un reseau social de predictions footballistiques.
               <strong className="text-foreground">
-                {' '}L&apos;application utilise exclusivement des coins virtuels.
-                Aucun argent réel ne peut être gagné.
+                {' '}L application utilise exclusivement des coins virtuels.
+                Aucun argent reel ne peut etre gagne.
               </strong>
-              {' '}Les prédictions sont ludiques, sociales et basées sur la compétition entre utilisateurs.
+              {' '}Les predictions sont ludiques, sociales et basees sur la competition entre utilisateurs.
             </>
           </Section>
 
@@ -43,30 +43,30 @@ export default function TermsPage() {
             <>
               Les coins Rivala :
               <ul className="mt-2 flex list-disc flex-col gap-2 pl-6">
-                <li>N&apos;ont aucune valeur monétaire réelle</li>
-                <li>Ne peuvent pas être échangés contre de l&apos;argent</li>
-                <li>Peuvent être achetés via les stores Apple et Google</li>
-                <li>Sont attribués via les missions, prédictions réussies et mécaniques de jeu</li>
+                <li>N ont aucune valeur monetaire reelle</li>
+                <li>Ne peuvent pas etre echanges contre de l argent</li>
+                <li>Peuvent etre achetes via les stores Apple et Google</li>
+                <li>Sont attribues via les missions, predictions reussies et mecaniques de jeu</li>
               </ul>
             </>
           </Section>
 
           <Section title="4. Contenu utilisateur">
-            En publiant du contenu, comme des messages ou des prédictions partagées,
-            vous accordez à Rivala une licence mondiale, non exclusive et gratuite
-            d&apos;utilisation à des fins de service. Vous restez propriétaire de votre contenu.
-            Tout contenu illégal, haineux, trompeur ou abusif peut entraîner la suspension du compte.
+            En publiant du contenu, comme des messages ou des predictions partagees,
+            vous accordez a Rivala une licence mondiale, non exclusive et gratuite
+            d utilisation a des fins de service. Vous restez proprietaire de votre contenu.
+            Tout contenu illegal, haineux, trompeur ou abusif peut entrainer la suspension du compte.
           </Section>
 
           <Section title="5. Stands tipsters">
             Les stands tipsters sont des espaces promotionnels payants permettant de mettre en avant
-            des canaux sociaux personnels uniquement: Telegram, X, WhatsApp ou Instagram.
-            Aucun lien vers des services de paris externes n&apos;est autorisé.
-            Les stands sont soumis à validation opérateur.
+            des canaux sociaux personnels uniquement : Telegram, X, WhatsApp ou Instagram.
+            Aucun lien vers des services de paris externes n est autorise.
+            Les stands sont soumis a validation operateur.
           </Section>
 
-          <Section title="6. Limitation de responsabilité">
-            Rivala n&apos;est pas responsable des décisions prises sur la base des prédictions publiées
+          <Section title="6. Limitation de responsabilite">
+            Rivala n est pas responsable des decisions prises sur la base des predictions publiees
             par les utilisateurs ou les tipsters. Le service reste informatif, social et ludique.
           </Section>
 

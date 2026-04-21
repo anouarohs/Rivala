@@ -12,10 +12,16 @@ All notable changes to Rivala are documented here.
   - full landing page in `web/src/app/page.tsx`
   - `web/src/app/privacy/page.tsx`
   - `web/src/app/terms/page.tsx`
+  - `web/src/app/support/page.tsx`
+- shipped release-pipeline assets and documentation:
+  - `docs/STORE_SUBMISSION_RC1.md`
+  - `app/assets/icon/icon_1024.png`
+  - `app/assets/icon/icon_512.png`
 
 #### Changed
 
 - `web/src/app/layout.tsx` metadata copy was normalized for the real public brand surface
+- `web/src/app/page.tsx`, `privacy/page.tsx`, and `terms/page.tsx` were rewritten to remove mojibake from public-facing copy
 - `web/src/app/api/checkout/route.ts` now initializes Stripe lazily so build-time route evaluation no longer crashes when secrets are absent
 - `web/src/app/boost/page.tsx` now degrades safely when Supabase public env vars are missing during local prerender and build validation
 - `match_card.dart` now isolates the live animated border with `RepaintBoundary`
@@ -24,11 +30,13 @@ All notable changes to Rivala are documented here.
 - `arena_stats_viz.dart` now restores teal home values and cyan away values to match the comparison bars
 - `pulse_ripple.dart` now uses `withValues` in the animated ripple paint path
 - remaining `withOpacity` usage across `app/lib` was replaced with `withValues(alpha: ...)`
+- iOS AppIcon assets, Android launcher icons, and Flutter web icons were refreshed from the new Rivala master icon instead of the default Flutter brand mark
 
 #### Validation
 
 - `npm run build` in `web/` completed successfully
 - `npm run type-check` in `web/` completed successfully
+- `rg -n "Bootstrap S0|Coming Soon" web/src` returned no matches
 - targeted `dart analyze` on:
   - `match_card.dart`
   - `arena_bottom_nav.dart`

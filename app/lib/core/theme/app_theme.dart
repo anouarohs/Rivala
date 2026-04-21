@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
 class AppTheme {
   AppTheme._();
@@ -14,8 +14,6 @@ class AppTheme {
         secondary: AppColors.accent,
         surface: AppColors.surface2,
         error: AppColors.destructive,
-        onPrimary: Colors.black,
-        onSecondary: Colors.black,
         onSurface: AppColors.foreground,
         onError: Colors.white,
       ),
@@ -24,7 +22,7 @@ class AppTheme {
           fontSize: 48,
           fontWeight: FontWeight.w700,
           color: AppColors.foreground,
-          height: 1.0,
+          height: 1,
         ),
         headlineLarge: TextStyle(
           fontSize: 32,
@@ -76,7 +74,6 @@ class AppTheme {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
             color: Colors.white.withOpacity(0.05),
-            width: 1,
           ),
         ),
       ),
@@ -101,7 +98,6 @@ class AppTheme {
           foregroundColor: AppColors.foreground,
           side: BorderSide(
             color: Colors.white.withOpacity(0.1),
-            width: 1,
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
@@ -116,14 +112,12 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
             color: Colors.white.withOpacity(0.05),
-            width: 1,
           ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
             color: Colors.white.withOpacity(0.05),
-            width: 1,
           ),
         ),
         focusedBorder: OutlineInputBorder(
@@ -137,7 +131,6 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
             color: AppColors.destructive,
-            width: 1,
           ),
         ),
         contentPadding: const EdgeInsets.symmetric(

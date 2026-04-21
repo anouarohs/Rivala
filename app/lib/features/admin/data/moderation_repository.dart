@@ -8,16 +8,12 @@ class ModerationRepository {
 
   /// Fetch all pending reports for admins.
   Future<List<Map<String, dynamic>>> getPendingReports() async {
-    final response = await _client
-        .from('moderation_reports')
-        .select('''
+    final response = await _client.from('moderation_reports').select('''
           *,
           reporter:reporter_id (username),
           target_user:target_id (username)
-        ''')
-        .eq('status', 'pending')
-        .order('created_at', ascending: false);
-    
+        ''').eq('status', 'pending').order('created_at', ascending: false);
+
     return List<Map<String, dynamic>>.from(response);
   }
 
@@ -29,26 +25,29 @@ class ModerationRepository {
     required String reason,
     int durationHours = 24,
   }) async {
-    await _client.rpc<void>('process_moderation_action', params: {
-      'p_target_type': targetType,
-      'p_target_id': targetId,
-      'p_action_type': actionType,
-      'p_reason': reason,
-      'p_duration_hours': durationHours,
-    });
+    await _client.rpc<void>(
+      'process_moderation_action',
+      params: {
+        'p_target_type': targetType,
+        'p_target_id': targetId,
+        'p_action_type': actionType,
+        'p_reason': reason,
+        'p_duration_hours': durationHours,
+      },
+    );
   }
 
   /// Check if current user is admin (Founder/Sponsor).
   Future<bool> isCurrentUserAdmin() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return false;
-    
+
     final profile = await _client
         .from('profiles')
         .select('role')
         .eq('id', userId)
         .maybeSingle();
-    
+
     final role = profile?['role'] as String?;
     return role == 'founder' || role == 'sponsor';
   }
@@ -58,7 +57,8 @@ final moderationRepositoryProvider = Provider<ModerationRepository>((ref) {
   return ModerationRepository(ref.watch(supabaseClientProvider));
 });
 
-final pendingReportsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+final pendingReportsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) {
   return ref.watch(moderationRepositoryProvider).getPendingReports();
 });
 

@@ -108,7 +108,9 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
     if (!mounted) {
       return;
     }
-    _controllers.forEach((controller) => controller.clear());
+    for (final controller in _controllers) {
+      controller.clear();
+    }
     _focusNodes.first.requestFocus();
     _startResendTimer();
   }
@@ -134,8 +136,10 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.foreground),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.foreground,
+          ),
           onPressed: () {
             ref.read(authNotifierProvider.notifier).backToEmail();
             context.pop();
@@ -152,7 +156,6 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
               const _OtpHero(),
               const SizedBox(height: 24),
               ArenaCard(
-                level: ArenaCardLevel.standard,
                 padding: const EdgeInsets.all(24),
                 borderColor: AppColors.primary.withValues(alpha: 0.18),
                 child: Column(
@@ -197,7 +200,9 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                       const SizedBox(height: 16),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.loss.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
@@ -302,7 +307,6 @@ class _OtpHero extends StatelessWidget {
           alignment: Alignment.center,
           child: const RivalaLogo(
             size: 38,
-            showTagline: false,
           ),
         ),
         const SizedBox(height: 18),
@@ -336,7 +340,7 @@ class _TrustStrip extends StatelessWidget {
         icon: Icons.flash_on_rounded,
         label: '6 DIGITS',
       ),
-      _TrustItemData(
+      const _TrustItemData(
         icon: Icons.verified_user_outlined,
         label: '18+',
       ),

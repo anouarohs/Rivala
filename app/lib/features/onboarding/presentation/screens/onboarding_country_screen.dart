@@ -1,9 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:easy_localization/easy_localization.dart';
-import '../../../../core/theme/app_colors.dart';
-import 'onboarding_language_screen.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/onboarding/presentation/providers/onboarding_state.dart';
+import 'package:rivala/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart';
 
 class OnboardingCountryScreen extends ConsumerStatefulWidget {
   const OnboardingCountryScreen({super.key});
@@ -15,36 +17,31 @@ class OnboardingCountryScreen extends ConsumerStatefulWidget {
 
 class _OnboardingCountryScreenState
     extends ConsumerState<OnboardingCountryScreen> {
-  final _searchController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
   String _query = '';
 
-  static const _countries = [
-    (code: 'MA', label: 'Maroc', flag: '🇲🇦'),
-    (code: 'DZ', label: 'Algérie', flag: '🇩🇿'),
-    (code: 'TN', label: 'Tunisie', flag: '🇹🇳'),
-    (code: 'FR', label: 'France', flag: '🇫🇷'),
-    (code: 'BE', label: 'Belgique', flag: '🇧🇪'),
-    (code: 'EG', label: 'Égypte', flag: '🇪🇬'),
-    (code: 'SA', label: 'Arabie Saoudite', flag: '🇸🇦'),
-    (code: 'AE', label: 'Émirats Arabes', flag: '🇦🇪'),
-    (code: 'LY', label: 'Libye', flag: '🇱🇾'),
-    (code: 'MR', label: 'Mauritanie', flag: '🇲🇷'),
-    (code: 'SN', label: 'Sénégal', flag: '🇸🇳'),
-    (code: 'CI', label: 'Côte d\'Ivoire', flag: '🇨🇮'),
-    (code: 'CM', label: 'Cameroun', flag: '🇨🇲'),
-    (code: 'NG', label: 'Nigeria', flag: '🇳🇬'),
-    (code: 'GH', label: 'Ghana', flag: '🇬🇭'),
-    (code: 'ES', label: 'Espagne', flag: '🇪🇸'),
-    (code: 'DE', label: 'Allemagne', flag: '🇩🇪'),
-    (code: 'IT', label: 'Italie', flag: '🇮🇹'),
-    (code: 'PT', label: 'Portugal', flag: '🇵🇹'),
-    (code: 'NL', label: 'Pays-Bas', flag: '🇳🇱'),
-    (code: 'GB', label: 'Royaume-Uni', flag: '🇬🇧'),
-    (code: 'CA', label: 'Canada', flag: '🇨🇦'),
-    (code: 'US', label: 'États-Unis', flag: '🇺🇸'),
-    (code: 'TR', label: 'Turquie', flag: '🇹🇷'),
-    (code: 'QA', label: 'Qatar', flag: '🇶🇦'),
-    (code: 'OTHER', label: 'Autre', flag: '🌍'),
+  static const List<_CountryOption> _countries = <_CountryOption>[
+    _CountryOption('MA', 'Morocco', 'المغرب'),
+    _CountryOption('DZ', 'Algeria', 'الجزائر'),
+    _CountryOption('TN', 'Tunisia', 'تونس'),
+    _CountryOption('EG', 'Egypt', 'مصر'),
+    _CountryOption('FR', 'France', 'فرنسا'),
+    _CountryOption('BE', 'Belgium', 'بلجيكا'),
+    _CountryOption('NL', 'Netherlands', 'هولندا'),
+    _CountryOption('GB', 'United Kingdom', 'المملكة المتحدة'),
+    _CountryOption('ES', 'Spain', 'إسبانيا'),
+    _CountryOption('DE', 'Germany', 'ألمانيا'),
+    _CountryOption('IT', 'Italy', 'إيطاليا'),
+    _CountryOption('PT', 'Portugal', 'البرتغال'),
+    _CountryOption('SA', 'Saudi Arabia', 'السعودية'),
+    _CountryOption('AE', 'United Arab Emirates', 'الإمارات'),
+    _CountryOption('QA', 'Qatar', 'قطر'),
+    _CountryOption('SN', 'Senegal', 'السنغال'),
+    _CountryOption('CM', 'Cameroon', 'الكاميرون'),
+    _CountryOption('CI', "Cote d'Ivoire", 'ساحل العاج'),
+    _CountryOption('GH', 'Ghana', 'غانا'),
+    _CountryOption('US', 'United States', 'الولايات المتحدة'),
+    _CountryOption('CA', 'Canada', 'كندا'),
   ];
 
   @override
@@ -53,177 +50,194 @@ class _OnboardingCountryScreenState
     super.dispose();
   }
 
-  List<({String code, String label, String flag})> get _filtered {
-    if (_query.isEmpty) return _countries;
-    final q = _query.toLowerCase();
-    return _countries
-        .where((c) =>
-            c.label.toLowerCase().contains(q) ||
-            c.code.toLowerCase().contains(q))
-        .toList();
+  List<_CountryOption> get _filteredCountries {
+    if (_query.trim().isEmpty) {
+      return _countries;
+    }
+
+    final query = _query.trim().toLowerCase();
+    return _countries.where((country) {
+      return country.code.toLowerCase().contains(query) ||
+          country.englishName.toLowerCase().contains(query) ||
+          country.arabicName.contains(query);
+    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    final selected = ref.watch(onboardingStateProvider).country;
+    final selectedCountry = ref.watch(onboardingStateProvider).country;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        leading: IconButton(
-          icon:
-              const Icon(Icons.arrow_back_ios, color: AppColors.foreground),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'onboarding.step_indicator'.tr(namedArgs: {'current': '2', 'total': '4'}),
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
-          ),
-        ),
-        centerTitle: true,
+    return OnboardingStageScaffold(
+      step: 2,
+      onBack: context.pop,
+      title: 'onboarding.country.title'.tr(),
+      subtitle: 'onboarding.country.subtitle'.tr(),
+      bottomAction: OnboardingPrimaryButton(
+        label: 'common.continue'.tr(),
+        onPressed: selectedCountry == null
+            ? null
+            : () {
+                HapticFeedback.mediumImpact();
+                context.push('/onboarding/club');
+              },
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _searchController,
+            style: const TextStyle(
+              color: AppColors.foreground,
+              fontSize: 14,
+              fontFamily: 'Inter',
+            ),
+            decoration: InputDecoration(
+              hintText: 'common.search'.tr(),
+              hintStyle: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 14,
+                fontFamily: 'Inter',
+              ),
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: AppColors.mutedForeground,
+              ),
+              filled: true,
+              fillColor: AppColors.surface3,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: AppColors.primary.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
+            onChanged: (value) => setState(() => _query = value),
+          ),
+          const SizedBox(height: 18),
+          ..._filteredCountries.map(
+            (country) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _CountryCard(
+                country: country,
+                isSelected: selectedCountry == country.code,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  ref.read(onboardingStateProvider.notifier).update(
+                        (state) => state.copyWith(country: country.code),
+                      );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CountryCard extends StatelessWidget {
+  const _CountryCard({
+    required this.country,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final _CountryOption country;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppColors.primary.withValues(alpha: 0.08)
+                : AppColors.surface2,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isSelected ? AppColors.primary : AppColors.border,
+              width: isSelected ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
             children: [
-              const SizedBox(height: 8),
-              Text(
-                'onboarding.country.title'.tr(),
-                style: TextStyle(
-                  color: AppColors.foreground,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.surface3,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'onboarding.country.subtitle'.tr(),
-                style: TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _searchController,
-                style: const TextStyle(color: AppColors.foreground),
-                decoration: InputDecoration(
-                  hintText: 'common.search'.tr(),
-                  hintStyle:
-                      const TextStyle(color: AppColors.mutedForeground),
-                  filled: true,
-                  fillColor: AppColors.surface2,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
+                child: Text(
+                  country.code,
+                  style: TextStyle(
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.secondaryForeground,
+                    fontFamily: 'JetBrainsMono',
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                        color: AppColors.primary, width: 1.5),
-                  ),
-                  prefixIcon: const Icon(Icons.search,
-                      color: AppColors.mutedForeground, size: 20),
                 ),
-                onChanged: (v) => setState(() => _query = v),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(width: 14),
               Expanded(
-                child: ListView(
-                  children: _filtered.map((country) {
-                    final isSelected = selected == country.code;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: GestureDetector(
-                        onTap: () {
-                          ref
-                              .read(onboardingStateProvider.notifier)
-                              .update((s) =>
-                                  s.copyWith(country: country.code));
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 150),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.primary.withOpacity(0.1)
-                                : AppColors.surface2,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.surfaceHover,
-                              width: isSelected ? 1.5 : 1,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Text(country.flag,
-                                  style: const TextStyle(fontSize: 22)),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Text(
-                                  country.label,
-                                  style: TextStyle(
-                                    color: isSelected
-                                        ? AppColors.primary
-                                        : AppColors.foreground,
-                                    fontSize: 15,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                  ),
-                                ),
-                              ),
-                              if (isSelected)
-                                const Icon(Icons.check_circle,
-                                    color: AppColors.primary, size: 20),
-                            ],
-                          ),
-                        ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      country.englishName,
+                      style: const TextStyle(
+                        color: AppColors.foreground,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Inter',
                       ),
-                    );
-                  }).toList(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: selected == null
-                      ? null
-                      : () {
-                          context.push('/onboarding/club');
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.background,
-                    disabledBackgroundColor: AppColors.surfaceHover,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
                     ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'common.continue'.tr(),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 15),
-                  ),
+                    const SizedBox(height: 2),
+                    Text(
+                      country.arabicName,
+                      style: const TextStyle(
+                        color: AppColors.mutedForeground,
+                        fontSize: 12,
+                        fontFamily: 'Inter',
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 180),
+                opacity: isSelected ? 1 : 0,
+                child: const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _CountryOption {
+  const _CountryOption(this.code, this.englishName, this.arabicName);
+
+  final String code;
+  final String englishName;
+  final String arabicName;
 }

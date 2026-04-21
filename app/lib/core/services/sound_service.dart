@@ -27,12 +27,12 @@ class SoundService {
       await _player.stop();
       await _player.setVolume(_volume);
       await _player.play(AssetSource(assetPath));
-      
+
       if (kDebugMode) {
         print('🎵 [SOUND] Playing: $assetPath');
       }
     } catch (e) {
-       if (kDebugMode) {
+      if (kDebugMode) {
         print('⚠️ [SOUND] Error playing $assetPath: $e');
       }
     }
@@ -51,6 +51,6 @@ class SoundService {
 /// Global provider for the SoundService
 final soundServiceProvider = Provider<SoundService>((ref) {
   final service = SoundService();
-  ref.onDispose(() => service.dispose());
+  ref.onDispose(service.dispose);
   return service;
 });

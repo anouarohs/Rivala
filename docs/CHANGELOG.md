@@ -20,6 +20,12 @@ All notable changes to Rivala are documented here.
   - added sponsored stand exposure in the top tipster rail with impression tracking
   - unified stand CTA handling around the curated social-links bottom sheet across hero, chat pin, and sponsored home placements
   - tightened stand disclosure copy to stay aligned with the social-links-only policy
+- completed the onboarding premium pass:
+  - extracted shared onboarding state and shell primitives for the 4-step flow
+  - upgraded language, country, club, and username screens into a cohesive premium sequence
+  - added an 18+ gate at language selection and immediate locale switching
+  - wired club discovery to curated Supabase-backed club identity data with crest fallbacks
+  - added onboarding translations in EN / FR / AR for the new flow
 
 #### Validation
 
@@ -27,6 +33,7 @@ All notable changes to Rivala are documented here.
 - targeted analyze on `chat_repository.dart` and `chat_room_screen.dart` returned `No issues found!`
 - targeted analyze on `leaderboard_screen.dart` and `tournament_banner.dart` returned `No issues found!`
 - targeted analyze on `home_screen.dart`, `stand_widgets.dart`, `social_links_bottom_sheet.dart`, and `native_ad_card.dart` returned `No issues found!`
+- targeted analyze on the onboarding flow files returned `No issues found!`
 - full runtime analyze on `C:\Rivala\app` returned `ERROR_COUNT=0`
 - repo-wide analyzer debt remains and is now tracked explicitly as `1032 issues` (mostly info/lint)
 

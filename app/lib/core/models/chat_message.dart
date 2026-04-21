@@ -1,5 +1,35 @@
 /// ChatMessage domain model — maps to chat_messages partitioned table.
 class ChatMessage {
+
+  factory ChatMessage.fromJson(Map<String, dynamic> json) {
+    // reactions may come as a separate aggregated map
+    final rawReactions = json['reactions'] as Map<String, dynamic>? ?? {};
+    final reactions = rawReactions.map(
+      (k, v) => MapEntry(k, (v as num).toInt()),
+    );
+
+    return ChatMessage(
+      id: json['id'] as String,
+      roomId: json['room_id'] as String,
+      userId: json['user_id'] as String,
+      content: json['content'] as String,
+      type: json['type'] as String? ?? 'text',
+      replyToId: json['reply_to_id'] as String?,
+      isFlagged: json['is_flagged'] as bool? ?? false,
+      isDeleted: json['is_deleted'] as bool? ?? false,
+      moderationResult: json['moderation_result'] as Map<String, dynamic>?,
+      metadata: json['metadata'] as Map<String, dynamic>?,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      authorUsername: json['author_username'] as String?,
+      authorAvatarUrl: json['author_avatar_url'] as String?,
+      authorRole: json['author_role'] as String?,
+      authorCountry: json['author_country'] as String?,
+      authorClub: json['author_club'] as String?,
+      replyToContent: json['reply_to_content'] as String?,
+      replyToAuthor: json['reply_to_author'] as String?,
+      reactions: reactions,
+    );
+  }
   const ChatMessage({
     required this.id,
     required this.roomId,
@@ -58,36 +88,6 @@ class ChatMessage {
   bool get isSharedPrediction => type == 'shared_prediction';
   bool get isSharedTrade => type == 'shared_trade';
   bool get isRichMessage => isSharedPrediction || isSharedTrade;
-
-  factory ChatMessage.fromJson(Map<String, dynamic> json) {
-    // reactions may come as a separate aggregated map
-    final rawReactions = json['reactions'] as Map<String, dynamic>? ?? {};
-    final reactions = rawReactions.map(
-      (k, v) => MapEntry(k, (v as num).toInt()),
-    );
-
-    return ChatMessage(
-      id: json['id'] as String,
-      roomId: json['room_id'] as String,
-      userId: json['user_id'] as String,
-      content: json['content'] as String,
-      type: json['type'] as String? ?? 'text',
-      replyToId: json['reply_to_id'] as String?,
-      isFlagged: json['is_flagged'] as bool? ?? false,
-      isDeleted: json['is_deleted'] as bool? ?? false,
-      moderationResult: json['moderation_result'] as Map<String, dynamic>?,
-      metadata: json['metadata'] as Map<String, dynamic>?,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      authorUsername: json['author_username'] as String?,
-      authorAvatarUrl: json['author_avatar_url'] as String?,
-      authorRole: json['author_role'] as String?,
-      authorCountry: json['author_country'] as String?,
-      authorClub: json['author_club'] as String?,
-      replyToContent: json['reply_to_content'] as String?,
-      replyToAuthor: json['reply_to_author'] as String?,
-      reactions: reactions,
-    );
-  }
 
   ChatMessage copyWith({
     bool? isDeleted,

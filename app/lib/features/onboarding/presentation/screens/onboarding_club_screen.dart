@@ -1,9 +1,15 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'onboarding_language_screen.dart';
+import 'package:rivala/features/onboarding/data/onboarding_repository.dart';
+import 'package:rivala/features/onboarding/presentation/providers/onboarding_state.dart';
+import 'package:rivala/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart';
+import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 class OnboardingClubScreen extends ConsumerStatefulWidget {
   const OnboardingClubScreen({super.key});
@@ -14,44 +20,8 @@ class OnboardingClubScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
-  final _searchController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
   String _query = '';
-
-  // Popular clubs by region (external_id matches API-Football team id)
-  static const _clubs = [
-    // Morocco
-    (extId: '5591', name: 'Wydad Casablanca', country: 'MA', emoji: '🔴'),
-    (extId: '5590', name: 'Raja Casablanca', country: 'MA', emoji: '🟢'),
-    (extId: '5592', name: 'FUS Rabat', country: 'MA', emoji: '🔵'),
-    (extId: '5593', name: 'FAR Rabat', country: 'MA', emoji: '🟤'),
-    (extId: '5594', name: 'RSB Berkane', country: 'MA', emoji: '🟠'),
-    // France
-    (extId: '85', name: 'Paris Saint-Germain', country: 'FR', emoji: '🔵'),
-    (extId: '80', name: 'Lyon', country: 'FR', emoji: '🔵'),
-    (extId: '91', name: 'Marseille', country: 'FR', emoji: '🔵'),
-    // Spain
-    (extId: '541', name: 'Real Madrid', country: 'ES', emoji: '⚪'),
-    (extId: '529', name: 'FC Barcelone', country: 'ES', emoji: '🔵'),
-    (extId: '531', name: 'Atlético Madrid', country: 'ES', emoji: '🔴'),
-    // England
-    (extId: '33', name: 'Manchester United', country: 'GB', emoji: '🔴'),
-    (extId: '40', name: 'Liverpool', country: 'GB', emoji: '🔴'),
-    (extId: '50', name: 'Manchester City', country: 'GB', emoji: '🔵'),
-    (extId: '42', name: 'Arsenal', country: 'GB', emoji: '🔴'),
-    (extId: '47', name: 'Tottenham', country: 'GB', emoji: '⚪'),
-    (extId: '49', name: 'Chelsea', country: 'GB', emoji: '🔵'),
-    // Germany
-    (extId: '157', name: 'Bayern Munich', country: 'DE', emoji: '🔴'),
-    (extId: '165', name: 'Borussia Dortmund', country: 'DE', emoji: '🟡'),
-    // Italy
-    (extId: '489', name: 'AC Milan', country: 'IT', emoji: '🔴'),
-    (extId: '505', name: 'Inter Milan', country: 'IT', emoji: '🔵'),
-    (extId: '496', name: 'Juventus', country: 'IT', emoji: '⚫'),
-    // Senegal & Africa
-    (extId: '5596', name: 'TP Mazembe', country: 'CD', emoji: '🔴'),
-    (extId: '5597', name: 'Al Ahly', country: 'EG', emoji: '🔴'),
-    (extId: '5598', name: 'Zamalek', country: 'EG', emoji: '⚪'),
-  ];
 
   @override
   void dispose() {
@@ -59,193 +29,393 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
     super.dispose();
   }
 
-  List<({String extId, String name, String country, String emoji})>
-      get _filtered {
-    if (_query.isEmpty) return _clubs;
-    final q = _query.toLowerCase();
-    return _clubs.where((c) => c.name.toLowerCase().contains(q)).toList();
+  @override
+  Widget build(BuildContext context) {
+    final onboarding = ref.watch(onboardingStateProvider);
+    final selectedCountry = onboarding.country;
+    final selectedClub = onboarding.favoriteClubExternalId;
+    final clubsAsync =
+        ref.watch(onboardingClubOptionsProvider(selectedCountry));
+
+    return OnboardingStageScaffold(
+      step: 3,
+      onBack: context.pop,
+      title: 'onboarding.club.title'.tr(),
+      subtitle: 'onboarding.club.subtitle'.tr(),
+      bottomAction: Row(
+        children: [
+          Expanded(
+            child: TextButton(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                ref.read(onboardingStateProvider.notifier).update(
+                      (state) => state.copyWith(favoriteClubExternalId: ''),
+                    );
+                context.push('/onboarding/username');
+              },
+              child: Text(
+                'common.skip'.tr(),
+                style: const TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Inter',
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: OnboardingPrimaryButton(
+              label: 'common.continue'.tr(),
+              onPressed: () {
+                HapticFeedback.mediumImpact();
+                context.push('/onboarding/username');
+              },
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _searchController,
+            style: const TextStyle(
+              color: AppColors.foreground,
+              fontSize: 14,
+              fontFamily: 'Inter',
+            ),
+            decoration: InputDecoration(
+              hintText: 'onboarding.club.search_hint'.tr(),
+              hintStyle: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 14,
+                fontFamily: 'Inter',
+              ),
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: AppColors.mutedForeground,
+              ),
+              filled: true,
+              fillColor: AppColors.surface3,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: AppColors.primary.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
+            onChanged: (value) => setState(() => _query = value),
+          ),
+          const SizedBox(height: 18),
+          clubsAsync.when(
+            data: (clubs) {
+              final filteredClubs = clubs.where((club) {
+                final query = _query.trim().toLowerCase();
+                if (query.isEmpty) {
+                  return true;
+                }
+                return club.name.toLowerCase().contains(query) ||
+                    club.shortName.toLowerCase().contains(query);
+              }).toList();
+
+              if (filteredClubs.isEmpty) {
+                return EmptyStateWidget(
+                  icon: Icons.shield_outlined,
+                  title: 'onboarding.club.empty_title'.tr(),
+                  subtitle: 'onboarding.club.empty_subtitle'.tr(),
+                );
+              }
+
+              final nationalTeam = selectedCountry == null
+                  ? null
+                  : filteredClubs.cast<OnboardingClubOption?>().firstWhere(
+                        (club) => club != null && club.isNationalTeam,
+                        orElse: () => null,
+                      );
+              final gridClubs = filteredClubs
+                  .where(
+                    (club) =>
+                        nationalTeam == null ||
+                        club.externalId != nationalTeam.externalId,
+                  )
+                  .toList();
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (nationalTeam != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 18),
+                      child: _NationalTeamCard(
+                        club: nationalTeam,
+                        isSelected: selectedClub == nationalTeam.externalId,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          ref.read(onboardingStateProvider.notifier).update(
+                                (state) => state.copyWith(
+                                  favoriteClubExternalId:
+                                      nationalTeam.externalId,
+                                ),
+                              );
+                        },
+                      ),
+                    ),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: gridClubs.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 4,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 0.8,
+                    ),
+                    itemBuilder: (context, index) {
+                      final club = gridClubs[index];
+                      return _ClubTile(
+                        club: club,
+                        isSelected: selectedClub == club.externalId,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          ref.read(onboardingStateProvider.notifier).update(
+                                (state) => state.copyWith(
+                                  favoriteClubExternalId: club.externalId,
+                                ),
+                              );
+                        },
+                      );
+                    },
+                  ),
+                ],
+              );
+            },
+            loading: () => const Column(
+              children: [
+                ShimmerCard(height: 92, borderRadius: 18),
+                SizedBox(height: 16),
+                ShimmerCard(height: 280, borderRadius: 18),
+              ],
+            ),
+            error: (_, __) => EmptyStateWidget(
+              icon: Icons.shield_outlined,
+              title: 'onboarding.club.empty_title'.tr(),
+              subtitle: 'common.connection_error'.tr(),
+            ),
+          ),
+        ],
+      ),
+    );
   }
+}
+
+class _NationalTeamCard extends StatelessWidget {
+  const _NationalTeamCard({
+    required this.club,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final OnboardingClubOption club;
+  final bool isSelected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final selected =
-        ref.watch(onboardingStateProvider).favoriteClubExternalId;
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.foreground),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'onboarding.step_indicator'.tr(namedArgs: {'current': '3', 'total': '4'}),
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Ink(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppColors.primary.withValues(alpha: 0.08)
+                : AppColors.surface2,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: isSelected ? AppColors.primary : AppColors.border,
+              width: isSelected ? 1.5 : 1,
+            ),
           ),
-        ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Row(
             children: [
-              const SizedBox(height: 8),
-              Text(
-                'onboarding.club.title'.tr(),
-                style: const TextStyle(
-                  color: AppColors.foreground,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                ),
+              _ClubBadge(
+                logoUrl: club.logoUrl,
+                label: club.shortName,
+                size: 52,
               ),
-              const SizedBox(height: 4),
-              Text(
-                'onboarding.club.subtitle'.tr(),
-                style: const TextStyle(color: AppColors.mutedForeground, fontSize: 14),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _searchController,
-                style: const TextStyle(color: AppColors.foreground),
-                decoration: InputDecoration(
-                  hintText: 'onboarding.club.search_hint'.tr(),
-                  hintStyle:
-                      const TextStyle(color: AppColors.mutedForeground),
-                  filled: true,
-                  fillColor: AppColors.surface2,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                        color: AppColors.primary, width: 1.5),
-                  ),
-                  prefixIcon: const Icon(Icons.search,
-                      color: AppColors.mutedForeground, size: 20),
-                ),
-                onChanged: (v) => setState(() => _query = v),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(width: 14),
               Expanded(
-                child: ListView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ..._filtered.map((club) {
-                      final isSelected = selected == club.extId;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: GestureDetector(
-                          onTap: () {
-                            ref
-                                .read(onboardingStateProvider.notifier)
-                                .update((s) => s.copyWith(
-                                    favoriteClubExternalId:
-                                        isSelected ? null : club.extId));
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 14),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.primary.withOpacity(0.1)
-                                  : AppColors.surface2,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.surfaceHover,
-                                width: isSelected ? 1.5 : 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Text(club.emoji,
-                                    style: const TextStyle(fontSize: 22)),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Text(
-                                    club.name,
-                                    style: TextStyle(
-                                      color: isSelected
-                                          ? AppColors.primary
-                                          : AppColors.foreground,
-                                      fontSize: 15,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w600
-                                          : FontWeight.w400,
-                                    ),
-                                  ),
-                                ),
-                                if (isSelected)
-                                  const Icon(Icons.check_circle,
-                                      color: AppColors.primary, size: 20),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
+                    Text(
+                      'onboarding.club.national_team'.tr(),
+                      style: const TextStyle(
+                        color: AppColors.mutedForeground,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'JetBrainsMono',
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      club.name,
+                      style: const TextStyle(
+                        color: AppColors.foreground,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'SpaceGrotesk',
+                      ),
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () {
-                        // Skip — no club selected
-                        ref
-                            .read(onboardingStateProvider.notifier)
-                            .update((s) =>
-                                s.copyWith(favoriteClubExternalId: ''));
-                        context.push('/onboarding/username');
-                      },
-                      child: Text(
-                        'common.skip'.tr(),
-                        style: const TextStyle(color: AppColors.mutedForeground),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: SizedBox(
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          context.push('/onboarding/username');
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.background,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: Text(
-                          'common.continue'.tr(),
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 15),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              AnimatedScale(
+                duration: const Duration(milliseconds: 180),
+                scale: isSelected ? 1 : 0.9,
+                child: Icon(
+                  Icons.radio_button_checked_rounded,
+                  color: isSelected ? AppColors.primary : AppColors.border,
+                ),
               ),
-              const SizedBox(height: 24),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ClubTile extends StatelessWidget {
+  const _ClubTile({
+    required this.club,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final OnboardingClubOption club;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppColors.primary.withValues(alpha: 0.08)
+                : AppColors.surface2,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: isSelected ? AppColors.primary : AppColors.border,
+              width: isSelected ? 1.5 : 1,
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.12),
+                      blurRadius: 16,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _ClubBadge(
+                logoUrl: club.logoUrl,
+                label: club.shortName,
+                size: 46,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                club.shortName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: isSelected
+                      ? AppColors.foreground
+                      : AppColors.secondaryForeground,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'JetBrainsMono',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ClubBadge extends StatelessWidget {
+  const _ClubBadge({
+    required this.logoUrl,
+    required this.label,
+    required this.size,
+  });
+
+  final String? logoUrl;
+  final String label;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: AppColors.surface3,
+        borderRadius: BorderRadius.circular(size / 3),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: logoUrl != null && logoUrl!.trim().isNotEmpty
+          ? CachedNetworkImage(
+              imageUrl: logoUrl!,
+              fit: BoxFit.cover,
+              memCacheWidth: (size * 2).round(),
+              maxWidthDiskCache: (size * 4).round(),
+              fadeInDuration: const Duration(milliseconds: 180),
+              errorWidget: (_, __, ___) => _ClubLabel(label: label),
+              placeholder: (_, __) => const SizedBox.expand(),
+            )
+          : _ClubLabel(label: label),
+    );
+  }
+}
+
+class _ClubLabel extends StatelessWidget {
+  const _ClubLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AppColors.foreground,
+          fontFamily: 'JetBrainsMono',
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
         ),
       ),
     );

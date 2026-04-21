@@ -16,12 +16,19 @@
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "save": "Enregistrer",
+    "continue": "CONTINUER",
+    "skip": "Passer",
     "delete": "Supprimer",
     "loading": "Chargement...",
     "error": "Une erreur est survenue",
+    "error_generic": "Une erreur est survenue. Veuillez réessayer.",
     "connection_error": "Erreur de connexion",
+    "search": "Rechercher",
+    "required": "Ce champ est requis",
     "retry": "Réessayer",
-    "close": "Fermer"
+    "close": "Fermer",
+    "share_bonus": "Partager (+{bonus} coins)",
+    "coins_unit": "coins"
   },
   "home": {
     "live_section": "EN DIRECT",
@@ -47,6 +54,46 @@
     "otp_sent": "Code envoyé !",
     "verify_otp": "Vérifier le code",
     "resend_otp": "Renvoyer le code"
+  },
+  "onboarding": {
+    "language": {
+      "title": "Choisis ta langue",
+      "subtitle": "Le contenu, les commentaires et les missions s'ouvrent d'abord dans ta langue.",
+      "age_gate": "Je confirme avoir 18 ans ou plus.",
+      "age_gate_hint": "Coins virtuels uniquement. Aucun argent réel. Rivala est réservé aux 18+."
+    },
+    "country": {
+      "title": "Sélectionne ton pays",
+      "subtitle": "On s'en sert pour mettre en avant les bons rivaux, salons et signaux football."
+    },
+    "club": {
+      "title": "Ton équipe. Ton identité.",
+      "subtitle": "Ton badge club apparaît à côté de ton nom dans le chat, le profil et les surfaces de rivalité.",
+      "search_hint": "Rechercher un club ou une sélection",
+      "national_team": "MA SÉLECTION",
+      "empty_title": "Aucun club trouvé",
+      "empty_subtitle": "Essaie une autre recherche ou continue et choisis plus tard depuis ton profil."
+    },
+    "username": {
+      "title": "Crée ton identité",
+      "subtitle": "Choisis le @nom que les rivaux retiendront quand tu publies tes picks et montes de division.",
+      "label": "Nom d'utilisateur",
+      "helper": "Utilise au moins {min} caractères.",
+      "checking": "Vérification de disponibilité...",
+      "available": "Nom d'utilisateur disponible",
+      "error_taken": "Ce nom d'utilisateur est déjà pris.",
+      "error_min": "Utilise au moins {min} caractères.",
+      "error_max": "Utilise {max} caractères maximum.",
+      "error_format": "Utilise uniquement des lettres, chiffres et underscores.",
+      "preview_label": "APERÇU DU PROFIL",
+      "preview_hint": "Ce pseudo apparaît dans le chat, les classements et les surfaces tipsters."
+    },
+    "displayName": {
+      "label": "Nom affiché",
+      "hint": "Nom optionnel affiché sur ta carte profil",
+      "subtitle": "Laisse vide si tu veux que Rivala utilise ton nom d'utilisateur partout."
+    },
+    "create_account": "ENTRER DANS L'ARÈNE"
   },
   "predict": {
     "title": "Pronos",

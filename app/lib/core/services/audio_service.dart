@@ -5,7 +5,7 @@ abstract class AudioService {
   Future<void> joinChannel(String channelId);
   Future<void> leaveChannel();
   Future<void> toggleMute(bool mute);
-  
+
   Stream<double> get volumeStream;
   Stream<List<String>> get speakingUsersStream;
   Stream<int> get participantCountStream;
@@ -15,7 +15,7 @@ class MockAudioService implements AudioService {
   final _volumeController = StreamController<double>.broadcast();
   final _speakingUsersController = StreamController<List<String>>.broadcast();
   final _participantCountController = StreamController<int>.broadcast();
-  
+
   Timer? _simulationTimer;
   bool _isMuted = false;
 
@@ -23,7 +23,7 @@ class MockAudioService implements AudioService {
   Future<void> joinChannel(String channelId) async {
     // Simulate network delay
     await Future.delayed(const Duration(seconds: 1));
-    
+
     _participantCountController.add(15);
     _startSimulation();
   }
@@ -39,26 +39,29 @@ class MockAudioService implements AudioService {
   Future<void> toggleMute(bool mute) async {
     _isMuted = mute;
     if (_isMuted) {
-      _volumeController.add(0.0);
+      _volumeController.add(0);
     }
   }
 
   @override
   Stream<double> get volumeStream => _volumeController.stream;
-  
+
   @override
-  Stream<List<String>> get speakingUsersStream => _speakingUsersController.stream;
+  Stream<List<String>> get speakingUsersStream =>
+      _speakingUsersController.stream;
 
   @override
   Stream<int> get participantCountStream => _participantCountController.stream;
 
   void _startSimulation() {
-    _simulationTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+    _simulationTimer =
+        Timer.periodic(const Duration(milliseconds: 500), (timer) {
       if (!_isMuted) {
         _volumeController.add(0.3 + (0.7 * (1.0 - (timer.tick % 10) / 10)));
       }
-      
-      final speakers = ["user_1", "user_3"].where((_) => timer.tick % 4 == 0).toList();
+
+      final speakers =
+          ['user_1', 'user_3'].where((_) => timer.tick % 4 == 0).toList();
       _speakingUsersController.add(speakers);
     });
   }
@@ -73,6 +76,6 @@ class MockAudioService implements AudioService {
 
 final audioServiceProvider = Provider<AudioService>((ref) {
   final service = MockAudioService();
-  ref.onDispose(() => service.dispose());
+  ref.onDispose(service.dispose);
   return service;
 });

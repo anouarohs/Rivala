@@ -37,7 +37,7 @@ class AppConstants {
   static const int maxChatMessageLength = 500;
 
   // Timing
-  static const Duration predictionLockBeforeKickoff = Duration(minutes: 0);
+  static const Duration predictionLockBeforeKickoff = Duration();
   static const Duration liveScoreRefreshInterval = Duration(seconds: 30);
   static const Duration chatMessageDebounce = Duration(milliseconds: 300);
 

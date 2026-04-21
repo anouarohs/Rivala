@@ -1,5 +1,24 @@
 /// ChatRoom domain model — maps to chat_rooms table.
 class ChatRoom {
+  factory ChatRoom.fromJson(Map<String, dynamic> json) {
+    return ChatRoom(
+      id: json['id'] as String,
+      type: json['type'] as String,
+      scope: json['scope'] as String? ?? '',
+      nameFr: json['name_fr'] as String?,
+      nameAr: json['name_ar'] as String?,
+      nameEn: json['name_en'] as String?,
+      matchId: json['match_id'] as String?,
+      isActive: json['is_active'] as bool? ?? true,
+      isArchived: json['is_archived'] as bool? ?? false,
+      archivedAt: json['archived_at'] != null
+          ? DateTime.parse(json['archived_at'] as String)
+          : null,
+      memberCount: json['member_count'] as int? ?? 0,
+      maxMembers: json['max_members'] as int? ?? 100000,
+      createdAt: DateTime.parse(json['created_at'] as String),
+    );
+  }
   const ChatRoom({
     required this.id,
     required this.type,
@@ -52,24 +71,4 @@ class ChatRoom {
 
   /// lounge_tipsters has restricted write access
   bool get isLounge => scope == 'lounge_tipsters';
-
-  factory ChatRoom.fromJson(Map<String, dynamic> json) {
-    return ChatRoom(
-      id: json['id'] as String,
-      type: json['type'] as String,
-      scope: json['scope'] as String? ?? '',
-      nameFr: json['name_fr'] as String?,
-      nameAr: json['name_ar'] as String?,
-      nameEn: json['name_en'] as String?,
-      matchId: json['match_id'] as String?,
-      isActive: json['is_active'] as bool? ?? true,
-      isArchived: json['is_archived'] as bool? ?? false,
-      archivedAt: json['archived_at'] != null
-          ? DateTime.parse(json['archived_at'] as String)
-          : null,
-      memberCount: json['member_count'] as int? ?? 0,
-      maxMembers: json['max_members'] as int? ?? 100000,
-      createdAt: DateTime.parse(json['created_at'] as String),
-    );
-  }
 }

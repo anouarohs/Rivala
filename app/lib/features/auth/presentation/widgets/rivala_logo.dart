@@ -39,7 +39,7 @@ class RivalaLogo extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 color: logoColor,
                 letterSpacing: size * 0.04,
-                height: 1.0,
+                height: 1,
               ),
             ),
             Positioned(
@@ -109,7 +109,7 @@ class _FootballPainter extends CustomPainter {
 
     final patchRadius = radius * 0.10;
     final patchDist = radius * 0.52;
-    for (int i = 0; i < 5; i++) {
+    for (var i = 0; i < 5; i++) {
       final angle = (i * 72 - 90) * math.pi / 180;
       final px = center.dx + patchDist * math.cos(angle);
       final py = center.dy + patchDist * math.sin(angle);

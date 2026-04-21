@@ -29,7 +29,7 @@ class SupabaseIAService implements IAService {
     required int minute,
   }) async {
     final supabase = _ref.read(supabaseClientProvider);
-    
+
     try {
       final response = await supabase.functions.invoke(
         'ia-analyst',
@@ -53,7 +53,7 @@ class SupabaseIAService implements IAService {
       return {
         'insight': "L'Oracle Rivala analyse les flux de données...",
         'win_probability_home': 0.5,
-        'momentum': 'balanced'
+        'momentum': 'balanced',
       };
     }
   }
@@ -71,14 +71,16 @@ class MockIAService implements IAService {
   }) async {
     await Future<void>.delayed(const Duration(seconds: 1));
     return {
-      'insight': "L'Arène analyse une domination de $homeTeam. Le momentum est en faveur de l'attaque.",
+      'insight':
+          "L'Arène analyse une domination de $homeTeam. Le momentum est en faveur de l'attaque.",
       'win_probability_home': 0.65,
-      'momentum': 'home'
+      'momentum': 'home',
     };
   }
 }
 
 final iaServiceProvider = Provider<IAService>((ref) {
-  final isReal = ref.watch(featureFlagProvider('ia_analyst_real')).valueOrNull == 'true';
+  final isReal =
+      ref.watch(featureFlagProvider('ia_analyst_real')).valueOrNull == 'true';
   return isReal ? SupabaseIAService(ref) : MockIAService();
 });

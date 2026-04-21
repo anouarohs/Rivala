@@ -4,16 +4,15 @@ Last updated: 2026-04-20
 
 ## Current Priority Order
 
-1. `Onboarding` premium redesign
-2. `Match Detail` premium stats pass
-3. `web/` landing + privacy + terms
-4. global `withOpacity` to `withValues` cleanup
+1. `Match Detail` premium stats pass
+2. `web/` landing + privacy + terms
+3. global `withOpacity` to `withValues` cleanup
 
 ## Why This Order
 
 - S66-1 corrected foundation data truth and S66-2 completed the core chat identity surface.
-- The chat identity, leaderboard credibility, and revenue atom passes are now in place.
-- Onboarding now carries the next biggest conversion leverage before store submission.
+- The chat identity, leaderboard credibility, revenue atom pass, and onboarding conversion pass are now in place.
+- Match detail and the web/legal surface now carry the highest remaining launch leverage.
 - Web landing and legal pages remain mandatory for real distribution readiness.
 
 ## Delivery Rule
@@ -26,4 +25,4 @@ Do not mark Rivala as finished after a feature pass unless all of the following 
 
 ## Current Reality
 
-Rivala has a stabilized premium shell, corrected `coins` client usage, a clearer profile status layer, a stronger social chat identity surface, a more credible leaderboard, and native sponsor surfaces wired into home discovery, but it is still in structured delivery mode, not final launch mode.
+Rivala has a stabilized premium shell, corrected `coins` client usage, a clearer profile status layer, a stronger social chat identity surface, a more credible leaderboard, native sponsor surfaces wired into home discovery, and a premium onboarding flow, but it is still in structured delivery mode, not final launch mode.

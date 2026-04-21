@@ -8,14 +8,6 @@ enum MatchEventType {
 }
 
 class MatchEvent {
-  final String id;
-  final MatchEventType type;
-  final int minute;
-  final String? playerName;
-  final String? assistName;
-  final bool isHomeTeam;
-  final String? description;
-
   MatchEvent({
     required this.id,
     required this.type,
@@ -45,4 +37,11 @@ class MatchEvent {
       description: description,
     );
   }
+  final String id;
+  final MatchEventType type;
+  final int minute;
+  final String? playerName;
+  final String? assistName;
+  final bool isHomeTeam;
+  final String? description;
 }

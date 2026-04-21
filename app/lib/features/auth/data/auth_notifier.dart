@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'auth_repository.dart';
+import 'package:rivala/features/auth/data/auth_repository.dart';
 
 // ─── State ──────────────────────────────────────────────────────────────────
 
@@ -37,7 +37,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final AuthRepository _repo;
 
   Future<void> sendOtp(String email) async {
-    state = state.copyWith(step: AuthStep.sendingOtp, email: email, error: null);
+    state = state.copyWith(step: AuthStep.sendingOtp, email: email);
     try {
       await _repo.sendOtp(email: email);
       state = state.copyWith(step: AuthStep.otpSent);
@@ -51,12 +51,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(step: AuthStep.error, error: 'No email set');
       return;
     }
-    state = state.copyWith(step: AuthStep.verifying, error: null);
+    state = state.copyWith(step: AuthStep.verifying);
     try {
       await _repo.verifyOtp(email: state.email!, token: token);
       state = state.copyWith(step: AuthStep.success);
     } catch (e) {
-      state = state.copyWith(step: AuthStep.error, error: 'Invalid code. Try again.');
+      state = state.copyWith(
+          step: AuthStep.error, error: 'Invalid code. Try again.');
     }
   }
 
@@ -65,11 +66,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   void backToEmail() {
-    state = state.copyWith(step: AuthStep.idle, error: null);
+    state = state.copyWith(step: AuthStep.idle);
   }
 }
 
 /// Provider
-final authNotifierProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
+final authNotifierProvider =
+    StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   return AuthNotifier(ref.watch(authRepositoryProvider));
 });

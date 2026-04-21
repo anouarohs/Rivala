@@ -40,8 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-      if (next.step == AuthStep.otpSent &&
-          previous?.step != AuthStep.otpSent) {
+      if (next.step == AuthStep.otpSent && previous?.step != AuthStep.otpSent) {
         context.push('/login/otp', extra: _emailController.text.trim());
       }
     });
@@ -106,7 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     begin: Alignment.centerRight,
                     end: Alignment.centerLeft,
                     colors: [
-                      AppColors.background.withOpacity(0.0),
+                      AppColors.background.withOpacity(0),
                       AppColors.background.withOpacity(0.75),
                     ],
                   ),
@@ -125,9 +124,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Logo
-                    Align(
+                    const Align(
                       alignment: Alignment.centerLeft,
-                      child: RivalaLogo(size: 28, showTagline: false),
+                      child: RivalaLogo(size: 28),
                     )
                         .animate()
                         .fadeIn(duration: 450.ms)
@@ -136,9 +135,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 32),
 
                     // Headline
-                    Text(
+                    const Text(
                       'The Rivalry\nStarts Here',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.foreground,
                         fontFamily: 'SpaceGrotesk',
                         fontSize: 34,
@@ -167,7 +166,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const _HeroStatCard(
                       tone: _HeroTone.live,
                       leading: '🔴 LIVE',
-                      content: 'MCI 2 — 1 RMA · 78\'',
+                      content: "MCI 2 — 1 RMA · 78'",
                     ),
                     const SizedBox(height: 8),
                     const _HeroStatCard(
@@ -203,10 +202,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                     const SizedBox(height: 20),
 
-                    Center(
+                    const Center(
                       child: Text(
                         'NO PASSWORD · NO SPAM · 18+',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.mutedForeground,
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
@@ -388,9 +387,9 @@ class _SignInCard extends StatelessWidget {
                               color: AppColors.background,
                             ),
                           )
-                        : Row(
+                        : const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
+                            children: [
                               Text(
                                 'ENTER THE ARENA',
                                 style: TextStyle(
@@ -410,8 +409,8 @@ class _SignInCard extends StatelessWidget {
                 const SizedBox(height: 14),
 
                 // Trust signal — right next to CTA
-                Center(
-                  child: const Text(
+                const Center(
+                  child: Text(
                     'Virtual coins only · No real money · 18+',
                     style: TextStyle(
                       color: AppColors.mutedForeground,
@@ -518,7 +517,8 @@ class _HeroStatCard extends StatelessWidget {
       ),
     )
         .animate(delay: delay)
-        .slideX(begin: 0.25, end: 0, duration: 500.ms, curve: Curves.easeOutCubic)
+        .slideX(
+            begin: 0.25, end: 0, duration: 500.ms, curve: Curves.easeOutCubic)
         .fadeIn(duration: 500.ms);
   }
 }

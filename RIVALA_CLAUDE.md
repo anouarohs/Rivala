@@ -22,7 +22,7 @@ If this file disagrees with the codebase, the codebase wins and this file must b
 The following are currently proven, not assumed:
 
 - `flutter analyze` on `C:\Rivala\app` returns `ERROR_COUNT=0`
-- the same full runtime analyze still reports repo-wide analyzer debt (`1032 issues`, mostly info/lint)
+- the same full runtime analyze still reports repo-wide analyzer debt (`966 issues`, mostly info/lint)
 - `flutter run -d chrome` reaches the app shell and login flow
 - English is the default locale
 - Shared premium shell primitives are in place:
@@ -42,9 +42,9 @@ The product has a strong technical and product base, but the current truth is:
 - several premium redesign blocks are now in progress or partially completed
 - S66 foundation work has started and repo-truth DB column mismatches were corrected in client code
 - S66 revenue atoms are now implemented in the home discovery flow and stand CTA surfaces
+- S66 onboarding now has a premium four-step flow with shared shell, age gate, and Supabase-backed club identity
 - important surfaces are still incomplete:
   - Match detail stats polish
-  - Onboarding premium pass
   - Web landing and legal pages
 
 Any document or prompt claiming "launch ready", "production ready", or "worldwide deployment ready" is stale unless backed by fresh validation in the same pass.
@@ -141,16 +141,38 @@ These items are already implemented in the repo and should not be re-described a
 - stand CTA behavior is now unified around `showStandLinksSheet(...)` so home hero, chat pin, and sponsored tipster placements all open the same curated social-links bottom sheet
 - stand disclosure copy was tightened to keep the CTA surface social-links-only and avoid stray external-website wording
 
+### 2.11 Onboarding
+
+- onboarding flow state now lives in `presentation/providers/onboarding_state.dart` instead of being buried inside one screen file
+- `onboarding_stage_scaffold.dart` now provides a shared premium shell across all four steps:
+  - football field background
+  - progress bar and step label
+  - centered Rivala logo
+  - unified CTA treatment
+- `OnboardingLanguageScreen` now:
+  - uses a premium language selector
+  - updates locale immediately on selection
+  - requires an 18+ age confirmation before continuing
+- `OnboardingCountryScreen` now uses a cleaner search-driven country selector with MENA-first ordering
+- `OnboardingClubScreen` now loads curated club options from Supabase via `onboarding_repository.dart`, highlights the national team slot, and uses real crest URLs when available with graceful fallbacks
+- `OnboardingUsernameScreen` now has:
+  - 400ms debounced username availability checks
+  - stronger profile preview hierarchy
+  - cleaner submission flow tied to repo-truth onboarding completion
+- onboarding translations were added across:
+  - `en.json`
+  - `fr.json`
+  - `ar.json`
+
 ---
 
 ## 3. Remaining Priority Backlog
 
 The next high-value work items are:
 
-1. Onboarding premium pass
-2. Match detail premium stats pass
-3. Web landing + privacy + terms
-4. withOpacity to withValues cleanup across the whole codebase
+1. Match detail premium stats pass
+2. Web landing + privacy + terms
+3. withOpacity to withValues cleanup across the whole codebase
 
 ---
 
@@ -276,7 +298,7 @@ chore(docs): sync S65 repo truth <S65-DOCS>
 
 Close the next delivery block in this order:
 
-1. `S66-5` Onboarding premium redesign
+1. `S66-3/Live` Match detail premium stats pass
 2. `S66-6` Web landing + legal pages
 3. `S66-7` withOpacity cleanup pass
 

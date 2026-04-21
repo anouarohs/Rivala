@@ -5,9 +5,6 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 
 /// Service responsible for FCM token management and notification handling
 class NotificationService {
-  final Ref _ref;
-  final _fcm = FirebaseMessaging.instance;
-
   NotificationService(this._ref) {
     // Listen for auth state changes to update token when user logs in
     _ref.listen(supabaseSessionProvider, (previous, next) {
@@ -20,14 +17,14 @@ class NotificationService {
       }
     });
   }
+  final Ref _ref;
+  final _fcm = FirebaseMessaging.instance;
 
   /// Initialize permissions and listeners
   Future<void> initialize() async {
     // 1. Request permissions (especially for iOS and Android 13+)
-    NotificationSettings settings = await _fcm.requestPermission(
-      alert: true,
+    var settings = await _fcm.requestPermission(
       badge: true,
-      sound: true,
     );
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
@@ -35,15 +32,14 @@ class NotificationService {
       await _updateToken();
 
       // 3. Listen for token refresh
-      FirebaseMessaging.instance.onTokenRefresh.listen((token) {
-        _saveTokenToSupabase(token);
-      });
+      FirebaseMessaging.instance.onTokenRefresh.listen(_saveTokenToSupabase);
 
       // 4. Handle foreground messages
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         // In a real app, we might show a local notification here
         // or update some UI state. For MVP, we at least log it.
-        print('FCM: Foreground message received: ${message.notification?.title}');
+        print(
+            'FCM: Foreground message received: ${message.notification?.title}');
       });
 
       // 5. Handle background/terminated message click
@@ -72,16 +68,20 @@ class NotificationService {
     final user = client.auth.currentUser;
 
     if (user != null) {
-      final platform = Platform.isIOS ? 'ios' : (Platform.isAndroid ? 'android' : 'web');
-      
+      final platform =
+          Platform.isIOS ? 'ios' : (Platform.isAndroid ? 'android' : 'web');
+
       try {
-        await client.from('fcm_tokens').upsert({
-          'user_id': user.id,
-          'token': token,
-          'platform': platform,
-          'is_active': true,
-          'last_used_at': DateTime.now().toIso8601String(),
-        }, onConflict: 'user_id, token');
+        await client.from('fcm_tokens').upsert(
+          {
+            'user_id': user.id,
+            'token': token,
+            'platform': platform,
+            'is_active': true,
+            'last_used_at': DateTime.now().toIso8601String(),
+          },
+          onConflict: 'user_id, token',
+        );
       } catch (e) {
         print('FCM: Error saving token to Supabase: $e');
       }

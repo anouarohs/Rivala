@@ -33,6 +33,11 @@ This file tracks the real remaining work. It is not a marketing artifact.
   - `NativeAdCard` now exists and can be injected into the home upcoming feed without breaking the premium card hierarchy
   - the top tipster rail can now surface a sponsored stand card with impression tracking
   - stand CTA handling is unified through the same social-links bottom sheet across hero, chat pin, and sponsored feed placements
+- S66 onboarding pass landed:
+  - the 4-step onboarding flow now shares a premium shell with progress, field DNA, and a unified CTA system
+  - language selection now includes the 18+ gate and immediate locale switching
+  - club selection now pulls curated club identity from Supabase with crest fallbacks and a national-team spotlight
+  - username creation now uses debounced availability checks plus a cleaner profile preview
 - Store screen upgraded with:
   - premium 1-column coin packs
   - rarity-aware badge unlock cards
@@ -50,7 +55,6 @@ This file tracks the real remaining work. It is not a marketing artifact.
 
 ### P1
 
-- [ ] Onboarding premium redesign
 - [ ] Replace remaining `withOpacity` usages with `withValues`
 - [ ] Fill remaining i18n gaps cleanly across EN / FR / AR
 - [ ] Clean stale launch-ready claims across all remaining docs

@@ -52,8 +52,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: _SupabaseAuthListenable(supabase),
     redirect: (context, state) async {
       final session = supabase.auth.currentSession;
-      final bool loggingIn = state.matchedLocation == '/login';
-      final bool splashing = state.matchedLocation == '/splash';
+      final loggingIn = state.matchedLocation == '/login';
+      final splashing = state.matchedLocation == '/splash';
 
       if (splashing) return null; // Let the splash finish
 
@@ -69,8 +69,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           .select('username')
           .eq('id', session.user.id)
           .maybeSingle();
-      
-      final hasCompletedOnboarding = response != null && (response['username'] as String?) != null;
+
+      final hasCompletedOnboarding =
+          response != null && (response['username'] as String?) != null;
 
       if (!hasCompletedOnboarding) {
         if (state.matchedLocation == '/onboarding') return null;
@@ -339,9 +340,9 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
     if (mounted && result['success'] == true) {
       // Sound & Visual Rewards UHD (P62-D)
       ref.read(soundServiceProvider).playSuccess();
-      
+
       FloatingRewardOverlay.show(
-        context, 
+        context,
         amount: (result['amount'] as num).toInt(),
         type: RewardType.coins,
       );

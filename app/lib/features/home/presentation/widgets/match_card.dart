@@ -1,8 +1,9 @@
-import 'dart:ui';
 import 'dart:math' as math;
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:intl/intl.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
@@ -10,10 +11,10 @@ import 'package:rivala/core/utils/localization_ext.dart';
 /// Main match card used in home feed and live tab (UHD Edition V2).
 class MatchCard extends StatelessWidget {
   const MatchCard({
-    super.key,
     required this.match,
     this.onTap,
     this.showLeague = true,
+    super.key,
   });
 
   final RivalaMatch match;
@@ -26,59 +27,70 @@ class MatchCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: _AnimatedGradientBorder(
-          isActive: match.isLive,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: match.isLive 
-                      ? AppColors.surface.withOpacity(0.8) 
-                      : AppColors.surface.withOpacity(0.6),
-                  borderRadius: BorderRadius.circular(20),
-                  border: match.isLive 
-                      ? null // Handled by _AnimatedGradientBorder
-                      : Border.all(color: Colors.white.withOpacity(0.05), width: 1.5),
-                  boxShadow: match.isLive ? [
-                    BoxShadow(color: AppColors.primary.withOpacity(0.1), blurRadius: 15, spreadRadius: 2)
-                  ] : null,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (showLeague) ...[
-                      if (context.getLocalizedLeagueName(match).isNotEmpty)
-                        _LeagueHeader(
-                          name: context.getLocalizedLeagueName(match),
-                          isLive: match.isLive,
-                          isDerby: match.isDerby,
+        child: RepaintBoundary(
+          child: _AnimatedGradientBorder(
+            isActive: match.isLive,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: match.isLive
+                        ? AppColors.surface.withValues(alpha: 0.8)
+                        : AppColors.surface.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(20),
+                    border: match.isLive
+                        ? null
+                        : Border.all(
+                            color: Colors.white.withValues(alpha: 0.05),
+                            width: 1.5,
+                          ),
+                    boxShadow: match.isLive
+                        ? [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.1),
+                              blurRadius: 15,
+                              spreadRadius: 2,
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (showLeague) ...[
+                        if (context.getLocalizedLeagueName(match).isNotEmpty)
+                          _LeagueHeader(
+                            name: context.getLocalizedLeagueName(match),
+                            isLive: match.isLive,
+                            isDerby: match.isDerby,
+                          ),
+                      ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _TeamSide(
+                                name: context.getLocalizedHomeTeamName(match),
+                                logo: match.homeTeamLogo,
+                                align: CrossAxisAlignment.start,
+                              ),
+                            ),
+                            _ScoreCenterUHD(match: match),
+                            Expanded(
+                              child: _TeamSide(
+                                name: context.getLocalizedAwayTeamName(match),
+                                logo: match.awayTeamLogo,
+                                align: CrossAxisAlignment.end,
+                              ),
+                            ),
+                          ],
                         ),
-                    ],
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _TeamSide(
-                              name: context.getLocalizedHomeTeamName(match),
-                              logo: match.homeTeamLogo,
-                              align: CrossAxisAlignment.start,
-                            ),
-                          ),
-                          _ScoreCenterUHD(match: match),
-                          Expanded(
-                            child: _TeamSide(
-                              name: context.getLocalizedAwayTeamName(match),
-                              logo: match.awayTeamLogo,
-                              align: CrossAxisAlignment.end,
-                            ),
-                          ),
-                        ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -142,8 +154,8 @@ class _GradientBorderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final RRect rrect = RRect.fromRectAndRadius(rect, const Radius.circular(20));
-    
+    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(20));
+
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.0;
@@ -180,8 +192,12 @@ class _LeagueHeader extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: isLive ? AppColors.primary.withOpacity(0.1) : Colors.white.withOpacity(0.02),
-        border: Border(bottom: BorderSide(color: Colors.white.withOpacity(0.05))),
+        color: isLive
+            ? AppColors.primary.withValues(alpha: 0.1)
+            : Colors.white.withValues(alpha: 0.02),
+        border: Border(
+          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+        ),
       ),
       child: Row(
         children: [
@@ -202,7 +218,12 @@ class _LeagueHeader extends StatelessWidget {
                   letterSpacing: 2,
                 ),
               ),
-            ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1500.ms, color: Colors.white.withOpacity(0.4)),
+            )
+                .animate(onPlay: (c) => c.repeat())
+                .shimmer(
+                  duration: 1500.ms,
+                  color: Colors.white.withValues(alpha: 0.4),
+                ),
             const SizedBox(width: 8),
           ],
           Text(
@@ -293,8 +314,16 @@ class _ScoreCenterUHD extends StatelessWidget {
               _ScoreFlip(value: awayScore),
             ],
           ),
-          if (match.isLive) 
-            Text('${match.minute}\'', style: const TextStyle(color: AppColors.mutedForeground, fontWeight: FontWeight.w700, fontSize: 13, fontFamily: 'JetBrainsMono')),
+          if (match.isLive)
+            Text(
+              "${match.minute}'",
+              style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                fontFamily: 'JetBrainsMono',
+              ),
+            ),
           if (!match.isLive && !match.isFinished)
             Text(DateFormat('HH:mm').format(match.kickoffAt.toLocal()), style: const TextStyle(color: Colors.white38, fontWeight: FontWeight.bold, fontSize: 11)),
           if (match.isFinished)
@@ -314,7 +343,9 @@ class _ScoreFlip extends StatelessWidget {
     return AnimatedSwitcher(
       duration: 400.ms,
       transitionBuilder: (child, animation) => ScaleTransition(
-        scale: Tween(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: animation, curve: Curves.elasticOut)),
+        scale: Tween<double>(begin: 0, end: 1).animate(
+          CurvedAnimation(parent: animation, curve: Curves.elasticOut),
+        ),
         child: child,
       ),
       child: Text(

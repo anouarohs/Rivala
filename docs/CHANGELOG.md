@@ -18,11 +18,25 @@ All notable changes to Rivala are documented here.
 - `web/src/app/layout.tsx` metadata copy was normalized for the real public brand surface
 - `web/src/app/api/checkout/route.ts` now initializes Stripe lazily so build-time route evaluation no longer crashes when secrets are absent
 - `web/src/app/boost/page.tsx` now degrades safely when Supabase public env vars are missing during local prerender and build validation
+- `match_card.dart` now isolates the live animated border with `RepaintBoundary`
+- `arena_bottom_nav.dart` now isolates the pulsing arena button shell and removes local opacity debt in the touched area
+- `floating_reward_overlay.dart` now isolates the overlay subtree with `RepaintBoundary` and uses heavy haptics for reward emergence
+- `arena_stats_viz.dart` now restores teal home values and cyan away values to match the comparison bars
+- `pulse_ripple.dart` now uses `withValues` in the animated ripple paint path
 
 #### Validation
 
 - `npm run build` in `web/` completed successfully
 - `npm run type-check` in `web/` completed successfully
+- targeted `dart analyze` on:
+  - `match_card.dart`
+  - `arena_bottom_nav.dart`
+  - `floating_reward_overlay.dart`
+  - `arena_stats_viz.dart`
+  - `pulse_ripple.dart`
+  returned `No issues found!`
+- full runtime analyze on `C:\Rivala\app` returned `ERROR_COUNT=0`
+- repo-wide analyzer debt baseline is now `879 issues`
 
 ### S66 - 2026-04-20
 
@@ -55,7 +69,7 @@ All notable changes to Rivala are documented here.
 - targeted analyze on `home_screen.dart`, `stand_widgets.dart`, `social_links_bottom_sheet.dart`, and `native_ad_card.dart` returned `No issues found!`
 - targeted analyze on the onboarding flow files returned `No issues found!`
 - full runtime analyze on `C:\Rivala\app` returned `ERROR_COUNT=0`
-- repo-wide analyzer debt remains and is now tracked explicitly as `1032 issues` (mostly info/lint)
+- repo-wide analyzer debt remains and is now tracked explicitly as `879 issues` (mostly info/lint)
 
 ### S65 - 2026-04-20
 

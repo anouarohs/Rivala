@@ -27,7 +27,7 @@ class ArenaBottomNav extends ConsumerWidget {
     const double centerButtonSize = 65;
 
     final liveMatchesAsync = ref.watch(watchLiveMatchesProvider);
-    final bool hasLiveMatches = liveMatchesAsync.valueOrNull?.isNotEmpty ?? false;
+    final hasLiveMatches = liveMatchesAsync.valueOrNull?.isNotEmpty ?? false;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -40,10 +40,10 @@ class ArenaBottomNav extends ConsumerWidget {
             child: Container(
               height: barHeight + MediaQuery.of(context).padding.bottom,
               decoration: BoxDecoration(
-                color: AppColors.background.withOpacity(0.7),
+                color: AppColors.background.withValues(alpha: 0.7),
                 border: Border(
                   top: BorderSide(
-                    color: Colors.white.withOpacity(0.05),
+                    color: Colors.white.withValues(alpha: 0.05),
                     width: 0.5,
                   ),
                 ),
@@ -74,27 +74,30 @@ class ArenaBottomNav extends ConsumerWidget {
                 PulseRipple(
                   isActive: hasLiveMatches,
                   color: Colors.redAccent,
-                  pulseCount: 2,
-                  child: Container(
-                    width: centerButtonSize,
-                    height: centerButtonSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.background,
-                      border: Border.all(
-                        color: hasLiveMatches ? Colors.redAccent.withOpacity(0.5) : AppColors.primary.withOpacity(0.3),
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: (hasLiveMatches ? Colors.redAccent : AppColors.primary).withOpacity(0.2),
-                          blurRadius: 20,
-                          spreadRadius: -2,
+                  child: RepaintBoundary(
+                    child: Container(
+                      width: centerButtonSize,
+                      height: centerButtonSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.background,
+                        border: Border.all(
+                          color: hasLiveMatches
+                              ? Colors.redAccent.withValues(alpha: 0.5)
+                              : AppColors.primary.withValues(alpha: 0.3),
                         ),
-                      ],
+                        boxShadow: [
+                          BoxShadow(
+                            color: (hasLiveMatches ? Colors.redAccent : AppColors.primary)
+                                .withValues(alpha: 0.2),
+                            blurRadius: 20,
+                            spreadRadius: -2,
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(14),
+                      child: GoalPostIcon(isLive: hasLiveMatches),
                     ),
-                    padding: const EdgeInsets.all(14),
-                    child: GoalPostIcon(isLive: hasLiveMatches),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -105,7 +108,9 @@ class ArenaBottomNav extends ConsumerWidget {
                     Text(
                       'arena.nav_label'.tr(),
                       style: TextStyle(
-                        color: hasLiveMatches ? Colors.redAccent : AppColors.primary.withOpacity(0.9),
+                        color: hasLiveMatches
+                            ? Colors.redAccent
+                            : AppColors.primary.withValues(alpha: 0.9),
                         fontFamily: 'SpaceGrotesk',
                         fontSize: 9,
                         fontWeight: FontWeight.w900,
@@ -139,7 +144,9 @@ class ArenaBottomNav extends ConsumerWidget {
 
   Widget _buildTab(BuildContext context, int index, IconData icon, String label) {
     final isSelected = currentIndex == index;
-    final color = isSelected ? AppColors.primary : AppColors.mutedForeground.withOpacity(0.6);
+    final color = isSelected
+        ? AppColors.primary
+        : AppColors.mutedForeground.withValues(alpha: 0.6);
 
     return Expanded(
       flex: 2,

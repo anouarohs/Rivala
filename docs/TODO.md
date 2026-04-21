@@ -42,6 +42,11 @@ This file tracks the real remaining work. It is not a marketing artifact.
   - the placeholder homepage is replaced by a real public landing page
   - privacy and terms pages now exist for store/legal metadata
   - the boost flow no longer breaks local `next build` when Stripe or Supabase public env is absent during prerender
+- S67 motion hardening pass landed:
+  - `RepaintBoundary` now protects the live match border, the arena pulse shell, and the floating reward overlay
+  - reward emergence now uses heavy haptics instead of medium haptics
+  - arena stat comparison values now use teal for home and cyan for away
+  - targeted analyze on the touched Flutter files returned `No issues found!`
 - Store screen upgraded with:
   - premium 1-column coin packs
   - rarity-aware badge unlock cards
@@ -52,7 +57,6 @@ This file tracks the real remaining work. It is not a marketing artifact.
 
 ### P0
 
-- [ ] RepaintBoundary hardening on looping motion surfaces
 - [ ] Match detail premium stats pass
 
 ### P1
@@ -64,7 +68,8 @@ This file tracks the real remaining work. It is not a marketing artifact.
 ## Validation Gates
 
 - [ ] `flutter analyze` in `C:\Rivala\app` stays at `ERROR_COUNT=0`
-- [ ] repo-wide analyzer debt reduced from the current `1032 issues` baseline
+- [x] repo-wide analyzer debt reduced from the current `1032 issues` baseline
+- [ ] repo-wide analyzer debt reduced further from the current `879 issues` baseline
 - [ ] `flutter run -d chrome` still reaches the app shell and auth flow
 - [x] Next.js web passes its type/build checks after landing/legal work
 

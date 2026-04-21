@@ -22,7 +22,7 @@ If this file disagrees with the codebase, the codebase wins and this file must b
 The following are currently proven, not assumed:
 
 - `flutter analyze` on `C:\Rivala\app` returns `ERROR_COUNT=0`
-- the same full runtime analyze still reports repo-wide analyzer debt (`966 issues`, mostly info/lint)
+- the same full runtime analyze still reports repo-wide analyzer debt (`879 issues`, mostly info/lint)
 - `flutter run -d chrome` reaches the app shell and login flow
 - `npm run build` in `web/` succeeds
 - `npm run type-check` in `web/` succeeds
@@ -49,10 +49,15 @@ The product has a strong technical and product base, but the current truth is:
   - landing page
   - privacy policy page
   - terms of service page
+- S67 motion/performance truth improvements are now in place on critical looping surfaces:
+  - `match_card.dart` wraps the live animated border in `RepaintBoundary`
+  - `arena_bottom_nav.dart` isolates the pulsing center-button shell
+  - `floating_reward_overlay.dart` now uses `RepaintBoundary` and heavy haptics for reward events
+  - `arena_stats_viz.dart` now restores teal home values and cyan away values to match the visual comparison grammar
 - important surfaces are still incomplete:
-  - performance hardening and render isolation on looping motion surfaces
   - global withOpacity cleanup
   - store submission assets and release pipeline
+  - final match detail premium pass
 
 Any document or prompt claiming "launch ready", "production ready", or "worldwide deployment ready" is stale unless backed by fresh validation in the same pass.
 
@@ -177,9 +182,9 @@ These items are already implemented in the repo and should not be re-described a
 
 The next high-value work items are:
 
-1. RepaintBoundary and motion hardening across looping animations
-2. Match detail premium stats pass
-3. withOpacity to withValues cleanup across the whole codebase
+1. Match detail premium stats pass
+2. withOpacity to withValues cleanup across the whole codebase
+3. store submission assets and release pipeline
 
 ---
 

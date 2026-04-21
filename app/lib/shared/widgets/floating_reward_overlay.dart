@@ -1,8 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:easy_localization/easy_localization.dart';
 
 enum RewardType { coins, xp }
 
@@ -16,14 +16,16 @@ class FloatingRewardOverlay {
     final overlay = Overlay.of(context);
     late OverlayEntry entry;
 
-    HapticFeedback.mediumImpact();
+    HapticFeedback.heavyImpact();
 
     entry = OverlayEntry(
-      builder: (context) => _FloatingRewardWidget(
-        amount: amount,
-        type: type,
-        origin: origin,
-        onComplete: () => entry.remove(),
+      builder: (context) => RepaintBoundary(
+        child: _FloatingRewardWidget(
+          amount: amount,
+          type: type,
+          origin: origin,
+          onComplete: () => entry.remove(),
+        ),
       ),
     );
 
@@ -59,10 +61,10 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with Singl
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final startPos = widget.origin ?? Offset(size.width / 2, size.height * 0.7);
-    
+
     final color = widget.type == RewardType.coins ? AppColors.warning : AppColors.primary;
     final icon = widget.type == RewardType.coins ? '💰' : '⭐';
-    final label = widget.type == RewardType.coins 
+    final label = widget.type == RewardType.coins
         ? 'reward.coins_earned'.tr(namedArgs: {'amount': widget.amount.toString()})
         : 'reward.xp_earned'.tr(namedArgs: {'amount': widget.amount.toString()});
 
@@ -77,11 +79,15 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with Singl
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.background.withOpacity(0.9),
+                color: AppColors.background.withValues(alpha: 0.9),
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: color.withOpacity(0.5), width: 1.5),
+                border: Border.all(color: color.withValues(alpha: 0.5), width: 1.5),
                 boxShadow: [
-                  BoxShadow(color: color.withOpacity(0.2), blurRadius: 20, spreadRadius: 2),
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.2),
+                    blurRadius: 20,
+                    spreadRadius: 2,
+                  ),
                 ],
               ),
               child: Row(
@@ -92,7 +98,7 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with Singl
                   Text(
                     label,
                     style: TextStyle(
-                      fontFamily: 'SpaceGrotesk',
+                      fontFamily: 'JetBrainsMono',
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: color,
@@ -102,11 +108,16 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with Singl
               ),
             ),
           )
-          .animate()
-          .fadeIn(duration: 200.ms)
-          .scale(duration: 300.ms, curve: Curves.elasticOut, begin: const Offset(0, 0), end: const Offset(1, 1))
-          .moveY(begin: 0, end: -80, duration: 800.ms, curve: Curves.easeOut)
-          .fadeOut(delay: 500.ms, duration: 300.ms),
+              .animate()
+              .fadeIn(duration: 200.ms)
+              .scale(
+                duration: 300.ms,
+                curve: Curves.elasticOut,
+                begin: Offset.zero,
+                end: const Offset(1, 1),
+              )
+              .moveY(begin: 0, end: -80, duration: 800.ms, curve: Curves.easeOut)
+              .fadeOut(delay: 500.ms, duration: 300.ms),
         ),
       ),
     );

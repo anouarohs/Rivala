@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/live/data/match_stats_repository.dart';
 
 class ArenaStatsViz extends StatelessWidget {
-  const ArenaStatsViz({super.key, required this.stats});
+  const ArenaStatsViz({required this.stats, super.key});
   final MatchStats stats;
 
   @override
@@ -15,7 +15,7 @@ class ArenaStatsViz extends StatelessWidget {
         // 1. Possession Hub
         _buildPossessionSection(),
         const SizedBox(height: 32),
-        
+
         // 2. Technical Stats Bars
         _ComparisonBar(
           label: 'Shots',
@@ -62,7 +62,7 @@ class ArenaStatsViz extends StatelessWidget {
                   badgeWidget: _buildBadge('${stats.homePossession}%'),
                 ),
                 PieChartSectionData(
-                  color: Colors.white.withOpacity(0.05),
+                  color: Colors.white.withValues(alpha: 0.05),
                   value: stats.awayPossession.toDouble(),
                   radius: 10,
                   showTitle: false,
@@ -79,7 +79,11 @@ class ArenaStatsViz extends StatelessWidget {
   Widget _buildBadge(String text) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(4), border: Border.all(color: AppColors.primary.withOpacity(0.5))),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
+      ),
       child: Text(text, style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.bold)),
     );
   }
@@ -120,15 +124,38 @@ class _ComparisonBar extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('$homeValue', style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 13, fontFamily: 'JetBrainsMono')),
+              Text(
+                '$homeValue',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                  fontFamily: 'JetBrainsMono',
+                ),
+              ),
               Text(label.toUpperCase(), style: const TextStyle(color: AppColors.mutedForeground, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1, fontFamily: 'SpaceGrotesk')),
-              Text('$awayValue', style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 13, fontFamily: 'JetBrainsMono')),
+              Text(
+                '$awayValue',
+                style: const TextStyle(
+                  color: AppColors.accent,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                  fontFamily: 'JetBrainsMono',
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
           Stack(
             children: [
-              Container(height: 6, width: double.infinity, decoration: BoxDecoration(color: Colors.white.withOpacity(0.05), borderRadius: BorderRadius.circular(3))),
+              Container(
+                height: 6,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
               LayoutBuilder(
                 builder: (context, constraints) {
                   return Row(
@@ -139,7 +166,12 @@ class _ComparisonBar extends StatelessWidget {
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(colors: [AppColors.primary, AppColors.accent]),
                           borderRadius: BorderRadius.horizontal(left: const Radius.circular(3), right: Radius.circular(homePercent >= 0.95 ? 3 : 0)),
-                          boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 8)],
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.3),
+                              blurRadius: 8,
+                            ),
+                          ],
                         ),
                       ).animate().scaleX(begin: 0, duration: 800.ms, curve: Curves.easeOutCubic),
                     ],

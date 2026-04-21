@@ -5,11 +5,11 @@ import 'package:rivala/core/theme/app_colors.dart';
 /// Used to indicate 'Live' activity or urgent notifications in the Arena.
 class PulseRipple extends StatefulWidget {
   const PulseRipple({
-    super.key,
     required this.child,
     this.color = AppColors.primary,
     this.isActive = true,
     this.pulseCount = 1,
+    super.key,
   });
 
   final Widget child;
@@ -73,12 +73,12 @@ class _PulseRippleState extends State<PulseRipple> with SingleTickerProviderStat
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: widget.color.withOpacity(opacity * 0.3),
+                      color: widget.color.withValues(alpha: opacity * 0.3),
                       width: 2,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: widget.color.withOpacity(opacity * 0.1),
+                        color: widget.color.withValues(alpha: opacity * 0.1),
                         blurRadius: 10,
                         spreadRadius: 2,
                       ),

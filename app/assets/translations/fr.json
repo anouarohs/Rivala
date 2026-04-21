@@ -96,13 +96,54 @@
     "create_account": "ENTRER DANS L'ARÈNE"
   },
   "predict": {
-    "title": "Pronos",
-    "stake": "Défi",
-    "booster": "Booster",
-    "potential_reward": "Récompense Potentielle",
-    "submit": "Valider",
+    "title": "Fais ton Pick",
+    "type_title": "Type de Pick",
+    "choice_title": "Ton Choix",
+    "stake_title": "TON DÉFI",
+    "booster_title": "MULTIPLICATEUR",
+    "stake": "TON DÉFI",
+    "stake_label": "TON DÉFI",
+    "booster": "MULTIPLICATEUR",
+    "multiplier": "MULTIPLICATEUR",
+    "potential_reward": "RÉCOMPENSE POTENTIELLE",
+    "reward_label": "RÉCOMPENSE POTENTIELLE",
+    "cost_label": "COÛT TOTAL",
+    "submit": "VALIDER MON PICK",
+    "submit_disabled": "Match Verrouillé",
+    "cta": "VALIDER MON PICK",
     "locked": "Match Verrouillé",
-    "cashback_info": "Rivala Protect : 10% remboursés en cas d'échec"
+    "disclaimer": "Coins virtuels uniquement · Aucun argent réel",
+    "cashback_info": "Rivala Protect : 10% remboursés en cas d'échec",
+    "types": {
+      "1x2": "Résultat du Match",
+      "score": "Score Exact",
+      "ou25": "Plus / Moins 2.5",
+      "btts": "Les Deux Équipes Marquent"
+    },
+    "boosters": {
+      "x1_desc": "Sans multiplicateur",
+      "x2_desc": "Double ta récompense",
+      "x3_desc": "Triple ta récompense"
+    },
+    "labels": {
+      "draw": "Nul",
+      "over": "Plus",
+      "under": "Moins",
+      "under_desc": "Moins de 2.5",
+      "yes": "Oui",
+      "no": "Non",
+      "yes_desc": "Les deux marquent",
+      "no_desc": "Pas les deux"
+    },
+    "success": {
+      "title": "Pick Validé !",
+      "subtitle": "{stake} coins misés. Bonne chance !",
+      "shared": "Partagé avec succès !"
+    }
+  },
+  "disclaimer": {
+    "tokens": "Les coins sont une monnaie virtuelle sans valeur monétaire réelle.",
+    "service": "Rivala est un jeu de pronostics sportifs, pas un service de paris."
   },
   "tipsters": {
     "follow": "SUIVRE",

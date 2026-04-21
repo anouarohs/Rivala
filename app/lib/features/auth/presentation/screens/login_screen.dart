@@ -299,6 +299,8 @@ class _SignInCard extends StatelessWidget {
                 TextFormField(
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.done,
                   style: const TextStyle(
                     color: AppColors.foreground,
                     fontSize: 15,

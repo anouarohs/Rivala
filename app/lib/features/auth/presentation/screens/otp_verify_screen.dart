@@ -426,6 +426,7 @@ class _DigitField extends StatelessWidget {
             focusNode: focusNode,
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
+            autofillHints: index == 0 ? const [AutofillHints.oneTimeCode] : null,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(1),

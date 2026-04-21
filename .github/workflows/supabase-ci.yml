@@ -2,40 +2,38 @@ name: Supabase CI
 
 on:
   push:
-    branches: [ master, develop ]
+    branches: [main]
     paths:
-      - 'supabase/**'
-      - '.github/workflows/supabase-ci.yml'
+      - "supabase/**"
+      - ".github/workflows/supabase-ci.yml"
   pull_request:
-    branches: [ master, develop ]
+    branches: [main]
     paths:
-      - 'supabase/**'
+      - "supabase/**"
 
 jobs:
   validate-migrations:
     runs-on: ubuntu-latest
-    
+
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
           version: latest
-      
+
       - name: Validate migrations
         working-directory: ./supabase
         run: |
           echo "Checking migration files..."
           ls -la migrations/
-          
-          # Check for SQL syntax errors (basic)
+
           for file in migrations/*.sql; do
             echo "Validating $file"
-            # Basic syntax check
             grep -q "CREATE\|ALTER\|DROP\|INSERT" "$file" || echo "Warning: $file may be empty"
           done
-      
+
       - name: Check for secrets
         run: |
           if grep -r "sk_live_\|pk_live_\|service_role" supabase/ --exclude-dir=.git; then

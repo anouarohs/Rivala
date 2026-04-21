@@ -2,7 +2,7 @@
 
 Repo-truth operating guide for Rivala.
 
-Last updated: 2026-04-20
+Last updated: 2026-04-21
 Status owner: Codex / repo-truth mode
 
 If this file disagrees with the codebase, the codebase wins and this file must be updated in the same work cycle.
@@ -24,6 +24,8 @@ The following are currently proven, not assumed:
 - `flutter analyze` on `C:\Rivala\app` returns `ERROR_COUNT=0`
 - the same full runtime analyze still reports repo-wide analyzer debt (`966 issues`, mostly info/lint)
 - `flutter run -d chrome` reaches the app shell and login flow
+- `npm run build` in `web/` succeeds
+- `npm run type-check` in `web/` succeeds
 - English is the default locale
 - Shared premium shell primitives are in place:
   - `RivalaLogo`
@@ -43,9 +45,14 @@ The product has a strong technical and product base, but the current truth is:
 - S66 foundation work has started and repo-truth DB column mismatches were corrected in client code
 - S66 revenue atoms are now implemented in the home discovery flow and stand CTA surfaces
 - S66 onboarding now has a premium four-step flow with shared shell, age gate, and Supabase-backed club identity
+- S67 web credibility surfaces are now in place:
+  - landing page
+  - privacy policy page
+  - terms of service page
 - important surfaces are still incomplete:
-  - Match detail stats polish
-  - Web landing and legal pages
+  - performance hardening and render isolation on looping motion surfaces
+  - global withOpacity cleanup
+  - store submission assets and release pipeline
 
 Any document or prompt claiming "launch ready", "production ready", or "worldwide deployment ready" is stale unless backed by fresh validation in the same pass.
 
@@ -170,9 +177,24 @@ These items are already implemented in the repo and should not be re-described a
 
 The next high-value work items are:
 
-1. Match detail premium stats pass
-2. Web landing + privacy + terms
+1. RepaintBoundary and motion hardening across looping animations
+2. Match detail premium stats pass
 3. withOpacity to withValues cleanup across the whole codebase
+
+---
+
+## 3.1 S67 Web Surface
+
+- `web/src/app/page.tsx` is now a real marketing landing page with:
+  - full hero
+  - social proof strip
+  - product pillars
+  - B2B tipster stand section
+  - WC2026 call-to-action
+- `web/src/app/privacy/page.tsx` now exists for App Store metadata compliance
+- `web/src/app/terms/page.tsx` now exists for App Store metadata compliance
+- `web/src/app/api/checkout/route.ts` no longer crashes `next build` when Stripe secrets are absent during build-time module evaluation
+- `web/src/app/boost/page.tsx` now degrades safely when public Supabase env vars are not configured in the local build environment instead of crashing prerender
 
 ---
 

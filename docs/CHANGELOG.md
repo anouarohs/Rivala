@@ -4,6 +4,26 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S67 - 2026-04-21
+
+#### Added
+
+- shipped the public web credibility surface:
+  - full landing page in `web/src/app/page.tsx`
+  - `web/src/app/privacy/page.tsx`
+  - `web/src/app/terms/page.tsx`
+
+#### Changed
+
+- `web/src/app/layout.tsx` metadata copy was normalized for the real public brand surface
+- `web/src/app/api/checkout/route.ts` now initializes Stripe lazily so build-time route evaluation no longer crashes when secrets are absent
+- `web/src/app/boost/page.tsx` now degrades safely when Supabase public env vars are missing during local prerender and build validation
+
+#### Validation
+
+- `npm run build` in `web/` completed successfully
+- `npm run type-check` in `web/` completed successfully
+
 ### S66 - 2026-04-20
 
 #### Fixed

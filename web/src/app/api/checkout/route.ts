@@ -3,7 +3,17 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+export const dynamic = "force-dynamic";
+
+function getStripeClient() {
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+
+  if (!secretKey) {
+    throw new Error("Missing STRIPE_SECRET_KEY");
+  }
+
+  return new Stripe(secretKey);
+}
 
 const ALLOWED_SOCIAL_HOSTS = [
   "t.me",
@@ -33,6 +43,7 @@ function isAllowedSocialUrl(value?: string) {
 
 export async function POST(req: Request) {
   try {
+    const stripe = getStripeClient();
     const supabase = createRouteHandlerClient({ cookies });
     const {
       data: { session: authSession },

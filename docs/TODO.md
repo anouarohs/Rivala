@@ -1,6 +1,6 @@
 # Rivala TODO
 
-Last updated: 2026-04-20
+Last updated: 2026-04-21
 
 This file tracks the real remaining work. It is not a marketing artifact.
 
@@ -38,6 +38,10 @@ This file tracks the real remaining work. It is not a marketing artifact.
   - language selection now includes the 18+ gate and immediate locale switching
   - club selection now pulls curated club identity from Supabase with crest fallbacks and a national-team spotlight
   - username creation now uses debounced availability checks plus a cleaner profile preview
+- S67 web credibility pass landed:
+  - the placeholder homepage is replaced by a real public landing page
+  - privacy and terms pages now exist for store/legal metadata
+  - the boost flow no longer breaks local `next build` when Stripe or Supabase public env is absent during prerender
 - Store screen upgraded with:
   - premium 1-column coin packs
   - rarity-aware badge unlock cards
@@ -48,10 +52,8 @@ This file tracks the real remaining work. It is not a marketing artifact.
 
 ### P0
 
+- [ ] RepaintBoundary hardening on looping motion surfaces
 - [ ] Match detail premium stats pass
-- [ ] Web landing rewrite
-- [ ] Privacy page
-- [ ] Terms page
 
 ### P1
 
@@ -64,7 +66,7 @@ This file tracks the real remaining work. It is not a marketing artifact.
 - [ ] `flutter analyze` in `C:\Rivala\app` stays at `ERROR_COUNT=0`
 - [ ] repo-wide analyzer debt reduced from the current `1032 issues` baseline
 - [ ] `flutter run -d chrome` still reaches the app shell and auth flow
-- [ ] Next.js web passes its type/build checks after landing/legal work
+- [x] Next.js web passes its type/build checks after landing/legal work
 
 ## Commit Discipline
 

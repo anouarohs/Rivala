@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 import { motion } from "framer-motion";
 import {
@@ -50,7 +50,14 @@ type StandSlot = {
 type StandPriceKey = "price_24h_usd" | "price_7d_usd" | "price_30d_usd";
 
 export default function BoostPage() {
-  const supabase = createClientComponentClient();
+  const hasSupabaseConfig = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
+  const supabase = useMemo(
+    () => (hasSupabaseConfig ? createClientComponentClient() : null),
+    [hasSupabaseConfig],
+  );
   const [slots, setSlots] = useState<StandSlot[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedSlot, setSelectedSlot] = useState<StandSlot | null>(null);
@@ -67,6 +74,11 @@ export default function BoostPage() {
 
   useEffect(() => {
     async function fetchSlots() {
+      if (!supabase) {
+        setLoading(false);
+        return;
+      }
+
       const { data } = await supabase
         .from("stand_slots")
         .select("*")
@@ -142,6 +154,12 @@ export default function BoostPage() {
             personnels. Les futurs stands partenaires bookmaker seront geres
             manuellement par Rivala en mode B2B et clairement etiquetes.
           </p>
+          {!hasSupabaseConfig && (
+            <div className="max-w-3xl rounded-2xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm text-warning">
+              Configuration preview: les variables Supabase publiques sont absentes dans cet environnement,
+              donc la reservation de stand est desactivee localement jusqu&apos;a configuration.
+            </div>
+          )}
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -291,7 +309,7 @@ export default function BoostPage() {
 
             <button
               onClick={handleCheckout}
-              disabled={!selectedSlot || isCheckingOut}
+              disabled={!selectedSlot || isCheckingOut || !hasSupabaseConfig}
               className="w-full bg-primary hover:bg-primary-hover disabled:bg-muted-foreground text-black font-black italic tracking-tight py-5 rounded-2xl flex items-center justify-center gap-4 transition-all transform hover:scale-[1.02] active:scale-[0.98]"
             >
               {isCheckingOut ? (

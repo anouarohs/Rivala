@@ -7,7 +7,7 @@ import 'package:rivala/features/store/data/store_repository.dart';
 class BoosterSelector extends ConsumerWidget {
   const BoosterSelector({super.key, required this.selectedItemId, required this.onSelected});
   final String? selectedItemId;
-  final Function(String? itemId, double multiplier) onSelected;
+  final void Function(String? itemId, double multiplier) onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

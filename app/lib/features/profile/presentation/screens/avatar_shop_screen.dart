@@ -2,14 +2,11 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
-import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
 
 class AvatarShopScreen extends ConsumerWidget {
   const AvatarShopScreen({super.key});
@@ -113,7 +110,7 @@ class AvatarShopScreen extends ConsumerWidget {
   }
 
   void _showPurchaseDialog(BuildContext context, WidgetRef ref, AvatarMetadata avatar, String userId) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(

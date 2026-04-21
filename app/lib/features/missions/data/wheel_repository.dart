@@ -53,8 +53,11 @@ class WheelRepository {
   final SupabaseClient _client;
 
   Future<WheelEligibility> getEligibility(String userId) async {
-    final response = await _client.rpc('get_user_wheel_eligibility', params: {'u_id': userId});
-    return WheelEligibility.fromJson(response as Map<String, dynamic>);
+    final response = await _client.rpc<Map<String, dynamic>>(
+      'get_user_wheel_eligibility',
+      params: {'u_id': userId},
+    );
+    return WheelEligibility.fromJson(response);
   }
 
   Future<WheelSpinResult> spin() async {

@@ -147,10 +147,13 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
     setState(() => _isSubmitting = true);
     try {
       final supabase = ref.read(supabaseClientProvider);
-      final response = await supabase.rpc('apply_referral_code', params: {'p_code': code});
+      final response = await supabase.rpc<Map<String, dynamic>>(
+        'apply_referral_code',
+        params: {'p_code': code},
+      );
       
       if (mounted) {
-        showDialog(
+        showDialog<void>(
           context: context,
           builder: (_) => AlertDialog(
             backgroundColor: AppColors.surface2,

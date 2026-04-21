@@ -17,7 +17,7 @@ class FootballFieldPattern extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: _FieldPainter(opacity, color),
-      child: Container(),
+      child: const SizedBox.expand(),
     );
   }
 }
@@ -32,7 +32,7 @@ class _FieldPainter extends CustomPainter {
     final paint = Paint()
       ..color = lineColor.withValues(alpha: opacity)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
+      ..strokeWidth = 1;
 
     // Draw Hexagonal Grid
     const hexRadius = 60.0;
@@ -40,7 +40,8 @@ class _FieldPainter extends CustomPainter {
     final hexWidth = 2 * hexRadius;
 
     for (double y = 0; y < size.height + hexHeight; y += hexHeight * 0.75) {
-      final isOdd = (y / (hexHeight * 0.75)).round() % 2 == 1;
+      final rowIndex = (y / (hexHeight * 0.75)).round();
+      final isOdd = rowIndex.isOdd;
       final xOffset = isOdd ? hexWidth * 0.75 : 0.0;
 
       for (double x = -xOffset; x < size.width + hexWidth; x += hexWidth * 1.5) {
@@ -52,7 +53,7 @@ class _FieldPainter extends CustomPainter {
     final pitchPaint = Paint()
       ..color = lineColor.withValues(alpha: opacity * 1.5)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
+      ..strokeWidth = 2;
 
     canvas.drawLine(
       Offset(0, size.height * 0.5),
@@ -71,12 +72,16 @@ class _FieldPainter extends CustomPainter {
     final path = Path();
     for (int i = 0; i < 6; i++) {
       final angle = (i * 60) * math.pi / 180;
-      final x = center.dx + radius * math.cos(angle);
-      final y = center.dy + radius * math.sin(angle);
       if (i == 0) {
-        path.moveTo(x, y);
+        path.moveTo(
+          center.dx + radius * math.cos(angle),
+          center.dy + radius * math.sin(angle),
+        );
       } else {
-        path.lineTo(x, y);
+        path.lineTo(
+          center.dx + radius * math.cos(angle),
+          center.dy + radius * math.sin(angle),
+        );
       }
     }
     path.close();

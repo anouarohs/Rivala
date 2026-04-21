@@ -40,9 +40,9 @@ extension LocalizationContext on BuildContext {
 
   String getLocalizedChatRoomName(ChatRoom room) {
     final code = languageCode;
-    if (code == 'ar') return room.nameAr ?? room.nameEn ?? room.scope ?? '';
-    if (code == 'fr') return room.nameFr ?? room.nameEn ?? room.scope ?? '';
-    return room.nameEn ?? room.scope ?? '';
+    if (code == 'ar') return room.nameAr ?? room.nameEn ?? room.scope;
+    if (code == 'fr') return room.nameFr ?? room.nameEn ?? room.scope;
+    return room.nameEn ?? room.scope;
   }
 }
 

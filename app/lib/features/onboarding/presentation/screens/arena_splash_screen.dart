@@ -38,7 +38,7 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
   }
 
   Future<void> _checkGate() async {
-    await Future.delayed(const Duration(milliseconds: 2800));
+    await Future<void>.delayed(const Duration(milliseconds: 2800));
     if (!mounted) return;
     await ref.read(appHealthProvider.notifier).checkHealth();
     if (!mounted) return;

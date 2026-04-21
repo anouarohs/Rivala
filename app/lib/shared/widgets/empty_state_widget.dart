@@ -4,12 +4,12 @@ import 'package:rivala/core/theme/app_colors.dart';
 
 class EmptyStateWidget extends StatelessWidget {
   const EmptyStateWidget({
-    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
     this.ctaLabel,
     this.onCta,
+    super.key,
   });
 
   final IconData icon;

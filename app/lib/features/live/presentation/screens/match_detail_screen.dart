@@ -14,9 +14,6 @@ import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/features/live/data/match_stats_repository.dart';
 import 'package:rivala/features/live/data/match_events_repository.dart';
-import 'package:rivala/features/live/data/ia_analyst_repository.dart';
-import 'package:rivala/core/models/match_event.dart';
-import 'package:rivala/core/models/match_commentary.dart';
 import 'package:rivala/features/live/presentation/widgets/arena_stats_viz.dart';
 import 'package:rivala/features/live/presentation/widgets/ia_analyst_card.dart';
 import 'package:rivala/features/live/presentation/widgets/match_commentary_widget.dart';
@@ -344,7 +341,7 @@ class _MatchInfoSection extends ConsumerWidget {
           ref.watch(matchCommentaryProvider(match.id)).when(
             data: (commentaries) => ArenaCard(
               padding: const EdgeInsets.all(24),
-              child: MatchCommentaryWidget(commentaries: commentaries as List<MatchCommentary>),
+              child: MatchCommentaryWidget(commentaries: commentaries),
             ),
             loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator(color: AppColors.primary))),
             error: (err, _) => Center(child: Text('Commentary Error: $err')),
@@ -358,7 +355,7 @@ class _MatchInfoSection extends ConsumerWidget {
           ref.watch(matchEventsProvider(match.id)).when(
             data: (events) => ArenaCard(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: MatchTimelineWidget(events: events as List<MatchEvent>),
+              child: MatchTimelineWidget(events: events),
             ),
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
             error: (err, _) => Center(child: Text('Timeline Error: $err')),
@@ -454,4 +451,3 @@ class _ErrorView extends StatelessWidget {
     );
   }
 }
-

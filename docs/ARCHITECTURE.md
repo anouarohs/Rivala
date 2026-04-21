@@ -62,9 +62,10 @@ rivala/
 - `/tournament-hub` — `TournamentHubScreen`
 - `/hall-of-fame` — `HallOfFameScreen`
 - `/global-activity` — `GlobalActivityScreen`
-- `/marketplace/:matchId` — `MatchMarketplaceScreen`
-- `/marketplace/:matchId/trade/:outcome` — `MatchTradeDetailScreen`
-- `/voice-room/:id` — `VoiceRoomScreen` (stub)
+- `/marketplace/match` — `MatchMarketplaceScreen`
+- `/marketplace/match/history` — `TradingHistoryScreen`
+- `/marketplace/match/:id` — `MatchTradeDetailScreen` (`state.extra` carries `RivalaMatch`)
+- `/chat/room/:id/voice` — `VoiceRoomScreen`
 - `/admin` — `AdminDashboardScreen`
 
 ### State management

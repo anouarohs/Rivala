@@ -13,7 +13,7 @@ class MatchesRepository {
   /// Head-to-Head history for a match
   Future<MatchH2H> getMatchH2H(String matchId) async {
     // Simulate network delay
-    await Future.delayed(const Duration(milliseconds: 600));
+    await Future<void>.delayed(const Duration(milliseconds: 600));
 
     // Mock H2H data based on matchId
     final hash = matchId.hashCode;
@@ -106,8 +106,9 @@ class MatchesRepository {
 
     if (response == null) return null;
     final league = response['leagues'] as Map<String, dynamic>?;
+    final responseMap = response;
     return RivalaMatch.fromJson({
-      ...response as Map<String, dynamic>,
+      ...responseMap,
       'league_name': league?['name'],
       'league_logo': league?['logo'],
     });
@@ -169,7 +170,7 @@ final matchH2HProvider = FutureProvider.family<MatchH2H, String>((ref, matchId) 
 
 final matchCommentaryProvider = FutureProvider.family<List<MatchCommentary>, String>((ref, matchId) async {
   // Simulate network latency
-  await Future.delayed(const Duration(milliseconds: 500));
+  await Future<void>.delayed(const Duration(milliseconds: 500));
   
   return [
     const MatchCommentary(minute: 45, text: "L'ambiance monte d'un cran dans l'Arène ! Le public pousse fort."),

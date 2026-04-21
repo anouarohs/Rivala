@@ -52,7 +52,7 @@ class InventoryScreen extends ConsumerWidget {
             itemCount: items.length,
             itemBuilder: (context, index) {
               final inv = items[index];
-              final item = inv['store_items'];
+              final item = inv['store_items'] as Map<String, dynamic>;
               final type = item['item_type'] as String;
               
               return Container(
@@ -83,11 +83,11 @@ class InventoryScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            context.getLocalizedName(item as Map<String, dynamic>, 'name'),
+                            context.getLocalizedName(item, 'name'),
                             style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold),
                           ),
                           Text(
-                            context.getLocalizedName(item as Map<String, dynamic>, 'description'),
+                            context.getLocalizedName(item, 'description'),
                             style: const TextStyle(color: AppColors.mutedForeground, fontSize: 12),
                           ),
                         ],

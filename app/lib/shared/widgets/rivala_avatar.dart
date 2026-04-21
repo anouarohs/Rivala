@@ -10,13 +10,13 @@ import 'package:rivala/core/theme/app_colors.dart';
 /// - Responsive sizing
 class RivalaAvatar extends StatelessWidget {
   const RivalaAvatar({
-    super.key,
     required this.size,
     this.avatarId,
     this.avatarUrl,
     this.division = 'rookie',
     this.showFrame = true,
     this.isActive = false,
+    super.key,
   });
 
   final double size;
@@ -34,16 +34,18 @@ class RivalaAvatar extends StatelessWidget {
     return Container(
       width: frameSize,
       height: frameSize,
-      decoration: isActive ? BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.4),
-            blurRadius: size * 0.4,
-            spreadRadius: size * 0.1,
-          ),
-        ],
-      ) : null,
+      decoration: isActive
+          ? BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.4),
+                  blurRadius: size * 0.4,
+                  spreadRadius: size * 0.1,
+                ),
+              ],
+            )
+          : null,
       child: Stack(
         alignment: CenterAlignment.center,
         children: [
@@ -157,7 +159,7 @@ class RivalaAvatar extends StatelessWidget {
                   color: frameColor.withValues(alpha: 0.3),
                   blurRadius: 10 * glowIntensity,
                   spreadRadius: 2 * glowIntensity,
-                )
+                ),
               ]
             : null,
       ),

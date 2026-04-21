@@ -61,7 +61,7 @@ class MarketplaceRepository {
         .eq('is_closed', false)
         .maybeSingle();
     
-    return response as Map<String, dynamic>?;
+    return response;
   }
 
   /// Get market depth (Social volume)

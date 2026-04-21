@@ -160,7 +160,7 @@ class _MatchMarketCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    match.leagueName?.toUpperCase() ?? 'COUPE DU MONDE',
+                    match.leagueName.toUpperCase(),
                     style: const TextStyle(color: AppColors.primary, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1),
                   ),
                   const SizedBox(height: 8),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/match_h2h.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
 
 class MatchH2HWidget extends StatelessWidget {
   const MatchH2HWidget({super.key, required this.h2h});

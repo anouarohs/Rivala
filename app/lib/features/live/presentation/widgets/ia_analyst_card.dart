@@ -4,8 +4,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/core/services/ia_service.dart';
 import 'package:rivala/features/live/data/ia_analyst_repository.dart';
 
 class IAAnalystCard extends ConsumerWidget {
@@ -14,15 +12,6 @@ class IAAnalystCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Prepare params for the unified provider
-    final params = {
-      'matchId': match.id,
-      'homeTeam': match.homeTeamName,
-      'awayTeam': match.awayTeamName,
-      'currentScore': '${match.homeScore ?? 0}-${match.awayScore ?? 0}',
-      'minute': match.minute ?? 0,
-    };
-
     final analysisAsync = ref.watch(iaAnalysisProvider(match.id));
 
     return Container(

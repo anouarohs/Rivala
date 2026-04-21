@@ -192,6 +192,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                           controller: _controllers[index],
                           focusNode: _focusNodes[index],
                           onChanged: (value) => _onDigitChanged(index, value),
+                          isFirstField: index == 0,
                           isError: authState.step == AuthStep.error,
                         );
                       }),
@@ -398,12 +399,14 @@ class _DigitField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.onChanged,
+    this.isFirstField = false,
     this.isError = false,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final void Function(String) onChanged;
+  final bool isFirstField;
   final bool isError;
 
   @override
@@ -426,7 +429,8 @@ class _DigitField extends StatelessWidget {
             focusNode: focusNode,
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
-            autofillHints: index == 0 ? const [AutofillHints.oneTimeCode] : null,
+            autofillHints:
+                isFirstField ? const [AutofillHints.oneTimeCode] : null,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(1),
@@ -470,4 +474,3 @@ class _DigitField extends StatelessWidget {
     );
   }
 }
-

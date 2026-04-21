@@ -22,7 +22,7 @@ class MockAudioService implements AudioService {
   @override
   Future<void> joinChannel(String channelId) async {
     // Simulate network delay
-    await Future.delayed(const Duration(seconds: 1));
+    await Future<void>.delayed(const Duration(seconds: 1));
 
     _participantCountController.add(15);
     _startSimulation();

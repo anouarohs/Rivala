@@ -7,7 +7,6 @@ import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/pack_opening_dialog.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 
 final marketTabProvider = StateProvider<int>((ref) => 0);
@@ -173,7 +172,7 @@ class _BoosterPackCard extends ConsumerWidget {
   }
 
   Future<void> _openPack(BuildContext context, WidgetRef ref, BoosterPack pack) async {
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.95),
       builder: (context) => PackOpeningDialog(pack: pack),

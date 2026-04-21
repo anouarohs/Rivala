@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:confetti/confetti.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
 
 class ArenaCupRewardDialog extends StatefulWidget {
   const ArenaCupRewardDialog({super.key});

@@ -19,9 +19,10 @@ Monorepo structure:
 
 ### Prerequisites
 
-- Flutter 3.22+
+- Flutter 3.41.7
 - Node.js 20+
-- Supabase CLI
+- Supabase CLI for local backend work
+- Deno for local Edge Function scripts
 - Git
 
 ### Setup
@@ -37,6 +38,34 @@ cd rivala
 # Start local dev
 ./scripts/launch_local.sh
 ```
+
+### Windows / PowerShell
+
+The repo currently includes a local Flutter SDK inside `./flutter`, and Flutter
+native asset hooks can fail when the repo lives under a path containing spaces.
+Use the Windows wrapper scripts below to run Flutter from a temporary drive
+letter without spaces.
+
+```powershell
+# Bootstrap local dependencies and copy env templates
+powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap_windows.ps1
+
+# Run Flutter tests safely from a no-space drive alias
+powershell -ExecutionPolicy Bypass -File .\scripts\flutter_safe.ps1 -Project app test --no-pub
+
+# Run the Flutter app on Chrome
+powershell -ExecutionPolicy Bypass -File .\scripts\flutter_safe.ps1 -Project app run --device-id chrome
+
+# Build the Flutter web app without the extra wasm advisory
+powershell -ExecutionPolicy Bypass -File .\scripts\flutter_safe.ps1 -Project app build web --no-wasm-dry-run
+
+# Start the web companion
+cd web
+npm run dev
+```
+
+If you want the Boost page to use Supabase locally, copy
+`web/.env.local.example` to `web/.env.local` and fill the keys.
 
 ## 📚 Documentation
 
@@ -78,6 +107,6 @@ Proprietary — All rights reserved
 
 ---
 
-**Version**: 0.2.0-stabilized  
-**Sprint**: Stabilization — P22 (✅ Complete)  
+**Version**: 1.0.0-beta.2+10  
+**Sprint**: S67 stabilization  
 **Target Launch**: 2026-06-01

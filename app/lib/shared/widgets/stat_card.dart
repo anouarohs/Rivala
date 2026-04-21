@@ -5,7 +5,6 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 
 class StatCard extends StatelessWidget {
   const StatCard({
-    super.key,
     required this.label,
     required this.value,
     this.subLabel,
@@ -13,6 +12,7 @@ class StatCard extends StatelessWidget {
     this.icon,
     this.trend,
     this.glassLevel = ArenaCardLevel.subtle,
+    super.key,
   });
 
   final String label;
@@ -68,7 +68,7 @@ class StatCard extends StatelessWidget {
                     fontSize: 36,
                     fontWeight: FontWeight.w700,
                     color: color,
-                    height: 1.0,
+                    height: 1,
                   ),
                 );
               },
@@ -81,7 +81,7 @@ class StatCard extends StatelessWidget {
                 fontSize: 36,
                 fontWeight: FontWeight.w700,
                 color: color,
-                height: 1.0,
+                height: 1,
               ),
             ),
           if (subLabel != null) ...[

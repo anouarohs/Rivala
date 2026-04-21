@@ -172,7 +172,7 @@ class _BadgeItem extends StatelessWidget {
   }
 
   void _showRivalaBadgeDetail(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,

@@ -54,7 +54,7 @@ class GlobalArenaHud extends ConsumerWidget {
                     .animate(onPlay: (c) => c.repeat())
                     .fade(
                       begin: 0.4,
-                      end: 1.0,
+                      end: 1,
                       duration: 900.ms,
                       curve: Curves.easeInOut,
                     )

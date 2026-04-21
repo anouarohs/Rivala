@@ -6,11 +6,9 @@ import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
-import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/core/services/sound_service.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
-import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 
 class MatchTradeDetailScreen extends ConsumerStatefulWidget {
@@ -183,7 +181,7 @@ class _BuyActionBox extends StatelessWidget {
   final int balance;
   final bool isTrading;
   final int coinsToInvest;
-  final Function(int) onInvestChanged;
+  final ValueChanged<int> onInvestChanged;
   final VoidCallback onExecute;
 
   @override
@@ -232,7 +230,7 @@ class _BuyActionBox extends StatelessWidget {
 class _SellActionBox extends StatelessWidget {
   const _SellActionBox({required this.position, required this.onSell});
   final Map<String, dynamic> position;
-  final Function(String) onSell;
+  final ValueChanged<String> onSell;
 
   @override
   Widget build(BuildContext context) {

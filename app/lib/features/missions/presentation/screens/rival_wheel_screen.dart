@@ -5,14 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/features/auth/data/auth_notifier.dart';
 import 'package:rivala/features/missions/data/wheel_repository.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
 import 'package:confetti/confetti.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
-import 'package:rivala/core/utils/performance_utils.dart';
 import 'dart:ui' as ui;
 
 class RivalWheelScreen extends ConsumerStatefulWidget {
@@ -112,7 +109,6 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
       }
       _showResultOverlay(_lastResult!);
       
-      final spots = PerformanceUtils.generateProfitSpots(20);
       final user = ref.read(currentUserProvider);
       if (user != null) {
         ref.invalidate(wheelEligibilityProvider(user.id));

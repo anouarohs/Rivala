@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -8,7 +7,6 @@ import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/features/missions/data/shootout_repository.dart';
-import 'package:rivala/features/auth/data/auth_notifier.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 
 class ShootoutScreen extends ConsumerStatefulWidget {
@@ -19,7 +17,6 @@ class ShootoutScreen extends ConsumerStatefulWidget {
 }
 
 class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
-  Offset _ballOffset = Offset.zero;
   bool _isShooting = false;
   ShootoutResult? _lastResult;
   bool _isLoading = false;
@@ -66,7 +63,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
       });
 
       // Animation delay to sync with ball flight
-      await Future.delayed(800.ms);
+      await Future<void>.delayed(800.ms);
       
       if (mounted) {
         if (result.coinsWon > 0) {
@@ -84,7 +81,6 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
       setState(() {
         _isLoading = false;
         _isShooting = false;
-        _ballOffset = Offset.zero;
       });
       // Refresh stats
       final user = ref.read(currentUserProvider);
@@ -93,7 +89,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
   }
 
   void _showResultOverlay(ShootoutResult result) {
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => Center(

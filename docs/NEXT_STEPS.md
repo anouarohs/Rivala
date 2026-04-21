@@ -11,7 +11,7 @@ The repo is at S67. Two commits landed this session:
 - `facf213` — CI on main, applicationId `app.rivala.mobile`, FCM real dispatch, FR predict i18n, autofill hints
 - `2fe6565` — OG meta tags, Twitter cards, robots.txt, sitemap
 
-Flutter analyzer: 623 issues (0 errors, ~66 warnings, ~555 infos). No crash-level errors.
+Flutter analyzer: 541 issues (0 errors, 0 warnings, infos only). No crash-level errors.
 Web build: passing. All 5 pages render.
 
 ---

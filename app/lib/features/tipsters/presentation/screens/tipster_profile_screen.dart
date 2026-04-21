@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
@@ -275,7 +274,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
 
   void _showShareSheet(BuildContext context, TipsterProfile? tipster) {
     if (tipster == null) return;
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,

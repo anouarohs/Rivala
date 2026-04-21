@@ -13,7 +13,7 @@ class ArenaMapWidget extends StatefulWidget {
   });
 
   final List<MatchHotspot>? hotspots;
-  final Function(MatchHotspot)? onHotspotTap;
+  final ValueChanged<MatchHotspot>? onHotspotTap;
   final double height;
 
   @override

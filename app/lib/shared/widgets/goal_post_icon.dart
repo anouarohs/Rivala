@@ -12,7 +12,8 @@ class GoalPostIcon extends StatefulWidget {
   State<GoalPostIcon> createState() => _GoalPostIconState();
 }
 
-class _GoalPostIconState extends State<GoalPostIcon> with SingleTickerProviderStateMixin {
+class _GoalPostIconState extends State<GoalPostIcon>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -28,7 +29,9 @@ class _GoalPostIconState extends State<GoalPostIcon> with SingleTickerProviderSt
   void didUpdateWidget(GoalPostIcon oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isLive != widget.isLive) {
-      _controller.duration = Duration(milliseconds: widget.isLive ? 1200 : 2000);
+      _controller.duration = Duration(
+        milliseconds: widget.isLive ? 1200 : 2000,
+      );
       if (!_controller.isAnimating) _controller.repeat(reverse: true);
     }
   }
@@ -85,7 +88,8 @@ class _GoalPostPainter extends CustomPainter {
     }
 
     // 2. Draw the NET (Crystalline, very thin)
-    final netOpacity = isLive ? (0.15 + (0.1 * glowFactor)) : (0.08 + (0.04 * glowFactor));
+    final netOpacity =
+        isLive ? (0.15 + (0.1 * glowFactor)) : (0.08 + (0.04 * glowFactor));
     final netPaint = Paint()
       ..color = Colors.white.withValues(alpha: netOpacity)
       ..style = PaintingStyle.stroke
@@ -113,8 +117,6 @@ class _GoalPostPainter extends CustomPainter {
     // Multi-stop gradient for metallic reflection
     final polePaint = Paint()
       ..shader = LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
         colors: [
           primaryColor.withValues(alpha: 0.8),
           isLive ? Colors.red : Colors.white.withValues(alpha: 0.9), // The "Spark"
@@ -136,23 +138,27 @@ class _GoalPostPainter extends CustomPainter {
     canvas.drawPath(
       polePath,
       Paint()
-        ..color = primaryColor.withValues(alpha: isLive ? (0.3 * glowFactor) : (0.15 * glowFactor))
+        ..color = primaryColor.withValues(
+          alpha: isLive ? (0.3 * glowFactor) : (0.15 * glowFactor),
+        )
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.0
+        ..strokeWidth = 4
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );
 
     canvas.drawPath(polePath, polePaint);
-    
+
     // 4. Draw a tiny "light catcher" dot at the corner
     final sparkPaint = Paint()
-      ..color = (isLive ? Colors.red : Colors.white).withValues(alpha: 0.8 * glowFactor)
+      ..color = (isLive ? Colors.red : Colors.white).withValues(
+        alpha: 0.8 * glowFactor,
+      )
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1);
-    canvas.drawCircle(Offset(w * 0.1, h * 0.1), 1.0, sparkPaint);
+    canvas.drawCircle(Offset(w * 0.1, h * 0.1), 1, sparkPaint);
   }
 
   @override
-  bool shouldRepaint(covariant _GoalPostPainter oldDelegate) => 
+  bool shouldRepaint(covariant _GoalPostPainter oldDelegate) =>
       oldDelegate.glowFactor != glowFactor || oldDelegate.isLive != isLive;
 }
 

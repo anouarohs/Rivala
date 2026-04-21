@@ -3,17 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
-import 'package:confetti/confetti.dart';
-import 'dart:ui' as ui;
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/prediction.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
-import 'package:rivala/core/utils/performance_utils.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/store/presentation/widgets/booster_selector.dart';
-import 'package:rivala/features/store/data/store_repository.dart';
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
 
@@ -50,15 +46,6 @@ extension _PickTypeExt on _PickType {
     }
   }
 
-  String get label {
-    switch (this) {
-      case _PickType.type1x2: return 'predict.types.1x2'.tr();
-      case _PickType.exactScore: return 'predict.types.score'.tr();
-      case _PickType.overUnder25: return 'predict.types.ou25'.tr();
-      case _PickType.btts: return 'predict.types.btts'.tr();
-    }
-  }
-
   String get shortLabel {
     switch (this) {
       case _PickType.type1x2: return '1X2';
@@ -82,9 +69,6 @@ extension _PickTypeExt on _PickType {
 
 const _kMinStake = 10;
 const _kMaxStake = 1000;
-
-// Booster costs in coins (0 = free)
-const _kBoosterCosts = {1: 0, 2: 50, 3: 150};
 
 // Approximate multiplier values for reward preview when no real odds available
 const _kBaseMultipliers = {
@@ -173,7 +157,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
   }
 
   void _showSuccessDialog(Prediction prediction) {
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
@@ -1036,96 +1020,6 @@ class _StakeSlider extends StatelessWidget {
   }
 }
 
-// ─── Booster Selector ─────────────────────────────────────────────────────────
-
-class _BoosterSelector extends StatelessWidget {
-  const _BoosterSelector({
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final int selected;
-  final ValueChanged<int> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final options = [
-      {'value': 1, 'label': '×1', 'cost': 'common.free'.tr(), 'desc': 'predict.boosters.x1_desc'.tr()},
-      {'value': 2, 'label': '×2', 'cost': '50 ' + 'common.coins_unit'.tr(), 'desc': 'predict.boosters.x2_desc'.tr()},
-      {'value': 3, 'label': '×3', 'cost': '150 ' + 'common.coins_unit'.tr(), 'desc': 'predict.boosters.x3_desc'.tr()},
-    ];
-
-    return Row(
-      children: options.asMap().entries.map((entry) {
-        final idx = entry.key;
-        final o = entry.value;
-        final val = o['value'] as int;
-        final isSelected = val == selected;
-
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(right: idx < options.length - 1 ? 8 : 0),
-            child: GestureDetector(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onSelect(val);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.accent.withValues(alpha: 0.12)
-                      : AppColors.surface3,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: isSelected
-                        ? AppColors.accent
-                        : AppColors.surfaceHover,
-                    width: isSelected ? 1.5 : 1,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      o['label'] as String,
-                      style: TextStyle(
-                        color: isSelected
-                            ? AppColors.accent
-                            : AppColors.foreground,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      o['cost'] as String,
-                      style: TextStyle(
-                        color: isSelected
-                            ? AppColors.accent
-                            : AppColors.mutedForeground,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      o['desc'] as String,
-                      style: const TextStyle(
-                        color: AppColors.mutedForeground,
-                        fontSize: 9,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
 
 // ─── Reward Preview ───────────────────────────────────────────────────────────
 

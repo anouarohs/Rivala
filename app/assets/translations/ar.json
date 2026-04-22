@@ -1,11 +1,16 @@
 {
   "app_title": "ريفالا",
+  "app": {
+    "tagline": "كرة القدم · مباشر · المنافسون"
+  },
   "nav": {
     "home": "الرئيسية",
     "chat": "الدردشة",
     "predict": "توقع",
     "leaderboard": "الترتيب",
     "profile": "حسابي",
+    "explore": "استكشاف",
+    "missions": "مهمات",
     "share": "مشاركة",
     "share_bonus": "مشاركة (+{bonus} كوينز)",
     "coins_unit": "كوينز",
@@ -66,12 +71,24 @@
     },
     "success": {
       "title": "تم تسجيل توقعك!",
-      "subtitle": "تم خصم {stake} كوينز من رصيدك."
-    }
+      "subtitle": "تم خصم {stake} كوينز من رصيدك.",
+      "shared": "تمت المشاركة بنجاح!"
+    },
+    "stake": "رهانك",
+    "stake_label": "رهانك",
+    "booster": "المضاعف",
+    "multiplier": "المضاعف",
+    "potential_reward": "المكافأة المحتملة",
+    "cta": "أقفل اختياري",
+    "disclaimer": "عملات افتراضية فقط · لا مال حقيقي"
   },
   "profile": {
     "divisions_title": "الأقسام",
-    "current_badge": "المستوى الحالي"
+    "current_badge": "المستوى الحالي",
+    "not_connected": "غير متصل",
+    "avatar_shop": "متجر الأفاتار",
+    "avatar_shop_subtitle": "افتح هويات عالية الدقة",
+    "total_coins": "إجمالي الكوينز"
   },
   "leaderboard": {
     "title": "الترتيب",
@@ -92,7 +109,12 @@
     "today": "اليوم",
     "tomorrow": "غداً",
     "empty_matches_title": "لا توجد مباريات قادمة",
+    "empty_matches_subtitle": "تحقق لاحقاً للمباريات القادمة.",
+    "hero_title": "المنافسة تبدأ هنا",
     "hero_subtitle": "توقع قمم كرة القدم",
+    "upcoming_section": "القادمة",
+    "tipsters_section": "أفضل المحللين",
+    "rooms_section": "الغرف الساخنة",
     "country_war": "حرب الدول",
     "weekly_ranking": "الترتيب الأسبوعي"
   },
@@ -104,7 +126,9 @@
     "email_hint": "user@example.com",
     "email_required": "البريد الإلكتروني مطلوب",
     "email_invalid": "بريد إلكتروني غير صالح",
-    "get_code": "استلام الرمز",
+    "get_code": "ادخل الساحة",
+    "cta": "ادخل الساحة",
+    "trust": "عملات افتراضية فقط · لا مال حقيقي · +18",
     "apple_signin": "المتابعة عبر Apple",
     "no_spam": "لا كلمة سر. لا إزعاج.",
     "otp_title": "التحقق",
@@ -175,7 +199,15 @@
     "tab_missions": "المهام",
     "tab_quizzes": "الاختبارات",
     "empty": "لا توجد مهام متاحة حالياً.",
-    "claim": "استلام"
+    "claim": "استلام",
+    "shootout_title": "ضربات الجزاء",
+    "shootout_subtitle": "٥ ركلات · اربح حتى ٧٥ كوين",
+    "wheel_title": "عجلة المنافس",
+    "wheel_subtitle": "العجلة كل 72 ساعة · اربح 1000 كوين",
+    "streak": {
+      "active": "🔥 سلسلة {n} أيام · +{bonus} كوين اليوم",
+      "start": "ابدأ سلسلتك اليوم ← +25 كوين"
+    }
   },
   "quizzes": {
     "hero_title": "تحدي الاختبار اليومي",
@@ -195,10 +227,22 @@
     "country_desc": "مشجعين وداعمين",
     "league_desc": "أخبار وتوقعات",
     "transverse_desc": "توقعات اليوم — شارك اختياراتك",
-    "match_desc": "نقاش المباراة المباشرة"
+    "match_desc": "نقاش المباراة المباشرة",
+    "online_count": "{count} متصل",
+    "no_messages": "لا رسائل بعد. ابدأ المحادثة!",
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "archived": "مؤرشف",
+    "reported_success": "تم الإبلاغ عن الرسالة.",
+    "message_deleted": "تم حذف الرسالة.",
+    "menu_reply": "رد",
+    "menu_delete": "حذف",
+    "menu_report": "إبلاغ"
   },
   "store": {
     "title": "متجر ريفالا",
+    "hero_title": "Arena Store",
+    "section_customization": "الشارات",
     "tab": {
       "coins": "الكوينز",
       "badges": "الشارات",
@@ -254,5 +298,34 @@
     "current": "🔥 {days} أيام من السلسلة!",
     "bonus_today": "+{amount} بونص إذا لعبت اليوم",
     "progress": "{current}/{target} للحصول على الشارة"
+  },
+  "wheel": {
+    "title": "عجلة المنافس",
+    "tagline": "جرب حظك، استلم مجدك",
+    "spin_free": "لف مجاناً",
+    "spin_paid": "لف مقابل {amount} كوين",
+    "next_free": "اللفة القادمة: {time}",
+    "jackpot": "جاكبوت!",
+    "winner": "فائز!"
+  },
+  "shootout": {
+    "title": "ضربات الجزاء",
+    "free_left": "ركلات مجانية: {count}/5",
+    "goal": "هدف! ⚽",
+    "save": "محفوظ! 🧤",
+    "miss": "فائت! 🥅"
+  },
+  "arena": {
+    "nav_label": "الساحة",
+    "cup_title": "كأس الساحة",
+    "cup_subtitle": "سيطر على لوحة الصدارة الأسبوعية",
+    "global_activity": "النشاط المباشر العالمي"
+  },
+  "ia_analyst": {
+    "title": "محلل ريفالا الذكي",
+    "tactical_view": "نظرة تكتيكية",
+    "win_prob": "احتمال الفوز",
+    "key_stat": "الإحصاء الرئيسي",
+    "generating": "جارٍ توليد التحليل التكتيكي..."
   }
 }

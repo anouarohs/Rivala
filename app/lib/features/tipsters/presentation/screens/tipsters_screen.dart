@@ -9,6 +9,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
@@ -117,7 +118,15 @@ class _TipstersHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              const _LiveExpertsBadge(),
+              const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  CoinBalanceChip(),
+                  SizedBox(height: 8),
+                  _LiveExpertsBadge(),
+                ],
+              ),
             ],
           ),
         ),

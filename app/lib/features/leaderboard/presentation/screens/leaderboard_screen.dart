@@ -14,6 +14,7 @@ import 'package:rivala/features/leaderboard/presentation/widgets/tournament_bann
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/division_badge_widget.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
@@ -61,6 +62,10 @@ class LeaderboardScreen extends ConsumerWidget {
                 ),
               ),
               actions: [
+                const Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: Center(child: CoinBalanceChip()),
+                ),
                 IconButton(
                   onPressed: () => context.push('/hall-of-fame'),
                   icon: const Icon(

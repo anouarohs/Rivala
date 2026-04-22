@@ -12,6 +12,7 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
 class MissionsScreen extends ConsumerWidget {
@@ -43,6 +44,12 @@ class MissionsScreen extends ConsumerWidget {
               letterSpacing: 1,
             ),
           ),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: Center(child: CoinBalanceChip()),
+            ),
+          ],
           bottom: TabBar(
             indicatorColor: AppColors.primary,
             indicatorWeight: 4,

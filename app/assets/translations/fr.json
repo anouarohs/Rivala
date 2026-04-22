@@ -1,11 +1,16 @@
-{
+﻿{
   "app_title": "Rivala",
+  "app": {
+    "tagline": "Football · Live · Rivaux"
+  },
   "nav": {
     "home": "Accueil",
     "chat": "Salons",
     "predict": "Pronos",
     "leaderboard": "Classement",
     "profile": "Profil",
+    "explore": "Explorer",
+    "missions": "Missions",
     "share": "Partager",
     "share_bonus": "Partager (+{bonus} coins)",
     "coins_unit": "pièces",
@@ -35,7 +40,12 @@
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
     "empty_matches_title": "Pas de matchs",
+    "empty_matches_subtitle": "Reviens bientôt pour les prochains matchs.",
+    "hero_title": "La rivalité commence ici",
     "hero_subtitle": "Prédictions football premium",
+    "upcoming_section": "À VENIR",
+    "tipsters_section": "TOP TIPSTERS",
+    "rooms_section": "SALONS CHAUDS",
     "country_war": "Guerre des Pays",
     "weekly_ranking": "Classement Hebdo"
   },
@@ -48,6 +58,8 @@
     "email_required": "Email requis",
     "email_invalid": "Email invalide",
     "get_code": "ENTRER DANS L'ARÈNE",
+    "cta": "ENTRER DANS L'ARÈNE",
+    "trust": "Coins virtuels uniquement · Aucun argent réel · 18+",
     "apple_signin": "Continuer avec Apple",
     "no_spam": "Pas de mot de passe. Pas de spam.",
     "otp_title": "Vérification",
@@ -168,7 +180,8 @@
     "current_badge": "ACTUELLE",
     "avatar_shop": "BOUTIQUE D'AVATARS",
     "avatar_shop_subtitle": "Débloque des identités UHD",
-    "total_coins": "TOTAL PIÈCES"
+    "total_coins": "TOTAL PIÈCES",
+    "not_connected": "Non connecté"
   },
   "leaderboard": {
     "title": "Classement",
@@ -189,7 +202,11 @@
     "shootout_title": "SHOOTOUT UHD",
     "shootout_subtitle": "Marque et gagne jusqu'à 75 coins",
     "wheel_title": "THE RIVAL WHEEL",
-    "wheel_subtitle": "Tente ta chance toutes les 72h"
+    "wheel_subtitle": "Tente ta chance toutes les 72h",
+    "streak": {
+      "active": "🔥 Série de {n} jours · +{bonus} coins aujourd'hui",
+      "start": "Lance ta série aujourd'hui → +25 coins"
+    }
   },
   "wheel": {
     "title": "THE RIVAL WHEEL",
@@ -219,10 +236,22 @@
     "country_desc": "Fans et supporters",
     "league_desc": "News et pronos",
     "transverse_desc": "Partagez vos picks du jour",
-    "match_desc": "Live match discussion"
+    "match_desc": "Live match discussion",
+    "online_count": "{count} en ligne",
+    "no_messages": "Aucun message. Lance la conversation !",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "archived": "Archivé",
+    "reported_success": "Message signalé.",
+    "message_deleted": "Message supprimé.",
+    "menu_reply": "Répondre",
+    "menu_delete": "Supprimer",
+    "menu_report": "Signaler"
   },
   "store": {
     "title": "BOUTIQUE RIVALA",
+    "hero_title": "Arena Store",
+    "section_customization": "BADGES",
     "tab": {
       "coins": "COINS",
       "badges": "BADGES",
@@ -291,5 +320,10 @@
     "win_prob": "PROBABILITÉ VICTOIRE",
     "key_stat": "STATISTIQUE CLÉ",
     "generating": "Génération de l'intelligence tactique..."
+  },
+  "quizzes": {
+    "empty": "Aucun quiz disponible pour l'instant.",
+    "hero_title": "Football IQ",
+    "hero_subtitle": "Teste tes connaissances · Gagne des coins"
   }
 }

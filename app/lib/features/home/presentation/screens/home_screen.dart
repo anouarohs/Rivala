@@ -304,6 +304,7 @@ class _RivalaAppBar extends ConsumerWidget {
     final balance = balanceAsync.valueOrNull ?? 0;
     final liveMatchesAsync = ref.watch(watchLiveMatchesProvider);
     final hasLive = liveMatchesAsync.valueOrNull?.isNotEmpty ?? false;
+    final unreadCount = ref.watch(unreadNotificationsCountProvider);
 
     return ClipRect(
       child: BackdropFilter(
@@ -330,20 +331,71 @@ class _RivalaAppBar extends ConsumerWidget {
               const Spacer(),
               _CoinBalanceChip(balance: balance),
               const SizedBox(width: 6),
-              IconButton(
-                icon: const Icon(
-                  Icons.notifications_outlined,
-                  color: AppColors.mutedForeground,
-                  size: 22,
-                ),
-                onPressed: () {},
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              _NotificationBellButton(
+                unreadCount: unreadCount,
+                onTap: () => context.push('/notifications'),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _NotificationBellButton extends StatelessWidget {
+  const _NotificationBellButton({
+    required this.unreadCount,
+    required this.onTap,
+  });
+
+  final int unreadCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        IconButton(
+          icon: const Icon(
+            Icons.notifications_outlined,
+            color: AppColors.mutedForeground,
+            size: 22,
+          ),
+          onPressed: onTap,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+        ),
+        if (unreadCount > 0)
+          Positioned(
+            top: -2,
+            right: -2,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.loss,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: AppColors.background,
+                  width: 1.5,
+                ),
+              ),
+              constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+              child: Center(
+                child: Text(
+                  unreadCount > 99 ? '99+' : '$unreadCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    fontFamily: 'JetBrainsMono',
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

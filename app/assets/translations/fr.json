@@ -325,5 +325,10 @@
     "empty": "Aucun quiz disponible pour l'instant.",
     "hero_title": "Football IQ",
     "hero_subtitle": "Teste tes connaissances · Gagne des coins"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty_title": "Aucune notification pour le moment",
+    "empty_subtitle": "Tes mises a jour de matchs, recompenses et activites sociales apparaitront ici."
   }
 }

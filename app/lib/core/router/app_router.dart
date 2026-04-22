@@ -27,6 +27,7 @@ import 'package:rivala/features/missions/presentation/screens/missions_screen.da
 import 'package:rivala/features/missions/presentation/screens/quiz_play_screen.dart';
 import 'package:rivala/features/missions/presentation/screens/rival_wheel_screen.dart';
 import 'package:rivala/features/missions/presentation/screens/shootout_screen.dart';
+import 'package:rivala/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/arena_splash_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_club_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_country_screen.dart';
@@ -103,6 +104,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/global-activity',
         builder: (context, state) => const GlobalActivityScreen(),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
         path: '/admin',

@@ -317,6 +317,11 @@
     "key_stat": "KEY STAT",
     "generating": "Generating tactical intelligence..."
   },
+  "notifications": {
+    "title": "Notifications",
+    "empty_title": "No notifications yet",
+    "empty_subtitle": "Your match updates, rewards, and social activity will appear here."
+  },
   "disclaimer": {
     "tokens": "Coins are virtual currency with no real monetary value.",
     "service": "Rivala is a sports prediction game, not a betting service."

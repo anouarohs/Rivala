@@ -64,6 +64,35 @@ final coinBalanceProvider = StreamProvider<int>((ref) {
 
 final watchCoinBalanceProvider = coinBalanceProvider;
 
+final notificationsStreamProvider =
+    StreamProvider<List<Map<String, dynamic>>>((ref) {
+  final userId = ref.watch(currentUserIdProvider);
+  if (userId == null) return Stream.value(const <Map<String, dynamic>>[]);
+
+  return ref
+      .watch(supabaseClientProvider)
+      .from('notifications')
+      .stream(primaryKey: ['id'])
+      .eq('user_id', userId)
+      .map((rows) {
+        final notifications = rows.map(Map<String, dynamic>.from).toList();
+
+        notifications.sort((a, b) {
+          final aDate = _parseSupabaseDate(a['created_at']);
+          final bDate = _parseSupabaseDate(b['created_at']);
+          return bDate.compareTo(aDate);
+        });
+
+        return notifications;
+      });
+});
+
+final unreadNotificationsCountProvider = Provider<int>((ref) {
+  final notifications = ref.watch(notificationsStreamProvider).valueOrNull ??
+      const <Map<String, dynamic>>[];
+  return notifications.where((row) => row['is_read'] != true).length;
+});
+
 final livePicksCountProvider = FutureProvider<int>((ref) async {
   final supabase = ref.watch(supabaseClientProvider);
   final since = DateTime.now()
@@ -118,4 +147,11 @@ final currentProfileStreamProvider =
       .eq('id', userId)
       .map((rows) => rows.isNotEmpty ? rows.first : null);
 });
+
+DateTime _parseSupabaseDate(Object? rawValue) {
+  if (rawValue is String) {
+    return DateTime.tryParse(rawValue) ?? DateTime.fromMillisecondsSinceEpoch(0);
+  }
+  return DateTime.fromMillisecondsSinceEpoch(0);
+}
 

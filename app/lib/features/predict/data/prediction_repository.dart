@@ -62,6 +62,49 @@ class PredictionRepository {
         .toList();
   }
 
+  /// Recent pick history for the authenticated user, enriched with match data.
+  Future<List<Map<String, dynamic>>> getMyPredictionHistory({
+    int limit = 50,
+  }) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return const <Map<String, dynamic>>[];
+
+    final response = await _client.from('predictions').select('''
+          id,
+          user_id,
+          match_id,
+          pick_type,
+          pick_value,
+          stake_coins,
+          potential_reward,
+          created_at,
+          settled_at,
+          outcome,
+          status,
+          matches (
+            id,
+            kickoff_at,
+            status,
+            home_team_name,
+            away_team_name,
+            home_team_name_ar,
+            home_team_name_fr,
+            home_team_name_en,
+            away_team_name_ar,
+            away_team_name_fr,
+            away_team_name_en,
+            home_team_logo,
+            away_team_logo,
+            home_score,
+            away_score
+          )
+        ''').eq('user_id', userId).order('created_at', ascending: false).limit(limit);
+
+    return (response as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList();
+  }
+
   /// Coin wallet balance for current user.
   Future<int> getCoinBalance() async {
     final userId = _client.auth.currentUser?.id;
@@ -123,6 +166,11 @@ final predictionRepositoryProvider = Provider<PredictionRepository>((ref) {
 final myPicksForMatchProvider =
     FutureProvider.family<List<Prediction>, String>((ref, matchId) {
   return ref.watch(predictionRepositoryProvider).getMyPicksForMatch(matchId);
+});
+
+final myPredictionHistoryProvider =
+    FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) {
+  return ref.watch(predictionRepositoryProvider).getMyPredictionHistory();
 });
 
 /// Coin balance (one-shot, invalidated after submit).

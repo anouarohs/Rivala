@@ -573,7 +573,7 @@ class _ActionListUHD extends ConsumerWidget {
         _ActionTileUHD(
           icon: Icons.history,
           label: 'PREDICTION HISTORY',
-          onTap: () {},
+          onTap: () => context.push('/profile/picks'),
         ),
         _ActionTileUHD(
           icon: Icons.face_outlined,

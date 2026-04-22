@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_streak_banner.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
@@ -107,7 +107,9 @@ class _MissionsListUhd extends ConsumerWidget {
             slivers: [
               const SliverPadding(padding: EdgeInsets.only(top: 130)),
               SliverToBoxAdapter(
-                child: _StreakBanner().animate().fadeIn(duration: 600.ms),
+                child: const ArenaStreakBanner()
+                    .animate()
+                    .fadeIn(duration: 600.ms),
               ),
               if (isWcMode) ...[
                 const SliverPadding(padding: EdgeInsets.only(top: 24)),
@@ -403,75 +405,6 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
     } finally {
       if (mounted) setState(() => _isClaiming = false);
     }
-  }
-}
-
-class _StreakBanner extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profileAsync = ref.watch(currentUserProfileProvider);
-    final streak = profileAsync.valueOrNull?['current_streak'] as int? ?? 0;
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      child: ArenaCard(
-        borderColor: AppColors.warning,
-        glowColor: AppColors.warning.withValues(alpha: 0.1),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.local_fire_department_rounded,
-                color: AppColors.warning,
-                size: 24,
-              )
-                  .animate(
-                      onPlay: (controller) => controller.repeat(reverse: true),)
-                  .scale(
-                    begin: const Offset(1, 1),
-                    end: const Offset(1.08, 1.08),
-                    duration: 750.ms,
-                  )
-                  .then()
-                  .scale(
-                    end: const Offset(1, 1),
-                    duration: 750.ms,
-                  ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'streak.current'.tr(namedArgs: {'days': streak.toString()}),
-                    style: const TextStyle(
-                      color: AppColors.foreground,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
-                      fontFamily: 'SpaceGrotesk',
-                    ),
-                  ),
-                  Text(
-                    'streak.bonus_today'.tr(namedArgs: {'amount': '50'}),
-                    style: const TextStyle(
-                      color: AppColors.warning,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

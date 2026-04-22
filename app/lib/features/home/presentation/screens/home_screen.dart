@@ -22,6 +22,7 @@ import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart'
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_map_widget.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/arena_streak_banner.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/native_ad_card.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
@@ -93,6 +94,12 @@ class HomeScreen extends ConsumerWidget {
           slivers: [
             const SliverToBoxAdapter(child: _RivalaAppBar()),
             const SliverToBoxAdapter(child: _HomeHero()),
+            SliverToBoxAdapter(
+              child: ArenaStreakBanner(
+                onTap: () => context.push('/missions'),
+              ),
+            ),
+            const SliverPadding(padding: EdgeInsets.only(top: 12)),
             const SliverToBoxAdapter(child: _CountryWarSection()),
             liveAsync.when(
               loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),

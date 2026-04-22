@@ -29,6 +29,14 @@ Deno.serve(async (req: Request) => {
   const adminClient = createAdminClient();
 
   try {
+    // 0. Fetch WC2026 XP multiplier flag
+    const { data: xpFlagData } = await adminClient
+      .from("feature_flags")
+      .select("value")
+      .eq("key", "xp_multiplier_wc")
+      .maybeSingle();
+    const xpMultiplier = xpFlagData?.value === "2" ? 2 : 1;
+
     // 1. Fetch pending predictions for finished matches
     const { data: predictions, error } = await adminClient
       .from("predictions")
@@ -85,7 +93,7 @@ Deno.serve(async (req: Request) => {
         pred.stake_coins * pred.odds_snapshot * pred.booster_multiplier,
       );
       const payoutCoins = isWin ? potentialPayout : 0;
-      const xpReward = isWin ? 25 : 5; // Consistent XP for wins/participation
+      const xpReward = (isWin ? 25 : 5) * xpMultiplier; // WC2026 multiplier applied
 
       const { error: rpcError } = await adminClient.rpc(
         "settle_prediction_v3",

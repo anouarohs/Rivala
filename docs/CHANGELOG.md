@@ -4,6 +4,22 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S68 - 2026-04-22
+
+#### Docs
+
+- removed obsolete planning files:
+  - `docs/NEXT_STEPS.md`
+  - `docs/BRAINSTORM_S68_PLUS.md`
+- added `docs/ROADMAP.md` as the active roadmap document
+- rewrote `docs/ARCHITECTURE.md` to reflect the current monorepo, router, and backend layout
+- rewrote `docs/DB_SCHEMA.md` to reflect the committed 45-migration baseline and current known schema gaps
+
+#### Notes
+
+- this S68 doc pass keeps future work in the roadmap instead of presenting it as already shipped architecture
+- current backend repo-truth is `13` Edge Functions plus `_shared`
+
 ### S67 - 2026-04-21
 
 #### Added

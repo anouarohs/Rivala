@@ -66,10 +66,12 @@ class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProvid
           children: [
             // 1. Technical Grid & Radar
             Positioned.fill(
-              child: CustomPaint(
-                painter: _ArenaMapPainter(
-                  pulseValue: _pulseController.value,
-                  hotspots: widget.hotspots,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _ArenaMapPainter(
+                    pulseValue: _pulseController.value,
+                    hotspots: widget.hotspots,
+                  ),
                 ),
               ),
             ),
@@ -206,4 +208,3 @@ class _ArenaMapPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ArenaMapPainter oldDelegate) => true;
 }
-

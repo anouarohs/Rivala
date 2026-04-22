@@ -187,11 +187,13 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
             child: AnimatedBuilder(
               animation: _progressController,
               builder: (context, _) {
-                return LinearProgressIndicator(
-                  value: _progressController.value,
-                  minHeight: 2,
-                  backgroundColor: AppColors.surface3,
-                  valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                return RepaintBoundary(
+                  child: LinearProgressIndicator(
+                    value: _progressController.value,
+                    minHeight: 2,
+                    backgroundColor: AppColors.surface3,
+                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                  ),
                 );
               },
             ),
@@ -342,4 +344,3 @@ class _SplashPill extends StatelessWidget {
     );
   }
 }
-

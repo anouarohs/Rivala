@@ -35,14 +35,16 @@ class _EmojiRainEffectState extends State<EmojiRainEffect> {
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Stack(
-        children: _particles.map((p) {
-          return _EmojiParticle(
-            emoji: widget.emoji,
-            particle: p,
-          );
-        }).toList(),
+    return RepaintBoundary(
+      child: IgnorePointer(
+        child: Stack(
+          children: _particles.map((p) {
+            return _EmojiParticle(
+              emoji: widget.emoji,
+              particle: p,
+            );
+          }).toList(),
+        ),
       ),
     );
   }
@@ -75,4 +77,3 @@ class _EmojiParticle extends StatelessWidget {
     );
   }
 }
-

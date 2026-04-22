@@ -46,31 +46,33 @@ class ArenaStatsViz extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         _PossessionSide(label: 'HOME', value: stats.homePossession, color: AppColors.primary),
-        SizedBox(
-          width: 120,
-          height: 120,
-          child: PieChart(
-            PieChartData(
-              sectionsSpace: 0,
-              centerSpaceRadius: 40,
-              sections: [
-                PieChartSectionData(
-                  color: AppColors.primary,
-                  value: stats.homePossession.toDouble(),
-                  radius: 12,
-                  showTitle: false,
-                  badgeWidget: _buildBadge('${stats.homePossession}%'),
-                ),
-                PieChartSectionData(
-                  color: Colors.white.withValues(alpha: 0.05),
-                  value: stats.awayPossession.toDouble(),
-                  radius: 10,
-                  showTitle: false,
-                ),
-              ],
+        RepaintBoundary(
+          child: SizedBox(
+            width: 120,
+            height: 120,
+            child: PieChart(
+              PieChartData(
+                sectionsSpace: 0,
+                centerSpaceRadius: 40,
+                sections: [
+                  PieChartSectionData(
+                    color: AppColors.primary,
+                    value: stats.homePossession.toDouble(),
+                    radius: 12,
+                    showTitle: false,
+                    badgeWidget: _buildBadge('${stats.homePossession}%'),
+                  ),
+                  PieChartSectionData(
+                    color: Colors.white.withValues(alpha: 0.05),
+                    value: stats.awayPossession.toDouble(),
+                    radius: 10,
+                    showTitle: false,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
+          ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
+        ),
         _PossessionSide(label: 'AWAY', value: stats.awayPossession, color: AppColors.mutedForeground),
       ],
     );
@@ -185,4 +187,3 @@ class _ComparisonBar extends StatelessWidget {
     );
   }
 }
-

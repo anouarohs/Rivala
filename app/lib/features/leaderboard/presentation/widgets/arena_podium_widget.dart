@@ -16,38 +16,39 @@ class ArenaPodiumWidget extends StatelessWidget {
     final second = entries.length > 1 ? entries[1] : null;
     final third = entries.length > 2 ? entries[2] : null;
 
-    return Container(
-      height: 300,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          // Rank 2 (Left)
-          if (second != null)
+    return RepaintBoundary(
+      child: Container(
+        height: 300,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            // Rank 2 (Left)
+            if (second != null)
+              Expanded(
+                child: _PodiumPedestal(
+                  entry: second,
+                  rank: 2,
+                  height: 120,
+                  color: const Color(0xFFC0C0C0), // Silver
+                ),
+              ),
+            
+            // Rank 1 (Center)
             Expanded(
               child: _PodiumPedestal(
-                entry: second,
-                rank: 2,
-                height: 120,
-                color: const Color(0xFFC0C0C0), // Silver
+                entry: first,
+                rank: 1,
+                height: 160,
+                color: AppColors.primary, // Gold
+                isCenter: true,
               ),
             ),
-          
-          // Rank 1 (Center)
-          Expanded(
-            child: _PodiumPedestal(
-              entry: first,
-              rank: 1,
-              height: 160,
-              color: AppColors.primary, // Gold
-              isCenter: true,
-            ),
-          ),
 
-          // Rank 3 (Right)
-          if (third != null)
-            Expanded(
-              child: _PodiumPedestal(
+            // Rank 3 (Right)
+            if (third != null)
+              Expanded(
+                child: _PodiumPedestal(
                 entry: third,
                 rank: 3,
                 height: 100,
@@ -55,6 +56,7 @@ class ArenaPodiumWidget extends StatelessWidget {
               ),
             ),
         ],
+        ),
       ),
     );
   }
@@ -178,4 +180,3 @@ class _PodiumPedestal extends StatelessWidget {
     );
   }
 }
-

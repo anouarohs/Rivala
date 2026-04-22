@@ -96,7 +96,7 @@ class ArenaBottomNav extends ConsumerWidget {
                         ],
                       ),
                       padding: const EdgeInsets.all(14),
-                      child: GoalPostIcon(isLive: hasLiveMatches),
+                      child: RepaintBoundary(child: GoalPostIcon(isLive: hasLiveMatches)),
                     ),
                   ),
                 ),
@@ -174,4 +174,3 @@ class ArenaBottomNav extends ConsumerWidget {
     );
   }
 }
-

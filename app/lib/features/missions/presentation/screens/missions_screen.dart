@@ -218,13 +218,22 @@ class _WorldCupPromoBanner extends StatelessWidget {
   }
 }
 
-class _MissionCardUhd extends ConsumerWidget {
+class _MissionCardUhd extends ConsumerStatefulWidget {
   const _MissionCardUhd({required this.mission});
 
   final Map<String, dynamic> mission;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MissionCardUhd> createState() => _MissionCardUhdState();
+}
+
+class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
+  bool _isClaiming = false;
+
+  Map<String, dynamic> get mission => widget.mission;
+
+  @override
+  Widget build(BuildContext context) {
     final isCompleted = mission['is_completed'] as bool;
     final isClaimed = mission['coins_claimed'] as bool;
     final progress = mission['progress'] as int;
@@ -307,7 +316,7 @@ class _MissionCardUhd extends ConsumerWidget {
                 ),
                 if (isCompleted && !isClaimed)
                   ElevatedButton(
-                    onPressed: () => _claim(context, ref),
+                    onPressed: _isClaiming ? null : () => _claim(context, ref),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.background,
@@ -360,6 +369,8 @@ class _MissionCardUhd extends ConsumerWidget {
   }
 
   Future<void> _claim(BuildContext context, WidgetRef ref) async {
+    if (_isClaiming) return;
+    setState(() => _isClaiming = true);
     try {
       final rewardAmount = mission['reward_coins'] as int? ?? 0;
       await ref.read(missionsRepositoryProvider).claimReward(
@@ -382,6 +393,8 @@ class _MissionCardUhd extends ConsumerWidget {
           SnackBar(content: Text('Error: $e')),
         );
       }
+    } finally {
+      if (mounted) setState(() => _isClaiming = false);
     }
   }
 }
@@ -730,4 +743,3 @@ class _QuizHeroUhd extends StatelessWidget {
     );
   }
 }
-

@@ -200,8 +200,18 @@ class _LeaderboardList extends ConsumerWidget {
           ],
         );
       },
-      loading: () => const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
+      loading: () => ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+        itemCount: 7,
+        itemBuilder: (context, index) => Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          height: 72,
+          decoration: BoxDecoration(
+            color: AppColors.surface2,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: const _ShimmerRow(),
+        ),
       ),
       error: (err, stack) => Center(
         child: Text(
@@ -420,3 +430,65 @@ class _LeaderboardTile extends StatelessWidget {
   }
 }
 
+
+class _ShimmerRow extends StatefulWidget {
+  const _ShimmerRow();
+  @override
+  State<_ShimmerRow> createState() => _ShimmerRowState();
+}
+
+class _ShimmerRowState extends State<_ShimmerRow>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  late Animation<double> _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
+    _anim = Tween<double>(begin: 0.3, end: 0.7).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, _) {
+        final c = AppColors.surface3.withValues(alpha: _anim.value);
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          child: Row(
+            children: [
+              Container(width: 32, height: 16, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
+              const SizedBox(width: 12),
+              Container(width: 40, height: 40, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(height: 12, width: 120, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
+                    const SizedBox(height: 6),
+                    Container(height: 10, width: 80, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
+                  ],
+                ),
+              ),
+              Container(width: 48, height: 20, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

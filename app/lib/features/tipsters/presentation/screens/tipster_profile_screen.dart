@@ -266,9 +266,12 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
   }
 
   Widget _buildRecentPicksList(TipsterProfile tipster) {
+    final history = (tipster.recentForm != null && tipster.recentForm!.isNotEmpty)
+        ? tipster.recentForm!
+        : 'NNNNN';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: _WLDRow(history: 'WWLWWWWDWW'),
+      child: _WLDRow(history: history),
     );
   }
 

@@ -119,7 +119,7 @@ class _SharedPredictionCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _MiniStat(label: 'PICK', value: metadata['selection']?.toString().toUpperCase() ?? '???'),
-                _MiniStat(label: 'SLAKE', value: '${metadata['stake']} Ҝ'),
+                _MiniStat(label: 'STAKE', value: '${metadata['stake']} RC'),
               ],
             ),
           ],

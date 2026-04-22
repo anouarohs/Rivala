@@ -189,13 +189,15 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   }
 
   void _checkEmojiRain(String content) {
+    // Only trigger on explicit goal keywords — not on reconnect or generic messages
     final lower = content.toLowerCase();
-    if (lower.contains('but') || lower.contains('goal')) {
+    final isGoal = lower.contains('⚽') ||
+        (lower.contains('but') && lower.length < 20) ||
+        (lower.contains('goal') && lower.length < 20);
+    if (isGoal) {
       setState(() => _rainEmoji = '⚽');
-    } else if (lower.contains('masterclass') || lower.contains('🎯')) {
+    } else if (lower.contains('🎯')) {
       setState(() => _rainEmoji = '🎯');
-    } else if (lower.contains('scam') || lower.contains('🚨')) {
-      setState(() => _rainEmoji = '🚨');
     }
   }
 }
@@ -270,22 +272,7 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
         ],
       ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: Chip(
-            label: Text(
-              'chat.archived'.tr(),
-              style: const TextStyle(
-                color: AppColors.mutedForeground,
-                fontSize: 11,
-              ),
-            ),
-            backgroundColor: AppColors.surface3,
-            visualDensity: VisualDensity.compact,
-          ),
-        ),
-      ],
+      actions: const [],
     );
   }
 }

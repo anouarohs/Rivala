@@ -2,145 +2,184 @@
 
 // Edge Function: settle-predictions
 
-import { createAdminClient } from '../_shared/auth.ts'
-import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
+import { createAdminClient } from "../_shared/auth.ts";
+import { handleCors, jsonResponse, errorResponse } from "../_shared/cors.ts";
 
 interface Prediction {
-  id: string
-  user_id: string
-  match_id: string
-  pick_type: string
-  pick_value: any
-  odds_snapshot: number
-  stake_coins: number
-  booster_multiplier: number
+  id: string;
+  user_id: string;
+  match_id: string;
+  pick_type: string;
+  pick_value: any;
+  odds_snapshot: number;
+  stake_coins: number;
+  booster_multiplier: number;
   matches: {
-    home_score: number | null
-    away_score: number | null
-    status: string
-  }
+    home_score: number | null;
+    away_score: number | null;
+    status: string;
+  };
 }
 
 // @ts-ignore: Deno is global in Supabase
 Deno.serve(async (req: Request) => {
-  const corsRes = handleCors(req)
-  if (corsRes) return corsRes
+  const corsRes = handleCors(req);
+  if (corsRes) return corsRes;
 
-  const adminClient = createAdminClient()
+  const adminClient = createAdminClient();
 
   try {
     // 1. Fetch pending predictions for finished matches
     const { data: predictions, error } = await adminClient
-      .from('predictions')
-      .select(`
+      .from("predictions")
+      .select(
+        `
         id, user_id, match_id, pick_type, pick_value, 
         odds_snapshot, stake_coins, booster_multiplier,
         matches!inner(home_score, away_score, status)
-      `)
-      .eq('status', 'pending')
-      .eq('matches.status', 'finished')
-      .limit(100)
+      `,
+      )
+      .eq("status", "pending")
+      .eq("matches.status", "finished")
+      .limit(100);
 
-    if (error) throw error
+    if (error) throw error;
     if (!predictions || predictions.length === 0) {
-      return jsonResponse({ ok: true, message: 'No predictions to settle.' })
+      return jsonResponse({ ok: true, message: "No predictions to settle." });
     }
 
-    const results = []
+    const results = [];
 
     for (const pred of predictions as any as Prediction[]) {
-      const { home_score, away_score } = pred.matches
-      if (home_score === null || away_score === null) continue
+      const { home_score, away_score } = pred.matches;
+      if (home_score === null || away_score === null) continue;
 
-      let isWin = false
-      const pickType = pred.pick_type
-      const pickValue = pred.pick_value
+      let isWin = false;
+      const pickType = pred.pick_type;
+      const pickValue = pred.pick_value;
 
       // -- MATCH LOGIC --
-      if (pickType === '1x2') {
-        const side = pickValue.side // 'home', 'draw', 'away'
-        if (side === 'home' && home_score > away_score) isWin = true
-        else if (side === 'away' && away_score > home_score) isWin = true
-        else if (side === 'draw' && home_score === away_score) isWin = true
-      } 
-      else if (pickType === 'exact_score') {
-        const predictedScore = pickValue.score // "2-1"
-        const actualScore = `${home_score}-${away_score}`
-        if (predictedScore === actualScore) isWin = true
-      } 
-      else if (pickType === 'btts') {
-        const answer = pickValue.answer // 'yes', 'no'
-        const actualBTTS = home_score > 0 && away_score > 0 ? 'yes' : 'no'
-        if (answer === actualBTTS) isWin = true
-      } 
-      else if (pickType === 'over_under_25') {
-        const side = pickValue.side // 'over', 'under'
-        const total = home_score + away_score
-        const actualSide = total > 2.5 ? 'over' : 'under'
-        if (side === actualSide) isWin = true
+      if (pickType === "1x2") {
+        const side = pickValue.side; // 'home', 'draw', 'away'
+        if (side === "home" && home_score > away_score) isWin = true;
+        else if (side === "away" && away_score > home_score) isWin = true;
+        else if (side === "draw" && home_score === away_score) isWin = true;
+      } else if (pickType === "exact_score") {
+        const predictedScore = pickValue.score; // "2-1"
+        const actualScore = `${home_score}-${away_score}`;
+        if (predictedScore === actualScore) isWin = true;
+      } else if (pickType === "btts") {
+        const answer = pickValue.answer; // 'yes', 'no'
+        const actualBTTS = home_score > 0 && away_score > 0 ? "yes" : "no";
+        if (answer === actualBTTS) isWin = true;
+      } else if (pickType === "over_under_25") {
+        const side = pickValue.side; // 'over', 'under'
+        const total = home_score + away_score;
+        const actualSide = total > 2.5 ? "over" : "under";
+        if (side === actualSide) isWin = true;
       }
 
       // -- SETTLEMENT RPC --
-      const status = isWin ? 'won' : 'lost'
-      const potentialPayout = Math.floor(pred.stake_coins * pred.odds_snapshot * pred.booster_multiplier)
-      const payoutCoins = isWin ? potentialPayout : 0
-      const xpReward = isWin ? 25 : 5 // Consistent XP for wins/participation
+      const status = isWin ? "won" : "lost";
+      const potentialPayout = Math.floor(
+        pred.stake_coins * pred.odds_snapshot * pred.booster_multiplier,
+      );
+      const payoutCoins = isWin ? potentialPayout : 0;
+      const xpReward = isWin ? 25 : 5; // Consistent XP for wins/participation
 
-      const { error: rpcError } = await adminClient.rpc('settle_prediction_v3', {
-        p_prediction_id: pred.id,
-        p_status: status,
-        p_stake_coins: pred.stake_coins, // For cashback calculation
-        p_payout_coins: payoutCoins,
-        p_xp_reward: xpReward
-      })
+      const { error: rpcError } = await adminClient.rpc(
+        "settle_prediction_v3",
+        {
+          p_prediction_id: pred.id,
+          p_status: status,
+          p_stake_coins: pred.stake_coins, // For cashback calculation
+          p_payout_coins: payoutCoins,
+          p_xp_reward: xpReward,
+        },
+      );
+
+      // -- UPDATE RECENT FORM --
+      try {
+        const formChar = isWin ? "W" : "L";
+        const { data: profileData } = await adminClient
+          .from("profiles")
+          .select("recent_form")
+          .eq("id", pred.user_id)
+          .single();
+        const current = (profileData?.recent_form ?? "") as string;
+        const updated = (formChar + current).slice(0, 10);
+        await adminClient
+          .from("profiles")
+          .update({ recent_form: updated })
+          .eq("id", pred.user_id);
+      } catch (formErr) {
+        console.error(
+          "[settle-predictions] recentForm update failed:",
+          formErr,
+        );
+      }
 
       // -- NOTIFICATION --
       try {
-        const titleFr = isWin ? 'Prono Gagné ! 🏆' : 'Prono Terminé'
-        const titleAr = isWin ? 'تم فوز توقعك! 🏆' : 'انتهى التوقع'
-        const titleEn = isWin ? 'Pick Won! 🏆' : 'Pick Settled'
-        
-        const bodyFr = isWin ? `Félicitations ! Tu as gagné ${payoutCoins} coins.` : `Dommage ! Rivala Protect t'a remboursé 10% de ton défi.`
-        const bodyAr = isWin ? `مبروك! لقد ربحت ${payoutCoins} كوينز.` : `حظ أوفر! حماية ريفالا استردت لك 10% من تحديك.`
-        const bodyEn = isWin ? `Congrats! You won ${payoutCoins} coins.` : `Better luck next time! Rivala Protect refunded 10% of your challenge.`
+        const titleFr = isWin ? "Prono Gagné ! 🏆" : "Prono Terminé";
+        const titleAr = isWin ? "تم فوز توقعك! 🏆" : "انتهى التوقع";
+        const titleEn = isWin ? "Pick Won! 🏆" : "Pick Settled";
 
-        await adminClient.functions.invoke('send-push-notification', {
+        const bodyFr = isWin
+          ? `Félicitations ! Tu as gagné ${payoutCoins} coins.`
+          : `Dommage ! Rivala Protect t'a remboursé 10% de ton défi.`;
+        const bodyAr = isWin
+          ? `مبروك! لقد ربحت ${payoutCoins} كوينز.`
+          : `حظ أوفر! حماية ريفالا استردت لك 10% من تحديك.`;
+        const bodyEn = isWin
+          ? `Congrats! You won ${payoutCoins} coins.`
+          : `Better luck next time! Rivala Protect refunded 10% of your challenge.`;
+
+        await adminClient.functions.invoke("send-push-notification", {
           body: {
             user_id: pred.user_id,
-            type: 'pick_settled',
-            title_fr: titleFr, title_ar: titleAr, title_en: titleEn,
-            body_fr: bodyFr, body_ar: bodyAr, body_en: bodyEn,
-            data: { match_id: pred.match_id, prediction_id: pred.id }
-          }
-        })
+            type: "pick_settled",
+            title_fr: titleFr,
+            title_ar: titleAr,
+            title_en: titleEn,
+            body_fr: bodyFr,
+            body_ar: bodyAr,
+            body_en: bodyEn,
+            data: { match_id: pred.match_id, prediction_id: pred.id },
+          },
+        });
       } catch (pushErr) {
-        console.error('[settle-predictions] Push notification failed:', pushErr)
+        console.error(
+          "[settle-predictions] Push notification failed:",
+          pushErr,
+        );
       }
 
       results.push({
         prediction_id: pred.id,
         status,
         win: isWin,
-        error: rpcError?.message
-      })
+        error: rpcError?.message,
+      });
     }
 
     // 2. [NEW] Cleanup: Refund abandoned matches (> 24h since kickoff)
-    const { data: refundData, error: refundErr } = await adminClient.rpc('refund_abandoned_predictions_v1')
+    const { data: refundData, error: refundErr } = await adminClient.rpc(
+      "refund_abandoned_predictions_v1",
+    );
     if (refundErr) {
-      console.error('[settle-predictions] refund error:', refundErr)
+      console.error("[settle-predictions] refund error:", refundErr);
     }
 
     return jsonResponse({
       ok: true,
       processed: results.length,
       refunded: refundData?.refunded_count ?? 0,
-      results
-    })
-
+      results,
+    });
   } catch (err) {
-    const error = err instanceof Error ? err : new Error(String(err))
-    console.error('[settle-predictions] fatal:', error.message)
-    return errorResponse(error.message, 500)
+    const error = err instanceof Error ? err : new Error(String(err));
+    console.error("[settle-predictions] fatal:", error.message);
+    return errorResponse(error.message, 500);
   }
-})
+});

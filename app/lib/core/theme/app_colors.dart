@@ -55,7 +55,7 @@ class AppColors {
       'ultra' => divUltra,
       'elite' => divElite,
       'legend' => divLegend,
-      'icon' => divElite,
+      'icon' => divIcon,
       _ => divRookie,
     };
   }

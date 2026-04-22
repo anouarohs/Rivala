@@ -1,15 +1,16 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:rivala/core/providers/supabase_provider.dart';
-import 'package:rivala/features/profile/data/avatar_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/shared/widgets/global_arena_hud.dart';
 import 'package:rivala/features/leaderboard/presentation/widgets/arena_cup_reward_dialog.dart';
+import 'package:rivala/features/profile/data/avatar_repository.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/global_arena_hud.dart';
 
 class TournamentHubScreen extends ConsumerStatefulWidget {
   const TournamentHubScreen({super.key});
@@ -38,7 +39,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
   void _updateTimeLeft() {
     final now = DateTime.now();
     // Calculate next Sunday at 23:59:59
-    int daysUntilSunday = DateTime.sunday - now.weekday;
+    var daysUntilSunday = DateTime.sunday - now.weekday;
     if (daysUntilSunday < 0) daysUntilSunday += 7;
     
     final nextSunday = DateTime(now.year, now.month, now.day + daysUntilSunday, 23, 59, 59);
@@ -150,7 +151,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Container(
+                  child: SizedBox(
                     width: double.infinity,
                     height: 64,
                     child: ElevatedButton(
@@ -196,27 +197,27 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    children: [
+                    children: const [
                       _PrizeCard(
                         rank: 'TOP 1',
-                        title: 'CHELICE D\'OR',
+                        title: "CHELICE D'OR",
                         reward: '50 000 COINS',
                         badgeIcon: Icons.workspace_premium,
                         color: AppColors.primary,
                       ),
                       _PrizeCard(
                         rank: 'TOP 10',
-                        title: 'ÉPÉE D\'ARGENT',
+                        title: "ÉPÉE D'ARGENT",
                         reward: '15 000 COINS',
                         badgeIcon: Icons.auto_awesome,
-                        color: const Color(0xFFC0C0C0),
+                        color: Color(0xFFC0C0C0),
                       ),
                       _PrizeCard(
                         rank: 'TOP 50',
                         title: 'BOUCLIER BRONZE',
                         reward: '5 000 COINS',
                         badgeIcon: Icons.military_tech,
-                        color: const Color(0xFFCD7F32),
+                        color: Color(0xFFCD7F32),
                       ),
                     ],
                   ),
@@ -255,7 +256,6 @@ class _PrizeCard extends StatelessWidget {
       child: ArenaCard(
         borderColor: color.withValues(alpha: 0.3),
         glowColor: color.withValues(alpha: 0.05),
-        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             Container(

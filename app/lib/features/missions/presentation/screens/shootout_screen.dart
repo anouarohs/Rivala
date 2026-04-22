@@ -1,13 +1,13 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/rivala_avatar.dart';
+import 'package:rivala/features/missions/data/shootout_repository.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:rivala/features/missions/data/shootout_repository.dart';
-import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class ShootoutScreen extends ConsumerStatefulWidget {
   const ShootoutScreen({super.key});
@@ -29,22 +29,34 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
 
     // Determine target zone based on swipe direction (X and Y)
     // Simplified 9-zone logic
-    int zone = 5; // Center
+    var zone = 5; // Center
     final vx = velocity.dx;
     final vy = velocity.dy;
 
     if (vx < -500) {
-      if (vy < -1500) zone = 1; // Top Left
-      else if (vy > -800) zone = 7; // Bottom Left
-      else zone = 4; // Mid Left
+      if (vy < -1500) {
+        zone = 1; // Top Left
+      } else if (vy > -800) {
+        zone = 7; // Bottom Left
+      } else {
+        zone = 4; // Mid Left
+      }
     } else if (vx > 500) {
-      if (vy < -1500) zone = 3; // Top Right
-      else if (vy > -800) zone = 9; // Bottom Right
-      else zone = 6; // Mid Right
+      if (vy < -1500) {
+        zone = 3; // Top Right
+      } else if (vy > -800) {
+        zone = 9; // Bottom Right
+      } else {
+        zone = 6; // Mid Right
+      }
     } else {
-      if (vy < -1500) zone = 2; // Top Center
-      else if (vy > -800) zone = 8; // Bottom Center
-      else zone = 5; // Mid Center
+      if (vy < -1500) {
+        zone = 2; // Top Center
+      } else if (vy > -800) {
+        zone = 8; // Bottom Center
+      } else {
+        zone = 5; // Mid Center
+      }
     }
 
     _playShootout(zone);
@@ -75,8 +87,8 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
         }
         _showResultOverlay(result);
       }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    } on Exception catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
     } finally {
       setState(() {
         _isLoading = false;
@@ -142,7 +154,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
             child: Image.asset(
               'assets/images/home_hero.png',
               fit: BoxFit.cover,
-            ).animate().blur(begin: const Offset(0, 0), end: const Offset(5, 5), duration: 1.seconds),
+            ).animate().blur(begin: Offset.zero, end: const Offset(5, 5), duration: 1.seconds),
           ),
           
           // 2. FootballFieldPattern overlay
@@ -367,4 +379,3 @@ class _GoalPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

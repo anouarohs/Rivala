@@ -1,5 +1,35 @@
 /// Match domain model — maps 1:1 to the matches table
 class RivalaMatch {
+  const RivalaMatch({
+    required this.id,
+    required this.externalId,
+    required this.status,
+    required this.kickoffAt,
+    this.homeTeamNameAr,
+    this.homeTeamNameFr,
+    this.homeTeamNameEn,
+    this.awayTeamNameAr,
+    this.awayTeamNameFr,
+    this.awayTeamNameEn,
+    this.homeTeamLogo,
+    this.awayTeamLogo,
+    this.homeScore,
+    this.awayScore,
+    this.homeScoreHt,
+    this.awayScoreHt,
+    this.minute,
+    this.venue,
+    this.isLive = false,
+    this.isFinished = false,
+    this.isFeatured = false,
+    this.isDerby = false,
+    this.leagueNameAr,
+    this.leagueNameFr,
+    this.leagueNameEn,
+    this.leagueLogo,
+    this.apiLeagueId,
+    this.metadata,
+  });
   factory RivalaMatch.fromJson(Map<String, dynamic> json) {
     final status = json['status'] as String? ?? 'scheduled';
     return RivalaMatch(
@@ -33,36 +63,6 @@ class RivalaMatch {
       metadata: json['metadata'] as Map<String, dynamic>?,
     );
   }
-  const RivalaMatch({
-    required this.id,
-    required this.externalId,
-    required this.status,
-    required this.kickoffAt,
-    this.homeTeamNameAr,
-    this.homeTeamNameFr,
-    this.homeTeamNameEn,
-    this.awayTeamNameAr,
-    this.awayTeamNameFr,
-    this.awayTeamNameEn,
-    this.homeTeamLogo,
-    this.awayTeamLogo,
-    this.homeScore,
-    this.awayScore,
-    this.homeScoreHt,
-    this.awayScoreHt,
-    this.minute,
-    this.venue,
-    this.isLive = false,
-    this.isFinished = false,
-    this.isFeatured = false,
-    this.isDerby = false,
-    this.leagueNameAr,
-    this.leagueNameFr,
-    this.leagueNameEn,
-    this.leagueLogo,
-    this.apiLeagueId,
-    this.metadata,
-  });
 
   final String id;
   final String externalId;

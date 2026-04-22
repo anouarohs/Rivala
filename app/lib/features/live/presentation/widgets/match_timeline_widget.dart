@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/models/match_event.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
 class MatchTimelineWidget extends StatelessWidget {
-  const MatchTimelineWidget({super.key, required this.events});
+  const MatchTimelineWidget({required this.events, super.key});
   final List<MatchEvent> events;
 
   @override
@@ -63,7 +63,6 @@ class _TimelineItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 20),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // HOME SIDE
           Expanded(child: event.isHomeTeam ? _EventDetails(event: event, align: CrossAxisAlignment.end) : const SizedBox()),
@@ -153,7 +152,7 @@ class _EventDetails extends StatelessWidget {
             ),
           if (event.assistName != null)
             Text(
-              "Pass: ${event.assistName}",
+              'Pass: ${event.assistName}',
               style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w500),
             ),
           if (event.description != null)

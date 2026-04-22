@@ -1,8 +1,8 @@
 import 'dart:math';
-import 'dart:ui';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
@@ -10,7 +10,7 @@ import 'package:rivala/features/chat/data/voice_provider.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class VoiceRoomScreen extends ConsumerStatefulWidget {
-  const VoiceRoomScreen({super.key, required this.roomId});
+  const VoiceRoomScreen({required this.roomId, super.key});
   final String roomId;
 
   @override
@@ -48,12 +48,12 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> with SingleTi
     final state = ref.watch(voiceProvider(widget.roomId));
 
     if (!voiceEnabled) {
-      return ArenaScaffold(
+      return const ArenaScaffold(
         showBackButton: true,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: const [
+            children: [
               Icon(
                 Icons.mic_off_outlined,
                 color: AppColors.mutedForeground,
@@ -118,7 +118,6 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> with SingleTi
     return Container(
       decoration: const BoxDecoration(
         gradient: RadialGradient(
-          center: Alignment.center,
           radius: 1.2,
           colors: [
             Color(0xFF03101C),
@@ -203,7 +202,7 @@ class _ArenaVoiceHub extends StatelessWidget {
           ...List.generate(6, (i) {
             final angle = (i * 60) * (pi / 180);
             return _ParticipantNode(
-              isSpeaking: state.activeSpeakingUserIds.contains("user_${i % 2}"),
+              isSpeaking: state.activeSpeakingUserIds.contains('user_${i % 2}'),
               angle: angle,
             );
           }),
@@ -240,9 +239,9 @@ class _ParticipantNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double radius = 120;
-    final double x = cos(angle) * radius;
-    final double y = sin(angle) * radius;
+    const double radius = 120;
+    final x = cos(angle) * radius;
+    final y = sin(angle) * radius;
 
     return Transform.translate(
       offset: Offset(x, y),
@@ -284,7 +283,7 @@ class _VoiceControls extends StatelessWidget {
             _ControlButton(icon: Icons.exit_to_app, color: AppColors.loss.withValues(alpha: 0.8), onTap: () {
               ref.read(voiceProvider(roomId).notifier).disconnect();
               context.pop();
-            }),
+            },),
           ],
         );
       },
@@ -319,10 +318,10 @@ class _ControlButton extends StatelessWidget {
 }
 
 class _WavePainter extends CustomPainter {
+  _WavePainter({required this.progress, required this.active, required this.volume});
   final double progress;
   final bool active;
   final double volume;
-  _WavePainter({required this.progress, required this.active, required this.volume});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -338,13 +337,13 @@ class _WavePainter extends CustomPainter {
     }
 
     // Adjust base radius and expansion based on real volume
-    final double baseRadius = 60 + (20 * volume);
-    final double maxExpansion = 80 + (40 * volume);
+    final baseRadius = 60 + (20 * volume);
+    final maxExpansion = 80 + (40 * volume);
 
-    for (int i = 0; i < 3; i++) {
-        final double currentProgress = (progress + (i * 0.3)) % 1.0;
-        final double radius = baseRadius + (maxExpansion * currentProgress);
-        final double opacity = 1.0 - currentProgress;
+    for (var i = 0; i < 3; i++) {
+        final currentProgress = (progress + (i * 0.3)) % 1.0;
+        final radius = baseRadius + (maxExpansion * currentProgress);
+        final opacity = 1.0 - currentProgress;
         paint.color = AppColors.primary.withValues(alpha: opacity * 0.4 * volume.clamp(0.2, 1.0));
         canvas.drawCircle(center, radius, paint);
     }

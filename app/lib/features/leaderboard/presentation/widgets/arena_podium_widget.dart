@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
-import 'package:rivala/core/models/tipster_profile.dart';
 
 class ArenaPodiumWidget extends StatelessWidget {
-  const ArenaPodiumWidget({super.key, required this.entries});
+  const ArenaPodiumWidget({required this.entries, super.key});
   final List<LeaderboardEntry> entries;
 
   @override
@@ -143,7 +143,7 @@ class _PodiumPedestal extends StatelessWidget {
               end: Alignment.bottomCenter,
             ),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
+            border: Border.all(color: color.withValues(alpha: 0.3)),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +10,7 @@ import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 
 class FollowButton extends ConsumerStatefulWidget {
   const FollowButton({
-    super.key,
-    required this.tipster,
+    required this.tipster, super.key,
     this.isFullWidth = false,
   });
 
@@ -73,7 +74,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
       _isFollowedOverride = !isFollowing;
     });
 
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
 
     try {
       if (isFollowing) {
@@ -81,7 +82,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
       } else {
         await repo.followTipster(widget.tipster.userId);
       }
-    } catch (e) {
+    } on Exception catch (e) {
       // Revert on error
       setState(() {
         _isFollowedOverride = isFollowing;
@@ -98,4 +99,3 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
     }
   }
 }
-

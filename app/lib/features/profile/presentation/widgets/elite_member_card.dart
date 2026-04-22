@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class EliteMemberCardWidget extends StatefulWidget {
   const EliteMemberCardWidget({
-    super.key,
-    required this.profile,
+    required this.profile, super.key,
   });
 
   final dynamic profile;
@@ -57,7 +55,12 @@ class _EliteMemberCardWidgetState extends State<EliteMemberCardWidget> with Sing
               ..setEntry(3, 2, 0.001) // Perspective
               ..rotateX(_tiltOffset.dx * 0.4)
               ..rotateY(_tiltOffset.dy * -0.4)
-              ..scale(_isTapping ? 0.98 : 1.0),
+              ..scaleByDouble(
+                _isTapping ? 0.98 : 1.0,
+                _isTapping ? 0.98 : 1.0,
+                _isTapping ? 0.98 : 1.0,
+                1,
+              ),
             alignment: Alignment.center,
             child: _CardMesh(
               profile: widget.profile,
@@ -101,7 +104,7 @@ class _CardMesh extends StatelessWidget {
       height: 220,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
         boxShadow: [
           BoxShadow(
             color: color.withValues(alpha: 0.1),
@@ -137,7 +140,7 @@ class _CardMesh extends StatelessWidget {
 
             // 3. Content Detail
             Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -214,11 +217,11 @@ class _HolographicOverlay extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Colors.white.withValues(alpha: 0.0),
+            Colors.white.withValues(alpha: 0),
             color.withValues(alpha: 0.05),
             Colors.white.withValues(alpha: 0.1),
             color.withValues(alpha: 0.05),
-            Colors.white.withValues(alpha: 0.0),
+            Colors.white.withValues(alpha: 0),
           ],
           stops: const [0.0, 0.4, 0.5, 0.6, 1.0],
           begin: Alignment.topLeft,
@@ -249,4 +252,3 @@ class _LogoBadge extends StatelessWidget {
     );
   }
 }
-

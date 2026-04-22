@@ -1,12 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:easy_localization/easy_localization.dart';
-
-import '../../../../core/models/chat_room.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/localization_ext.dart';
-import '../../data/chat_repository.dart';
+import 'package:rivala/core/models/chat_room.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/chat/data/chat_repository.dart';
 
 // ─── Category ordering and labels ─────────────────────────────────────────────
 
@@ -44,7 +43,7 @@ class RoomsScreen extends ConsumerWidget {
         elevation: 0,
         title: Text(
           'nav.chat'.tr(),
-          style: TextStyle(
+          style: const TextStyle(
             color: AppColors.foreground,
             fontWeight: FontWeight.w700,
             fontSize: 20,
@@ -69,7 +68,7 @@ class RoomsScreen extends ConsumerWidget {
             children: [
               const Icon(Icons.error_outline, color: AppColors.loss, size: 40),
               const SizedBox(height: 12),
-              Text(
+              const Text(
                 'Unable to load rooms',
                 style: TextStyle(color: AppColors.mutedForeground),
               ),
@@ -77,7 +76,7 @@ class RoomsScreen extends ConsumerWidget {
               TextButton(
                 onPressed: () => ref.invalidate(groupedRoomsProvider),
                 child: const Text('Retry',
-                    style: TextStyle(color: AppColors.primary)),
+                    style: TextStyle(color: AppColors.primary),),
               ),
             ],
           ),
@@ -204,7 +203,7 @@ class _RoomTile extends StatelessWidget {
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                                horizontal: 6, vertical: 2,),
                             decoration: BoxDecoration(
                               color: AppColors.warning.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),

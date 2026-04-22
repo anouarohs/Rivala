@@ -9,8 +9,7 @@ import 'package:rivala/features/tipsters/presentation/widgets/follow_button.dart
 
 class TipsterCard extends StatelessWidget {
   const TipsterCard({
-    super.key,
-    required this.tipster,
+    required this.tipster, super.key,
     this.onTap,
   });
 

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Repository for handling local persistence of user settings and profile cache
 class ProfileLocalRepository {
@@ -19,7 +19,7 @@ class ProfileLocalRepository {
     return _prefs.getString(_keyThemeMode);
   }
 
-  Future<void> setNotificationsEnabled(bool enabled) async {
+  Future<void> setNotificationsEnabled({required bool enabled}) async {
     await _prefs.setBool(_keyNotificationsEnabled, enabled);
   }
 
@@ -41,4 +41,3 @@ final profileLocalRepositoryProvider = Provider<ProfileLocalRepository>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);
   return ProfileLocalRepository(prefs);
 });
-

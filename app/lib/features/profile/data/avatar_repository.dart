@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Data class representing a Booster Pack in the marketplace
 class BoosterPack {
@@ -114,7 +114,7 @@ class AvatarRepository {
       'u_id': userId,
       'pack_id': packId,
       'p_cost': price,
-    });
+    },);
 
     if (response['success'] != true) {
       throw Exception(response['message'] ?? 'Échec de l''ouverture du pack');
@@ -144,7 +144,7 @@ class AvatarRepository {
       'u_id': userId,
       'a_id': avatarId,
       'a_price': price,
-    });
+    },);
   }
 
   /// Update active avatar in profile

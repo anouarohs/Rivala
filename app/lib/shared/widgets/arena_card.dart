@@ -18,8 +18,7 @@ enum ArenaCardLevel {
 
 class ArenaCard extends StatelessWidget {
   const ArenaCard({
-    super.key,
-    required this.child,
+    required this.child, super.key,
     this.padding = const EdgeInsets.all(20),
     this.borderColor,
     this.glowColor,
@@ -70,7 +69,7 @@ class ArenaCard extends StatelessWidget {
     final effectiveBorder = borderColor ?? Colors.white.withValues(alpha: 0.07);
     final effectiveGlow = glowColor;
 
-    Widget card = ClipRRect(
+    final Widget card = ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
@@ -129,7 +128,7 @@ class ArenaCard extends StatelessWidget {
 
     if (enableEntryAnimation) {
       return container.animate().fadeIn(duration: 350.ms).slideY(
-          begin: 0.04, end: 0, duration: 350.ms, curve: Curves.easeOutCubic);
+          begin: 0.04, end: 0, duration: 350.ms, curve: Curves.easeOutCubic,);
     }
     return container;
   }

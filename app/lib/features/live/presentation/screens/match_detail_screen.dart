@@ -1,27 +1,27 @@
 import 'dart:ui';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
-import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/features/live/data/match_stats_repository.dart';
 import 'package:rivala/features/live/data/match_events_repository.dart';
+import 'package:rivala/features/live/data/match_stats_repository.dart';
 import 'package:rivala/features/live/presentation/widgets/arena_stats_viz.dart';
 import 'package:rivala/features/live/presentation/widgets/ia_analyst_card.dart';
 import 'package:rivala/features/live/presentation/widgets/match_commentary_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_h2h_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_timeline_widget.dart';
+import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class MatchDetailScreen extends ConsumerWidget {
-  const MatchDetailScreen({super.key, required this.matchId});
+  const MatchDetailScreen({required this.matchId, super.key});
   final String matchId;
 
   @override
@@ -265,7 +265,7 @@ class _LiveStatusBadgeState extends State<_LiveStatusBadge> with SingleTickerPro
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FadeTransition(opacity: Tween(begin: 0.4, end: 1.0).animate(_ctrl), child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.loss, shape: BoxShape.circle))),
+          FadeTransition(opacity: Tween<double>(begin: 0.4, end: 1).animate(_ctrl), child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.loss, shape: BoxShape.circle))),
           const SizedBox(width: 10),
           Text(widget.minute != null ? "${widget.minute}' LIVE" : 'LIVE', style: const TextStyle(color: AppColors.loss, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1)),
         ],
@@ -312,7 +312,7 @@ class _MatchInfoSection extends ConsumerWidget {
           IAAnalystCard(match: match),
           const SizedBox(height: 32),
 
-          _SectionTitle(title: 'HEAD TO HEAD'),
+          const _SectionTitle(title: 'HEAD TO HEAD'),
           const SizedBox(height: 16),
           ref.watch(matchH2HProvider(match.id)).when(
             data: (h2h) => ArenaCard(
@@ -324,7 +324,7 @@ class _MatchInfoSection extends ConsumerWidget {
           ),
           const SizedBox(height: 32),
           
-          _SectionTitle(title: 'MATCH ANALYTICS'),
+          const _SectionTitle(title: 'MATCH ANALYTICS'),
           const SizedBox(height: 16),
           ref.watch(matchStatsProvider(match.id)).when(
             data: (stats) => ArenaCard(
@@ -336,7 +336,7 @@ class _MatchInfoSection extends ConsumerWidget {
           ),
           const SizedBox(height: 32),
 
-          _SectionTitle(title: 'LIVE COMMENTARY'),
+          const _SectionTitle(title: 'LIVE COMMENTARY'),
           const SizedBox(height: 16),
           ref.watch(matchCommentaryProvider(match.id)).when(
             data: (commentaries) => ArenaCard(
@@ -348,7 +348,7 @@ class _MatchInfoSection extends ConsumerWidget {
           ),
           const SizedBox(height: 32),
 
-          _SectionTitle(title: 'TIMELINE'),
+          const _SectionTitle(title: 'TIMELINE'),
           const SizedBox(height: 16),
           // We assume matchEventsProvider is defined in matches_repository.dart or similar
           // If not, it will be added subsequently.

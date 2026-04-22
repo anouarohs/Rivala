@@ -6,7 +6,7 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
 
 class QuizPlayScreen extends ConsumerStatefulWidget {
-  const QuizPlayScreen({super.key, required this.quiz});
+  const QuizPlayScreen({required this.quiz, super.key});
   final Map<String, dynamic> quiz;
 
   @override
@@ -45,7 +45,7 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -76,7 +76,7 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(24.0),
+            padding: const EdgeInsets.all(24),
             child: SizedBox(
               width: double.infinity,
               height: 56,
@@ -123,7 +123,7 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
         if (mounted) {
           _showResultDialog(result);
         }
-      } catch (e) {
+      } on Exception catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e')));
           setState(() {

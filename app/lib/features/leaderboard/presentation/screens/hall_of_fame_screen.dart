@@ -1,11 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/features/tipsters/data/tipster_repository.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
+import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class HallOfFameScreen extends ConsumerWidget {
   const HallOfFameScreen({super.key});
@@ -40,7 +40,7 @@ class HallOfFameScreen extends ConsumerWidget {
                   Icon(Icons.emoji_events_outlined, size: 80, color: AppColors.mutedForeground.withValues(alpha: 0.2)),
                   const SizedBox(height: 16),
                   const Text(
-                    'L\'HISTOIRE S\'ÉCRIT AUJOURD\'HUI',
+                    "L'HISTOIRE S'ÉCRIT AUJOURD'HUI",
                     style: TextStyle(color: AppColors.mutedForeground, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -56,7 +56,7 @@ class HallOfFameScreen extends ConsumerWidget {
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    'LES LÉGENDES DE L\'ARÈNE',
+                    "LES LÉGENDES DE L'ARÈNE",
                     style: TextStyle(
                       color: AppColors.primary,
                       fontSize: 12,

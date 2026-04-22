@@ -1,22 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class RivalaBadge {
-  final String id;
-  final String code;
-  final String name;
-  final String? description;
-  final String rarity;
-  final String? iconUrl;
-  final bool isEarned;
-  final DateTime? earnedAt;
 
   RivalaBadge({
     required this.id,
     required this.code,
     required this.name,
-    this.description,
-    required this.rarity,
+    required this.rarity, this.description,
     this.iconUrl,
     this.isEarned = false,
     this.earnedAt,
@@ -34,6 +25,14 @@ class RivalaBadge {
       earnedAt: earnedAt,
     );
   }
+  final String id;
+  final String code;
+  final String name;
+  final String? description;
+  final String rarity;
+  final String? iconUrl;
+  final bool isEarned;
+  final DateTime? earnedAt;
 }
 
 class BadgesRepository {
@@ -43,14 +42,14 @@ class BadgesRepository {
   Future<List<RivalaBadge>> getAllBadgesWithStatus(String userId) async {
     // 1. Fetch all active badges
     final badgesRes = await _client.from('badges').select('*').eq('is_active', true);
-    final List<dynamic> allBadgesData = badgesRes as List<dynamic>;
+    final allBadgesData = badgesRes as List<dynamic>;
 
     // 2. Fetch user's earned badges
     final earnedRes = await _client.from('user_badges').select('badge_id, earned_at').eq('user_id', userId);
-    final List<dynamic> earnedData = earnedRes as List<dynamic>;
+    final earnedData = earnedRes as List<dynamic>;
     
-    final Map<String, DateTime> earnedMap = {
-      for (var e in earnedData) (e as Map)['badge_id'] as String: DateTime.parse(e['earned_at'] as String)
+    final earnedMap = <String, DateTime>{
+      for (final e in earnedData) (e as Map)['badge_id'] as String: DateTime.parse(e['earned_at'] as String),
     };
 
     return allBadgesData.map((json) {

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ModerationRepository {
   ModerationRepository(this._client);

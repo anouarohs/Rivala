@@ -4,6 +4,44 @@ import 'package:flutter/foundation.dart';
 
 @immutable
 class TipsterProfile {
+  const TipsterProfile({
+    required this.userId,
+    required this.username,
+    required this.displayName,
+    required this.isVerified,
+    required this.totalPicks,
+    required this.picksWon,
+    required this.picksLost,
+    required this.picksVoid,
+    required this.currentStreak,
+    required this.bestStreak,
+    required this.followersCount, // Computed at query time
+    required this.isFollowedByMe,
+    this.avatarUrl,
+    this.avatarId,
+    this.countryCode,
+    this.pitch,
+    this.telegramUrl,
+    this.whatsappUrl,
+    this.snapHandle,
+    this.websiteUrl,
+    this.verifiedAt,
+    this.winRate7d,
+    this.winRate30d,
+    this.winRateLifetime,
+    this.roi7d,
+    this.roi30d,
+    this.roiLifetime,
+    this.avgPickLeadTimeMinutes,
+    this.trustScoreSnapshot,
+    this.activatedAt,
+    this.lastRecomputeAt,
+    // Joined from profiles
+    this.role,
+    this.division,
+    this.xp,
+    this.recentForm,
+  });
   // ── Factory ───────────────────────────────────────────────────────────────
 
   factory TipsterProfile.fromJson(
@@ -57,44 +95,6 @@ class TipsterProfile {
       recentForm: json['recent_form'] as String?,
     );
   }
-  const TipsterProfile({
-    required this.userId,
-    required this.username,
-    required this.displayName,
-    required this.isVerified,
-    required this.totalPicks,
-    required this.picksWon,
-    required this.picksLost,
-    required this.picksVoid,
-    required this.currentStreak,
-    required this.bestStreak,
-    required this.followersCount, // Computed at query time
-    required this.isFollowedByMe,
-    this.avatarUrl,
-    this.avatarId,
-    this.countryCode,
-    this.pitch,
-    this.telegramUrl,
-    this.whatsappUrl,
-    this.snapHandle,
-    this.websiteUrl,
-    this.verifiedAt,
-    this.winRate7d,
-    this.winRate30d,
-    this.winRateLifetime,
-    this.roi7d,
-    this.roi30d,
-    this.roiLifetime,
-    this.avgPickLeadTimeMinutes,
-    this.trustScoreSnapshot,
-    this.activatedAt,
-    this.lastRecomputeAt,
-    // Joined from profiles
-    this.role,
-    this.division,
-    this.xp,
-    this.recentForm,
-  });
 
   final String userId;
   final String username;
@@ -257,6 +257,22 @@ class TipsterProfile {
 
 @immutable
 class LeaderboardEntry {
+  const LeaderboardEntry({
+    required this.rank,
+    required this.userId,
+    required this.username,
+    required this.displayName,
+    required this.points,
+    required this.winRate,
+    required this.picksCount,
+    this.avatarUrl,
+    this.avatarId,
+    this.countryCode,
+    this.division,
+    this.role,
+    this.badgeKey,
+    this.period,
+  });
   factory LeaderboardEntry.fromJson(Map<String, dynamic> json, int rank) {
     return LeaderboardEntry(
       rank: rank,
@@ -276,22 +292,6 @@ class LeaderboardEntry {
       period: json['period'] as String?,
     );
   }
-  const LeaderboardEntry({
-    required this.rank,
-    required this.userId,
-    required this.username,
-    required this.displayName,
-    required this.points,
-    required this.winRate,
-    required this.picksCount,
-    this.avatarUrl,
-    this.avatarId,
-    this.countryCode,
-    this.division,
-    this.role,
-    this.badgeKey,
-    this.period,
-  });
 
   final int rank;
   final String userId;

@@ -3,8 +3,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 
 class DivisionBadgeWidget extends StatelessWidget {
   const DivisionBadgeWidget({
-    super.key,
-    required this.division,
+    required this.division, super.key,
     this.size = 20,
     this.showLabel = false,
   });

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MissionsRepository {
   MissionsRepository(this._supabase);
@@ -15,7 +15,7 @@ class MissionsRepository {
     final response = await _supabase.rpc<List<dynamic>>('get_missions_with_progress_v2', params: {
       'p_user_id': userId,
       'p_period_key': periodKey,
-    });
+    },);
     
     return List<Map<String, dynamic>>.from(response);
   }
@@ -24,7 +24,7 @@ class MissionsRepository {
     final response = await _supabase.rpc<Map<String, dynamic>>('claim_mission_reward', params: {
       'p_mission_id': missionId,
       'p_period_key': periodKey,
-    });
+    },);
     return response;
   }
 
@@ -44,7 +44,7 @@ class MissionsRepository {
     final response = await _supabase.rpc<Map<String, dynamic>>('submit_quiz_answers_v2', params: {
       'p_quiz_id': quizId,
       'p_answers': answers.map((k, v) => MapEntry(k.toString(), v)),
-    });
+    },);
     return response;
   }
 

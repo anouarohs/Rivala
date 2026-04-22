@@ -1,5 +1,7 @@
 import 'dart:ui';
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +47,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     });
 
-    final isLoading = authState.step == AuthStep.sendingOtp;
+    final isLoading = authState.step == AuthStep.sendingOtp ||
+        authState.step == AuthStep.verifying;
+    final showAppleSignIn =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -190,6 +195,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       isLoading: isLoading,
                       error: authState.error,
                       onSubmit: _submit,
+                      showAppleSignIn: showAppleSignIn,
+                      onAppleSignIn: () =>
+                          ref.read(authNotifierProvider.notifier).signInWithApple(),
                     )
                         .animate()
                         .slideY(
@@ -233,6 +241,8 @@ class _SignInCard extends StatelessWidget {
     required this.isLoading,
     required this.error,
     required this.onSubmit,
+    required this.showAppleSignIn,
+    required this.onAppleSignIn,
   });
 
   final GlobalKey<FormState> formKey;
@@ -240,6 +250,8 @@ class _SignInCard extends StatelessWidget {
   final bool isLoading;
   final String? error;
   final VoidCallback onSubmit;
+  final bool showAppleSignIn;
+  final VoidCallback onAppleSignIn;
 
   @override
   Widget build(BuildContext context) {
@@ -411,6 +423,16 @@ class _SignInCard extends StatelessWidget {
                 const SizedBox(height: 14),
 
                 // Trust signal — right next to CTA
+                if (showAppleSignIn) ...[
+                  const SizedBox(height: 14),
+                  _SocialAuthButton(
+                    icon: Icons.apple,
+                    label: 'auth.apple_signin'.tr(),
+                    isLoading: isLoading,
+                    onTap: onAppleSignIn,
+                  ),
+                ],
+
                 const Center(
                   child: Text(
                     'Virtual coins only · No real money · 18+',
@@ -468,15 +490,19 @@ class _HeroStatCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface3.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(12),
-            border: Border(
-              left: BorderSide(color: color, width: 3),
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-              right: BorderSide(color: Colors.white.withValues(alpha: 0.03)),
-              bottom: BorderSide(color: Colors.black.withValues(alpha: 0.2)),
-            ),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
           ),
           child: Row(
             children: [
+              Container(
+                width: 3,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+              const SizedBox(width: 12),
               Container(
                 width: 8,
                 height: 8,
@@ -520,8 +546,48 @@ class _HeroStatCard extends StatelessWidget {
     )
         .animate(delay: delay)
         .slideX(
-            begin: 0.25, end: 0, duration: 500.ms, curve: Curves.easeOutCubic)
+            begin: 0.25, end: 0, duration: 500.ms, curve: Curves.easeOutCubic,)
         .fadeIn(duration: 500.ms);
   }
 }
 
+class _SocialAuthButton extends StatelessWidget {
+  const _SocialAuthButton({
+    required this.icon,
+    required this.label,
+    required this.isLoading,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isLoading;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: OutlinedButton.icon(
+        onPressed: isLoading ? null : onTap,
+        icon: Icon(icon, color: AppColors.foreground, size: 20),
+        label: Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.foreground,
+            fontWeight: FontWeight.w700,
+            fontFamily: 'SpaceGrotesk',
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          backgroundColor: AppColors.surface3.withValues(alpha: 0.55),
+        ),
+      ),
+    );
+  }
+}

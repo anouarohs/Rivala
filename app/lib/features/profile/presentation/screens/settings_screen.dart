@@ -1,8 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -47,7 +47,7 @@ class SettingsScreen extends ConsumerWidget {
             trailing: Switch(
               value: true,
               onChanged: (v) {},
-              activeColor: AppColors.primary,
+              activeThumbColor: AppColors.primary,
             ),
           ),
           const SizedBox(height: 32),
@@ -163,7 +163,7 @@ class _SettingTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: Container(
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(color: AppColors.surface2, shape: BoxShape.circle),
+        decoration: const BoxDecoration(color: AppColors.surface2, shape: BoxShape.circle),
         child: Icon(icon, color: AppColors.foreground, size: 20),
       ),
       title: Text(label, style: const TextStyle(color: AppColors.foreground, fontSize: 15)),
@@ -188,4 +188,3 @@ class _LanguageOption extends StatelessWidget {
     );
   }
 }
-

@@ -130,8 +130,8 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                         ),
                       ],
                     ),
-                    child: Center(
-                      child: RivalaLogo(size: 28, showTagline: false),
+                    child: const Center(
+                      child: RivalaLogo(size: 28),
                     ),
                   )
                       .animate()
@@ -161,9 +161,9 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                   const SizedBox(height: 32),
 
                   // Product pills — liquid glass style
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
+                    children: [
                       _SplashPill(icon: Icons.sports_soccer_rounded, label: 'Live Scores'),
                       SizedBox(width: 8),
                       _SplashPill(icon: Icons.bolt_rounded, label: 'Predictions'),
@@ -281,7 +281,7 @@ class _EnergyPathPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final random = math.Random(42);
-    for (int i = 0; i < 12; i++) {
+    for (var i = 0; i < 12; i++) {
       final path = Path();
       final startY = random.nextDouble() * size.height;
       path.moveTo(0, startY);

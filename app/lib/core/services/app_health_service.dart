@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum AppHealthStatus { healthy, maintenance, updateRequired, error }
 
@@ -56,7 +56,7 @@ class AppHealthService extends StateNotifier<AppHealthState> {
       }
 
       state = AppHealthState();
-    } catch (e) {
+    } on Exception catch (e) {
       state =
           AppHealthState(status: AppHealthStatus.error, message: e.toString());
     }
@@ -78,4 +78,3 @@ final appHealthProvider =
     StateNotifierProvider<AppHealthService, AppHealthState>((ref) {
   return AppHealthService(ref.watch(supabaseClientProvider));
 });
-

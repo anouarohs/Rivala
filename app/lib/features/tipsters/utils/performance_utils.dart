@@ -5,13 +5,13 @@ class PerformanceUtils {
   /// Transforms a WLD history string (e.g. 'WWLWDW') into a list of profit FlSpot points.
   /// Each 'W' adds profit, 'L' subtracts, 'D' / others are neutral.
   static List<FlSpot> generateProfitSpots(String history, {double initialProfit = 0.0}) {
-    final List<FlSpot> spots = [];
-    double currentProfit = initialProfit;
+    final spots = <FlSpot>[];
+    var currentProfit = initialProfit;
     
     // Add starting point
     spots.add(FlSpot(0, currentProfit));
 
-    for (int i = 0; i < history.length; i++) {
+    for (var i = 0; i < history.length; i++) {
       final char = history[i].toUpperCase();
       if (char == 'W') {
         currentProfit += 15.0; // Simulated relative profit unit

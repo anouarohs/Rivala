@@ -1,8 +1,7 @@
-import 'dart:ui';
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:confetti/confetti.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
 class ArenaCupRewardDialog extends StatefulWidget {
@@ -11,7 +10,6 @@ class ArenaCupRewardDialog extends StatefulWidget {
   static Future<void> show(BuildContext context) {
     return showGeneralDialog(
       context: context,
-      barrierDismissible: false,
       barrierColor: Colors.black.withValues(alpha: 0.9),
       transitionDuration: const Duration(milliseconds: 600),
       pageBuilder: (context, anim1, anim2) => const ArenaCupRewardDialog(),
@@ -58,7 +56,6 @@ class _ArenaCupRewardDialogState extends State<ArenaCupRewardDialog> {
             child: ConfettiWidget(
               confettiController: _confettiController,
               blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
               colors: const [AppColors.primary, AppColors.accent, Colors.white, Colors.amber],
             ),
           ),

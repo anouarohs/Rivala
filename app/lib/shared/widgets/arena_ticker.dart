@@ -1,9 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/data/arena_pulse_provider.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 class ArenaTickerWidget extends ConsumerStatefulWidget {
   const ArenaTickerWidget({super.key});

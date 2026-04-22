@@ -6,8 +6,7 @@ import 'package:rivala/shared/widgets/football_field_pattern.dart';
 /// across the "Arena" application.
 class ArenaScaffold extends StatelessWidget {
   const ArenaScaffold({
-    super.key,
-    required this.body,
+    required this.body, super.key,
     this.appBar,
     this.bottomNavigationBar,
     this.extendBodyBehindAppBar = true,
@@ -39,7 +38,6 @@ class ArenaScaffold extends StatelessWidget {
         if (showFieldPattern)
           const Positioned.fill(
             child: FootballFieldPattern(
-              opacity: 0.03,
               color: AppColors.primary,
             ),
           ),
@@ -49,15 +47,13 @@ class ArenaScaffold extends StatelessWidget {
           backgroundColor: Colors.transparent, // Let DNA show through
           extendBodyBehindAppBar: extendBodyBehindAppBar,
           extendBody: extendBody,
-          appBar: appBar != null
-              ? appBar
-              : (showBackButton
+          appBar: appBar ?? (showBackButton
                   ? AppBar(
                       backgroundColor: Colors.transparent,
                       elevation: 0,
                       leading: IconButton(
                         icon: const Icon(Icons.arrow_back_ios_new,
-                            color: Colors.white, size: 20),
+                            color: Colors.white, size: 20,),
                         onPressed: () => Navigator.maybePop(context),
                       ),
                     )

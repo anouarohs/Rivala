@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/features/auth/data/auth_repository.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 // ─── State ──────────────────────────────────────────────────────────────────
 
@@ -41,7 +42,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       await _repo.sendOtp(email: email);
       state = state.copyWith(step: AuthStep.otpSent);
-    } catch (e) {
+    } on Exception catch (e) {
       state = state.copyWith(step: AuthStep.error, error: e.toString());
     }
   }
@@ -55,9 +56,36 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       await _repo.verifyOtp(email: state.email!, token: token);
       state = state.copyWith(step: AuthStep.success);
-    } catch (e) {
+    } on Exception catch (_) {
       state = state.copyWith(
-          step: AuthStep.error, error: 'Invalid code. Try again.');
+          step: AuthStep.error, error: 'Invalid code. Try again.',);
+    }
+  }
+
+  Future<void> signInWithApple() async {
+    final currentEmail = state.email;
+    state = AuthState(step: AuthStep.verifying, email: currentEmail);
+    try {
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+
+      final idToken = credential.identityToken;
+      if (idToken == null) {
+        throw Exception('Apple ID token is null');
+      }
+
+      await _repo.signInWithApple(idToken: idToken);
+      state = AuthState(step: AuthStep.success, email: currentEmail);
+    } on Exception catch (e) {
+      state = AuthState(
+        step: AuthStep.error,
+        email: currentEmail,
+        error: e.toString(),
+      );
     }
   }
 
@@ -75,4 +103,3 @@ final authNotifierProvider =
     StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   return AuthNotifier(ref.watch(authRepositoryProvider));
 });
-

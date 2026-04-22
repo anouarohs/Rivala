@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
-final marketplaceRepositoryProvider = Provider<MarketplaceRepository>((ref) => MarketplaceRepository(ref));
+final marketplaceRepositoryProvider = Provider<MarketplaceRepository>(MarketplaceRepository.new);
 
 class MarketplaceRepository {
-  final Ref _ref;
   MarketplaceRepository(this._ref);
+  final Ref _ref;
 
   /// Fetch hot matches for trading (Matches with odds)
   Future<List<RivalaMatch>> getTradeableMatches() async {
@@ -32,7 +32,7 @@ class MarketplaceRepository {
       'p_match_id': matchId,
       'p_outcome': outcome,
       'p_coins_to_invest': coins,
-    });
+    },);
     return response;
   }
 
@@ -43,7 +43,7 @@ class MarketplaceRepository {
     final supabase = _ref.read(supabaseClientProvider);
     final response = await supabase.rpc<Map<String, dynamic>>('sell_match_shares', params: {
       'p_position_id': positionId,
-    });
+    },);
     return response;
   }
 

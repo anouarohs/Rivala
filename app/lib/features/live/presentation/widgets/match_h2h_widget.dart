@@ -4,7 +4,7 @@ import 'package:rivala/core/models/match_h2h.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
 class MatchH2HWidget extends StatelessWidget {
-  const MatchH2HWidget({super.key, required this.h2h});
+  const MatchH2HWidget({required this.h2h, super.key});
   final MatchH2H h2h;
 
   @override

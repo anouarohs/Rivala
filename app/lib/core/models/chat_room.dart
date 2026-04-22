@@ -1,5 +1,20 @@
 /// ChatRoom domain model — maps to chat_rooms table.
 class ChatRoom {
+  const ChatRoom({
+    required this.id,
+    required this.type,
+    required this.scope,
+    required this.isActive,
+    required this.isArchived,
+    required this.memberCount,
+    required this.maxMembers,
+    required this.createdAt,
+    this.nameFr,
+    this.nameAr,
+    this.nameEn,
+    this.matchId,
+    this.archivedAt,
+  });
   factory ChatRoom.fromJson(Map<String, dynamic> json) {
     return ChatRoom(
       id: json['id'] as String,
@@ -19,21 +34,6 @@ class ChatRoom {
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
-  const ChatRoom({
-    required this.id,
-    required this.type,
-    required this.scope,
-    required this.isActive,
-    required this.isArchived,
-    required this.memberCount,
-    required this.maxMembers,
-    required this.createdAt,
-    this.nameFr,
-    this.nameAr,
-    this.nameEn,
-    this.matchId,
-    this.archivedAt,
-  });
 
   final String id;
 

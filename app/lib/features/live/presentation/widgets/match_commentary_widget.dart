@@ -4,7 +4,7 @@ import 'package:rivala/core/models/match_commentary.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
 class MatchCommentaryWidget extends StatelessWidget {
-  const MatchCommentaryWidget({super.key, required this.commentaries});
+  const MatchCommentaryWidget({required this.commentaries, super.key});
   final List<MatchCommentary> commentaries;
 
   @override

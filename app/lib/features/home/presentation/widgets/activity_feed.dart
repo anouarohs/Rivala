@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/providers/supabase_provider.dart';
-import '../../../../shared/widgets/arena_card.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
 
 // Provider for Activity Events
 final activityFeedProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
@@ -12,7 +12,7 @@ final activityFeedProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
   return supabase
       .from('activity_events')
       .stream(primaryKey: ['id'])
-      .order('created_at', ascending: false)
+      .order('created_at')
       .limit(10);
 });
 
@@ -85,9 +85,9 @@ class _ActivityItem extends StatelessWidget {
     final type = event['type'] as String;
     final meta = event['metadata'] as Map<String, dynamic>? ?? {};
 
-    String text = '';
-    IconData icon = Icons.notifications_active;
-    Color color = AppColors.primary;
+    var text = '';
+    var icon = Icons.notifications_active;
+    var color = AppColors.primary;
 
     switch (type) {
       case 'quiz_perfect':

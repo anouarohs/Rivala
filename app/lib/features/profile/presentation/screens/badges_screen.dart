@@ -1,14 +1,15 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:easy_localization/easy_localization.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:rivala/core/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_badge_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class BadgesScreen extends ConsumerWidget {
   const BadgesScreen({super.key});
@@ -149,7 +150,7 @@ class _BadgeItem extends StatelessWidget {
   }
 
   Widget _buildIcon(RivalaBadge badge) {
-    IconData iconData = Icons.emoji_events_outlined;
+    var iconData = Icons.emoji_events_outlined;
     if (badge.code.contains('streak')) iconData = Icons.local_fire_department;
     if (badge.code.contains('prediction')) iconData = Icons.analytics_outlined;
     if (badge.code.contains('quiz')) iconData = Icons.quiz_outlined;

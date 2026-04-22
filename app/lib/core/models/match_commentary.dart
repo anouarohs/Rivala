@@ -1,4 +1,9 @@
 class MatchCommentary {
+  const MatchCommentary({
+    required this.minute,
+    required this.text,
+    this.isCritical = false,
+  });
   factory MatchCommentary.fromJson(Map<String, dynamic> json) {
     return MatchCommentary(
       minute: json['minute'] as int? ?? 0,
@@ -6,11 +11,6 @@ class MatchCommentary {
       isCritical: json['is_critical'] as bool? ?? false,
     );
   }
-  const MatchCommentary({
-    required this.minute,
-    required this.text,
-    this.isCritical = false,
-  });
 
   final int minute;
   final String text;

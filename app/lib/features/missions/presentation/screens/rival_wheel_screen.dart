@@ -1,16 +1,17 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'dart:ui';
+
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/wheel_repository.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
-
-import 'package:confetti/confetti.dart';
-import 'package:rivala/core/providers/supabase_provider.dart';
-import 'dart:ui' as ui;
 
 class RivalWheelScreen extends ConsumerStatefulWidget {
   const RivalWheelScreen({super.key});
@@ -23,7 +24,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
   late AnimationController _spinController;
   late Animation<double> _animation;
   late ConfettiController _confettiController;
-  double _currentRotation = 0.0;
+  double _currentRotation = 0;
   bool _isSpinning = false;
   WheelSpinResult? _lastResult;
   bool _isLoading = false;
@@ -81,10 +82,10 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
         CurvedAnimation(parent: _spinController, curve: Curves.easeOutQuart),
       );
       
-      _spinController.forward();
-    } catch (e) {
-      setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      unawaited(_spinController.forward());
+    } on Exception catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
@@ -119,7 +120,6 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
   void _showResultOverlay(WheelSpinResult result) {
     showGeneralDialog(
       context: context,
-      barrierDismissible: false,
       barrierColor: Colors.black.withValues(alpha: 0.85),
       transitionDuration: const Duration(milliseconds: 400),
       pageBuilder: (context, anim1, anim2) => Center(
@@ -185,7 +185,6 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
               decoration: const BoxDecoration(
                 gradient: RadialGradient(
                   colors: [Color(0xFF1A237E), Colors.black],
-                  center: Alignment.center,
                   radius: 1.2,
                 ),
               ),
@@ -247,11 +246,13 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                     ),
 
                   // The Rotating Wheel
-                  RotationTransition(
-                    turns: _animation,
-                    child: CustomPaint(
-                      size: const Size(320, 320),
-                      painter: WheelPainter(),
+                  RepaintBoundary(
+                    child: RotationTransition(
+                      turns: _animation,
+                      child: CustomPaint(
+                        size: const Size(320, 320),
+                        painter: WheelPainter(),
+                      ),
                     ),
                   ),
 
@@ -270,7 +271,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                     ),
                     child: Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(12.0),
+                        padding: const EdgeInsets.all(12),
                         child: Image.asset(
                           'assets/images/rivala_logo.png', 
                           errorBuilder: (_, __, ___) => const Icon(Icons.star, color: Colors.blueGrey, size: 30),
@@ -308,7 +309,6 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
             child: ConfettiWidget(
               confettiController: _confettiController,
               blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
               colors: const [AppColors.primary, AppColors.accent, Colors.white, Colors.amber],
               createParticlePath: _drawStar,
             ),
@@ -376,7 +376,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
   }
 
   Widget _buildSpinButton(WheelEligibility? eligibility) {
-    final bool isFree = eligibility?.canSpinFree ?? false;
+    final isFree = eligibility?.canSpinFree ?? false;
     
     return GestureDetector(
       onTap: _startSpin,
@@ -409,7 +409,7 @@ class WheelPainter extends CustomPainter {
     
     final paint = Paint()..style = PaintingStyle.fill;
     
-    final List<Color> colors = [
+    final colors = <Color>[
       const Color(0xFF0D47A1), // Deep Blue
       const Color(0xFF1565C0),
       const Color(0xFF0D47A1),
@@ -420,9 +420,9 @@ class WheelPainter extends CustomPainter {
       const Color(0xFFFFD700), // PURE GOLD (JACKPOT)
     ];
 
-    const double segmentAngle = math.pi * 2 / 8;
+    const segmentAngle = math.pi * 2 / 8;
 
-    for (int i = 0; i < 8; i++) {
+    for (var i = 0; i < 8; i++) {
       final startAngle = i * segmentAngle - (math.pi / 2) - (segmentAngle / 2);
       
       // 1. Segment Base with Gradient
@@ -431,7 +431,6 @@ class WheelPainter extends CustomPainter {
           colors[i % colors.length].withValues(alpha: 0.9),
           colors[i % colors.length].withValues(alpha: 0.6),
         ],
-        center: Alignment.center,
         radius: 0.8,
       ).createShader(rect);
       
@@ -483,7 +482,7 @@ class WheelPainter extends CustomPainter {
   }
 
   void _drawLabel(Canvas canvas, Offset center, double radius, int i) {
-    const double segmentAngle = math.pi * 2 / 8;
+    const segmentAngle = math.pi * 2 / 8;
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(i * segmentAngle);
@@ -522,6 +521,5 @@ class WheelPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+  bool shouldRepaint(covariant WheelPainter oldDelegate) => false;
 }
-

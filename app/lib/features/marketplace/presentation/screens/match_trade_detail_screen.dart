@@ -1,15 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/match.dart';
-import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
-import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
-import 'package:rivala/core/services/sound_service.dart';
-import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/sound_service.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
 class MatchTradeDetailScreen extends ConsumerStatefulWidget {
   const MatchTradeDetailScreen({required this.match, super.key});
@@ -95,7 +97,7 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
   }
 
   double _calculatePrice(dynamic odd) {
-    if (odd == null) return 0.0;
+    if (odd == null) return 0;
     final val = double.tryParse(odd.toString()) ?? 1.0;
     return val == 0 ? 0.0 : 100 / val;
   }
@@ -110,13 +112,13 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
       );
 
       if (mounted && result['success'] == true) {
-        ref.read(soundServiceProvider).playSuccess();
+        unawaited(ref.read(soundServiceProvider).playSuccess());
         FloatingRewardOverlay.show(context, amount: _coinsToInvest, type: RewardType.xp);
         ref.invalidate(userPositionProvider(widget.match.id));
         ref.invalidate(marketDepthProvider(widget.match.id));
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('POSITION OPENED SUCCESSFULLY')));
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
     } finally {
       if (mounted) setState(() => _isTrading = false);
@@ -128,13 +130,13 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
     try {
       final result = await ref.read(marketplaceRepositoryProvider).sellShares(positionId: positionId);
       if (mounted && result['success'] == true) {
-        ref.read(soundServiceProvider).playSuccess();
+        unawaited(ref.read(soundServiceProvider).playSuccess());
         ref.invalidate(userPositionProvider(widget.match.id));
         ref.invalidate(marketDepthProvider(widget.match.id));
         ref.invalidate(tradeHistoryProvider);
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('POSITION CLOSED • PROFIT BOOKED')));
       }
-    } catch (e) {
+    } on Exception catch (e) {
        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
     } finally {
       if (mounted) setState(() => _isTrading = false);
@@ -170,7 +172,7 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
           ),
         );
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Share failed: $e')));
     }
   }
@@ -269,14 +271,13 @@ class _OrderBook extends ConsumerWidget {
     final depthAsync = ref.watch(marketDepthProvider(matchId));
 
     return ArenaCard(
-      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('ARENA MARKET DEPTH (SOCIAL)', style: TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
           const SizedBox(height: 16),
           depthAsync.when(
-            data: (depth) => _depthBars(depth),
+            data: _depthBars,
             loading: () => const LinearProgressIndicator(),
             error: (_, __) => const Text('Depth unavailable'),
           ),
@@ -287,7 +288,7 @@ class _OrderBook extends ConsumerWidget {
 
   Widget _depthBars(List<Map<String, dynamic>> depth) {
     double totalShares = 0;
-    for (var d in depth) {
+    for (final d in depth) {
       totalShares += double.tryParse(d['total_shares'].toString()) ?? 0;
     }
 
@@ -332,12 +333,12 @@ class _ActivePositionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double avgPrice = double.tryParse(position['avg_buy_price'].toString()) ?? 1.0;
-    final double shares = double.tryParse(position['shares_count'].toString()) ?? 0.0;
-    final double currentValue = shares * currentPrice;
-    final double buyValue = shares * avgPrice;
-    final double pnl = currentValue - buyValue;
-    final bool isProfit = pnl >= 0;
+    final avgPrice = double.tryParse(position['avg_buy_price'].toString()) ?? 1.0;
+    final shares = double.tryParse(position['shares_count'].toString()) ?? 0.0;
+    final currentValue = shares * currentPrice;
+    final buyValue = shares * avgPrice;
+    final pnl = currentValue - buyValue;
+    final isProfit = pnl >= 0;
 
     return Column(
       children: [
@@ -369,7 +370,7 @@ class _ActivePositionCard extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         TextButton.icon(
-          onPressed: () => (context.findAncestorStateOfType<_MatchTradeDetailScreenState>())?._shareToChat(position),
+          onPressed: () => context.findAncestorStateOfType<_MatchTradeDetailScreenState>()?._shareToChat(position),
           icon: const Icon(Icons.share, size: 14, color: AppColors.primary),
           label: const Text('SHARE TO ARENA CHAT', style: TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
         ),
@@ -443,7 +444,7 @@ class _TradingChart extends StatelessWidget {
            Positioned.fill(
             child: Opacity(
               opacity: 0.1,
-              child: Icon(Icons.show_chart, size: 200, color: AppColors.primary)
+              child: const Icon(Icons.show_chart, size: 200, color: AppColors.primary)
                   .animate(onPlay: (c) => c.repeat())
                   .shimmer(duration: 3.seconds),
             ),
@@ -475,4 +476,3 @@ extension StringExtension on String {
     return (this.length <= length) ? this : '${substring(0, length)}...';
   }
 }
-

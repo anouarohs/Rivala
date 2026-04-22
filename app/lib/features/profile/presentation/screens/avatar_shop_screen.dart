@@ -1,12 +1,13 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
-import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class AvatarShopScreen extends ConsumerWidget {
   const AvatarShopScreen({super.key});
@@ -99,7 +100,7 @@ class AvatarShopScreen extends ConsumerWidget {
     ).animate().fadeIn(duration: 800.ms);
   }
 
-  void _handleTap(BuildContext context, WidgetRef ref, AvatarMetadata avatar, bool isOwned, String userId) async {
+  Future<void> _handleTap(BuildContext context, WidgetRef ref, AvatarMetadata avatar, bool isOwned, String userId) async {
     if (isOwned) {
       await ref.read(avatarRepositoryProvider).setActiveAvatar(userId, avatar.id);
       ref.invalidate(profileProvider(userId)); // Force UHD Sync
@@ -119,7 +120,7 @@ class AvatarShopScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('DÉBLOQUER L\'ARENA ITEM', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
+            const Text("DÉBLOQUER L'ARENA ITEM", style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2)),
             const SizedBox(height: 16),
             Text(avatar.name.toUpperCase(), style: const TextStyle(color: AppColors.foreground, fontSize: 24, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk')),
             const SizedBox(height: 32),
@@ -145,7 +146,7 @@ class AvatarShopScreen extends ConsumerWidget {
                     Navigator.pop(context);
                   }
                 },
-                child: const Text('CONFIRMER L\'ACHAT', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+                child: const Text("CONFIRMER L'ACHAT", style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
               ),
             ),
             const SizedBox(height: 16),
@@ -185,7 +186,6 @@ class _AvatarCardUHD extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isActive ? AppColors.primary : (isOwned ? AppColors.surfaceHover : rarityColor.withValues(alpha: 0.3)),
-            width: 1.0,
           ),
           boxShadow: isActive ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.1), blurRadius: 20)] : (isIconic ? [BoxShadow(color: rarityColor.withValues(alpha: 0.1), blurRadius: 20)] : null),
         ),

@@ -2,10 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/core/theme/app_theme.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/router/app_router.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,16 +22,13 @@ void main() async {
   // Initialize Firebase with robust error handling
   try {
     await Firebase.initializeApp();
-  } catch (e) {
+  } on Exception catch (e) {
     debugPrint('Firebase init skipped: $e');
   }
 
   await Supabase.initialize(
     url: _supabaseUrl,
     anonKey: _supabaseAnonKey,
-    authOptions: const FlutterAuthClientOptions(
-      authFlowType: AuthFlowType.pkce,
-    ),
   );
 
   final prefs = await SharedPreferences.getInstance();

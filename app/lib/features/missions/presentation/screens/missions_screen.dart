@@ -117,7 +117,7 @@ class _MissionsListUhd extends ConsumerWidget {
                           .animate()
                           .fadeIn(delay: (index * 50).ms, duration: 400.ms)
                           .slideX(
-                              begin: 0.05, end: 0, curve: Curves.easeOutCubic);
+                              begin: 0.05, end: 0, curve: Curves.easeOutCubic,);
                     },
                     childCount: missions.length,
                   ),
@@ -166,12 +166,12 @@ class _WorldCupPromoBanner extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned(
+          const Positioned(
             right: -20,
             top: -20,
             child: Opacity(
               opacity: 0.2,
-              child: const Icon(Icons.public, size: 160, color: Colors.white),
+              child: Icon(Icons.public, size: 160, color: Colors.white),
             ),
           ),
           Padding(
@@ -183,7 +183,7 @@ class _WorldCupPromoBanner extends StatelessWidget {
                 Row(
                   children: [
                     const Icon(Icons.emoji_events_rounded,
-                        size: 24, color: Colors.white),
+                        size: 24, color: Colors.white,),
                     const SizedBox(width: 12),
                     Text(
                       'QUEST TO 2026'.toUpperCase(),
@@ -274,7 +274,7 @@ class _MissionCardUhd extends ConsumerWidget {
                     .animate(
                         onPlay: (controller) => isCompleted && !isClaimed
                             ? controller.repeat()
-                            : null)
+                            : null,)
                     .shimmer(
                       duration: 2.seconds,
                     ),
@@ -376,7 +376,7 @@ class _MissionCardUhd extends ConsumerWidget {
       }
 
       ref.invalidate(missionsWithProgressProvider);
-    } catch (e) {
+    } on Exception catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: $e')),
@@ -397,7 +397,6 @@ class _StreakBanner extends ConsumerWidget {
       child: ArenaCard(
         borderColor: AppColors.warning,
         glowColor: AppColors.warning.withValues(alpha: 0.1),
-        padding: const EdgeInsets.all(20),
         child: Row(
           children: [
             Container(
@@ -412,7 +411,7 @@ class _StreakBanner extends ConsumerWidget {
                 size: 24,
               )
                   .animate(
-                      onPlay: (controller) => controller.repeat(reverse: true))
+                      onPlay: (controller) => controller.repeat(reverse: true),)
                   .scale(
                     begin: const Offset(1, 1),
                     end: const Offset(1.08, 1.08),
@@ -640,7 +639,6 @@ class _QuizCardUhd extends StatelessWidget {
 
     return ArenaCard(
       level: ArenaCardLevel.subtle,
-      padding: const EdgeInsets.all(20),
       onTap: isCompleted
           ? null
           : () => context.push('/missions/quiz/${quiz['id']}', extra: quiz),

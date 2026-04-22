@@ -5,10 +5,7 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 /// A specialized card for displaying achievement badges with FUT-style prestige.
 class ArenaBadgeCard extends StatelessWidget {
   const ArenaBadgeCard({
-    super.key,
-    required this.name,
-    required this.icon,
-    required this.rarity,
+    required this.name, required this.icon, required this.rarity, super.key,
     this.isEarned = true,
     this.onTap,
   });

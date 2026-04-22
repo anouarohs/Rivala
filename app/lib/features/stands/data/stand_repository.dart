@@ -1,16 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 
 class Stand {
-  final String id;
-  final String slotCode;
-  final String zone;
-  final String tipsterId;
-  final String tipsterName;
-  final String? tipsterAvatar;
-  final Map<String, dynamic> creative;
-  final DateTime startsAt;
-  final DateTime endsAt;
 
   Stand({
     required this.id,
@@ -18,10 +9,7 @@ class Stand {
     required this.zone,
     required this.tipsterId,
     required this.tipsterName,
-    this.tipsterAvatar,
-    required this.creative,
-    required this.startsAt,
-    required this.endsAt,
+    required this.creative, required this.startsAt, required this.endsAt, this.tipsterAvatar,
   });
 
   factory Stand.fromJson(Map<String, dynamic> json) {
@@ -37,6 +25,15 @@ class Stand {
       endsAt: DateTime.parse(json['ends_at'] as String),
     );
   }
+  final String id;
+  final String slotCode;
+  final String zone;
+  final String tipsterId;
+  final String tipsterName;
+  final String? tipsterAvatar;
+  final Map<String, dynamic> creative;
+  final DateTime startsAt;
+  final DateTime endsAt;
 
   // Creative helper properties
   String get title => (creative['title'] ?? '') as String;
@@ -52,7 +49,7 @@ class StandsRepository {
 
   Future<List<Stand>> getActiveStands(String zone) async {
     final response = await _client.rpc('get_active_stands', params: {'p_zone': zone});
-    final List<dynamic> data = response as List<dynamic>;
+    final data = response as List<dynamic>;
     return data.map((json) => Stand.fromJson(json as Map<String, dynamic>)).toList();
   }
 
@@ -60,14 +57,14 @@ class StandsRepository {
     await _client.rpc('track_stand_impression', params: {
       'p_booking_id': bookingId,
       'p_source': source,
-    });
+    },);
   }
 
   Future<void> trackClick(String bookingId, {String destinationType = 'profile'}) async {
     await _client.rpc('track_stand_click', params: {
       'p_booking_id': bookingId,
       'p_destination_type': destinationType,
-    });
+    },);
   }
 }
 

@@ -1,11 +1,13 @@
+import 'dart:async';
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
-import 'package:rivala/core/providers/supabase_provider.dart';
 
 class PackOpeningDialog extends ConsumerStatefulWidget {
   const PackOpeningDialog({required this.pack, super.key});
@@ -17,6 +19,7 @@ class PackOpeningDialog extends ConsumerStatefulWidget {
 
 class _PackOpeningDialogState extends ConsumerState<PackOpeningDialog> with TickerProviderStateMixin {
   bool _isOpened = false;
+  // ignore: use_late_for_private_fields_and_variables
   AvatarMetadata? _revealedAvatar;
   late AnimationController _shakeController;
 
@@ -37,7 +40,7 @@ class _PackOpeningDialogState extends ConsumerState<PackOpeningDialog> with Tick
 
     // Phase 1: Vibration
     await HapticFeedback.vibrate();
-    _shakeController.repeat(reverse: true);
+    unawaited(_shakeController.repeat(reverse: true));
     await Future<void>.delayed(1500.ms);
     _shakeController.stop();
 
@@ -149,7 +152,7 @@ class _ItemRevealSequence extends StatelessWidget {
                   BoxShadow(color: avatar.auraColor.withValues(alpha: 0.3), blurRadius: 150, spreadRadius: 30),
                 ],
               ),
-            ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack, begin: const Offset(0, 0)),
+            ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack, begin: Offset.zero),
 
             // The Avatar Card
             Container(
@@ -185,4 +188,3 @@ class _ItemRevealSequence extends StatelessWidget {
     );
   }
 }
-

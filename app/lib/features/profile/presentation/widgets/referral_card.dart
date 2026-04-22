@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/providers/supabase_provider.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
 class ReferralCard extends ConsumerStatefulWidget {
-  const ReferralCard({super.key, required this.referralCode, required this.isOwnProfile});
+  const ReferralCard({required this.referralCode, required this.isOwnProfile, super.key});
   final String? referralCode;
   final bool isOwnProfile;
 
@@ -35,15 +37,15 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              const Icon(Icons.people_alt_outlined, color: AppColors.primary, size: 24),
-              const SizedBox(width: 12),
-              const Text(
+              Icon(Icons.people_alt_outlined, color: AppColors.primary, size: 24),
+              SizedBox(width: 12),
+              Text(
                 'Parrainage',
                 style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 18),
               ),
-              const Spacer(),
+              Spacer(),
               _Badge(label: 'COINS GRATUITS', color: Colors.amber),
             ],
           ),
@@ -153,20 +155,20 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
       );
       
       if (mounted) {
-        showDialog<void>(
+        unawaited(showDialog<void>(
           context: context,
           builder: (_) => AlertDialog(
             backgroundColor: AppColors.surface2,
             title: const Text('Succès ! 🎉', style: TextStyle(color: AppColors.primary)),
             content: Text('Code appliqué avec succès. Tu as reçu ${response['bonus_received']} Coins !'),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('SUPER'))
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('SUPER')),
             ],
           ),
-        );
+        ),);
         _codeController.clear();
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
@@ -193,4 +195,3 @@ class _Badge extends StatelessWidget {
     );
   }
 }
-

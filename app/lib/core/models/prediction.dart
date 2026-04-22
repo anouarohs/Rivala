@@ -1,5 +1,20 @@
 /// Prediction domain model
 class Prediction {
+  const Prediction({
+    required this.id,
+    required this.userId,
+    required this.matchId,
+    required this.pickType,
+    required this.pickValue,
+    required this.stakeCoins,
+    required this.potentialReward,
+    required this.createdAt,
+    this.settledAt,
+    this.outcome,
+    this.isPublic = true,
+    this.difficultyScore = 0.5,
+    this.oddsSnapshot,
+  });
   factory Prediction.fromJson(Map<String, dynamic> json) {
     return Prediction(
       id: json['id'] as String,
@@ -22,21 +37,6 @@ class Prediction {
       oddsSnapshot: json['odds_snapshot'] as Map<String, dynamic>?,
     );
   }
-  const Prediction({
-    required this.id,
-    required this.userId,
-    required this.matchId,
-    required this.pickType,
-    required this.pickValue,
-    required this.stakeCoins,
-    required this.potentialReward,
-    required this.createdAt,
-    this.settledAt,
-    this.outcome,
-    this.isPublic = true,
-    this.difficultyScore = 0.5,
-    this.oddsSnapshot,
-  });
 
   final String id;
   final String userId;

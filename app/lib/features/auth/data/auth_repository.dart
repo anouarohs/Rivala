@@ -36,6 +36,14 @@ class AuthRepository {
     );
   }
 
+  /// Sign in with Apple (identity token)
+  Future<void> signInWithApple({required String idToken}) async {
+    await _client.auth.signInWithIdToken(
+      provider: OAuthProvider.apple,
+      idToken: idToken,
+    );
+  }
+
   /// Sign out
   Future<void> signOut() async {
     await _client.auth.signOut();

@@ -1,6 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// SoundService: UX Audio Engine for Rivala Arena (P62 Ground Truth)
 /// Handles tactical sound effects for high-stakes interactions.
@@ -31,9 +31,9 @@ class SoundService {
       if (kDebugMode) {
         print('🎵 [SOUND] Playing: $assetPath');
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (kDebugMode) {
-        print('⚠️ [SOUND] Error playing $assetPath: $e');
+        debugPrint('⚠️ [SOUND] Error playing $assetPath: $e');
       }
     }
   }
@@ -54,4 +54,3 @@ final soundServiceProvider = Provider<SoundService>((ref) {
   ref.onDispose(service.dispose);
   return service;
 });
-

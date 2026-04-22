@@ -1,13 +1,14 @@
-import 'dart:ui';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/pack_opening_dialog.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 final marketTabProvider = StateProvider<int>((ref) => 0);
 
@@ -98,7 +99,7 @@ class _BoosterPackCard extends ConsumerWidget {
         decoration: BoxDecoration(
           color: AppColors.surface2.withValues(alpha: 0.75),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: 0.4), width: 1.0),
+          border: Border.all(color: color.withValues(alpha: 0.4)),
           boxShadow: [BoxShadow(color: color.withValues(alpha: 0.05), blurRadius: 20)],
         ),
         child: Row(
@@ -172,11 +173,11 @@ class _BoosterPackCard extends ConsumerWidget {
   }
 
   Future<void> _openPack(BuildContext context, WidgetRef ref, BoosterPack pack) async {
-    showDialog<void>(
+    unawaited(showDialog<void>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.95),
       builder: (context) => PackOpeningDialog(pack: pack),
-    );
+    ),);
   }
 }
 
@@ -295,4 +296,3 @@ class _MarketCoinChip extends StatelessWidget {
     );
   }
 }
-

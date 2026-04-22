@@ -1,11 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/store/data/store_repository.dart';
 
 class BoosterSelector extends ConsumerWidget {
-  const BoosterSelector({super.key, required this.selectedItemId, required this.onSelected});
+  const BoosterSelector({required this.selectedItemId, required this.onSelected, super.key});
   final String? selectedItemId;
   final void Function(String? itemId, double multiplier) onSelected;
 
@@ -42,7 +42,7 @@ class BoosterSelector extends ConsumerWidget {
               return GestureDetector(
                 onTap: () {
                   if (isSelected) {
-                    onSelected(null, 1.0);
+                    onSelected(null, 1);
                   } else {
                     onSelected(itemId as String?, multiplier);
                   }

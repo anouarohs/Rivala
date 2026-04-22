@@ -67,7 +67,7 @@ class VoiceNotifier extends StateNotifier<VoiceRoomState> {
       );
 
       state = state.copyWith(connectionState: VoiceConnectionState.connected);
-    } catch (e) {
+    } on Exception catch (_) {
       state = state.copyWith(connectionState: VoiceConnectionState.error);
     }
   }
@@ -84,7 +84,7 @@ class VoiceNotifier extends StateNotifier<VoiceRoomState> {
   void toggleMute() {
     final newMute = !state.isMuted;
     state = state.copyWith(isMuted: newMute);
-    _audioService.toggleMute(newMute);
+    _audioService.toggleMute(mute: newMute);
   }
 
   @override
@@ -101,4 +101,3 @@ final voiceProvider =
         (ref, roomId) {
   return VoiceNotifier(ref.watch(audioServiceProvider));
 });
-

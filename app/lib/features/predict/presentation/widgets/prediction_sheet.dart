@@ -1,14 +1,14 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/prediction.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
-import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/store/presentation/widgets/booster_selector.dart';
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
@@ -92,7 +92,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
   _PickType _pickType = _PickType.type1x2;
   int _stake = 100;
   String? _boosterItemId;
-  double _boosterMultiplier = 1.0;
+  double _boosterMultiplier = 1;
 
   // 1X2 selection
   String _pick1x2 = 'home'; // 'home' | 'draw' | 'away'
@@ -415,7 +415,7 @@ class _CoinBadge extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.toll_outlined,
-              color: AppColors.primary, size: 14),
+              color: AppColors.primary, size: 14,),
           const SizedBox(width: 4),
           Text(
             '$balance',
@@ -662,11 +662,11 @@ class _ExactScoreWidget extends StatelessWidget {
             onChanged: onHomeGoals,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             '-',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.mutedForeground,
               fontSize: 28,
               fontWeight: FontWeight.w700,
@@ -928,7 +928,7 @@ class _StakeSlider extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '$_kMinStake ' + 'common.coins_unit'.tr(),
+              '$_kMinStake ${'common.coins_unit'.tr()}',
               style: const TextStyle(
                 color: AppColors.mutedForeground,
                 fontSize: 11,
@@ -937,7 +937,7 @@ class _StakeSlider extends StatelessWidget {
             Row(
               children: [
                 const Icon(Icons.toll_outlined,
-                    color: AppColors.primary, size: 14),
+                    color: AppColors.primary, size: 14,),
                 const SizedBox(width: 4),
                 Text(
                   '$value',
@@ -950,7 +950,7 @@ class _StakeSlider extends StatelessWidget {
               ],
             ),
             Text(
-              '$_kMaxStake ' + 'common.coins_unit'.tr(),
+              '$_kMaxStake ${'common.coins_unit'.tr()}',
               style: const TextStyle(
                 color: AppColors.mutedForeground,
                 fontSize: 11,
@@ -1049,13 +1049,13 @@ class _RewardPreview extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _PreviewRow('predict.stake_title'.tr(), '$stake ' + 'common.coins_unit'.tr()),
+          _PreviewRow('predict.stake_title'.tr(), '$stake ${'common.coins_unit'.tr()}'),
           if (boosterCost > 0)
-            _PreviewRow('predict.booster_title'.tr() + ' ×$booster', '−$boosterCost ' + 'common.coins_unit'.tr(),
-                valueColor: AppColors.mutedForeground),
+            _PreviewRow('${'predict.booster_title'.tr()} ×$booster', '−$boosterCost ${'common.coins_unit'.tr()}',
+                valueColor: AppColors.mutedForeground,),
           const Divider(color: AppColors.surfaceHover, height: 16),
-          _PreviewRow('predict.cost_label'.tr(), '$totalCost ' + 'common.coins_unit'.tr(),
-              valueColor: AppColors.foreground),
+          _PreviewRow('predict.cost_label'.tr(), '$totalCost ${'common.coins_unit'.tr()}',
+              valueColor: AppColors.foreground,),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1071,7 +1071,7 @@ class _RewardPreview extends StatelessWidget {
               Row(
                 children: [
                   const Icon(Icons.toll_outlined,
-                      color: AppColors.primary, size: 16),
+                      color: AppColors.primary, size: 16,),
                   const SizedBox(width: 4),
                   Text(
                     '$potentialReward',
@@ -1277,4 +1277,3 @@ class _Disclaimer extends StatelessWidget {
     );
   }
 }
-

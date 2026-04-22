@@ -2,12 +2,10 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/performance_utils.dart';
-import 'dart:ui' as ui;
 
 class TipsterProfitChart extends StatelessWidget {
   const TipsterProfitChart({
-    super.key,
-    required this.history,
+    required this.history, super.key,
   });
 
   final String history;
@@ -37,7 +35,6 @@ class TipsterProfitChart extends StatelessWidget {
                   return LineTooltipItem(
                     'PROFIT: ${spot.y.toStringAsFixed(0)}',
                     const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 10),
-                    textDirection: ui.TextDirection.ltr,
                   );
                 }).toList();
               },
@@ -58,7 +55,7 @@ class TipsterProfitChart extends StatelessWidget {
                   end: Alignment.bottomCenter,
                   colors: [
                     AppColors.primary.withValues(alpha: 0.2),
-                    AppColors.primary.withValues(alpha: 0.0),
+                    AppColors.primary.withValues(alpha: 0),
                   ],
                 ),
               ),

@@ -105,6 +105,7 @@
     "email_required": "البريد الإلكتروني مطلوب",
     "email_invalid": "بريد إلكتروني غير صالح",
     "get_code": "استلام الرمز",
+    "apple_signin": "المتابعة عبر Apple",
     "no_spam": "لا كلمة سر. لا إزعاج.",
     "otp_title": "التحقق",
     "otp_subtitle": "تم إرسال الرمز إلى {email}",

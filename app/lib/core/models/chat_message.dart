@@ -1,5 +1,26 @@
 /// ChatMessage domain model — maps to chat_messages partitioned table.
 class ChatMessage {
+  const ChatMessage({
+    required this.id,
+    required this.roomId,
+    required this.userId,
+    required this.content,
+    required this.type,
+    required this.isFlagged,
+    required this.isDeleted,
+    required this.createdAt,
+    this.replyToId,
+    this.moderationResult,
+    this.metadata,
+    this.authorUsername,
+    this.authorAvatarUrl,
+    this.authorRole,
+    this.authorCountry,
+    this.authorClub,
+    this.replyToContent,
+    this.replyToAuthor,
+    this.reactions = const {},
+  });
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     // reactions may come as a separate aggregated map
@@ -30,27 +51,6 @@ class ChatMessage {
       reactions: reactions,
     );
   }
-  const ChatMessage({
-    required this.id,
-    required this.roomId,
-    required this.userId,
-    required this.content,
-    required this.type,
-    required this.isFlagged,
-    required this.isDeleted,
-    required this.createdAt,
-    this.replyToId,
-    this.moderationResult,
-    this.metadata,
-    this.authorUsername,
-    this.authorAvatarUrl,
-    this.authorRole,
-    this.authorCountry,
-    this.authorClub,
-    this.replyToContent,
-    this.replyToAuthor,
-    this.reactions = const {},
-  });
 
   final String id;
   final String roomId;

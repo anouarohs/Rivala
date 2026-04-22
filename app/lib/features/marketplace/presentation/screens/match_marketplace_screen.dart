@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
-import 'package:rivala/core/models/match.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class MatchMarketplaceScreen extends ConsumerWidget {
   const MatchMarketplaceScreen({super.key});
@@ -20,10 +20,10 @@ class MatchMarketplaceScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Column(
+        title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'MATCH MARKETPLACE',
               style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, fontFamily: 'SpaceGrotesk', letterSpacing: 1),
             ),
@@ -99,7 +99,7 @@ class _MarketStatsBanner extends StatelessWidget {
     return ArenaCard(
       padding: const EdgeInsets.all(24),
       borderColor: AppColors.primary.withValues(alpha: 0.3),
-      child: Row(
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _StatColumn(label: '24H VOLUME', value: '1.2M Ҝ', color: AppColors.primary),
@@ -151,7 +151,6 @@ class _MatchMarketCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       child: ArenaCard(
-        padding: const EdgeInsets.all(20),
         onTap: () => context.push('/marketplace/match/${match.id}', extra: match),
         child: Row(
           children: [
@@ -169,10 +168,10 @@ class _MatchMarketCard extends StatelessWidget {
                     style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk'),
                   ),
                   const SizedBox(height: 4),
-                  Row(
+                  const Row(
                     children: [
-                      const Icon(Icons.history, color: AppColors.mutedForeground, size: 10),
-                      const SizedBox(width: 4),
+                      Icon(Icons.history, color: AppColors.mutedForeground, size: 10),
+                      SizedBox(width: 4),
                       Text('TRADING ENDS IN 2H 45M', style: TextStyle(color: AppColors.mutedForeground, fontSize: 9)),
                     ],
                   ),
@@ -203,9 +202,9 @@ class _MatchMarketCard extends StatelessWidget {
   }
 
   double _calculatePrice(dynamic odd) {
-    if (odd == null) return 0.0;
+    if (odd == null) return 0;
     final val = double.tryParse(odd.toString()) ?? 1.0;
-    if (val == 0) return 0.0;
+    if (val == 0) return 0;
     return 100 / val;
   }
 }

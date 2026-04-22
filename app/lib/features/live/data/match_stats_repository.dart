@@ -1,16 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class MatchStats {
-  final int homePossession;
-  final int awayPossession;
-  final int homeShots;
-  final int awayShots;
-  final int homeShotsOnTarget;
-  final int awayShotsOnTarget;
-  final int homeAttacks;
-  final int awayAttacks;
-  final int homeDangerousAttacks;
-  final int awayDangerousAttacks;
 
   MatchStats({
     required this.homePossession,
@@ -24,6 +14,16 @@ class MatchStats {
     required this.homeDangerousAttacks,
     required this.awayDangerousAttacks,
   });
+  final int homePossession;
+  final int awayPossession;
+  final int homeShots;
+  final int awayShots;
+  final int homeShotsOnTarget;
+  final int awayShotsOnTarget;
+  final int homeAttacks;
+  final int awayAttacks;
+  final int homeDangerousAttacks;
+  final int awayDangerousAttacks;
 }
 
 class MatchStatsRepository {

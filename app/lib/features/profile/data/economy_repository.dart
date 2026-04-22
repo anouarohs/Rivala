@@ -1,6 +1,6 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// EconomyRepository: Handles financial transactions and rewards (P62 Ground Truth)
 class EconomyRepository {
@@ -13,9 +13,9 @@ class EconomyRepository {
     try {
       final response = await _client.rpc<Map<String, dynamic>>('claim_daily_bonus', params: {
         'u_id': userId,
-      });
+      },);
       return Map<String, dynamic>.from(response as Map);
-    } catch (e) {
+    } on Exception catch (e) {
       return {'success': false, 'message': e.toString()};
     }
   }
@@ -26,9 +26,9 @@ class EconomyRepository {
     try {
       final response = await _client.rpc<Map<String, dynamic>>('buy_streak_shield', params: {
         'u_id': userId,
-      });
+      },);
       return Map<String, dynamic>.from(response as Map);
-    } catch (e) {
+    } on Exception catch (e) {
       return {'success': false, 'message': e.toString()};
     }
   }

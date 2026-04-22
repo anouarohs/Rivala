@@ -5,9 +5,7 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 
 class ArenaShareSheet extends StatelessWidget {
   const ArenaShareSheet({
-    super.key,
-    required this.title,
-    required this.subtitle,
+    required this.title, required this.subtitle, super.key,
     this.child,
   });
 
@@ -86,7 +84,7 @@ class ArenaShareSheet extends StatelessWidget {
           const SizedBox(height: 40),
           
           // Share Actions
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _ShareAction(icon: Icons.copy, label: 'COPY LINK'),

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class WheelEligibility {
   WheelEligibility({
@@ -9,10 +9,6 @@ class WheelEligibility {
     required this.totalSpins,
   });
 
-  final bool canSpinFree;
-  final DateTime nextFreeSpinAt;
-  final int totalSpins;
-
   factory WheelEligibility.fromJson(Map<String, dynamic> json) {
     return WheelEligibility(
       canSpinFree: json['can_spin_free'] as bool,
@@ -20,6 +16,10 @@ class WheelEligibility {
       totalSpins: json['total_spins'] as int,
     );
   }
+
+  final bool canSpinFree;
+  final DateTime nextFreeSpinAt;
+  final int totalSpins;
 }
 
 class WheelSpinResult {
@@ -31,12 +31,6 @@ class WheelSpinResult {
     required this.balanceAfter,
   });
 
-  final int segmentIndex;
-  final String prizeType;
-  final int prizeValue;
-  final bool isPaid;
-  final int balanceAfter;
-
   factory WheelSpinResult.fromJson(Map<String, dynamic> json) {
     return WheelSpinResult(
       segmentIndex: json['segment_index'] as int,
@@ -46,6 +40,12 @@ class WheelSpinResult {
       balanceAfter: json['balance_after'] as int,
     );
   }
+
+  final int segmentIndex;
+  final String prizeType;
+  final int prizeValue;
+  final bool isPaid;
+  final int balanceAfter;
 }
 
 class WheelRepository {

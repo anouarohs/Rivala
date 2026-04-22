@@ -37,14 +37,14 @@ class _FieldPainter extends CustomPainter {
     // Draw Hexagonal Grid
     const hexRadius = 60.0;
     final hexHeight = math.sqrt(3) * hexRadius;
-    final hexWidth = 2 * hexRadius;
+    const hexWidth = 2 * hexRadius;
 
     for (double y = 0; y < size.height + hexHeight; y += hexHeight * 0.75) {
       final rowIndex = (y / (hexHeight * 0.75)).round();
       final isOdd = rowIndex.isOdd;
       final xOffset = isOdd ? hexWidth * 0.75 : 0.0;
 
-      for (double x = -xOffset; x < size.width + hexWidth; x += hexWidth * 1.5) {
+      for (var x = -xOffset; x < size.width + hexWidth; x += hexWidth * 1.5) {
         _drawHexagon(canvas, Offset(x, y), hexRadius, paint);
       }
     }
@@ -70,7 +70,7 @@ class _FieldPainter extends CustomPainter {
 
   void _drawHexagon(Canvas canvas, Offset center, double radius, Paint paint) {
     final path = Path();
-    for (int i = 0; i < 6; i++) {
+    for (var i = 0; i < 6; i++) {
       final angle = (i * 60) * math.pi / 180;
       if (i == 0) {
         path.moveTo(

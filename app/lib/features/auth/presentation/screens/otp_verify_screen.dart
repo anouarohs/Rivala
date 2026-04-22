@@ -103,7 +103,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
       return;
     }
 
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
     await ref.read(authNotifierProvider.notifier).sendOtp(email);
     if (!mounted) {
       return;

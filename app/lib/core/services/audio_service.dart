@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 abstract class AudioService {
   Future<void> joinChannel(String channelId);
   Future<void> leaveChannel();
-  Future<void> toggleMute(bool mute);
+  Future<void> toggleMute({required bool mute});
 
   Stream<double> get volumeStream;
   Stream<List<String>> get speakingUsersStream;
@@ -36,7 +36,7 @@ class MockAudioService implements AudioService {
   }
 
   @override
-  Future<void> toggleMute(bool mute) async {
+  Future<void> toggleMute({required bool mute}) async {
     _isMuted = mute;
     if (_isMuted) {
       _volumeController.add(0);
@@ -79,4 +79,3 @@ final audioServiceProvider = Provider<AudioService>((ref) {
   ref.onDispose(service.dispose);
   return service;
 });
-

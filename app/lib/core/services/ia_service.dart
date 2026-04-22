@@ -1,8 +1,10 @@
 import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
-import 'package:flutter/foundation.dart';
 
+// ignore: one_member_abstracts
 abstract class IAService {
   /// Fetches a tactical analysis of the match.
   Future<Map<String, dynamic>> getAnalysis({
@@ -46,8 +48,8 @@ class SupabaseIAService implements IAService {
       }
 
       return response.data as Map<String, dynamic>;
-    } catch (e) {
-      if (kDebugMode) print('⚠️ [IA] Function error: $e');
+    } on Exception catch (e) {
+      if (kDebugMode) debugPrint('⚠️ [IA] Function error: $e');
       // Fallback to minimal mock-like data
       return {
         'insight': "L'Oracle Rivala analyse les flux de données...",
@@ -83,4 +85,3 @@ final iaServiceProvider = Provider<IAService>((ref) {
       ref.watch(featureFlagProvider('ia_analyst_real')).valueOrNull == 'true';
   return isReal ? SupabaseIAService(ref) : MockIAService();
 });
-

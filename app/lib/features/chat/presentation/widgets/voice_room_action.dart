@@ -7,7 +7,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/chat/data/voice_provider.dart';
 
 class VoiceRoomAction extends ConsumerWidget {
-  const VoiceRoomAction({super.key, required this.roomId});
+  const VoiceRoomAction({required this.roomId, super.key});
   final String roomId;
 
   @override

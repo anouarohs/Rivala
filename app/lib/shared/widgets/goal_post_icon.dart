@@ -119,7 +119,7 @@ class _GoalPostPainter extends CustomPainter {
       ..shader = LinearGradient(
         colors: [
           primaryColor.withValues(alpha: 0.8),
-          isLive ? Colors.red : Colors.white.withValues(alpha: 0.9), // The "Spark"
+          if (isLive) Colors.red else Colors.white.withValues(alpha: 0.9), // The "Spark"
           accentColor.withValues(alpha: 0.8),
         ],
         stops: const [0.35, 0.5, 0.65],

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
 class DivisionsScreen extends StatelessWidget {
-  const DivisionsScreen({super.key, required this.currentDivision});
+  const DivisionsScreen({required this.currentDivision, super.key});
   final String currentDivision;
 
   static const List<Map<String, dynamic>> divisions = [
@@ -30,7 +30,7 @@ class DivisionsScreen extends StatelessWidget {
         ),
         title: Text(
           'profile.divisions_title'.tr(),
-          style: TextStyle(
+          style: const TextStyle(
             color: AppColors.foreground,
             fontSize: 16,
             fontWeight: FontWeight.w900,
@@ -96,7 +96,7 @@ class _DivisionStep extends StatelessWidget {
                   color: isReached ? color : AppColors.surface3,
                   border: isCurrent ? Border.all(color: Colors.white, width: 2) : null,
                   boxShadow: isCurrent ? [
-                    BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 2)
+                    BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 2),
                   ] : null,
                 ),
                 child: Icon(

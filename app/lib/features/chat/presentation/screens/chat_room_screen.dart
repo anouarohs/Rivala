@@ -1216,4 +1216,3 @@ class _LoungeRestrictedBanner extends StatelessWidget {
     );
   }
 }
-

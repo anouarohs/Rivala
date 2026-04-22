@@ -1,23 +1,22 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_map_widget.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/match_hotspot.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_map_widget.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class GlobalActivityScreen extends ConsumerWidget {
   const GlobalActivityScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<MatchHotspot> hotspots = [
+    final hotspots = <MatchHotspot>[
       const MatchHotspot(matchId: '1', cityName: 'PARIS', relativePosition: Offset(0.49, 0.35), heatLevel: 0.9, isLive: true),
       const MatchHotspot(matchId: '2', cityName: 'MADRID', relativePosition: Offset(0.47, 0.38), heatLevel: 0.7, isLive: true),
       const MatchHotspot(matchId: '3', cityName: 'RIYADH', relativePosition: Offset(0.55, 0.48), heatLevel: 0.95, isLive: true),
-      const MatchHotspot(matchId: '4', cityName: 'LONDON', relativePosition: Offset(0.48, 0.32), heatLevel: 0.6, isLive: false),
+      const MatchHotspot(matchId: '4', cityName: 'LONDON', relativePosition: Offset(0.48, 0.32), heatLevel: 0.6),
       const MatchHotspot(matchId: '5', cityName: 'ALGIERS', relativePosition: Offset(0.48, 0.45), heatLevel: 0.8, isLive: true),
     ];
 
@@ -82,7 +81,7 @@ class GlobalActivityScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 24),
                       
-                      ...hotspots.map((hs) => _HotspotListItem(hotspot: hs)).toList(),
+                      ...hotspots.map((hs) => _HotspotListItem(hotspot: hs)),
                     ],
                   ),
                 ),

@@ -65,6 +65,7 @@ dependencies:
 
   # Error Tracking
   sentry_flutter: ^8.2.0
+  sign_in_with_apple: ^6.1.2
 
   # Utils
   uuid: ^4.4.0

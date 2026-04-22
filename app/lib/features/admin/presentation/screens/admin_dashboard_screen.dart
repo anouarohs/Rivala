@@ -20,7 +20,7 @@ class AdminDashboardScreen extends ConsumerWidget {
               fontWeight: FontWeight.w900,
               fontSize: 16,
               fontFamily: 'SpaceGrotesk',
-              letterSpacing: 1),
+              letterSpacing: 1,),
         ),
         actions: [
           IconButton(
@@ -33,16 +33,16 @@ class AdminDashboardScreen extends ConsumerWidget {
       body: reportsAsync.when(
         data: (reports) => _buildBody(context, ref, reports),
         loading: () => const Center(
-            child: CircularProgressIndicator(color: AppColors.primary)),
+            child: CircularProgressIndicator(color: AppColors.primary),),
         error: (e, __) => Center(
             child:
-                Text('Error: $e', style: const TextStyle(color: Colors.red))),
+                Text('Error: $e', style: const TextStyle(color: Colors.red)),),
       ),
     );
   }
 
   Widget _buildBody(
-      BuildContext context, WidgetRef ref, List<Map<String, dynamic>> reports) {
+      BuildContext context, WidgetRef ref, List<Map<String, dynamic>> reports,) {
     if (reports.isEmpty) {
       return const Center(
         child: Column(
@@ -55,7 +55,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                     color: AppColors.mutedForeground,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 1)),
+                    letterSpacing: 1,),),
           ],
         ),
       );
@@ -71,10 +71,10 @@ class AdminDashboardScreen extends ConsumerWidget {
               _StatMiniBox(
                   label: 'THREATS',
                   value: '${reports.length}',
-                  color: Colors.orange),
+                  color: Colors.orange,),
               const SizedBox(width: 12),
               const _StatMiniBox(
-                  label: 'SYSTEM', value: 'NOMINAL', color: Colors.green),
+                  label: 'SYSTEM', value: 'NOMINAL', color: Colors.green,),
             ],
           ),
         ),
@@ -119,17 +119,17 @@ class _ReportCard extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                     color: Colors.red.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(4)),
+                    borderRadius: BorderRadius.circular(4),),
                 child: Text(reason,
                     style: const TextStyle(
                         color: Colors.red,
                         fontSize: 9,
-                        fontWeight: FontWeight.w900)),
+                        fontWeight: FontWeight.w900,),),
               ),
               Text(
                 'FROM: ${report['reporter']?['username'] ?? 'ANON'}',
                 style: const TextStyle(
-                    color: AppColors.mutedForeground, fontSize: 9),
+                    color: AppColors.mutedForeground, fontSize: 9,),
               ),
             ],
           ),
@@ -137,7 +137,7 @@ class _ReportCard extends ConsumerWidget {
           Text(
             'TARGET: $targetType • $targetId',
             style: const TextStyle(
-                color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold,),
           ),
           const SizedBox(height: 16),
           Row(
@@ -145,7 +145,7 @@ class _ReportCard extends ConsumerWidget {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => _handleAction(
-                      context, ref, 'delete_message', 'Confirmed violation'),
+                      context, ref, 'delete_message', 'Confirmed violation',),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     foregroundColor: Colors.white,
@@ -153,14 +153,14 @@ class _ReportCard extends ConsumerWidget {
                   ),
                   child: const Text('DELETE',
                       style:
-                          TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
+                          TextStyle(fontSize: 10, fontWeight: FontWeight.w900),),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => _handleAction(
-                      context, ref, 'mute_user', 'Spamming/Toxicity'),
+                      context, ref, 'mute_user', 'Spamming/Toxicity',),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.orange,
                     foregroundColor: Colors.white,
@@ -168,13 +168,13 @@ class _ReportCard extends ConsumerWidget {
                   ),
                   child: const Text('MUTE',
                       style:
-                          TextStyle(fontSize: 10, fontWeight: FontWeight.w900)),
+                          TextStyle(fontSize: 10, fontWeight: FontWeight.w900),),
                 ),
               ),
               const SizedBox(width: 8),
               IconButton(
                 icon: const Icon(Icons.close,
-                    color: AppColors.mutedForeground, size: 20),
+                    color: AppColors.mutedForeground, size: 20,),
                 onPressed: () =>
                     _handleAction(context, ref, 'dismiss', 'False report'),
               ),
@@ -186,7 +186,7 @@ class _ReportCard extends ConsumerWidget {
   }
 
   Future<void> _handleAction(
-      BuildContext context, WidgetRef ref, String action, String reason) async {
+      BuildContext context, WidgetRef ref, String action, String reason,) async {
     try {
       await ref.read(moderationRepositoryProvider).executeAction(
             targetType: report['target_type'] as String? ?? 'unknown',
@@ -197,9 +197,9 @@ class _ReportCard extends ConsumerWidget {
       ref.invalidate(pendingReportsProvider);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('ACTION EXECUTED: $action'.toUpperCase())));
+            SnackBar(content: Text('ACTION EXECUTED: $action'.toUpperCase())),);
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -210,7 +210,7 @@ class _ReportCard extends ConsumerWidget {
 
 class _StatMiniBox extends StatelessWidget {
   const _StatMiniBox(
-      {required this.label, required this.value, required this.color});
+      {required this.label, required this.value, required this.color,});
   final String label;
   final String value;
   final Color color;
@@ -229,16 +229,15 @@ class _StatMiniBox extends StatelessWidget {
         children: [
           Text(label,
               style: TextStyle(
-                  color: color, fontSize: 8, fontWeight: FontWeight.w900)),
+                  color: color, fontSize: 8, fontWeight: FontWeight.w900,),),
           Text(value,
               style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono')),
+                  fontFamily: 'JetBrainsMono',),),
         ],
       ),
     );
   }
 }
-

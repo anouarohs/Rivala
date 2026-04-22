@@ -1,6 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'dart:math' as math;
 
 class EmojiRainEffect extends StatefulWidget {
   const EmojiRainEffect({required this.emoji, required this.onFinished, super.key});
@@ -19,13 +20,13 @@ class _EmojiRainEffectState extends State<EmojiRainEffect> {
   void initState() {
     super.initState();
     // Generate particles
-    for (int i = 0; i < 30; i++) {
+    for (var i = 0; i < 30; i++) {
       _particles.add(_Particle(
         x: _random.nextDouble(),
         delay: _random.nextInt(1500),
         duration: 2000 + _random.nextInt(1000),
         size: 20.0 + _random.nextDouble() * 20.0,
-      ));
+      ),);
     }
     
     // Cleanup after rain

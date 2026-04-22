@@ -1,8 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'dart:math' as math;
-import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/models/match_hotspot.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
 class ArenaMapWidget extends StatefulWidget {
   const ArenaMapWidget({
@@ -40,7 +41,7 @@ class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProvid
     return GestureDetector(
       onTapDown: (details) {
         if (widget.hotspots == null || widget.onHotspotTap == null) return;
-        final RenderBox box = context.findRenderObject() as RenderBox;
+        final box = context.findRenderObject() as RenderBox;
         final localPos = box.globalToLocal(details.globalPosition);
         
         // Find if a hotspot was tapped (Rough proximity)
@@ -120,9 +121,9 @@ class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProvid
 }
 
 class _ArenaMapPainter extends CustomPainter {
+  _ArenaMapPainter({required this.pulseValue, this.hotspots});
   final double pulseValue;
   final List<MatchHotspot>? hotspots;
-  _ArenaMapPainter({required this.pulseValue, this.hotspots});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -149,21 +150,21 @@ class _ArenaMapPainter extends CustomPainter {
   }
 
   void _drawWorldDots(Canvas canvas, Size size, Paint paint) {
-    const int rows = 20;
-    const int cols = 40;
-    final double cellW = size.width / cols;
-    final double cellH = size.height / rows;
+    const rows = 20;
+    const cols = 40;
+    final cellW = size.width / cols;
+    final cellH = size.height / rows;
 
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
-        bool isLand = false;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var isLand = false;
         if (r > 3 && r < 8 && c > 4 && c < 12) isLand = true; // Americas
         if (r >= 8 && r < 16 && c > 8 && c < 12) isLand = true;
         if (r > 3 && r < 14 && c > 18 && c < 24) isLand = true; // Europe/Africa
         if (r > 3 && r < 10 && c > 24 && c < 34) isLand = true; // Asia
         if (r > 13 && r < 17 && c > 30 && c < 36) isLand = true; // Aus
         if (isLand) {
-          canvas.drawCircle(Offset(c * cellW, r * cellH), 1.0, paint);
+          canvas.drawCircle(Offset(c * cellW, r * cellH), 1, paint);
         }
       }
     }
@@ -176,7 +177,6 @@ class _ArenaMapPainter extends CustomPainter {
 
     final sweepPaint = Paint()
       ..shader = SweepGradient(
-        center: Alignment.center,
         startAngle: angle - 0.5,
         endAngle: angle,
         colors: [Colors.transparent, AppColors.primary.withValues(alpha: 0.15)],
@@ -191,8 +191,8 @@ class _ArenaMapPainter extends CustomPainter {
   }
 
   void _drawPing(Canvas canvas, Offset pos, double heat) {
-    final double pingRadius = 40 * ((pulseValue * 2) % 1.0);
-    final double opacity = (1.0 - ((pulseValue * 2) % 1.0)).clamp(0.0, 1.0);
+    final pingRadius = 40 * ((pulseValue * 2) % 1.0);
+    final opacity = (1.0 - ((pulseValue * 2) % 1.0)).clamp(0.0, 1.0);
 
     final pingPaint = Paint()
       ..color = AppColors.primary.withValues(alpha: opacity * 0.3 * heat)

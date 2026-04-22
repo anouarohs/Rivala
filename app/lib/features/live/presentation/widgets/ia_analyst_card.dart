@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/live/data/ia_analyst_repository.dart';
 
 class IAAnalystCard extends ConsumerWidget {
-  const IAAnalystCard({super.key, required this.match});
+  const IAAnalystCard({required this.match, super.key});
   final RivalaMatch match;
 
   @override
@@ -19,7 +19,7 @@ class IAAnalystCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColors.surface2.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 1.0),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
         boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.05), blurRadius: 20)],
       ),
       child: Column(
@@ -59,7 +59,7 @@ class IAAnalystCard extends ConsumerWidget {
                 child: _MetricItem(
                   label: 'ia_analyst.win_prob'.tr(),
                   value: analysisAsync.when(
-                    data: (data) => '${(((data['win_probability_home'] as num? ?? 0.5) * 100).toStringAsFixed(0))}%',
+                    data: (data) => '${((data['win_probability_home'] as num? ?? 0.5) * 100).toStringAsFixed(0)}%',
                     loading: () => '--%',
                     error: (_, __) => 'N/A',
                   ),

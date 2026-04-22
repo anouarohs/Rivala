@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class TradingHistoryScreen extends ConsumerWidget {
   const TradingHistoryScreen({super.key});
@@ -51,18 +51,17 @@ class _TradeHistoryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final match = (trade['matches'] as Map<String, dynamic>?) ?? {};
-    final double buyPrice = double.tryParse(trade['avg_buy_price']?.toString() ?? '0') ?? 0;
-    final double sellPrice = double.tryParse(trade['closing_price']?.toString() ?? '0') ?? 0;
-    final double shares = double.tryParse(trade['shares_count']?.toString() ?? '0') ?? 0;
+    final buyPrice = double.tryParse(trade['avg_buy_price']?.toString() ?? '0') ?? 0;
+    final sellPrice = double.tryParse(trade['closing_price']?.toString() ?? '0') ?? 0;
+    final shares = double.tryParse(trade['shares_count']?.toString() ?? '0') ?? 0;
     
-    final double pnl = (sellPrice - buyPrice) * shares;
-    final bool isProfit = pnl >= 0;
+    final pnl = (sellPrice - buyPrice) * shares;
+    final isProfit = pnl >= 0;
     final date = DateTime.tryParse(trade['closed_at']?.toString() ?? '') ?? DateTime.now();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       child: ArenaCard(
-        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             Row(

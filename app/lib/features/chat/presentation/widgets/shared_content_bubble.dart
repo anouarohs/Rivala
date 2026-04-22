@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
-import 'package:rivala/core/models/chat_message.dart';
-import 'package:go_router/go_router.dart';
 
 class SharedContentBubble extends StatelessWidget {
   const SharedContentBubble({required this.message, super.key});
@@ -144,4 +144,3 @@ class _MiniStat extends StatelessWidget {
     );
   }
 }
-

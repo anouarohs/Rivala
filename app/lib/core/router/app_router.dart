@@ -1,48 +1,50 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/models/chat_room.dart';
-import 'package:rivala/features/auth/presentation/screens/login_screen.dart';
-import 'package:rivala/features/onboarding/presentation/screens/onboarding_language_screen.dart';
-import 'package:rivala/features/onboarding/presentation/screens/onboarding_country_screen.dart';
-import 'package:rivala/features/onboarding/presentation/screens/onboarding_club_screen.dart';
-import 'package:rivala/features/onboarding/presentation/screens/onboarding_username_screen.dart';
-import 'package:rivala/features/auth/presentation/screens/otp_verify_screen.dart';
-import 'package:rivala/features/home/presentation/screens/home_screen.dart';
-import 'package:rivala/features/chat/presentation/screens/rooms_screen.dart';
-import 'package:rivala/features/chat/presentation/screens/chat_room_screen.dart';
-import 'package:rivala/features/tipsters/presentation/screens/tipsters_screen.dart';
-import 'package:rivala/features/tipsters/presentation/screens/tipster_profile_screen.dart';
-import 'package:rivala/features/leaderboard/presentation/screens/leaderboard_screen.dart';
-import 'package:rivala/features/profile/presentation/screens/profile_screen.dart';
-import 'package:rivala/features/profile/presentation/screens/settings_screen.dart';
-import 'package:rivala/features/profile/presentation/screens/badges_screen.dart';
-import 'package:rivala/features/profile/presentation/screens/divisions_screen.dart';
-import 'package:rivala/features/profile/presentation/screens/avatar_shop_screen.dart';
-import 'package:rivala/features/missions/presentation/screens/missions_screen.dart';
-import 'package:rivala/features/missions/presentation/screens/shootout_screen.dart';
-import 'package:rivala/features/missions/presentation/screens/rival_wheel_screen.dart';
-import 'package:rivala/features/missions/presentation/screens/quiz_play_screen.dart';
-import 'package:rivala/features/store/presentation/screens/store_screen.dart';
-import 'package:rivala/features/inventory/presentation/screens/inventory_screen.dart';
-import 'package:rivala/features/live/presentation/screens/match_detail_screen.dart';
+import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
-import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
-import 'package:rivala/shared/widgets/arena_ticker.dart';
-import 'package:rivala/features/profile/data/economy_repository.dart';
 import 'package:rivala/core/services/sound_service.dart';
-import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
-import 'package:rivala/features/onboarding/presentation/screens/arena_splash_screen.dart';
+import 'package:rivala/features/admin/presentation/screens/admin_dashboard_screen.dart';
+import 'package:rivala/features/auth/presentation/screens/login_screen.dart';
+import 'package:rivala/features/auth/presentation/screens/otp_verify_screen.dart';
+import 'package:rivala/features/chat/presentation/screens/chat_room_screen.dart';
+import 'package:rivala/features/chat/presentation/screens/rooms_screen.dart';
+import 'package:rivala/features/chat/presentation/screens/voice_room_screen.dart';
+import 'package:rivala/features/home/presentation/screens/global_activity_screen.dart';
+import 'package:rivala/features/home/presentation/screens/home_screen.dart';
+import 'package:rivala/features/inventory/presentation/screens/inventory_screen.dart';
+import 'package:rivala/features/leaderboard/presentation/screens/hall_of_fame_screen.dart';
+import 'package:rivala/features/leaderboard/presentation/screens/leaderboard_screen.dart';
+import 'package:rivala/features/leaderboard/presentation/screens/tournament_hub_screen.dart';
+import 'package:rivala/features/live/presentation/screens/match_detail_screen.dart';
 import 'package:rivala/features/marketplace/presentation/screens/match_marketplace_screen.dart';
 import 'package:rivala/features/marketplace/presentation/screens/match_trade_detail_screen.dart';
-import 'package:rivala/core/models/match.dart';
-import 'package:rivala/features/leaderboard/presentation/screens/hall_of_fame_screen.dart';
-import 'package:rivala/features/leaderboard/presentation/screens/tournament_hub_screen.dart';
-import 'package:rivala/features/home/presentation/screens/global_activity_screen.dart';
-import 'package:rivala/features/chat/presentation/screens/voice_room_screen.dart';
 import 'package:rivala/features/marketplace/presentation/screens/trading_history_screen.dart';
-import 'package:rivala/features/admin/presentation/screens/admin_dashboard_screen.dart';
+import 'package:rivala/features/missions/presentation/screens/missions_screen.dart';
+import 'package:rivala/features/missions/presentation/screens/quiz_play_screen.dart';
+import 'package:rivala/features/missions/presentation/screens/rival_wheel_screen.dart';
+import 'package:rivala/features/missions/presentation/screens/shootout_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/arena_splash_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/onboarding_club_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/onboarding_country_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/onboarding_language_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/onboarding_username_screen.dart';
+import 'package:rivala/features/profile/data/economy_repository.dart';
+import 'package:rivala/features/profile/presentation/screens/avatar_shop_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/badges_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/divisions_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/profile_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/settings_screen.dart';
+import 'package:rivala/features/store/presentation/screens/store_screen.dart';
+import 'package:rivala/features/tipsters/presentation/screens/tipster_profile_screen.dart';
+import 'package:rivala/features/tipsters/presentation/screens/tipsters_screen.dart';
+import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
+import 'package:rivala/shared/widgets/arena_ticker.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
@@ -339,7 +341,7 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
 
     if (mounted && result['success'] == true) {
       // Sound & Visual Rewards UHD (P62-D)
-      ref.read(soundServiceProvider).playSuccess();
+      unawaited(ref.read(soundServiceProvider).playSuccess());
 
       FloatingRewardOverlay.show(
         context,
@@ -367,4 +369,3 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
     );
   }
 }
-

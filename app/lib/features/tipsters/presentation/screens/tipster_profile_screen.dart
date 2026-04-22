@@ -1,16 +1,17 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
-import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/features/tipsters/presentation/widgets/tipster_activity_heatmap.dart';
+import 'package:rivala/features/tipsters/presentation/widgets/tipster_profit_chart.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_share_sheet.dart';
-import '../widgets/tipster_profit_chart.dart';
-import '../widgets/tipster_activity_heatmap.dart';
 
 class TipsterProfileScreen extends ConsumerStatefulWidget {
   const TipsterProfileScreen({required this.userId, super.key});
@@ -174,7 +175,6 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
         children: [
           // 1. Profit Analysis
           ArenaCard(
-            padding: const EdgeInsets.all(20),
             borderColor: AppColors.primary.withValues(alpha: 0.2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,16 +199,15 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
           const SizedBox(height: 16),
           // 2. Consistency & Activity
           ArenaCard(
-            padding: const EdgeInsets.all(20),
             borderColor: Colors.blueAccent.withValues(alpha: 0.1),
-            child: Column(
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('CONSISTENCY HEATMAP', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5, fontFamily: 'JetBrainsMono')),
-                const SizedBox(height: 20),
-                const Center(child: TipsterActivityHeatmap()),
-                const SizedBox(height: 16),
-                const Row(
+                Text('CONSISTENCY HEATMAP', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5, fontFamily: 'JetBrainsMono')),
+                SizedBox(height: 20),
+                Center(child: TipsterActivityHeatmap()),
+                SizedBox(height: 16),
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Last activity: 2h ago', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontStyle: FontStyle.italic)),
@@ -291,7 +290,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
               style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
             ),
             const SizedBox(height: 8),
-            _WLDRow(history: 'WWLWWWWDWW'),
+            const _WLDRow(history: 'WWLWWWWDWW'),
           ],
         ),
       ),
@@ -370,4 +369,3 @@ class _WLDRow extends StatelessWidget {
 final tipsterProfileProvider = FutureProvider.family<TipsterProfile?, String>((ref, userId) {
   return ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId);
 });
-

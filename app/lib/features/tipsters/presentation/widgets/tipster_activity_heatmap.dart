@@ -7,7 +7,7 @@ class TipsterActivityHeatmap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Simulated activity for 28 days
-    final List<int> activity = [
+    final activity = <int>[
       2, 1, 0, 3, 4, 1, 0,
       1, 2, 2, 0, 1, 3, 2,
       0, 1, 4, 2, 1, 0, 3,

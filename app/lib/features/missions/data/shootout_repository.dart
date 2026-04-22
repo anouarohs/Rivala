@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ShootoutResult {
   ShootoutResult({
@@ -11,12 +11,6 @@ class ShootoutResult {
     required this.remainingFree,
   });
 
-  final String outcome; // 'goal', 'save', 'miss'
-  final int gkZone;
-  final int coinsWon;
-  final bool isPaid;
-  final int remainingFree;
-
   factory ShootoutResult.fromJson(Map<String, dynamic> json) {
     return ShootoutResult(
       outcome: json['outcome'] as String,
@@ -26,6 +20,12 @@ class ShootoutResult {
       remainingFree: json['remaining_free'] as int,
     );
   }
+
+  final String outcome; // 'goal', 'save', 'miss'
+  final int gkZone;
+  final int coinsWon;
+  final bool isPaid;
+  final int remainingFree;
 }
 
 class ShootoutStats {
@@ -35,10 +35,6 @@ class ShootoutStats {
     required this.totalGoalsLifetime,
   });
 
-  final int freeShotsToday;
-  final int totalShotsLifetime;
-  final int totalGoalsLifetime;
-
   factory ShootoutStats.fromJson(Map<String, dynamic> json) {
     return ShootoutStats(
       freeShotsToday: json['free_shots_today'] as int? ?? 0,
@@ -46,6 +42,10 @@ class ShootoutStats {
       totalGoalsLifetime: json['total_goals_lifetime'] as int? ?? 0,
     );
   }
+
+  final int freeShotsToday;
+  final int totalShotsLifetime;
+  final int totalGoalsLifetime;
 }
 
 class ShootoutRepository {
@@ -55,7 +55,7 @@ class ShootoutRepository {
   Future<ShootoutStats> getStats(String userId) async {
     final response = await _client
         .from('shootout_stats')
-        .select('*')
+        .select()
         .eq('user_id', userId)
         .maybeSingle();
     
@@ -66,7 +66,7 @@ class ShootoutRepository {
   Future<ShootoutResult> kick(int targetZone) async {
     final response = await _client.functions.invoke('shootout-engine', body: {
       'target_zone': targetZone,
-    });
+    },);
 
     if (response.status != 200) {
       throw Exception('Server error: ${response.data}');

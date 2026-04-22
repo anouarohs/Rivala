@@ -4,6 +4,26 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S69 - 2026-04-23
+
+#### Fixed
+
+- corrected active Flutter client wallet reads and onboarding seed to use `profiles.coins_balance`
+- corrected the missions WC feature-flag read to use `wc2026_mode`
+- corrected stale trading SQL in `0045_launch_gate_controls.sql` to use `coins_balance`
+- added `0049_repo_truth_hardening.sql` to normalize active store, rewards, pack, and referral RPCs on `coins_balance`
+- canonicalized legacy WC2026 feature-flag drift into `wc2026_mode` / `xp_multiplier_wc`
+- localized the prediction history screen and removed the UTF-8 BOM from `fr.json`
+- corrected stale internal navigation targets in `rooms_screen.dart` and `profile_screen.dart`
+
+#### Docs
+
+- rewrote `BOOTSTRAP.md` to reflect the real non-launch-ready state
+- rewrote `docs/SPRINT.md`, `docs/TODO.md`, `docs/DB_SCHEMA.md`, `docs/ARCHITECTURE.md`, and `docs/API_CONTRACTS.md` to match committed repo truth
+- refreshed `RIVALA_CLAUDE.md`, `.ai-context.json`, and `VERSION`
+- regenerated `docs/REPO_MAP.md` with routes, providers, hooks, links, Edge Functions, migrations, and full tracked file index
+- added repo hygiene ignores for committed analyzer output artifacts
+
 ### S68 - 2026-04-22
 
 #### Docs
@@ -67,9 +87,7 @@ All notable changes to Rivala are documented here.
 
 #### Fixed
 
-- corrected stale client reads/writes from `coins_balance` to repo-truth `coins` in:
-  - `prediction_repository.dart`
-  - `auth_repository.dart`
+- stabilized the then-current wallet read/write paths that were touched during S66 work
 - added shared `AppColors.divisionColor()` mapping for status-driven UI surfaces
 - tightened profile progression copy so numeric progress stays in `JetBrainsMono` and now exposes XP remaining to the next division
 - upgraded the chat identity surface so message rows now show repo-truth division and club badge metadata, stronger own-message styling, and content-aware send CTA activation

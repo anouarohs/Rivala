@@ -1,28 +1,57 @@
-# 🏆 Rivala — Project Bootstrap Complete (MVP 1.0.0 RELEASED)
+# RIVALA - Bootstrap Status
 
-## MENA-first Football Prediction Social Network
+Last updated: 2026-04-23
+Repo state: S69 repo-truth hardening
 
-The Rivala MVP is now **officially launched**. This monorepo contains the complete, feature-rich production codebase for the Flutter mobile application, the Supabase backend (43 tables, 14+ Edge Functions), and the marketing Next.js landing page.
+This file is not a launch announcement.
+It is the current bootstrap and delivery status for the real repo.
 
-## 🚀 Sprint Results (MVP Phase 1)
+## Current state
 
-| Sprint | Status | Milestone |
-| :--- | :--- | :--- |
-| P1-P11 | ✅ COMPLETE | Core MVP: Auth, Predictions, Chat, Economy, Missions, Quizzes, Referrals, Store |
-| P12 | ✅ COMPLETE | Final Polish, Premium Assets & Realtime Integrity |
-| P13 | ✅ COMPLETE | Localization Deep-Dive (AR/FR/EN) |
-| P14 | ✅ COMPLETE | Push Notification Service (FCM Integration) |
-| P15 | ✅ COMPLETE | Launch Prep & Production Verification |
-| P16 | ✅ COMPLETE | **OFFICIAL MVP LAUNCH** |
+Rivala is an active monorepo with:
 
-## 🏗️ Technical Architecture Highlights
+- `395` tracked files
+- `49` SQL migrations
+- `13` Supabase Edge Functions plus `_shared`
+- `38` Flutter screen files under `app/lib/features`
+- `8` App Router entries under `web/src/app`
 
-- **Frontend**: Flutter with Riverpod (State), GoRouter (Navigation), and premium UI (Glassmorphism, Dark Mode).
-- **Backend**: Supabase (PostgreSQL 16) with strict RLS policies, recursive CTEs for leaderboards, and SECURITY DEFINER RPCs for all atomic financial transactions.
-- **Edge Layer**: Deno Edge Functions for complex business logic (Prediction submission, Quiz validation, Moderation).
-- **Economy**: Virtual ledger-based coin system with "Rivala Protect" (10% loss cashback).
-- **Social**: Real-time chat with AI moderation, tipster marketplace with sponsored stands, and global activity feed.
+The repository is usable for ongoing product work, but it is not launch-ready yet.
 
-**Project Status**: **RELEASED v1.0.0 (MVP COMPLETE)**  
-**Last Build Signature**: `feat(P16): MVP LAUNCH COMPLETE - project ready for public deployment`  
-**Completion Date**: 2026-04-18
+## What is already in place
+
+- Flutter mobile app in `app/`
+- Next.js public web companion in `web/`
+- Supabase backend-as-code in `supabase/`
+- shared design tokens in `shared/tokens.json`
+- CI workflows on `main`
+- AR / FR / EN localization assets
+- public legal pages:
+  - `/privacy`
+  - `/terms`
+  - `/support`
+
+## What is still blocking launch
+
+- mobile IAP is not wired to real Apple / Google purchase flows yet
+- wallet / coin transaction history UI is still missing
+- release proof for Android and iOS is still missing
+- several repo-truth docs had drifted and need to be kept in sync with code
+
+## Runtime notes
+
+- source repo: `C:\\Users\\Anouar Ohsain\\Rivala`
+- Flutter runtime copy used in some validation passes: `C:\\Rivala\\app`
+- reason: Windows paths with spaces previously broke parts of the Flutter toolchain and native hook execution
+
+## Source of truth order
+
+When documents disagree:
+
+1. committed code and migrations
+2. `RIVALA_CLAUDE.md`
+3. `docs/SPRINT.md`
+4. `docs/TODO.md`
+5. older historical reports
+
+Any file claiming "released", "launch ready", or "production ready" without fresh validation in the same pass should be treated as stale.

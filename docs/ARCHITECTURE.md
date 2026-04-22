@@ -1,132 +1,113 @@
-# RIVALA - TECHNICAL ARCHITECTURE
+# RIVALA - Technical Architecture
 
-Last synced: 2026-04-22
-Repo state: post-S67, pre-full S68 closeout
+Last synced: 2026-04-23
+Repo state: S69 repo-truth hardening
 
 ## Stack
 
 - Mobile: Flutter 3.x, Riverpod, go_router, easy_localization
-- Backend: Supabase (PostgreSQL, Auth, Realtime, Edge Functions in Deno)
+- Backend: Supabase PostgreSQL, Auth, Realtime, Storage, Edge Functions in Deno
 - Web: Next.js 14 App Router
 - CI: GitHub Actions on `main`
 
-## Monorepo Layout
+## Monorepo layout
 
 ```text
 rivala/
 |- app/        Flutter mobile app
-|- supabase/   Migrations, SQL, Edge Functions
-|- web/        Public web companion and checkout flows
-|- docs/       Product, release, and technical documentation
+|- web/        public web companion and checkout surface
+|- supabase/   migrations, SQL, Edge Functions
+|- docs/       technical, release, and product docs
+|- scripts/    bootstrap and validation helpers
+|- shared/     design tokens
 ```
 
-## Mobile App
+## Mobile architecture
 
-### Entry Point
+### Entry and boot
 
-`app/lib/main.dart`
+Primary entry point: `app/lib/main.dart`
 
-Boot sequence:
+Boot sequence includes:
 
-1. `WidgetsFlutterBinding.ensureInitialized()`
-2. `EasyLocalization.ensureInitialized()`
-3. Firebase init attempt with guarded fallback
-4. `Supabase.initialize()`
-5. `SharedPreferences.getInstance()`
-6. `ProviderScope` + `MaterialApp.router`
+1. Flutter bindings
+2. localization init
+3. guarded Firebase init
+4. Supabase init
+5. shared preferences init
+6. `ProviderScope`
+7. `MaterialApp.router`
 
 ### Routing
 
-`app/lib/core/router/app_router.dart`
+Router source: `app/lib/core/router/app_router.dart`
 
-Primary flow:
+Primary top-level routes:
 
-1. `/splash`
-2. `/login`
-3. `/login/otp`
-4. `/onboarding`
-5. Shell app routes after auth
+- `/splash`
+- `/login`
+- `/login/otp`
+- `/onboarding`
+- `/hall-of-fame`
+- `/tournament-hub`
+- `/global-activity`
+- `/notifications`
+- `/admin`
+- `/marketplace/match`
 
 Shell tabs:
 
-- `/` -> `HomeScreen`
-- `/explore` -> `TipstersScreen`
-- `/missions` -> `MissionsScreen`
-- `/chat` -> `RoomsScreen`
-- `/profile` -> `ProfileScreen`
+- `/` -> Home
+- `/explore` -> Tipsters
+- `/missions` -> Missions
+- `/chat` -> Rooms
+- `/profile` -> Profile
 
-Deep routes currently wired:
+Important nested routes:
 
 - `/match/:id`
-- `/chat/room/:id`
-- `/chat/room/:id/voice`
 - `/explore/tipster/:id`
-- `/leaderboard`
-- `/tournament-hub`
-- `/hall-of-fame`
-- `/global-activity`
+- `/missions/quiz/:id`
 - `/missions/shootout`
 - `/missions/wheel`
-- `/missions/quiz/:id`
-- `/profile/store`
-- `/profile/inventory`
-- `/profile/badges`
-- `/profile/divisions`
+- `/chat/room/:id`
+- `/chat/room/:id/voice`
 - `/profile/settings`
+- `/profile/badges`
+- `/profile/store`
+- `/profile/picks`
+- `/profile/inventory`
+- `/profile/divisions`
 - `/profile/avatar-shop`
-- `/marketplace/match`
-- `/marketplace/match/history`
-- `/marketplace/match/:id`
-- `/admin`
 
-### Feature Modules
+### State model
 
-`app/lib/features/`
+The app does not use `flutter_hooks`.
+State is primarily driven by Riverpod providers, not hook widgets.
 
-- `auth` -> email OTP flow, auth state, onboarding handoff
-- `onboarding` -> language, country, club, username
-- `home` -> live cards, activity, discovery
-- `live` -> match detail, stats, commentary, IA analyst card
-- `predict` -> prediction sheet and submit flow
-- `chat` -> rooms, room detail, voice room, shared content bubble
-- `tipsters` -> discovery, follow, profile, metrics widgets
-- `leaderboard` -> rankings, tournament hub, hall of fame
-- `missions` -> daily loop, shootout, wheel, quiz
-- `store` -> coin packs and premium surfaces
-- `inventory` -> unlocked items
-- `profile` -> profile, divisions, badges, avatar shop
-- `stands` -> sponsored placements and slots
-- `marketplace` -> match trading surfaces
-- `admin` -> moderation and operator surfaces
+Active provider families include:
 
-### Shared UI
+- auth/session providers
+- profile and coin-balance streams
+- notifications stream and unread count
+- matches and live match streams
+- prediction submit notifier and history provider
+- chat room notifiers and realtime streams
+- tipster discovery and leaderboard providers
+- missions, quizzes, wheel, and shootout providers
 
-`app/lib/shared/widgets/`
-
-Key shared widgets:
-
-- `ArenaScaffold`
-- `ArenaCard`
-- `ArenaBottomNav`
-- `ArenaTicker`
-- `DivisionBadgeWidget`
-- `StatCard`
-- `EmptyStateWidget`
-- `FloatingRewardOverlay`
-- `GoalPostIcon`
-- `FootballFieldPattern`
-
-## Backend
+## Backend architecture
 
 ### Database
 
-- PostgreSQL via Supabase
-- `45` migration files currently present
-- RLS is enabled on user-facing data tables
+- `49` committed migrations
+- `coins_balance` is the repo-truth profile wallet column
+- `recent_form` is present via `0047_recent_form.sql`
+- `prediction_rate_limits` exists via `0046_rate_limits.sql`
 
 ### Edge Functions
 
-`13` Edge Functions plus `_shared` utilities:
+Confirmed runtime functions:
 
 - `archive-match-room`
 - `compute-rival-alerts`
@@ -142,64 +123,46 @@ Key shared widgets:
 - `sync-live-scores`
 - `wheel-engine`
 
-### Core Runtime Flows
+### Core flows
 
 Prediction flow:
 
-1. User opens prediction sheet
-2. App calls `submit-prediction`
-3. Backend validates auth, match lock, and funds
-4. DB writes prediction + coin ledger
-5. Settlement later runs through `settle-predictions`
+1. app opens prediction sheet
+2. app calls `submit-prediction`
+3. backend validates auth, lock window, and funds
+4. database writes prediction and ledger side effects
+5. `settle-predictions` later settles completed matches
 
-Match/community flow:
+Commerce flow:
 
-1. Fixture sync writes `matches`
-2. Match rooms are created or archived by Edge Functions
-3. Chat and live data update through Supabase Realtime
+1. public web `/boost` creates a checkout session via `/api/checkout`
+2. Stripe webhook validates signature
+3. server-side booking activation occurs after checkout completion
 
-Revenue flow:
+Notification flow:
 
-1. Web checkout creates Stripe checkout session
-2. Webhook validates signature
-3. User tier or purchase effect is applied server-side
+1. app stores FCM tokens
+2. backend sends localized payloads via `send-push-notification`
+3. app stores and renders in-app notifications via realtime
 
-## Localization
+## Web architecture
 
-Supported locales:
+App Router entries currently present:
 
-- `fr` -> primary product language
-- `ar` -> RTL support
-- `en` -> fallback locale
+- `/`
+- `/boost`
+- `/privacy`
+- `/terms`
+- `/support`
+- `/api/checkout`
+- `layout.tsx`
+- `sitemap.ts`
 
-Translation assets live in:
+The only active React hook-heavy page in the public web app is `/boost`.
+The landing and legal pages are mostly static content plus motion.
 
-- `app/assets/translations/fr.json`
-- `app/assets/translations/ar.json`
-- `app/assets/translations/en.json`
+## Known open gaps
 
-## Design Constraints
-
-Brand constants used across app and web:
-
-- Background: `#050E12`
-- Primary: `#14E7B8`
-- Secondary: `#1FD5FF`
-- Surface: `#071018`
-- Surface 2: `#0D1924`
-
-Typography rules:
-
-- `SpaceGrotesk` -> headers and CTA surfaces
-- `JetBrainsMono` -> all numeric surfaces
-- `Inter` -> body copy
-
-## Known S68 Gaps
-
-These are intentionally tracked as active work, not architecture truth:
-
-- Apple Sign In is not fully wired yet
-- Android release signing still needs final hardening
-- `recent_form` persistence is not yet part of the confirmed schema
-- submit-prediction rate limiting is being hardened during S68
-
+- real mobile IAP flow is not wired yet
+- wallet / transaction history UI is still missing
+- some historical archived docs still describe old sprint or schema truth

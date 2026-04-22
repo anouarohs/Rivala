@@ -1,0 +1,1015 @@
+# Rivala Repo Map
+
+Generated: 2026-04-23
+Repo root: C:/Users/Anouar Ohsain/Rivala
+
+## Snapshot
+- tracked files: 395
+- Flutter tracked files: 233
+- web tracked files: 19
+- Supabase tracked files: 68
+- docs tracked files: 15
+- Dart files under app/lib: 137
+- Flutter Screen classes: 38
+- migrations: 49
+- Edge Functions: 13 plus _shared
+
+## Top-level tracked structure
+- .ai-context.json
+- .codex
+- .env.example
+- .gitattributes
+- .github
+- .gitignore
+- .kiro
+- .vscode
+- app
+- BOOTSTRAP.md
+- docs
+- README.md
+- RIVALA_CLAUDE.md
+- scripts
+- shared
+- stitch
+- supabase
+- VERSION
+- web
+
+## Flutter feature map
+### admin
+- file count: 3
+- app\lib\features\admin\data\admin_repository.dart
+- app\lib\features\admin\data\moderation_repository.dart
+- app\lib\features\admin\presentation\screens\admin_dashboard_screen.dart
+
+### auth
+- file count: 5
+- app\lib\features\auth\data\auth_notifier.dart
+- app\lib\features\auth\data\auth_repository.dart
+- app\lib\features\auth\presentation\screens\login_screen.dart
+- app\lib\features\auth\presentation\screens\otp_verify_screen.dart
+- app\lib\features\auth\presentation\widgets\rivala_logo.dart
+
+### chat
+- file count: 8
+- app\lib\features\chat\data\chat_repository.dart
+- app\lib\features\chat\data\voice_provider.dart
+- app\lib\features\chat\presentation\screens\chat_room_screen.dart
+- app\lib\features\chat\presentation\screens\rooms_screen.dart
+- app\lib\features\chat\presentation\screens\voice_room_screen.dart
+- app\lib\features\chat\presentation\widgets\emoji_rain_effect.dart
+- app\lib\features\chat\presentation\widgets\shared_content_bubble.dart
+- app\lib\features\chat\presentation\widgets\voice_room_action.dart
+
+### home
+- file count: 7
+- app\lib\features\home\data\arena_pulse_provider.dart
+- app\lib\features\home\data\matches_repository.dart
+- app\lib\features\home\presentation\screens\global_activity_screen.dart
+- app\lib\features\home\presentation\screens\home_screen.dart
+- app\lib\features\home\presentation\widgets\activity_feed.dart
+- app\lib\features\home\presentation\widgets\match_card.dart
+- app\lib\features\home\presentation\widgets\section_header.dart
+
+### inventory
+- file count: 1
+- app\lib\features\inventory\presentation\screens\inventory_screen.dart
+
+### leaderboard
+- file count: 6
+- app\lib\features\leaderboard\presentation\screens\hall_of_fame_screen.dart
+- app\lib\features\leaderboard\presentation\screens\leaderboard_screen.dart
+- app\lib\features\leaderboard\presentation\screens\tournament_hub_screen.dart
+- app\lib\features\leaderboard\presentation\widgets\arena_cup_reward_dialog.dart
+- app\lib\features\leaderboard\presentation\widgets\arena_podium_widget.dart
+- app\lib\features\leaderboard\presentation\widgets\tournament_banner.dart
+
+### live
+- file count: 10
+- app\lib\features\live\data\ia_analyst_repository.dart
+- app\lib\features\live\data\match_events_repository.dart
+- app\lib\features\live\data\match_stats_repository.dart
+- app\lib\features\live\presentation\screens\global_activity_screen.dart
+- app\lib\features\live\presentation\screens\match_detail_screen.dart
+- app\lib\features\live\presentation\widgets\arena_stats_viz.dart
+- app\lib\features\live\presentation\widgets\ia_analyst_card.dart
+- app\lib\features\live\presentation\widgets\match_commentary_widget.dart
+- app\lib\features\live\presentation\widgets\match_h2h_widget.dart
+- app\lib\features\live\presentation\widgets\match_timeline_widget.dart
+
+### marketplace
+- file count: 4
+- app\lib\features\marketplace\data\marketplace_repository.dart
+- app\lib\features\marketplace\presentation\screens\match_marketplace_screen.dart
+- app\lib\features\marketplace\presentation\screens\match_trade_detail_screen.dart
+- app\lib\features\marketplace\presentation\screens\trading_history_screen.dart
+
+### missions
+- file count: 7
+- app\lib\features\missions\data\missions_repository.dart
+- app\lib\features\missions\data\shootout_repository.dart
+- app\lib\features\missions\data\wheel_repository.dart
+- app\lib\features\missions\presentation\screens\missions_screen.dart
+- app\lib\features\missions\presentation\screens\quiz_play_screen.dart
+- app\lib\features\missions\presentation\screens\rival_wheel_screen.dart
+- app\lib\features\missions\presentation\screens\shootout_screen.dart
+
+### notifications
+- file count: 1
+- app\lib\features\notifications\presentation\screens\notifications_screen.dart
+
+### onboarding
+- file count: 8
+- app\lib\features\onboarding\data\onboarding_repository.dart
+- app\lib\features\onboarding\presentation\providers\onboarding_state.dart
+- app\lib\features\onboarding\presentation\screens\arena_splash_screen.dart
+- app\lib\features\onboarding\presentation\screens\onboarding_club_screen.dart
+- app\lib\features\onboarding\presentation\screens\onboarding_country_screen.dart
+- app\lib\features\onboarding\presentation\screens\onboarding_language_screen.dart
+- app\lib\features\onboarding\presentation\screens\onboarding_username_screen.dart
+- app\lib\features\onboarding\presentation\widgets\onboarding_stage_scaffold.dart
+
+### predict
+- file count: 2
+- app\lib\features\predict\data\prediction_repository.dart
+- app\lib\features\predict\presentation\widgets\prediction_sheet.dart
+
+### profile
+- file count: 15
+- app\lib\features\profile\data\avatar_repository.dart
+- app\lib\features\profile\data\badges_repository.dart
+- app\lib\features\profile\data\economy_repository.dart
+- app\lib\features\profile\data\profile_local_repository.dart
+- app\lib\features\profile\presentation\screens\arena_marketplace_screen.dart
+- app\lib\features\profile\presentation\screens\avatar_shop_screen.dart
+- app\lib\features\profile\presentation\screens\avatar_showcase_screen.dart
+- app\lib\features\profile\presentation\screens\badges_screen.dart
+- app\lib\features\profile\presentation\screens\divisions_screen.dart
+- app\lib\features\profile\presentation\screens\prediction_history_screen.dart
+- app\lib\features\profile\presentation\screens\profile_screen.dart
+- app\lib\features\profile\presentation\screens\settings_screen.dart
+- app\lib\features\profile\presentation\widgets\elite_member_card.dart
+- app\lib\features\profile\presentation\widgets\pack_opening_dialog.dart
+- app\lib\features\profile\presentation\widgets\referral_card.dart
+
+### stands
+- file count: 3
+- app\lib\features\stands\data\stand_repository.dart
+- app\lib\features\stands\presentation\widgets\social_links_bottom_sheet.dart
+- app\lib\features\stands\presentation\widgets\stand_widgets.dart
+
+### store
+- file count: 4
+- app\lib\features\store\data\store_repository.dart
+- app\lib\features\store\presentation\screens\store_screen.dart
+- app\lib\features\store\presentation\widgets\booster_selector.dart
+- app\lib\features\store\presentation\widgets\store_pack_opening_dialog.dart
+
+### tipsters
+- file count: 8
+- app\lib\features\tipsters\data\tipster_repository.dart
+- app\lib\features\tipsters\presentation\screens\tipster_profile_screen.dart
+- app\lib\features\tipsters\presentation\screens\tipsters_screen.dart
+- app\lib\features\tipsters\presentation\widgets\follow_button.dart
+- app\lib\features\tipsters\presentation\widgets\tipster_activity_heatmap.dart
+- app\lib\features\tipsters\presentation\widgets\tipster_card.dart
+- app\lib\features\tipsters\presentation\widgets\tipster_profit_chart.dart
+- app\lib\features\tipsters\utils\performance_utils.dart
+
+## Flutter core map
+- app\lib\core\constants\app_constants.dart
+- app\lib\core\errors\app_exception.dart
+- app\lib\core\models\chat_message.dart
+- app\lib\core\models\chat_room.dart
+- app\lib\core\models\match.dart
+- app\lib\core\models\match_commentary.dart
+- app\lib\core\models\match_event.dart
+- app\lib\core\models\match_h2h.dart
+- app\lib\core\models\match_hotspot.dart
+- app\lib\core\models\prediction.dart
+- app\lib\core\models\tipster_profile.dart
+- app\lib\core\providers\profile_provider.dart
+- app\lib\core\providers\supabase_provider.dart
+- app\lib\core\router\app_router.dart
+- app\lib\core\services\app_health_service.dart
+- app\lib\core\services\audio_service.dart
+- app\lib\core\services\ia_service.dart
+- app\lib\core\services\notification_service.dart
+- app\lib\core\services\sound_service.dart
+- app\lib\core\theme\app_colors.dart
+- app\lib\core\theme\app_theme.dart
+- app\lib\core\utils\localization_ext.dart
+- app\lib\core\utils\logger.dart
+- app\lib\core\utils\performance_utils.dart
+
+## Shared widgets
+- app\lib\shared\widgets\arena_badge_card.dart
+- app\lib\shared\widgets\arena_bottom_nav.dart
+- app\lib\shared\widgets\arena_card.dart
+- app\lib\shared\widgets\arena_map_widget.dart
+- app\lib\shared\widgets\arena_scaffold.dart
+- app\lib\shared\widgets\arena_share_sheet.dart
+- app\lib\shared\widgets\arena_streak_banner.dart
+- app\lib\shared\widgets\arena_ticker.dart
+- app\lib\shared\widgets\coin_balance_chip.dart
+- app\lib\shared\widgets\division_badge_widget.dart
+- app\lib\shared\widgets\empty_state_widget.dart
+- app\lib\shared\widgets\floating_reward_overlay.dart
+- app\lib\shared\widgets\football_field_pattern.dart
+- app\lib\shared\widgets\global_arena_hud.dart
+- app\lib\shared\widgets\goal_post_icon.dart
+- app\lib\shared\widgets\native_ad_card.dart
+- app\lib\shared\widgets\pulse_ripple.dart
+- app\lib\shared\widgets\rivala_avatar.dart
+- app\lib\shared\widgets\shimmer_card.dart
+- app\lib\shared\widgets\stat_card.dart
+
+## Canonical Flutter routes
+- /splash -> ArenaSplashScreen
+- /hall-of-fame -> HallOfFameScreen
+- /tournament-hub -> TournamentHubScreen
+- /global-activity -> GlobalActivityScreen
+- /notifications -> NotificationsScreen
+- /admin -> AdminDashboardScreen
+- /marketplace/match -> MatchMarketplaceScreen
+- /marketplace/match/history -> TradingHistoryScreen
+- /marketplace/match/:id -> MatchTradeDetailScreen
+- /login -> LoginScreen
+- /login/otp -> OtpVerifyScreen
+- /onboarding -> OnboardingLanguageScreen
+- /onboarding/country -> OnboardingCountryScreen
+- /onboarding/club -> OnboardingClubScreen
+- /onboarding/username -> OnboardingUsernameScreen
+- /leaderboard -> LeaderboardScreen
+- / -> HomeScreen
+- /match/:id -> MatchDetailScreen
+- /explore -> TipstersScreen
+- /explore/tipster/:id -> TipsterProfileScreen
+- /missions -> MissionsScreen
+- /missions/quiz/:id -> QuizPlayScreen
+- /missions/shootout -> ShootoutScreen
+- /missions/wheel -> RivalWheelScreen
+- /chat -> RoomsScreen
+- /chat/room/:id -> ChatRoomScreen
+- /chat/room/:id/voice -> VoiceRoomScreen
+- /profile -> ProfileScreen
+- /profile/user/:id -> PublicProfileScreen
+- /profile/settings -> SettingsScreen
+- /profile/badges -> BadgesScreen
+- /profile/store -> StoreScreen
+- /profile/picks -> PredictionHistoryScreen
+- /profile/inventory -> InventoryScreen
+- /profile/divisions -> DivisionsScreen
+- /profile/avatar-shop -> AvatarShopScreen
+
+## Internal navigation callsites
+- repo-truth fixes made in this pass:
+- /chat/${room.id} -> /chat/room/${room.id} in rooms_screen.dart
+- /store shortcuts -> /profile/avatar-shop and /profile/inventory in profile_screen.dart
+- app\lib\shared\widgets\coin_balance_chip.dart:17:      onTap: () => context.push('/profile/store'),
+- app\lib\features\chat\presentation\widgets\voice_room_action.dart:22:      onTap: voiceEnabled ? () => context.push('/chat/room/$roomId/voice') : null,
+- app\lib\features\chat\presentation\widgets\shared_content_bubble.dart:37:           if (matchId != null) context.push('/marketplace/match/$matchId');
+- app\lib\features\chat\presentation\widgets\shared_content_bubble.dart:97:           if (matchId != null) context.push('/match/$matchId');
+- app\lib\features\leaderboard\presentation\widgets\tournament_banner.dart:76:      onTap: () => context.push('/tournament-hub'),
+- app\lib\features\chat\presentation\screens\rooms_screen.dart:160:          context.push('/chat/room/${room.id}', extra: room);
+- app\lib\features\home\presentation\screens\home_screen.dart:99:                onTap: () => context.push('/missions'),
+- app\lib\features\home\presentation\screens\home_screen.dart:196:    context.push('/match/$matchId');
+- app\lib\features\home\presentation\screens\home_screen.dart:343:                onTap: () => context.push('/notifications'),
+- app\lib\features\home\presentation\screens\home_screen.dart:468:      onTap: () => context.push('/profile/store'),
+- app\lib\features\home\presentation\screens\home_screen.dart:713:              onPressed: () => context.push('/match/${heroMatch.id}'),
+- app\lib\features\home\presentation\screens\home_screen.dart:757:          onAction: () => context.push('/explore'),
+- app\lib\features\home\presentation\screens\home_screen.dart:806:                      onTap: () => context.push(
+- app\lib\features\home\presentation\screens\home_screen.dart:853:          onAction: () => context.push('/chat'),
+- app\lib\features\home\presentation\screens\home_screen.dart:921:      onTap: () => context.push('/chat/room/${room.id}', extra: room),
+- app\lib\features\home\presentation\screens\home_screen.dart:996:                onTap: () => context.push('/global-activity'),
+- app\lib\features\home\presentation\screens\home_screen.dart:1237:              onTap: () => context.push('/missions/shootout'),
+- app\lib\features\home\presentation\screens\home_screen.dart:1247:              onTap: () => context.push('/missions/wheel'),
+- app\lib\features\tipsters\presentation\widgets\tipster_card.dart:32:          () => context.push(
+- app\lib\features\leaderboard\presentation\screens\leaderboard_screen.dart:70:                  onPressed: () => context.push('/hall-of-fame'),
+- app\lib\features\missions\presentation\screens\missions_screen.dart:597:          : () => context.push('/missions/quiz/${quiz['id']}', extra: quiz),
+- app\lib\features\marketplace\presentation\screens\match_marketplace_screen.dart:39:            onPressed: () => context.push('/marketplace/match/history'),
+- app\lib\features\marketplace\presentation\screens\match_marketplace_screen.dart:154:        onTap: () => context.push('/marketplace/match/${match.id}', extra: match),
+- app\lib\features\auth\presentation\screens\login_screen.dart:46:        context.push('/login/otp', extra: _emailController.text.trim());
+- app\lib\features\onboarding\presentation\screens\arena_splash_screen.dart:48:    if (canEnter) context.go('/login');
+- app\lib\features\onboarding\presentation\screens\onboarding_club_screen.dart:54:                context.push('/onboarding/username');
+- app\lib\features\onboarding\presentation\screens\onboarding_club_screen.dart:73:                context.push('/onboarding/username');
+- app\lib\features\onboarding\presentation\screens\onboarding_country_screen.dart:81:                context.push('/onboarding/club');
+- app\lib\features\onboarding\presentation\screens\onboarding_username_screen.dart:146:      context.go('/');
+- app\lib\features\onboarding\presentation\screens\onboarding_language_screen.dart:50:                context.push('/onboarding/country');
+- app\lib\features\notifications\presentation\screens\notifications_screen.dart:196:      context.push('/match/$matchId');
+- app\lib\features\notifications\presentation\screens\notifications_screen.dart:202:      context.push('/chat/room/$roomId');
+- app\lib\features\notifications\presentation\screens\notifications_screen.dart:208:      context.push('/explore/tipster/$tipsterId');
+- app\lib\features\stands\presentation\widgets\social_links_bottom_sheet.dart:101:                      context.push(
+- app\lib\features\inventory\presentation\screens\inventory_screen.dart:41:                    onPressed: () => context.pushReplacement('/profile/store'), 
+- app\lib\features\profile\presentation\screens\prediction_history_screen.dart:101:      onTap: matchId == null ? null : () => context.push('/match/$matchId'),
+- app\lib\features\profile\presentation\screens\profile_screen.dart:176:            onPressed: () => context.push('/profile/settings'),
+- app\lib\features\profile\presentation\screens\profile_screen.dart:565:          onTap: () => context.push('/leaderboard'),
+- app\lib\features\profile\presentation\screens\profile_screen.dart:571:          onTap: () => context.push('/missions'),
+- app\lib\features\profile\presentation\screens\profile_screen.dart:576:          onTap: () => context.push('/profile/picks'),
+- app\lib\features\profile\presentation\screens\profile_screen.dart:581:          onTap: () => context.push('/profile/avatar-shop'),
+- app\lib\features\profile\presentation\screens\profile_screen.dart:587:          onTap: () => context.push('/profile/inventory'),
+
+## Provider and state index
+- Flutter uses Riverpod providers and no flutter_hooks usage was confirmed in app/lib.
+- app\lib\core\router\app_router.dart:51:final routerProvider = Provider<GoRouter>((ref) {
+- app\lib\core\services\sound_service.dart:52:final soundServiceProvider = Provider<SoundService>((ref) {
+- app\lib\core\providers\supabase_provider.dart:6:final supabaseClientProvider = Provider<SupabaseClient>((ref) {
+- app\lib\core\providers\supabase_provider.dart:16:final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+- app\lib\core\providers\supabase_provider.dart:20:final supabaseSessionProvider = StreamProvider<Session?>((ref) {
+- app\lib\core\providers\supabase_provider.dart:28:final authStateProvider = StreamProvider<AuthState>((ref) {
+- app\lib\core\providers\supabase_provider.dart:32:final isGlobalSyncActiveProvider = Provider<bool>((ref) {
+- app\lib\core\providers\supabase_provider.dart:36:final currentUserProvider = Provider<User?>((ref) {
+- app\lib\core\providers\supabase_provider.dart:40:final currentUserIdProvider = Provider<String?>((ref) {
+- app\lib\core\providers\supabase_provider.dart:44:final isAuthenticatedProvider = Provider<bool>((ref) {
+- app\lib\core\providers\supabase_provider.dart:48:final coinBalanceProvider = StreamProvider<int>((ref) {
+- app\lib\core\providers\supabase_provider.dart:64:final watchCoinBalanceProvider = coinBalanceProvider;
+- app\lib\core\providers\supabase_provider.dart:66:final notificationsStreamProvider =
+- app\lib\core\providers\supabase_provider.dart:89:final unreadNotificationsCountProvider = Provider<int>((ref) {
+- app\lib\core\providers\supabase_provider.dart:95:final livePicksCountProvider = FutureProvider<int>((ref) async {
+- app\lib\core\providers\supabase_provider.dart:118:final featureFlagProvider =
+- app\lib\core\providers\supabase_provider.dart:137:final currentProfileStreamProvider =
+- app\lib\core\services\notification_service.dart:75:final notificationServiceProvider = Provider<NotificationService>((ref) {
+- app\lib\core\providers\profile_provider.dart:4:final currentUserProfileProvider = StreamProvider<Map<String, dynamic>?>((ref) {
+- app\lib\core\services\ia_service.dart:83:final iaServiceProvider = Provider<IAService>((ref) {
+- app\lib\core\services\audio_service.dart:77:final audioServiceProvider = Provider<AudioService>((ref) {
+- app\lib\core\services\app_health_service.dart:77:final appHealthProvider =
+- app\lib\features\admin\data\moderation_repository.dart:56:final moderationRepositoryProvider = Provider<ModerationRepository>((ref) {
+- app\lib\features\admin\data\moderation_repository.dart:60:final pendingReportsProvider =
+- app\lib\features\admin\data\moderation_repository.dart:65:final isAdminProvider = FutureProvider<bool>((ref) {
+- app\lib\features\admin\data\admin_repository.dart:28:final adminRepositoryProvider = Provider<AdminRepository>((ref) {
+- app\lib\features\auth\data\auth_repository.dart:111:final authRepositoryProvider = Provider<AuthRepository>((ref) {
+- app\lib\features\auth\data\auth_notifier.dart:102:final authNotifierProvider =
+- app\lib\features\home\data\matches_repository.dart:141:final matchesRepositoryProvider = Provider<MatchesRepository>((ref) {
+- app\lib\features\home\data\matches_repository.dart:145:final upcomingMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
+- app\lib\features\home\data\matches_repository.dart:149:final liveMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
+- app\lib\features\home\data\matches_repository.dart:153:final matchByIdProvider = FutureProvider.family<RivalaMatch?, String>((ref, id) {
+- app\lib\features\home\data\matches_repository.dart:158:final watchMatchProvider = StreamProvider.family<RivalaMatch, String>((ref, matchId) {
+- app\lib\features\home\data\matches_repository.dart:163:final watchLiveMatchesProvider = StreamProvider<List<RivalaMatch>>((ref) {
+- app\lib\features\home\data\matches_repository.dart:167:final matchH2HProvider = FutureProvider.family<MatchH2H, String>((ref, matchId) {
+- app\lib\features\home\data\matches_repository.dart:171:final matchCommentaryProvider = FutureProvider.family<List<MatchCommentary>, String>((ref, matchId) async {
+- app\lib\features\live\data\match_stats_repository.dart:49:final matchStatsRepositoryProvider = Provider<MatchStatsRepository>((ref) {
+- app\lib\features\live\data\match_stats_repository.dart:53:final matchStatsProvider = FutureProvider.family<MatchStats, String>((ref, matchId) {
+- app\lib\features\live\data\match_events_repository.dart:52:final matchEventsRepositoryProvider = Provider<MatchEventsRepository>((ref) {
+- app\lib\features\live\data\match_events_repository.dart:56:final matchEventsProvider = FutureProvider.family<List<MatchEvent>, String>((ref, matchId) {
+- app\lib\features\home\data\arena_pulse_provider.dart:15:final arenaPulseProvider = Provider<List<ArenaPulseEvent>>((ref) {
+- app\lib\features\home\presentation\widgets\activity_feed.dart:9:final activityFeedProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
+- app\lib\features\live\data\ia_analyst_repository.dart:28:final iaAnalystRepositoryProvider = Provider<IAAnalystRepository>((ref) {
+- app\lib\features\live\data\ia_analyst_repository.dart:34:final iaAnalysisProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, matchId) {
+- app\lib\features\leaderboard\presentation\widgets\tournament_banner.dart:11:final tournamentEndDateProvider = FutureProvider<DateTime?>((ref) async {
+- app\lib\features\home\presentation\screens\home_screen.dart:30:final countryWarProvider =
+- app\lib\features\missions\data\wheel_repository.dart:74:final wheelRepositoryProvider = Provider<WheelRepository>((ref) {
+- app\lib\features\missions\data\wheel_repository.dart:78:final wheelEligibilityProvider = FutureProvider.family<WheelEligibility, String>((ref, userId) {
+- app\lib\features\missions\data\shootout_repository.dart:79:final shootoutRepositoryProvider = Provider<ShootoutRepository>((ref) {
+- app\lib\features\missions\data\shootout_repository.dart:83:final shootoutStatsProvider = FutureProvider.family<ShootoutStats, String>((ref, userId) {
+- app\lib\features\predict\data\prediction_repository.dart:162:final predictionRepositoryProvider = Provider<PredictionRepository>((ref) {
+- app\lib\features\predict\data\prediction_repository.dart:167:final myPicksForMatchProvider =
+- app\lib\features\predict\data\prediction_repository.dart:172:final myPredictionHistoryProvider =
+- app\lib\features\predict\data\prediction_repository.dart:178:final predictionCoinBalanceProvider = FutureProvider<int>((ref) {
+- app\lib\features\predict\data\prediction_repository.dart:247:final predictionSubmitProvider = StateNotifierProvider.autoDispose<
+- app\lib\features\marketplace\data\marketplace_repository.dart:5:final marketplaceRepositoryProvider = Provider<MarketplaceRepository>(MarketplaceRepository.new);
+- app\lib\features\marketplace\data\marketplace_repository.dart:95:final userPositionProvider = FutureProvider.family<Map<String, dynamic>?, String>((ref, matchId) {
+- app\lib\features\marketplace\data\marketplace_repository.dart:99:final marketDepthProvider = FutureProvider.family<List<Map<String, dynamic>>, String>((ref, matchId) {
+- app\lib\features\marketplace\data\marketplace_repository.dart:103:final tradeHistoryProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+- app\lib\features\marketplace\data\marketplace_repository.dart:107:final tradeableMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
+- app\lib\features\chat\data\chat_repository.dart:440:final chatRepositoryProvider = Provider<ChatRepository>((ref) {
+- app\lib\features\chat\data\chat_repository.dart:445:final permanentRoomsProvider = FutureProvider<List<ChatRoom>>((ref) {
+- app\lib\features\chat\data\chat_repository.dart:450:final groupedRoomsProvider =
+- app\lib\features\chat\data\chat_repository.dart:461:final roomMessagesProvider =
+- app\lib\features\chat\data\chat_repository.dart:467:final newMessageStreamProvider =
+- app\lib\features\chat\data\chat_repository.dart:670:final chatRoomNotifierProvider = StateNotifierProvider.autoDispose
+- app\lib\features\tipsters\data\tipster_repository.dart:205:final tipsterRepositoryProvider = Provider<TipsterRepository>((ref) {
+- app\lib\features\tipsters\data\tipster_repository.dart:209:final verifiedTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
+- app\lib\features\tipsters\data\tipster_repository.dart:215:final top7dTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
+- app\lib\features\tipsters\data\tipster_repository.dart:221:final top30dTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
+- app\lib\features\tipsters\data\tipster_repository.dart:227:final trendingTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
+- app\lib\features\tipsters\data\tipster_repository.dart:233:final tipstersByFilterProvider =
+- app\lib\features\tipsters\data\tipster_repository.dart:249:final leaderboardProvider =
+- app\lib\features\tipsters\data\tipster_repository.dart:254:final pastTournamentsProvider =
+- app\lib\features\chat\data\voice_provider.dart:99:final voiceProvider =
+- app\lib\features\missions\data\missions_repository.dart:57:final missionsRepositoryProvider = Provider<MissionsRepository>((ref) {
+- app\lib\features\missions\data\missions_repository.dart:61:final activeQuizzesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+- app\lib\features\missions\data\missions_repository.dart:65:final missionsWithProgressProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+- app\lib\features\store\data\store_repository.dart:58:final storeRepositoryProvider = Provider<StoreRepository>((ref) {
+- app\lib\features\store\data\store_repository.dart:62:final storeItemsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
+- app\lib\features\store\data\store_repository.dart:66:final userInventoryProvider =
+- app\lib\features\onboarding\data\onboarding_repository.dart:121:final onboardingRepositoryProvider = Provider<OnboardingRepository>((ref) {
+- app\lib\features\onboarding\data\onboarding_repository.dart:125:final onboardingClubOptionsProvider =
+- app\lib\features\profile\data\avatar_repository.dart:158:final avatarRepositoryProvider = Provider<AvatarRepository>((ref) {
+- app\lib\features\profile\data\avatar_repository.dart:162:final ownedAvatarsProvider = FutureProvider.family<List<String>, String>((ref, userId) {
+- app\lib\features\profile\data\avatar_repository.dart:166:final profileProvider = FutureProvider.family<dynamic, String>((ref, userId) {
+- app\lib\features\tipsters\presentation\screens\tipster_profile_screen.dart:369:final tipsterProfileProvider = FutureProvider.family<TipsterProfile?, String>((ref, userId) {
+- app\lib\features\profile\data\badges_repository.dart:63:final badgesRepositoryProvider = Provider<BadgesRepository>((ref) {
+- app\lib\features\profile\data\badges_repository.dart:67:final userBadgesProvider = FutureProvider.family<List<RivalaBadge>, String>((ref, userId) {
+- app\lib\features\profile\data\profile_local_repository.dart:40:final profileLocalRepositoryProvider = Provider<ProfileLocalRepository>((ref) {
+- app\lib\features\profile\data\economy_repository.dart:38:final economyRepositoryProvider = Provider<EconomyRepository>((ref) {
+- app\lib\features\profile\presentation\screens\arena_marketplace_screen.dart:13:final marketTabProvider = StateProvider<int>((ref) => 0);
+- app\lib\features\stands\data\stand_repository.dart:71:final standsRepositoryProvider = Provider<StandsRepository>((ref) {
+- app\lib\features\stands\data\stand_repository.dart:75:final activeStandsProvider = FutureProvider.family<List<Stand>, String>((ref, zone) {
+- app\lib\features\onboarding\presentation\providers\onboarding_state.dart:44:final onboardingStateProvider =
+- app\lib\features\profile\presentation\screens\avatar_showcase_screen.dart:8:final selectedAvatarIndexProvider = StateProvider<int>((ref) => 0);
+- app\lib\features\onboarding\presentation\screens\onboarding_username_screen.dart:15:final _usernameCheckProvider =
+
+## Hook usage
+- Flutter hooks package usage in app/lib: none confirmed by repo search.
+- Deep-link package wiring in app/lib: no AppLinks runtime usage confirmed in this pass despite the dependency in pubspec.yaml.
+- React and Next hook callsites:
+- web\src\app\boost\page.tsx:57:  const supabase = useMemo(
+- web\src\app\boost\page.tsx:62:  const [loading, setLoading] = useState(true);
+- web\src\app\boost\page.tsx:65:  const [creative, setCreative] = useState({
+- web\src\app\boost\page.tsx:72:  const [isCheckingOut, setIsCheckingOut] = useState(false);
+- web\src\app\boost\page.tsx:73:  const [formError, setFormError] = useState("");
+- web\src\app\boost\page.tsx:75:  useEffect(() => {
+
+## Edge Functions
+- _shared
+- archive-match-room
+- compute-rival-alerts
+- create-match-room
+- ia-analyst
+- moderate-message
+- send-push-notification
+- settle-predictions
+- shootout-engine
+- stripe-webhook
+- submit-prediction
+- sync-fixtures
+- sync-live-scores
+- wheel-engine
+
+## Migrations
+- 0001_initial_schema.sql
+- 0002_rls_policies.sql
+- 0003_enums_complete.sql
+- 0004_core_tables.sql
+- 0005_matches.sql
+- 0006_predictions.sql
+- 0007_economy.sql
+- 0008_chat.sql
+- 0009_tipsters.sql
+- 0010_stands.sql
+- 0011_leaderboards_badges.sql
+- 0012_notifications_moderation.sql
+- 0013_seed_leagues.sql
+- 0014_seed_clubs.sql
+- 0015_seed_badges.sql
+- 0016_seed_stand_slots.sql
+- 0017_seed_feature_flags.sql
+- 0018_debit_coins_rpc.sql
+- 0019_seed_chat_rooms.sql
+- 0020_tipster_follows_rls.sql
+- 0021_stands_rpc.sql
+- 0022_gamification_logic.sql
+- 0023_settlement_logic.sql
+- 0024_quiz_logic.sql
+- 0025_mission_logic.sql
+- 0026_seed_engagement.sql
+- 0027_social_referral_logic.sql
+- 0028_store_revamp_logic.sql
+- 0029_logic_refinements.sql
+- 0030_logic_final_polish.sql
+- 0031_localization_support.sql
+- 0032_critical_fixes.sql
+- 0033_coins_balance_propagation.sql
+- 0034_rival_logic.sql
+- 0035_avatars_system.sql
+- 0036_shootout_system.sql
+- 0037_wheel_system.sql
+- 0038_p27_polish.sql
+- 0039_feature_flags_v2.sql
+- 0040_daily_rewards.sql
+- 0041_world_cup_missions.sql
+- 0042_match_trading_system.sql
+- 0043_chat_v2_features.sql
+- 0044_admin_moderation_v2.sql
+- 0045_launch_gate_controls.sql
+- 0046_rate_limits.sql
+- 0047_recent_form.sql
+- 0048_indexes.sql
+- 0049_repo_truth_hardening.sql
+
+## Link and endpoint map
+### Public product URLs
+- https://rivala.app
+- https://rivala.app/boost
+- https://rivala.app/privacy
+- https://rivala.app/terms
+- https://rivala.app/support
+- app links declared in AndroidManifest for http://rivala.app and https://rivala.app
+### Store and community links
+- https://apps.apple.com/app/rivala
+- https://play.google.com/store/apps/details?id=com.rivala.app
+- https://x.com/rivalapp
+- https://t.me/rivalapp
+### Support and legal emails
+- support@rivala.app
+- safety@rivala.app
+- privacy@rivala.app
+- legal@rivala.app
+### External service endpoints
+- API-Football: https://v3.football.api-sports.io
+- Stripe API: https://api.stripe.com/v1
+- Groq chat completions: https://api.groq.com/openai/v1/chat/completions
+- Mistral moderation: https://api.mistral.ai/v1/moderations
+- Google OAuth token: https://oauth2.googleapis.com/token
+- FCM send endpoint: https://fcm.googleapis.com/v1/projects/{projectId}/messages:send
+### Local and auth redirect surfaces
+- http://localhost:3000
+- http://localhost:54323
+- http://localhost:3000/auth/callback
+- http://localhost:54321/auth/v1/callback
+- filtered source occurrences used to build this section:
+- .env.example:8:API_FOOTBALL_BASE_URL=https://v3.football.api-sports.io
+- .env.example:29:NEXT_PUBLIC_APP_URL=http://localhost:3000
+- web\next-env.d.ts:5:// see https://nextjs.org/docs/app/building-your-application/configuring/typescript for more information.
+- scripts\launch_local.sh:34:echo "🌐 Next.js: http://localhost:3000"
+- scripts\launch_local.sh:35:echo "🗄️  Supabase Studio: http://localhost:54323"
+- supabase\seed\leagues.sql:8:  (39, 'Premier League', 'England', 'https://media.api-sports.io/football/leagues/39.png'),
+- supabase\seed\leagues.sql:9:  (140, 'La Liga', 'Spain', 'https://media.api-sports.io/football/leagues/140.png'),
+- supabase\seed\leagues.sql:10:  (78, 'Bundesliga', 'Germany', 'https://media.api-sports.io/football/leagues/78.png'),
+- supabase\seed\leagues.sql:11:  (135, 'Serie A', 'Italy', 'https://media.api-sports.io/football/leagues/135.png'),
+- supabase\seed\leagues.sql:12:  (61, 'Ligue 1', 'France', 'https://media.api-sports.io/football/leagues/61.png'),
+- supabase\seed\leagues.sql:13:  (2, 'UEFA Champions League', 'World', 'https://media.api-sports.io/football/leagues/2.png'),
+- supabase\seed\leagues.sql:14:  (3, 'UEFA Europa League', 'World', 'https://media.api-sports.io/football/leagues/3.png'),
+- supabase\seed\leagues.sql:15:  (1, 'World Cup', 'World', 'https://media.api-sports.io/football/leagues/1.png'),
+- supabase\seed\leagues.sql:16:  (12, 'CAF Africa Cup of Nations', 'Africa', 'https://media.api-sports.io/football/leagues/12.png'),
+- supabase\seed\leagues.sql:17:  (200, 'Botola Pro', 'Morocco', 'https://media.api-sports.io/football/leagues/200.png')
+- docs\API_CONTRACTS.md:112:- base URL: `https://v3.football.api-sports.io`
+- docs\API_CONTRACTS.md:117:- base URL: `https://api.stripe.com/v1`
+- docs\LAUNCH_CHECKLIST.md:7:- [x] Privacy Policy published (rivala.app/privacy)
+- docs\LAUNCH_CHECKLIST.md:8:- [x] Terms of Service published (rivala.app/terms)
+- docs\LAUNCH_CHECKLIST.md:17:- [ ] rivala.app registered and configured
+- docs\LAUNCH_CHECKLIST.md:106:- [x] Support page published (rivala.app/support)
+- docs\LAUNCH_CHECKLIST.md:107:- [ ] Support email configured (support@rivala.app)
+- scripts\bootstrap.sh:11:    echo "❌ Flutter not found. Install from https://flutter.dev"
+- scripts\bootstrap.sh:16:    echo "❌ Node.js not found. Install from https://nodejs.org"
+- web\public\robots.txt:4:Sitemap: https://rivala.app/sitemap.xml
+- docs\STORE_SUBMISSION_RC1.md:12:- Marketing URL: `https://rivala.app`
+- docs\STORE_SUBMISSION_RC1.md:13:- Privacy Policy: `https://rivala.app/privacy`
+- docs\STORE_SUBMISSION_RC1.md:14:- Terms of Service: `https://rivala.app/terms`
+- docs\STORE_SUBMISSION_RC1.md:15:- Support URL: `https://rivala.app/support`
+- docs\STORE_SUBMISSION_RC1.md:29:- Support URL: `https://rivala.app/support`
+- docs\STORE_SUBMISSION_RC1.md:30:- Privacy Policy URL: `https://rivala.app/privacy`
+- docs\STORE_SUBMISSION_RC1.md:31:- Terms URL: `https://rivala.app/terms`
+- web\src\app\terms\page.tsx:74:            Pour toute question juridique : legal@rivala.app
+- web\src\app\support\page.tsx:36:              <a className="text-primary transition-colors hover:text-accent" href="mailto:support@rivala.app">
+- web\src\app\support\page.tsx:37:                support@rivala.app
+- web\src\app\support\page.tsx:53:              <a className="text-primary transition-colors hover:text-accent" href="mailto:safety@rivala.app">
+- web\src\app\support\page.tsx:54:                safety@rivala.app
+- web\src\app\sitemap.ts:6:      url: "https://rivala.app",
+- web\src\app\sitemap.ts:12:      url: "https://rivala.app/boost",
+- web\src\app\sitemap.ts:18:      url: "https://rivala.app/privacy",
+- web\src\app\sitemap.ts:24:      url: "https://rivala.app/terms",
+- web\src\app\sitemap.ts:30:      url: "https://rivala.app/support",
+- web\src\app\privacy\page.tsx:63:            ou en nous contactant a privacy@rivala.app.
+- web\src\app\privacy\page.tsx:69:            Contactez-nous a privacy@rivala.app pour exercer ces droits.
+- web\src\app\privacy\page.tsx:73:            Pour toute question relative a la confidentialite : privacy@rivala.app
+- web\src\app\page.tsx:54:      xmlns="http://www.w3.org/2000/svg"
+- web\src\app\page.tsx:217:              <StoreButton store="apple" href="https://apps.apple.com/app/rivala" />
+- web\src\app\page.tsx:220:                href="https://play.google.com/store/apps/details?id=com.rivala.app"
+- web\src\app\page.tsx:466:                href="https://apps.apple.com/app/rivala"
+- web\src\app\page.tsx:519:                ['X / Twitter', 'https://x.com/rivalapp'],
+- web\src\app\page.tsx:520:                ['Canal Telegram', 'https://t.me/rivalapp'],
+- web\src\app\layout.tsx:33:  metadataBase: new URL("https://rivala.app"),
+- web\src\app\layout.tsx:38:    url: "https://rivala.app",
+- web\src\app\boost\page.tsx:290:                    placeholder="https://t.me/mohammed_picks"
+- supabase\functions\_shared\auth.ts:3:import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
+- supabase\functions\_shared\api-football.ts:5:const API_FOOTBALL_BASE = 'https://v3.football.api-sports.io'
+- supabase\functions\send-push-notification\index.ts:10:const FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
+- supabase\functions\send-push-notification\index.ts:26:    aud: "https://oauth2.googleapis.com/token",
+- supabase\functions\send-push-notification\index.ts:69:  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+- supabase\functions\send-push-notification\index.ts:94:  const url = `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`;
+- supabase\functions\stripe-webhook\index.ts:3:import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+- supabase\functions\stripe-webhook\index.ts:4:import Stripe from 'https://esm.sh/stripe@12.0.0?target=deno'
+- supabase\functions\moderate-message\index.ts:204:  const response = await fetch('https://api.mistral.ai/v1/moderations', {
+- supabase\functions\ia-analyst\index.ts:2:import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+- supabase\functions\ia-analyst\index.ts:3:import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4"
+- supabase\functions\ia-analyst\index.ts:39:    const groqResp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+- supabase\config.toml:31:api_url = "http://localhost"
+- supabase\config.toml:45:site_url = "http://localhost:3000"
+- supabase\config.toml:46:additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+- supabase\config.toml:59:redirect_uri = "http://localhost:54321/auth/v1/callback"
+- supabase\config.toml:65:redirect_uri = "http://localhost:54321/auth/v1/callback"
+- app\android\app\src\profile\AndroidManifest.xml:1:<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+- app\android\app\build.gradle.kts:41:        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+- app\android\app\build.gradle.kts:44:        // For more information, see: https://flutter.dev/to/review-gradle-config.
+- app\android\app\src\debug\AndroidManifest.xml:1:<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+- app\android\app\src\main\AndroidManifest.xml:1:<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+- app\android\app\src\main\AndroidManifest.xml:32:                <data android:scheme="https" android:host="rivala.app" />
+- app\android\app\src\main\AndroidManifest.xml:33:                <data android:scheme="http" android:host="rivala.app" />
+- app\lib\features\stands\presentation\widgets\social_links_bottom_sheet.dart:181:            'https://www.snapchat.com/add/${snapHandle.replaceFirst('@', '')}',
+- app\android\app\src\main\res\drawable\launch_background.xml:3:<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+- app\android\app\src\main\res\drawable-v21\launch_background.xml:3:<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+## Recent commits
+- 89b43ed feat(home): add shared streak banner and align missions streak source
+- 2b15a71 feat(profile): add prediction history screen and route
+- bbf58c8 feat(notifications): add unread badge and in-app notifications center
+- 4666354 feat(ux): surface coin balance on tipsters leaderboard and missions
+- be8da23 db(migrations): add recent_form column and targeted S69 indexes
+- ff93ca7 perf(core): RepaintBoundary on ShimmerCard, EmojiRain, Podium, ArenaMap, GoalPost, Splash, PieChart S69-B1
+- 861d554 feat(settlement): WC2026 XP multiplier from feature_flags S69-G1
+- 7876924 i18n(ar): add 57 missing Arabic keys — nav, home, auth, predict, chat, store, arena, ia_analyst M7
+
+## Repo-truth notes from this pass
+- active Flutter wallet reads now use profiles.coins_balance
+- active daily rewards, pack opening, store purchase, referral, and trading SQL have been normalized or superseded onto coins_balance via 0045 and 0049
+- canonical WC flags are wc2026_mode and xp_multiplier_wc
+- real mobile IAP is still not wired in Flutter despite in_app_purchase being declared
+- wallet UI remains a product gap even though coin_transactions exists in schema
+
+## Full tracked file index
+- .ai-context.json
+- .codex/AGENTS.md
+- .env.example
+- .gitattributes
+- .github/workflows/flutter-ci.yml
+- .github/workflows/nextjs-ci.yml
+- .github/workflows/supabase-ci.yml
+- .gitignore
+- .kiro/agents/rivala-cto.md
+- .vscode/extensions.json
+- .vscode/settings.json
+- BOOTSTRAP.md
+- README.md
+- RIVALA_CLAUDE.md
+- VERSION
+- app/.gitignore
+- app/.metadata
+- app/README.md
+- app/analysis.txt
+- app/analysis_fresh.txt
+- app/analysis_full.txt
+- app/analysis_options.yaml
+- app/analyzer_output.txt
+- app/analyzer_output_p62.txt
+- app/analyzer_output_v2.txt
+- app/analyzer_p63.txt
+- app/android/.gitignore
+- app/android/app/build.gradle.kts
+- app/android/app/src/debug/AndroidManifest.xml
+- app/android/app/src/main/AndroidManifest.xml
+- app/android/app/src/main/kotlin/com/example/rivala/MainActivity.kt
+- app/android/app/src/main/res/drawable-v21/launch_background.xml
+- app/android/app/src/main/res/drawable/launch_background.xml
+- app/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+- app/android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+- app/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+- app/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+- app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+- app/android/app/src/main/res/values-night/styles.xml
+- app/android/app/src/main/res/values/styles.xml
+- app/android/app/src/profile/AndroidManifest.xml
+- app/android/build.gradle.kts
+- app/android/gradle.properties
+- app/android/gradle/wrapper/gradle-wrapper.properties
+- app/android/settings.gradle.kts
+- app/assets/fonts/Inter-Medium.ttf
+- app/assets/fonts/Inter-Regular.ttf
+- app/assets/fonts/Inter-SemiBold.ttf
+- app/assets/fonts/JetBrainsMono-Bold.ttf
+- app/assets/fonts/JetBrainsMono-Medium.ttf
+- app/assets/fonts/JetBrainsMono-SemiBold.ttf
+- app/assets/fonts/SpaceGrotesk-Bold.ttf
+- app/assets/fonts/SpaceGrotesk-Medium.ttf
+- app/assets/icon/icon_1024.png
+- app/assets/icon/icon_512.png
+- app/assets/icon/icon_foreground.png
+- app/assets/images/home_hero.png
+- app/assets/images/login_hero.png
+- app/assets/images/quiz_hero.png
+- app/assets/images/store_hero.png
+- app/assets/translations/ar.json
+- app/assets/translations/en.json
+- app/assets/translations/fr.json
+- app/files_to_fix.txt
+- app/files_with_errors.txt
+- app/ios/.gitignore
+- app/ios/Runner.xcodeproj/project.pbxproj
+- app/ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata
+- app/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+- app/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+- app/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
+- app/ios/Runner.xcworkspace/contents.xcworkspacedata
+- app/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+- app/ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+- app/ios/Runner/AppDelegate.swift
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png
+- app/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png
+- app/ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json
+- app/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png
+- app/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png
+- app/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png
+- app/ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md
+- app/ios/Runner/Base.lproj/LaunchScreen.storyboard
+- app/ios/Runner/Base.lproj/Main.storyboard
+- app/ios/Runner/Info.plist
+- app/ios/Runner/Runner-Bridging-Header.h
+- app/ios/Runner/SceneDelegate.swift
+- app/ios/RunnerTests/RunnerTests.swift
+- app/lib/core/constants/app_constants.dart
+- app/lib/core/errors/app_exception.dart
+- app/lib/core/models/chat_message.dart
+- app/lib/core/models/chat_room.dart
+- app/lib/core/models/match.dart
+- app/lib/core/models/match_commentary.dart
+- app/lib/core/models/match_event.dart
+- app/lib/core/models/match_h2h.dart
+- app/lib/core/models/match_hotspot.dart
+- app/lib/core/models/prediction.dart
+- app/lib/core/models/tipster_profile.dart
+- app/lib/core/providers/profile_provider.dart
+- app/lib/core/providers/supabase_provider.dart
+- app/lib/core/router/app_router.dart
+- app/lib/core/services/app_health_service.dart
+- app/lib/core/services/audio_service.dart
+- app/lib/core/services/ia_service.dart
+- app/lib/core/services/notification_service.dart
+- app/lib/core/services/sound_service.dart
+- app/lib/core/theme/app_colors.dart
+- app/lib/core/theme/app_theme.dart
+- app/lib/core/utils/localization_ext.dart
+- app/lib/core/utils/logger.dart
+- app/lib/core/utils/performance_utils.dart
+- app/lib/features/admin/data/admin_repository.dart
+- app/lib/features/admin/data/moderation_repository.dart
+- app/lib/features/admin/presentation/screens/admin_dashboard_screen.dart
+- app/lib/features/auth/data/auth_notifier.dart
+- app/lib/features/auth/data/auth_repository.dart
+- app/lib/features/auth/presentation/screens/login_screen.dart
+- app/lib/features/auth/presentation/screens/otp_verify_screen.dart
+- app/lib/features/auth/presentation/widgets/rivala_logo.dart
+- app/lib/features/chat/data/chat_repository.dart
+- app/lib/features/chat/data/voice_provider.dart
+- app/lib/features/chat/presentation/screens/chat_room_screen.dart
+- app/lib/features/chat/presentation/screens/rooms_screen.dart
+- app/lib/features/chat/presentation/screens/voice_room_screen.dart
+- app/lib/features/chat/presentation/widgets/emoji_rain_effect.dart
+- app/lib/features/chat/presentation/widgets/shared_content_bubble.dart
+- app/lib/features/chat/presentation/widgets/voice_room_action.dart
+- app/lib/features/home/data/arena_pulse_provider.dart
+- app/lib/features/home/data/matches_repository.dart
+- app/lib/features/home/presentation/screens/global_activity_screen.dart
+- app/lib/features/home/presentation/screens/home_screen.dart
+- app/lib/features/home/presentation/widgets/activity_feed.dart
+- app/lib/features/home/presentation/widgets/match_card.dart
+- app/lib/features/home/presentation/widgets/section_header.dart
+- app/lib/features/inventory/presentation/screens/inventory_screen.dart
+- app/lib/features/leaderboard/presentation/screens/hall_of_fame_screen.dart
+- app/lib/features/leaderboard/presentation/screens/leaderboard_screen.dart
+- app/lib/features/leaderboard/presentation/screens/tournament_hub_screen.dart
+- app/lib/features/leaderboard/presentation/widgets/arena_cup_reward_dialog.dart
+- app/lib/features/leaderboard/presentation/widgets/arena_podium_widget.dart
+- app/lib/features/leaderboard/presentation/widgets/tournament_banner.dart
+- app/lib/features/live/data/ia_analyst_repository.dart
+- app/lib/features/live/data/match_events_repository.dart
+- app/lib/features/live/data/match_stats_repository.dart
+- app/lib/features/live/presentation/screens/global_activity_screen.dart
+- app/lib/features/live/presentation/screens/match_detail_screen.dart
+- app/lib/features/live/presentation/widgets/arena_stats_viz.dart
+- app/lib/features/live/presentation/widgets/ia_analyst_card.dart
+- app/lib/features/live/presentation/widgets/match_commentary_widget.dart
+- app/lib/features/live/presentation/widgets/match_h2h_widget.dart
+- app/lib/features/live/presentation/widgets/match_timeline_widget.dart
+- app/lib/features/marketplace/data/marketplace_repository.dart
+- app/lib/features/marketplace/presentation/screens/match_marketplace_screen.dart
+- app/lib/features/marketplace/presentation/screens/match_trade_detail_screen.dart
+- app/lib/features/marketplace/presentation/screens/trading_history_screen.dart
+- app/lib/features/missions/data/missions_repository.dart
+- app/lib/features/missions/data/shootout_repository.dart
+- app/lib/features/missions/data/wheel_repository.dart
+- app/lib/features/missions/presentation/screens/missions_screen.dart
+- app/lib/features/missions/presentation/screens/quiz_play_screen.dart
+- app/lib/features/missions/presentation/screens/rival_wheel_screen.dart
+- app/lib/features/missions/presentation/screens/shootout_screen.dart
+- app/lib/features/notifications/presentation/screens/notifications_screen.dart
+- app/lib/features/onboarding/data/onboarding_repository.dart
+- app/lib/features/onboarding/presentation/providers/onboarding_state.dart
+- app/lib/features/onboarding/presentation/screens/arena_splash_screen.dart
+- app/lib/features/onboarding/presentation/screens/onboarding_club_screen.dart
+- app/lib/features/onboarding/presentation/screens/onboarding_country_screen.dart
+- app/lib/features/onboarding/presentation/screens/onboarding_language_screen.dart
+- app/lib/features/onboarding/presentation/screens/onboarding_username_screen.dart
+- app/lib/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart
+- app/lib/features/predict/data/prediction_repository.dart
+- app/lib/features/predict/presentation/widgets/prediction_sheet.dart
+- app/lib/features/profile/data/avatar_repository.dart
+- app/lib/features/profile/data/badges_repository.dart
+- app/lib/features/profile/data/economy_repository.dart
+- app/lib/features/profile/data/profile_local_repository.dart
+- app/lib/features/profile/presentation/screens/arena_marketplace_screen.dart
+- app/lib/features/profile/presentation/screens/avatar_shop_screen.dart
+- app/lib/features/profile/presentation/screens/avatar_showcase_screen.dart
+- app/lib/features/profile/presentation/screens/badges_screen.dart
+- app/lib/features/profile/presentation/screens/divisions_screen.dart
+- app/lib/features/profile/presentation/screens/prediction_history_screen.dart
+- app/lib/features/profile/presentation/screens/profile_screen.dart
+- app/lib/features/profile/presentation/screens/settings_screen.dart
+- app/lib/features/profile/presentation/widgets/elite_member_card.dart
+- app/lib/features/profile/presentation/widgets/pack_opening_dialog.dart
+- app/lib/features/profile/presentation/widgets/referral_card.dart
+- app/lib/features/stands/data/stand_repository.dart
+- app/lib/features/stands/presentation/widgets/social_links_bottom_sheet.dart
+- app/lib/features/stands/presentation/widgets/stand_widgets.dart
+- app/lib/features/store/data/store_repository.dart
+- app/lib/features/store/presentation/screens/store_screen.dart
+- app/lib/features/store/presentation/widgets/booster_selector.dart
+- app/lib/features/store/presentation/widgets/store_pack_opening_dialog.dart
+- app/lib/features/tipsters/data/tipster_repository.dart
+- app/lib/features/tipsters/presentation/screens/tipster_profile_screen.dart
+- app/lib/features/tipsters/presentation/screens/tipsters_screen.dart
+- app/lib/features/tipsters/presentation/widgets/follow_button.dart
+- app/lib/features/tipsters/presentation/widgets/tipster_activity_heatmap.dart
+- app/lib/features/tipsters/presentation/widgets/tipster_card.dart
+- app/lib/features/tipsters/presentation/widgets/tipster_profit_chart.dart
+- app/lib/features/tipsters/utils/performance_utils.dart
+- app/lib/main.dart
+- app/lib/shared/widgets/arena_badge_card.dart
+- app/lib/shared/widgets/arena_bottom_nav.dart
+- app/lib/shared/widgets/arena_card.dart
+- app/lib/shared/widgets/arena_map_widget.dart
+- app/lib/shared/widgets/arena_scaffold.dart
+- app/lib/shared/widgets/arena_share_sheet.dart
+- app/lib/shared/widgets/arena_streak_banner.dart
+- app/lib/shared/widgets/arena_ticker.dart
+- app/lib/shared/widgets/coin_balance_chip.dart
+- app/lib/shared/widgets/division_badge_widget.dart
+- app/lib/shared/widgets/empty_state_widget.dart
+- app/lib/shared/widgets/floating_reward_overlay.dart
+- app/lib/shared/widgets/football_field_pattern.dart
+- app/lib/shared/widgets/global_arena_hud.dart
+- app/lib/shared/widgets/goal_post_icon.dart
+- app/lib/shared/widgets/native_ad_card.dart
+- app/lib/shared/widgets/pulse_ripple.dart
+- app/lib/shared/widgets/rivala_avatar.dart
+- app/lib/shared/widgets/shimmer_card.dart
+- app/lib/shared/widgets/stat_card.dart
+- app/pubspec.yaml
+- app/test/widget_test.dart
+- app/web/favicon.png
+- app/web/icons/Icon-192.png
+- app/web/icons/Icon-512.png
+- app/web/icons/Icon-maskable-192.png
+- app/web/icons/Icon-maskable-512.png
+- app/web/index.html
+- app/web/manifest.json
+- docs/API_CONTRACTS.md
+- docs/ARCHITECTURE.md
+- docs/ASO_STRATEGY.md
+- docs/BRAND.md
+- docs/CHANGELOG.md
+- docs/DB_SCHEMA.md
+- docs/LAUNCH_CHECKLIST.md
+- docs/ROADMAP.md
+- docs/SPRINT.md
+- docs/SPRINT_V2.md
+- docs/STABILIZATION_LOG.md
+- docs/STORE_SUBMISSION_RC1.md
+- docs/TODO.md
+- docs/rivala_master_blueprint.md
+- docs/runtime/S0_COMPLETION_REPORT.md
+- scripts/bootstrap.sh
+- scripts/bootstrap_windows.ps1
+- scripts/flutter_safe.ps1
+- scripts/gen_tokens.sh
+- scripts/launch_local.sh
+- scripts/validate_all.sh
+- shared/copy/ar.json
+- shared/copy/en.json
+- shared/copy/fr.json
+- shared/tokens.json
+- stitch/elite_leaderboard/screen.png
+- stitch/elite_leaderboard_ranking/screen.png
+- stitch/elite_leaderboard_v2.0/screen.png
+- stitch/live_match_center/screen.png
+- stitch/live_match_center_v2.0/screen.png
+- stitch/lock_in_prediction_1/screen.png
+- stitch/lock_in_prediction_2/screen.png
+- stitch/lock_in_prediction_3/screen.png
+- stitch/lock_in_prediction_4/screen.png
+- stitch/lock_in_prediction_5/screen.png
+- stitch/lock_in_prediction_6/screen.png
+- stitch/lock_in_prediction_7/screen.png
+- stitch/match_details_analysis/screen.png
+- stitch/match_expert_stats_view/screen.png
+- stitch/match_live_chat_room/screen.png
+- stitch/prediction_modal_v2.0/screen.png
+- stitch/premium_home_dashboard/screen.png
+- stitch/rivala_app_icon_v2.0/screen.png
+- stitch/rivala_home_dashboard/screen.png
+- stitch/rivala_home_feed/screen.png
+- stitch/rivala_home_feed_v2.0/screen.png
+- stitch/rivala_social_home_feed_1/screen.png
+- stitch/rivala_social_home_feed_2/screen.png
+- stitch/rivala_splash_identity/screen.png
+- stitch/rivala_splash_screen_1/screen.png
+- stitch/rivala_splash_screen_2/screen.png
+- stitch/rivala_splash_screen_3/screen.png
+- stitch/rivala_splash_screen_4/screen.png
+- stitch/rivala_splash_screen_5/screen.png
+- stitch/rivala_splash_screen_6/screen.png
+- stitch/rivala_splash_screen_v2.0/screen.png
+- stitch/rivals_live_chat_room/screen.png
+- stitch/tipster_expert_profile/screen.png
+- stitch/tipster_profile/screen.png
+- stitch/tipster_profile_v2.0/screen.png
+- supabase/config.toml
+- supabase/diagnostic_p62.sql
+- supabase/functions/_shared/api-football.ts
+- supabase/functions/_shared/auth.ts
+- supabase/functions/_shared/cors.ts
+- supabase/functions/archive-match-room/index.ts
+- supabase/functions/compute-rival-alerts/index.ts
+- supabase/functions/create-match-room/index.ts
+- supabase/functions/deno.json
+- supabase/functions/ia-analyst/index.ts
+- supabase/functions/moderate-message/index.ts
+- supabase/functions/send-push-notification/index.ts
+- supabase/functions/settle-predictions/index.ts
+- supabase/functions/shootout-engine/index.ts
+- supabase/functions/stripe-webhook/index.ts
+- supabase/functions/submit-prediction/index.ts
+- supabase/functions/sync-fixtures/index.ts
+- supabase/functions/sync-live-scores/index.ts
+- supabase/functions/wheel-engine/index.ts
+- supabase/migrations/0001_initial_schema.sql
+- supabase/migrations/0002_rls_policies.sql
+- supabase/migrations/0003_enums_complete.sql
+- supabase/migrations/0004_core_tables.sql
+- supabase/migrations/0005_matches.sql
+- supabase/migrations/0006_predictions.sql
+- supabase/migrations/0007_economy.sql
+- supabase/migrations/0008_chat.sql
+- supabase/migrations/0009_tipsters.sql
+- supabase/migrations/0010_stands.sql
+- supabase/migrations/0011_leaderboards_badges.sql
+- supabase/migrations/0012_notifications_moderation.sql
+- supabase/migrations/0013_seed_leagues.sql
+- supabase/migrations/0014_seed_clubs.sql
+- supabase/migrations/0015_seed_badges.sql
+- supabase/migrations/0016_seed_stand_slots.sql
+- supabase/migrations/0017_seed_feature_flags.sql
+- supabase/migrations/0018_debit_coins_rpc.sql
+- supabase/migrations/0019_seed_chat_rooms.sql
+- supabase/migrations/0020_tipster_follows_rls.sql
+- supabase/migrations/0021_stands_rpc.sql
+- supabase/migrations/0022_gamification_logic.sql
+- supabase/migrations/0023_settlement_logic.sql
+- supabase/migrations/0024_quiz_logic.sql
+- supabase/migrations/0025_mission_logic.sql
+- supabase/migrations/0026_seed_engagement.sql
+- supabase/migrations/0027_social_referral_logic.sql
+- supabase/migrations/0028_store_revamp_logic.sql
+- supabase/migrations/0029_logic_refinements.sql
+- supabase/migrations/0030_logic_final_polish.sql
+- supabase/migrations/0031_localization_support.sql
+- supabase/migrations/0032_critical_fixes.sql
+- supabase/migrations/0033_coins_balance_propagation.sql
+- supabase/migrations/0034_rival_logic.sql
+- supabase/migrations/0035_avatars_system.sql
+- supabase/migrations/0036_shootout_system.sql
+- supabase/migrations/0037_wheel_system.sql
+- supabase/migrations/0038_p27_polish.sql
+- supabase/migrations/0039_feature_flags_v2.sql
+- supabase/migrations/0040_daily_rewards.sql
+- supabase/migrations/0041_world_cup_missions.sql
+- supabase/migrations/0042_match_trading_system.sql
+- supabase/migrations/0043_chat_v2_features.sql
+- supabase/migrations/0044_admin_moderation_v2.sql
+- supabase/migrations/0045_launch_gate_controls.sql
+- supabase/migrations/0046_rate_limits.sql
+- supabase/migrations/0047_recent_form.sql
+- supabase/migrations/0048_indexes.sql
+- supabase/seed/leagues.sql
+- web/.env.local.example
+- web/.eslintrc.json
+- web/next-env.d.ts
+- web/next.config.js
+- web/package-lock.json
+- web/package.json
+- web/postcss.config.js
+- web/public/robots.txt
+- web/src/app/api/checkout/route.ts
+- web/src/app/boost/page.tsx
+- web/src/app/layout.tsx
+- web/src/app/page.tsx
+- web/src/app/privacy/page.tsx
+- web/src/app/sitemap.ts
+- web/src/app/support/page.tsx
+- web/src/app/terms/page.tsx
+- web/src/styles/globals.css
+- web/tailwind.config.ts
+- web/tsconfig.json

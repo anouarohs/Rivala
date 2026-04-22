@@ -1,33 +1,13 @@
-# RIVALA - DATABASE SCHEMA
+# RIVALA - Database Schema
 
-Last synced: 2026-04-22
-Schema basis: `45` migrations currently present in `supabase/migrations/`
+Last synced: 2026-04-23
+Schema basis: `49` committed migrations in `supabase/migrations`
 
-## Overview
+This document only describes fields and tables confirmed by committed migrations.
 
-Rivala uses PostgreSQL through Supabase with:
-
-- Auth-backed user identity
-- RLS on user-facing tables
-- ledger-style economy tables
-- realtime chat and live match updates
-
-This document is repo-truth. If a field is not confirmed in migrations, it is not described as shipped here.
-
-## Core Enums
-
-Current enum families confirmed in migrations:
-
-- `user_role`
-- `division_tier`
-- `match_status`
-- `prediction_status`
-
-## Core Tables
+## Core tables
 
 ### `profiles`
-
-Primary user table.
 
 Confirmed fields include:
 
@@ -41,7 +21,7 @@ Confirmed fields include:
 - `role`
 - `division`
 - `xp`
-- `coins`
+- `coins_balance`
 - `lifetime_coins_earned`
 - `lifetime_coins_burned`
 - `streak_days`
@@ -49,19 +29,20 @@ Confirmed fields include:
 - `trust_score`
 - `is_banned`
 - `is_deleted`
+- `wc_points`
+- `recent_form`
 - `created_at`
 - `updated_at`
 
 Notes:
 
-- `coins` is the repo-truth balance field.
-- `recent_form` is not yet documented as a persisted shipped column in the current migration baseline.
+- `coins_balance` is the repo-truth wallet balance column.
+- `recent_form` is confirmed by `0047_recent_form.sql`.
+- active runtime wallet RPCs were re-normalized on `coins_balance` in `0049_repo_truth_hardening.sql`.
 
 ### `matches`
 
-Stores synced football fixtures and live status snapshots.
-
-Confirmed fields include:
+Confirmed match fields include the core fixture identity plus later extensions:
 
 - `id`
 - `api_football_id`
@@ -69,22 +50,21 @@ Confirmed fields include:
 - `season`
 - `round`
 - `home_team_id`
-- `home_team_name`
 - `away_team_id`
+- `home_team_name`
 - `away_team_name`
+- translated team name fields
+- logo fields
 - `kickoff_at`
 - `status`
 - `home_score`
 - `away_score`
+- half-time score fields
 - `metadata`
 - `created_at`
 - `updated_at`
 
-Later migrations extend match surfaces for translated names, score variants, venue, and live metadata.
-
 ### `predictions`
-
-Primary prediction table.
 
 Confirmed fields include:
 
@@ -94,21 +74,22 @@ Confirmed fields include:
 - `pick_type`
 - `pick_value`
 - `stake_coins`
-- `potential_return`
+- `potential_reward`
 - `status`
-- `settled_at`
+- `outcome`
 - `created_at`
+- `settled_at`
+- `locked_at`
 
-Confirmed constraints:
+Confirmed constraints and related indexes include:
 
-- unique key on `(user_id, match_id, pick_type)`
-- prediction status lifecycle through pending, won, lost, void, refunded
+- uniqueness on `(user_id, match_id, pick_type)`
+- rate-limit support through `prediction_rate_limits`
+- user history/perf indexes from `0048_indexes.sql`
 
 ### `coin_transactions`
 
-Append-only economy ledger.
-
-Confirmed fields include:
+Append-only wallet ledger with:
 
 - `id`
 - `user_id`
@@ -119,87 +100,72 @@ Confirmed fields include:
 - `metadata`
 - `created_at`
 
-### `xp_transactions`
+### `prediction_rate_limits`
 
-XP ledger table used for rank and progression history.
+Confirmed by `0046_rate_limits.sql`.
+
+Fields:
+
+- `user_id`
+- `window_start`
+- `count`
 
 ### `notifications`
 
-Holds in-app notification rows and delivery state.
+Stores in-app notification rows and read state.
 
 ### `feature_flags`
 
-Stores runtime-configured feature values used by the app and operations.
+Stores runtime string values for app and ops features.
 
-## Social and Community Tables
+Known active keys referenced in code/docs include:
 
-### `chat_rooms`
+- `wc2026_mode`
+- `xp_multiplier_wc`
+- `tournament_end_date`
+- `maintenance_mode`
 
-Room registry for match and community chat spaces.
+Legacy uppercase WC2026 flag rows are considered stale and were canonicalized in `0049_repo_truth_hardening.sql`.
 
-### `chat_messages`
+## Social and community
 
-Stores room messages, metadata, and moderation context.
+Confirmed table families:
 
-### `chat_reactions`
+- `chat_rooms`
+- `chat_messages`
+- `chat_reactions`
+- `tipster_profiles`
+- `tipster_follows`
+- `leaderboard_snapshots`
+- `activity_events`
 
-Emoji reaction table tied to messages.
+## Economy and commerce
 
-### `tipster_profiles`
+Confirmed table families:
 
-Stores public tipster-facing commercial and performance metadata.
+- `coin_packs`
+- `purchases`
+- `iap_refunds`
+- `store_items`
+- `user_inventory`
+- `stand_slots`
+- `stand_bookings`
+- `stand_impressions`
+- `stand_clicks`
 
-### `tipster_follows`
+## Missions and mini-games
 
-Join table for follow relationships.
+Confirmed table families:
 
-## Economy and Commerce Tables
-
-### `coin_packs`
-
-Seeded purchasable coin packs with USD pricing.
-
-### `store_items`
-
-Cosmetic and booster catalog.
-
-### `user_inventory`
-
-Owned user items and quantities.
-
-### `stand_slots`
-
-Sponsored slot inventory and pricing windows.
-
-### `stand_bookings`
-
-Tipster or sponsor booking records.
-
-## Missions and Mini-Games
-
-Confirmed families present in migrations:
-
-- missions
-- quizzes
-- daily rewards
-- shootout stats
-- wheel spins
+- `missions`
+- `user_mission_progress`
+- `quizzes`
+- `quiz_answers`
+- shootout-related stats
+- wheel-related stats
 - avatars and unlockables
 
-## Trading and Later-System Additions
+## Repo-truth reminders
 
-Later migrations introduce:
-
-- match trading tables
-- launch gate controls
-- operator-level controls for launch hardening
-
-## Known Schema Gaps Under S68
-
-These are intentionally tracked as not-yet-confirmed shipped schema:
-
-- no confirmed persisted `prediction_rate_limits` table in the current committed migration chain
-- no confirmed persisted `profiles.recent_form` column in the current committed migration chain
-
-If either lands during S68, this document should be updated together with the migration commit.
-
+- if code and this file disagree, code wins and this file must be updated in the same work cycle
+- documents that still describe `profiles.coins` as the balance field are stale

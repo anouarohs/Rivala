@@ -108,5 +108,5 @@ Proprietary — All rights reserved
 ---
 
 **Version**: 1.0.0-beta.2+10  
-**Sprint**: S67 stabilization  
+**Sprint**: S69 repo-truth hardening  
 **Target Launch**: 2026-06-01

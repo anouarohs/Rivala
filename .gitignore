@@ -46,6 +46,9 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+app/analysis*.txt
+app/analyzer_*.txt
+app/analyzer_output*.txt
 
 # Dependencies
 node_modules/

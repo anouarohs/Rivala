@@ -36,6 +36,8 @@ const VALID_PICK_TYPES: PickType[] = ['1x2', 'exact_score', 'over_under_25', 'bt
 const MIN_STAKE = 10
 const MAX_STAKE = 1000
 const LOCK_MINUTES = 5
+const RATE_LIMIT_WINDOW_MINUTES = 60
+const RATE_LIMIT_MAX_PREDICTIONS = 20
 
 // Approximate reward multipliers
 const BASE_MULTIPLIERS: Record<PickType, number> = {
@@ -43,6 +45,60 @@ const BASE_MULTIPLIERS: Record<PickType, number> = {
   'exact_score': 8.0,
   'over_under_25': 1.8,
   'btts': 1.75,
+}
+
+async function checkRateLimit(
+  admin: ReturnType<typeof createAdminClient>,
+  userId: string,
+): Promise<boolean> {
+  const windowStart = new Date()
+  windowStart.setMinutes(windowStart.getMinutes() - RATE_LIMIT_WINDOW_MINUTES)
+
+  const { data, error } = await admin
+    .from('prediction_rate_limits')
+    .select('window_start, count')
+    .eq('user_id', userId)
+    .gte('window_start', windowStart.toISOString())
+    .order('window_start', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (error) {
+    console.error('[submit-prediction] rate limit check error:', error.message)
+    return true
+  }
+
+  if (!data) {
+    const { error: insertError } = await admin
+      .from('prediction_rate_limits')
+      .insert({
+        user_id: userId,
+        window_start: new Date().toISOString(),
+        count: 1,
+      })
+
+    if (insertError) {
+      console.error('[submit-prediction] rate limit insert error:', insertError.message)
+    }
+
+    return true
+  }
+
+  if ((data.count ?? 0) >= RATE_LIMIT_MAX_PREDICTIONS) {
+    return false
+  }
+
+  const { error: updateError } = await admin
+    .from('prediction_rate_limits')
+    .update({ count: (data.count ?? 0) + 1 })
+    .eq('user_id', userId)
+    .eq('window_start', data.window_start)
+
+  if (updateError) {
+    console.error('[submit-prediction] rate limit update error:', updateError.message)
+  }
+
+  return true
 }
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
@@ -60,6 +116,11 @@ Deno.serve(async (req: Request) => {
     // ── 1. Auth ──
     const user = await requireAuth(req)
     const admin = createAdminClient()
+
+    const allowed = await checkRateLimit(admin, user.id)
+    if (!allowed) {
+      return jsonResponse({ error: 'rate_limit_exceeded', retry_after: 3600 }, 429)
+    }
 
     // ── 2. Parse + validate body ──
     let body: RequestBody

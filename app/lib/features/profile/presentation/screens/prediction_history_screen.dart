@@ -27,9 +27,9 @@ class PredictionHistoryScreen extends ConsumerWidget {
             size: 20,
           ),
         ),
-        title: const Text(
-          'PREDICTION HISTORY',
-          style: TextStyle(
+        title: Text(
+          'profile.history_title'.tr(),
+          style: const TextStyle(
             color: AppColors.foreground,
             fontSize: 16,
             fontWeight: FontWeight.w900,
@@ -44,13 +44,12 @@ class PredictionHistoryScreen extends ConsumerWidget {
           data: (history) {
             if (history.isEmpty) {
               return ListView(
-                children: const [
-                  SizedBox(height: 120),
+                children: [
+                  const SizedBox(height: 120),
                   EmptyStateWidget(
                     icon: Icons.history_toggle_off_rounded,
-                    title: 'No picks yet',
-                    subtitle:
-                        'Your recent arena picks will appear here after your first prediction.',
+                    title: 'profile.history_empty_title'.tr(),
+                    subtitle: 'profile.history_empty_subtitle'.tr(),
                   ),
                 ],
               );
@@ -71,7 +70,7 @@ class PredictionHistoryScreen extends ConsumerWidget {
           ),
           error: (error, _) => Center(
             child: Text(
-              'Error: $error',
+              '${'common.error'.tr()}: $error',
               style: const TextStyle(color: AppColors.foreground),
             ),
           ),
@@ -128,7 +127,7 @@ class _PredictionHistoryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        DateFormat('d MMM · HH:mm', locale)
+                        DateFormat('d MMM - HH:mm', locale)
                             .format(kickoffAt.toLocal()),
                         style: const TextStyle(
                           color: AppColors.mutedForeground,
@@ -148,15 +147,18 @@ class _PredictionHistoryCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _InfoBlock(
-                    label: 'PICK',
-                    value: _pickLabel(item['pick_type'] as String?, _asJsonMap(item['pick_value'])),
+                    label: 'profile.history_pick_label'.tr(),
+                    value: _pickLabel(
+                      item['pick_type'] as String?,
+                      _asJsonMap(item['pick_value']),
+                    ),
                     valueColor: AppColors.primary,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _InfoBlock(
-                    label: 'STAKE',
+                    label: 'profile.history_stake_label'.tr(),
                     value: '${(item['stake_coins'] as num? ?? 0).toInt()}',
                     valueColor: AppColors.warning,
                   ),
@@ -164,8 +166,9 @@ class _PredictionHistoryCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _InfoBlock(
-                    label: 'REWARD',
-                    value: '${(item['potential_reward'] as num? ?? 0).toInt()}',
+                    label: 'profile.history_reward_label'.tr(),
+                    value:
+                        '${(item['potential_reward'] as num? ?? 0).toInt()}',
                     valueColor: AppColors.profit,
                   ),
                 ),
@@ -174,7 +177,8 @@ class _PredictionHistoryCard extends StatelessWidget {
             if (homeScore != null && awayScore != null) ...[
               const SizedBox(height: 14),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: AppColors.surface3.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(14),
@@ -221,7 +225,7 @@ class _PredictionHistoryCard extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             Text(
-              'LOCKED ${DateFormat('d MMM · HH:mm', locale).format(createdAt.toLocal())}',
+              '${'profile.history_locked_label'.tr()} ${DateFormat('d MMM - HH:mm', locale).format(createdAt.toLocal())}',
               style: const TextStyle(
                 color: AppColors.mutedForeground,
                 fontSize: 11,
@@ -248,22 +252,32 @@ class _PredictionHistoryCard extends StatelessWidget {
   }
 
   String _teamName(Map<String, dynamic>? match, String locale, bool home) {
-    if (match == null) return home ? 'Home' : 'Away';
+    if (match == null) {
+      return home
+          ? 'profile.history_home_fallback'.tr()
+          : 'profile.history_away_fallback'.tr();
+    }
 
     final prefix = home ? 'home' : 'away';
     return switch (locale) {
       'ar' =>
         match['${prefix}_team_name_ar'] as String? ??
             match['${prefix}_team_name'] as String? ??
-            (home ? 'Home' : 'Away'),
+            (home
+                ? 'profile.history_home_fallback'.tr()
+                : 'profile.history_away_fallback'.tr()),
       'fr' =>
         match['${prefix}_team_name_fr'] as String? ??
             match['${prefix}_team_name'] as String? ??
-            (home ? 'Home' : 'Away'),
+            (home
+                ? 'profile.history_home_fallback'.tr()
+                : 'profile.history_away_fallback'.tr()),
       _ =>
         match['${prefix}_team_name_en'] as String? ??
             match['${prefix}_team_name'] as String? ??
-            (home ? 'Home' : 'Away'),
+            (home
+                ? 'profile.history_home_fallback'.tr()
+                : 'profile.history_away_fallback'.tr()),
     };
   }
 
@@ -273,15 +287,15 @@ class _PredictionHistoryCard extends StatelessWidget {
     switch (pickType) {
       case '1x2':
         final side = (pickValue['side'] ?? '').toString().toUpperCase();
-        return '1X2 · $side';
+        return '1X2 - $side';
       case 'over_under_25':
         final side = (pickValue['side'] ?? '').toString().toUpperCase();
         return '$side 2.5';
       case 'btts':
         final answer = (pickValue['answer'] ?? '').toString().toUpperCase();
-        return 'BTTS · $answer';
+        return 'BTTS - $answer';
       case 'exact_score':
-        return 'EXACT · ${(pickValue['score'] ?? '-').toString()}';
+        return 'EXACT - ${(pickValue['score'] ?? '-').toString()}';
       default:
         return pickType.toUpperCase();
     }

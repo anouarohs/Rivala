@@ -97,7 +97,7 @@ class _MissionsListUhd extends ConsumerWidget {
           );
         }
 
-        final wcFlagAsync = ref.watch(featureFlagProvider('WC2026_mode'));
+        final wcFlagAsync = ref.watch(featureFlagProvider('wc2026_mode'));
         final isWcMode = wcFlagAsync.valueOrNull == 'true';
 
         return RefreshIndicator(

@@ -157,7 +157,7 @@ class _RoomTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: () {
-          context.push('/chat/${room.id}', extra: room);
+          context.push('/chat/room/${room.id}', extra: room);
         },
         splashColor: AppColors.primary.withValues(alpha: 0.08),
         child: Container(

@@ -75,9 +75,9 @@ BEGIN
     v_shares := p_coins_to_invest / v_price;
 
     -- 3. Debit Coins
-    UPDATE profiles SET coins = coins - p_coins_to_invest 
-    WHERE id = v_user_id AND coins >= p_coins_to_invest
-    RETURNING coins INTO v_current_coins;
+    UPDATE profiles SET coins_balance = coins_balance - p_coins_to_invest 
+    WHERE id = v_user_id AND coins_balance >= p_coins_to_invest
+    RETURNING coins_balance INTO v_current_coins;
 
     IF NOT FOUND THEN RAISE EXCEPTION 'Insufficient coins'; END IF;
 
@@ -134,7 +134,10 @@ BEGIN
     v_net_payout := (v_shares * v_market_price) * 0.98; -- Apply 2% tax directly for security robustness
 
     -- Settlement
-    UPDATE profiles SET coins = coins + floor(v_net_payout) WHERE id = v_user_id RETURNING coins INTO v_current_coins;
+    UPDATE profiles
+       SET coins_balance = coins_balance + floor(v_net_payout)
+     WHERE id = v_user_id
+    RETURNING coins_balance INTO v_current_coins;
     UPDATE match_positions SET is_closed = true, closed_at = now(), closing_price = v_market_price WHERE id = p_position_id;
 
     INSERT INTO coin_transactions (user_id, amount, balance_after, reason, reference_id)

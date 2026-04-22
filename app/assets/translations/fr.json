@@ -1,334 +1,343 @@
-﻿{
-  "app_title": "Rivala",
-  "app": {
-    "tagline": "Football · Live · Rivaux"
-  },
-  "nav": {
-    "home": "Accueil",
-    "chat": "Salons",
-    "predict": "Pronos",
-    "leaderboard": "Classement",
-    "profile": "Profil",
-    "explore": "Explorer",
-    "missions": "Missions",
-    "share": "Partager",
-    "share_bonus": "Partager (+{bonus} coins)",
-    "coins_unit": "pièces",
-    "free": "Gratuit"
-  },
-  "common": {
-    "ok": "OK",
-    "cancel": "Annuler",
-    "confirm": "Confirmer",
-    "save": "Enregistrer",
-    "continue": "CONTINUER",
-    "skip": "Passer",
-    "delete": "Supprimer",
-    "loading": "Chargement...",
-    "error": "Une erreur est survenue",
-    "error_generic": "Une erreur est survenue. Veuillez réessayer.",
-    "connection_error": "Erreur de connexion",
-    "search": "Rechercher",
-    "required": "Ce champ est requis",
-    "retry": "Réessayer",
-    "close": "Fermer",
-    "share_bonus": "Partager (+{bonus} coins)",
-    "coins_unit": "coins"
-  },
-  "home": {
-    "live_section": "EN DIRECT",
-    "today": "Aujourd'hui",
-    "tomorrow": "Demain",
-    "empty_matches_title": "Pas de matchs",
-    "empty_matches_subtitle": "Reviens bientôt pour les prochains matchs.",
-    "hero_title": "La rivalité commence ici",
-    "hero_subtitle": "Prédictions football premium",
-    "upcoming_section": "À VENIR",
-    "tipsters_section": "TOP TIPSTERS",
-    "rooms_section": "SALONS CHAUDS",
-    "country_war": "Guerre des Pays",
-    "weekly_ranking": "Classement Hebdo"
-  },
-  "auth": {
-    "welcome": "Bienvenue sur Rivala",
-    "tagline": "Le foot, en live, entre rivaux.",
-    "login_title": "Connexion",
-    "login_subtitle": "Entre ton email. On t'envoie un code.",
-    "email_hint": "ton@email.com",
-    "email_required": "Email requis",
-    "email_invalid": "Email invalide",
-    "get_code": "ENTRER DANS L'ARÈNE",
-    "cta": "ENTRER DANS L'ARÈNE",
-    "trust": "Coins virtuels uniquement · Aucun argent réel · 18+",
-    "apple_signin": "Continuer avec Apple",
-    "no_spam": "Pas de mot de passe. Pas de spam.",
-    "otp_title": "Vérification",
-    "otp_subtitle": "Code envoyé à {email}",
-    "otp_sent": "Code envoyé !",
-    "verify_otp": "Vérifier le code",
-    "resend_otp": "Renvoyer le code"
-  },
-  "onboarding": {
-    "language": {
-      "title": "Choisis ta langue",
-      "subtitle": "Le contenu, les commentaires et les missions s'ouvrent d'abord dans ta langue.",
-      "age_gate": "Je confirme avoir 18 ans ou plus.",
-      "age_gate_hint": "Coins virtuels uniquement. Aucun argent réel. Rivala est réservé aux 18+."
-    },
-    "country": {
-      "title": "Sélectionne ton pays",
-      "subtitle": "On s'en sert pour mettre en avant les bons rivaux, salons et signaux football."
-    },
-    "club": {
-      "title": "Ton équipe. Ton identité.",
-      "subtitle": "Ton badge club apparaît à côté de ton nom dans le chat, le profil et les surfaces de rivalité.",
-      "search_hint": "Rechercher un club ou une sélection",
-      "national_team": "MA SÉLECTION",
-      "empty_title": "Aucun club trouvé",
-      "empty_subtitle": "Essaie une autre recherche ou continue et choisis plus tard depuis ton profil."
-    },
-    "username": {
-      "title": "Crée ton identité",
-      "subtitle": "Choisis le @nom que les rivaux retiendront quand tu publies tes picks et montes de division.",
-      "label": "Nom d'utilisateur",
-      "helper": "Utilise au moins {min} caractères.",
-      "checking": "Vérification de disponibilité...",
-      "available": "Nom d'utilisateur disponible",
-      "error_taken": "Ce nom d'utilisateur est déjà pris.",
-      "error_min": "Utilise au moins {min} caractères.",
-      "error_max": "Utilise {max} caractères maximum.",
-      "error_format": "Utilise uniquement des lettres, chiffres et underscores.",
-      "preview_label": "APERÇU DU PROFIL",
-      "preview_hint": "Ce pseudo apparaît dans le chat, les classements et les surfaces tipsters."
-    },
-    "displayName": {
-      "label": "Nom affiché",
-      "hint": "Nom optionnel affiché sur ta carte profil",
-      "subtitle": "Laisse vide si tu veux que Rivala utilise ton nom d'utilisateur partout."
-    },
-    "create_account": "ENTRER DANS L'ARÈNE"
-  },
-  "predict": {
-    "title": "Fais ton Pick",
-    "type_title": "Type de Pick",
-    "choice_title": "Ton Choix",
-    "stake_title": "TON DÉFI",
-    "booster_title": "MULTIPLICATEUR",
-    "stake": "TON DÉFI",
-    "stake_label": "TON DÉFI",
-    "booster": "MULTIPLICATEUR",
-    "multiplier": "MULTIPLICATEUR",
-    "potential_reward": "RÉCOMPENSE POTENTIELLE",
-    "reward_label": "RÉCOMPENSE POTENTIELLE",
-    "cost_label": "COÛT TOTAL",
-    "submit": "VALIDER MON PICK",
-    "submit_disabled": "Match Verrouillé",
-    "cta": "VALIDER MON PICK",
-    "locked": "Match Verrouillé",
-    "disclaimer": "Coins virtuels uniquement · Aucun argent réel",
-    "cashback_info": "Rivala Protect : 10% remboursés en cas d'échec",
-    "types": {
-      "1x2": "Résultat du Match",
-      "score": "Score Exact",
-      "ou25": "Plus / Moins 2.5",
-      "btts": "Les Deux Équipes Marquent"
-    },
-    "boosters": {
-      "x1_desc": "Sans multiplicateur",
-      "x2_desc": "Double ta récompense",
-      "x3_desc": "Triple ta récompense"
-    },
-    "labels": {
-      "draw": "Nul",
-      "over": "Plus",
-      "under": "Moins",
-      "under_desc": "Moins de 2.5",
-      "yes": "Oui",
-      "no": "Non",
-      "yes_desc": "Les deux marquent",
-      "no_desc": "Pas les deux"
-    },
-    "success": {
-      "title": "Pick Validé !",
-      "subtitle": "{stake} coins misés. Bonne chance !",
-      "shared": "Partagé avec succès !"
-    }
-  },
-  "disclaimer": {
-    "tokens": "Les coins sont une monnaie virtuelle sans valeur monétaire réelle.",
-    "service": "Rivala est un jeu de pronostics sportifs, pas un service de paris."
-  },
-  "tipsters": {
-    "follow": "SUIVRE",
-    "following": "ABONNE",
-    "verified": "VERIFIE",
-    "sponsored": "SPONSORISE",
-    "partner": "PARTENAIRE",
-    "screen_subtitle": "Suis les profils les plus solides et leurs canaux sociaux.",
-    "live_badge": "EXPERTS LIVE",
-    "top_7d": "TOP 7J",
-    "top_30d": "TOP 30J",
-    "trending": "TENDANCE",
-    "my_country": "MON PAYS",
-    "empty": "Aucun tipster trouve.",
-    "empty_title": "Aucun tipster disponible",
-    "empty_subtitle": "Essaie un autre filtre ou reviens plus tard.",
-    "empty_my_country": "Aucun tipster public actif dans ton pays pour le moment."
-  },
-  "profile": {
-    "divisions_title": "DIVISIONS",
-    "current_badge": "ACTUELLE",
-    "avatar_shop": "BOUTIQUE D'AVATARS",
-    "avatar_shop_subtitle": "Débloque des identités UHD",
-    "total_coins": "TOTAL PIÈCES",
-    "not_connected": "Non connecté"
-  },
-  "leaderboard": {
-    "title": "Classement",
-    "weekly": "HEBDO",
-    "global": "GÉNÉRAL",
-    "empty": "Calcul du classement en cours...",
-    "you": "VOUS",
-    "points_unit": "pts",
-    "win_rate_abbr": "WR",
-    "picks_abbr": "picks"
-  },
-  "missions": {
-    "title": "Objectifs",
-    "tab_missions": "MISSIONS",
-    "tab_quizzes": "QUIZZES",
-    "empty": "Aucune mission disponible.",
-    "claim": "RÉCUPÉRER",
-    "shootout_title": "SHOOTOUT UHD",
-    "shootout_subtitle": "Marque et gagne jusqu'à 75 coins",
-    "wheel_title": "THE RIVAL WHEEL",
-    "wheel_subtitle": "Tente ta chance toutes les 72h",
-    "streak": {
-      "active": "🔥 Série de {n} jours · +{bonus} coins aujourd'hui",
-      "start": "Lance ta série aujourd'hui → +25 coins"
-    }
-  },
-  "wheel": {
-    "title": "THE RIVAL WHEEL",
-    "tagline": "TENTE TA CHANCE, RÉCLAME TA GLOIRE",
-    "spin_free": "LANCER GRATUITEMENT",
-    "spin_paid": "LANCER POUR {amount} COINS",
-    "next_free": "PROCHAIN LANCER : {time}",
-    "jackpot": "JACKPOT !",
-    "winner": "GAGNANT !"
-  },
-  "shootout": {
-    "title": "SHOOTOUT UHD",
-    "free_left": "TIRS GRATUITS : {count}/5",
-    "goal": "BUT ! ⚽",
-    "save": "ARRÊT ! 🧤",
-    "miss": "RATE ! 🥅"
-  },
-  "chat": {
-    "transverse": "Communauté",
-    "regional": "Régions",
-    "country": "Pays",
-    "league": "Ligues",
-    "match": "Matchs Live",
-    "lounge_desc": "Réservé aux tipsters vérifiés",
-    "general_desc": "Discussion générale",
-    "regional_desc": "Communauté régionale",
-    "country_desc": "Fans et supporters",
-    "league_desc": "News et pronos",
-    "transverse_desc": "Partagez vos picks du jour",
-    "match_desc": "Live match discussion",
-    "online_count": "{count} en ligne",
-    "no_messages": "Aucun message. Lance la conversation !",
-    "today": "Aujourd'hui",
-    "yesterday": "Hier",
-    "archived": "Archivé",
-    "reported_success": "Message signalé.",
-    "message_deleted": "Message supprimé.",
-    "menu_reply": "Répondre",
-    "menu_delete": "Supprimer",
-    "menu_report": "Signaler"
-  },
-  "store": {
-    "title": "BOUTIQUE RIVALA",
-    "hero_title": "Arena Store",
-    "section_customization": "BADGES",
-    "tab": {
-      "coins": "COINS",
-      "badges": "BADGES",
-      "boosters": "BOOSTERS"
-    },
-    "hero_subtitle": "Equipe ta rivalite",
-    "section_coins": "PACKS COINS",
-    "section_boosters": "BOOSTERS",
-    "section_badges": "PACKS BADGES",
-    "coin_intro_title": "Recharge avant le prochain pic de rivalite.",
-    "coin_intro_subtitle": "Les packs restent lisibles en une seule colonne pour rendre l'echelle de valeur immediate.",
-    "badges_intro_title": "Debloque une identite qui se voit dans le chat.",
-    "badges_intro_subtitle": "Les cosmetiques doivent inspirer du prestige et etre visibles partout ou le statut compte.",
-    "boosters_intro_title": "Prepare des boosts tactiques pour les gros pronos.",
-    "boosters_intro_subtitle": "Chaque booster reste un outil clair pour un prono, sans sensation casino.",
-    "collection_note": "Les cosmetiques apparaissent a cote de ton nom dans le chat et sur ton profil public.",
-    "boosters_note": "Coins virtuels · Aucun argent reel · 18+",
-    "booster_empty_title": "Aucun booster actif",
-    "badge_empty_title": "Aucun pack badge actif",
-    "badge_empty_subtitle": "Les prochains cosmetiques apparaitront ici des qu'ils seront actives dans le catalogue.",
-    "virtual_disclaimer": "Coins virtuels · Aucun argent reel · 18+",
-    "iap_beta_notice": "Le checkout mobile des packs coins sera branche dans la prochaine passe commerce. Les offres sont visibles maintenant pour la hierarchie produit.",
-    "popular_badge": "POPULAIRE",
-    "best_value_badge": "MEILLEURE OFFRE",
-    "limited_badge": "LIMITE",
-    "unlock": "DEBLOQUER",
-    "close": "FERMER",
-    "share_pack": "COPIER",
-    "pack_opening_title": "TU AS DEBLOQUE",
-    "pack_copied": "Resume du pack copie.",
-    "purchase_success": "Ajoute a ton inventaire",
-    "error_insufficient": "Il te faut plus de coins pour debloquer cet item.",
-    "error_generic": "Une erreur est survenue. Reessaie.",
-    "badge_fallback": "Cosmetique de prestige pour ton identite Rivala.",
-    "booster_fallback": "boost de recompense pour un prono.",
-    "booster_empty": "Aucun booster disponible. Visite la boutique !"
-  },
-  "stat_card": {
-    "win_rate": "TAUX VICTOIRE",
-    "total_picks": "PRONOS",
-    "streak": "STREAK",
-    "rank": "RANG",
-    "coins_balance": "SOLDE"
-  },
-  "reward": {
-    "coins_earned": "+{amount} coins",
-    "xp_earned": "+{amount} XP",
-    "goal_scored": "BUT !",
-    "shot_saved": "ARRÊTÉ !",
-    "mission_complete": "Mission accomplie !"
-  },
-  "streak": {
-    "current": "🔥 {days} jours de streak !",
-    "bonus_today": "+{amount} bonus si tu joues aujourd'hui",
-    "progress": "{current}/{target} pour le badge"
-  },
-  "arena": {
-    "nav_label": "ARÈNE",
-    "cup_title": "ARENA CUP",
-    "cup_subtitle": "DOMINE LE CLASSEMENT HEBDO",
-    "global_activity": "ACTIVITÉ MONDIALE EN DIRECT"
-  },
-  "ia_analyst": {
-    "title": "IA ANALYST INSIGHTS",
-    "tactical_view": "LECTURE TACTIQUE",
-    "win_prob": "PROBABILITÉ VICTOIRE",
-    "key_stat": "STATISTIQUE CLÉ",
-    "generating": "Génération de l'intelligence tactique..."
-  },
-  "quizzes": {
-    "empty": "Aucun quiz disponible pour l'instant.",
-    "hero_title": "Football IQ",
-    "hero_subtitle": "Teste tes connaissances · Gagne des coins"
-  },
-  "notifications": {
-    "title": "Notifications",
-    "empty_title": "Aucune notification pour le moment",
-    "empty_subtitle": "Tes mises a jour de matchs, recompenses et activites sociales apparaitront ici."
-  }
+{
+    "app_title":  "Rivala",
+    "app":  {
+                "tagline":  "Football · Live · Rivaux"
+            },
+    "nav":  {
+                "home":  "Accueil",
+                "chat":  "Salons",
+                "predict":  "Pronos",
+                "leaderboard":  "Classement",
+                "profile":  "Profil",
+                "explore":  "Explorer",
+                "missions":  "Missions",
+                "share":  "Partager",
+                "share_bonus":  "Partager (+{bonus} coins)",
+                "coins_unit":  "pièces",
+                "free":  "Gratuit"
+            },
+    "common":  {
+                   "ok":  "OK",
+                   "cancel":  "Annuler",
+                   "confirm":  "Confirmer",
+                   "save":  "Enregistrer",
+                   "continue":  "CONTINUER",
+                   "skip":  "Passer",
+                   "delete":  "Supprimer",
+                   "loading":  "Chargement...",
+                   "error":  "Une erreur est survenue",
+                   "error_generic":  "Une erreur est survenue. Veuillez réessayer.",
+                   "connection_error":  "Erreur de connexion",
+                   "search":  "Rechercher",
+                   "required":  "Ce champ est requis",
+                   "retry":  "Réessayer",
+                   "close":  "Fermer",
+                   "share_bonus":  "Partager (+{bonus} coins)",
+                   "coins_unit":  "coins"
+               },
+    "home":  {
+                 "live_section":  "EN DIRECT",
+                 "today":  "Aujourd\u0027hui",
+                 "tomorrow":  "Demain",
+                 "empty_matches_title":  "Pas de matchs",
+                 "empty_matches_subtitle":  "Reviens bientôt pour les prochains matchs.",
+                 "hero_title":  "La rivalité commence ici",
+                 "hero_subtitle":  "Prédictions football premium",
+                 "upcoming_section":  "À VENIR",
+                 "tipsters_section":  "TOP TIPSTERS",
+                 "rooms_section":  "SALONS CHAUDS",
+                 "country_war":  "Guerre des Pays",
+                 "weekly_ranking":  "Classement Hebdo"
+             },
+    "auth":  {
+                 "welcome":  "Bienvenue sur Rivala",
+                 "tagline":  "Le foot, en live, entre rivaux.",
+                 "login_title":  "Connexion",
+                 "login_subtitle":  "Entre ton email. On t\u0027envoie un code.",
+                 "email_hint":  "ton@email.com",
+                 "email_required":  "Email requis",
+                 "email_invalid":  "Email invalide",
+                 "get_code":  "ENTRER DANS L\u0027ARÈNE",
+                 "cta":  "ENTRER DANS L\u0027ARÈNE",
+                 "trust":  "Coins virtuels uniquement · Aucun argent réel · 18+",
+                 "apple_signin":  "Continuer avec Apple",
+                 "no_spam":  "Pas de mot de passe. Pas de spam.",
+                 "otp_title":  "Vérification",
+                 "otp_subtitle":  "Code envoyé à {email}",
+                 "otp_sent":  "Code envoyé !",
+                 "verify_otp":  "Vérifier le code",
+                 "resend_otp":  "Renvoyer le code"
+             },
+    "onboarding":  {
+                       "language":  {
+                                        "title":  "Choisis ta langue",
+                                        "subtitle":  "Le contenu, les commentaires et les missions s\u0027ouvrent d\u0027abord dans ta langue.",
+                                        "age_gate":  "Je confirme avoir 18 ans ou plus.",
+                                        "age_gate_hint":  "Coins virtuels uniquement. Aucun argent réel. Rivala est réservé aux 18+."
+                                    },
+                       "country":  {
+                                       "title":  "Sélectionne ton pays",
+                                       "subtitle":  "On s\u0027en sert pour mettre en avant les bons rivaux, salons et signaux football."
+                                   },
+                       "club":  {
+                                    "title":  "Ton équipe. Ton identité.",
+                                    "subtitle":  "Ton badge club apparaît à côté de ton nom dans le chat, le profil et les surfaces de rivalité.",
+                                    "search_hint":  "Rechercher un club ou une sélection",
+                                    "national_team":  "MA SÉLECTION",
+                                    "empty_title":  "Aucun club trouvé",
+                                    "empty_subtitle":  "Essaie une autre recherche ou continue et choisis plus tard depuis ton profil."
+                                },
+                       "username":  {
+                                        "title":  "Crée ton identité",
+                                        "subtitle":  "Choisis le @nom que les rivaux retiendront quand tu publies tes picks et montes de division.",
+                                        "label":  "Nom d\u0027utilisateur",
+                                        "helper":  "Utilise au moins {min} caractères.",
+                                        "checking":  "Vérification de disponibilité...",
+                                        "available":  "Nom d\u0027utilisateur disponible",
+                                        "error_taken":  "Ce nom d\u0027utilisateur est déjà pris.",
+                                        "error_min":  "Utilise au moins {min} caractères.",
+                                        "error_max":  "Utilise {max} caractères maximum.",
+                                        "error_format":  "Utilise uniquement des lettres, chiffres et underscores.",
+                                        "preview_label":  "APERÇU DU PROFIL",
+                                        "preview_hint":  "Ce pseudo apparaît dans le chat, les classements et les surfaces tipsters."
+                                    },
+                       "displayName":  {
+                                           "label":  "Nom affiché",
+                                           "hint":  "Nom optionnel affiché sur ta carte profil",
+                                           "subtitle":  "Laisse vide si tu veux que Rivala utilise ton nom d\u0027utilisateur partout."
+                                       },
+                       "create_account":  "ENTRER DANS L\u0027ARÈNE"
+                   },
+    "predict":  {
+                    "title":  "Fais ton Pick",
+                    "type_title":  "Type de Pick",
+                    "choice_title":  "Ton Choix",
+                    "stake_title":  "TON DÉFI",
+                    "booster_title":  "MULTIPLICATEUR",
+                    "stake":  "TON DÉFI",
+                    "stake_label":  "TON DÉFI",
+                    "booster":  "MULTIPLICATEUR",
+                    "multiplier":  "MULTIPLICATEUR",
+                    "potential_reward":  "RÉCOMPENSE POTENTIELLE",
+                    "reward_label":  "RÉCOMPENSE POTENTIELLE",
+                    "cost_label":  "COÛT TOTAL",
+                    "submit":  "VALIDER MON PICK",
+                    "submit_disabled":  "Match Verrouillé",
+                    "cta":  "VALIDER MON PICK",
+                    "locked":  "Match Verrouillé",
+                    "disclaimer":  "Coins virtuels uniquement · Aucun argent réel",
+                    "cashback_info":  "Rivala Protect : 10% remboursés en cas d\u0027échec",
+                    "types":  {
+                                  "1x2":  "Résultat du Match",
+                                  "score":  "Score Exact",
+                                  "ou25":  "Plus / Moins 2.5",
+                                  "btts":  "Les Deux Équipes Marquent"
+                              },
+                    "boosters":  {
+                                     "x1_desc":  "Sans multiplicateur",
+                                     "x2_desc":  "Double ta récompense",
+                                     "x3_desc":  "Triple ta récompense"
+                                 },
+                    "labels":  {
+                                   "draw":  "Nul",
+                                   "over":  "Plus",
+                                   "under":  "Moins",
+                                   "under_desc":  "Moins de 2.5",
+                                   "yes":  "Oui",
+                                   "no":  "Non",
+                                   "yes_desc":  "Les deux marquent",
+                                   "no_desc":  "Pas les deux"
+                               },
+                    "success":  {
+                                    "title":  "Pick Validé !",
+                                    "subtitle":  "{stake} coins misés. Bonne chance !",
+                                    "shared":  "Partagé avec succès !"
+                                }
+                },
+    "disclaimer":  {
+                       "tokens":  "Les coins sont une monnaie virtuelle sans valeur monétaire réelle.",
+                       "service":  "Rivala est un jeu de pronostics sportifs, pas un service de paris."
+                   },
+    "tipsters":  {
+                     "follow":  "SUIVRE",
+                     "following":  "ABONNE",
+                     "verified":  "VERIFIE",
+                     "sponsored":  "SPONSORISE",
+                     "partner":  "PARTENAIRE",
+                     "screen_subtitle":  "Suis les profils les plus solides et leurs canaux sociaux.",
+                     "live_badge":  "EXPERTS LIVE",
+                     "top_7d":  "TOP 7J",
+                     "top_30d":  "TOP 30J",
+                     "trending":  "TENDANCE",
+                     "my_country":  "MON PAYS",
+                     "empty":  "Aucun tipster trouve.",
+                     "empty_title":  "Aucun tipster disponible",
+                     "empty_subtitle":  "Essaie un autre filtre ou reviens plus tard.",
+                     "empty_my_country":  "Aucun tipster public actif dans ton pays pour le moment."
+                 },
+    "profile":  {
+                    "divisions_title":  "DIVISIONS",
+                    "current_badge":  "ACTUELLE",
+                    "avatar_shop":  "BOUTIQUE D\u0027AVATARS",
+                    "avatar_shop_subtitle":  "Débloque des identités UHD",
+                    "total_coins":  "TOTAL PIÈCES",
+                    "not_connected":  "Non connecté",
+                    "history_title":  "HISTORIQUE DES PRONOS",
+                    "history_empty_title":  "Aucun prono pour le moment",
+                    "history_empty_subtitle":  "Tes derniers picks apparaitront ici apres ta premiere prediction.",
+                    "history_pick_label":  "PICK",
+                    "history_stake_label":  "MISE VIRTUELLE",
+                    "history_reward_label":  "GAIN",
+                    "history_locked_label":  "VERROUILLE",
+                    "history_home_fallback":  "Domicile",
+                    "history_away_fallback":  "Exterieur"
+                },
+    "leaderboard":  {
+                        "title":  "Classement",
+                        "weekly":  "HEBDO",
+                        "global":  "GÉNÉRAL",
+                        "empty":  "Calcul du classement en cours...",
+                        "you":  "VOUS",
+                        "points_unit":  "pts",
+                        "win_rate_abbr":  "WR",
+                        "picks_abbr":  "picks"
+                    },
+    "missions":  {
+                     "title":  "Objectifs",
+                     "tab_missions":  "MISSIONS",
+                     "tab_quizzes":  "QUIZZES",
+                     "empty":  "Aucune mission disponible.",
+                     "claim":  "RÉCUPÉRER",
+                     "shootout_title":  "SHOOTOUT UHD",
+                     "shootout_subtitle":  "Marque et gagne jusqu\u0027à 75 coins",
+                     "wheel_title":  "THE RIVAL WHEEL",
+                     "wheel_subtitle":  "Tente ta chance toutes les 72h",
+                     "streak":  {
+                                    "active":  "🔥 Série de {n} jours · +{bonus} coins aujourd\u0027hui",
+                                    "start":  "Lance ta série aujourd\u0027hui → +25 coins"
+                                }
+                 },
+    "wheel":  {
+                  "title":  "THE RIVAL WHEEL",
+                  "tagline":  "TENTE TA CHANCE, RÉCLAME TA GLOIRE",
+                  "spin_free":  "LANCER GRATUITEMENT",
+                  "spin_paid":  "LANCER POUR {amount} COINS",
+                  "next_free":  "PROCHAIN LANCER : {time}",
+                  "jackpot":  "JACKPOT !",
+                  "winner":  "GAGNANT !"
+              },
+    "shootout":  {
+                     "title":  "SHOOTOUT UHD",
+                     "free_left":  "TIRS GRATUITS : {count}/5",
+                     "goal":  "BUT ! ⚽",
+                     "save":  "ARRÊT ! 🧤",
+                     "miss":  "RATE ! 🥅"
+                 },
+    "chat":  {
+                 "transverse":  "Communauté",
+                 "regional":  "Régions",
+                 "country":  "Pays",
+                 "league":  "Ligues",
+                 "match":  "Matchs Live",
+                 "lounge_desc":  "Réservé aux tipsters vérifiés",
+                 "general_desc":  "Discussion générale",
+                 "regional_desc":  "Communauté régionale",
+                 "country_desc":  "Fans et supporters",
+                 "league_desc":  "News et pronos",
+                 "transverse_desc":  "Partagez vos picks du jour",
+                 "match_desc":  "Live match discussion",
+                 "online_count":  "{count} en ligne",
+                 "no_messages":  "Aucun message. Lance la conversation !",
+                 "today":  "Aujourd\u0027hui",
+                 "yesterday":  "Hier",
+                 "archived":  "Archivé",
+                 "reported_success":  "Message signalé.",
+                 "message_deleted":  "Message supprimé.",
+                 "menu_reply":  "Répondre",
+                 "menu_delete":  "Supprimer",
+                 "menu_report":  "Signaler"
+             },
+    "store":  {
+                  "title":  "BOUTIQUE RIVALA",
+                  "hero_title":  "Arena Store",
+                  "section_customization":  "BADGES",
+                  "tab":  {
+                              "coins":  "COINS",
+                              "badges":  "BADGES",
+                              "boosters":  "BOOSTERS"
+                          },
+                  "hero_subtitle":  "Equipe ta rivalite",
+                  "section_coins":  "PACKS COINS",
+                  "section_boosters":  "BOOSTERS",
+                  "section_badges":  "PACKS BADGES",
+                  "coin_intro_title":  "Recharge avant le prochain pic de rivalite.",
+                  "coin_intro_subtitle":  "Les packs restent lisibles en une seule colonne pour rendre l\u0027echelle de valeur immediate.",
+                  "badges_intro_title":  "Debloque une identite qui se voit dans le chat.",
+                  "badges_intro_subtitle":  "Les cosmetiques doivent inspirer du prestige et etre visibles partout ou le statut compte.",
+                  "boosters_intro_title":  "Prepare des boosts tactiques pour les gros pronos.",
+                  "boosters_intro_subtitle":  "Chaque booster reste un outil clair pour un prono, sans sensation casino.",
+                  "collection_note":  "Les cosmetiques apparaissent a cote de ton nom dans le chat et sur ton profil public.",
+                  "boosters_note":  "Coins virtuels · Aucun argent reel · 18+",
+                  "booster_empty_title":  "Aucun booster actif",
+                  "badge_empty_title":  "Aucun pack badge actif",
+                  "badge_empty_subtitle":  "Les prochains cosmetiques apparaitront ici des qu\u0027ils seront actives dans le catalogue.",
+                  "virtual_disclaimer":  "Coins virtuels · Aucun argent reel · 18+",
+                  "iap_beta_notice":  "Le checkout mobile des packs coins sera branche dans la prochaine passe commerce. Les offres sont visibles maintenant pour la hierarchie produit.",
+                  "popular_badge":  "POPULAIRE",
+                  "best_value_badge":  "MEILLEURE OFFRE",
+                  "limited_badge":  "LIMITE",
+                  "unlock":  "DEBLOQUER",
+                  "close":  "FERMER",
+                  "share_pack":  "COPIER",
+                  "pack_opening_title":  "TU AS DEBLOQUE",
+                  "pack_copied":  "Resume du pack copie.",
+                  "purchase_success":  "Ajoute a ton inventaire",
+                  "error_insufficient":  "Il te faut plus de coins pour debloquer cet item.",
+                  "error_generic":  "Une erreur est survenue. Reessaie.",
+                  "badge_fallback":  "Cosmetique de prestige pour ton identite Rivala.",
+                  "booster_fallback":  "boost de recompense pour un prono.",
+                  "booster_empty":  "Aucun booster disponible. Visite la boutique !"
+              },
+    "stat_card":  {
+                      "win_rate":  "TAUX VICTOIRE",
+                      "total_picks":  "PRONOS",
+                      "streak":  "STREAK",
+                      "rank":  "RANG",
+                      "coins_balance":  "SOLDE"
+                  },
+    "reward":  {
+                   "coins_earned":  "+{amount} coins",
+                   "xp_earned":  "+{amount} XP",
+                   "goal_scored":  "BUT !",
+                   "shot_saved":  "ARRÊTÉ !",
+                   "mission_complete":  "Mission accomplie !"
+               },
+    "streak":  {
+                   "current":  "🔥 {days} jours de streak !",
+                   "bonus_today":  "+{amount} bonus si tu joues aujourd\u0027hui",
+                   "progress":  "{current}/{target} pour le badge"
+               },
+    "arena":  {
+                  "nav_label":  "ARÈNE",
+                  "cup_title":  "ARENA CUP",
+                  "cup_subtitle":  "DOMINE LE CLASSEMENT HEBDO",
+                  "global_activity":  "ACTIVITÉ MONDIALE EN DIRECT"
+              },
+    "ia_analyst":  {
+                       "title":  "IA ANALYST INSIGHTS",
+                       "tactical_view":  "LECTURE TACTIQUE",
+                       "win_prob":  "PROBABILITÉ VICTOIRE",
+                       "key_stat":  "STATISTIQUE CLÉ",
+                       "generating":  "Génération de l\u0027intelligence tactique..."
+                   },
+    "quizzes":  {
+                    "empty":  "Aucun quiz disponible pour l\u0027instant.",
+                    "hero_title":  "Football IQ",
+                    "hero_subtitle":  "Teste tes connaissances · Gagne des coins"
+                },
+    "notifications":  {
+                          "title":  "Notifications",
+                          "empty_title":  "Aucune notification pour le moment",
+                          "empty_subtitle":  "Tes mises a jour de matchs, recompenses et activites sociales apparaitront ici."
+                      }
 }

@@ -112,11 +112,11 @@ class PredictionRepository {
 
     final response = await _client
         .from('profiles')
-        .select('coins')
+        .select('coins_balance')
         .eq('id', userId)
         .maybeSingle();
 
-    return ((response?['coins'] as num?) ?? 0).toInt();
+    return ((response?['coins_balance'] as num?) ?? 0).toInt();
   }
 
   /// Realtime stream for coin balance.
@@ -129,8 +129,9 @@ class PredictionRepository {
         .stream(primaryKey: ['id'])
         .eq('id', userId)
         .map(
-          (rows) =>
-              rows.isEmpty ? 0 : ((rows.first['coins'] as num?) ?? 0).toInt(),
+          (rows) => rows.isEmpty
+              ? 0
+              : ((rows.first['coins_balance'] as num?) ?? 0).toInt(),
         );
   }
 

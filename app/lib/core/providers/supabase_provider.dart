@@ -57,8 +57,7 @@ final coinBalanceProvider = StreamProvider<int>((ref) {
       .map((rows) {
         if (rows.isEmpty) return 0;
         final profile = rows.first;
-        return ((profile['coins'] ?? profile['coins_balance']) as num? ?? 0)
-            .toInt();
+        return ((profile['coins_balance'] as num?) ?? 0).toInt();
       });
 });
 

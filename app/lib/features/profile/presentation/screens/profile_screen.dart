@@ -226,7 +226,7 @@ class _UHDStatsGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final balanceAsync = ref.watch(watchCoinBalanceProvider);
-    final balance = balanceAsync.valueOrNull ?? profile?.coins ?? 0;
+    final balance = balanceAsync.valueOrNull ?? 0;
 
     return Row(
       children: [
@@ -578,13 +578,13 @@ class _ActionListUHD extends ConsumerWidget {
         _ActionTileUHD(
           icon: Icons.face_outlined,
           label: 'AVATAR SHOP',
-          onTap: () => context.push('/store'),
+          onTap: () => context.push('/profile/avatar-shop'),
           isPremium: true,
         ),
         _ActionTileUHD(
           icon: Icons.inventory_2_outlined,
           label: 'MY INVENTORY',
-          onTap: () => context.push('/store'),
+          onTap: () => context.push('/profile/inventory'),
         ),
         _ActionTileUHD(
           icon: Icons.share,

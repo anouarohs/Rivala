@@ -13,7 +13,7 @@ This is the Rivala monorepo. Always read `RIVALA_CLAUDE.md` first — it's the s
 5. Use TypeScript strict mode for Next.js
 6. All migrations are append-only
 7. Never use gambling vocabulary in user-facing code
-8. Respect the non-negotiables in RIVALA_CLAUDE.md section 1.4
+8. Respect the non-negotiables listed in `.ai-context.json` under `non_negotiables` and the repo-truth order declared in `RIVALA_CLAUDE.md` §4 (committed code wins, this file next, then `docs/SPRINT.md`, `docs/TODO.md`, then archived reports)
 
 ## Workflow
 

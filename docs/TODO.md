@@ -6,6 +6,8 @@ This file tracks current remaining work only.
 
 ## Done recently
 
+- S70 Pass A doc reconciliation: file counts recounted via `git ls-files`, sprint narrative promoted S69→S70, Flutter version synced with CI pin (`3.41.0`), `docs/SPRINT_V2.md` annotated as stale, `.codex/AGENTS.md` dangling `§1.4` reference corrected, `docs/ROADMAP.md` delivery statuses updated
+- S70 stabilization: Android debug build repaired on Windows, release startup requires `SUPABASE_URL` / `SUPABASE_ANON_KEY` dart-defines, FCM/sound services tolerant of missing assets, defensive router redirects, Edge Functions cron/admin auth via `requireInternalOrAdmin`, `submit-prediction` ordering corrected
 - prediction history screen shipped and routed
 - notifications center and unread badge shipped
 - coin balance chip surfaced across multiple app bars
@@ -19,23 +21,30 @@ This file tracks current remaining work only.
 
 ## Must finish before delivery
 
-### P0
+### P0 — launch blockers
 
-- [ ] wire real mobile IAP for Apple and Google
-- [ ] validate receipt / purchase credit flow server-side
+- [ ] wire real mobile IAP for Apple and Google (`in_app_purchase` dep present but zero imports in `app/lib`)
+- [ ] validate receipt / purchase credit flow server-side (new Edge Function required)
+- [ ] add Android `POST_NOTIFICATIONS` permission + runtime request (API 33+)
+- [ ] rewrite iOS `NSUserTrackingUsageDescription` copy to match actual app behaviour (no ad SDK in repo)
+- [ ] produce Android release keystore proof and iOS provisioning/archive proof
+- [ ] verify rivala.app domain registration + DNS live before store submission
 
-### P1
+### P1 — trust + coherence
 
-- [ ] ship wallet screen with `coin_transactions` history
-- [ ] produce Android and iOS release build proof
-- [ ] finish remaining launch docs cleanup
+- [ ] ship wallet screen with `coin_transactions` history (no `app/lib` consumer today)
+- [ ] replace hardcoded French error strings in `submit-prediction` with stable error codes + client-side i18n
+- [ ] finish Apple Sign In end-to-end (dep is in pubspec, usage not verified in `login_screen.dart`)
 - [ ] verify store metadata and IAP catalog in external consoles
+- [ ] ship report/block UI + moderation acknowledgement path for UGC surfaces (Apple 1.2 / Play UGC)
+- [ ] complete Data Safety form + App Store privacy nutrition label
 
 ### P2
 
 - [ ] clean remaining dynamic profile joins
-- [ ] review historical archived docs for stale guidance
+- [ ] review historical archived docs for stale guidance (`docs/SPRINT_V2.md` now annotated; `docs/runtime/` unchanged)
 - [ ] keep repo map refreshed after structural changes
+- [ ] populate `shared/brand/` with the `logo.svg` / `logo-mono.svg` referenced by `docs/BRAND.md`, or retire those references
 
 ## Validation gates
 

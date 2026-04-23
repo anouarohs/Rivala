@@ -4,7 +4,7 @@
     "version": "1.0.0-beta.2+10",
     "description": "Le réseau social foot où les rivaux se mesurent",
     "type": "monorepo",
-    "sprint": "S69 - Repo Truth Hardening",
+    "sprint": "S70 - Android build + runtime + Edge hardening",
     "launch_target": "2026-06-01"
   },
   "structure": {
@@ -16,7 +16,7 @@
   },
   "stack": {
     "mobile": {
-      "framework": "Flutter 3.22+",
+      "framework": "Flutter 3.41.0 (CI-pinned)",
       "language": "Dart 3.4+",
       "state": "Riverpod 2.x",
       "navigation": "go_router v14+",

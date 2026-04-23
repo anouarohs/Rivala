@@ -17,12 +17,19 @@ If this file disagrees with committed code or migrations, the codebase wins and 
 
 ### 1.2 Repo snapshot
 
-- tracked files: `395`
-- Flutter app files: `233`
+Counts verified by `git ls-files` during the S70 Pass A reconciliation.
+
+- tracked files: `393`
+- Flutter tracked files (`app/`): `229`
 - Dart files in `app/lib`: `137`
+- Flutter screen classes (`*_screen.dart`): `38`
+- web tracked files: `19`
+- Supabase tracked files: `69`
+- docs tracked files: `16`
 - migrations: `49`
-- Edge Functions: `13`
+- Edge Functions: `13` plus `_shared`
 - web App Router entries: `8`
+- Flutter runtime pinned in CI: `3.41.0` (see `.github/workflows/flutter-ci.yml`); `pubspec.yaml` tolerates Dart SDK `>=3.4.0 <4.0.0`
 
 ### 1.3 Product state
 

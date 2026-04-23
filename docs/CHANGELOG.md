@@ -4,6 +4,18 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass A - 2026-04-23
+
+#### Docs
+
+- reconciled repo-truth file counts against `git ls-files`: `393` tracked, `229` Flutter, `137` Dart under `app/lib`, `19` web, `69` supabase, `16` docs, `38` screen classes, `49` migrations, `13` Edge Functions + `_shared`, `8` web App Router entries
+- promoted current sprint narrative from S69 to S70 in `RIVALA_CLAUDE.md`, `BOOTSTRAP.md`, `docs/SPRINT.md`, `.ai-context.json`
+- synced Flutter version claims to the CI pin `3.41.0` in `README.md`, `.ai-context.json`, and `RIVALA_CLAUDE.md`; removed the conflicting `3.41.7` / `3.22+` claims
+- rewrote `docs/ROADMAP.md` so each delivered sprint is marked `DELIVERED` and the new launch-blocker work items (POST_NOTIFICATIONS, ATT rewrite, prediction error codes, wallet screen, IAP) are tracked under S71
+- annotated `docs/SPRINT_V2.md` as stale so its "Launch Ready" marker can no longer be misread as current repo state
+- fixed the dangling `RIVALA_CLAUDE.md §1.4` reference in `.codex/AGENTS.md`
+- added the empty `shared/brand/` directory and the stale `submit-prediction` French-only error strings to `docs/TODO.md`
+
 ### S70 - 2026-04-23
 
 #### Fixed

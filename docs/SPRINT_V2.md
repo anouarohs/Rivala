@@ -1,6 +1,13 @@
 # SPRINT — Phase P16-FIX : Alignement & Résilience (The Truth)
 
-**Statut** : ✅ COMPLETE (Launch Ready)
+> ⚠️ STALE / ARCHIVED — This file captures the historic P16-FIX pass only.
+> The "Launch Ready" marker below refers to the P16-FIX internal completion
+> state in April 2026 and must not be read as a claim that the Rivala repo is
+> launch-ready today.
+> For current delivery state, see `docs/SPRINT.md` and `docs/CHANGELOG.md`.
+> For the repo-truth order, see `RIVALA_CLAUDE.md` §4.
+
+**Statut (historical)** : ✅ P16-FIX internal completion at the time of writing
 **Objectif** : Transformer le "MVP survendu" en "MVP fonctionnel" en résolvant les 6 bloqueurs critiques et les 9 incohérences majeures.
 
 ## 🎯 Objectifs de la Phase

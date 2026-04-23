@@ -19,7 +19,7 @@ Monorepo structure:
 
 ### Prerequisites
 
-- Flutter 3.41.7
+- Flutter 3.41.0 (CI-pinned in `.github/workflows/flutter-ci.yml`; `pubspec.yaml` tolerates Dart SDK `>=3.4.0 <4.0.0`)
 - Node.js 20+
 - Supabase CLI for local backend work
 - Deno for local Edge Function scripts

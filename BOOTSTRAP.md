@@ -10,11 +10,14 @@ It is the current bootstrap and delivery status for the real repo.
 
 Rivala is an active monorepo with:
 
-- `395` tracked files
+- `393` tracked files (verified by `git ls-files` during S70 Pass A)
+- `229` Flutter tracked files under `app/`
+- `137` Dart files under `app/lib`
+- `38` Flutter screen files (`*_screen.dart`)
 - `49` SQL migrations
 - `13` Supabase Edge Functions plus `_shared`
-- `38` Flutter screen files under `app/lib/features`
 - `8` App Router entries under `web/src/app`
+- CI pins Flutter `3.41.0`; `pubspec.yaml` tolerates Dart SDK `>=3.4.0 <4.0.0`
 
 The repository is usable for ongoing product work, but it is not launch-ready yet.
 

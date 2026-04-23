@@ -1,18 +1,24 @@
 # Rivala Repo Map
 
-Generated: 2026-04-23
+Generated: 2026-04-23 (snapshot recounted during S70 Pass A reconciliation)
 Repo root: C:/Users/Anouar Ohsain/Rivala
 
 ## Snapshot
-- tracked files: 398
-- Flutter tracked files: 236
+- tracked files: 393
+- Flutter tracked files: 229
 - web tracked files: 19
-- Supabase tracked files: 68
-- docs tracked files: 15
+- Supabase tracked files: 69
+- docs tracked files: 16
 - Dart files under app/lib: 137
 - Flutter Screen classes: 38
 - migrations: 49
 - Edge Functions: 13 plus _shared
+- web App Router entries: 8
+- Flutter pinned in CI: 3.41.0 (pubspec SDK tolerates >=3.4.0 <4.0.0)
+
+> The structural body below this block is an artifact generated on a previous
+> baseline. If you notice drift between the Snapshot and the body, the Snapshot
+> wins and the body should be regenerated in a separate pass.
 
 ## Top-level tracked structure
 - .ai-context.json

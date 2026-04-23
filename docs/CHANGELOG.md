@@ -4,6 +4,24 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 - 2026-04-23
+
+#### Fixed
+
+- repaired Android debug builds on Windows by aligning package namespace, SDK 36 requirements, Kotlin plugin compatibility, and the safe Flutter wrapper's local pub cache
+- hardened mobile startup so release builds require Supabase dart-defines instead of silently using local development defaults
+- made FCM and sound services tolerate missing Firebase/assets during local development
+- added defensive router redirects for detail routes that require `state.extra`
+- hardened Edge Functions with JWT verification plus service-role/founder guards for cron/admin surfaces
+- corrected `submit-prediction` ordering so boosters are only consumed after debit, prediction, and ledger writes are durable
+
+#### Validation
+
+- `flutter analyze --no-pub` passed
+- `flutter test --no-pub` passed
+- `flutter build apk --debug --no-pub` passed
+- Deno was not available locally, so Supabase Edge Function type-checking remains unverified on this machine
+
 ### S69 - 2026-04-23
 
 #### Fixed

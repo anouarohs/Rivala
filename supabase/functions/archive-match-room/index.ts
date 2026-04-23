@@ -12,7 +12,7 @@
  */
 
 import { corsHeaders, handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-import { createAdminClient, requireAdmin } from '../_shared/auth.ts'
+import { createAdminClient, requireInternalOrAdmin } from '../_shared/auth.ts'
 
 Deno.serve(async (req: Request) => {
   const corsResp = handleCors(req)
@@ -25,7 +25,7 @@ Deno.serve(async (req: Request) => {
   try {
     const admin = createAdminClient()
 
-    await requireAdmin(req, admin)
+    await requireInternalOrAdmin(req, admin)
 
     let body: { match_id: string }
     try {

@@ -41,6 +41,7 @@ class OnboardingState {
   }
 }
 
-final onboardingStateProvider =
-    StateProvider<OnboardingState>((ref) => const OnboardingState());
-
+final onboardingStateProvider = StateProvider<OnboardingState>(
+  // EN is the default language — user can change during onboarding
+  (ref) => const OnboardingState(language: 'en'),
+);

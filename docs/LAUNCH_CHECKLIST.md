@@ -1,5 +1,8 @@
 # Launch Checklist
 
+Last audit: 2026-04-23
+Current status: not launch-ready. Local Android debug build, Flutter analyze, and Flutter tests pass; production IAP, release signing, secrets, Edge deploy, and cron proof remain blockers.
+
 ## Pre-Launch (Hard Blockers)
 
 ### Legal & Compliance
@@ -87,6 +90,8 @@
 - [ ] API keys rotated from dev
 - [ ] Service role key secured
 
+Audit note 2026-04-23: sensitive Edge Functions now require JWT plus founder/admin or service-role authorization in code/config. This is a local repo hardening pass, not proof that production secrets, cron callers, or deployed function settings are correct.
+
 ### Monitoring & Observability
 
 - [ ] Sentry error tracking active
@@ -110,6 +115,9 @@
 ### Testing
 
 - [ ] End-to-end tests passed
+- [x] Local Flutter analyze passed
+- [x] Local Flutter widget tests passed
+- [x] Local Android debug APK build passed
 - [ ] Load testing completed (1K concurrent users)
 - [ ] Payment flow tested (Stripe + IAP)
 - [ ] Push notifications tested

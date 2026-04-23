@@ -4,13 +4,22 @@
 // Purpose: Trigger notifications for rival rank changes and streak dangers.
 // Trigger: Hourly cron (pg_cron or external scheduler)
 
-import { createAdminClient } from '../_shared/auth.ts'
-import { jsonResponse, errorResponse } from '../_shared/cors.ts'
+import { createAdminClient, requireInternalOrAdmin } from '../_shared/auth.ts'
+import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
 
 Deno.serve(async (req: Request) => {
+  const corsResp = handleCors(req)
+  if (corsResp) return corsResp
+
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    return errorResponse('Method not allowed', 405)
+  }
+
   const adminClient = createAdminClient()
 
   try {
+    await requireInternalOrAdmin(req, adminClient)
+
     // --- 1. RIVAL OVERTAKE LOGIC ---
     // Logique: Identifier les utilisateurs dont le rang a reculé (pénalité psychologique)
     // Nous récupérons les snapshots récents pour voir les changements de rang.

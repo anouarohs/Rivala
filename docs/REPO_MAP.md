@@ -4,8 +4,8 @@ Generated: 2026-04-23
 Repo root: C:/Users/Anouar Ohsain/Rivala
 
 ## Snapshot
-- tracked files: 395
-- Flutter tracked files: 233
+- tracked files: 398
+- Flutter tracked files: 236
 - web tracked files: 19
 - Supabase tracked files: 68
 - docs tracked files: 15
@@ -614,8 +614,12 @@ Repo root: C:/Users/Anouar Ohsain/Rivala
 - active Flutter wallet reads now use profiles.coins_balance
 - active daily rewards, pack opening, store purchase, referral, and trading SQL have been normalized or superseded onto coins_balance via 0045 and 0049
 - canonical WC flags are wc2026_mode and xp_multiplier_wc
+- Android namespace/package is app.rivala.mobile, with MainActivity under app/android/app/src/main/kotlin/app/rivala/mobile
+- local Android debug builds pass through scripts/flutter_safe.ps1 with project-local PUB_CACHE on the subst drive
+- sensitive cron/admin Edge Functions now require service-role/founder authorization plus verify_jwt=true in supabase/config.toml
 - real mobile IAP is still not wired in Flutter despite in_app_purchase being declared
 - wallet UI remains a product gap even though coin_transactions exists in schema
+- Deno is not installed locally, so Edge Function type-checking is still pending
 
 ## Full tracked file index
 - .ai-context.json
@@ -648,7 +652,7 @@ Repo root: C:/Users/Anouar Ohsain/Rivala
 - app/android/app/build.gradle.kts
 - app/android/app/src/debug/AndroidManifest.xml
 - app/android/app/src/main/AndroidManifest.xml
-- app/android/app/src/main/kotlin/com/example/rivala/MainActivity.kt
+- app/android/app/src/main/kotlin/app/rivala/mobile/MainActivity.kt
 - app/android/app/src/main/res/drawable-v21/launch_background.xml
 - app/android/app/src/main/res/drawable/launch_background.xml
 - app/android/app/src/main/res/mipmap-hdpi/ic_launcher.png

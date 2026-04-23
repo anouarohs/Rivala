@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
@@ -9,22 +10,19 @@ import 'package:rivala/core/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// ─── Supabase config ────────────────────────────────────────────────────────
-const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-// ─── Entry point ─────────────────────────────────────────────────────────────
+// Supabase config.
+// Use --dart-define=SUPABASE_URL=... and SUPABASE_ANON_KEY=... outside local dev.
+const _configuredSupabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _configuredSupabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+const _localSupabaseAnonKey =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRFA0NiK7kyqHDEtNDLyEI3QVsaJa9bX5wn-cGO-hHo';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-  // Initialize Firebase with robust error handling
-  try {
-    await Firebase.initializeApp();
-  } on Exception catch (e) {
-    debugPrint('Firebase init skipped: $e');
-  }
+  _assertRuntimeConfig();
+  await _initializeFirebase();
 
   await Supabase.initialize(
     url: _supabaseUrl,
@@ -54,7 +52,35 @@ void main() async {
   );
 }
 
-// ─── Root app ─────────────────────────────────────────────────────────────────
+String get _supabaseUrl {
+  if (_configuredSupabaseUrl.isNotEmpty) return _configuredSupabaseUrl;
+  return kIsWeb ? 'http://localhost:54321' : 'http://10.0.2.2:54321';
+}
+
+String get _supabaseAnonKey {
+  if (_configuredSupabaseAnonKey.isNotEmpty) {
+    return _configuredSupabaseAnonKey;
+  }
+  return _localSupabaseAnonKey;
+}
+
+void _assertRuntimeConfig() {
+  if (!kReleaseMode) return;
+
+  if (_configuredSupabaseUrl.isEmpty || _configuredSupabaseAnonKey.isEmpty) {
+    throw StateError(
+      'Release builds require SUPABASE_URL and SUPABASE_ANON_KEY dart-defines.',
+    );
+  }
+}
+
+Future<void> _initializeFirebase() async {
+  try {
+    await Firebase.initializeApp();
+  } on Exception catch (e) {
+    debugPrint('Firebase init skipped: $e');
+  }
+}
 
 class RivalaApp extends ConsumerWidget {
   const RivalaApp({super.key});
@@ -93,23 +119,41 @@ class _ArenaErrorWidget extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.warning_amber_rounded, color: AppColors.primary, size: 64),
+              const Icon(
+                Icons.warning_amber_rounded,
+                color: AppColors.primary,
+                size: 64,
+              ),
               const SizedBox(height: 24),
               const Text(
                 'SYSTEM CRITICAL ERROR',
-                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 2),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2,
+                ),
               ),
               const SizedBox(height: 16),
               const Text(
                 'The Arena encountered an unexpected issue. Our engineers are on it.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.mutedForeground, fontSize: 12),
+                style: TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black),
-                child: const Text('BACK TO ARENA', style: TextStyle(fontWeight: FontWeight.w900)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.black,
+                ),
+                child: const Text(
+                  'BACK TO ARENA',
+                  style: TextStyle(fontWeight: FontWeight.w900),
+                ),
               ),
             ],
           ),
@@ -118,4 +162,3 @@ class _ArenaErrorWidget extends StatelessWidget {
     );
   }
 }
-

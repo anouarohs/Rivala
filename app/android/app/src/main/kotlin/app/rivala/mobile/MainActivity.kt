@@ -1,4 +1,4 @@
-package com.example.rivala
+package app.rivala.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

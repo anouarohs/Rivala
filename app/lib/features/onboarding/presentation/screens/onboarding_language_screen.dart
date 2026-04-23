@@ -14,6 +14,12 @@ class OnboardingLanguageScreen extends ConsumerWidget {
 
   static const _languages = <_LanguageOption>[
     _LanguageOption(
+      code: 'en',
+      flag: 'EN',
+      label: 'English',
+      subtitle: 'International football coverage',
+    ),
+    _LanguageOption(
       code: 'fr',
       flag: 'FR',
       label: 'Français',
@@ -24,12 +30,6 @@ class OnboardingLanguageScreen extends ConsumerWidget {
       flag: 'AR',
       label: 'العربية',
       subtitle: 'المحتوى أولاً بالعربية',
-    ),
-    _LanguageOption(
-      code: 'en',
-      flag: 'EN',
-      label: 'English',
-      subtitle: 'International football coverage',
     ),
   ];
 
@@ -254,4 +254,3 @@ class _LanguageOption {
   final String label;
   final String subtitle;
 }
-

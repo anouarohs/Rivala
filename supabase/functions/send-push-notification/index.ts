@@ -4,7 +4,7 @@
 // Purpose: Dispatches FCM v1 push notifications to specific users.
 // Uses FIREBASE_SERVICE_ACCOUNT secret (JSON key) for OAuth2 token generation.
 
-import { createAdminClient } from "../_shared/auth.ts";
+import { createAdminClient, requireInternalOrAdmin } from "../_shared/auth.ts";
 import { handleCors, jsonResponse, errorResponse } from "../_shared/cors.ts";
 
 const FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
@@ -143,6 +143,12 @@ Deno.serve(async (req: Request) => {
   const adminClient = createAdminClient();
 
   try {
+    if (req.method !== "POST") {
+      return errorResponse("Method not allowed", 405);
+    }
+
+    await requireInternalOrAdmin(req, adminClient);
+
     const {
       user_id,
       type,

@@ -1,6 +1,6 @@
 // supabase/functions/ia-analyst/index.ts
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4"
+import { requireAuth } from "../_shared/auth.ts"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -13,7 +13,19 @@ serve(async (req) => {
     return new Response('ok', { headers: corsHeaders })
   }
 
+  if (req.method !== 'POST') {
+    return new Response(
+      JSON.stringify({ error: 'Method not allowed' }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 405,
+      },
+    )
+  }
+
   try {
+    await requireAuth(req)
+
     const { matchId, homeTeam, awayTeam, currentScore, minute } = await req.json()
     
     const groqApiKey = Deno.env.get('GROQ_API_KEY')
@@ -24,7 +36,7 @@ serve(async (req) => {
     const prompt = `Tu es un analyste tactique de football premium pour l'application Rivala.
 Match: ${homeTeam} vs ${awayTeam}. 
 Score actuel: ${currentScore}. 
-Minute: ${minute}'. 
+Minute: ${minute}.
 
 Donne une analyse tactique concise (2 phrases max) en français sur l'état actuel du match, les dynamiques probables et un conseil discret pour les pronostiqueurs. 
 Ton: Professionnel, analytique, expert, un peu confidentiel.
@@ -71,8 +83,10 @@ Format de réponse attendu (JSON uniquement) :
     )
 
   } catch (error) {
+    if (error instanceof Response) return error
+    const message = error instanceof Error ? error.message : String(error)
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: message }),
       { 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 400 

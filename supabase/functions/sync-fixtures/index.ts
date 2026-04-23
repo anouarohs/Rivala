@@ -9,7 +9,7 @@
 // Invoke manually: supabase functions invoke sync-fixtures
 
 import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-import { createAdminClient, getFeatureFlag } from '../_shared/auth.ts'
+import { createAdminClient, getFeatureFlag, requireInternalOrAdmin } from '../_shared/auth.ts'
 import {
   getApiFootballClient,
   mapApiStatusToDb,
@@ -155,6 +155,8 @@ Deno.serve(async (req: Request) => {
   const api = getApiFootballClient()
 
   try {
+    await requireInternalOrAdmin(req, adminClient)
+
     // Check feature flag — allow disabling sync without redeploying
     const syncEnabled = await getFeatureFlag(adminClient, 'api_football_sync_enabled', true)
     if (!syncEnabled) {

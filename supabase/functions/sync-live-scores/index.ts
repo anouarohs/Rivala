@@ -14,7 +14,7 @@
 // External cron: call this endpoint every 20s (e.g. pg_cron via a wrapper)
 
 import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-import { createAdminClient, getFeatureFlag } from '../_shared/auth.ts'
+import { createAdminClient, getFeatureFlag, requireInternalOrAdmin } from '../_shared/auth.ts'
 import {
   getApiFootballClient,
   mapApiStatusToDb,
@@ -174,7 +174,7 @@ async function applyUpdates(
       updated++
 
       // Insert goal events into match_events for goal notifications
-      if (api && diff.new_home !== diff.old_home || diff.new_away !== diff.old_away) {
+      if (api && (diff.new_home !== diff.old_home || diff.new_away !== diff.old_away)) {
         await insertGoalEvents(adminClient, diff, api)
       }
     }
@@ -279,6 +279,8 @@ Deno.serve(async (req: Request) => {
   const apiClient = getApiFootballClient()
 
   try {
+    await requireInternalOrAdmin(req, adminClient)
+
     // Feature flag guard
     const syncEnabled = await getFeatureFlag(adminClient, 'api_football_sync_enabled', true)
     if (!syncEnabled) {

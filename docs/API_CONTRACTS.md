@@ -43,6 +43,12 @@ const { data, error } = await supabase
 
 ## Edge Functions
 
+Default security posture:
+
+- client/user functions require a Supabase user JWT
+- cron/admin functions require either the service-role JWT or a founder profile JWT
+- `stripe-webhook` is the only function intentionally configured without Supabase JWT verification because Stripe verifies through its webhook signature
+
 ### `submit-prediction`
 
 Purpose:
@@ -50,7 +56,10 @@ Purpose:
 - validate auth
 - validate prediction lock
 - validate funds
-- insert prediction atomically through backend logic
+- debit coins through RPC
+- insert prediction
+- append `coin_transactions`
+- consume booster inventory only after debit, prediction, and ledger writes are durable
 
 Typical response shape:
 
@@ -69,6 +78,7 @@ Typical response shape:
 
 Purpose:
 
+- require service-role/founder authorization
 - settle finished pending predictions
 - apply XP rewards
 - update `recent_form`
@@ -96,7 +106,24 @@ Typical response shape:
 
 Purpose:
 
+- require service-role/founder authorization
 - send localized FCM payloads through Firebase HTTP v1
+
+### `sync-fixtures` / `sync-live-scores`
+
+Purpose:
+
+- require service-role/founder authorization
+- sync fixtures/live score state from API-Football
+- record quota usage and live goal events where applicable
+
+### `compute-rival-alerts`
+
+Purpose:
+
+- require service-role/founder authorization
+- find streak/rival alert candidates
+- call `send-push-notification` through the service role
 
 ### `stripe-webhook`
 

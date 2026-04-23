@@ -56,7 +56,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: _SupabaseAuthListenable(supabase),
     redirect: (context, state) async {
       final session = supabase.auth.currentSession;
-      final loggingIn = state.matchedLocation == '/login';
+      final loggingIn = state.matchedLocation.startsWith('/login');
+      final onboarding = state.matchedLocation.startsWith('/onboarding');
       final splashing = state.matchedLocation == '/splash';
 
       if (splashing) return null; // Let the splash finish
@@ -78,12 +79,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           response != null && (response['username'] as String?) != null;
 
       if (!hasCompletedOnboarding) {
-        if (state.matchedLocation == '/onboarding') return null;
+        if (onboarding) return null;
         return '/onboarding';
       }
 
       // 3. Already logged in and onboarded -> don't go to login or onboarding
-      if (loggingIn || state.matchedLocation == '/onboarding') {
+      if (loggingIn || onboarding) {
         return '/';
       }
 
@@ -124,6 +125,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: ':id',
+            redirect: (context, state) =>
+                state.extra is RivalaMatch ? null : '/marketplace/match',
             builder: (context, state) {
               final match = state.extra as RivalaMatch;
               return MatchTradeDetailScreen(match: match);
@@ -217,6 +220,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'quiz/:id',
+                    redirect: (context, state) =>
+                        state.extra is Map<String, dynamic>
+                            ? null
+                            : '/missions',
                     builder: (context, state) {
                       final quiz = state.extra as Map<String, dynamic>;
                       return QuizPlayScreen(quiz: quiz);

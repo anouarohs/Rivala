@@ -1,4 +1,6 @@
-import 'dart:io';
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,20 +20,32 @@ class NotificationService {
   }
 
   final Ref _ref;
-  final _fcm = FirebaseMessaging.instance;
+  FirebaseMessaging? _fcm;
+  StreamSubscription<String>? _tokenRefreshSubscription;
+  StreamSubscription<RemoteMessage>? _foregroundSubscription;
+  StreamSubscription<RemoteMessage>? _openedAppSubscription;
 
   Future<void> initialize() async {
-    final settings = await _fcm.requestPermission();
+    if (Firebase.apps.isEmpty) {
+      debugPrint('FCM: Firebase is not configured; notifications disabled.');
+      return;
+    }
+
+    final fcm = _fcm ??= FirebaseMessaging.instance;
+    final settings = await fcm.requestPermission();
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
       await _updateToken();
-      FirebaseMessaging.instance.onTokenRefresh.listen(_saveTokenToSupabase);
+      _tokenRefreshSubscription ??=
+          fcm.onTokenRefresh.listen(_saveTokenToSupabase);
 
-      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      _foregroundSubscription ??=
+          FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('FCM: Foreground message: ${message.notification?.title}');
       });
 
-      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      _openedAppSubscription ??=
+          FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         debugPrint('FCM: Notification clicked: ${message.data}');
         // TODO: deep link via GoRouter
       });
@@ -39,8 +53,11 @@ class NotificationService {
   }
 
   Future<void> _updateToken() async {
+    if (Firebase.apps.isEmpty) return;
+
     try {
-      final token = await _fcm.getToken();
+      final fcm = _fcm ??= FirebaseMessaging.instance;
+      final token = await fcm.getToken();
       if (token != null) await _saveTokenToSupabase(token);
     } on Exception catch (e) {
       debugPrint('FCM: Error getting token: $e');
@@ -52,15 +69,12 @@ class NotificationService {
     final user = client.auth.currentUser;
     if (user == null) return;
 
-    final platform =
-        Platform.isIOS ? 'ios' : (Platform.isAndroid ? 'android' : 'web');
-
     try {
       await client.from('fcm_tokens').upsert(
         {
           'user_id': user.id,
           'token': token,
-          'platform': platform,
+          'platform': _platformName,
           'is_active': true,
           'last_used_at': DateTime.now().toIso8601String(),
         },
@@ -70,8 +84,29 @@ class NotificationService {
       debugPrint('FCM: Error saving token: $e');
     }
   }
+
+  String get _platformName {
+    if (kIsWeb) return 'web';
+
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android => 'android',
+      TargetPlatform.iOS => 'ios',
+      TargetPlatform.macOS => 'macos',
+      TargetPlatform.windows => 'windows',
+      TargetPlatform.linux => 'linux',
+      TargetPlatform.fuchsia => 'fuchsia',
+    };
+  }
+
+  void dispose() {
+    unawaited(_tokenRefreshSubscription?.cancel());
+    unawaited(_foregroundSubscription?.cancel());
+    unawaited(_openedAppSubscription?.cancel());
+  }
 }
 
 final notificationServiceProvider = Provider<NotificationService>((ref) {
-  return NotificationService(ref);
+  final service = NotificationService(ref);
+  ref.onDispose(service.dispose);
+  return service;
 });

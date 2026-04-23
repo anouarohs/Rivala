@@ -88,6 +88,32 @@ export async function requireAdmin(
 }
 
 /**
+ * True when the function is called with the Supabase service role JWT.
+ * Used for internal Edge Function chaining and scheduled jobs.
+ */
+export function hasServiceRoleAuth(req: Request): boolean {
+  const authHeader = req.headers.get('Authorization') ?? ''
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+
+  return Boolean(serviceRoleKey && authHeader === `Bearer ${serviceRoleKey}`)
+}
+
+/**
+ * Allow internal service-role callers or a founder/admin user JWT.
+ */
+export async function requireInternalOrAdmin(
+  req: Request,
+  adminClient: SupabaseClient
+): Promise<{ id: string; internal: boolean }> {
+  if (hasServiceRoleAuth(req)) {
+    return { id: 'service_role', internal: true }
+  }
+
+  const admin = await requireAdmin(req, adminClient)
+  return { ...admin, internal: false }
+}
+
+/**
  * Get a feature flag value from DB
  */
 export async function getFeatureFlag<T>(

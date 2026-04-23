@@ -2,7 +2,7 @@
 
 // Edge Function: settle-predictions
 
-import { createAdminClient } from "../_shared/auth.ts";
+import { createAdminClient, requireInternalOrAdmin } from "../_shared/auth.ts";
 import { handleCors, jsonResponse, errorResponse } from "../_shared/cors.ts";
 
 interface Prediction {
@@ -26,9 +26,15 @@ Deno.serve(async (req: Request) => {
   const corsRes = handleCors(req);
   if (corsRes) return corsRes;
 
+  if (req.method !== "GET" && req.method !== "POST") {
+    return errorResponse("Method not allowed", 405);
+  }
+
   const adminClient = createAdminClient();
 
   try {
+    await requireInternalOrAdmin(req, adminClient);
+
     // 0. Fetch WC2026 XP multiplier flag
     const { data: xpFlagData } = await adminClient
       .from("feature_flags")

@@ -143,31 +143,26 @@ Deno.serve(async (req: Request) => {
     }
 
     // ── 3. Handle Booster from Inventory ──
-    let boosterMultiplier = 1.0;
+    let boosterMultiplier = 1.0
+    let boosterInventory: { id: string; quantity: number } | null = null
     if (inventory_item_id) {
-       // Validate ownership and type
-       const { data: inv, error: invErr } = await admin
-         .from('user_inventory')
-         .select('id, quantity, store_items(item_type, metadata)')
-         .eq('id', inventory_item_id)
-         .eq('user_id', user.id)
-         .single();
-       
-       if (invErr || !inv || inv.quantity <= 0) {
-         return errorResponse('Booster introuvable dans ton inventaire');
-       }
-       if (inv.store_items.item_type !== 'booster') {
-         return errorResponse("Cet objet n'est pas un booster");
-       }
-       
-       boosterMultiplier = (inv.store_items.metadata as any).multiplier ?? 1.0;
-       
-       // Consume item
-       if (inv.quantity > 1) {
-         await admin.from('user_inventory').update({ quantity: inv.quantity - 1 }).eq('id', inv.id);
-       } else {
-         await admin.from('user_inventory').delete().eq('id', inv.id);
-       }
+      // Validate ownership and type without mutating inventory yet.
+      const { data: inv, error: invErr } = await admin
+        .from('user_inventory')
+        .select('id, quantity, store_items(item_type, metadata)')
+        .eq('id', inventory_item_id)
+        .eq('user_id', user.id)
+        .single()
+
+      if (invErr || !inv || inv.quantity <= 0) {
+        return errorResponse('Booster introuvable dans ton inventaire')
+      }
+      if (inv.store_items.item_type !== 'booster') {
+        return errorResponse("Cet objet n'est pas un booster")
+      }
+
+      boosterMultiplier = (inv.store_items.metadata as any).multiplier ?? 1.0
+      boosterInventory = { id: inv.id, quantity: inv.quantity }
     }
 
     // ── 4. Validate pick_value shape ──
@@ -235,23 +230,17 @@ Deno.serve(async (req: Request) => {
       .single()
 
     if (predErr) {
+      await refundStake(admin, user.id, stake_coins, match_id)
       // Unique constraint violation → duplicate pick
       if (predErr.code === '23505') {
         return errorResponse('Tu as déjà une prédiction pour ce type sur ce match')
       }
       console.error('[submit-prediction] insert prediction error:', predErr)
-      // Attempt to refund stake
-      await admin.rpc('credit_coins', {
-        p_user_id: user.id,
-        p_amount: stake_coins,
-        p_reason: 'refund_prediction_insert_failed',
-        p_reference_id: null,
-      }).catch(() => {})
       return errorResponse('Erreur lors de l\'enregistrement de la prédiction')
     }
 
     // ── 8. Append coin_transactions ledger entry ──
-    await admin.from('coin_transactions').insert({
+    const { error: ledgerErr } = await admin.from('coin_transactions').insert({
       user_id: user.id,
       amount: -stake_coins,
       balance_after: balanceAfter,
@@ -264,6 +253,39 @@ Deno.serve(async (req: Request) => {
         match_id,
       },
     })
+
+    if (ledgerErr) {
+      console.error('[submit-prediction] ledger insert error:', ledgerErr)
+      await Promise.allSettled([
+        refundStake(admin, user.id, stake_coins, prediction.id),
+        admin.from('predictions').delete().eq('id', prediction.id).eq('user_id', user.id),
+      ])
+      return errorResponse('Erreur lors de l\'enregistrement du mouvement de pieces')
+    }
+
+    if (boosterInventory) {
+      const consumeQuery = boosterInventory.quantity > 1
+        ? admin
+          .from('user_inventory')
+          .update({ quantity: boosterInventory.quantity - 1 })
+          .eq('id', boosterInventory.id)
+          .eq('user_id', user.id)
+        : admin
+          .from('user_inventory')
+          .delete()
+          .eq('id', boosterInventory.id)
+          .eq('user_id', user.id)
+
+      const { error: consumeErr } = await consumeQuery
+      if (consumeErr) {
+        console.error('[submit-prediction] booster consume error:', consumeErr)
+        await Promise.allSettled([
+          refundStake(admin, user.id, stake_coins, prediction.id),
+          admin.from('predictions').delete().eq('id', prediction.id).eq('user_id', user.id),
+        ])
+        return errorResponse('Erreur lors de l\'application du booster')
+      }
+    }
 
     return jsonResponse({ prediction })
 
@@ -352,4 +374,20 @@ function getOddsForPick(
       // Exact score odds not typically available — use base
       return null
   }
+}
+
+async function refundStake(
+  admin: ReturnType<typeof createAdminClient>,
+  userId: string,
+  amount: number,
+  referenceId: string,
+): Promise<void> {
+  await admin.rpc('credit_coins', {
+    p_user_id: userId,
+    p_amount: amount,
+    p_reason: 'pick_refund',
+    p_reference_id: referenceId,
+  }).catch((err: unknown) => {
+    console.error('[submit-prediction] stake refund failed:', err)
+  })
 }

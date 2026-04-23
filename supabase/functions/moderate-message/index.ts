@@ -15,7 +15,7 @@
  */
 
 import { corsHeaders, handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-import { createAdminClient } from '../_shared/auth.ts'
+import { createAdminClient, hasServiceRoleAuth, requireAuth } from '../_shared/auth.ts'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -59,6 +59,13 @@ Deno.serve(async (req: Request) => {
       return errorResponse('message_id, user_id and content are required')
     }
 
+    if (!hasServiceRoleAuth(req)) {
+      const requester = await requireAuth(req)
+      if (requester.id !== user_id) {
+        return errorResponse('Forbidden', 403)
+      }
+    }
+
     // ── 1. Load banned keywords from feature_flags ──
     const { data: flagRow } = await admin
       .from('feature_flags')
@@ -82,6 +89,7 @@ Deno.serve(async (req: Request) => {
           .from('chat_messages')
           .update({ is_flagged: true, is_deleted: true })
           .eq('id', message_id)
+          .eq('user_id', user_id)
           .eq('created_at', message_created_at),
         admin
           .from('profiles')
@@ -179,6 +187,7 @@ Deno.serve(async (req: Request) => {
       .from('chat_messages')
       .update(updates)
       .eq('id', message_id)
+      .eq('user_id', user_id)
       .eq('created_at', message_created_at)
 
     return jsonResponse({

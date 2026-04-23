@@ -24,6 +24,14 @@ class NotificationService {
   StreamSubscription<String>? _tokenRefreshSubscription;
   StreamSubscription<RemoteMessage>? _foregroundSubscription;
   StreamSubscription<RemoteMessage>? _openedAppSubscription;
+  String? _pendingRoute;
+
+  /// Consume and clear the pending deep-link route set by a notification tap.
+  String? consumePendingRoute() {
+    final route = _pendingRoute;
+    _pendingRoute = null;
+    return route;
+  }
 
   Future<void> initialize() async {
     if (Firebase.apps.isEmpty) {
@@ -47,7 +55,19 @@ class NotificationService {
       _openedAppSubscription ??=
           FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         debugPrint('FCM: Notification clicked: ${message.data}');
-        // TODO: deep link via GoRouter
+        // Route to specific screen based on notification data
+        final matchId = message.data['match_id'] as String?;
+        final predictionId = message.data['prediction_id'] as String?;
+        final notifType = message.data['type'] as String?;
+
+        if (matchId != null) {
+          // Deep link to match detail — router will handle navigation
+          _pendingRoute = '/match/$matchId';
+        } else if (predictionId != null || notifType == 'pick_settled') {
+          _pendingRoute = '/profile/picks';
+        } else {
+          _pendingRoute = '/notifications';
+        }
       });
     }
   }

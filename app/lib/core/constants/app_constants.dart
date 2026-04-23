@@ -3,7 +3,7 @@ class AppConstants {
 
   // App Info
   static const String appName = 'Rivala';
-  static const String appVersion = '0.1.0-alpha';
+  static const String appVersion = '1.0.0-beta.2';  // sync with pubspec.yaml
   static const String appTaglineFr = 'Le foot, en live, entre rivaux.';
   static const String appTaglineAr = 'الكرة. لايف. بين المنافسين.';
   static const String appTaglineEn = 'Football. Live. Between rivals.';
@@ -37,7 +37,7 @@ class AppConstants {
   static const int maxChatMessageLength = 500;
 
   // Timing
-  static const Duration predictionLockBeforeKickoff = Duration.zero;
+  static const Duration predictionLockBeforeKickoff = Duration(minutes: 5); // lock picks 5min before kickoff
   static const Duration liveScoreRefreshInterval = Duration(seconds: 30);
   static const Duration chatMessageDebounce = Duration(milliseconds: 300);
 

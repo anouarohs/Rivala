@@ -719,9 +719,9 @@ class _HeroFallback extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              child: const Text(
-                'LOCK IN MY PICK',
-                style: TextStyle(
+              child: Text(
+                'predict.cta'.tr(),
+                style: const TextStyle(
                   fontFamily: 'SpaceGrotesk',
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
@@ -1330,4 +1330,3 @@ class _MiniGameTile extends StatelessWidget {
     );
   }
 }
-

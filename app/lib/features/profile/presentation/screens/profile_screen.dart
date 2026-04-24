@@ -576,6 +576,11 @@ class _ActionListUHD extends ConsumerWidget {
           onTap: () => context.push('/profile/picks'),
         ),
         _ActionTileUHD(
+          icon: Icons.account_balance_wallet_outlined,
+          label: 'WALLET',
+          onTap: () => context.push('/profile/wallet'),
+        ),
+        _ActionTileUHD(
           icon: Icons.face_outlined,
           label: 'AVATAR SHOP',
           onTap: () => context.push('/profile/avatar-shop'),
@@ -652,4 +657,3 @@ class _ActionTileUHD extends StatelessWidget {
     );
   }
 }
-

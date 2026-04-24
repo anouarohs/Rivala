@@ -362,5 +362,37 @@
                                       "RATE_LIMIT_EXCEEDED":  "Trop de pronostics. Fais une pause et réessaie plus tard.",
                                       "INTERNAL_ERROR":  "Erreur serveur. Réessaie."
                                   }
+               },
+    "wallet":  {
+                   "title":  "Portefeuille",
+                   "balance_label":  "Solde actuel",
+                   "buy_coins":  "Acheter des coins",
+                   "empty_title":  "Aucune transaction pour le moment",
+                   "empty_subtitle":  "L'historique de tes coins apparaitra ici des que tu commenceras a pronostiquer.",
+                   "empty_cta":  "Faire un pronostic",
+                   "error_title":  "Impossible de charger ton portefeuille",
+                   "error_retry":  "Reessayer",
+                   "footer_disclaimer":  "Coins virtuels · Aucune valeur monetaire reelle",
+                   "reason":  {
+                                  "signup_bonus":  "Bonus de bienvenue",
+                                  "daily_login":  "Connexion quotidienne",
+                                  "prediction_win":  "Pronostic gagne",
+                                  "pick_stake":  "Mise de pronostic",
+                                  "pick_refund":  "Remboursement pronostic",
+                                  "quiz_reward":  "Recompense quiz",
+                                  "mission_reward":  "Recompense mission",
+                                  "referral_reward":  "Parrainage",
+                                  "iap_purchase":  "Pack de coins",
+                                  "stand_purchase":  "Achat stand",
+                                  "badge_purchase":  "Achat badge",
+                                  "booster_purchase":  "Achat booster",
+                                  "pin_purchase":  "Achat pin",
+                                  "cosmetic_purchase":  "Achat cosmetique",
+                                  "admin_adjust":  "Ajustement admin",
+                                  "iap_refund":  "Remboursement IAP",
+                                  "streak_bonus":  "Bonus de serie",
+                                  "buy_shield":  "Bouclier de serie",
+                                  "booster_open":  "Booster ouvert"
+                              }
                }
 }

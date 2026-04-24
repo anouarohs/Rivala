@@ -4,6 +4,43 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass B.4 - 2026-04-24
+
+#### Added
+
+- wallet screen scaffold at `/profile/wallet` — read-only viewer of the authenticated user's `coin_transactions` ledger with a balance header, paginated-in-scaffold transaction list (newest 50), empty / loading / error states, and a coin-disclaimer footer. Answers the P1 TODO item "ship wallet screen with `coin_transactions` history (no `app/lib` consumer today)"
+- `CoinTransaction` domain model (`app/lib/core/models/coin_transaction.dart`) with `fromJson` factory, `isCredit` convenience, `amount` (signed `int`, matches Postgres `bigint`), `balanceAfter`, `reason`, optional `referenceId` and `metadata`
+- `WalletRepository` (`app/lib/features/wallet/data/wallet_repository.dart`) wrapping `SupabaseClient.from('coin_transactions').select().eq('user_id', …).order('created_at', ascending: false).limit(50)`. Defensive `.eq('user_id', auth.uid())` applied in addition to RLS (which is already the authoritative enforcer). Returns an empty list when no session is active
+- `recentCoinTransactionsProvider` — `FutureProvider.autoDispose<List<CoinTransaction>>` so leaving the wallet tab releases the snapshot; pull-to-refresh is implemented as `ref.invalidate(recentCoinTransactionsProvider)`
+- `WalletScreen` (`app/lib/features/wallet/presentation/screens/wallet_screen.dart`) — balance header reuses the global `coinBalanceProvider` (already realtime-streamed), `Buy coins` CTA routes to `/profile/store`, empty state CTA routes to `/predict`, error state retries, all formatting (numbers, dates) pass `Localizations.localeOf(context)` into `intl.NumberFormat.decimalPattern` / `DateFormat.yMMMd(locale).add_Hm()` so French / Arabic users see properly localized numbers and dates. Per-reason icon map covers all 19 `coin_tx_reason` enum values
+- `/profile/wallet` sub-route registered in `app/lib/core/router/app_router.dart`
+- `WALLET` tile on the profile action list (`app/lib/features/profile/presentation/screens/profile_screen.dart`) — placed between `PREDICTION HISTORY` and `AVATAR SHOP` to group "historical" tiles together, uses `Icons.account_balance_wallet_outlined`
+- `wallet.*` i18n block with 10 UI strings (`title`, `balance_label`, `buy_coins`, `empty_title`, `empty_subtitle`, `empty_cta`, `error_title`, `error_retry`, `footer_disclaimer`) + 19 `reason.*` keys matching the `coin_tx_reason` Postgres enum — added to `app/assets/translations/en.json`, `fr.json`, and `ar.json`. Arabic values written in proper UTF-8
+
+#### Fixed
+
+- `app/lib/features/profile/presentation/screens/profile_screen.dart` — pre-existing double trailing newline normalized to a single `\n` while the file was being edited (resolves a long-standing `eol_at_end_of_file` analyzer info)
+
+#### Validation
+
+- `flutter analyze --no-pub app/lib/features/wallet/ app/lib/core/models/coin_transaction.dart app/lib/core/router/app_router.dart app/lib/features/profile/presentation/screens/profile_screen.dart` → `No issues found!` (all 4 touched files)
+- all three translation files parse via `json.load()`; `wallet.*` block has 10 UI keys + 19 reason keys in every locale; cross-locale parity on `wallet.reason` verified by Python set equality
+- Arabic sample values render as native UTF-8 (`المحفظة`, `فوز بالتوقع`), not Windows-1252 double-encoded mojibake
+
+#### Notes (scope guardrails)
+
+- read-only by design — no writes to `coin_transactions` from the client; the ledger remains server-owned and mutated only via Edge Functions / SQL RPCs
+- no migrations touched. RLS already in place via `coin_transactions` policies `Users can view own transactions` (migration 0002) and `ctx_select_self` (migration 0007), both `USING (auth.uid() = user_id)`; UPDATE / DELETE are revoked at the role level
+- balance header reads from the existing `coinBalanceProvider` real-time stream — no duplicate balance fetch, no drift risk between the header and the rest of the app
+
+#### Notes (adjacent findings — logged in TODO.md, out of scope for B.4)
+
+- cursor-based pagination is scaffolded-but-absent: `WalletRepository.getRecentTransactions({limit})` currently fetches the newest 50 and stops. Follow-up needs a `before_created_at` / `before_id` cursor + infinite-scroll in `_TransactionList`
+- `en.json` has a flat top-level key `"app.tagline"` while `fr.json` / `ar.json` use a nested `"app": { "tagline": "…" }`. Pre-existing drift, unrelated to B.4 — `easy_localization` resolves both forms but key-set parity fails
+- `app/assets/translations/ar.json` outside the new `errors.prediction` and `wallet` blocks is still the ≈340-line mojibake block tracked in TODO.md as the CRITICAL launch blocker (to be fully re-encoded in Pass C)
+- profile action tile labels (`WALLET`, `PROFILE SETTINGS`, `PREDICTION HISTORY`, etc.) are hardcoded English uppercase strings in `profile_screen.dart` — needs a `tr()` pass so FR / AR users see localized labels
+- the original TODO entry named `settle-predictions` as a hardcoded-French offender — that file only ships a **single** English `errorResponse("Method not allowed")` and is not the offender. The real residual offenders are `supabase/functions/shootout-engine/index.ts` (6 French strings) and `supabase/functions/wheel-engine/index.ts` (5 French strings). Attribution corrected in TODO.md
+
 ### S70 Pass B.3 - 2026-04-24
 
 #### Fixed

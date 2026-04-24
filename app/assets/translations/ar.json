@@ -364,5 +364,37 @@
                                       "RATE_LIMIT_EXCEEDED":  "توقعات كثيرة جدًا. خذ استراحة وحاول لاحقًا.",
                                       "INTERNAL_ERROR":  "خطأ في الخادم. حاول مرة أخرى."
                                   }
+               },
+    "wallet":  {
+                   "title":  "المحفظة",
+                   "balance_label":  "الرصيد الحالي",
+                   "buy_coins":  "شراء كوينز",
+                   "empty_title":  "لا توجد معاملات بعد",
+                   "empty_subtitle":  "سيظهر سجل الكوينز هنا بمجرد أن تبدأ بالتوقعات.",
+                   "empty_cta":  "قم بتوقع",
+                   "error_title":  "تعذر تحميل محفظتك",
+                   "error_retry":  "إعادة المحاولة",
+                   "footer_disclaimer":  "كوينز افتراضية · لا مال حقيقي",
+                   "reason":  {
+                                  "signup_bonus":  "مكافأة الترحيب",
+                                  "daily_login":  "تسجيل دخول يومي",
+                                  "prediction_win":  "فوز بالتوقع",
+                                  "pick_stake":  "رهان التوقع",
+                                  "pick_refund":  "استرداد التوقع",
+                                  "quiz_reward":  "مكافأة الاختبار",
+                                  "mission_reward":  "مكافأة المهمة",
+                                  "referral_reward":  "مكافأة الإحالة",
+                                  "iap_purchase":  "حزمة كوينز",
+                                  "stand_purchase":  "شراء كشك",
+                                  "badge_purchase":  "شراء شارة",
+                                  "booster_purchase":  "شراء بوستر",
+                                  "pin_purchase":  "شراء دبوس",
+                                  "cosmetic_purchase":  "شراء تجميلي",
+                                  "admin_adjust":  "تعديل إداري",
+                                  "iap_refund":  "استرداد الشراء",
+                                  "streak_bonus":  "مكافأة التتالي",
+                                  "buy_shield":  "درع التتالي",
+                                  "booster_open":  "فتح بوستر"
+                              }
                }
 }

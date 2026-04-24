@@ -357,5 +357,37 @@
                                       "RATE_LIMIT_EXCEEDED":  "Too many predictions. Take a break and try again later.",
                                       "INTERNAL_ERROR":  "Server error. Try again."
                                   }
+               },
+    "wallet":  {
+                   "title":  "Wallet",
+                   "balance_label":  "Current balance",
+                   "buy_coins":  "Buy coins",
+                   "empty_title":  "No transactions yet",
+                   "empty_subtitle":  "Your coin activity will appear here once you start predicting.",
+                   "empty_cta":  "Make a prediction",
+                   "error_title":  "Could not load your wallet",
+                   "error_retry":  "Retry",
+                   "footer_disclaimer":  "Coins are virtual · no real monetary value",
+                   "reason":  {
+                                  "signup_bonus":  "Welcome bonus",
+                                  "daily_login":  "Daily login",
+                                  "prediction_win":  "Prediction win",
+                                  "pick_stake":  "Prediction stake",
+                                  "pick_refund":  "Prediction refund",
+                                  "quiz_reward":  "Quiz reward",
+                                  "mission_reward":  "Mission reward",
+                                  "referral_reward":  "Referral reward",
+                                  "iap_purchase":  "Coin pack",
+                                  "stand_purchase":  "Stand purchase",
+                                  "badge_purchase":  "Badge purchase",
+                                  "booster_purchase":  "Booster purchase",
+                                  "pin_purchase":  "Pin purchase",
+                                  "cosmetic_purchase":  "Cosmetic purchase",
+                                  "admin_adjust":  "Admin adjustment",
+                                  "iap_refund":  "IAP refund",
+                                  "streak_bonus":  "Streak bonus",
+                                  "buy_shield":  "Streak shield",
+                                  "booster_open":  "Booster opened"
+                              }
                }
 }

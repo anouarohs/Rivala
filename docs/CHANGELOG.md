@@ -4,6 +4,33 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass C - 2026-04-24
+
+#### Fixed
+
+- `app/assets/translations/ar.json` mojibake — the entire file (outside the proper-UTF-8 `errors.prediction.*` block added in B.3 and the `wallet.*` block added in B.4) was **triple-encoded**: the original proper UTF-8 was interpreted as CP1252, re-saved as UTF-8, then the process repeated once more. Result: 5,872 mojibake markers (`Ã˜`, `Ã™`, `Â`, `Å`, etc.) across 246 of 322 leaf strings; Arabic users saw `Ã˜Â§Ã™â€žÃ˜Â±Ã˜Â¦Ã™Å Ã˜Â³Ã™Å Ã˜Â©` where `الرئيسية` (Home) was intended. This was the CRITICAL launch blocker called out in TODO.md since B.3 — the primary MENA audience literally could not read the app outside the new error-code block
+- re-encoded the 246 affected strings using `ftfy` (purpose-built mojibake repair — CP1252-encode-then-UTF-8-decode round-trip with fallbacks for the 5 CP1252-undefined bytes 0x81/0x8D/0x8F/0x90/0x9D that make a naive round-trip crash)
+- protected the proper-UTF-8 blocks — `errors.prediction.*` (shipped in B.3 via the dedicated injection script) and `wallet.*` (shipped in B.4 via the same mechanism) — from the round-trip by root-key allow-listing (`PROTECTED_ROOTS = {'errors', 'wallet'}`). These remain bit-identical
+- `common.error_generic` — the localized fallback referenced by both `PredictionException.localizedMessage()` (B.3) and `WalletScreen._ErrorState` (B.4) — was itself mojibake, so the "something went wrong, try again" fallback was also unreadable in Arabic. Now reads `حدث خطأ ما. حاول مرة أخرى.`
+- reformatted `ar.json` to `indent=2` / `ensure_ascii=False` so the Arabic is stored as native UTF-8 chars (not `\uXXXX` escapes) and the diff stays human-reviewable. `en.json` and `fr.json` untouched
+
+#### Validation
+
+- Python set equality on flat-key sets: every one of the 322 `ar.json` keys round-tripped; zero dropped, zero renamed. `ar` now carries 322 flat keys vs 320 in `fr` and 317 in `en` — pre-existing structural drift (not introduced by this pass), tracked as adjacent finding
+- residual mojibake marker count in the fixed file: **0** (scanned for `Ã`, `Ø`, `Ù`, `Â`)
+- Arabic char count (U+0600–U+06FF): **846 → 4,466** — the new 3,620 Arabic chars are the previously-garbled strings now rendering as native Arabic
+- `flutter analyze --no-pub` on the full app: `No issues found!` (no code changed, but ran to confirm no collateral impact on i18n loader / asset manifest)
+- visual sanity pass on 20 high-traffic strings — all read naturally in Arabic (`ريفالا`, `الرئيسية`, `توقع`, `الترتيب`, `حسابي`, `الدردشة`, `المضاعف`, `المنافسة تبدأ هنا`, `مرحباً بك في ريفالا`, `الكرة. لايف. بين المنافسين.`, `متجر ريفالا`, `عجلة المنافس`, `الأهداف`, etc.)
+
+#### Notes (scope guardrails)
+
+- this pass fixes the **encoding**, not the **translation quality**. Mechanical reversal yields grammatically and semantically sound Arabic because the original source was correct before the corruption, but tone / brand-voice / cultural-fit review with a native Arabic speaker is a separate concern and is tracked in TODO.md as a blocker before any MENA launch pilot
+- `en.json` flat-key drift vs nested fr/ar `"app": { "tagline": … }` still unaddressed (logged in B.4)
+
+#### Notes (adjacent findings — logged in TODO.md)
+
+- `ar.json` carries 5 keys absent from `en.json` (`nav.leaderboard`, `nav.predict`, `predict.labels.over_desc`, `quizzes.reward_coins`, `wheel.jackpot`) and 2 keys absent from `fr.json` (`predict.labels.over_desc`, `quizzes.reward_coins`) — pre-existing structural drift unrelated to Pass C, but worth a follow-up sync pass so all three locales have identical key sets
+
 ### S70 Pass B.4 - 2026-04-24
 
 #### Added

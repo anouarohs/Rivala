@@ -36,14 +36,20 @@
 	<false/>
 
 	<!-- Permissions (Localized in docs/ASO_STRATEGY.md) -->
+	<!-- NOTE: NSUserTrackingUsageDescription intentionally omitted.
+	     The app does NOT call ATTrackingManager.requestTrackingAuthorization(),
+	     links no ad SDK (AdMob / AppLovin / Unity / FB / MoPub absent), and
+	     reads no IDFA. Keeping an ATT description string when no tracking
+	     occurs is App Review 5.1.1 / App Privacy label risk, so the key is
+	     removed rather than rewritten. If analytics that touch IDFA are ever
+	     added, this key MUST be re-added together with a matching App Privacy
+	     declaration. See docs/TODO.md. -->
 	<key>NSCameraUsageDescription</key>
 	<string>Rivala needs access to your camera to capture your profile picture.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Rivala needs access to your library to upload your custom avatar.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Rivala uses your location to provide personalized league data and proximity-based tipster leaderboards.</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>This identifier will be used to deliver personalized football news and ads based on your favorite clubs.</string>
 
 	<!-- App Links / Deep Links -->
 	<key>FlutterDeepLinkingEnabled</key>

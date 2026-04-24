@@ -4,6 +4,22 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass B.2 - 2026-04-24
+
+#### Fixed
+
+- removed `NSUserTrackingUsageDescription` from `app/ios/Runner/Info.plist`; the existing copy claimed IDFA would be used for "personalized football news and ads" but the repo has no ad SDK (AdMob / AppLovin / Unity / FB / MoPub absent), no call to `ATTrackingManager.requestTrackingAuthorization()`, and no IDFA reader anywhere — keeping an ATT description string for a capability that does not exist is App Review 5.1.1 risk and creates an App Privacy label mismatch
+- replaced the removed key with an explanatory XML comment documenting why the key was removed and the exact trigger for re-adding it (any future analytics that may touch IDFA)
+
+#### Validation
+
+- `grep -ri "ATTrackingManager|advertisingIdentifier|AdMob|GoogleMobileAds|AppLovin|UnityAds|FBAd|MoPub|requestTrackingAuthorization"` in `app/` returned zero matches
+- `grep -ri "posthog|PostHog"` in `app/` returned zero matches — Firebase Analytics is also not in `pubspec.yaml`
+
+#### Notes (adjacent findings — logged in TODO.md, not in scope for B.2)
+
+- the remaining iOS usage descriptions also describe capabilities the app does not exercise today: `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSLocationWhenInUseUsageDescription`. None of `image_picker`, `geolocator`, or `Geolocator` are imported. These are separate App Review 5.1.1 considerations and need a dedicated decision pass (remove vs. keep as placeholders for near-term features)
+
 ### S70 Pass B.1 - 2026-04-24
 
 #### Fixed

@@ -4,6 +4,26 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass B.1 - 2026-04-24
+
+#### Fixed
+
+- Android push notifications were silently non-functional: `NotificationService.initialize()` had never been called anywhere in the app, so `FirebaseMessaging.requestPermission()` never ran, the FCM token was never persisted to `fcm_tokens`, and on Android 13+ (API 33+) the system never saw the `POST_NOTIFICATIONS` permission request
+- declared `android.permission.POST_NOTIFICATIONS` in `app/android/app/src/main/AndroidManifest.xml` (required for API 33+)
+- wired `NotificationService.initialize()` into `_MainAppShellState.initState()` via a post-frame callback — runs exactly once per shell mount, only after auth + onboarding have resolved (contextual timing reduces Android 13+ deny-rate vs cold-start prompts)
+- the initializer is idempotent: all internal stream subscriptions in `NotificationService` are guarded by `??=`, and `FirebaseMessaging.requestPermission()` is safe to call repeatedly (returns cached status once determined)
+
+#### Validation
+
+- targeted `flutter analyze --no-pub lib/core/router/app_router.dart lib/core/services/notification_service.dart` returned `No issues found!`
+- `grep` confirms `notificationServiceProvider` is now referenced from `app_router.dart` (previously only its own definition file)
+- manifest diff shows a single new `<uses-permission>` entry with explanatory comment
+
+#### Notes
+
+- denied / notDetermined / provisional authorization paths still take no action inside `NotificationService.initialize()`; tracked in `docs/TODO.md` for a follow-up pass (in-app re-prompt / settings deep-link)
+- device-level verification on an API 33+ handset is still outstanding and is tracked in `docs/TODO.md`
+
 ### S70 Pass A - 2026-04-23
 
 #### Docs

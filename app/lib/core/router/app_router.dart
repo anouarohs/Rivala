@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/notification_service.dart';
 import 'package:rivala/core/services/sound_service.dart';
 import 'package:rivala/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:rivala/features/auth/presentation/screens/login_screen.dart';
@@ -346,7 +347,22 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _checkDailyBonus());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkDailyBonus();
+      _initializeNotifications();
+    });
+  }
+
+  Future<void> _initializeNotifications() async {
+    // Runs once per shell mount (post-auth, post-onboarding). Idempotent — all
+    // subscriptions in NotificationService are guarded by ??=, and
+    // requestPermission() is safe to call repeatedly. On Android 13+ this
+    // surfaces the POST_NOTIFICATIONS system prompt; iOS uses APNS.
+    try {
+      await ref.read(notificationServiceProvider).initialize();
+    } on Exception catch (e) {
+      debugPrint('NotificationService init skipped: $e');
+    }
   }
 
   Future<void> _checkDailyBonus() async {

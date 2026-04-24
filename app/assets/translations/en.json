@@ -334,5 +334,28 @@
     "disclaimer":  {
                        "tokens":  "Coins are virtual currency with no real monetary value.",
                        "service":  "Rivala is a sports prediction game, not a betting service."
-                   }
+                   },
+    "errors":  {
+                   "prediction":  {
+                                      "UNKNOWN":  "Something went wrong. Try again.",
+                                      "METHOD_NOT_ALLOWED":  "This action is not allowed.",
+                                      "INVALID_JSON":  "Invalid request.",
+                                      "MATCH_ID_REQUIRED":  "A match is required.",
+                                      "INVALID_PICK_TYPE":  "This pick type is not supported.",
+                                      "INVALID_STAKE":  "Stake must be between {min} and {max} coins.",
+                                      "PICK_VALUE_INVALID":  "Invalid pick value.",
+                                      "BOOSTER_NOT_FOUND":  "This booster is not in your inventory.",
+                                      "BOOSTER_WRONG_TYPE":  "This item is not a booster.",
+                                      "MATCH_NOT_FOUND":  "Match not found.",
+                                      "MATCH_CLOSED":  "This match is closed for predictions.",
+                                      "MATCH_LOCKED":  "Predictions close {lock_minutes} minutes before kickoff.",
+                                      "INSUFFICIENT_COINS":  "Not enough coins for this pick.",
+                                      "DUPLICATE_PREDICTION":  "You already have this prediction.",
+                                      "PREDICTION_WRITE_FAILED":  "Could not save your prediction. Try again.",
+                                      "LEDGER_WRITE_FAILED":  "Could not record the coin transaction.",
+                                      "BOOSTER_CONSUME_FAILED":  "Could not apply the booster.",
+                                      "RATE_LIMIT_EXCEEDED":  "Too many predictions. Take a break and try again later.",
+                                      "INTERNAL_ERROR":  "Server error. Try again."
+                                  }
+               }
 }

@@ -15,8 +15,13 @@
  * Coins are virtual. No cash-out. Purely skill-based challenge.
  */
 
-import { corsHeaders, handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
+import { corsHeaders, handleCors, jsonResponse, errorCodeResponse } from '../_shared/cors.ts'
 import { requireAuth, createAdminClient } from '../_shared/auth.ts'
+
+// ─── Error envelope ───────────────────────────────────────────────────────────
+// Shape on the wire: { error: { code: "CODE", details?: { ... } } }
+// The client maps `code` to a localized string via errors.prediction.<CODE>.
+// Never put user-facing copy here; the server is locale-agnostic.
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -109,7 +114,7 @@ Deno.serve(async (req: Request) => {
   if (corsResp) return corsResp
 
   if (req.method !== 'POST') {
-    return errorResponse('Method not allowed', 405)
+    return errorCodeResponse('METHOD_NOT_ALLOWED', 405)
   }
 
   try {
@@ -119,7 +124,7 @@ Deno.serve(async (req: Request) => {
 
     const allowed = await checkRateLimit(admin, user.id)
     if (!allowed) {
-      return jsonResponse({ error: 'rate_limit_exceeded', retry_after: 3600 }, 429)
+      return errorCodeResponse('RATE_LIMIT_EXCEEDED', 429, { retry_after: 3600 })
     }
 
     // ── 2. Parse + validate body ──
@@ -127,19 +132,19 @@ Deno.serve(async (req: Request) => {
     try {
       body = await req.json()
     } catch {
-      return errorResponse('Invalid JSON body')
+      return errorCodeResponse('INVALID_JSON', 400)
     }
 
     const { match_id, pick_type, pick_value, stake_coins, inventory_item_id } = body
 
     if (!match_id || typeof match_id !== 'string') {
-      return errorResponse('match_id requis')
+      return errorCodeResponse('MATCH_ID_REQUIRED', 400)
     }
     if (!VALID_PICK_TYPES.includes(pick_type)) {
-      return errorResponse(`pick_type invalide. Valeurs acceptées: ${VALID_PICK_TYPES.join(', ')}`)
+      return errorCodeResponse('INVALID_PICK_TYPE', 400, { valid: VALID_PICK_TYPES })
     }
     if (!Number.isInteger(stake_coins) || stake_coins < MIN_STAKE || stake_coins > MAX_STAKE) {
-      return errorResponse(`stake_coins doit être entre ${MIN_STAKE} et ${MAX_STAKE}`)
+      return errorCodeResponse('INVALID_STAKE', 400, { min: MIN_STAKE, max: MAX_STAKE })
     }
 
     // ── 3. Handle Booster from Inventory ──
@@ -155,10 +160,10 @@ Deno.serve(async (req: Request) => {
         .single()
 
       if (invErr || !inv || inv.quantity <= 0) {
-        return errorResponse('Booster introuvable dans ton inventaire')
+        return errorCodeResponse('BOOSTER_NOT_FOUND', 404)
       }
       if (inv.store_items.item_type !== 'booster') {
-        return errorResponse("Cet objet n'est pas un booster")
+        return errorCodeResponse('BOOSTER_WRONG_TYPE', 400)
       }
 
       boosterMultiplier = (inv.store_items.metadata as any).multiplier ?? 1.0
@@ -167,7 +172,9 @@ Deno.serve(async (req: Request) => {
 
     // ── 4. Validate pick_value shape ──
     const pickError = validatePickValue(pick_type, pick_value)
-    if (pickError) return errorResponse(pickError)
+    if (pickError) {
+      return errorCodeResponse('PICK_VALUE_INVALID', 400, pickError as Record<string, unknown>)
+    }
 
     // ── 5. Load match ──
     const { data: match, error: matchErr } = await admin
@@ -177,16 +184,16 @@ Deno.serve(async (req: Request) => {
       .single()
 
     if (matchErr || !match) {
-      return errorResponse('Match introuvable', 404)
+      return errorCodeResponse('MATCH_NOT_FOUND', 404)
     }
     if (match.status === 'finished' || match.status === 'cancelled') {
-      return errorResponse('Les prédictions sont fermées pour ce match')
+      return errorCodeResponse('MATCH_CLOSED', 409)
     }
 
     const kickoffAt = new Date(match.kickoff_at)
     const lockTime = new Date(kickoffAt.getTime() - LOCK_MINUTES * 60 * 1000)
     if (new Date() >= lockTime) {
-      return errorResponse('Les prédictions sont fermées (moins de 5 min avant le coup d\'envoi)')
+      return errorCodeResponse('MATCH_LOCKED', 409, { lock_minutes: LOCK_MINUTES })
     }
 
     // ── 6. Atomic debit ──
@@ -197,7 +204,7 @@ Deno.serve(async (req: Request) => {
     })
 
     if (debitErr) {
-      return errorResponse('Solde de pièces insuffisant')
+      return errorCodeResponse('INSUFFICIENT_COINS', 400)
     }
 
     const balanceAfter: number = debitResult as number
@@ -233,10 +240,10 @@ Deno.serve(async (req: Request) => {
       await refundStake(admin, user.id, stake_coins, match_id)
       // Unique constraint violation → duplicate pick
       if (predErr.code === '23505') {
-        return errorResponse('Tu as déjà une prédiction pour ce type sur ce match')
+        return errorCodeResponse('DUPLICATE_PREDICTION', 409)
       }
       console.error('[submit-prediction] insert prediction error:', predErr)
-      return errorResponse('Erreur lors de l\'enregistrement de la prédiction')
+      return errorCodeResponse('PREDICTION_WRITE_FAILED', 500)
     }
 
     // ── 8. Append coin_transactions ledger entry ──
@@ -260,7 +267,7 @@ Deno.serve(async (req: Request) => {
         refundStake(admin, user.id, stake_coins, prediction.id),
         admin.from('predictions').delete().eq('id', prediction.id).eq('user_id', user.id),
       ])
-      return errorResponse('Erreur lors de l\'enregistrement du mouvement de pieces')
+      return errorCodeResponse('LEDGER_WRITE_FAILED', 500)
     }
 
     if (boosterInventory) {
@@ -283,7 +290,7 @@ Deno.serve(async (req: Request) => {
           refundStake(admin, user.id, stake_coins, prediction.id),
           admin.from('predictions').delete().eq('id', prediction.id).eq('user_id', user.id),
         ])
-        return errorResponse('Erreur lors de l\'application du booster')
+        return errorCodeResponse('BOOSTER_CONSUME_FAILED', 500)
       }
     }
 
@@ -293,46 +300,56 @@ Deno.serve(async (req: Request) => {
     if (err instanceof Response) return err
     const error = err instanceof Error ? err : new Error(String(err))
     console.error('[submit-prediction] unhandled error:', error.message)
-    return errorResponse('Erreur interne du serveur', 500)
+    return errorCodeResponse('INTERNAL_ERROR', 500)
   }
 })
 
 // ─── Pick value validation ────────────────────────────────────────────────────
 
+/**
+ * Structured validation result. On failure, `field` identifies which subkey of
+ * pick_value failed and `expected` describes what was expected. The client
+ * localizes the message; the server stays locale-agnostic.
+ */
+interface PickValueValidationError {
+  field: string
+  expected: string | string[]
+}
+
 function validatePickValue(
   pickType: PickType,
   pickValue: Record<string, unknown>,
-): string | null {
+): PickValueValidationError | null {
   if (!pickValue || typeof pickValue !== 'object') {
-    return 'pick_value invalide'
+    return { field: 'pick_value', expected: 'object' }
   }
 
   switch (pickType) {
     case '1x2': {
       const side = pickValue['side']
       if (!['home', 'draw', 'away'].includes(side as string)) {
-        return 'pick_value.side doit être "home", "draw" ou "away"'
+        return { field: 'side', expected: ['home', 'draw', 'away'] }
       }
       return null
     }
     case 'exact_score': {
       const score = pickValue['score']
       if (typeof score !== 'string' || !/^\d-\d$/.test(score)) {
-        return 'pick_value.score doit être au format "H-A" (ex: "2-1")'
+        return { field: 'score', expected: 'H-A (e.g. "2-1")' }
       }
       return null
     }
     case 'over_under_25': {
       const side = pickValue['side']
       if (!['over', 'under'].includes(side as string)) {
-        return 'pick_value.side doit être "over" ou "under"'
+        return { field: 'side', expected: ['over', 'under'] }
       }
       return null
     }
     case 'btts': {
       const answer = pickValue['answer']
       if (!['yes', 'no'].includes(answer as string)) {
-        return 'pick_value.answer doit être "yes" ou "no"'
+        return { field: 'answer', expected: ['yes', 'no'] }
       }
       return null
     }

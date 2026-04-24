@@ -74,6 +74,45 @@ Typical response shape:
 }
 ```
 
+Error response shape (since S70 Pass B.3):
+
+```json
+{
+  "error": {
+    "code": "MATCH_LOCKED",
+    "details": { "lock_minutes": 5 }
+  }
+}
+```
+
+The server never localizes error copy — `code` is a stable `SCREAMING_SNAKE_CASE` identifier and the client looks up `errors.prediction.$code` in the active locale bundle. `details` is an optional flat map the client interpolates into the localized string via `easy_localization` `tr(namedArgs: ...)` (`{min}`, `{max}`, `{lock_minutes}`, etc.).
+
+Error codes + HTTP status returned by `submit-prediction`:
+
+| Code | HTTP | When |
+| --- | --- | --- |
+| `METHOD_NOT_ALLOWED` | 405 | request verb not POST |
+| `RATE_LIMIT_EXCEEDED` | 429 | per-user request rate exceeded; details include `retry_after` (seconds) |
+| `INVALID_JSON` | 400 | body is not valid JSON |
+| `MATCH_ID_REQUIRED` | 400 | `match_id` missing |
+| `INVALID_PICK_TYPE` | 400 | `pick_type` not in the whitelist; details include the accepted values |
+| `INVALID_STAKE` | 400 | `stake_coins` out of range; details include `min`, `max` |
+| `PICK_VALUE_INVALID` | 400 | `pick_value` payload shape does not match `pick_type`; details describe the expected field |
+| `BOOSTER_NOT_FOUND` | 404 | `inventory_item_id` does not belong to the caller |
+| `BOOSTER_WRONG_TYPE` | 400 | inventory item is not a booster |
+| `MATCH_NOT_FOUND` | 404 | match row missing |
+| `MATCH_CLOSED` | 409 | match `status` is not `scheduled`/`ns` |
+| `MATCH_LOCKED` | 409 | kickoff is within the lock window; details include `lock_minutes` |
+| `INSUFFICIENT_COINS` | 409 | profile balance < stake + booster cost |
+| `DUPLICATE_PREDICTION` | 409 | user already has a matching active pick for the match |
+| `PREDICTION_WRITE_FAILED` | 500 | database write failed after debit |
+| `LEDGER_WRITE_FAILED` | 500 | `coin_transactions` insert failed |
+| `BOOSTER_CONSUME_FAILED` | 500 | booster quantity decrement failed |
+| `INTERNAL_ERROR` | 500 | unexpected server error (generic fallback) |
+| `UNKNOWN` | — | client-only fallback when the server returns a legacy plain-string error |
+
+Legacy envelope `{ "error": "<plain string>" }` is still tolerated by the Dart client (`PredictionException.fromServerError`) so other Edge Functions that have not migrated yet continue to surface a generic message.
+
 ### `settle-predictions`
 
 Purpose:

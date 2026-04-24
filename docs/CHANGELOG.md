@@ -4,6 +4,32 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass B.3 - 2026-04-24
+
+#### Fixed
+
+- replaced all 19 hardcoded French error strings in `supabase/functions/submit-prediction/index.ts` with a stable machine-readable envelope. Before: `{ error: "Match verrouillé (5min avant kickoff)" }` — unlocalizable, locks French into the server. After: `{ error: { code: "MATCH_LOCKED", details: { lock_minutes: 5 } } }` — client owns locale, server owns semantics. Error codes introduced: `METHOD_NOT_ALLOWED`, `RATE_LIMIT_EXCEEDED`, `INVALID_JSON`, `MATCH_ID_REQUIRED`, `INVALID_PICK_TYPE`, `INVALID_STAKE`, `BOOSTER_NOT_FOUND`, `BOOSTER_WRONG_TYPE`, `PICK_VALUE_INVALID`, `MATCH_NOT_FOUND`, `MATCH_CLOSED`, `MATCH_LOCKED`, `INSUFFICIENT_COINS`, `DUPLICATE_PREDICTION`, `PREDICTION_WRITE_FAILED`, `LEDGER_WRITE_FAILED`, `BOOSTER_CONSUME_FAILED`, `INTERNAL_ERROR`, `UNKNOWN` (client-side fallback)
+- added `errorCodeResponse(code, status, details?)` helper to `supabase/functions/_shared/cors.ts`; legacy `errorResponse(message)` left in place so other Edge Functions continue to build (separate TODO tracks their migration)
+- restructured `validatePickValue()` return type from `string | null` (French copy) to `PickValueValidationError | null` (structured `{ field, expected }`) so callers can hand the structured detail to `errorCodeResponse`
+- evolved `PredictionException` in `app/lib/features/predict/data/prediction_repository.dart`: `message` field dropped, `code` + `details` + `rawMessage` fields added, factory constructors `fromServerError(Object)` / `fromCode(String)` tolerate both the new envelope and the legacy plain-string shape, `translationKey` getter returns `errors.prediction.$code`, `localizedMessage()` interpolates `details` through `easy_localization` `tr(namedArgs: ...)` with a fallback chain → `rawMessage` → `common.error_generic.tr()`
+- added `errors.prediction.*` block (19 keys) to `app/assets/translations/en.json`, `app/assets/translations/fr.json`, and `app/assets/translations/ar.json`
+- **Arabic translations were written in proper UTF-8** (e.g. `حدث خطأ. حاول مرة أخرى.`); the NEW block is the first correctly-encoded Arabic text in the entire file
+
+#### Validation
+
+- `flutter analyze --no-pub app/lib/features/predict/data/prediction_repository.dart` → `No issues found!`
+- all three translation files parse via `json.load()` and expose identical 19-key sets under `errors.prediction` (verified by Python set equality — zero missing, zero extra keys per locale)
+- `grep -n "errorResponse("` in `supabase/functions/submit-prediction/` → 0 matches (confirms migration is complete for this EF)
+- `grep -n "(Méthode|Trop de|Requête invalide|requis|supporté|doit être|invalide|inventaire|introuvable|fermé|verrouillé|suffisant|existe déjà|Impossible|Erreur serveur)"` in `submit-prediction/index.ts` → 0 user-facing matches (the remaining hits are English code comments and variable names like `boosterMultiplier`)
+- `grep -n "PredictionException"` across `app/lib` → only `prediction_repository.dart` itself; no external consumer was broken by dropping `.message`
+
+#### Notes (adjacent findings — logged in TODO.md, out of scope for B.3)
+
+- **CRITICAL launch blocker**: the rest of `app/assets/translations/ar.json` (every key outside the new `errors` block) is UTF-8 bytes double-interpreted as Windows-1252 and re-saved as UTF-8. Typical marker `Ã˜Â§Ã™â€ž` where `الـ` is expected. Arabic-speaking users — the primary MENA audience — see garbled output across the entire app. Scope: ≈340 lines of ar.json; needs a full pass with native-speaker QA before any MENA launch pilot
+- `supabase/functions/settle-predictions/index.ts` and siblings likely have the same hardcoded-French pattern; audit tracked in TODO.md
+- `NotificationService.initialize()` still only handles the `authorized` branch (tracked from B.1)
+- three iOS `NS*UsageDescription` keys for unused capabilities still present (tracked from B.2)
+
 ### S70 Pass B.2 - 2026-04-24
 
 #### Fixed

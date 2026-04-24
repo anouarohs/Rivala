@@ -13,6 +13,11 @@ class PredictionRepository {
 
   /// Submit a pick via Edge Function (atomic coin debit + UNIQUE guard).
   /// Throws [PredictionException] on business rule violations.
+  ///
+  /// Error envelope contract (server → client):
+  ///   { "error": { "code": "INSUFFICIENT_COINS", "details": { ... } } }
+  /// Legacy shape is also tolerated:
+  ///   { "error": "some string" }
   Future<Prediction> submitPrediction({
     required String matchId,
     required String pickType,
@@ -33,15 +38,20 @@ class PredictionRepository {
       );
 
       final data = result.data as Map<String, dynamic>;
-      if (data['error'] != null) {
-        throw PredictionException(data['error'] as String);
+      final Object? errField = data['error'];
+      if (errField != null) {
+        throw PredictionException.fromServerError(errField);
       }
       return Prediction.fromJson(data['prediction'] as Map<String, dynamic>);
     } on FunctionException catch (e) {
-      final body = e.details as Map<String, dynamic>?;
-      throw PredictionException(
-        body?['error'] as String? ?? 'Error submitting prediction',
-      );
+      final body = e.details;
+      if (body is Map<String, dynamic>) {
+        final Object? errField = body['error'];
+        if (errField != null) {
+          throw PredictionException.fromServerError(errField);
+        }
+      }
+      throw PredictionException.fromCode('INTERNAL_ERROR');
     }
   }
 
@@ -149,12 +159,78 @@ class PredictionRepository {
 
 // ─── Exception ────────────────────────────────────────────────────────────────
 
+/// Thrown by [PredictionRepository.submitPrediction] on any server error.
+///
+/// Always carries a [code] (from the server's stable enum, or `UNKNOWN` when
+/// a legacy string is received) plus optional [details] for interpolation
+/// into a localized message. Use [localizedMessage] to render user-facing
+/// copy; [rawMessage] is kept for logs/telemetry only.
 class PredictionException implements Exception {
-  PredictionException(this.message);
-  final String message;
+  PredictionException({
+    required this.code,
+    this.details,
+    this.rawMessage,
+  });
+
+  /// Build from the server's `error` field, which may be a structured
+  /// { code, details } map or — for legacy endpoints — a plain string.
+  factory PredictionException.fromServerError(Object errField) {
+    if (errField is Map) {
+      final code = errField['code'];
+      final details = errField['details'];
+      if (code is String && code.isNotEmpty) {
+        return PredictionException(
+          code: code,
+          details: details is Map<String, dynamic>
+              ? details
+              : (details is Map ? Map<String, dynamic>.from(details) : null),
+        );
+      }
+    }
+    if (errField is String && errField.isNotEmpty) {
+      return PredictionException(code: 'UNKNOWN', rawMessage: errField);
+    }
+    return PredictionException(code: 'UNKNOWN');
+  }
+
+  /// Convenience constructor for client-side synthetic errors.
+  factory PredictionException.fromCode(
+    String code, {
+    Map<String, dynamic>? details,
+  }) =>
+      PredictionException(code: code, details: details);
+
+  final String code;
+  final Map<String, dynamic>? details;
+  final String? rawMessage;
+
+  /// Stable i18n key under which user-facing copy lives.
+  String get translationKey => 'errors.prediction.$code';
+
+  /// Localized, user-facing message. Falls back to a generic message when
+  /// no translation is registered for [code].
+  String localizedMessage() {
+    final key = translationKey;
+    final namedArgs = _stringifiedDetails();
+    final translated = key.tr(namedArgs: namedArgs);
+    if (translated == key) {
+      return rawMessage ?? 'common.error_generic'.tr();
+    }
+    return translated;
+  }
+
+  /// [details] stringified so easy_localization's {var} interpolator accepts
+  /// them. Null / list values are kept; easy_localization will toString() them.
+  Map<String, String> _stringifiedDetails() {
+    final d = details;
+    if (d == null) return const {};
+    return d.map(
+      (k, v) => MapEntry(k, v == null ? '' : v.toString()),
+    );
+  }
 
   @override
-  String toString() => message;
+  String toString() => 'PredictionException(code: $code, details: $details)';
 }
 
 // ─── Providers ────────────────────────────────────────────────────────────────
@@ -233,7 +309,7 @@ class PredictionSubmitNotifier extends StateNotifier<PredictionSubmitState> {
       state = PredictionSubmitState(submitted: prediction);
       return true;
     } on PredictionException catch (e) {
-      state = PredictionSubmitState(error: e.message);
+      state = PredictionSubmitState(error: e.localizedMessage());
       return false;
     } on Object {
       state = PredictionSubmitState(error: 'common.error_generic'.tr());

@@ -339,5 +339,28 @@
                           "title":  "Notifications",
                           "empty_title":  "Aucune notification pour le moment",
                           "empty_subtitle":  "Tes mises a jour de matchs, recompenses et activites sociales apparaitront ici."
-                      }
+                      },
+    "errors":  {
+                   "prediction":  {
+                                      "UNKNOWN":  "Une erreur est survenue. Réessaie.",
+                                      "METHOD_NOT_ALLOWED":  "Cette action n\u0027est pas autorisée.",
+                                      "INVALID_JSON":  "Requête invalide.",
+                                      "MATCH_ID_REQUIRED":  "Un match est requis.",
+                                      "INVALID_PICK_TYPE":  "Ce type de pronostic n\u0027est pas supporté.",
+                                      "INVALID_STAKE":  "La mise doit être entre {min} et {max} coins.",
+                                      "PICK_VALUE_INVALID":  "Valeur de pronostic invalide.",
+                                      "BOOSTER_NOT_FOUND":  "Ce booster n\u0027est pas dans ton inventaire.",
+                                      "BOOSTER_WRONG_TYPE":  "Cet objet n\u0027est pas un booster.",
+                                      "MATCH_NOT_FOUND":  "Match introuvable.",
+                                      "MATCH_CLOSED":  "Ce match est fermé aux pronostics.",
+                                      "MATCH_LOCKED":  "Les pronostics ferment {lock_minutes} minutes avant le coup d\u0027envoi.",
+                                      "INSUFFICIENT_COINS":  "Pas assez de coins pour ce pronostic.",
+                                      "DUPLICATE_PREDICTION":  "Tu as déjà ce pronostic.",
+                                      "PREDICTION_WRITE_FAILED":  "Impossible d\u0027enregistrer ton pronostic. Réessaie.",
+                                      "LEDGER_WRITE_FAILED":  "Impossible d\u0027enregistrer la transaction coins.",
+                                      "BOOSTER_CONSUME_FAILED":  "Impossible d\u0027appliquer le booster.",
+                                      "RATE_LIMIT_EXCEEDED":  "Trop de pronostics. Fais une pause et réessaie plus tard.",
+                                      "INTERNAL_ERROR":  "Erreur serveur. Réessaie."
+                                  }
+               }
 }

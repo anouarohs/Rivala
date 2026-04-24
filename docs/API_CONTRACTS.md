@@ -113,6 +113,103 @@ Error codes + HTTP status returned by `submit-prediction`:
 
 Legacy envelope `{ "error": "<plain string>" }` is still tolerated by the Dart client (`PredictionException.fromServerError`) so other Edge Functions that have not migrated yet continue to surface a generic message.
 
+### `verify-receipt`
+
+Server-side IAP receipt verification for Apple App Store and Google Play. Introduced in S70 Pass D.2. The client NEVER credits coins directly — it hands the platform-issued transaction id / purchase token to this Edge Function, which verifies the receipt with the platform store API and only then calls the `credit_iap_purchase_v1` SECURITY DEFINER RPC.
+
+Purpose:
+
+- validate auth (user id comes from JWT `sub`, never the body)
+- look up the claimed SKU in `coin_packs` (must be `is_active = true`)
+- verify the receipt server-side
+  - **Apple**: JWT-authed GET to App Store Server API v2 `/inApps/v1/transactions/{transactionId}` (ES256 signed with P8 private key; production or sandbox host per `APPLE_STORE_ENV`; bundleId + environment + `inAppOwnershipType=PURCHASED` gated)
+  - **Google**: RS256 service-account assertion → OAuth2 access token → GET `/androidpublisher/v3/applications/{packageName}/purchases/products/{productId}/tokens/{purchaseToken}` (`purchaseState=0` / Purchased required)
+- enforce that the product id the store returns equals the SKU the client claimed (defeats "bought starter, told server it was legend")
+- call `credit_iap_purchase_v1(p_user_id, p_product_sku, p_platform, p_transaction_id, p_receipt_hash)` — the RPC is SECURITY DEFINER, `service_role` only, and idempotent via the existing `purchases.transaction_id UNIQUE` index (LAW-12)
+
+Request body:
+
+```json
+{
+  "platform": "apple",            // or "google"
+  "product_id": "rivala.coins.popular",
+  "transaction_id": "2000000123456789",
+  "purchase_token": "opaque-google-only",
+  "receipt_data": "optional-opaque-receipt-blob"
+}
+```
+
+- `purchase_token` is REQUIRED when `platform=google`, ignored otherwise.
+- `receipt_data` is optional; when supplied it is SHA-256-hashed server-side and stored on `purchases.receipt_data` for audit — the raw receipt is never persisted.
+
+Success response (HTTP 200):
+
+```json
+{
+  "success": true,
+  "already_processed": false,
+  "coins_credited": 550,
+  "balance_after": 1240,
+  "pack": { "sku": "rivala.coins.popular", "coins": 500, "bonus_coins": 50 },
+  "platform": "apple",
+  "verified_transaction_id": "2000000123456789",
+  "pack_id": "uuid"
+}
+```
+
+When a duplicate `transaction_id` is submitted, the RPC short-circuits and returns `already_processed=true` with the current balance — the second call does NOT double-credit (LAW-12 idempotency). Client should suppress the "+N coins" celebration when `already_processed=true`.
+
+Error codes (server → client maps fine-grained codes to coarser `errors.iap.*` buckets):
+
+| Code | HTTP | When |
+| --- | --- | --- |
+| `METHOD_NOT_ALLOWED` | 405 | verb not POST |
+| `UNAUTHORIZED` | 401 | missing / invalid JWT |
+| `INVALID_JSON` | 400 | body not valid JSON |
+| `PLATFORM_REQUIRED` | 400 | `platform` missing |
+| `PLATFORM_UNSUPPORTED` | 400 | `platform` not in `apple`,`google` |
+| `PRODUCT_ID_REQUIRED` | 400 | `product_id` missing |
+| `TRANSACTION_ID_REQUIRED` | 400 | `transaction_id` missing |
+| `PURCHASE_TOKEN_REQUIRED` | 400 | `platform=google` and `purchase_token` missing |
+| `PRODUCT_NOT_FOUND` | 404 | SKU not in `coin_packs` or not active |
+| `PRODUCT_MISMATCH` | 400 | store-verified product_id ≠ claimed product_id |
+| `PROFILE_NOT_FOUND` | 404 | `profiles` row for user missing (defensive) |
+| `TRANSACTION_ID_COLLISION` | 409 | transaction_id already exists but against a different platform (should not happen) |
+| `LEDGER_WRITE_FAILED` | 500 | credit RPC failed |
+| `INTERNAL_ERROR` | 500 | unexpected server error |
+| `APPLE_CONFIG_MISSING` | 500 | server misconfig — Apple env vars missing |
+| `APPLE_AUTH_FAILED` | 502 | Apple rejected our ES256 JWT |
+| `APPLE_STORE_UNREACHABLE` | 502 | network error talking to Apple |
+| `APPLE_STORE_ERROR` | 502 | Apple returned non-2xx/401/403/404 |
+| `APPLE_TRANSACTION_NOT_FOUND` | 404 | Apple returned 404 for transactionId |
+| `APPLE_RESPONSE_MALFORMED` | 502 | Apple response could not be parsed |
+| `APPLE_BUNDLE_ID_MISMATCH` | 400 | signed transaction bundleId ≠ `APPLE_BUNDLE_ID` |
+| `APPLE_SANDBOX_RECEIPT_IN_PROD` | 400 | sandbox receipt sent when `APPLE_STORE_ENV=production` |
+| `APPLE_ENVIRONMENT_MISMATCH` | 400 | environment in JWS payload does not match expected |
+| `APPLE_OWNERSHIP_INVALID` | 400 | `inAppOwnershipType` not `PURCHASED` |
+| `GOOGLE_CONFIG_MISSING` | 500 | server misconfig — Google env vars missing |
+| `GOOGLE_CONFIG_MALFORMED` | 500 | `GOOGLE_SERVICE_ACCOUNT_JSON` malformed |
+| `GOOGLE_TOKEN_UNREACHABLE` | 502 | network error talking to Google token endpoint |
+| `GOOGLE_TOKEN_FAILED` | 502 | OAuth2 token exchange returned non-2xx |
+| `GOOGLE_AUTH_FAILED` | 502 | Google rejected our access token |
+| `GOOGLE_STORE_UNREACHABLE` | 502 | network error talking to Play Developer API |
+| `GOOGLE_STORE_ERROR` | 502 | Play returned non-2xx/401/403/404 |
+| `GOOGLE_PURCHASE_NOT_FOUND` | 404 | Play returned 404 for purchase token |
+| `GOOGLE_PURCHASE_STATE_INVALID` | 400 | `purchaseState` ≠ 0 (Cancelled or Pending) |
+| `GOOGLE_RESPONSE_MALFORMED` | 502 | Play response could not be parsed |
+
+Required Edge Function env vars:
+
+| Name | Scope | Notes |
+| --- | --- | --- |
+| `APPLE_PRIVATE_KEY_P8` | Apple | P8 private key from App Store Connect (full `-----BEGIN PRIVATE KEY-----` block) |
+| `APPLE_ISSUER_ID` | Apple | `iss` claim — App Store Connect Team's issuer id |
+| `APPLE_KEY_ID` | Apple | JWT `kid` — App Store Connect Key id |
+| `APPLE_BUNDLE_ID` | Apple | e.g. `com.rivala.app` |
+| `APPLE_STORE_ENV` | Apple | `production` (default) or `sandbox` |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | Google | Full JSON blob of a service account with `androidpublisher` scope |
+| `GOOGLE_PACKAGE_NAME` | Google | e.g. `com.rivala.app` |
+
 ### `settle-predictions`
 
 Purpose:

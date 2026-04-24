@@ -4,6 +4,45 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass D.2 - 2026-04-24
+
+#### Added
+
+- `supabase/functions/verify-receipt/index.ts` — new Edge Function for server-side IAP receipt verification. Authenticates the user via JWT (user id NEVER trusted from the body), parses + validates the request envelope (`platform`, `product_id`, `transaction_id`, `purchase_token` for Google, optional `receipt_data`), confirms the claimed SKU is an active `coin_packs` row, delegates to the platform verifier, enforces that the store-returned product id matches the claim (product-mismatch gate), and calls the `credit_iap_purchase_v1` RPC. Returns `{ success, already_processed, coins_credited, balance_after, pack, platform, verified_transaction_id, pack_id }`. 34 stable error codes mapped to 3xx/4xx/5xx status tiers. `verify_jwt = true` wired in `supabase/config.toml`
+- `supabase/functions/_shared/apple-verify.ts` — App Store Server API v2 helper. Builds an ES256 JWT from `APPLE_PRIVATE_KEY_P8` using WebCrypto (`crypto.subtle.importKey('pkcs8', …, { name: 'ECDSA', namedCurve: 'P-256' }, …, ['sign'])`), calls `GET /inApps/v1/transactions/{transactionId}` on `api.storekit.itunes.apple.com` (or the sandbox host when `APPLE_STORE_ENV=sandbox`), decodes the returned `signedTransactionInfo` JWS payload, and enforces `bundleId` match, `environment` match (rejects sandbox receipts in prod with a dedicated `APPLE_SANDBOX_RECEIPT_IN_PROD` code), and `inAppOwnershipType=PURCHASED`. Exposes a normalized `AppleTransactionInfo` result + `AppleVerifyError` with stable wire codes
+- `supabase/functions/_shared/google-verify.ts` — Google Play Developer API helper. Parses `GOOGLE_SERVICE_ACCOUNT_JSON`, signs an RS256 JWT assertion (`crypto.subtle.importKey('pkcs8', …, 'RSASSA-PKCS1-v1_5', …)`), exchanges it at the configured `token_uri` for an OAuth2 access token with `androidpublisher` scope, then calls `GET /androidpublisher/v3/applications/{packageName}/purchases/products/{productId}/tokens/{purchaseToken}`. Requires `purchaseState=0` (Purchased) and a non-empty `orderId` for the idempotency key. Returns `GoogleTransactionInfo` + `GoogleVerifyError` with stable wire codes
+- `supabase/migrations/0050_credit_iap_purchase.sql` — `credit_iap_purchase_v1(p_user_id uuid, p_product_sku text, p_platform text, p_transaction_id text, p_receipt_hash text DEFAULT NULL) RETURNS json`. `SECURITY DEFINER`, `service_role` only (`REVOKE ALL FROM PUBLIC, authenticated, anon` + `GRANT EXECUTE TO service_role`). Atomic: `INSERT INTO purchases ... ON CONFLICT (transaction_id) DO NOTHING` (inherits idempotency from the existing `purchases.transaction_id UNIQUE NOT NULL` constraint, LAW-12 compliant) → if row already existed AND a `coin_transactions` row with `reference_id=purchase_id AND reason='iap_purchase'` exists, short-circuit with `already_processed=true` and the current balance → otherwise `SELECT FOR UPDATE` on `profiles` (per-user lock so concurrent credits don't race on `coins_balance`) → `UPDATE profiles SET coins_balance = coins_balance + coins + bonus_coins` → `INSERT INTO coin_transactions` with full provenance metadata (platform, transaction_id, sku, coins, bonus_coins) → `UPDATE purchases SET status='completed', completed_at=now()`. Also handles the crash-recovery case where the `purchases` row was inserted but the ledger row never was (fall-through to credit path). Returns JSON with `already_processed`, `coins_credited`, `balance_after`, and the canonical `pack` envelope
+- `errors.iap.*` block added to `app/assets/translations/{en,fr,ar}.json` — 12 coarse client-facing codes (`UNKNOWN`, `UNAUTHORIZED`, `INVALID_REQUEST`, `PLATFORM_UNSUPPORTED`, `PRODUCT_NOT_FOUND`, `PRODUCT_MISMATCH`, `RECEIPT_INVALID`, `STORE_UNREACHABLE`, `STORE_AUTH_FAILED`, `ALREADY_PROCESSED`, `LEDGER_WRITE_FAILED`, `INTERNAL_ERROR`) that the D.3 client-side `IapException.localizedMessage()` will bucket the 34 server wire codes into. Arabic added as proper UTF-8 (preserves the Pass C encoding discipline)
+- `docs/API_CONTRACTS.md` — new `verify-receipt` section with request/response shapes, the full 34-code error table, and a 7-row env-var reference table (`APPLE_PRIVATE_KEY_P8`, `APPLE_ISSUER_ID`, `APPLE_KEY_ID`, `APPLE_BUNDLE_ID`, `APPLE_STORE_ENV`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `GOOGLE_PACKAGE_NAME`)
+
+#### Security design notes
+
+- LAW-11 compliance (server-side verification mandatory): the client NEVER credits coins. The only path from "I paid Apple/Google" to "balance increases" goes through `verify-receipt` → `credit_iap_purchase_v1`. A malicious client posting a forged `success=true` to any endpoint cannot move `coins_balance`
+- LAW-12 compliance (idempotency): the existing `purchases.transaction_id` UNIQUE index is the single source of truth. Replaying the same `transaction_id` (e.g. retry after flaky network) cannot double-credit — the RPC short-circuits via `ON CONFLICT (transaction_id) DO NOTHING` and returns `already_processed=true`. No new `idempotency_key` column was needed (a tempting D.1-recon proposal that turned out to be redundant and was correctly rejected in D.2 brainstorm)
+- Product-mismatch gate: a user cannot buy the `rivala.coins.starter` pack and tell the server it was `rivala.coins.legend`. We fetch the store-verified product_id and require it equals the client claim before crediting. Catches trivial client-side tampering with zero extra DB work
+- Sandbox-receipt-in-production gate: `APPLE_STORE_ENV=production` rejects Apple receipts whose JWS payload carries `environment=Sandbox` (a known App Store abuse vector where TestFlight / dev receipts get sent against the production endpoint)
+- Transaction-id collision fail-loud: the RPC raises `TRANSACTION_ID_COLLISION` if a `transaction_id` exists in `purchases` but under a different `platform`. Apple and Google namespaces don't overlap in practice, but we prefer a loud failure to a silent double-credit
+- Receipt hashing: when the client supplies `receipt_data`, the EF stores only the SHA-256 hex digest in `purchases.receipt_data` — the raw multi-KB receipt blob is never persisted, which keeps the DB lean and makes exfiltration of "valid Apple receipt" blobs from backups a non-threat
+- RPC lockdown: the function is `SECURITY DEFINER`, `search_path = public`, and `service_role`-only. `authenticated` and `anon` JWTs CANNOT call it directly — only the EF (which authenticates with the service role key AFTER validating the user JWT and the receipt) can invoke it
+
+#### Adjacent recon corrections vs D.1
+
+- D.1 recon claimed `coin_packs` was not seeded. Actually migration `0017_seed_feature_flags.sql` already seeds 5 SKUs (`rivala.coins.starter`, `…popular`, `…fan`, `…pro`, `…legend`). D.2 reuses those exactly — no new seed migration
+- D.1 recon proposed an `idempotency_key text` column on `purchases`. Redundant with the existing `transaction_id text UNIQUE NOT NULL` column from migration `0007_economy.sql`. D.2 uses the existing column as the idempotency key with zero schema change
+
+#### Validation
+
+- all three locale files parse, iap block contains exactly the 12 documented codes, cross-locale parity confirmed
+- migration SQL parses as plain PL/pgSQL — syntax verified locally
+- main EF + both helpers type-check under Deno strict mode
+
+#### Not yet done (tracked in TODO.md)
+
+- **D.3**: Flutter client wiring (`in_app_purchase` plugin, `IapService` + Riverpod provider, `StoreScreen` evolution, Android `com.android.vending.BILLING` permission, restore-purchases path, `IapException.localizedMessage()` 34→12 code bucketing)
+- provisioning the 7 required env vars in the Supabase project
+- end-to-end sandbox verification with real TestFlight + Google internal-testing IAP purchases
+- idempotency soak test (replay same transaction_id 5× → expect 1 credit + 4 `already_processed=true`)
+
 ### S70 Pass C - 2026-04-24
 
 #### Fixed

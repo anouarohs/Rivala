@@ -106,3 +106,6 @@ verify_jwt = true
 
 [functions.ia-analyst]
 verify_jwt = true
+
+[functions.verify-receipt]
+verify_jwt = true

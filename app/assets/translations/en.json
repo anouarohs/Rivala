@@ -356,7 +356,21 @@
                                       "BOOSTER_CONSUME_FAILED":  "Could not apply the booster.",
                                       "RATE_LIMIT_EXCEEDED":  "Too many predictions. Take a break and try again later.",
                                       "INTERNAL_ERROR":  "Server error. Try again."
-                                  }
+                                  },
+                   "iap":  {
+                               "UNKNOWN":  "Something went wrong. Please try again.",
+                               "UNAUTHORIZED":  "Please sign in again to purchase coins.",
+                               "INVALID_REQUEST":  "The purchase could not be processed. Please try again.",
+                               "PLATFORM_UNSUPPORTED":  "This purchase method is not supported.",
+                               "PRODUCT_NOT_FOUND":  "This coin pack is no longer available.",
+                               "PRODUCT_MISMATCH":  "The purchased item does not match the coin pack. Contact support.",
+                               "RECEIPT_INVALID":  "We could not verify your purchase receipt.",
+                               "STORE_UNREACHABLE":  "Could not reach the store to verify your purchase. Please try again in a moment.",
+                               "STORE_AUTH_FAILED":  "Store verification is temporarily unavailable. Our team has been notified.",
+                               "ALREADY_PROCESSED":  "Your coins have already been credited.",
+                               "LEDGER_WRITE_FAILED":  "Could not credit your coins. Please contact support.",
+                               "INTERNAL_ERROR":  "Server error. Please try again."
+                           }
                },
     "wallet":  {
                    "title":  "Wallet",

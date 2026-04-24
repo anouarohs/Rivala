@@ -361,7 +361,21 @@
                                       "BOOSTER_CONSUME_FAILED":  "Impossible d\u0027appliquer le booster.",
                                       "RATE_LIMIT_EXCEEDED":  "Trop de pronostics. Fais une pause et réessaie plus tard.",
                                       "INTERNAL_ERROR":  "Erreur serveur. Réessaie."
-                                  }
+                                  },
+                   "iap":  {
+                               "UNKNOWN":  "Une erreur est survenue. Réessaie.",
+                               "UNAUTHORIZED":  "Reconnecte-toi pour acheter des coins.",
+                               "INVALID_REQUEST":  "L\u0027achat n\u0027a pas pu être traité. Réessaie.",
+                               "PLATFORM_UNSUPPORTED":  "Cette méthode d\u0027achat n\u0027est pas supportée.",
+                               "PRODUCT_NOT_FOUND":  "Ce pack de coins n\u0027est plus disponible.",
+                               "PRODUCT_MISMATCH":  "L\u0027article acheté ne correspond pas au pack. Contacte le support.",
+                               "RECEIPT_INVALID":  "Impossible de vérifier ton reçu d\u0027achat.",
+                               "STORE_UNREACHABLE":  "Impossible de contacter le store pour vérifier ton achat. Réessaie dans un instant.",
+                               "STORE_AUTH_FAILED":  "La vérification du store est indisponible. Notre équipe a été notifiée.",
+                               "ALREADY_PROCESSED":  "Tes coins ont déjà été crédités.",
+                               "LEDGER_WRITE_FAILED":  "Impossible de créditer tes coins. Contacte le support.",
+                               "INTERNAL_ERROR":  "Erreur serveur. Réessaie."
+                           }
                },
     "wallet":  {
                    "title":  "Portefeuille",

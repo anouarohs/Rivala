@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- ────────────────────────────────────────────────────────────────────
+	     PrivacyInfo.xcprivacy — Apple Privacy Manifest (required since
+	     iOS App Submission cutover, May 2024).
+	     Source of truth for the App Privacy panel in App Store Connect.
+	     Update in lockstep with the panel — App Review 5.1.2 cross-checks
+	     manifest vs. declared collection and rejects mismatches.
+	     ──────────────────────────────────────────────────────────────────── -->
+
+	<!-- Tracking — Rivala does not engage in cross-app tracking.
+	     No IDFA read, no app-tracking-transparency prompt, no ad SDK linked
+	     (AdMob / AppLovin / Unity / FB / MoPub absent), no analytics SDK that
+	     tracks across other apps and websites owned by other companies.
+	     If this changes, both NSPrivacyTracking and NSPrivacyTrackingDomains
+	     MUST be updated together with re-adding NSUserTrackingUsageDescription
+	     in Info.plist. -->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+
+	<!-- ────────────────────────────────────────────────────────────────────
+	     Required Reason APIs (Apple's "Required-Reason" list).
+	     For each Category we use, we MUST declare at least one Reason code.
+	     Categories declared here are reachable through bundled SDKs:
+	       • UserDefaults     — shared_preferences, supabase_flutter,
+	                            firebase_core, firebase_messaging,
+	                            in_app_purchase, sentry_flutter
+	       • FileTimestamp    — sentry_flutter, firebase_core, hive
+	       • SystemBootTime   — sentry_flutter, firebase_core
+	       • DiskSpace        — sentry_flutter, hive
+	     We deliberately do NOT declare ActiveKeyboards — no custom keyboard
+	     extension is bundled.
+	     ──────────────────────────────────────────────────────────────────── -->
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+
+		<!-- UserDefaults — own-app reads only (1C8F.1). No App Group writes. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>1C8F.1</string>
+			</array>
+		</dict>
+
+		<!-- FileTimestamp — Sentry / Firebase compare local cache freshness
+		     (0A2A.1: inside same app or app group; C617.1: timestamps to
+		     inform sync state). -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>0A2A.1</string>
+				<string>C617.1</string>
+			</array>
+		</dict>
+
+		<!-- SystemBootTime — Sentry / Firebase compute time-since-boot for
+		     diagnostics. 35F9.1 covers all CPU-clock-based elapsed-time use. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>35F9.1</string>
+			</array>
+		</dict>
+
+		<!-- DiskSpace — Hive / Sentry test available space before writes
+		     (85F4.1) and surface low-space conditions back to the runtime
+		     (E174.1 covers user-visible reporting). -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>85F4.1</string>
+				<string>E174.1</string>
+			</array>
+		</dict>
+
+	</array>
+
+	<!-- ────────────────────────────────────────────────────────────────────
+	     Collected Data Types — every data category the app stores or
+	     transmits to a backend. "Linked" means linked to user identity.
+	     "Tracking" means used for cross-app/site tracking (always false here).
+	     ──────────────────────────────────────────────────────────────────── -->
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+
+		<!-- Email Address — captured during signup/onboarding (magic-link OTP
+		     auth via Supabase). Linked to user account. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeEmailAddress</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+
+		<!-- User ID — Supabase auth UUID + username + display name. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeUserID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+
+		<!-- Device ID — FCM push token, persisted server-side to address pushes
+		     to this install. Linked to user (joined via profiles.id). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+
+		<!-- Purchase History — IAP transactions credited via verify-receipt EF.
+		     Links each apple_transaction_id to the user's coin ledger entry. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePurchaseHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+
+		<!-- Gameplay Content — predictions, coin balance, badges, stats,
+		     leaderboard rank, mission progress. The core app substance. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeGameplayContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeProductPersonalization</string>
+			</array>
+		</dict>
+
+		<!-- Other User Content — chat messages, message reactions, profile
+		     fields (favorite club, country, language preference). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeProductPersonalization</string>
+			</array>
+		</dict>
+
+		<!-- Crash Data — Sentry crash reports. Not linked to user identity by
+		     default (no user.email / user.id attached unless explicitly set). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCrashData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+
+		<!-- Performance Data — Sentry transaction / span data, frame metrics. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePerformanceData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+
+		<!-- Other Diagnostic Data — generic logs, breadcrumbs (Sentry, Firebase
+		     Messaging delivery diagnostics). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+
+	</array>
+</dict>
+</plist>

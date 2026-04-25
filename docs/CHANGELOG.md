@@ -4,6 +4,31 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass E.7 - 2026-04-25
+
+#### Added
+
+- `app/ios/Runner/PrivacyInfo.xcprivacy` — Apple Privacy Manifest, mandatory for App Store submissions since May 2024 cutover. Declares all four required top-level keys: `NSPrivacyTracking` (false — no IDFA, no ATT prompt, no ad SDK), `NSPrivacyTrackingDomains` (empty array), `NSPrivacyAccessedAPITypes` (4 categories: UserDefaults, FileTimestamp, SystemBootTime, DiskSpace, each with the appropriate Apple Reason code), and `NSPrivacyCollectedDataTypes` (9 categories: EmailAddress, UserID, DeviceID, PurchaseHistory, GameplayContent, OtherUserContent linked; CrashData, PerformanceData, OtherDiagnosticData not linked). Each entry annotated inline with the dependency that pulls in the API or the data path that exercises the collection
+- `app/ios/Runner.xcodeproj/project.pbxproj` — wired the new file into the Runner target: PBXFileReference (`7AFA3C902EE0E0E000000072`), PBXBuildFile (`7AFA3C8F2EE0E0E000000071`), PBXGroup membership under the Runner group, and PBXResourcesBuildPhase membership so it ships inside the .app bundle
+
+#### Why
+
+- App Review automatically rejects builds without a `PrivacyInfo.xcprivacy` file present in the main app bundle (and any in-house framework) — the validator runs at upload time. Even if the app declares zero data collection, the manifest must exist with the four top-level keys
+- The Required-Reason API list is real: Apple compares the manifest against the binary at validation time. Bundled SDKs that call `UserDefaults.standard`, `attributesOfItemAtPath:`, `kern.boottime`, or NSURL volume disk-space queries trigger ITMS-91053 / ITMS-91054 warnings in App Store Connect when the corresponding category is missing. The four declared (UserDefaults / FileTimestamp / SystemBootTime / DiskSpace) match the call surface of `shared_preferences`, `supabase_flutter`, `firebase_core`, `firebase_messaging`, `sentry_flutter`, `in_app_purchase`, and `hive` — the only iOS-touching plugins in `pubspec.yaml`
+- Reason codes chosen are deliberately the narrow ones: `1C8F.1` for UserDefaults (own-app reads, not app-group), `0A2A.1` + `C617.1` for FileTimestamp (own-app + sync-state — Sentry / Hive use), `35F9.1` for SystemBootTime (time-since-boot only — no token derivation), `85F4.1` + `E174.1` for DiskSpace (write-availability + reporting — Hive). Any future SDK that adds a different use case (e.g. background-task scheduling against boot time, code `8FFB.1`) requires a manifest amendment in lockstep
+- The collected-data list mirrors the App Privacy panel that ships with the App Store Connect submission. App Review 5.1.2 cross-checks the two; if a category appears in one but not the other, the build is held. Linked-vs-not annotations match how each data class is actually written: Sentry CrashData / PerformanceData / OtherDiagnosticData default to anonymous (no `Sentry.setUser` is called), so all three are `Linked = false`. Email, UserID, DeviceID (FCM token), PurchaseHistory (apple_transaction_id ↔ ledger), GameplayContent (predictions / coins / stats), and OtherUserContent (chat / profile fields) are all keyed off `auth.uid()` server-side so all six are `Linked = true`
+
+#### Validation
+
+- `xml.etree.ElementTree.parse('app/ios/Runner/PrivacyInfo.xcprivacy')` succeeds, all four required top-level keys (`NSPrivacyTracking`, `NSPrivacyTrackingDomains`, `NSPrivacyAccessedAPITypes`, `NSPrivacyCollectedDataTypes`) present
+- `project.pbxproj` integrity: `7AFA3C8F2EE0E0E000000071` referenced 2× (PBXBuildFile declaration + PBXResourcesBuildPhase membership), `7AFA3C902EE0E0E000000072` referenced 3× (PBXFileReference declaration + PBXBuildFile fileRef + PBXGroup membership), `PrivacyInfo.xcprivacy` literal appears 6× in total — matches the expected wiring topology
+- New UUIDs do not collide with any existing ID in the file
+
+#### Not yet done (tracked in TODO.md)
+
+- App Privacy declaration in App Store Connect must be filled in to match this manifest before the first build is uploaded — human action [BLOCKED — operator]
+- Track-1 to track-2 migration of the manifest if a future Sentry / Firebase / Supabase SDK upgrade introduces a new Required-Reason category
+
 ### S70 Pass E.4 - 2026-04-25
 
 #### Removed

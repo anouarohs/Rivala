@@ -141,6 +141,7 @@
                     "labels":  {
                                    "draw":  "Nul",
                                    "over":  "Plus",
+                                   "over_desc":  "Plus de 2.5 buts",
                                    "under":  "Moins",
                                    "under_desc":  "Moins de 2.5",
                                    "yes":  "Oui",
@@ -412,7 +413,8 @@
     "quizzes":  {
                     "empty":  "Aucun quiz disponible pour l\u0027instant.",
                     "hero_title":  "Football IQ",
-                    "hero_subtitle":  "Teste tes connaissances · Gagne des coins"
+                    "hero_subtitle":  "Teste tes connaissances · Gagne des coins",
+                    "reward_coins":  "{amount} coins t'attendent"
                 },
     "notifications":  {
                           "title":  "Notifications",

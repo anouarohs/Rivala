@@ -1,12 +1,16 @@
 {
     "app_title":  "Rivala",
-    "app.tagline":  "Football Â· Live Â· Rivals",
+    "app":  {
+                "tagline":  "Football · Live · Rivals"
+            },
     "nav":  {
                 "home":  "Home",
                 "explore":  "Explore",
                 "missions":  "Missions",
                 "chat":  "Arena Chat",
                 "profile":  "Profile",
+                "leaderboard":  "Leaderboard",
+                "predict":  "Predict",
                 "share":  "Share",
                 "share_bonus":  "Share (+{bonus} coins)",
                 "coins_unit":  "coins",
@@ -137,6 +141,7 @@
                     "labels":  {
                                    "draw":  "Draw",
                                    "over":  "Over",
+                                   "over_desc":  "Over 2.5 goals",
                                    "under":  "Under",
                                    "under_desc":  "Under 2.5",
                                    "yes":  "Yes",
@@ -391,7 +396,8 @@
     "quizzes":  {
                     "empty":  "No quizzes available right now.",
                     "hero_title":  "Football IQ",
-                    "hero_subtitle":  "Test your knowledge Â· Win coins"
+                    "hero_subtitle":  "Test your knowledge · Win coins",
+                    "reward_coins":  "{amount} coins waiting"
                 },
     "arena":  {
                   "nav_label":  "ARENA",

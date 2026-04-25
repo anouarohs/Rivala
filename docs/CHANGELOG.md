@@ -4,6 +4,31 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass E.16 - 2026-04-25
+
+#### Changed
+
+- `app/assets/translations/en.json` — moved the flat key `"app.tagline": "Football · Live · Rivals"` into the nested form `"app": { "tagline": "..." }` to match `fr.json` and `ar.json`. easy_localization treats both forms as equivalent at lookup time (it splits on `.`), but the structural mismatch meant flat-vs-nested traversal scripts (the F.1 copy audit + the i18n-parity smoke test in F.3) were flagging false drift between locales
+- `en.json` — replaced the leftover mojibake `Â·` with the proper `·` (middle dot, U+00B7) in `app.tagline` and `quizzes.hero_subtitle` (was `Test your knowledge Â· Win coins`, now `Test your knowledge · Win coins`)
+
+#### Added (parity fill)
+
+- `nav.leaderboard` and `nav.predict` in `en.json` — were present in fr/ar, missing in en. Filled with `Leaderboard` / `Predict`
+- `predict.labels.over_desc` in `en.json` (`Over 2.5 goals`) and `fr.json` (`Plus de 2.5 buts`) — was only in `ar.json` (`أكثر من 2.5 أهداف`)
+- `quizzes.reward_coins` in `en.json` (`{amount} coins waiting`) and `fr.json` (`{amount} coins t'attendent`) — was only in `ar.json` (`{amount} كوينز في الانتظار`)
+
+#### Why
+
+- Key parity across locales is the single most useful pre-flight invariant for an i18n setup. Without it, a key resolved at runtime by easy_localization falls back to the master locale's value, which means an Arabic-speaking user sees an English string for any en-only key, and vice versa. The previous state had four orphan keys plus one structural mismatch — small numbers but enough to break the F.1 copy_audit script as soon as it lands
+- The flat `app.tagline` key was an artifact of an earlier i18n pattern (pre-S30 the project used flat dot-keys; the migration to nested at S30 missed this one entry). Kept the same value, just changed the storage shape — no behavior change for anything that calls `'app.tagline'.tr()`
+- The four fill values were chosen as direct translations of the AR-side string (`predict.labels.over_desc`, `quizzes.reward_coins`) or as conventional copy for the FR/AR pair (`nav.leaderboard`, `nav.predict`). None of these keys are referenced in `app/lib/**/*.dart` today (verified by `grep -r "nav.leaderboard|nav.predict|over_desc|reward_coins|app.tagline"`), so the additions are dormant until a screen wires them up — which is fine, the point of E.16 is to make the parity invariant true so future lookups don't fall back to the master locale
+
+#### Validation
+
+- All three translation files parse as valid UTF-8 JSON
+- `en.json` / `fr.json` / `ar.json` flatten to exactly **396 leaves each**, with `EN-FR / FR-EN / AR-EN / EN-AR / AR-FR / FR-AR` set differences all empty — full parity achieved
+- Mojibake scan over the modified entries: `Â`, `â`, `Ã` all return 0 hits inside the changed lines
+
 ### S70 Pass E.15 - 2026-04-25
 
 #### Added

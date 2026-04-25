@@ -190,7 +190,45 @@
                     "history_reward_label":  "GAIN",
                     "history_locked_label":  "VERROUILLE",
                     "history_home_fallback":  "Domicile",
-                    "history_away_fallback":  "Exterieur"
+                    "history_away_fallback":  "Exterieur",
+                    "error_loading":  "Impossible de charger le profil. Réessaie.",
+                    "tiles":  {
+                                  "leaderboard":  "CLASSEMENT MONDIAL",
+                                  "missions":  "MISSIONS & OBJECTIFS",
+                                  "history":  "HISTORIQUE DES PRONOS",
+                                  "wallet":  "PORTEFEUILLE",
+                                  "avatar_shop":  "BOUTIQUE D'AVATARS",
+                                  "inventory":  "MON INVENTAIRE",
+                                  "refer":  "PARRAINER & GAGNER",
+                                  "sign_out":  "DÉCONNEXION"
+                              },
+                    "stats":  {
+                                  "coins":  "COINS",
+                                  "xp":  "XP",
+                                  "rank":  "RANG"
+                              },
+                    "division_panel":  {
+                                           "status":  "DIVISION",
+                                           "icon_reached":  "RANG ICÔNE ATTEINT",
+                                           "wins_prestige":  "{count} VICTOIRES · PRESTIGE MAX",
+                                           "progress":  "PROGRESSION DIVISION",
+                                           "wins_to":  "{count} VICTOIRES POUR {label}",
+                                           "wins_count":  "{current} / {target} VICTOIRES",
+                                           "xp_to":  "{count} XP POUR {label}"
+                                       },
+                    "recent_form":  {
+                                        "label":  "FORME RÉCENTE",
+                                        "subtitle":  "Tes derniers résultats publics dans l'arène"
+                                    },
+                    "division_names":  {
+                                           "rookie":  "ROOKIE",
+                                           "starter":  "STARTER",
+                                           "captain":  "CAPITAINE",
+                                           "ultra":  "ULTRA",
+                                           "elite":  "ELITE",
+                                           "legend":  "LEGEND",
+                                           "icon":  "ICON"
+                                       }
                 },
     "leaderboard":  {
                         "title":  "Classement",

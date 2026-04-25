@@ -4,6 +4,38 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass E.15 - 2026-04-25
+
+#### Added
+
+- `profile.tiles.{leaderboard,missions,history,wallet,avatar_shop,inventory,refer,sign_out}` in all three locales — the eight action tiles in the user's own-profile bottom list
+- `profile.stats.{coins,xp,rank}` in all three locales — the three KPI boxes at the top of the screen
+- `profile.division_panel.{status,icon_reached,wins_prestige,progress,wins_to,wins_count,xp_to}` in all three locales — the division-status / division-progress panels including the named-arg interpolations (`{count}`, `{label}`, `{current}`, `{target}`)
+- `profile.recent_form.{label,subtitle}` — header + descriptor for the W/L/D recent form chip row
+- `profile.division_names.{rookie,starter,captain,ultra,elite,legend,icon}` — full localized labels for the 7-tier division ladder, used by both the badge under the avatar and as the `{label}` arg in the progress panel
+- `profile.error_loading` — the error-state copy that replaces the raw `Error: $err` toString
+
+#### Changed
+
+- `app/lib/features/profile/presentation/screens/profile_screen.dart` — replaced 18 hardcoded English strings with `tr()` calls. Catches: the `(division ?? 'rookie').toUpperCase()` badge label which only ever rendered the English division name, the `'$winsToNext WINS TO ${nextMilestone.label}'` interpolation that mixed an English noun with a hardcoded English label, the `'COINS' / 'XP' / 'RANK'` stat box headers, the `'DIVISION STATUS' / 'ICON TIER REACHED' / 'DIVISION PROGRESS' / 'RECENT FORM'` panel headers, the `'Last public results in the arena'` subtitle, the `'$wins / ${nextMilestone.winsRequired} WINS'` count line, the eight tile labels (`'GLOBAL LEADERBOARD'`, `'MISSIONS & OBJECTIVES'`, `'PREDICTION HISTORY'`, `'WALLET'`, `'AVATAR SHOP'`, `'MY INVENTORY'`, `'REFER & EARN'`, `'SIGN OUT'`), and the `'Error: $err'` toString-leaking error state
+
+#### Why
+
+- The profile tab was the single largest English-only surface left in the app — eight action tiles, three KPI boxes, two panel headers, recent-form labels, all hardcoded in capital English. An Arabic-speaking or French-speaking user landing on the profile tab saw a screen that was almost entirely English regardless of locale, which is a 4.0/5.0 readiness blocker for store submission and an App Review localization spot-check magnet
+- The `(division ?? 'rookie').toUpperCase()` badge was a particular trap because it round-tripped a database string (`profile.division`) through `toUpperCase()` and rendered it as the user-facing label — meaning the column value (`elite`, `legend`, `icon`) was leaking directly into the UI as if it were copy. The new `'profile.division_names.$division'.tr()` lookup decouples the schema from the copy: future schema additions need a translation row, but the schema stays free of English-style display strings
+- The `'$winsToNext WINS TO ${nextMilestone.label}'` interpolation was the worst case in the file: the noun `WINS TO` was English, and `nextMilestone.label` was *also* English (`STARTER` / `CAPTAIN` / `ULTRA`), so two layers of hardcoding compounded. The new `wins_to` key takes both as named args and re-localizes the milestone label via `profile.division_names`, so a French user reads `15 VICTOIRES POUR CAPITAINE` and an Arabic user reads `15 انتصارًا للوصول إلى قائد`
+- LAW-13 (copy audit) — the `'Error: $err'` snackbar surfaced raw `Object.toString()` to users, which can leak Dart internals (`PostgrestException(message: ..., code: ...)` / network stack traces). Replacing with `profile.error_loading` keeps the user-facing copy clean while errors still propagate through the existing logging path
+
+#### Validation
+
+- `flutter analyze lib/features/profile` → 0 issues across the whole feature directory
+- All 3 translation files parse as valid UTF-8 JSON; `profile.tiles` keys identical across en/fr/ar (`['avatar_shop', 'history', 'inventory', 'leaderboard', 'missions', 'refer', 'sign_out', 'wallet']`)
+- Re-grep over `profile_screen.dart` for ALL-CAPS English noun phrases of 4+ chars outside `style:` / `fontFamily` returns 0 hits
+
+#### Not yet done (tracked in TODO.md)
+
+- The other profile-feature screens (`avatar_shop_screen.dart`, `badges_screen.dart`, `divisions_screen.dart`, `settings_screen.dart`, `prediction_history_screen.dart`, `arena_marketplace_screen.dart`) still have their own hardcoded strings. Out of scope for E.15 — that pass is named "Profile tiles" and is bounded to `profile_screen.dart`. A follow-up pass should sweep the rest of `features/profile/`
+
 ### S70 Pass E.11 - 2026-04-25
 
 #### Added

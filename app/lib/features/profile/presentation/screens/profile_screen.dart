@@ -99,7 +99,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             error: (err, _) => Center(
               child: Text(
-                'Error: $err',
+                'profile.error_loading'.tr(),
                 style: const TextStyle(color: AppColors.foreground),
               ),
             ),
@@ -204,7 +204,7 @@ class _DivisionBadgeUHD extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            (division ?? 'rookie').toUpperCase(),
+            'profile.division_names.${division ?? 'rookie'}'.tr(),
             style: const TextStyle(
               color: AppColors.foreground,
               fontSize: 10,
@@ -232,7 +232,7 @@ class _UHDStatsGrid extends ConsumerWidget {
       children: [
         Expanded(
           child: _StatBox(
-            label: 'COINS',
+            label: 'profile.stats.coins'.tr(),
             value: '$balance',
             icon: Icons.bolt_rounded,
             color: AppColors.warning,
@@ -241,7 +241,7 @@ class _UHDStatsGrid extends ConsumerWidget {
         const SizedBox(width: 10),
         Expanded(
           child: _StatBox(
-            label: 'XP',
+            label: 'profile.stats.xp'.tr(),
             value: '${profile?.xp ?? 0}',
             icon: Icons.star_rounded,
             color: AppColors.primary,
@@ -250,7 +250,7 @@ class _UHDStatsGrid extends ConsumerWidget {
         const SizedBox(width: 10),
         Expanded(
           child: _StatBox(
-            label: 'RANK',
+            label: 'profile.stats.rank'.tr(),
             value: '#${profile?.globalRank ?? '—'}',
             icon: Icons.emoji_events_rounded,
             color: AppColors.divElite,
@@ -352,9 +352,9 @@ class _DivisionProgressPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'DIVISION STATUS',
-              style: TextStyle(
+            Text(
+              'profile.division_panel.status'.tr(),
+              style: const TextStyle(
                 color: AppColors.mutedForeground,
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
@@ -363,9 +363,9 @@ class _DivisionProgressPanel extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'ICON TIER REACHED',
-              style: TextStyle(
+            Text(
+              'profile.division_panel.icon_reached'.tr(),
+              style: const TextStyle(
                 color: AppColors.foreground,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -374,7 +374,8 @@ class _DivisionProgressPanel extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '$wins WINS · TOP PRESTIGE UNLOCKED',
+              'profile.division_panel.wins_prestige'
+                  .tr(namedArgs: {'count': '$wins'}),
               style: const TextStyle(
                 color: AppColors.divElite,
                 fontSize: 11,
@@ -408,9 +409,9 @@ class _DivisionProgressPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'DIVISION PROGRESS',
-            style: TextStyle(
+          Text(
+            'profile.division_panel.progress'.tr(),
+            style: const TextStyle(
               color: AppColors.mutedForeground,
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -420,7 +421,12 @@ class _DivisionProgressPanel extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '$winsToNext WINS TO ${nextMilestone.label}',
+            'profile.division_panel.wins_to'.tr(
+              namedArgs: {
+                'count': '$winsToNext',
+                'label': 'profile.division_names.$nextDivisionKey'.tr(),
+              },
+            ),
             style: const TextStyle(
               color: AppColors.foreground,
               fontSize: 16,
@@ -430,7 +436,12 @@ class _DivisionProgressPanel extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '$wins / ${nextMilestone.winsRequired} WINS',
+            'profile.division_panel.wins_count'.tr(
+              namedArgs: {
+                'current': '$wins',
+                'target': '${nextMilestone.winsRequired}',
+              },
+            ),
             style: const TextStyle(
               color: AppColors.primary,
               fontSize: 11,
@@ -451,7 +462,12 @@ class _DivisionProgressPanel extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '$xpToNext XP TO ${nextMilestone.label}',
+            'profile.division_panel.xp_to'.tr(
+              namedArgs: {
+                'count': '$xpToNext',
+                'label': 'profile.division_names.$nextDivisionKey'.tr(),
+              },
+            ),
             style: const TextStyle(
               color: AppColors.mutedForeground,
               fontSize: 11,
@@ -483,9 +499,9 @@ class _RecentFormPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'RECENT FORM',
-            style: TextStyle(
+          Text(
+            'profile.recent_form.label'.tr(),
+            style: const TextStyle(
               color: AppColors.mutedForeground,
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -494,9 +510,9 @@ class _RecentFormPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Last public results in the arena',
-            style: TextStyle(
+          Text(
+            'profile.recent_form.subtitle'.tr(),
+            style: const TextStyle(
               color: AppColors.foreground,
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -561,45 +577,45 @@ class _ActionListUHD extends ConsumerWidget {
       children: [
         _ActionTileUHD(
           icon: Icons.emoji_events,
-          label: 'GLOBAL LEADERBOARD',
+          label: 'profile.tiles.leaderboard'.tr(),
           onTap: () => context.push('/leaderboard'),
           isPremium: true,
         ),
         _ActionTileUHD(
           icon: Icons.track_changes,
-          label: 'MISSIONS & OBJECTIVES',
+          label: 'profile.tiles.missions'.tr(),
           onTap: () => context.push('/missions'),
         ),
         _ActionTileUHD(
           icon: Icons.history,
-          label: 'PREDICTION HISTORY',
+          label: 'profile.tiles.history'.tr(),
           onTap: () => context.push('/profile/picks'),
         ),
         _ActionTileUHD(
           icon: Icons.account_balance_wallet_outlined,
-          label: 'WALLET',
+          label: 'profile.tiles.wallet'.tr(),
           onTap: () => context.push('/profile/wallet'),
         ),
         _ActionTileUHD(
           icon: Icons.face_outlined,
-          label: 'AVATAR SHOP',
+          label: 'profile.tiles.avatar_shop'.tr(),
           onTap: () => context.push('/profile/avatar-shop'),
           isPremium: true,
         ),
         _ActionTileUHD(
           icon: Icons.inventory_2_outlined,
-          label: 'MY INVENTORY',
+          label: 'profile.tiles.inventory'.tr(),
           onTap: () => context.push('/profile/inventory'),
         ),
         _ActionTileUHD(
           icon: Icons.share,
-          label: 'REFER & EARN',
+          label: 'profile.tiles.refer'.tr(),
           onTap: () {},
         ),
         const SizedBox(height: 20),
         _ActionTileUHD(
           icon: Icons.logout,
-          label: 'SIGN OUT',
+          label: 'profile.tiles.sign_out'.tr(),
           color: AppColors.loss,
           onTap: () => ref.read(authRepositoryProvider).signOut(),
         ),

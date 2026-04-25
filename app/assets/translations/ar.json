@@ -97,7 +97,45 @@
     "history_reward_label": "المكافأة",
     "history_locked_label": "أقفل عند",
     "history_home_fallback": "المضيف",
-    "history_away_fallback": "الضيف"
+    "history_away_fallback": "الضيف",
+    "error_loading": "تعذّر تحميل الملف الشخصي. حاول مجددًا.",
+    "tiles": {
+      "leaderboard": "الترتيب العالمي",
+      "missions": "المهام والأهداف",
+      "history": "سجل التوقعات",
+      "wallet": "المحفظة",
+      "avatar_shop": "متجر الأفاتار",
+      "inventory": "مخزوني",
+      "refer": "ادعُ واربح",
+      "sign_out": "تسجيل الخروج"
+    },
+    "stats": {
+      "coins": "كوينز",
+      "xp": "نقاط الخبرة",
+      "rank": "المرتبة"
+    },
+    "division_panel": {
+      "status": "الدرجة",
+      "icon_reached": "تم الوصول إلى درجة الأسطورة",
+      "wins_prestige": "{count} انتصارًا · أعلى مستوى مكانة",
+      "progress": "تقدم الدرجة",
+      "wins_to": "{count} انتصارًا للوصول إلى {label}",
+      "wins_count": "{current} / {target} انتصارًا",
+      "xp_to": "{count} نقطة خبرة للوصول إلى {label}"
+    },
+    "recent_form": {
+      "label": "الأداء الأخير",
+      "subtitle": "آخر نتائجك العامة في الساحة"
+    },
+    "division_names": {
+      "rookie": "مبتدئ",
+      "starter": "ناشئ",
+      "captain": "قائد",
+      "ultra": "أُلترا",
+      "elite": "نخبة",
+      "legend": "أسطورة",
+      "icon": "أيقونة"
+    }
   },
   "leaderboard": {
     "title": "الترتيب",

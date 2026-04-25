@@ -182,7 +182,45 @@
                     "history_reward_label":  "REWARD",
                     "history_locked_label":  "LOCKED",
                     "history_home_fallback":  "Home",
-                    "history_away_fallback":  "Away"
+                    "history_away_fallback":  "Away",
+                    "error_loading":  "Couldn't load the profile. Try again.",
+                    "tiles":  {
+                                  "leaderboard":  "GLOBAL LEADERBOARD",
+                                  "missions":  "MISSIONS & OBJECTIVES",
+                                  "history":  "PREDICTION HISTORY",
+                                  "wallet":  "WALLET",
+                                  "avatar_shop":  "AVATAR SHOP",
+                                  "inventory":  "MY INVENTORY",
+                                  "refer":  "REFER & EARN",
+                                  "sign_out":  "SIGN OUT"
+                              },
+                    "stats":  {
+                                  "coins":  "COINS",
+                                  "xp":  "XP",
+                                  "rank":  "RANK"
+                              },
+                    "division_panel":  {
+                                           "status":  "DIVISION STATUS",
+                                           "icon_reached":  "ICON TIER REACHED",
+                                           "wins_prestige":  "{count} WINS · TOP PRESTIGE UNLOCKED",
+                                           "progress":  "DIVISION PROGRESS",
+                                           "wins_to":  "{count} WINS TO {label}",
+                                           "wins_count":  "{current} / {target} WINS",
+                                           "xp_to":  "{count} XP TO {label}"
+                                       },
+                    "recent_form":  {
+                                        "label":  "RECENT FORM",
+                                        "subtitle":  "Last public results in the arena"
+                                    },
+                    "division_names":  {
+                                           "rookie":  "ROOKIE",
+                                           "starter":  "STARTER",
+                                           "captain":  "CAPTAIN",
+                                           "ultra":  "ULTRA",
+                                           "elite":  "ELITE",
+                                           "legend":  "LEGEND",
+                                           "icon":  "ICON"
+                                       }
                 },
     "leaderboard":  {
                         "title":  "Leaderboard",

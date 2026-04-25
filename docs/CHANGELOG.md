@@ -4,6 +4,27 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass E.1 - 2026-04-25
+
+#### Added
+
+- `crypto: ^3.0.3` direct dependency in `app/pubspec.yaml` (was already transitive via `supabase_flutter`); promoted to a direct entry so the explicit nonce hashing in `AuthNotifier.signInWithApple` doesn't trip `depend_on_referenced_packages`
+
+#### Changed
+
+- `app/lib/features/auth/data/auth_notifier.dart` — Apple Sign In now generates a 32-char URL-safe nonce from `Random.secure()` (platform CSPRNG-backed), hashes it with SHA-256, passes the hash to `SignInWithApple.getAppleIDCredential(nonce: hashedNonce)` so Apple embeds it in the JWT, and forwards the **raw** nonce to the repo. Adds a dedicated `on SignInWithAppleAuthorizationException` clause so user-cancellation surfaces the Apple-provided message rather than a generic exception toString
+- `app/lib/features/auth/data/auth_repository.dart` — `signInWithApple` now requires `rawNonce` and forwards it to `_client.auth.signInWithIdToken(provider: OAuthProvider.apple, idToken: idToken, nonce: rawNonce)`. Supabase server-side recomputes `sha256(rawNonce)` and rejects any token whose embedded hash doesn't match, defeating replay attacks
+
+#### Why
+
+- App Review 4.8 (Sign in with Apple) doesn't formally require nonce hardening, but Supabase's documented OAuth-with-id-token pattern does — without it, an attacker who captured an Apple identity token could replay it against our Supabase auth endpoint. Pre-E.1 `signInWithIdToken` was called without `nonce`, so this was a real (if narrow) AuthN gap. Post-E.1 the nonce is generated client-side per attempt, hashed, embedded in the JWT by Apple, and verified server-side by Supabase — replay window collapses to zero
+- Random.secure() is the right primitive: dart:math's default `Random()` is a deterministic PRNG; only `Random.secure()` is backed by the platform CSPRNG (`/dev/urandom` on iOS / Android `SecureRandom`). A 32-char nonce from a 65-char alphabet ≈ 192 bits of entropy, well over the 128-bit floor
+
+#### Validation
+
+- `flutter analyze` → 0 issues
+- `flutter pub get` succeeded; `crypto 3.x` resolves cleanly alongside `supabase_flutter`
+
 ### S70 Pass D.3 - 2026-04-25
 
 #### Added

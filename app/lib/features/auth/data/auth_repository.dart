@@ -36,11 +36,20 @@ class AuthRepository {
     );
   }
 
-  /// Sign in with Apple (identity token)
-  Future<void> signInWithApple({required String idToken}) async {
+  /// Sign in with Apple via identity token + raw nonce (replay-protected).
+  ///
+  /// The caller hashes [rawNonce] with SHA-256 and passes the hash to Apple's
+  /// `getAppleIDCredential(nonce: …)`. Apple embeds that hash in the JWT.
+  /// Supabase compares the embedded hash to `sha256(rawNonce)` and rejects
+  /// any token whose nonce doesn't match — defeats replay attacks.
+  Future<void> signInWithApple({
+    required String idToken,
+    required String rawNonce,
+  }) async {
     await _client.auth.signInWithIdToken(
       provider: OAuthProvider.apple,
       idToken: idToken,
+      nonce: rawNonce,
     );
   }
 
@@ -111,4 +120,3 @@ class AuthRepository {
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(ref.watch(supabaseClientProvider));
 });
-

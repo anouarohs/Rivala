@@ -538,6 +538,7 @@ class _MessageBubble extends ConsumerWidget {
         roomId: roomId,
         canDelete: canDelete,
         isAdmin: isAdmin,
+        canBlock: !isOwn && message.userId.isNotEmpty,
         currentUserId: currentUserId,
         onReply: () {
           context.pop();
@@ -571,19 +572,64 @@ class _MessageBubble extends ConsumerWidget {
                     );
               }
             : null,
+        onBlock: !isOwn
+            ? () async {
+                context.pop();
+                final confirmed = await _confirmBlock(
+                  context,
+                  message.authorUsername,
+                );
+                if (!confirmed) return;
+                try {
+                  await ref
+                      .read(chatRoomNotifierProvider(roomId).notifier)
+                      .blockUser(message.userId);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('chat.blocked_success'.tr()),
+                        backgroundColor: AppColors.surface3,
+                      ),
+                    );
+                  }
+                } on Object {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('chat.action_failed'.tr()),
+                        backgroundColor: AppColors.surface3,
+                      ),
+                    );
+                  }
+                }
+              }
+            : null,
         onReport: () async {
           context.pop();
-          await ref.read(chatRepositoryProvider).reportMessage(
-                message.id,
-                'inappropriate',
+          final reason = await _pickReportReason(context);
+          if (reason == null) return;
+          try {
+            await ref.read(chatRepositoryProvider).reportMessage(
+                  messageId: message.id,
+                  reason: reason,
+                );
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('chat.reported_success'.tr()),
+                  backgroundColor: AppColors.surface3,
+                ),
               );
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('chat.reported_success'.tr()),
-                backgroundColor: AppColors.surface3,
-              ),
-            );
+            }
+          } on Object {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('chat.action_failed'.tr()),
+                  backgroundColor: AppColors.surface3,
+                ),
+              );
+            }
           }
         },
         onReact: (reaction) async {
@@ -674,24 +720,28 @@ class _MessageMenu extends StatelessWidget {
     required this.roomId,
     required this.canDelete,
     required this.isAdmin,
+    required this.canBlock,
     required this.currentUserId,
     required this.onReply,
     required this.onReport,
     required this.onReact,
     this.onDelete,
     this.onMute,
+    this.onBlock,
   });
 
   final ChatMessage message;
   final String roomId;
   final bool canDelete;
   final bool isAdmin;
+  final bool canBlock;
   final String? currentUserId;
   final VoidCallback onReply;
   final VoidCallback onReport;
   final ValueChanged<String> onReact;
   final VoidCallback? onDelete;
   final VoidCallback? onMute;
+  final VoidCallback? onBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -756,11 +806,130 @@ class _MessageMenu extends StatelessWidget {
               color: AppColors.warning,
               onTap: onReport,
             ),
+            if (canBlock && onBlock != null)
+              _MenuAction(
+                icon: Icons.block,
+                label: 'chat.menu_block'.tr(),
+                color: AppColors.loss,
+                onTap: onBlock!,
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+// ─── Report reason picker ─────────────────────────────────────────────────────
+
+const _reportReasons = <String>[
+  'harassment',
+  'hate_speech',
+  'spam',
+  'gambling_ad',
+  'scam',
+  'inappropriate',
+  'other',
+];
+
+Future<String?> _pickReportReason(BuildContext context) {
+  return showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: AppColors.surface2,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (sheetContext) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'chat.report_title'.tr(),
+              style: const TextStyle(
+                color: AppColors.foreground,
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'chat.report_subtitle'.tr(),
+              style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Divider(color: Color(0x1AFFFFFF), height: 1),
+            const SizedBox(height: 4),
+            for (final reason in _reportReasons)
+              ListTile(
+                dense: true,
+                title: Text(
+                  'chat.report_reason.$reason'.tr(),
+                  style: const TextStyle(
+                    color: AppColors.foreground,
+                    fontSize: 14,
+                  ),
+                ),
+                trailing: const Icon(
+                  Icons.chevron_right,
+                  color: AppColors.mutedForeground,
+                  size: 18,
+                ),
+                onTap: () => Navigator.of(sheetContext).pop(reason),
+              ),
+            const SizedBox(height: 4),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+Future<bool> _confirmBlock(BuildContext context, String? username) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: AppColors.surface2,
+      title: Text(
+        'chat.block_confirm_title'.tr(),
+        style: const TextStyle(
+          color: AppColors.foreground,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      content: Text(
+        username != null && username.isNotEmpty
+            ? 'chat.block_confirm_body'.tr(namedArgs: {'name': username})
+            : 'chat.block_confirm_body_anon'.tr(),
+        style: const TextStyle(
+          color: AppColors.mutedForeground,
+          fontSize: 14,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(
+            'chat.block_cancel'.tr(),
+            style: const TextStyle(color: AppColors.mutedForeground),
+          ),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(
+            'chat.block_confirm_cta'.tr(),
+            style: const TextStyle(color: AppColors.loss),
+          ),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
 }
 
 class _MenuAction extends StatelessWidget {

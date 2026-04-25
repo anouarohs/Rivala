@@ -246,7 +246,26 @@
     "message_deleted": "تم حذف الرسالة.",
     "menu_reply": "رد",
     "menu_delete": "حذف",
-    "menu_report": "إبلاغ"
+    "menu_report": "إبلاغ",
+    "menu_block": "حظر المستخدم",
+    "blocked_success": "تم حظر المستخدم.",
+    "action_failed": "تعذّر تنفيذ الإجراء. حاول مرة أخرى.",
+    "report_title": "الإبلاغ عن هذه الرسالة",
+    "report_subtitle": "اختر سببًا. يراجع فريقنا كل بلاغ خلال 24 ساعة.",
+    "report_reason": {
+      "harassment": "تحرّش أو تنمّر",
+      "hate_speech": "خطاب كراهية",
+      "spam": "بريد مزعج أو إعلان",
+      "gambling_ad": "ترويج للمراهنات",
+      "scam": "احتيال أو نصب",
+      "inappropriate": "محتوى غير لائق",
+      "other": "أخرى"
+    },
+    "block_confirm_title": "حظر هذا المستخدم؟",
+    "block_confirm_body": "لن ترى رسائل @{name} بعد الآن.",
+    "block_confirm_body_anon": "لن ترى رسائل هذا المستخدم بعد الآن.",
+    "block_confirm_cta": "حظر",
+    "block_cancel": "إلغاء"
   },
   "store": {
     "title": "متجر ريفالا",

@@ -110,7 +110,11 @@ class ChatRepository {
     final response =
         await query.order('created_at', ascending: false).limit(limit);
 
-    final messages = (response as List<dynamic>).map((r) {
+    final blockedIds = await getBlockedUserIds();
+    final messages = (response as List<dynamic>).where((r) {
+      final row = r as Map<String, dynamic>;
+      return !blockedIds.contains(row['user_id']);
+    }).map((r) {
       final row = r as Map<String, dynamic>;
       final profile = row['profiles'] as Map<String, dynamic>?;
       final club = profile?['club'] as Map<String, dynamic>?;
@@ -388,20 +392,60 @@ class ChatRepository {
 
   // ── Report ─────────────────────────────────────────────────────────────────
 
-  Future<void> reportMessage(String messageId, String reason) async {
+  /// File a moderation report against a chat message.
+  ///
+  /// `reason` must match the moderation_reports CHECK list:
+  /// `spam | harassment | gambling_ad | hate_speech | scam | inappropriate | other`.
+  /// Throws on auth/network failure so the UI can surface an error.
+  Future<void> reportMessage({
+    required String messageId,
+    required String reason,
+    String? detail,
+  }) async {
     final userId = _client.auth.currentUser?.id;
-    if (userId == null) return;
-
-    // Insert into a reports table (may not exist yet — graceful fail)
-    try {
-      await _client.from('message_reports').insert({
-        'message_id': messageId,
-        'reporter_id': userId,
-        'reason': reason,
-      });
-    } on Object {
-      // Table doesn't exist in MVP schema; ignore
+    if (userId == null) {
+      throw ChatException('not_authenticated');
     }
+    await _client.from('moderation_reports').insert({
+      'reporter_id': userId,
+      'target_type': 'message',
+      'target_id': messageId,
+      'reason': reason,
+      if (detail != null && detail.isNotEmpty) 'detail': detail,
+    });
+  }
+
+  // ── Block / unblock ────────────────────────────────────────────────────────
+
+  /// Block another user. Hides their messages and prevents them from
+  /// surfacing in feeds. Idempotent — calling twice is a no-op.
+  Future<void> blockUser(String blockedUserId) async {
+    await _client.rpc<void>(
+      'block_user_v1',
+      params: {'p_blocked': blockedUserId},
+    );
+  }
+
+  /// Reverse a previous block.
+  Future<void> unblockUser(String blockedUserId) async {
+    await _client.rpc<void>(
+      'unblock_user_v1',
+      params: {'p_blocked': blockedUserId},
+    );
+  }
+
+  /// Set of user ids that the current user has blocked.
+  Future<Set<String>> getBlockedUserIds() async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return const {};
+    final response = await _client
+        .from('blocked_users')
+        .select('blocked_id')
+        .eq('blocker_id', userId);
+    return {
+      for (final row in response as List<dynamic>)
+        (row as Map<String, dynamic>)['blocked_id'] as String,
+    };
   }
 }
 
@@ -522,9 +566,11 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
   StreamSubscription<ChatMessage>? _msgSub;
   RealtimeChannel? _presenceChannel;
   Timer? _typingTimer;
+  Set<String> _blockedIds = const {};
 
   Future<void> _init() async {
     try {
+      _blockedIds = await _repo.getBlockedUserIds();
       final messages = await _repo.getMessages(_roomId);
       state = state.copyWith(messages: messages, isLoading: false);
     } on Object catch (e) {
@@ -533,6 +579,8 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
 
     // Subscribe to realtime new messages
     _msgSub = _repo.watchNewMessages(_roomId).listen((msg) {
+      // Drop messages from blocked users (App Review 1.2 UGC compliance).
+      if (_blockedIds.contains(msg.userId)) return;
       // Avoid duplicate if optimistic insert already added it
       final exists = state.messages.any((m) => m.id == msg.id);
       if (!exists) {
@@ -609,6 +657,17 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
     }
   }
 
+  /// Block a user and remove their messages from the live list.
+  Future<void> blockUser(String blockedUserId) async {
+    await _repo.blockUser(blockedUserId);
+    _blockedIds = {..._blockedIds, blockedUserId};
+    state = state.copyWith(
+      messages: state.messages
+          .where((m) => m.userId != blockedUserId)
+          .toList(),
+    );
+  }
+
   Future<void> deleteMessage(String messageId, DateTime createdAt) async {
     // Optimistic update
     state = state.copyWith(
@@ -672,4 +731,3 @@ final chatRoomNotifierProvider = StateNotifierProvider.autoDispose
   final repo = ref.watch(chatRepositoryProvider);
   return ChatRoomNotifier(repo, roomId);
 });
-

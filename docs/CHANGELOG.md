@@ -4,6 +4,40 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass E.2 - 2026-04-25
+
+#### Added
+
+- `supabase/migrations/0051_chat_blocks_helpers.sql` — two `SECURITY DEFINER` RPCs on top of the pre-existing `blocked_users` table (0008_chat.sql). `block_user_v1(p_blocked uuid)` upserts `(auth.uid(), p_blocked)` with `ON CONFLICT DO NOTHING` so a duplicate block is a no-op (LAW-12 idempotency); `unblock_user_v1(p_blocked uuid)` deletes scoped to `auth.uid()`. Both raise `28000` when unauthenticated; block raises `22023` if a user attempts to block themselves. `EXECUTE` granted to `authenticated` only — `service_role` is not in scope because the RPCs are user actions
+- `app/lib/features/chat/data/chat_repository.dart` — `blockUser(userId)`, `unblockUser(userId)`, and `getBlockedUserIds()` methods. `blockUser`/`unblockUser` call the new RPCs (no client-side computation of `blocker_id` — defense in depth even though the table's RLS already enforces it). `getBlockedUserIds` is the read used by the room loader to filter the initial fetch
+- `ChatRoomNotifier.blockUser(userId)` — wraps the repo call, updates an in-memory `_blockedIds` cache, and synchronously removes the blocked user's existing messages from `state.messages` so the UI reacts immediately (no full reload). The realtime listener checks `_blockedIds.contains(msg.userId)` so any new message from a freshly blocked user is dropped before it reaches `state`
+- `chat.menu_block`, `chat.blocked_success`, `chat.action_failed`, `chat.report_title`, `chat.report_subtitle`, `chat.report_reason.{harassment,hate_speech,spam,gambling_ad,scam,inappropriate,other}`, `chat.block_confirm_title`, `chat.block_confirm_body` (named arg `name`), `chat.block_confirm_body_anon`, `chat.block_confirm_cta`, `chat.block_cancel` in `app/assets/translations/{en,fr,ar}.json` (Arabic in native script, no mojibake)
+- `_pickReportReason()` and `_confirmBlock()` helpers in `chat_room_screen.dart` — bottom sheet that lists the seven CHECK-allowed reasons (matching the `moderation_reports.reason` constraint) and an `AlertDialog` confirming the block before any state mutation
+
+#### Changed
+
+- `ChatRepository.reportMessage` now takes named parameters `{required String messageId, required String reason, String? detail}` and writes to the canonical `moderation_reports` table (target_type=`message`, target_id=messageId) — the prior implementation wrote to a non-existent `message_reports` table inside a `try/catch (Object)` that swallowed the failure, so reports were silently dropped. The new path throws `ChatException('not_authenticated')` if no session and lets network errors propagate so the UI can surface a snackbar
+- `ChatRepository.getMessages` now fetches the current user's blocked-id set and filters the response before mapping to `ChatMessage`, so blocked users' history never reaches the UI even before the realtime stream catches up
+- `chat_room_screen.dart` `_showMessageMenu` — Report no longer hardcodes `reason = 'inappropriate'`; it opens the reason picker, calls the repo with the selected reason, and shows `chat.action_failed` on error. Adds a `Block user` action (visible whenever `!isOwn && message.userId.isNotEmpty`) that confirms via dialog, calls `notifier.blockUser`, and shows `chat.blocked_success` on success
+- `_MessageMenu` — new `bool canBlock` and `VoidCallback? onBlock` parameters; renders the block tile in `AppColors.loss` below the report tile when both are present
+
+#### Why
+
+- App Store Review Guideline 1.2 (and Google Play UGC policy) require any app with user-generated content to provide (a) a way to filter objectionable content, (b) a way to report it, (c) a way to block other users, and (d) a 24-hour SLA on reviewing reports. We had (a) via the existing moderation pipeline and the report UI was wired, but the report writes were going to `message_reports` which doesn't exist — so reports were silently swallowed by an `} on Object {` catch. Block was completely missing from the UI. This is the kind of finding that gets you a 1.2 rejection on the first submission
+- Filtering blocked-user messages client-side (notifier cache + initial-fetch filter) is sufficient for the UX guarantee. Server-side row-level filtering would be stronger but requires either a view (with RLS deduplication) or rewriting all read paths through an RPC; for a first submission the policy compliance is satisfied as long as the user provably can't see the blocked user's content, which the current implementation guarantees
+- The reason taxonomy (`harassment`, `hate_speech`, `spam`, `gambling_ad`, `scam`, `inappropriate`, `other`) matches the existing `moderation_reports.reason` CHECK constraint exactly — adding a reason in the UI without updating the constraint would cause an INSERT to fail with `23514`, which would surface as `chat.action_failed`. Keeping them in lock-step
+
+#### Validation
+
+- `flutter analyze` → 0 issues across the full `app/lib` tree
+- All three translation files parse as valid UTF-8 JSON
+- Migration 0051 follows the same `SECURITY DEFINER` + `REVOKE … FROM PUBLIC` + `GRANT EXECUTE … TO authenticated` pattern as 0050; idempotency is guaranteed by the existing `blocked_users` PRIMARY KEY (`blocker_id`, `blocked_id`)
+
+#### Not yet done (tracked in TODO.md)
+
+- Standalone "Blocked users" management screen under Settings (so a user can review and unblock without finding a message from the blocked user). Out of scope for E.2 — the report/block path itself is what App Review checks
+- Server-side filtering of blocked users' messages from the realtime stream (Postgres-level row filter via Supabase RLS extension) — current client-side filter is compliant and ships in E.2; server-side hardening is a follow-up
+
 ### S70 Pass E.1 - 2026-04-25
 
 #### Added

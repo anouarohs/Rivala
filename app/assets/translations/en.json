@@ -246,7 +246,26 @@
                  "message_deleted":  "Message deleted.",
                  "menu_reply":  "Reply",
                  "menu_delete":  "Delete",
-                 "menu_report":  "Report"
+                 "menu_report":  "Report",
+                 "menu_block":  "Block user",
+                 "blocked_success":  "User blocked.",
+                 "action_failed":  "Action failed. Please try again.",
+                 "report_title":  "Report this message",
+                 "report_subtitle":  "Pick a reason. Our team reviews every report within 24 hours.",
+                 "report_reason":  {
+                                       "harassment":  "Harassment or bullying",
+                                       "hate_speech":  "Hate speech",
+                                       "spam":  "Spam or ads",
+                                       "gambling_ad":  "Gambling promotion",
+                                       "scam":  "Scam or fraud",
+                                       "inappropriate":  "Inappropriate content",
+                                       "other":  "Other"
+                                   },
+                 "block_confirm_title":  "Block this user?",
+                 "block_confirm_body":  "You won\u0027t see messages from @{name} anymore.",
+                 "block_confirm_body_anon":  "You won\u0027t see this user\u0027s messages anymore.",
+                 "block_confirm_cta":  "Block",
+                 "block_cancel":  "Cancel"
              },
     "store":  {
                   "title":  "ARENA STORE",

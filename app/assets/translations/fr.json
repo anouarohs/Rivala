@@ -255,7 +255,26 @@
                  "message_deleted":  "Message supprimé.",
                  "menu_reply":  "Répondre",
                  "menu_delete":  "Supprimer",
-                 "menu_report":  "Signaler"
+                 "menu_report":  "Signaler",
+                 "menu_block":  "Bloquer l\u0027utilisateur",
+                 "blocked_success":  "Utilisateur bloqué.",
+                 "action_failed":  "Action impossible. Réessayez.",
+                 "report_title":  "Signaler ce message",
+                 "report_subtitle":  "Choisis un motif. Notre équipe revoit chaque signalement sous 24 h.",
+                 "report_reason":  {
+                                       "harassment":  "Harcèlement ou intimidation",
+                                       "hate_speech":  "Discours haineux",
+                                       "spam":  "Spam ou publicité",
+                                       "gambling_ad":  "Promotion de paris",
+                                       "scam":  "Arnaque ou fraude",
+                                       "inappropriate":  "Contenu inapproprié",
+                                       "other":  "Autre"
+                                   },
+                 "block_confirm_title":  "Bloquer cet utilisateur ?",
+                 "block_confirm_body":  "Tu ne verras plus les messages de @{name}.",
+                 "block_confirm_body_anon":  "Tu ne verras plus ses messages.",
+                 "block_confirm_cta":  "Bloquer",
+                 "block_cancel":  "Annuler"
              },
     "store":  {
                   "title":  "BOUTIQUE RIVALA",

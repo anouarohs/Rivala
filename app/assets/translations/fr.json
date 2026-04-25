@@ -224,14 +224,20 @@
                   "spin_paid":  "LANCER POUR {amount} COINS",
                   "next_free":  "PROCHAIN LANCER : {time}",
                   "jackpot":  "JACKPOT !",
-                  "winner":  "GAGNANT !"
+                  "winner":  "GAGNANT !",
+                  "magnificent":  "MAGNIFIQUE !",
+                  "win_coins":  "+{amount} COINS",
+                  "claim":  "RÉCUPÉRER",
+                  "loading":  "Chargement…"
               },
     "shootout":  {
                      "title":  "SHOOTOUT UHD",
                      "free_left":  "TIRS GRATUITS : {count}/5",
                      "goal":  "BUT ! ⚽",
                      "save":  "ARRÊT ! 🧤",
-                     "miss":  "RATE ! 🥅"
+                     "miss":  "RATE ! 🥅",
+                     "continue":  "CONTINUER",
+                     "loading":  "Chargement…"
                  },
     "chat":  {
                  "transverse":  "Communauté",
@@ -376,6 +382,7 @@
                           "empty_subtitle":  "Tes mises a jour de matchs, recompenses et activites sociales apparaitront ici."
                       },
     "errors":  {
+                   "generic":  "Une erreur est survenue. Réessaie.",
                    "prediction":  {
                                       "UNKNOWN":  "Une erreur est survenue. Réessaie.",
                                       "METHOD_NOT_ALLOWED":  "Cette action n\u0027est pas autorisée.",

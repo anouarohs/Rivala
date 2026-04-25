@@ -211,18 +211,25 @@
                  },
     "wheel":  {
                   "title":  "RIVAL WHEEL",
-                  "tagline":  "SPIN Â· WIN Â· REPEAT",
+                  "tagline":  "SPIN \u00B7 WIN \u00B7 REPEAT",
                   "spin_free":  "SPIN FOR FREE",
                   "spin_paid":  "SPIN FOR {amount} COINS",
                   "next_free":  "NEXT FREE SPIN IN: {time}",
-                  "winner":  "WINNER!"
+                  "jackpot":  "JACKPOT!",
+                  "winner":  "WINNER!",
+                  "magnificent":  "MAGNIFICENT!",
+                  "win_coins":  "+{amount} COINS",
+                  "claim":  "CLAIM",
+                  "loading":  "Loading\u2026"
               },
     "shootout":  {
                      "title":  "SHOOTOUT",
                      "free_left":  "FREE SHOTS: {count}/5",
-                     "goal":  "GOAL! âš½",
-                     "save":  "SAVED! ðŸ§¤",
-                     "miss":  "MISSED! ðŸ¥…"
+                     "goal":  "GOAL! \u26BD",
+                     "save":  "SAVED! \uD83E\uDDE4",
+                     "miss":  "MISSED! \uD83E\uDD45",
+                     "continue":  "CONTINUE",
+                     "loading":  "Loading\u2026"
                  },
     "chat":  {
                  "transverse":  "Community",
@@ -371,6 +378,7 @@
                        "service":  "Rivala is a sports prediction game, not a betting service."
                    },
     "errors":  {
+                   "generic":  "Something went wrong. Try again.",
                    "prediction":  {
                                       "UNKNOWN":  "Something went wrong. Try again.",
                                       "METHOD_NOT_ALLOWED":  "This action is not allowed.",

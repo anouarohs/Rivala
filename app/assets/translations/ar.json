@@ -350,14 +350,20 @@
     "spin_paid": "لف مقابل {amount} كوين",
     "next_free": "اللفة القادمة: {time}",
     "jackpot": "جاكبوت!",
-    "winner": "فائز!"
+    "winner": "فائز!",
+    "magnificent": "رائع!",
+    "win_coins": "+{amount} كوين",
+    "claim": "استلام",
+    "loading": "جارٍ التحميل…"
   },
   "shootout": {
     "title": "ضربات الجزاء",
     "free_left": "ركلات مجانية: {count}/5",
     "goal": "هدف! ⚽",
     "save": "محفوظ! 🧤",
-    "miss": "فائت! 🥅"
+    "miss": "فائت! 🥅",
+    "continue": "متابعة",
+    "loading": "جارٍ التحميل…"
   },
   "arena": {
     "nav_label": "الساحة",
@@ -378,6 +384,7 @@
     "empty_subtitle": "ستظهر هنا تحديثات المباريات والمكافآت والنشاط الاجتماعي."
   },
   "errors": {
+    "generic": "حدث خطأ. حاول مرة أخرى.",
     "prediction": {
       "UNKNOWN": "حدث خطأ. حاول مرة أخرى.",
       "METHOD_NOT_ALLOWED": "هذا الإجراء غير مسموح به.",

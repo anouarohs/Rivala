@@ -4,6 +4,32 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass E.3 - 2026-04-25
+
+#### Added
+
+- `wheel.magnificent`, `wheel.win_coins` (named arg `amount`), `wheel.claim`, `wheel.loading` in all 3 locales
+- `wheel.jackpot` in `en.json` (was missing — `fr.json` and `ar.json` already had it)
+- `shootout.continue`, `shootout.loading` in all 3 locales
+- `errors.generic` top-level fallback string in all 3 locales (reuses the `prediction.UNKNOWN` wording but lifted to a generic key so the wheel/shootout snackbars don't have to borrow a prediction-specific copy)
+
+#### Changed
+
+- `app/lib/features/missions/presentation/screens/shootout_screen.dart` — replaced 5 hardcoded strings with `tr()` calls: snackbar `'Error: $e'` → `errors.generic`, `'CONTINUE'` button → `shootout.continue`, `'SHOOTOUT'` HUD title → `shootout.title`, `'FREE SHOTS: ${stats.freeShotsToday}/5'` → `shootout.free_left` with `{count}` namedArg, `'Loading...'` → `shootout.loading`. Caught `Exception` is now `_` (was `e`) so the snackbar surfaces a localized message instead of a `toString()` that leaks Dart internals to users
+- `app/lib/features/missions/presentation/screens/rival_wheel_screen.dart` — replaced 7 hardcoded strings with `tr()` calls: snackbar `'Error: $e'` → `errors.generic`, the result dialog title `'WHEEL JACKPOT!'` / `'MAGNIFIQUE!'` (a French string baked into the EN code path) → `wheel.jackpot` / `wheel.magnificent`, `'+${result.prizeValue} COINS'` → `wheel.win_coins` with `{amount}` namedArg, `'RÉCUPÉRER'` (FR baked into all locales) → `wheel.claim`, `'THE RIVAL WHEEL'` HUD title → `wheel.title`, `'TEST YOUR LUCK, CLAIM YOUR GLORY'` tagline → `wheel.tagline`, the spin button `'SPIN FOR FREE'` / `'SPIN FOR 100 COINS'` → `wheel.spin_free` / `wheel.spin_paid` with `{amount: '100'}`. Added missing `easy_localization` import. Caught `Exception` is now `_`
+
+#### Why
+
+- Both screens shipped with French strings (`MAGNIFIQUE!`, `RÉCUPÉRER`) hardcoded into the English/Arabic code paths — an Arabic-speaking user would see the wheel-result dialog in French regardless of locale, which is the kind of finding that surfaces in App Review's localization spot-check
+- The `'Error: $e'` snackbar surfaced raw `Exception.toString()` to users (e.g. `Error: Exception: PostgrestException(message: ..., code: 23505)`). LAW-13 (copy audit) bans user-facing strings that leak system internals; the new `errors.generic` keeps the user-facing copy clean while errors still propagate through the existing logging / Sentry path
+- `shootout.title` was already in the locale dictionaries (`SHOOTOUT UHD` in FR, `SHOOTOUT` in EN, `ضربات الجزاء` in AR) — the screen was just ignoring it. Same for `shootout.free_left` / `wheel.title` / `wheel.tagline` / `wheel.spin_free` / `wheel.spin_paid`. Net new keys are only the 4 missing ones (`magnificent`, `win_coins`, `claim`, `loading`) plus `errors.generic` and the EN-side `wheel.jackpot` parity fix
+
+#### Validation
+
+- `flutter analyze lib/features/missions` → 0 issues
+- All 3 translation files parse as valid UTF-8 JSON; `wheel.*` keys match across en/fr/ar (`['claim', 'jackpot', 'loading', 'magnificent', 'next_free', 'spin_free', 'spin_paid', 'tagline', 'title', 'win_coins', 'winner']` in all three)
+- Re-grep for hardcoded uppercase 4+ word strings in the two screens returns 0 matches outside `assets/`/`fontFamily`/`fontWeight` references
+
 ### S70 Pass E.2 - 2026-04-25
 
 #### Added

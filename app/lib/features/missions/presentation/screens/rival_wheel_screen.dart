@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'dart:ui';
 
 import 'package:confetti/confetti.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -83,9 +84,12 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
       );
       
       unawaited(_spinController.forward());
-    } on Exception catch (e) {
+    } on Exception catch (_) {
       if (mounted) setState(() => _isLoading = false);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('errors.generic'.tr())));
+      }
     }
   }
 
@@ -129,7 +133,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                result.prizeType == 'jackpot' ? 'WHEEL JACKPOT!' : 'MAGNIFIQUE!',
+                result.prizeType == 'jackpot'
+                    ? 'wheel.jackpot'.tr()
+                    : 'wheel.magnificent'.tr(),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 42,
@@ -141,7 +147,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
               ).animate().scale(duration: 600.ms, curve: Curves.elasticOut).shimmer(),
               const SizedBox(height: 12),
               Text(
-                '+${result.prizeValue} COINS',
+                'wheel.win_coins'.tr(
+                  namedArgs: {'amount': '${result.prizeValue}'},
+                ),
                 style: const TextStyle(
                   fontFamily: 'JetBrainsMono',
                   fontSize: 32,
@@ -160,7 +168,14 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 20)],
                   ),
-                  child: const Text('RÉCUPÉRER', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16)),
+                  child: Text(
+                    'wheel.claim'.tr(),
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
               ).animate().fadeIn(delay: 600.ms),
             ],
@@ -355,9 +370,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
       right: 0,
       child: Column(
         children: [
-          const Text(
-            'THE RIVAL WHEEL',
-            style: TextStyle(
+          Text(
+            'wheel.title'.tr(),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 32,
               fontWeight: FontWeight.w900,
@@ -367,8 +382,13 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
           ).animate().fadeIn(duration: 800.ms).slideY(begin: -0.2),
           const SizedBox(height: 8),
           Text(
-            'TEST YOUR LUCK, CLAIM YOUR GLORY',
-            style: TextStyle(color: AppColors.primary.withValues(alpha: 0.8), fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1),
+            'wheel.tagline'.tr(),
+            style: TextStyle(
+              color: AppColors.primary.withValues(alpha: 0.8),
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
           ).animate().fadeIn(delay: 400.ms),
         ],
       ),
@@ -389,10 +409,12 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
             BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 20, offset: const Offset(0, 5)),
           ],
         ),
-        child: _isLoading 
+        child: _isLoading
           ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
           : Text(
-              isFree ? 'SPIN FOR FREE' : 'SPIN FOR 100 COINS',
+              isFree
+                  ? 'wheel.spin_free'.tr()
+                  : 'wheel.spin_paid'.tr(namedArgs: const {'amount': '100'}),
               style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16),
             ),
       ),

@@ -87,8 +87,11 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
         }
         _showResultOverlay(result);
       }
-    } on Exception catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    } on Exception catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('errors.generic'.tr())));
+      }
     } finally {
       setState(() {
         _isLoading = false;
@@ -132,7 +135,13 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
             ElevatedButton(
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15)),
-              child: const Text('CONTINUE', style: TextStyle(color: AppColors.background, fontWeight: FontWeight.bold)),
+              child: Text(
+                'shootout.continue'.tr(),
+                style: const TextStyle(
+                  color: AppColors.background,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         ),
@@ -300,9 +309,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
       right: 0,
       child: Column(
         children: [
-          const Text(
-            'SHOOTOUT',
-            style: TextStyle(
+          Text(
+            'shootout.title'.tr(),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 28,
               fontWeight: FontWeight.w900,
@@ -320,7 +329,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
                 border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
               ),
               child: Text(
-                'FREE SHOTS: ${stats.freeShotsToday}/5',
+                'shootout.free_left'.tr(
+                  namedArgs: {'count': '${stats.freeShotsToday}'},
+                ),
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontWeight: FontWeight.bold,
@@ -328,7 +339,10 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
                 ),
               ),
             ),
-            loading: () => const Text('Loading...', style: TextStyle(color: Colors.white70)),
+            loading: () => Text(
+              'shootout.loading'.tr(),
+              style: const TextStyle(color: Colors.white70),
+            ),
             error: (_, __) => const SizedBox.shrink(),
           ) ?? const SizedBox.shrink(),
         ],

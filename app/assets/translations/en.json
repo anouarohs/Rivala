@@ -271,7 +271,23 @@
                   "badge_empty_title":  "No badge packs live yet",
                   "badge_empty_subtitle":  "New cosmetics will surface here as soon as they are activated in the store catalog.",
                   "virtual_disclaimer":  "Virtual coins only Â· No real money Â· 18+",
-                  "iap_beta_notice":  "Mobile coin checkout will be wired in the next commerce pass. Pricing is surfaced now for hierarchy and offer clarity.",
+                  "bonus_label":  "+{n} bonus coins",
+                  "buy_for":  "Buy for {price}",
+                  "purchase":  {
+                                   "starting":  "Opening checkout...",
+                                   "verifying":  "Verifying your purchase...",
+                                   "success":  "Coins added to your wallet",
+                                   "error_retry":  "Purchase didn't complete. Try again."
+                               },
+                  "restore":  {
+                                  "cta":  "Restore purchases",
+                                  "success":  "Restore check complete.",
+                                  "none":  "No purchases to restore."
+                              },
+                  "unavailable":  {
+                                      "title":  "Coin checkout is not available",
+                                      "subtitle":  "Your store account isn't linked or we can't reach the billing service. Try again later."
+                                  },
                   "popular_badge":  "POPULAR",
                   "best_value_badge":  "BEST VALUE",
                   "limited_badge":  "LIMITED",

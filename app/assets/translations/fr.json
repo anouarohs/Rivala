@@ -282,7 +282,23 @@
                   "badge_empty_title":  "Aucun pack badge actif",
                   "badge_empty_subtitle":  "Les prochains cosmetiques apparaitront ici des qu\u0027ils seront actives dans le catalogue.",
                   "virtual_disclaimer":  "Coins virtuels · Aucun argent reel · 18+",
-                  "iap_beta_notice":  "Le checkout mobile des packs coins sera branche dans la prochaine passe commerce. Les offres sont visibles maintenant pour la hierarchie produit.",
+                  "bonus_label":  "+{n} coins bonus",
+                  "buy_for":  "Acheter pour {price}",
+                  "purchase":  {
+                                   "starting":  "Ouverture du paiement...",
+                                   "verifying":  "Verification de l\u0027achat...",
+                                   "success":  "Coins crédités sur ton wallet",
+                                   "error_retry":  "Achat non finalisé. Réessaie."
+                               },
+                  "restore":  {
+                                  "cta":  "Restaurer les achats",
+                                  "success":  "Vérification de restauration terminée.",
+                                  "none":  "Aucun achat à restaurer."
+                              },
+                  "unavailable":  {
+                                      "title":  "Paiement coins indisponible",
+                                      "subtitle":  "Ton compte store n\u0027est pas lié ou la facturation est injoignable. Réessaie plus tard."
+                                  },
                   "popular_badge":  "POPULAIRE",
                   "best_value_badge":  "MEILLEURE OFFRE",
                   "limited_badge":  "LIMITE",

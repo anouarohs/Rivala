@@ -4,6 +4,37 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass D.3 - 2026-04-25
+
+#### Added
+
+- `app/lib/core/models/coin_pack.dart` — domain model that merges a Supabase `coin_packs` row (authoritative for `coins`, `bonus_coins`, `ordering`, `is_popular`, `is_best_value`) with the platform store's `ProductDetails` (authoritative for localized `title`, `description`, formatted `price`, `currencyCode`). Carries the underlying `ProductDetails` so the purchase flow can build a `PurchaseParam` without a second round-trip
+- `app/lib/core/models/iap_exception.dart` — `IapException` with a stable client-facing `IapErrorCode` (12 buckets) plus the original server `wireCode` for observability. `IapException.fromServerError()` parses the B.3 `{ error: { code, details? } }` envelope and folds the 34 wire codes the EF emits (`UNAUTHORIZED`, `RECEIPT_SIGNATURE_INVALID`, `STORE_TIMEOUT`, …) into the 12 buckets the UI knows how to render. `localizedMessage` resolves `errors.iap.<bucket>` (added in D.2). `IapException.client(code)` is the constructor for store-plugin failures that never reach the server
+- `app/lib/core/services/iap_service.dart` — `IapService` singleton (one per Riverpod graph). `initialize()` is idempotent (guarded by `_initialized` + `??=` on the stream subscription) and is wired to fire from the post-frame callback in `_MainAppShellState` alongside `_initializeNotifications`. Subscribes to `InAppPurchase.purchaseStream` so any `PurchaseStatus.purchased` / `restored` transaction (including a payment that completed while the app was killed and is redelivered on next launch) is pushed through `verify-receipt` → ledger credit → `completePurchase` (Android consume). Purchases happen via `buyConsumable(autoConsume: false)` so we control the consume timing — only after the server credit succeeds. Broadcasts an `IapPurchaseUpdate` stream with the lifecycle states (starting / pending / verifying / success / cancelled / error) for the overlay to render
+- `app/lib/features/store/data/iap_repository.dart` — `IapRepository.fetchCoinPacks()` reads `coin_packs` rows (filtered to `is_active=true`, ordered by `ordering`), calls `InAppPurchase.queryProductDetails` with the SKU set, and returns the **intersection** as `CoinPack` objects (a SKU that exists in the DB but isn't published in the store catalog is silently dropped, not crashed). `verifyReceipt(PurchaseDetails)` calls the `verify-receipt` Edge Function with the platform-appropriate payload (`purchase_token` for Android, `receipt_data` for iOS), parses the response into a `VerifyReceiptResult`, and re-throws server errors as bucketed `IapException`s. Exposes `coinPacksProvider` (autoDispose `FutureProvider`) so the Store screen always reloads on entry
+- `app/lib/features/store/presentation/widgets/purchase_overlay.dart` — modal overlay that mirrors the `IapPurchaseStatus` lifecycle. Three visual states: spinner + "Opening checkout…" while the OS sheet is being summoned and during the `pending` window, spinner + "Verifying your purchase…" during the server round-trip, and a confetti-anchored success card with a 600ms `easeOutCubic` coin-counter tween + `HapticFeedback.mediumImpact` + 1.8s auto-dismiss on `success`. Errors and cancellations dismiss immediately so the caller can show a snackbar with the localized `IapException.localizedMessage`
+- `app/lib/features/store/presentation/screens/store_screen.dart` — `_CoinsTab` rewritten as a `ConsumerWidget` that watches `coinPacksProvider` and renders `loading`/`data`/`error`+`empty` states. The hardcoded `_CoinPack` model + 4-pack literal list (`Starter Pack`, `Pro Pack`, `Elite Pack`, `Legend Pack` with `priceLabel: r'$0.99'` etc.) are gone — packs are now driven from real `coin_packs` rows and real store-localized prices. `_CoinPackCard` and `_CoinPackInfoSheet` updated to consume the shared `CoinPack` model. The card shows the `+{n} bonus coins` line in `AppColors.profit` when `pack.hasBonus`. Tapping the sheet's primary CTA fires `IapService.buyConsumable` and opens `PurchaseOverlay.show()` against the same updates stream. A new `_RestoreFooter` widget surfaces the `Restore purchases` action (calls `IapService.restorePurchases`, shows `store.restore.success` snackbar). `_CoinsUnavailable` is the offline / store-disabled fallback (e.g. running on web, missing Play Services, killswitch). Loading state shows 4 `ShimmerCard`s. Error state collapses to `_CoinsUnavailable`
+- `app/lib/core/router/app_router.dart` — `_MainAppShellState._initializeIap()` added next to `_initializeNotifications()`, fired from the same `addPostFrameCallback`. Idempotent (the guard lives in `IapService`), so re-entering the shell after sign-out / sign-in is safe
+- `app/android/app/src/main/AndroidManifest.xml` — `<uses-permission android:name="com.android.vending.BILLING"/>` added next to `POST_NOTIFICATIONS`. Required for `in_app_purchase` to query products and launch the consumable flow on Google Play
+- `app/assets/translations/{en,fr,ar}.json` — `store.purchase.{starting,verifying,success,error_retry}`, `store.restore.{cta,success,none}`, `store.unavailable.{title,subtitle}`, `store.bonus_label`, `store.buy_for` added in all three locales (Arabic in proper UTF-8). The `store.iap_beta_notice` string (the "checkout will be wired in the next commerce pass" placeholder shipped in S69) is **deleted** from all three locales — it had two callsites and both are now real purchase flows
+
+#### Removed
+
+- `store.iap_beta_notice` translation entry (3 locales) and both UI callsites in `store_screen.dart` — superseded by the actual purchase flow
+- the hardcoded `_CoinPack` private class + `_CoinsTab._packs` static list with `priceLabel: r'$0.99'` literals — superseded by `coinPacksProvider` driven by real `coin_packs` rows + store-localized prices
+
+#### Validation
+
+- `flutter analyze` → 0 issues across the entire `app/lib` tree
+- i18n parity for the new D.3 keys verified across en/fr/ar (12 new leaves per locale, identical key tree under `store.purchase.*`, `store.restore.*`, `store.unavailable.*`, `store.bonus_label`, `store.buy_for`); pre-existing parity gaps (`nav.leaderboard`, `nav.predict`, `wheel.jackpot`, `predict.labels.over_desc`, `quizzes.reward_coins`) are unchanged and out of scope for D.3
+- mojibake scan over the modified translation lines clean
+
+#### Not yet done (tracked in TODO.md)
+
+- E.13 provisioning the 7 IAP env vars in the Supabase project (APPLE_PRIVATE_KEY_P8 / APPLE_ISSUER_ID / APPLE_KEY_ID / APPLE_BUNDLE_ID / APPLE_STORE_ENV / GOOGLE_SERVICE_ACCOUNT_JSON / GOOGLE_PACKAGE_NAME) — human ops
+- E.14 sandbox E2E with TestFlight + Play internal testing — requires E.5/E.6 builds + E.13 env
+- F.3 widget test for the `PurchaseOverlay` lifecycle (mock `IapPurchaseUpdate` stream)
+
 ### S70 Pass D.2 - 2026-04-24
 
 #### Added

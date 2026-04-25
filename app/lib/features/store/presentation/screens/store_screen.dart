@@ -5,10 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/models/coin_pack.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/iap_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/features/store/data/iap_repository.dart';
 import 'package:rivala/features/store/data/store_repository.dart';
+import 'package:rivala/features/store/presentation/widgets/purchase_overlay.dart';
 import 'package:rivala/features/store/presentation/widgets/store_pack_opening_dialog.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
@@ -109,37 +113,68 @@ class StoreScreen extends ConsumerWidget {
   }
 }
 
-class _CoinsTab extends StatelessWidget {
+class _CoinsTab extends ConsumerWidget {
   const _CoinsTab();
 
-  static const _packs = [
-    _CoinPack(
-      name: 'Starter Pack',
-      description: 'Fast fuel for your first rivalry streak.',
-      coins: 500,
-      priceLabel: r'$0.99',
-    ),
-    _CoinPack(
-      name: 'Pro Pack',
-      description: 'The best-selling balance for daily picks and badge unlocks.',
-      coins: 3000,
-      priceLabel: r'$4.99',
-      badge: _CoinPackBadge.popular,
-    ),
-    _CoinPack(
-      name: 'Elite Pack',
-      description: 'A deeper stack for live match runs and premium cosmetics.',
-      coins: 10000,
-      priceLabel: r'$14.99',
-    ),
-    _CoinPack(
-      name: 'Legend Pack',
-      description: 'Built for heavy sessions, WC spikes, and long streak pressure.',
-      coins: 30000,
-      priceLabel: r'$39.99',
-      badge: _CoinPackBadge.bestValue,
-    ),
-  ];
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final packsAsync = ref.watch(coinPacksProvider);
+
+    return packsAsync.when(
+      data: (packs) {
+        if (packs.isEmpty) return const _CoinsUnavailable();
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+          children: [
+            _StoreIntro(
+              eyebrow: 'store.section_coins'.tr(),
+              title: 'store.coin_intro_title'.tr(),
+              subtitle: 'store.coin_intro_subtitle'.tr(),
+              note: 'store.virtual_disclaimer'.tr(),
+              icon: Icons.flash_on_rounded,
+              accent: AppColors.warning,
+            ),
+            const SizedBox(height: 20),
+            ...List.generate(
+              packs.length,
+              (index) => _CoinPackCard(pack: packs[index])
+                  .animate(delay: (index * 70).ms)
+                  .fadeIn(duration: 350.ms)
+                  .slideY(begin: 0.05, end: 0, duration: 350.ms),
+            ),
+            const SizedBox(height: 20),
+            const _RestoreFooter(),
+          ],
+        );
+      },
+      loading: () => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+        children: [
+          _StoreIntro(
+            eyebrow: 'store.section_coins'.tr(),
+            title: 'store.coin_intro_title'.tr(),
+            subtitle: 'store.coin_intro_subtitle'.tr(),
+            note: 'store.virtual_disclaimer'.tr(),
+            icon: Icons.flash_on_rounded,
+            accent: AppColors.warning,
+          ),
+          const SizedBox(height: 20),
+          ...List.generate(
+            4,
+            (_) => const Padding(
+              padding: EdgeInsets.only(bottom: 14),
+              child: ShimmerCard(height: 132),
+            ),
+          ),
+        ],
+      ),
+      error: (_, __) => const _CoinsUnavailable(),
+    );
+  }
+}
+
+class _CoinsUnavailable extends StatelessWidget {
+  const _CoinsUnavailable();
 
   @override
   Widget build(BuildContext context) {
@@ -154,45 +189,70 @@ class _CoinsTab extends StatelessWidget {
           icon: Icons.flash_on_rounded,
           accent: AppColors.warning,
         ),
-        const SizedBox(height: 20),
-        ...List.generate(
-          _packs.length,
-          (index) => _CoinPackCard(pack: _packs[index])
-              .animate(delay: (index * 70).ms)
-              .fadeIn(duration: 350.ms)
-              .slideY(begin: 0.05, end: 0, duration: 350.ms),
+        const SizedBox(height: 24),
+        EmptyStateWidget(
+          icon: Icons.storefront_outlined,
+          title: 'store.unavailable.title'.tr(),
+          subtitle: 'store.unavailable.subtitle'.tr(),
         ),
+        const SizedBox(height: 20),
+        const _RestoreFooter(),
       ],
+    );
+  }
+}
+
+class _RestoreFooter extends ConsumerWidget {
+  const _RestoreFooter();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Center(
+      child: TextButton.icon(
+        onPressed: () async {
+          await HapticFeedback.selectionClick();
+          await ref.read(iapServiceProvider).restorePurchases();
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('store.restore.success'.tr())),
+          );
+        },
+        icon: const Icon(
+          Icons.restore_rounded,
+          color: AppColors.mutedForeground,
+          size: 18,
+        ),
+        label: Text(
+          'store.restore.cta'.tr(),
+          style: const TextStyle(
+            color: AppColors.mutedForeground,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            fontFamily: 'Inter',
+          ),
+        ),
+      ),
     );
   }
 }
 
 enum _CoinPackBadge { popular, bestValue }
 
-class _CoinPack {
-  const _CoinPack({
-    required this.name,
-    required this.description,
-    required this.coins,
-    required this.priceLabel,
-    this.badge,
-  });
-
-  final String name;
-  final String description;
-  final int coins;
-  final String priceLabel;
-  final _CoinPackBadge? badge;
-}
-
-class _CoinPackCard extends StatelessWidget {
+class _CoinPackCard extends ConsumerWidget {
   const _CoinPackCard({required this.pack});
 
-  final _CoinPack pack;
+  final CoinPack pack;
+
+  _CoinPackBadge? get _badge {
+    if (pack.isBestValue) return _CoinPackBadge.bestValue;
+    if (pack.isPopular) return _CoinPackBadge.popular;
+    return null;
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final borderColor = switch (pack.badge) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final badge = _badge;
+    final borderColor = switch (badge) {
       _CoinPackBadge.popular => AppColors.warning.withValues(alpha: 0.32),
       _CoinPackBadge.bestValue => AppColors.divElite.withValues(alpha: 0.32),
       null => AppColors.border,
@@ -214,7 +274,7 @@ class _CoinPackCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => _showOfferSheet(context),
+        onTap: () => _showOfferSheet(context, ref),
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -250,7 +310,7 @@ class _CoinPackCard extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
-                              pack.name.toUpperCase(),
+                              pack.title.toUpperCase(),
                               style: const TextStyle(
                                 color: AppColors.foreground,
                                 fontSize: 16,
@@ -258,12 +318,12 @@ class _CoinPackCard extends StatelessWidget {
                                 fontFamily: 'SpaceGrotesk',
                               ),
                             ),
-                            if (pack.badge != null)
+                            if (badge != null)
                               _StoreBadgeChip(
-                                label: pack.badge == _CoinPackBadge.popular
+                                label: badge == _CoinPackBadge.popular
                                     ? 'store.popular_badge'.tr()
                                     : 'store.best_value_badge'.tr(),
-                                color: pack.badge == _CoinPackBadge.popular
+                                color: badge == _CoinPackBadge.popular
                                     ? AppColors.warning
                                     : AppColors.divElite,
                               ),
@@ -271,7 +331,7 @@ class _CoinPackCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${_formatNumber(pack.coins)} COINS',
+                          '${_formatNumber(pack.totalCoins)} COINS',
                           style: const TextStyle(
                             color: AppColors.warning,
                             fontSize: 28,
@@ -280,6 +340,20 @@ class _CoinPackCard extends StatelessWidget {
                             letterSpacing: -0.6,
                           ),
                         ),
+                        if (pack.hasBonus) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'store.bonus_label'.tr(
+                              namedArgs: {'n': '${pack.bonusCoins}'},
+                            ),
+                            style: const TextStyle(
+                              color: AppColors.profit,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              fontFamily: 'Inter',
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 6),
                         Text(
                           pack.description,
@@ -298,7 +372,7 @@ class _CoinPackCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        pack.priceLabel,
+                        pack.price,
                         style: const TextStyle(
                           color: AppColors.foreground,
                           fontSize: 20,
@@ -316,17 +390,7 @@ class _CoinPackCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              Text(
-                'store.iap_beta_notice'.tr(),
-                style: const TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontSize: 11,
-                  height: 1.35,
-                  fontFamily: 'Inter',
-                ),
-              ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Text(
                 'store.virtual_disclaimer'.tr(),
                 style: const TextStyle(
@@ -342,7 +406,7 @@ class _CoinPackCard extends StatelessWidget {
     );
   }
 
-  Future<void> _showOfferSheet(BuildContext context) async {
+  Future<void> _showOfferSheet(BuildContext context, WidgetRef ref) async {
     await HapticFeedback.lightImpact();
     if (!context.mounted) return;
 
@@ -355,13 +419,41 @@ class _CoinPackCard extends StatelessWidget {
   }
 }
 
-class _CoinPackInfoSheet extends StatelessWidget {
+class _CoinPackInfoSheet extends ConsumerWidget {
   const _CoinPackInfoSheet({required this.pack});
 
-  final _CoinPack pack;
+  final CoinPack pack;
+
+  Future<void> _onBuy(BuildContext context, WidgetRef ref) async {
+    final iap = ref.read(iapServiceProvider);
+    Navigator.of(context).pop();
+
+    final overlayFuture = PurchaseOverlay.show(
+      context,
+      updates: iap.updates,
+      expectedCoins: pack.totalCoins,
+    );
+
+    await iap.buyConsumable(pack.productDetails);
+
+    final result = await overlayFuture;
+    if (!context.mounted) return;
+
+    if (result?.status == IapPurchaseStatus.success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('store.purchase_success'.tr())),
+      );
+    } else if (result?.status == IapPurchaseStatus.error) {
+      final msg = result?.error?.localizedMessage ??
+          'store.purchase.error_retry'.tr();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg)),
+      );
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -422,7 +514,7 @@ class _CoinPackInfoSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              pack.name.toUpperCase(),
+                              pack.title.toUpperCase(),
                               style: const TextStyle(
                                 color: AppColors.foreground,
                                 fontSize: 19,
@@ -432,7 +524,7 @@ class _CoinPackInfoSheet extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${_formatNumber(pack.coins)} COINS',
+                              '${_formatNumber(pack.totalCoins)} COINS',
                               style: const TextStyle(
                                 color: AppColors.warning,
                                 fontSize: 22,
@@ -444,7 +536,7 @@ class _CoinPackInfoSheet extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        pack.priceLabel,
+                        pack.price,
                         style: const TextStyle(
                           color: AppColors.foreground,
                           fontSize: 18,
@@ -461,16 +553,6 @@ class _CoinPackInfoSheet extends StatelessWidget {
                       color: AppColors.secondaryForeground,
                       fontSize: 14,
                       height: 1.45,
-                      fontFamily: 'Inter',
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'store.iap_beta_notice'.tr(),
-                    style: const TextStyle(
-                      color: AppColors.mutedForeground,
-                      fontSize: 12,
-                      height: 1.4,
                       fontFamily: 'Inter',
                     ),
                   ),
@@ -495,9 +577,9 @@ class _CoinPackInfoSheet extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () => _onBuy(context, ref),
                       child: Text(
-                        'store.close'.tr(),
+                        'store.buy_for'.tr(namedArgs: {'price': pack.price}),
                         style: const TextStyle(
                           fontFamily: 'SpaceGrotesk',
                           fontWeight: FontWeight.w700,
@@ -1492,4 +1574,3 @@ String _formatNumber(int value) {
   final reversed = buffer.toString().split('').reversed.join();
   return value < 0 ? '-$reversed' : reversed;
 }
-

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/iap_service.dart';
 import 'package:rivala/core/services/notification_service.dart';
 import 'package:rivala/core/services/sound_service.dart';
 import 'package:rivala/features/admin/presentation/screens/admin_dashboard_screen.dart';
@@ -355,6 +356,7 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkDailyBonus();
       _initializeNotifications();
+      _initializeIap();
     });
   }
 
@@ -367,6 +369,18 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
       await ref.read(notificationServiceProvider).initialize();
     } on Exception catch (e) {
       debugPrint('NotificationService init skipped: $e');
+    }
+  }
+
+  Future<void> _initializeIap() async {
+    // Subscribes IapService to InAppPurchase.purchaseStream so any pending or
+    // restored transaction (including a payment that completed while the app
+    // was killed) triggers verify-receipt → ledger credit on next launch.
+    // Idempotent: guarded by `_initialized` inside IapService.
+    try {
+      await ref.read(iapServiceProvider).initialize();
+    } on Exception catch (e) {
+      debugPrint('IapService init skipped: $e');
     }
   }
 

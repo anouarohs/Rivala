@@ -35,21 +35,30 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 
-	<!-- Permissions (Localized in docs/ASO_STRATEGY.md) -->
-	<!-- NOTE: NSUserTrackingUsageDescription intentionally omitted.
-	     The app does NOT call ATTrackingManager.requestTrackingAuthorization(),
-	     links no ad SDK (AdMob / AppLovin / Unity / FB / MoPub absent), and
-	     reads no IDFA. Keeping an ATT description string when no tracking
-	     occurs is App Review 5.1.1 / App Privacy label risk, so the key is
-	     removed rather than rewritten. If analytics that touch IDFA are ever
-	     added, this key MUST be re-added together with a matching App Privacy
-	     declaration. See docs/TODO.md. -->
-	<key>NSCameraUsageDescription</key>
-	<string>Rivala needs access to your camera to capture your profile picture.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Rivala needs access to your library to upload your custom avatar.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Rivala uses your location to provide personalized league data and proximity-based tipster leaderboards.</string>
+	<!-- Permissions —
+	     INTENTIONALLY EMPTY. App Review 5.1.1 mandates that an app may only
+	     request a permission when a user-facing feature actually consumes it.
+	     Rivala (current build) does not link any plugin that triggers an
+	     iOS sensitive-permission prompt:
+	       • Camera             — no `image_picker` / `camera` / `file_picker`
+	                              dependency, no AVFoundation use. Avatars are
+	                              chosen from a server-side preset catalog
+	                              rendered by `RivalaAvatar`, so no
+	                              `UIImagePickerController` ever runs
+	       • Photo library      — same: no `image_picker` / `photo_manager`
+	                              dependency, no `PHPickerViewController`
+	       • Location           — no `geolocator` / `geocoding` / `location`
+	                              dependency. Country / region come from the
+	                              user's profile (set during onboarding) and
+	                              the device locale, not Core Location
+	       • Tracking (IDFA)    — no `app_tracking_transparency`, no AdMob /
+	                              AppLovin / Unity / FB / MoPub. Reads no IDFA
+	     Shipping a UsageDescription string for a permission the app cannot
+	     trigger is itself a 5.1.1 risk because reviewers test that the prompt
+	     fires and the corresponding feature works. If any of the four are
+	     introduced later, the matching `NS*UsageDescription` key MUST be
+	     re-added together with a matching App Privacy declaration in App
+	     Store Connect. See docs/TODO.md. -->
 
 	<!-- App Links / Deep Links -->
 	<key>FlutterDeepLinkingEnabled</key>

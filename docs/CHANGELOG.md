@@ -4,6 +4,30 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass E.4 - 2026-04-25
+
+#### Removed
+
+- `NSCameraUsageDescription` from `app/ios/Runner/Info.plist` — no `image_picker` / `camera` / `file_picker` dependency in `pubspec.yaml`, no `UIImagePickerController` use anywhere in `app/lib/`. The string was a leftover that promised a profile-picture capture feature that doesn't exist (avatars come from a server-side preset catalog rendered by `RivalaAvatar`)
+- `NSPhotoLibraryUsageDescription` from `Info.plist` — same reason: no `image_picker` / `photo_manager` dependency, no `PHPickerViewController`
+- `NSLocationWhenInUseUsageDescription` from `Info.plist` — no `geolocator` / `geocoding` / `location` dependency. Country and region come from the user's profile (set during onboarding) and the device locale, not Core Location
+
+#### Added
+
+- A multi-paragraph audit note on the Permissions block in `Info.plist` that enumerates the four prompt classes (camera, photo library, location, tracking/IDFA) and explains, for each, exactly which dependency would have triggered the prompt and why none of them are in the build. Also makes the reciprocity rule explicit: re-adding a permission requires a matching App Privacy declaration in App Store Connect
+
+#### Why
+
+- App Review 5.1.1 ("Apps requesting access to a sensitive permission must clearly and fully explain the use of that permission and use it only for a feature actually offered to users") cuts both ways: shipping a `UsageDescription` for a feature you don't have is a real rejection vector, because reviewers will tap the feature, see the prompt does not fire, and fail the submission. The previous strings (`Rivala needs access to your camera to capture your profile picture`, `Rivala needs access to your library to upload your custom avatar`, `Rivala uses your location to provide personalized league data and proximity-based tipster leaderboards`) all promised user-facing features that the current Flutter build cannot deliver
+- Android parity check (`AndroidManifest.xml`): the manifest only declares `INTERNET`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `POST_NOTIFICATIONS`, and `com.android.vending.BILLING`. No `CAMERA`, no `ACCESS_FINE_LOCATION`, no `READ_EXTERNAL_STORAGE` / `READ_MEDIA_IMAGES`. The two manifests now agree — neither platform claims a permission the app cannot use
+- Future re-introduction is gated explicitly in the audit note so a future agent can't silently add `image_picker` without also re-adding both the iOS `NSCameraUsageDescription` string and the App Privacy entry
+
+#### Validation
+
+- `xml.etree.ElementTree` parses the modified `Info.plist` cleanly
+- `<key>` enumeration on the modified plist returns 28 keys, none of which start with `NS` (was 31 keys, three of which were the `NS*UsageDescription` entries)
+- Repo grep for `image_picker`, `geolocator`, `geocoding`, `permission_handler`, `file_picker`, `ImagePicker` across `app/lib/**/*.dart` and `app/pubspec.yaml` returns 0 hits
+
 ### S70 Pass E.3 - 2026-04-25
 
 #### Added

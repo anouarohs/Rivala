@@ -4,6 +4,35 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass E.11 - 2026-04-25
+
+#### Added
+
+- `docs/ASO_METADATA.md` — submission-ready store metadata for App Store Connect and Play Console in three locales (en-US, fr-FR, ar-SA). Each block carries the platform's hard character limit alongside the actual measured length, so the file is its own pre-flight check. Covers App Name, Subtitle, Promotional Text, Keywords (CSV), Long Description (4000-char body), What's New, screenshot captions for both stores' device classes, Feature Graphic caption, and the shared common metadata (bundle IDs, categories, age ratings, URLs, copyright, pricing). Closes the open E.11 item that was blocking the first build upload (Apple Connect's metadata page is required to be 100% filled before a build can be submitted for review)
+- LAW-13 (copy audit) compliance footer in `ASO_METADATA.md` codifying the hard rules: no real-money / cash-out language, no guaranteed-outcome promises, no tracking claims that drift from `PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`), Subtitle ≠ Promotional Text, Arabic numerals where they read naturally
+- Per-store submission ordering at the bottom of the file so a copy-paste session takes ≤ 8 minutes per locale
+
+#### Why
+
+- The pre-existing `ASO_STRATEGY.md` was a long-form *positioning* doc, not a *submission* doc. Several entries (App Title, Long Description) were over Apple's hard limits — e.g. `Rivala — Football Live Scores & Predictions` is 41 characters, well past the 30-char App Name limit. Submitting that would have hit a Connect validation error before the build even finished uploading
+- Apple Connect's "Promotional Text" field is the only metadata field that can be edited *without* requiring a new build, which makes it the right home for short-term campaign copy. The new file calls that out explicitly so future operators know the field's leverage
+- Apple's 30-char Subtitle / App Name limits are byte-counted on a UTF-16 surface, but our Arabic and French strings stay under the limit even on a Unicode codepoint count basis, so the field doesn't trip on either reading. Verified by Python `len()` over the strings: 28/30 / 26/30 (en), 20/30 / 24/30 (fr), 20/30 / 23/30 (ar)
+- Keywords (Apple, 100-char comma-separated CSV): the en/fr lists are loaded with high-volume terms (`football,soccer,predictions,live scores,leaderboard,tipster,fantasy,EPL,la liga,UCL,fans,chat,coins`) plus genre-specific (`tipster,fantasy`); the ar list deliberately includes MENA-specific high-volume terms (`الدوري السعودي`, `دوري أبطال آسيا`) that won't surface in the en/fr lists — these are the queries an Arabic-speaking user actually types, and skipping them is what kills MENA discovery on Day 1
+
+#### Validation
+
+- Python `len()` on every character-counted entry confirms all 15 fields (5 fields × 3 locales) fit their stated limits. The character-count column in each table now matches the actual measured length, not an estimate
+- LAW-13 sweep of every long description: zero matches for `cash out`, `real money`, `paris en ligne`, `مراهنات نقدية`, `guaranteed`, `garantie`, `مضمون`. The "100% virtual economy" disclaimer appears verbatim in en/fr/ar long descriptions
+- Cross-check with `Info.plist` (E.4) and `PrivacyInfo.xcprivacy` (E.7): the "no IDFA reads, no ad tracking" line in each long description matches `NSPrivacyTracking = false` and the absence of `NSUserTrackingUsageDescription` — the three documents stay in sync
+- Cross-check with `pubspec.yaml`: the screenshot captions promising "live chat", "leaderboards", "Penalty Shootout", "Rival Wheel", "verified tipsters", "missions", "avatars and badges", "country / club / globally" all map to features that already ship (`features/chat`, `features/leaderboards`, `features/missions/.../shootout_screen.dart`, `.../rival_wheel_screen.dart`, `tipster role` in moderation_repository, `daily_rewards` in 0040, `shared/widgets/rivala_avatar.dart`, `features/leaderboards/.../scopes`)
+
+#### Not yet done (tracked in TODO.md)
+
+- App Privacy panel in App Store Connect must be filled in to match the `NSPrivacyCollectedDataTypes` block from E.7 — human action [BLOCKED — operator]
+- Native-speaker AR tone QA (G.2) — the AR copy was written by me; before submission it should be reviewed by a native MENA speaker for register and idiom
+- Screenshot generation (G.3 / G.4) — the captions are ready but the actual 6.7" / 6.5" / 5.5" / iPad / Phone / Tablet screenshots still need to be rendered
+- DNS for `rivala.app` (E.9) — the support / privacy / marketing URLs in this file all point to `rivala.app` subpaths that don't resolve yet
+
 ### S70 Pass E.7 - 2026-04-25
 
 #### Added

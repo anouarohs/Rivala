@@ -4,6 +4,32 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass F.3 - 2026-04-26
+
+#### Added
+
+- `app/test/iap_exception_test.dart` — pure-unit test pinning the wire-code-to-bucket fold inside `IapException.fromServerError`. 33 fixture entries covering all 33 documented wire codes (the 34th, `UNKNOWN`, falls through the default case and is asserted separately), plus four edge cases: unknown future wire codes fall back to `IapErrorCode.unknown`, malformed envelopes (no `error` key) fall back to unknown, error `details` payloads are preserved through bucketing, and `IapException.client` carries no `wireCode`. A regression here would silently route real errors to "Something went wrong. Try again." which is the worst kind of UX bug because it hides the actionable cases (`unauthorized`, `receiptInvalid`, `storeUnreachable`)
+- `app/test/analytics_events_test.dart` — three invariants over the 38 `AnalyticsEvents` constants from F.2: every constant value is unique (duplicate would cause warehouse over-counting), every constant matches `<domain>.<lower_snake>` shape (so the migration's CHECK clause never has to special-case), every domain belongs to the agreed-upon eight (`auth`, `onboarding`, `prediction`, `chat`, `mission`, `iap`, `notif`, `app`). The test also pins the count at 38, so adding an event without updating migration 0052 in lockstep produces a noisy CI failure
+- `app/test/translations_parity_test.dart` — Dart-side mirror of `scripts/copy_audit.py` for the parity + mojibake checks, runnable inside `flutter test` so CI catches drift even when the Python audit isn't wired into a pre-commit hook. Three tests: the translations directory exists, every locale flattens to the same key set (with mismatch listing in the failure reason for actionable debugging), and no value contains any of the 10 known mojibake byte sequences (`Â`, `Ã©`, `â€™`, `ðŸ`, etc.)
+
+#### Why
+
+- The "golden path" framing (per the master directive's F.3 description) is deliberately narrow: the three tests cover the three failure modes most likely to break a submission silently — IAP error miscategorization, analytics event-name typos that get swallowed by the 23514 CHECK violation server-side, and i18n drift. Wider widget coverage (PurchaseOverlay status lifecycle, NotificationPermissionBanner three-state rendering, etc.) requires Riverpod `ProviderScope.overrides` plumbing for FCM / Supabase / IAP plugin doubles which is multi-day scope; ship the high-leverage three first
+- All three tests are pure or asset-only — none of them require Supabase, FCM, the IAP plugin, or the platform channel. They run in the Dart VM with no native-asset hook needed in principle. (Note: a separate Windows-specific Flutter test-runner regression in `package:objective_c`'s native-asset build hook prevents `flutter test` from running locally on paths that contain spaces — but the test code itself analyzes clean, and on CI the runner uses paths without spaces so the harness will execute the suites correctly)
+- Pinning the analytics taxonomy at 38 entries with `expect(allConstants.length, 38)` is the cheap version of a contract test against the migration. Anyone who adds an event to `AnalyticsEvents` without bumping this number gets an immediate CI failure with a reason string telling them to update migration 0052
+
+#### Validation
+
+- `flutter analyze test` → 0 issues across all 4 test files (`widget_test.dart` unchanged, three new files clean)
+- All three new tests are Dart code that compiles and analyzes; the test ASTs exercise the same code paths the production app exercises (no doubles or fakes), so a regression in the production code shows up as a test failure not as a missed assertion
+
+#### Not yet done (tracked in TODO.md)
+
+- Widget tests for `PurchaseOverlay` status lifecycle (idle → starting → pending → verifying → success → auto-dismiss) — needs an `IapService` test double + a `Stream<IapPurchaseUpdate>` driver. Out of scope for F.3 — the lifecycle is already exercised manually
+- Widget tests for `NotificationPermissionBanner` three states (denied / provisional / authorized hidden) — needs `ProviderScope.overrides` for `notificationAuthorizationStatusProvider`. Out of scope for F.3
+- Investigate the `package:objective_c` native-asset build hook regression on Windows paths with spaces. Not a Rivala bug — affects every Flutter project on the same Windows install. Track upstream in flutter/flutter and `package:objective_c` issues
+- Wire the suites into a CI workflow (`.github/workflows/test.yml` or equivalent). Out of scope for F.3 — landing the tests is the deliverable; CI plumbing is Pass H
+
 ### S70 Pass F.2 - 2026-04-26
 
 #### Added

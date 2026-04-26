@@ -1,0 +1,69 @@
+/// Typed event-name constants. Mirrors the CHECK list in
+/// `supabase/migrations/0052_analytics_events.sql`. Adding a new event
+/// requires updating BOTH this file and the migration's CHECK clause —
+/// the server-side check is the authoritative gate.
+///
+/// Naming convention: `<domain>.<verb>_<noun>?` lower_snake. Domains are
+/// stable; `event` constants are SCREAMING_SNAKE Dart-side so callers
+/// can't typo. We never depend on the literal value at the callsite —
+/// always go through the constant.
+library analytics_events;
+
+/// All allowed event names. New events MUST be added here AND in the
+/// `analytics_events_event_name_check` CHECK clause in migration 0052.
+class AnalyticsEvents {
+  AnalyticsEvents._();
+
+  // ── Auth / onboarding ────────────────────────────────────────────────
+  static const authSignupStarted = 'auth.signup_started';
+  static const authOtpSent = 'auth.otp_sent';
+  static const authOtpVerified = 'auth.otp_verified';
+  static const authSigninApple = 'auth.signin_apple';
+  static const authSigninGoogle = 'auth.signin_google';
+  static const authSignout = 'auth.signout';
+  static const onboardingLanguageSelected = 'onboarding.language_selected';
+  static const onboardingCountrySelected = 'onboarding.country_selected';
+  static const onboardingClubSelected = 'onboarding.club_selected';
+  static const onboardingUsernameSet = 'onboarding.username_set';
+  static const onboardingCompleted = 'onboarding.completed';
+
+  // ── Predictions ──────────────────────────────────────────────────────
+  static const predictionSheetOpened = 'prediction.sheet_opened';
+  static const predictionLocked = 'prediction.locked';
+  static const predictionShared = 'prediction.shared';
+  static const predictionSettled = 'prediction.settled';
+
+  // ── Chat / UGC ───────────────────────────────────────────────────────
+  static const chatRoomOpened = 'chat.room_opened';
+  static const chatMessageSent = 'chat.message_sent';
+  static const chatMessageReported = 'chat.message_reported';
+  static const chatUserBlocked = 'chat.user_blocked';
+  static const chatUserUnblocked = 'chat.user_unblocked';
+
+  // ── Missions ─────────────────────────────────────────────────────────
+  static const missionShootoutKicked = 'mission.shootout_kicked';
+  static const missionWheelSpun = 'mission.wheel_spun';
+  static const missionStreakContinued = 'mission.streak_continued';
+  static const missionDailyClaimed = 'mission.daily_claimed';
+  static const missionQuizAnswered = 'mission.quiz_answered';
+
+  // ── Store / IAP ──────────────────────────────────────────────────────
+  static const iapCheckoutOpened = 'iap.checkout_opened';
+  static const iapPurchaseSucceeded = 'iap.purchase_succeeded';
+  static const iapPurchaseFailed = 'iap.purchase_failed';
+  static const iapPurchaseCancelled = 'iap.purchase_cancelled';
+  static const iapRestoreAttempted = 'iap.restore_attempted';
+  static const iapRestoreSucceeded = 'iap.restore_succeeded';
+
+  // ── Notifications ────────────────────────────────────────────────────
+  static const notifPermissionPrompted = 'notif.permission_prompted';
+  static const notifPermissionDenied = 'notif.permission_denied';
+  static const notifPermissionGranted = 'notif.permission_granted';
+  static const notifPermissionProvisional = 'notif.permission_provisional';
+  static const notifTapped = 'notif.tapped';
+
+  // ── Lifecycle ────────────────────────────────────────────────────────
+  static const appSessionStarted = 'app.session_started';
+  static const appForegrounded = 'app.foregrounded';
+  static const appBackgrounded = 'app.backgrounded';
+}

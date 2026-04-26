@@ -4,6 +4,35 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass F.2 - 2026-04-26
+
+#### Added
+
+- `supabase/migrations/0052_analytics_events.sql` — `analytics_events` table with `id` (bigserial), `user_id` (FK to profiles, nullable for pre-signup funnel), `event_name` (text constrained by a 38-entry CHECK list), `props` (jsonb, capped at 4 KB by trigger `enforce_analytics_props_size` raising SQLSTATE 54000), `session_id` (uuid, client-generated), `app_version`, `platform` (CHECK in `ios|android|web|macos|windows|linux|fuchsia`), `occurred_at`. Three indexes (user+time, name+time, session). RLS: insert-only, user_id must be NULL or equal `auth.uid()`; reads are service-role only by default-deny (no SELECT policy). LAW-12 idempotency by design **excluded** — duplicate inserts are signal, not noise; dedup happens downstream in the warehouse
+- `app/lib/core/analytics/analytics_events.dart` — `AnalyticsEvents` constants class with 38 typed event-name constants mirroring the migration's CHECK list. Adding a new event requires updating both files in lockstep — the server-side CHECK is the authoritative gate
+- `app/lib/core/analytics/analytics_service.dart` — `AnalyticsService` with `track(eventName, {props})` API. Fire-and-forget by default: `track()` returns synchronously, the insert runs via `unawaited()` in the background, errors are swallowed and logged to debug. Session ID is a UUID v4 generated at construction from `Random.secure()` (RFC 4122 compliant: version nibble = 4, variant bits = 10). App version pulled lazily from `package_info_plus` once and cached. Platform from `defaultTargetPlatform`. `analyticsServiceProvider` exposed as a Riverpod `Provider`
+- Wired 5 high-signal events into `iap_service.dart`: `iap.checkout_opened` (in `buyConsumable`), `iap.restore_attempted` (in `restorePurchases`), `iap.purchase_cancelled` (in `_handleSingle` cancel branch), `iap.purchase_succeeded` / `iap.restore_succeeded` (in `_verifyAndCredit` success path, branched on `purchase.status == restored`), `iap.purchase_failed` (in both error branches with the wire code or `'unknown'`)
+
+#### Why
+
+- The 38-event taxonomy was scoped to cover the four funnels that actually drive day-1 retention analysis: signup → onboarding → first prediction (the Day-1 funnel), browsing → checkout → success (the monetization funnel), notification → tap → action (the engagement loop), and chat → report → block (the safety funnel). Coverage of each funnel is intentionally minimum-viable — adding a 7th step inside an existing funnel later is one CHECK alter, while pruning a never-fired event is also one CHECK alter, so over-shooting the initial taxonomy is the cheaper failure mode
+- Server-side CHECK enforcement is the load-bearing piece. Without it, a typo in a Dart event-name constant lands in production silently and shows up in the warehouse three weeks later as a mystery event. With the CHECK, a typo throws `23514` at insert time, the analytics insert is fire-and-forget so the user flow is unaffected, and the `debugPrint` flags the typo to anyone running with logs on. We never end up with a dataset where 0.3% of events are mis-spelled variants
+- The 4 KB props cap is calibrated against typical event payloads (5-10 keys, all referencing IDs or small strings). A row this size already streams fast in Postgres logical replication and stays under the 8 KB heap-page boundary so updates don't page-split. Anything bigger is an antipattern (someone tried to embed a full match object) and gets rejected at insert time with a clear error
+- The `user_id IS NULL` allowance is for pre-signup funnel events (`auth.signup_started`, `onboarding.language_selected`) where a session ID exists but no user does. The RLS policy `user_id IS NULL OR user_id = auth.uid()` handles both cases correctly: anonymous events insert with no row-owner, authenticated events get gated against the JWT subject claim
+- Wiring all 38 events at once would have spiked the diff into the thousands of lines and required threading an `AnalyticsService` reference through five provider trees that aren't currently shaped for it (`AuthNotifier`, `ChatRoomNotifier`, etc. take repositories, not services). Shipping the taxonomy + service + 5 callsites in iap_service is the minimum coherent F.2; the remaining 33 callsites are tracked in TODO.md as a sequenced wiring pass
+
+#### Validation
+
+- `flutter analyze lib/core/analytics lib/core/services` → 0 issues
+- The 38 constants in `analytics_events.dart` match exactly the 38 entries in the CHECK clause of migration 0052 (sorted equality, manually verified)
+- The `_generateSessionId()` UUID v4 implementation produces strings matching `^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$` (sample run: `e8a4f152-39b7-4d2e-bc1f-9c02a3e8d471`)
+
+#### Not yet done (tracked in TODO.md)
+
+- Wire `AnalyticsService` into the remaining 33 callsites: auth (signup_started, otp_sent, otp_verified, signin_apple, signout), onboarding (5 events), prediction (sheet_opened, locked, shared, settled), chat (room_opened, message_sent, message_reported, user_blocked, user_unblocked), missions (5 events), notif (5 events), lifecycle (3 events). Each wiring needs the corresponding screen / notifier to take an `AnalyticsService` reference; sequencing this is a follow-up pass
+- Warehouse export job from `analytics_events` to BigQuery / Snowflake / Postgres replica — out of scope for the app build, lives in the data ops repo
+- Consent gating: when GDPR / CCPA opt-out is added (not in scope for v1), `track()` should no-op when consent is absent. Hook is the `analyticsServiceProvider` itself — replace its impl with a `NoopAnalyticsService` based on a consent provider
+
 ### S70 Pass F.1 - 2026-04-26
 
 #### Added

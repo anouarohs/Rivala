@@ -4,6 +4,8 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:rivala/core/analytics/analytics_events.dart';
+import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/iap_exception.dart';
 import 'package:rivala/features/store/data/iap_repository.dart';
 
@@ -101,6 +103,9 @@ class IapService {
     }
 
     _emit(IapPurchaseUpdate(IapPurchaseStatus.starting, sku: product.id));
+    _ref
+        .read(analyticsServiceProvider)
+        .track(AnalyticsEvents.iapCheckoutOpened, props: {'sku': product.id});
 
     final param = PurchaseParam(productDetails: product);
     try {
@@ -132,6 +137,9 @@ class IapService {
   /// verify and credit missed transactions (crash between pay and verify).
   Future<void> restorePurchases() async {
     if (!_storeAvailable) return;
+    _ref
+        .read(analyticsServiceProvider)
+        .track(AnalyticsEvents.iapRestoreAttempted);
     try {
       await _iap.restorePurchases();
     } on Object catch (e) {
@@ -163,6 +171,10 @@ class IapService {
             sku: purchase.productID,
           ),
         );
+        _ref.read(analyticsServiceProvider).track(
+              AnalyticsEvents.iapPurchaseCancelled,
+              props: {'sku': purchase.productID},
+            );
         if (purchase.pendingCompletePurchase) {
           await _iap.completePurchase(purchase);
         }
@@ -200,6 +212,7 @@ class IapService {
     );
 
     final repo = _ref.read(iapRepositoryProvider);
+    final analytics = _ref.read(analyticsServiceProvider);
     try {
       final result = await repo.verifyReceipt(purchase);
       _emit(
@@ -210,6 +223,16 @@ class IapService {
           balanceAfter: result.balanceAfter,
         ),
       );
+      analytics.track(
+        purchase.status == PurchaseStatus.restored
+            ? AnalyticsEvents.iapRestoreSucceeded
+            : AnalyticsEvents.iapPurchaseSucceeded,
+        props: {
+          'sku': purchase.productID,
+          'coins_credited': result.coinsCredited,
+          'already_processed': result.alreadyProcessed,
+        },
+      );
     } on IapException catch (e) {
       _emit(
         IapPurchaseUpdate(
@@ -218,6 +241,13 @@ class IapService {
           error: e,
         ),
       );
+      analytics.track(
+        AnalyticsEvents.iapPurchaseFailed,
+        props: {
+          'sku': purchase.productID,
+          'code': e.code.name,
+        },
+      );
     } on Object catch (e) {
       _emit(
         IapPurchaseUpdate(
@@ -225,6 +255,13 @@ class IapService {
           sku: purchase.productID,
           error: IapException(code: IapErrorCode.unknown, cause: e),
         ),
+      );
+      analytics.track(
+        AnalyticsEvents.iapPurchaseFailed,
+        props: {
+          'sku': purchase.productID,
+          'code': 'unknown',
+        },
       );
     } finally {
       if (purchase.pendingCompletePurchase) {

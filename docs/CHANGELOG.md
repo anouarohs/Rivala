@@ -4,6 +4,38 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass F.1 - 2026-04-26
+
+#### Added
+
+- `scripts/copy_audit.py` — LAW-13 (copy audit) gate runnable as `python scripts/copy_audit.py` with optional `--asometa` flag for ASO metadata length verification. Three-stage audit: (1) i18n key parity across every JSON in `app/assets/translations/` — every locale must flatten to the same dot-key set, mismatch is a hard fail; (2) mojibake scan over translation values for the 10 known bad-UTF-8 sequences (`Â`, `Ã©`, `â€™`, `ðŸ`, etc.) that appear when source bytes are read as latin-1 and re-encoded; (3) banned-substring scan with three rule classes: literal (TODO/FIXME/HACK/win cash/cash prize — flagged anywhere), regex (`Error:\s*\$` / `Erreur\s*:\s*\$` / `خطأ\s*:\s*\$` — raw exception toString leaks), and "banned-unless-negated" (the LAW-13 compliance terms `real money`, `cash out`, `paris en ligne`, `مراهنات نقدية`, `guaranteed pick`, `ربح مضمون` — flagged only when not preceded by a negation token within a 25-char window). Exit codes 0/1/2/3/4/5 map to clean / parity drift / mojibake / banned / ASO over-limit / multiple categories so the script is usable as a CI gate
+- The `NEGATION_TOKENS_RE` regex covers `no`, `not`, `never`, `without`, `sans`, `pas de`, `n'est pas`, `ne … pas`, `ليس`, `ليست`, `بدون`, `لا` so a disclaimer like `Virtual coins only · No real money` correctly clears, while a promise like `Win real money daily!` correctly fails
+- The `--asometa` mode parses the character-counted tables in `docs/ASO_METADATA.md`, re-measures every backtick-quoted value, and flags two failure modes: actual length over the platform limit (hard fail, exit 4) and claimed-vs-actual length drift (soft warning unless `--strict`). Closes the integrity gap that allowed the original `ASO_STRATEGY.md` to ship with several lines over Apple's hard limits
+
+#### Changed
+
+- `app/assets/translations/en.json` — repaired 10 mojibake strings that were tripping the audit on first run: `auth.trust`, `auth.no_spam`, `predict.disclaimer`, `missions.shootout_subtitle`, `missions.wheel_subtitle`, `missions.streak.active`, `chat.transverse_desc`, `store.boosters_note`, `store.virtual_disclaimer`, `streak.current`. The `Â·` middle-dot regression collapsed back to the proper `·` (U+00B7), `ðŸ"¥` to `🔥` (U+1F525), `â€"` to `—` (U+2014). All 10 strings now render correctly on every device; previously iOS rendered them as a literal `Â·` two-character sequence
+- `en.json` was also reformatted from the legacy "2-space-after-colon" style to standard 4-space indent during the same edit pass (Python's `json.dump(indent=4, ensure_ascii=False)`). Functionally identical, structurally cleaner — `easy_localization` doesn't care about whitespace inside the JSON
+
+#### Why
+
+- A copy audit script that exists but isn't strict enough is worse than no script at all because it gives a false sense of compliance. The first naive implementation (literal-substring ban on `real money`) flagged five legitimate disclaimers (`Virtual coins only · No real money`) — which is exactly the OPPOSITE of what LAW-13 wants. The negation-aware rule class is the minimum viable design for a banned-term scanner that's actually trustworthy
+- The mojibake repairs were latent regressions sitting in `en.json` since at least S30. They didn't fail any earlier check because pre-F.1 there was no mojibake scanner. Now the gate exists, the regressions surface and get fixed in the same commit so the gate goes green from day 1
+- The 25-char negation window is calibrated to catch typical disclaimer phrasing (`No real money`, `Virtual only · No real money`, `لا توجد أموال حقيقية`) without letting through long-distance dependencies where the negation appears so far from the term that a reader wouldn't connect them. Tested against the 5 pre-existing disclaimers in en/fr/ar and all 5 clear under the rule
+- Exit codes 1/2/3/4/5 are designed for CI: a single `if [ $? -ne 0 ]; then exit 1; fi` in a pre-commit hook turns the gate on, but downstream consumers can also distinguish "parity drift" from "mojibake" from "banned content" without re-parsing the script's stdout
+
+#### Validation
+
+- `python scripts/copy_audit.py` → `✓ copy audit clean` with all 3 locales at 400 leaves
+- `python scripts/copy_audit.py --asometa` → also clean; the 15 character-counted ASO entries all stay within their stated limits
+- `flutter analyze` of the app remains clean (the `en.json` rewrite is a content edit, not a code edit, and `easy_localization` re-loads at app startup)
+- Manual cross-check: every flagged-then-repaired mojibake string was inspected and the replacement code-points are in the correct Unicode plane (`·` = U+00B7, `🔥` = U+1F525, `—` = U+2014)
+
+#### Not yet done (tracked in TODO.md)
+
+- Wire `scripts/copy_audit.py` into a pre-commit hook (`.git/hooks/pre-commit` or via `husky` / `pre-commit` framework) so the gate runs automatically. Out of scope for F.1 — landing the script alone closes the F.1 deliverable; the hook is a follow-up
+- A reverse-direction audit: scan `app/lib/**/*.dart` for hardcoded user-facing strings that aren't routed through `tr()`. Different problem domain; would belong in F.1.b or a dedicated lint rule
+
 ### S70 Pass E.17 - 2026-04-26
 
 #### Added

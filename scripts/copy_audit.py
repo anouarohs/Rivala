@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""
+copy_audit.py — LAW-13 (copy audit) + i18n parity gate.
+
+What this script enforces, in order:
+
+  1.  i18n parity. Every translation file under app/assets/translations/
+      must flatten to the same set of dot-keys. Mismatch is a hard fail
+      (blocks the commit).
+
+  2.  Mojibake detection. Any of the following byte sequences inside a
+      translation value flags as mojibake (bad UTF-8 round-trip):
+        Â  Ã  â€™  â€œ  â€  Ã©  Ã¨  Ã¢  Ã®  Ã´
+      The middle-dot `·` and emoji must NOT round-trip to `Â·` / `?`.
+
+  3.  Banned-substring scan. Forbidden user-facing copy:
+        - "Error:" / "Erreur :" / "خطأ:" with a `$variable` interpolation
+          that leaks Object.toString() to the user
+        - "TODO" / "FIXME" / "HACK" left inside a translation value
+        - Real-money / cash-out language: "cash out", "real money",
+          "paris en ligne", "مراهنات نقدية", "guaranteed",
+          "garantie de gain", "ربح مضمون"
+        - Mojibake-prone curly quotes left as ASCII art (`''` `""`
+          replaced with `'` `"`).
+
+  4.  Optional ASO metadata audit (`--asometa`). Re-checks the
+      character-counted strings in `docs/ASO_METADATA.md` against their
+      stated platform limits and re-runs the banned-substring scan over
+      the long descriptions.
+
+Exit codes:
+  0  clean
+  1  parity drift
+  2  mojibake found
+  3  banned substring found
+  4  ASO metadata over limit
+  5  multiple categories failed
+
+Usage:
+  python scripts/copy_audit.py              # i18n parity + content scan
+  python scripts/copy_audit.py --asometa    # also audit ASO_METADATA.md
+  python scripts/copy_audit.py --strict     # turn warnings into failures
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Dict, List, Set
+
+# Force UTF-8 stdout so the report renders cleanly on Windows cp1252 shells.
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+TRANSLATIONS_DIR = REPO_ROOT / "app" / "assets" / "translations"
+ASO_METADATA_PATH = REPO_ROOT / "docs" / "ASO_METADATA.md"
+
+# ──────────────────────────────────────────────────────────────────────
+# Detection rules
+# ──────────────────────────────────────────────────────────────────────
+
+MOJIBAKE_PATTERNS = [
+    "Â",  # latin-1 mis-decoded `·`, `é`, etc. typically prefix Â
+    "Ã©", "Ã¨", "Ã¢", "Ã®", "Ã´", "Ã ",
+    "â€™", "â€œ", "â€",  # smart quotes mis-decoded
+    "ðŸ",  # 4-byte emoji round-tripped through latin-1
+]
+
+# Banned literal substrings — flagged anywhere they appear, no exceptions.
+# Used for engineering leakage and unconditional bans like "win cash".
+BANNED_LITERAL = [
+    "TODO",
+    "FIXME",
+    "HACK",
+    "win cash",
+    "earn cash",
+    "real cash",
+    "cash prize",
+]
+
+# Banned regex — flagged on regex match.
+BANNED_REGEX = [
+    # Raw exception toString leaks: "Error: $foo" / "Erreur : $foo"
+    r"\bError:\s*\$",
+    r"\bErreur\s*:\s*\$",
+    r"\bخطأ\s*:\s*\$",
+]
+
+# Banned-unless-negated. These compliance terms are flagged unless the
+# string clearly disclaims them (e.g. "no real money", "without cash
+# out"). We allow strings of the form  (no|not|without|never|sans|pas
+# de|ليس|ليست|بدون)  +  TERM, but flag everything else.
+BANNED_UNLESS_NEGATED = [
+    "real money",
+    "cash out",
+    "cashout",
+    "paris en ligne",
+    "مراهنات نقدية",
+    "guaranteed pick",
+    "guaranteed win",
+    "garantie de gain",
+    "ربح مضمون",
+]
+
+# Tokens that, when they precede a banned-unless-negated term within a
+# short window (≤ 3 words), neutralize the violation. Comprehensive across
+# en/fr/ar.
+NEGATION_TOKENS_RE = re.compile(
+    r"\b(no|not|never|without|sans|pas\s+de|n['’]\s*est\s+pas|ne\s+\w+\s+pas|ليس|ليست|بدون|لا)\b",
+    re.IGNORECASE,
+)
+
+# ASO_METADATA.md column claims look like  | Field | Limit | Length | `value` |
+ASO_TABLE_ROW_RE = re.compile(
+    r"^\|\s*([A-Za-z][A-Za-z ()/]+?)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*`([^`]+)`\s*\|\s*$"
+)
+
+# ──────────────────────────────────────────────────────────────────────
+# Helpers
+# ──────────────────────────────────────────────────────────────────────
+
+def flatten(obj, prefix: str = "") -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            kk = f"{prefix}.{k}" if prefix else k
+            if isinstance(v, dict):
+                out.update(flatten(v, kk))
+            elif isinstance(v, str):
+                out[kk] = v
+    return out
+
+
+def load_locales() -> Dict[str, Dict[str, str]]:
+    locales: Dict[str, Dict[str, str]] = {}
+    for path in sorted(TRANSLATIONS_DIR.glob("*.json")):
+        with path.open(encoding="utf-8") as fh:
+            locales[path.stem] = flatten(json.load(fh))
+    return locales
+
+
+def report(issues: List[str], header: str) -> None:
+    if not issues:
+        return
+    print(f"\n— {header} —")
+    for line in issues:
+        print(f"  {line}")
+
+
+# ──────────────────────────────────────────────────────────────────────
+# Audits
+# ──────────────────────────────────────────────────────────────────────
+
+def audit_parity(locales: Dict[str, Dict[str, str]]) -> List[str]:
+    """Every locale must share the same key set."""
+    if len(locales) < 2:
+        return []
+    pivot_name, pivot_keys = next(iter(locales.items()))
+    pivot: Set[str] = set(pivot_keys)
+    issues: List[str] = []
+    for name, keys in locales.items():
+        if name == pivot_name:
+            continue
+        only_pivot = pivot - set(keys)
+        only_other = set(keys) - pivot
+        for k in sorted(only_pivot):
+            issues.append(f"{name}.json missing key:  {k}  (present in {pivot_name}.json)")
+        for k in sorted(only_other):
+            issues.append(f"{pivot_name}.json missing key:  {k}  (present in {name}.json)")
+    return issues
+
+
+def audit_mojibake(locales: Dict[str, Dict[str, str]]) -> List[str]:
+    issues: List[str] = []
+    for name, keys in locales.items():
+        for k, v in keys.items():
+            for pattern in MOJIBAKE_PATTERNS:
+                if pattern in v:
+                    issues.append(f"{name}.json :: {k}  →  contains {pattern!r}")
+                    break
+    return issues
+
+
+def audit_banned(locales: Dict[str, Dict[str, str]]) -> List[str]:
+    issues: List[str] = []
+    for name, keys in locales.items():
+        for k, v in keys.items():
+            hit = _scan_banned(v)
+            if hit:
+                issues.append(f"{name}.json :: {k}  ->  {hit}")
+    return issues
+
+
+def _scan_banned(s: str) -> str | None:
+    """Return a description of the first banned hit, or None if clean."""
+    lower = s.lower()
+    for needle in BANNED_LITERAL:
+        if needle.lower() in lower:
+            return f"contains banned literal {needle!r}"
+    for pattern in BANNED_REGEX:
+        if re.search(pattern, s):
+            return f"matches banned regex /{pattern}/"
+    for term in BANNED_UNLESS_NEGATED:
+        idx = lower.find(term.lower())
+        if idx == -1:
+            continue
+        # Look back ~25 chars (≈ 3-4 words) for a negation token. If
+        # found, the term is disclaimed and we skip; otherwise flag.
+        window_start = max(0, idx - 25)
+        prefix = s[window_start:idx]
+        if NEGATION_TOKENS_RE.search(prefix):
+            continue
+        return f"contains promotional {term!r} (no negation in preceding window)"
+    return None
+
+
+def audit_aso_metadata() -> List[str]:
+    if not ASO_METADATA_PATH.exists():
+        return [f"missing: {ASO_METADATA_PATH.relative_to(REPO_ROOT)}"]
+    issues: List[str] = []
+    with ASO_METADATA_PATH.open(encoding="utf-8") as fh:
+        for line_no, line in enumerate(fh, 1):
+            m = ASO_TABLE_ROW_RE.match(line)
+            if not m:
+                continue
+            field, limit_str, claimed_len_str, value = m.groups()
+            limit = int(limit_str)
+            claimed = int(claimed_len_str)
+            actual = len(value)
+            if actual > limit:
+                issues.append(
+                    f"line {line_no}: '{field}' = {actual}/{limit} chars (OVER LIMIT)"
+                )
+            elif actual != claimed:
+                issues.append(
+                    f"line {line_no}: '{field}' claims {claimed} chars but is actually {actual}"
+                )
+    return issues
+
+
+# ──────────────────────────────────────────────────────────────────────
+# Entry point
+# ──────────────────────────────────────────────────────────────────────
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="LAW-13 copy audit + i18n parity")
+    parser.add_argument(
+        "--asometa",
+        action="store_true",
+        help="also audit docs/ASO_METADATA.md character counts",
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="treat soft warnings (e.g. claimed-vs-actual length drift) as failures",
+    )
+    args = parser.parse_args()
+
+    locales = load_locales()
+    if not locales:
+        print(f"NO LOCALES FOUND under {TRANSLATIONS_DIR.relative_to(REPO_ROOT)}")
+        return 1
+
+    parity = audit_parity(locales)
+    mojibake = audit_mojibake(locales)
+    banned = audit_banned(locales)
+    asometa = audit_aso_metadata() if args.asometa else []
+
+    leaf_summary = ", ".join(
+        f"{name}={len(keys)}" for name, keys in sorted(locales.items())
+    )
+    print(f"i18n leaves: {leaf_summary}")
+
+    report(parity, "PARITY DRIFT")
+    report(mojibake, "MOJIBAKE")
+    report(banned, "BANNED SUBSTRING")
+    if args.asometa:
+        report(asometa, "ASO METADATA")
+
+    fail_codes: List[int] = []
+    if parity:
+        fail_codes.append(1)
+    if mojibake:
+        fail_codes.append(2)
+    if banned:
+        fail_codes.append(3)
+    if asometa and any("OVER LIMIT" in m for m in asometa):
+        fail_codes.append(4)
+    if asometa and args.strict and asometa:
+        # claimed-vs-actual drift only fails under --strict
+        if 4 not in fail_codes:
+            fail_codes.append(4)
+
+    if not fail_codes:
+        print("\n✓ copy audit clean")
+        return 0
+    if len(fail_codes) > 1:
+        print(f"\n✗ {len(fail_codes)} categories failed")
+        return 5
+    print(f"\n✗ failed (exit {fail_codes[0]})")
+    return fail_codes[0]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

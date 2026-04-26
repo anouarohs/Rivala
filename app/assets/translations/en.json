@@ -415,7 +415,13 @@
     "notifications":  {
                           "title":  "Notifications",
                           "empty_title":  "No notifications yet",
-                          "empty_subtitle":  "Your match updates, rewards, and social activity will appear here."
+                          "empty_subtitle":  "Your match updates, rewards, and social activity will appear here.",
+                          "banner":  {
+                                         "denied_title":  "NOTIFICATIONS OFF",
+                                         "denied_body":  "Turn on alerts to follow your predictions live and catch your rewards.",
+                                         "provisional_title":  "QUIET MODE ON",
+                                         "provisional_body":  "Alerts are arriving silently. Enable full alerts so you don't miss anything."
+                                     }
                       },
     "disclaimer":  {
                        "tokens":  "Coins are virtual currency with no real monetary value.",

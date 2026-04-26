@@ -419,7 +419,13 @@
     "notifications":  {
                           "title":  "Notifications",
                           "empty_title":  "Aucune notification pour le moment",
-                          "empty_subtitle":  "Tes mises a jour de matchs, recompenses et activites sociales apparaitront ici."
+                          "empty_subtitle":  "Tes mises a jour de matchs, recompenses et activites sociales apparaitront ici.",
+                          "banner":  {
+                                         "denied_title":  "NOTIFICATIONS DÉSACTIVÉES",
+                                         "denied_body":  "Active les alertes pour suivre tes pronos en direct et tes récompenses.",
+                                         "provisional_title":  "MODE SILENCIEUX ACTIVÉ",
+                                         "provisional_body":  "Les alertes arrivent en silence. Active-les pour ne rien manquer."
+                                     }
                       },
     "errors":  {
                    "generic":  "Une erreur est survenue. Réessaie.",

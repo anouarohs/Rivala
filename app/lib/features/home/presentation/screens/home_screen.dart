@@ -25,6 +25,7 @@ import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_streak_banner.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/native_ad_card.dart';
+import 'package:rivala/shared/widgets/notification_permission_banner.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 final countryWarProvider =
@@ -93,6 +94,15 @@ class HomeScreen extends ConsumerWidget {
         child: CustomScrollView(
           slivers: [
             const SliverToBoxAdapter(child: _RivalaAppBar()),
+            // App Review surface: when notification authorization is denied
+            // or provisional, show a localized banner so users know
+            // prediction-settled and match-start alerts are off. Hidden
+            // when authorized or while the status read is in flight.
+            SliverToBoxAdapter(
+              child: NotificationPermissionBanner(
+                onTap: () => context.push('/profile/settings'),
+              ),
+            ),
             const SliverToBoxAdapter(child: _HomeHero()),
             SliverToBoxAdapter(
               child: ArenaStreakBanner(

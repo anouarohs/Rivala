@@ -25,12 +25,33 @@ class NotificationService {
   StreamSubscription<RemoteMessage>? _foregroundSubscription;
   StreamSubscription<RemoteMessage>? _openedAppSubscription;
   String? _pendingRoute;
+  AuthorizationStatus _lastStatus = AuthorizationStatus.notDetermined;
+
+  /// Last-known authorization status from Firebase Messaging.
+  /// Returns [AuthorizationStatus.notDetermined] before [initialize] runs
+  /// or when Firebase is not configured.
+  AuthorizationStatus get authorizationStatus => _lastStatus;
 
   /// Consume and clear the pending deep-link route set by a notification tap.
   String? consumePendingRoute() {
     final route = _pendingRoute;
     _pendingRoute = null;
     return route;
+  }
+
+  /// Refresh the cached authorization status from FCM. Safe to call
+  /// repeatedly; no-op if Firebase is not configured. Returns the new
+  /// status so callers can switch on it without a second read.
+  Future<AuthorizationStatus> refreshAuthorizationStatus() async {
+    if (Firebase.apps.isEmpty) return _lastStatus;
+    try {
+      final fcm = _fcm ??= FirebaseMessaging.instance;
+      final settings = await fcm.getNotificationSettings();
+      _lastStatus = settings.authorizationStatus;
+    } on Exception catch (e) {
+      debugPrint('FCM: Error reading authorization status: $e');
+    }
+    return _lastStatus;
   }
 
   Future<void> initialize() async {
@@ -41,8 +62,14 @@ class NotificationService {
 
     final fcm = _fcm ??= FirebaseMessaging.instance;
     final settings = await fcm.requestPermission();
+    _lastStatus = settings.authorizationStatus;
 
-    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+    // Surface denied / provisional in the in-app banner — iOS users can
+    // accept "deliver quietly" (provisional) and the app will still get
+    // tokens but with silent UI. We treat anything below `authorized` as
+    // a banner trigger.
+    if (settings.authorizationStatus == AuthorizationStatus.authorized ||
+        settings.authorizationStatus == AuthorizationStatus.provisional) {
       await _updateToken();
       _tokenRefreshSubscription ??=
           fcm.onTokenRefresh.listen(_saveTokenToSupabase);
@@ -129,4 +156,13 @@ final notificationServiceProvider = Provider<NotificationService>((ref) {
   final service = NotificationService(ref);
   ref.onDispose(service.dispose);
   return service;
+});
+
+/// Authorization status the in-app banner watches. Refreshed once at
+/// build time; the service itself can be re-prompted later if the user
+/// opens iOS Settings → Notifications and grants the permission.
+final notificationAuthorizationStatusProvider =
+    FutureProvider.autoDispose<AuthorizationStatus>((ref) async {
+  final service = ref.watch(notificationServiceProvider);
+  return service.refreshAuthorizationStatus();
 });

@@ -4,6 +4,39 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass E.17 - 2026-04-26
+
+#### Added
+
+- `app/lib/shared/widgets/notification_permission_banner.dart` — `NotificationPermissionBanner` ConsumerWidget that watches `notificationAuthorizationStatusProvider` and renders a localized banner when the FCM authorization status is `denied` or `provisional`. Hidden in `authorized` and `notDetermined` states (the latter so a user who hasn't been prompted yet doesn't see a "denied" message before they've actually denied anything). Two visual variants: red `denied` for full denial, amber `provisional` for iOS quiet-mode delivery. Optional `onTap` opens the settings screen so users can deep-link to OS notification settings
+- `notifications.banner.{denied_title,denied_body,provisional_title,provisional_body}` in all three locales — short uppercased titles + supporting bodies. Arabic in native script
+- `NotificationService.refreshAuthorizationStatus()` — public API that reads the current `AuthorizationStatus` from FCM and caches it. Safe to call without an initialize-first guard; no-op when Firebase is not configured. Returns the new status so callers can switch on it without a second round-trip
+- `NotificationService.authorizationStatus` getter — synchronous accessor for the last-known status, defaulting to `notDetermined`
+- `notificationAuthorizationStatusProvider` (`FutureProvider.autoDispose<AuthorizationStatus>`) — Riverpod-side wrapper around `refreshAuthorizationStatus()` so widgets can `ref.watch` and re-render on status change without manual subscription wiring
+
+#### Changed
+
+- `app/lib/core/services/notification_service.dart` — `initialize()` now caches the request-permission result into `_lastStatus` so the provider reads a populated value on first build. The condition that gates token / listener wiring is widened from `authorized` only to `authorized || provisional` because iOS users who pick "deliver quietly" (provisional) still get tokens and silent push delivery — failing to register the token would lose those users entirely
+- `app/lib/features/home/presentation/screens/home_screen.dart` — mounts `NotificationPermissionBanner` between the AppBar and the Hero so it's the first thing a user sees on the home tab when notifications are off, with a tap target into `/profile/settings`. Stays in flex layout (no overlay) so it pushes content down rather than covering it
+
+#### Why
+
+- App Review's "permission denied" review path is one of the most common rejections for first-time submissions: a reviewer toggles notifications off in iOS Settings, opens the app, and checks that the app (a) doesn't crash, (b) doesn't try to re-prompt every launch, and (c) gracefully tells the user that an opt-in feature is unavailable. Pre-E.17 we silently hit branch (a) but failed (c) — there was no in-app indication that notifications were off, so a user who denied during onboarding had no way to know their match-start and prediction-settled alerts weren't reaching them. The banner closes that loop
+- iOS provisional authorization (the "quiet" delivery mode introduced in iOS 12) is a footgun for the production code: pre-E.17, the gate `settings.authorizationStatus == AuthorizationStatus.authorized` rejected provisional users entirely, so they got no token-write to `fcm_tokens`, so the backend couldn't address them, so they got literally nothing — not even the silent quiet-mode delivery they'd opted into. Treating `provisional` as a token-eligible state matches Apple's documented behavior and recovers a measurable slice of users who'd otherwise look dormant in the push-engagement metrics
+- The `notDetermined` short-circuit is deliberate: if `Firebase.apps.isEmpty` (or before `initialize()` runs), the cached status is `notDetermined`, and we don't want to flash a "notifications denied" banner to a user who hasn't actually denied anything yet. The banner only appears for the two states where the user has made a choice that disables full alert delivery
+- The two-tone visual (red for denied, amber for provisional) is intentional: provisional isn't a problem state, it's a softer "you might be missing something" nudge, and rendering it the same as full denial would over-state the urgency. Both still tap into the same settings deep-link
+
+#### Validation
+
+- `flutter analyze` of `lib/core/services` + `lib/shared/widgets` + `lib/features/home` → 0 issues
+- All 3 translation files parse as valid UTF-8 JSON; key parity preserved at 400 leaves each (was 396 in E.16, now 400 with the four new banner strings)
+- `notifications.banner.*` keys identical across en/fr/ar (`['denied_body', 'denied_title', 'provisional_body', 'provisional_title']` in all three)
+
+#### Not yet done (tracked in TODO.md)
+
+- A direct deep-link from the banner into the OS-level Notifications settings page (currently it only goes as far as the in-app `/profile/settings` screen, which the user then has to navigate further). Requires either an `app_settings` plugin add or a `url_launcher` call to `app-settings:` (iOS) / `package:android.settings.APP_NOTIFICATION_SETTINGS` (Android). Out of scope for E.17 — the banner itself is what App Review checks; the deep-link is a UX nicety
+- Re-poll the authorization status when the app comes back from background (so the banner disappears immediately when a user grants the permission and returns). Doable via `WidgetsBindingObserver.didChangeAppLifecycleState`; out of scope for E.17
+
 ### S70 Pass E.16 - 2026-04-25
 
 #### Changed

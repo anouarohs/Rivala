@@ -4,6 +4,35 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S70 Pass G.1 - 2026-04-26
+
+#### Added
+
+- `shared/brand/README.md` — source-of-truth document for the Rivala brand asset library. Covers: directory inventory (logo/, icons/, screenshots/), three logo variants with file path, use-case, and minimum-size table (Full logotype 320 px, Compact mark 64 px, Wordmark 200 px), color rules (canonical foreground on background, monochrome white/black variants, clear-space rule), the icons table (1024/512/432 with use cases and `flutter_launcher_icons` regen command), the brand color cheat sheet (12 tokens: background, surface-2/3, foreground, muted-foreground, primary teal, accent cyan, profit, loss, warning) plus the 7-tier division color ladder, the typography stack (SpaceGrotesk / Inter / JetBrainsMono with weights and use cases), the voice & tone three rules (direct over decorative, rivalry-positive, no gambling promises) cross-referenced to LAW-13, and a designer hand-off checklist that gates additions through this directory
+- `app/lib/shared/brand/brand_assets.dart` — `BrandAssets` constants class: typed asset paths for `homeHero`, `loginHero`, `storeHero`, `quizHero`, `iconMaster` (1024×1024), `icon512`, `iconForeground` (Android adaptive layer), plus a `logoMark` alias. Reach for these instead of hardcoding `'assets/icon/icon_1024.png'` at the callsite — analyzer-checked vs typo-prone string literals
+- `app/lib/shared/brand/brand_typography.dart` — `BrandTypography` constants class: 8 typed `TextStyle` constants for the three primary scales (display large/medium/small in SpaceGrotesk, body medium/small in Inter, mono large/medium/small in JetBrainsMono). Each style ships with `color`, `fontWeight`, `fontSize`, `height`, `letterSpacing` baked in so callsites compose `BrandTypography.displayLarge.copyWith(color: AppColors.primary)` instead of reconstructing the full `TextStyle()` from scratch every time
+
+#### Why
+
+- Pre-G.1 the brand identity was scattered: stitch/ had design exploration PNGs that weren't canonical, app/assets/ had the icon masters with no documentation of what each size was for, app_colors.dart was the de-facto color reference but lived under core/theme (an unrelated location), and there was no central directory a designer could hand a new asset off to. Result: every new screen reinvented the typography stack from scratch (`fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.w900, fontSize: 28, letterSpacing: 2`) and the values drifted across screens — Profile shell uses `letterSpacing: 1.5`, Home hero uses `letterSpacing: 2`, Settings uses no letterSpacing. The typed `BrandTypography` constants give every callsite a single drift-free target
+- The README's "designer hand-off checklist" is the gate that prevents the same drift returning. Every brand asset addition now goes through `shared/brand/<category>/` first, then either `app/assets/` (if runtime-consumed) or stays in shared (if marketing-only), and updates either `BrandAssets`, the icon table, or the screenshots inventory in the README
+- The typography constants are deliberately conservative — 8 styles, not 30. Apple's Human Interface Guidelines and Material 3 both ship 13-15-step type ramps, but most apps use 6-8 of them. Shipping 8 keeps callsites short on the cognitive-load axis (everyone can name all 8) and keeps the surface area a designer needs to refresh small. Adding a 9th later is one constant; trimming a never-used one is also one constant
+- `BrandAssets` carries an explicit `logoMark = iconMaster` alias because the runtime in-app logo is the same bitmap as the App Store icon master. Two names for the same path lets callsites read naturally (`BrandAssets.logoMark` in the splash widget vs `BrandAssets.iconMaster` in the launcher icons table) without forcing a duplicate file
+
+#### Validation
+
+- `flutter analyze lib/shared/brand` → 0 issues across both new files
+- `BrandTypography` constants reference only `AppColors` constants that exist in `app/lib/core/theme/app_colors.dart` (foreground / mutedForeground) — no dangling references
+- `BrandAssets` paths all resolve to real files under `app/assets/` (verified by `ls app/assets/images/{home_hero,login_hero,store_hero,quiz_hero}.png` and `ls app/assets/icon/icon_{1024,512,foreground}.png`)
+- `shared/brand/` directory pre-existed but was empty; populated to match the inventory documented in the README
+
+#### Not yet done (tracked in TODO.md)
+
+- Migrate the working masters in `stitch/rivala_logo_variant_*.png` into the canonical paths under `shared/brand/logo/` once design selects the final variant. The working files stay in `stitch/` (gitignored) until that selection lands
+- The runtime callsites that currently hardcode `'assets/images/home_hero.png'` and similar strings still need a sweep pass to migrate to `BrandAssets` — out of scope for G.1 (the deliverable is the typed library scaffold, not the migration)
+- The screen callsites that inline `TextStyle(fontFamily: ...)` still need a sweep pass to migrate to `BrandTypography` — same scope reasoning
+- G.2 Native-speaker AR tone QA, G.3 store screenshots, G.4 feature graphic — all human / design-ops tasks tracked separately
+
 ### S70 Pass F.3 - 2026-04-26
 
 #### Added

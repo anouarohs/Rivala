@@ -60,6 +60,12 @@ class AnalyticsEvents {
   static const streakMultiplierBadgeTapped =
       'streak.multiplier_badge_tapped';
 
+  // ── Leaderboard ──────────────────────────────────────────────────────
+  static const leaderboardCountryWarOpened =
+      'leaderboard.country_war_opened';
+  static const leaderboardCountryDrilldownOpened =
+      'leaderboard.country_drilldown_opened';
+
   // ── Missions ─────────────────────────────────────────────────────────
   static const missionShootoutKicked = 'mission.shootout_kicked';
   static const missionWheelSpun = 'mission.wheel_spun';

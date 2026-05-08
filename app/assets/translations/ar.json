@@ -158,7 +158,13 @@
     "you": "أنت",
     "points_unit": "نقطة",
     "win_rate_abbr": "WR",
-    "picks_abbr": "توقع"
+    "picks_abbr": "توقع",
+    "country": {
+      "active_users": "{count} نشط",
+      "delta": "{delta} مقابل أمس",
+      "top_users": "أفضل المشجعين في {country}",
+      "empty": "لا توجد نقاط للدول بعد."
+    }
   },
   "disclaimer": {
     "tokens": "الكوينز هي عملة افتراضية وليس لها قيمة مالية حقيقية.",
@@ -176,7 +182,8 @@
     "tipsters_section": "أفضل المحللين",
     "rooms_section": "الغرف الساخنة",
     "country_war": "حرب الدول",
-    "weekly_ranking": "الترتيب الأسبوعي"
+    "weekly_ranking": "الترتيب الأسبوعي",
+    "country_war_live": "لايف 24س"
   },
   "auth": {
     "welcome": "مرحباً بك في ريفالا",

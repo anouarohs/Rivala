@@ -60,6 +60,7 @@
                  "tipsters_section":  "TOP TIPSTERS",
                  "rooms_section":  "SALONS CHAUDS",
                  "country_war":  "Guerre des Pays",
+                 "country_war_live":  "LIVE 24H",
                  "weekly_ranking":  "Classement Hebdo"
              },
     "auth":  {
@@ -252,7 +253,13 @@
                         "you":  "VOUS",
                         "points_unit":  "pts",
                         "win_rate_abbr":  "WR",
-                        "picks_abbr":  "picks"
+                        "picks_abbr":  "picks",
+                        "country":  {
+                                        "active_users":  "{count} actifs",
+                                        "delta":  "{delta} vs hier",
+                                        "top_users":  "Top fans en {country}",
+                                        "empty":  "Aucun point pays pour le moment."
+                                    }
                     },
     "missions":  {
                      "title":  "Objectifs",

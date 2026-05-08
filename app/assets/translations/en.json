@@ -54,6 +54,7 @@
         "tipsters_section": "TOP TIPSTERS",
         "rooms_section": "HOT ROOMS",
         "country_war": "COUNTRY WAR",
+        "country_war_live": "24H LIVE",
         "today": "Today",
         "tomorrow": "Tomorrow",
         "empty_matches_title": "No upcoming matches",
@@ -248,7 +249,13 @@
         "you": "YOU",
         "points_unit": "pts",
         "win_rate_abbr": "WR",
-        "picks_abbr": "picks"
+        "picks_abbr": "picks",
+        "country": {
+            "active_users": "{count} active",
+            "delta": "{delta} vs yesterday",
+            "top_users": "Top fans in {country}",
+            "empty": "No country points yet."
+        }
     },
     "missions": {
         "title": "Missions",

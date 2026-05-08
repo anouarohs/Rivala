@@ -4,6 +4,40 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S72 Pass 5 - 2026-05-08
+
+#### Added
+
+- `supabase/migrations/0057_country_war_live.sql` - Country War backend. Adds `mv_country_leaderboard_24h`, refresh RPC, country drilldown RPC, ranking indexes, and a 54-event analytics CHECK update.
+- `app/lib/core/models/country_war_entry.dart` - typed 24h country leaderboard model with ISO normalization, flag derivation, active-user counts, and legacy `points` fallback.
+- `app/test/country_war_entry_test.dart` - unit coverage for materialized-view rows and fallback rows.
+
+#### Changed
+
+- `app/lib/features/home/presentation/screens/home_screen.dart` now renders the Home Country War rail from the materialized 24h leaderboard, watches Supabase Realtime for leaderboard changes, highlights the signed-in user's country, and opens a working top-users drilldown bottom sheet.
+- `app/lib/core/analytics/analytics_events.dart` and `app/test/analytics_events_test.dart` now include `leaderboard.country_war_opened` and `leaderboard.country_drilldown_opened`, bringing the taxonomy to 54 events.
+- `app/assets/translations/{en,fr,ar}.json` gained 5 Country War leaves per locale; parity is now 455/455/455.
+
+#### Section 21 closing report
+
+- Scope: S72.5 landed a live Country War home surface backed by a 24h materialized leaderboard, Realtime refreshes, localized top-country drilldown, analytics, and model tests.
+- Files: 10 changed/created files in scope (1 migration, country model, Home screen, 3 locale files, analytics constants/test, country model test, changelog).
+- Quality gates:
+  - `kluster_code_review_auto` -> unavailable because kluster.ai trial ended; no findings printed and no agent_todo_list returned.
+  - `flutter analyze` from `C:\RivalaNoSpace\app` -> 0 issues.
+  - `flutter test` from `C:\RivalaNoSpace\app` -> 57/57 passed.
+  - `python scripts/copy_audit.py` -> clean, i18n 455/455/455.
+  - `python scripts/copy_audit.py --asometa` -> clean.
+- Veto check:
+  - Psi-19 Realtime: Country War refreshes from `leaderboard_snapshots` changes and falls back to the legacy snapshot aggregation if the new view is not deployed yet.
+  - Psi-08 RTL: Home rail and drilldown use directional padding/alignment; ranks, points, deltas, and active-user counts stay Latin numeric strings.
+  - Psi-21 Motion: this pass reuses existing Home list animation only; no blocking overlay or input-capturing motion was added.
+  - LAW-28: every visible Country War card opens a working localized drilldown and records analytics.
+  - LAW-33: Country War rail and drilldown interactions are in Dart constants and the server CHECK.
+- Deferred:
+  - Applying migration 0057 and scheduling `refresh_country_war_leaderboard_v1()` every 5 minutes waits on [HUMAN-C] Supabase staging/prod access.
+  - Country-rank push choreography for top-10 entry/exit is deferred to S75 notification choreography.
+
 ### S72 Pass 4 - 2026-05-08
 
 #### Added

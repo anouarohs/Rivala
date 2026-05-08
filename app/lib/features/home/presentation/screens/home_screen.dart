@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -5,8 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/analytics/analytics_events.dart';
+import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/chat_room.dart';
+import 'package:rivala/core/models/country_war_entry.dart';
 import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
@@ -27,12 +33,64 @@ import 'package:rivala/shared/widgets/arena_streak_banner.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/native_ad_card.dart';
 import 'package:rivala/shared/widgets/notification_permission_banner.dart';
+import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-final countryWarProvider =
-    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+final countryWarProvider = StreamProvider<List<CountryWarEntry>>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
+  final controller = StreamController<List<CountryWarEntry>>.broadcast();
 
+  Future<void> refresh() async {
+    try {
+      final entries = await _fetchCountryWarEntries(supabase);
+      if (!controller.isClosed) controller.add(entries);
+    } on Object {
+      if (!controller.isClosed) controller.add(const <CountryWarEntry>[]);
+    }
+  }
+
+  final channel = supabase
+      .channel('country_war:global')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'leaderboard_snapshots',
+        callback: (_) => unawaited(refresh()),
+      )
+      .subscribe();
+
+  unawaited(refresh());
+
+  ref.onDispose(() {
+    supabase.removeChannel(channel);
+    unawaited(controller.close());
+  });
+
+  return controller.stream;
+});
+
+Future<List<CountryWarEntry>> _fetchCountryWarEntries(
+  SupabaseClient supabase,
+) async {
+  try {
+    final response = await supabase
+        .from('mv_country_leaderboard_24h')
+        .select()
+        .order('rank', ascending: true)
+        .limit(5);
+
+    return (response as List<dynamic>)
+        .map((row) => CountryWarEntry.fromJson(row as Map<String, dynamic>))
+        .toList();
+  } on Object {
+    return _fetchLegacyCountryWarEntries(supabase);
+  }
+}
+
+Future<List<CountryWarEntry>> _fetchLegacyCountryWarEntries(
+  SupabaseClient supabase,
+) async {
   final response = await supabase.from('leaderboard_snapshots').select('''
         points,
         profiles!inner (
@@ -41,30 +99,113 @@ final countryWarProvider =
       ''').eq('scope', 'weekly').limit(200);
 
   final data = response as List<dynamic>;
-  final countryPoints = <String, double>{};
+  final countryPoints = <String, int>{};
+  final activeUsers = <String, int>{};
 
   for (final entry in data) {
-    final country = entry['profiles']['country_code'] as String?;
-    if (country == null) {
-      continue;
-    }
+    final row = entry as Map<String, dynamic>;
+    final profile = row['profiles'] as Map<String, dynamic>?;
+    final country = (profile?['country_code'] as String?)?.toUpperCase();
+    if (country == null || country.isEmpty) continue;
     countryPoints[country] =
-        (countryPoints[country] ?? 0) + (entry['points'] as num).toDouble();
+        (countryPoints[country] ?? 0) + ((row['points'] as num?) ?? 0).toInt();
+    activeUsers[country] = (activeUsers[country] ?? 0) + 1;
   }
 
   final sorted = countryPoints.entries.toList()
     ..sort((a, b) => b.value.compareTo(a.value));
 
   return sorted
+      .asMap()
+      .entries
       .map(
-        (entry) => <String, dynamic>{
-          'country_code': entry.key,
-          'points': entry.value.toInt(),
-        },
+        (entry) => CountryWarEntry(
+          rank: entry.key + 1,
+          countryCode: entry.value.key,
+          points24h: entry.value.value,
+          delta24h: 0,
+          activeUsers: activeUsers[entry.value.key] ?? 0,
+        ),
       )
       .take(5)
       .toList();
+}
+
+final countryWarTopUsersProvider =
+    FutureProvider.family<List<LeaderboardEntry>, String>((ref, countryCode) {
+  final supabase = ref.watch(supabaseClientProvider);
+  return _fetchCountryWarTopUsers(supabase, countryCode);
 });
+
+Future<List<LeaderboardEntry>> _fetchCountryWarTopUsers(
+  SupabaseClient supabase,
+  String countryCode,
+) async {
+  try {
+    final response = await supabase.rpc<List<dynamic>>(
+      'get_country_war_top_users_v1',
+      params: {
+        'p_country_code': countryCode,
+        'p_limit': 10,
+      },
+    );
+    return response
+        .cast<Object>()
+        .map(_leaderboardEntryFromCountryRow)
+        .toList();
+  } on Object {
+    final response = await supabase
+        .from('leaderboard_snapshots')
+        .select('''
+          rank,
+          points,
+          win_rate,
+          picks_count,
+          user_id,
+          profiles!inner (
+            username,
+            display_name,
+            avatar_url,
+            country_code,
+            role,
+            division
+          )
+        ''')
+        .eq('scope', 'weekly')
+        .eq('profiles.country_code', countryCode)
+        .order('rank', ascending: true)
+        .limit(10);
+
+    return (response as List<dynamic>)
+        .cast<Object>()
+        .map(_leaderboardEntryFromCountryRow)
+        .toList();
+  }
+}
+
+LeaderboardEntry _leaderboardEntryFromCountryRow(Object row) {
+  final json = row as Map<String, dynamic>;
+  final profile = json['profiles'] as Map<String, dynamic>?;
+  final merged = {
+    ...json,
+    if (profile != null) ...profile,
+  };
+  return LeaderboardEntry(
+    rank: (merged['rank'] as num?)?.toInt() ?? 0,
+    userId: merged['user_id'] as String? ?? '',
+    username: merged['username'] as String? ?? '',
+    displayName: merged['display_name'] as String? ??
+        merged['username'] as String? ??
+        '',
+    avatarUrl: merged['avatar_url'] as String?,
+    countryCode: merged['country_code'] as String?,
+    division: merged['division'] as String?,
+    role: merged['role'] as String?,
+    points: ((merged['points'] as num?) ?? 0).toDouble(),
+    winRate: ((merged['win_rate'] as num?) ?? 0).toDouble(),
+    picksCount: ((merged['picks_count'] as num?) ?? 0).toInt(),
+  );
+}
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -980,6 +1121,10 @@ class _CountryWarSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final warAsync = ref.watch(countryWarProvider);
+    final userCountry = (ref
+            .watch(currentUserProfileProvider)
+            .valueOrNull?['country_code'] as String?)
+        ?.toUpperCase();
 
     return warAsync.when(
       data: (countries) {
@@ -993,7 +1138,7 @@ class _CountryWarSection extends ConsumerWidget {
             SectionHeader(
               'home.country_war'.tr(),
               trailing: Text(
-                'home.weekly_ranking'.tr().toUpperCase(),
+                'home.country_war_live'.tr().toUpperCase(),
                 style: const TextStyle(
                   color: AppColors.mutedForeground,
                   fontSize: 10,
@@ -1006,13 +1151,18 @@ class _CountryWarSection extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: GestureDetector(
-                onTap: () => context.push('/global-activity'),
+                onTap: () {
+                  ref.read(analyticsServiceProvider).track(
+                        AnalyticsEvents.leaderboardCountryWarOpened,
+                      );
+                  context.push('/global-activity');
+                },
                 child: const ArenaMapWidget(),
               ),
             ),
             const SizedBox(height: 20),
             SizedBox(
-              height: 90,
+              height: 124,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1020,7 +1170,12 @@ class _CountryWarSection extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   return _CountryWarItem(
                     country: countries[index],
-                    rank: index + 1,
+                    isUserCountry: countries[index].countryCode == userCountry,
+                    onTap: () => _openCountryDrilldown(
+                      context,
+                      ref,
+                      countries[index],
+                    ),
                   );
                 },
               ),
@@ -1033,121 +1188,208 @@ class _CountryWarSection extends ConsumerWidget {
       error: (_, __) => const SizedBox.shrink(),
     );
   }
+
+  void _openCountryDrilldown(
+    BuildContext context,
+    WidgetRef ref,
+    CountryWarEntry country,
+  ) {
+    ref.read(analyticsServiceProvider).track(
+      AnalyticsEvents.leaderboardCountryDrilldownOpened,
+      props: {
+        'country_code': country.countryCode,
+        'rank': country.rank,
+      },
+    );
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (_) => _CountryWarDrilldown(country: country),
+    );
+  }
 }
 
 class _CountryWarItem extends StatelessWidget {
   const _CountryWarItem({
     required this.country,
-    required this.rank,
+    required this.isUserCountry,
+    required this.onTap,
   });
 
-  final Map<String, dynamic> country;
-  final int rank;
+  final CountryWarEntry country;
+  final bool isUserCountry;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final code = country['country_code'] as String;
-    final points = country['points'] as int;
-    final flag = _getEmojiFlag(code);
-    final isLeader = rank == 1;
+    final code = country.countryCode;
+    final points = country.points24h;
+    final isLeader = country.rank == 1;
 
-    return Container(
-      width: 160,
-      margin: const EdgeInsets.only(right: 12),
-      child: ArenaCard(
-        level: ArenaCardLevel.subtle,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        borderColor: isLeader
-            ? AppColors.primary.withValues(alpha: 0.5)
-            : AppColors.surfaceHover,
-        glowColor: isLeader ? AppColors.primary.withValues(alpha: 0.05) : null,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Row(
-              children: [
-                Text(flag, style: const TextStyle(fontSize: 22)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _getCountryName(code).toUpperCase(),
-                        style: const TextStyle(
-                          color: AppColors.foreground,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'SpaceGrotesk',
-                          letterSpacing: 0.5,
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 12),
+      child: SizedBox(
+        width: 172,
+        child: ArenaCard(
+          level: ArenaCardLevel.subtle,
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+          onTap: onTap,
+          borderColor: isUserCountry
+              ? AppColors.warning.withValues(alpha: 0.65)
+              : isLeader
+                  ? AppColors.primary.withValues(alpha: 0.5)
+                  : AppColors.surfaceHover,
+          glowColor: isUserCountry
+              ? AppColors.warning.withValues(alpha: 0.08)
+              : isLeader
+                  ? AppColors.primary.withValues(alpha: 0.05)
+                  : null,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                children: [
+                  Text(country.flag, style: const TextStyle(fontSize: 22)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _countryNameForCode(code).toUpperCase(),
+                          style: const TextStyle(
+                            color: AppColors.foreground,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'SpaceGrotesk',
+                            letterSpacing: 0.5,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        '${_formatSpaced(points)} pts',
-                        style: TextStyle(
-                          color: isLeader
-                              ? AppColors.primary
-                              : AppColors.mutedForeground,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'JetBrainsMono',
+                        Text(
+                          '${_formatSpaced(points)} pts',
+                          style: TextStyle(
+                            color: isLeader
+                                ? AppColors.primary
+                                : AppColors.mutedForeground,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'JetBrainsMono',
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  '#$rank',
-                  style: const TextStyle(
-                    color: Colors.white24,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'JetBrainsMono',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Stack(
-              children: [
-                Container(
-                  height: 3,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                Container(
-                  height: 3,
-                  width: (points / 20000).clamp(0.1, 1.0) * 130,
-                  decoration: BoxDecoration(
-                    color: isLeader
-                        ? AppColors.primary
-                        : AppColors.mutedForeground.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2),
-                    boxShadow: isLeader
-                        ? [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.3),
-                              blurRadius: 4,
-                            ),
-                          ]
-                        : null,
-                  ),
-                ).animate().scaleX(
-                      begin: 0,
-                      duration: 1.seconds,
-                      curve: Curves.easeOutCubic,
+                        Text(
+                          'leaderboard.country.active_users'.tr(
+                            namedArgs: {
+                              'count': country.activeUsers.toString(),
+                            },
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.mutedForeground,
+                            fontSize: 8,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
-              ],
-            ),
-          ],
+                  ),
+                  Text(
+                    '#${country.rank}',
+                    style: const TextStyle(
+                      color: Colors.white24,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      fontFamily: 'JetBrainsMono',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    country.isRising
+                        ? Icons.trending_up_rounded
+                        : Icons.trending_flat_rounded,
+                    color: country.isRising
+                        ? AppColors.profit
+                        : AppColors.mutedForeground,
+                    size: 12,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'leaderboard.country.delta'.tr(
+                        namedArgs: {
+                          'delta': _formatSigned(country.delta24h),
+                        },
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.mutedForeground,
+                        fontSize: 8,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 7),
+              Stack(
+                children: [
+                  Container(
+                    height: 3,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  Container(
+                    height: 3,
+                    width: (points / 20000).clamp(0.1, 1.0) * 138,
+                    decoration: BoxDecoration(
+                      color: isLeader
+                          ? AppColors.primary
+                          : AppColors.mutedForeground.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2),
+                      boxShadow: isLeader
+                          ? [
+                              BoxShadow(
+                                color: AppColors.primary.withValues(alpha: 0.3),
+                                blurRadius: 4,
+                              ),
+                            ]
+                          : null,
+                    ),
+                  ).animate().scaleX(
+                        begin: 0,
+                        duration: 1.seconds,
+                        curve: Curves.easeOutCubic,
+                      ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  String _formatSigned(int value) {
+    if (value > 0) return '+${_formatSpaced(value)}';
+    if (value < 0) return '-${_formatSpaced(value.abs())}';
+    return '0';
   }
 
   String _formatSpaced(int value) {
@@ -1156,33 +1398,162 @@ class _CountryWarItem extends StatelessWidget {
           (match) => '${match[1]} ',
         );
   }
+}
 
-  String _getEmojiFlag(String code) {
-    return code.toUpperCase().replaceAllMapped(
-          RegExp('[A-Z]'),
-          (match) =>
-              String.fromCharCode(match.group(0)!.codeUnitAt(0) + 127397),
-        );
+String _countryNameForCode(String code) {
+  final names = <String, String>{
+    'MA': 'Morocco',
+    'DZ': 'Algeria',
+    'FR': 'France',
+    'TN': 'Tunisia',
+    'SA': 'Saudi Arabia',
+    'EG': 'Egypt',
+    'QA': 'Qatar',
+    'GB': 'England',
+    'ES': 'Spain',
+    'DE': 'Germany',
+    'IT': 'Italy',
+    'PT': 'Portugal',
+    'BR': 'Brazil',
+    'AR': 'Argentina',
+  };
+  return names[code.toUpperCase()] ?? code.toUpperCase();
+}
+
+class _CountryWarDrilldown extends ConsumerWidget {
+  const _CountryWarDrilldown({required this.country});
+
+  final CountryWarEntry country;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final usersAsync =
+        ref.watch(countryWarTopUsersProvider(country.countryCode));
+    final countryName = _countryNameForCode(country.countryCode);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 18, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(country.flag, style: const TextStyle(fontSize: 28)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'leaderboard.country.top_users'.tr(
+                      namedArgs: {'country': countryName},
+                    ),
+                    style: const TextStyle(
+                      color: AppColors.foreground,
+                      fontFamily: 'SpaceGrotesk',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            usersAsync.when(
+              data: (users) {
+                if (users.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Text(
+                      'leaderboard.country.empty'.tr(),
+                      style: const TextStyle(
+                        color: AppColors.mutedForeground,
+                      ),
+                    ),
+                  );
+                }
+                return ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 360),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: users.length,
+                    separatorBuilder: (_, __) => Divider(
+                      color: Colors.white.withValues(alpha: 0.06),
+                    ),
+                    itemBuilder: (context, index) {
+                      final user = users[index];
+                      return _CountryUserRow(entry: user);
+                    },
+                  ),
+                );
+              },
+              loading: () => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
+                ),
+              ),
+              error: (_, __) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Text(
+                  'common.connection_error'.tr(),
+                  style: const TextStyle(color: AppColors.mutedForeground),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
+}
 
-  String _getCountryName(String code) {
-    final names = <String, String>{
-      'MA': 'Morocco',
-      'DZ': 'Algeria',
-      'FR': 'France',
-      'TN': 'Tunisia',
-      'SA': 'Saudi Arabia',
-      'EG': 'Egypt',
-      'QA': 'Qatar',
-      'GB': 'England',
-      'ES': 'Spain',
-      'DE': 'Germany',
-      'IT': 'Italy',
-      'PT': 'Portugal',
-      'BR': 'Brazil',
-      'AR': 'Argentina',
-    };
-    return names[code.toUpperCase()] ?? code.toUpperCase();
+class _CountryUserRow extends StatelessWidget {
+  const _CountryUserRow({required this.entry});
+
+  final LeaderboardEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 34,
+          child: Text(
+            '#${entry.rank}',
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontFamily: 'JetBrainsMono',
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+        RivalaAvatar(
+          avatarUrl: entry.avatarUrl,
+          avatarId: entry.avatarId,
+          size: 34,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            entry.displayName.isEmpty ? entry.username : entry.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.foreground,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        Text(
+          entry.points.toStringAsFixed(0),
+          style: const TextStyle(
+            color: AppColors.warning,
+            fontFamily: 'JetBrainsMono',
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
+    );
   }
 }
 

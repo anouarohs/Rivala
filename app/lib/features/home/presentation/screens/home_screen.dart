@@ -19,6 +19,7 @@ import 'package:rivala/features/stands/data/stand_repository.dart';
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart';
+import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_map_widget.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -347,6 +348,8 @@ class _RivalaAppBar extends ConsumerWidget {
               ),
               const Spacer(),
               _CoinBalanceChip(balance: balance),
+              const SizedBox(width: 6),
+              const StreakMultiplierBadge(dense: true),
               const SizedBox(width: 6),
               _NotificationBellButton(
                 unreadCount: unreadCount,

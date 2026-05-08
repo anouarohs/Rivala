@@ -56,6 +56,10 @@ class AnalyticsEvents {
   static const boostReactionAwarded = 'boost.reaction_awarded';
   static const boostPosition = 'boost.position';
 
+  // ── Streaks ──────────────────────────────────────────────────────────
+  static const streakMultiplierBadgeTapped =
+      'streak.multiplier_badge_tapped';
+
   // ── Missions ─────────────────────────────────────────────────────────
   static const missionShootoutKicked = 'mission.shootout_kicked';
   static const missionWheelSpun = 'mission.wheel_spun';

@@ -101,7 +101,7 @@ Deno.serve(async (req: Request) => {
       const payoutCoins = isWin ? potentialPayout : 0;
       const xpReward = (isWin ? 25 : 5) * xpMultiplier; // WC2026 multiplier applied
 
-      const { error: rpcError } = await adminClient.rpc(
+      const { data: settlementResult, error: rpcError } = await adminClient.rpc(
         "settle_prediction_v3",
         {
           p_prediction_id: pred.id,
@@ -111,6 +111,12 @@ Deno.serve(async (req: Request) => {
           p_xp_reward: xpReward,
         },
       );
+      const settlement = (settlementResult ?? {}) as {
+        total_payout_coins?: number;
+        bonus_coins?: number;
+        multiplier?: number;
+      };
+      const creditedCoins = settlement.total_payout_coins ?? payoutCoins;
 
       // -- UPDATE RECENT FORM --
       try {
@@ -140,13 +146,13 @@ Deno.serve(async (req: Request) => {
         const titleEn = isWin ? "Pick Won! 🏆" : "Pick Settled";
 
         const bodyFr = isWin
-          ? `Félicitations ! Tu as gagné ${payoutCoins} coins.`
+          ? `Félicitations ! Tu as gagné ${creditedCoins} coins.`
           : `Dommage ! Rivala Protect t'a remboursé 10% de ton défi.`;
         const bodyAr = isWin
-          ? `مبروك! لقد ربحت ${payoutCoins} كوينز.`
+          ? `مبروك! لقد ربحت ${creditedCoins} كوينز.`
           : `حظ أوفر! حماية ريفالا استردت لك 10% من تحديك.`;
         const bodyEn = isWin
-          ? `Congrats! You won ${payoutCoins} coins.`
+          ? `Congrats! You won ${creditedCoins} coins.`
           : `Better luck next time! Rivala Protect refunded 10% of your challenge.`;
 
         await adminClient.functions.invoke("send-push-notification", {
@@ -173,6 +179,9 @@ Deno.serve(async (req: Request) => {
         prediction_id: pred.id,
         status,
         win: isWin,
+        credited_coins: creditedCoins,
+        streak_bonus_coins: settlement.bonus_coins ?? 0,
+        streak_multiplier: settlement.multiplier ?? 1,
         error: rpcError?.message,
       });
     }

@@ -10,6 +10,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/store/presentation/widgets/booster_selector.dart';
+import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
 
@@ -391,7 +392,7 @@ class _SheetHeader extends StatelessWidget {
             ),
           ),
           // Coin wallet balance (live)
-          _CoinBadge(),
+          _CoinBadge(match: match),
         ],
       ),
     );
@@ -399,34 +400,55 @@ class _SheetHeader extends StatelessWidget {
 }
 
 class _CoinBadge extends ConsumerWidget {
+  const _CoinBadge({required this.match});
+
+  final RivalaMatch match;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final balanceAsync = ref.watch(watchCoinBalanceProvider);
     final balance = balanceAsync.valueOrNull ?? 0;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.toll_outlined,
-              color: AppColors.primary, size: 14,),
-          const SizedBox(width: 4),
-          Text(
-            '$balance',
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        StreakMultiplierBadge(
+          dense: true,
+          matchHomeTeamName: match.homeTeamName,
+          matchAwayTeamName: match.awayTeamName,
+        ),
+        const SizedBox(width: 6),
+        Container(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 10,
+            vertical: 5,
           ),
-        ],
-      ),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.toll_outlined,
+                color: AppColors.primary,
+                size: 14,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '$balance',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

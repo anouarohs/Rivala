@@ -447,7 +447,17 @@
     "streak":  {
                    "current":  "🔥 {days} jours de streak !",
                    "bonus_today":  "+{amount} bonus si tu joues aujourd\u0027hui",
-                   "progress":  "{current}/{target} pour le badge"
+                   "progress":  "{current}/{target} pour le badge",
+                   "multiplier":  {
+                                      "label":  "x{multiplier}",
+                                      "tooltip":  "Boost actif : {sources}. Applique aux gains des picks gagnants.",
+                                      "combined":  "Multiplicateur combine : x{multiplier} (cap x2.5).",
+                                      "source_login_7":  "streak login 7 jours",
+                                      "source_login_30":  "streak login 30 jours",
+                                      "source_login_100":  "streak login 100 jours",
+                                      "source_quiz_7":  "streak quiz 7 jours",
+                                      "source_wc_morocco":  "match Maroc WC"
+                                  }
                },
     "arena":  {
                   "nav_label":  "ARÈNE",

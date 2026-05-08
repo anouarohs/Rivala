@@ -4,6 +4,43 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S72 Pass 4 - 2026-05-08
+
+#### Added
+
+- `supabase/migrations/0056_streak_multipliers.sql` - streak multiplier backend. Adds `streak_multipliers_log`, `calculate_streak_multiplier_v1`, `apply_streak_bonus_v1`, and replaces `settle_prediction_v3` so winning prediction payouts can receive additive streak bonuses capped at x2.5.
+- `app/lib/core/models/streak_multiplier.dart` - shared multiplier calculator for the Flutter surfaces, matching the server tiers: login 7/30/100, quiz 7, and WC2026 Morocco match boost.
+- `app/lib/shared/dopamine/streak_multiplier_badge.dart` - tappable multiplier badge with localized explanation, Latin multiplier text, working snackbar feedback, and `streak.multiplier_badge_tapped` analytics.
+- `app/test/streak_multiplier_model_test.dart` - unit coverage for login tier precedence, additive cap behavior, and inactive states.
+
+#### Changed
+
+- `supabase/functions/settle-predictions/index.ts` now reads the settlement RPC payload and reports credited coins, streak bonus coins, and multiplier in the settlement result list. Push copy uses the credited coin total after server-side multiplier application.
+- `app/lib/features/home/presentation/screens/home_screen.dart`, `app/lib/features/profile/presentation/screens/profile_screen.dart`, and `app/lib/features/predict/presentation/widgets/prediction_sheet.dart` now show the streak multiplier badge in the coin/status area when a multiplier is active.
+- `app/lib/core/providers/supabase_provider.dart` now returns feature flag JSON values with `.toString()` so jsonb booleans/numbers and legacy jsonb strings are both safe for existing callers.
+- `app/lib/core/analytics/analytics_events.dart` and `app/test/analytics_events_test.dart` now include the streak multiplier tap event, bringing the taxonomy to 52 events.
+- `app/assets/translations/{en,fr,ar}.json` gained 8 multiplier leaves per locale; parity is now 450/450/450.
+
+#### Section 21 closing report
+
+- Scope: S72.4 landed visible streak multipliers and server-side reward application for winning prediction payouts, with an append-only multiplier log, working badge surfaces, i18n, analytics, and tests.
+- Files: 15 changed/created files in scope (1 migration, settlement Edge Function, streak model, badge widget, 3 UI surfaces, Supabase provider hardening, 3 locale files, analytics constants/test, streak model test, changelog).
+- Quality gates:
+  - `kluster_code_review_auto` -> unavailable because kluster.ai trial ended; no findings printed and no agent_todo_list returned.
+  - `flutter analyze` from `C:\Users\Anouar Ohsain\Rivala\app` -> 0 issues.
+  - `flutter test` from `C:\RivalaNoSpace\app` -> 55/55 passed.
+  - `python scripts/copy_audit.py` -> clean, i18n 450/450/450.
+  - `python scripts/copy_audit.py --asometa` -> clean.
+- Veto check:
+  - Psi-23 Coin/RPC Safety: multiplier application is inside `settle_prediction_v3`, winner-only, idempotent behind the pending-status guard, logs to `streak_multipliers_log`, and records bonus coins as `coin_transactions(reason='streak_bonus')`.
+  - Psi-08 RTL: badge uses directional padding; multiplier text is forced LTR so `x1.2` and coin numbers remain Latin.
+  - Psi-21 Motion: no blocking animation added; the badge is a compact working control, not decorative chrome.
+  - LAW-28: badge is hidden when inactive; when visible, tap opens localized explanation and records analytics.
+  - LAW-33: streak multiplier interaction is in Dart constants and the server CHECK.
+- Deferred:
+  - WC2026 Morocco detection currently keys off localized team names. A canonical national-team id map can replace it when [HUMAN-D] production API-Football data is available.
+  - Applying migration 0056 to staging/prod waits on [HUMAN-C] Supabase access.
+
 ### S72 Pass 3 - 2026-05-08
 
 #### Added

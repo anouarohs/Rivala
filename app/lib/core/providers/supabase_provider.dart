@@ -125,7 +125,7 @@ final featureFlagProvider =
         .select('value')
         .eq('key', key)
         .maybeSingle();
-    return response?['value'] as String?;
+    return response?['value']?.toString();
   } on Object catch (error) {
     if (kDebugMode) {
       debugPrint('⚠️ [FLAGS] Error fetching flag $key: $error');

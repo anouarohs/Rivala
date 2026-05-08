@@ -12,6 +12,7 @@ import 'package:rivala/features/auth/data/auth_repository.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
 import 'package:rivala/features/profile/presentation/widgets/referral_card.dart';
+import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
@@ -76,6 +77,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
                         _UHDStatsGrid(profile: profile),
+                        if (isOwnProfile) ...[
+                          const SizedBox(height: 10),
+                          const Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: StreakMultiplierBadge(),
+                          ),
+                        ],
                         const SizedBox(height: 16),
                         _DivisionProgressPanel(profile: profile),
                         const SizedBox(height: 16),

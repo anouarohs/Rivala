@@ -431,7 +431,17 @@
   "streak": {
     "current": "🔥 {days} أيام من السلسلة!",
     "bonus_today": "+{amount} بونص إذا لعبت اليوم",
-    "progress": "{current}/{target} للحصول على الشارة"
+    "progress": "{current}/{target} للحصول على الشارة",
+    "multiplier": {
+      "label": "x{multiplier}",
+      "tooltip": "تعزيز نشط: {sources}. يطبق على مكافآت التوقعات الرابحة.",
+      "combined": "المضاعف المجمع: x{multiplier} (الحد x2.5).",
+      "source_login_7": "سلسلة دخول 7 أيام",
+      "source_login_30": "سلسلة دخول 30 يوم",
+      "source_login_100": "سلسلة دخول 100 يوم",
+      "source_quiz_7": "سلسلة كويز 7 أيام",
+      "source_wc_morocco": "مباراة المغرب في كأس العالم"
+    }
   },
   "wheel": {
     "title": "عجلة المنافس",

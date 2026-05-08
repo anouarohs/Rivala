@@ -443,7 +443,17 @@
     "streak": {
         "current": "🔥 {days}-day streak!",
         "bonus_today": "+{amount} bonus if you play today",
-        "progress": "{current}/{target} for the badge"
+        "progress": "{current}/{target} for the badge",
+        "multiplier": {
+            "label": "x{multiplier}",
+            "tooltip": "Active boost: {sources}. Applied to winning pick rewards.",
+            "combined": "Combined multiplier: x{multiplier} (cap x2.5).",
+            "source_login_7": "7-day login streak",
+            "source_login_30": "30-day login streak",
+            "source_login_100": "100-day login streak",
+            "source_quiz_7": "7-day quiz streak",
+            "source_wc_morocco": "Morocco WC match"
+        }
     },
     "quizzes": {
         "empty": "No quizzes available right now.",

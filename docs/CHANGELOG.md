@@ -4,6 +4,48 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S72 Pass 7 - 2026-05-08
+
+#### Section 21 cumulative closing report
+
+- Scope: S72 Dopamine Layer is closed end-to-end: Design v10 ingestion, shared dopamine utilities, paid chat pins, goal-cam choreography, reaction boosts, streak multipliers, live Country War, and surprise coin drops all landed as separate commits.
+- Commits:
+  - `b973ad7` - S72.0 design v10 audit + dopamine scaffold.
+  - `5dc79cb` - S72.1 paid chat message pins with coin RPC.
+  - `b7b7dc0` - S72.2 goal-cam choreography and match presence.
+  - `3569280` - S72.3 live reaction boost coin awards.
+  - `87743d0` - S72.4 streak multipliers on win rewards.
+  - `7f81770` - S72.5 live Country War leaderboard.
+  - `c8861c3` - S72.6 surprise coin drops.
+- Cumulative deliverables:
+  - `app/lib/shared/dopamine/` now contains reusable haptic, confetti, counter tween, glow pulse, and follow-on dopamine surfaces.
+  - Migrations 0053-0058 add pins, goal presence/broadcasting, reaction boosts, streak multipliers, Country War, coin drops, and analytics CHECK expansion to 57 events.
+  - Edge Functions added: `match-goal-broadcast`, `award-reaction-boost`, and `coin-drop-broadcast`.
+  - New/high-signal Flutter surfaces include pin sheet, pinned strip, goal overlay, reaction boost banner, streak multiplier badge, Country War hero/drilldown, and coin drop banner.
+  - i18n parity reached 460/460/460 leaves across EN/FR/AR.
+  - Test suite grew to 61 passing tests, covering analytics taxonomy, pins, goal choreography, reaction boosts, streak multipliers, Country War, coin drops, IAP exceptions, i18n parity, and widget smoke.
+- Final S72 quality gates:
+  - `kluster_code_review_auto` -> unavailable because kluster.ai trial ended; no findings printed and no agent_todo_list returned across S72.7.
+  - `flutter analyze` from `C:\RivalaNoSpace\app` -> 0 issues.
+  - `flutter test` from `C:\RivalaNoSpace\app` -> 61/61 passed.
+  - `python scripts/copy_audit.py` -> clean, i18n 460/460/460.
+  - `python scripts/copy_audit.py --asometa` -> clean.
+- S72 veto summary:
+  - Psi-23 Coin/RPC Safety: every coin debit/credit introduced in S72 is server-side, ledger-backed, idempotency/race guarded, and blocked from direct client DML.
+  - Psi-19 Realtime: pins, goal events, boosts, Country War, and coin drops all refresh from Supabase runtime state instead of prototype/mock state.
+  - Psi-08 RTL: new visible surfaces use directional layout and keep sports/coin numerics Latin.
+  - Psi-21 Motion: dopamine effects are bounded, reusable, and do not block core chat/prediction input.
+  - LAW-28: visible controls are wired; future notification buttons remain hidden until S75 can actually notify.
+  - LAW-33: every S72 dopamine surface added analytics constants and server CHECK coverage.
+- HUMAN ACTIONS:
+  - [HUMAN-C] Supabase staging/prod access is required to apply migrations 0053-0058, deploy S72 Edge Functions, and schedule refresh/cron jobs. Impact if unresolved: S72 client code compiles, but paid pins/goal push fanout/boosts/Country War optimized view/coin drops cannot operate in production.
+  - [HUMAN-J] FCM production credentials are required for goal and future coin-drop push fanout. Impact if unresolved: foreground UX works where data exists, but background push choreography remains inactive.
+  - [HUMAN-D] API-Football production key remains required for live match/event fidelity. Impact if unresolved: goal and match-room timing depends on seed/staging data only.
+- Deferred to next sprints:
+  - S75 owns push templates and smart batching for goal/coin-drop/pin-expiring notifications.
+  - S74 owns deeper match detail polish: ticker, lineups, live stats, prediction visualization, embedded chat.
+  - S78 owns deployment verification, store readiness, and human-run device/screenshot gates.
+
 ### S72 Pass 6 - 2026-05-08
 
 #### Added

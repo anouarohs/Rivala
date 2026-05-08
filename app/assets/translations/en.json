@@ -361,6 +361,12 @@
             "purchase_failed_insufficient": "Not enough coins for this pin.",
             "purchase_failed_full": "This pin tier is full. Try again soon.",
             "purchase_failed_race": "Already pinned by someone else. Your coins are safe."
+        },
+        "boost": {
+            "banner_title": "+{coins} coins to the first reactor",
+            "banner_subtitle": "Next {max} reactions earn +{coins} coins.",
+            "toast_first": "First! +{coins} coins",
+            "toast_awarded": "+{coins} coins"
         }
     },
     "store": {

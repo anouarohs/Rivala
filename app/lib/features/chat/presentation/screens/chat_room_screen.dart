@@ -19,10 +19,12 @@ import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/chat/presentation/widgets/emoji_rain_effect.dart';
 import 'package:rivala/features/chat/presentation/widgets/pin_message_sheet.dart';
 import 'package:rivala/features/chat/presentation/widgets/pinned_messages_strip.dart';
+import 'package:rivala/features/chat/presentation/widgets/reaction_boost_banner.dart';
 import 'package:rivala/features/chat/presentation/widgets/shared_content_bubble.dart';
 import 'package:rivala/features/chat/presentation/widgets/voice_room_action.dart';
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -104,6 +106,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     final activePins =
         ref.watch(activePinsProvider(room.id)).valueOrNull ??
             const <PinnedChatMessage>[];
+    final activeReactionBoost =
+        ref.watch(activeReactionBoostProvider(room.id)).valueOrNull;
     final currentUserId = ref.read(currentUserProvider)?.id;
 
     ref.listen<ChatRoomState>(
@@ -150,6 +154,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
               _showPinnedMessage(pin);
             },
           ),
+
+          if (activeReactionBoost != null)
+            ReactionBoostBanner(boost: activeReactionBoost),
 
           // Message list
           Expanded(
@@ -763,9 +770,67 @@ class _MessageBubble extends ConsumerWidget {
                 reaction: reaction,
                 currentlyReacted: alreadyReacted,
               );
+          if (!context.mounted) return;
+          if (!alreadyReacted) {
+            await _maybeAwardReactionBoost(context, ref, reaction);
+          }
         },
       ),
     );
+  }
+
+  Future<void> _maybeAwardReactionBoost(
+    BuildContext context,
+    WidgetRef ref,
+    String reaction,
+  ) async {
+    try {
+      final result = await ref.read(chatRepositoryProvider).awardReactionBoost(
+            roomId: roomId,
+            messageId: message.id,
+            messageCreatedAt: message.createdAt,
+            reaction: reaction,
+          );
+      if (!result.awarded || !context.mounted) return;
+
+      ref.read(analyticsServiceProvider).track(
+        AnalyticsEvents.boostReactionAwarded,
+        props: {
+          'room_id': roomId,
+          'message_id': message.id,
+          'coins': result.coinsAwarded,
+          'position': result.position,
+        },
+      );
+      ref.read(analyticsServiceProvider).track(
+        AnalyticsEvents.boostPosition,
+        props: {
+          'room_id': roomId,
+          'position_bucket': result.positionBucket,
+        },
+      );
+      FloatingRewardOverlay.show(
+        context,
+        amount: result.coinsAwarded,
+        type: RewardType.coins,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            (result.position == 1
+                    ? 'chat.boost.toast_first'
+                    : 'chat.boost.toast_awarded')
+                .tr(
+              namedArgs: {'coins': result.coinsAwarded.toString()},
+            ),
+          ),
+          backgroundColor: AppColors.surface3,
+        ),
+      );
+    } on Object {
+      // Boosts are opportunistic. If the function is down or the race is lost,
+      // the reaction itself should still feel successful.
+    }
   }
 
   Future<void> _showPinSheet(BuildContext context, WidgetRef ref) async {

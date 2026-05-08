@@ -365,7 +365,13 @@
                               "purchase_failed_insufficient":  "Pas assez de coins pour ce pin.",
                               "purchase_failed_full":  "Ce tier de pin est plein. Réessaie bientôt.",
                               "purchase_failed_race":  "Déjà épinglé par quelqu'un. Tes coins restent intacts."
-                          }
+                          },
+                 "boost":  {
+                               "banner_title":  "+{coins} coins au premier reacteur",
+                               "banner_subtitle":  "Les {max} prochaines reactions gagnent +{coins} coins.",
+                               "toast_first":  "Premier ! +{coins} coins",
+                               "toast_awarded":  "+{coins} coins"
+                           }
              },
     "store":  {
                   "title":  "BOUTIQUE RIVALA",

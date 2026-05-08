@@ -4,6 +4,45 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S72 Pass 3 - 2026-05-08
+
+#### Added
+
+- `supabase/migrations/0055_reaction_boosts.sql` - live reaction boost backend. Adds active boost rows, immutable award ledger, `v_active_reaction_boosts`, `award_reaction_boost_v1`, `coin_tx_reason='reaction_boost'`, fire reaction support, a 24h user cap, and a 51-event analytics CHECK update.
+- `supabase/functions/award-reaction-boost/index.ts` - authenticated Edge Function that verifies the user actually reacted, finds the active room boost, and delegates award/race/cap handling to the transactional RPC.
+- `app/lib/core/models/reaction_boost.dart` - typed active boost and award result models, including analytics position buckets (`1`, `2-10`, `11-50`).
+- `app/lib/features/chat/presentation/widgets/reaction_boost_banner.dart` - RTL-safe live pulse banner above chat when a boost is active, using `GlowPulse` and localized reward copy.
+- `app/test/reaction_boost_model_test.dart` - pure unit coverage for active boost parsing, declined award reasons, and analytics position buckets.
+
+#### Changed
+
+- `app/lib/features/chat/data/chat_repository.dart` now exposes active reaction boost reads/streams and `awardReactionBoost(...)`.
+- `app/lib/features/chat/presentation/screens/chat_room_screen.dart` now renders the boost banner and, after a new reaction, attempts the award path without breaking the reaction UX if the boost is already full or inactive.
+- `app/lib/core/models/chat_message.dart` now includes the `fire` reaction in the fixed reaction contract.
+- `app/lib/core/analytics/analytics_events.dart` and `app/test/analytics_events_test.dart` now include `boost.reaction_awarded` and `boost.position`, bringing the taxonomy to 51 events.
+- `app/assets/translations/{en,fr,ar}.json` gained 4 boost leaves per locale; parity is now 442/442/442.
+
+#### Section 21 closing report
+
+- Scope: S72.3 landed admin-triggerable live reaction boosts for chat rooms, including server-side coin awards, realtime boost visibility, localized foreground feedback, analytics, and model tests.
+- Files: 14 changed/created files in scope (1 migration, 1 Edge Function, 1 model, repository, chat screen, boost banner, 3 locale files, analytics constants/test, reaction boost test, changelog).
+- Quality gates:
+  - `kluster_code_review_auto` -> unavailable because kluster.ai trial ended; no findings printed and no agent_todo_list returned.
+  - `flutter analyze` from `C:\Users\Anouar Ohsain\Rivala\app` -> 0 issues.
+  - `flutter test` from `C:\RivalaNoSpace\app` -> 52/52 passed.
+  - `python scripts/copy_audit.py` -> clean, i18n 442/442/442.
+  - `python scripts/copy_audit.py --asometa` -> clean.
+- Veto check:
+  - Psi-23 Coin/RPC Safety: coin awards are server-side only, the boost row is locked, awards are idempotent by unique keys, the user has a 200-coin/24h cap, and direct client insert/update/delete on boost ledgers is revoked.
+  - Psi-19 Realtime: the UI watches active boost state over Supabase Realtime and falls back to a repository refresh on table changes.
+  - Psi-08 RTL: boost banner uses directional padding and neutral layout; coin amounts remain Latin numeric strings.
+  - Psi-21 Motion: live pulse is decorative, bounded to the banner subtree, and does not block chat input.
+  - LAW-33: boost award and position bucket events are in Dart constants and the server CHECK.
+- Deferred:
+  - Admin creation UI/Retool orchestration for `reaction_boosts` is intentionally deferred; S72.3 ships the runtime path and secure backend contract.
+  - Scheduled coin-drop surprise remains S72.6; this pass handles manually activated reaction rushes only.
+  - `award-reaction-boost` needs deployment after [HUMAN-C] staging/prod Supabase access is available.
+
 ### S72 Pass 2 - 2026-05-08
 
 #### Added

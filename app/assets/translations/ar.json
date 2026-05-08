@@ -349,6 +349,12 @@
       "purchase_failed_insufficient": "ليست لديك كوينز كافية لهذا التثبيت.",
       "purchase_failed_full": "هذا المستوى ممتلئ. حاول قريبا.",
       "purchase_failed_race": "تم تثبيتها من طرف شخص آخر. كوينزك بأمان."
+    },
+    "boost": {
+      "banner_title": "+{coins} كوينز لأول تفاعل",
+      "banner_subtitle": "أول {max} تفاعلات تربح +{coins} كوينز.",
+      "toast_first": "الأول! +{coins} كوينز",
+      "toast_awarded": "+{coins} كوينز"
     }
   },
   "store": {

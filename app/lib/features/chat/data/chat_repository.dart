@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/models/chat_message_pin.dart';
 import 'package:rivala/core/models/chat_room.dart';
+import 'package:rivala/core/models/reaction_boost.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -357,6 +358,84 @@ class ChatRepository {
 
   // â”€â”€ Pins â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+  Future<ReactionBoost?> getActiveReactionBoost(String roomId) async {
+    final response = await _client
+        .from('v_active_reaction_boosts')
+        .select()
+        .eq('room_id', roomId)
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+
+    if (response == null) return null;
+    return ReactionBoost.fromJson(response);
+  }
+
+  Stream<ReactionBoost?> watchActiveReactionBoost(String roomId) {
+    // ignore: close_sinks - closed in onCancel after removing the realtime channel.
+    final controller = StreamController<ReactionBoost?>.broadcast();
+
+    Future<void> refresh() async {
+      try {
+        final boost = await getActiveReactionBoost(roomId);
+        if (!controller.isClosed) controller.add(boost);
+      } on Object {
+        if (!controller.isClosed) controller.add(null);
+      }
+    }
+
+    final channel = _client
+        .channel('reaction-boost:$roomId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'reaction_boosts',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: roomId,
+          ),
+          callback: (_) => unawaited(refresh()),
+        )
+        .subscribe();
+
+    unawaited(refresh());
+
+    controller.onCancel = () {
+      _client.removeChannel(channel);
+    };
+
+    return controller.stream;
+  }
+
+  Future<ReactionBoostAwardResult> awardReactionBoost({
+    required String roomId,
+    required String messageId,
+    required DateTime messageCreatedAt,
+    required String reaction,
+  }) async {
+    final response = await _client.functions.invoke(
+      'award-reaction-boost',
+      body: {
+        'room_id': roomId,
+        'message_id': messageId,
+        'message_created_at': messageCreatedAt.toIso8601String(),
+        'reaction': reaction,
+      },
+    );
+
+    final data = response.data;
+    if (data is Map) {
+      return ReactionBoostAwardResult.fromJson(data.cast<String, dynamic>());
+    }
+    return const ReactionBoostAwardResult(
+      awarded: false,
+      coinsAwarded: 0,
+      position: 0,
+      reason: 'empty_response',
+    );
+  }
+
   Future<List<PinnedChatMessage>> getActivePins(String roomId) async {
     final response = await _client
         .from('v_active_chat_message_pins')
@@ -604,6 +683,11 @@ final newMessageStreamProvider =
 final activePinsProvider =
     StreamProvider.family<List<PinnedChatMessage>, String>((ref, roomId) {
   return ref.watch(chatRepositoryProvider).watchActivePins(roomId);
+});
+
+final activeReactionBoostProvider =
+    StreamProvider.family<ReactionBoost?, String>((ref, roomId) {
+  return ref.watch(chatRepositoryProvider).watchActiveReactionBoost(roomId);
 });
 
 // ─── Chat Room Notifier ───────────────────────────────────────────────────────

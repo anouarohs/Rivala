@@ -123,6 +123,7 @@ class ChatReaction {
     'but',
     'rouge',
     'masterclass',
+    'fire',
     'scam',
     'hold',
     'wtf',
@@ -130,6 +131,7 @@ class ChatReaction {
   ];
 
   static const Map<String, String> emoji = {
+    'fire': '🔥',
     'but': '⚽',
     'rouge': '🟥',
     'masterclass': '🎯',

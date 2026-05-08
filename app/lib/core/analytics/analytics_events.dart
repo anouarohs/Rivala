@@ -52,6 +52,10 @@ class AnalyticsEvents {
   static const matchGoalOverlayDismissed = 'match.goal.overlay_dismissed';
   static const matchGoalNotifTapped = 'match.goal.notif_tapped';
 
+  // ── Boosts ───────────────────────────────────────────────────────────
+  static const boostReactionAwarded = 'boost.reaction_awarded';
+  static const boostPosition = 'boost.position';
+
   // ── Missions ─────────────────────────────────────────────────────────
   static const missionShootoutKicked = 'mission.shootout_kicked';
   static const missionWheelSpun = 'mission.wheel_spun';

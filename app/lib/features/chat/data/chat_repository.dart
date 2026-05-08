@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/models/chat_message_pin.dart';
 import 'package:rivala/core/models/chat_room.dart';
+import 'package:rivala/core/models/coin_drop.dart';
 import 'package:rivala/core/models/reaction_boost.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -436,6 +437,83 @@ class ChatRepository {
     );
   }
 
+  Future<CoinDrop?> getActiveCoinDrop(String roomId) async {
+    final response = await _client
+        .from('v_active_coin_drops')
+        .select()
+        .eq('room_id', roomId)
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+
+    if (response == null) return null;
+    return CoinDrop.fromJson(response);
+  }
+
+  Stream<CoinDrop?> watchActiveCoinDrop(String roomId) {
+    // ignore: close_sinks - closed in onCancel after removing the realtime channel.
+    final controller = StreamController<CoinDrop?>.broadcast();
+
+    Future<void> refresh() async {
+      try {
+        final drop = await getActiveCoinDrop(roomId);
+        if (!controller.isClosed) controller.add(drop);
+      } on Object {
+        if (!controller.isClosed) controller.add(null);
+      }
+    }
+
+    final channel = _client
+        .channel('coin-drop:$roomId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'coin_drops',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: roomId,
+          ),
+          callback: (_) => unawaited(refresh()),
+        )
+        .subscribe();
+
+    unawaited(refresh());
+
+    controller.onCancel = () {
+      _client.removeChannel(channel);
+    };
+
+    return controller.stream;
+  }
+
+  Future<CoinDropClaimResult> claimCoinDrop({
+    required String roomId,
+    required String messageId,
+    required DateTime messageCreatedAt,
+    required String reaction,
+  }) async {
+    final response = await _client.rpc<dynamic>(
+      'claim_coin_drop_v1',
+      params: {
+        'p_room_id': roomId,
+        'p_message_id': messageId,
+        'p_message_created_at': messageCreatedAt.toIso8601String(),
+        'p_reaction': reaction,
+      },
+    );
+
+    if (response is Map) {
+      return CoinDropClaimResult.fromJson(response.cast<String, dynamic>());
+    }
+    return const CoinDropClaimResult(
+      claimed: false,
+      coinsAwarded: 0,
+      position: 0,
+      reason: 'empty_response',
+    );
+  }
+
   Future<List<PinnedChatMessage>> getActivePins(String roomId) async {
     final response = await _client
         .from('v_active_chat_message_pins')
@@ -690,6 +768,11 @@ final activeReactionBoostProvider =
   return ref.watch(chatRepositoryProvider).watchActiveReactionBoost(roomId);
 });
 
+final activeCoinDropProvider =
+    StreamProvider.family<CoinDrop?, String>((ref, roomId) {
+  return ref.watch(chatRepositoryProvider).watchActiveCoinDrop(roomId);
+});
+
 // ─── Chat Room Notifier ───────────────────────────────────────────────────────
 
 /// Manages the live message list for a chat room:
@@ -839,9 +922,7 @@ class ChatRoomNotifier extends StateNotifier<ChatRoomState> {
     await _repo.blockUser(blockedUserId);
     _blockedIds = {..._blockedIds, blockedUserId};
     state = state.copyWith(
-      messages: state.messages
-          .where((m) => m.userId != blockedUserId)
-          .toList(),
+      messages: state.messages.where((m) => m.userId != blockedUserId).toList(),
     );
   }
 

@@ -374,6 +374,12 @@
             "banner_subtitle": "Next {max} reactions earn +{coins} coins.",
             "toast_first": "First! +{coins} coins",
             "toast_awarded": "+{coins} coins"
+        },
+        "coin_drop": {
+            "banner_title": "Coin drop live!",
+            "banner_subtitle": "React {emoji} before {max} rivals to grab {coins} coins.",
+            "toast_claimed": "Coin drop! +{coins} coins",
+            "toast_full": "Coin drop is full."
         }
     },
     "store": {
@@ -562,6 +568,7 @@
             "admin_adjust": "Admin adjustment",
             "iap_refund": "IAP refund",
             "streak_bonus": "Streak bonus",
+            "coin_drop": "Coin drop",
             "buy_shield": "Streak shield",
             "booster_open": "Booster opened"
         }

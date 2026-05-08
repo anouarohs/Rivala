@@ -55,14 +55,15 @@ class AnalyticsEvents {
   // ── Boosts ───────────────────────────────────────────────────────────
   static const boostReactionAwarded = 'boost.reaction_awarded';
   static const boostPosition = 'boost.position';
+  static const boostCoinDropAnnounced = 'boost.coin_drop_announced';
+  static const boostCoinDropClaimed = 'boost.coin_drop_claimed';
+  static const boostCoinDropFull = 'boost.coin_drop_full';
 
   // ── Streaks ──────────────────────────────────────────────────────────
-  static const streakMultiplierBadgeTapped =
-      'streak.multiplier_badge_tapped';
+  static const streakMultiplierBadgeTapped = 'streak.multiplier_badge_tapped';
 
   // ── Leaderboard ──────────────────────────────────────────────────────
-  static const leaderboardCountryWarOpened =
-      'leaderboard.country_war_opened';
+  static const leaderboardCountryWarOpened = 'leaderboard.country_war_opened';
   static const leaderboardCountryDrilldownOpened =
       'leaderboard.country_drilldown_opened';
 

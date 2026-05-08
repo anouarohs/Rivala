@@ -4,6 +4,45 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S72 Pass 6 - 2026-05-08
+
+#### Added
+
+- `supabase/migrations/0058_coin_drops.sql` - surprise coin-drop backend. Adds `coin_drops`, immutable `coin_drop_claims`, active drop view, `claim_coin_drop_v1`, `coin_tx_reason='coin_drop'`, the `coin_drop_auto` feature flag, and a 57-event analytics CHECK update.
+- `supabase/functions/coin-drop-broadcast/index.ts` - scheduled/admin Edge Function that probabilistically activates a coin drop in the hottest live/featured/derby match room, with cooldown, duration, reward, max-claim, and reaction values controlled by `coin_drop_auto`.
+- `app/lib/core/models/coin_drop.dart` - typed active drop and claim-result models.
+- `app/lib/features/chat/presentation/widgets/coin_drop_banner.dart` - 5-second RTL-safe foreground banner with live pulse and localized reward copy.
+- `app/test/coin_drop_model_test.dart` - unit coverage for drop parsing, remaining-claim clamping, and claim-result parsing.
+
+#### Changed
+
+- `app/lib/features/chat/data/chat_repository.dart` now streams active coin drops and claims drops through the transactional RPC after a valid chat reaction.
+- `app/lib/features/chat/presentation/screens/chat_room_screen.dart` now announces active drops once per drop id, shows the 5-second banner, claims drops on new reactions, emits analytics, and shows the same non-blocking coin reward overlay used by other dopamine rewards.
+- `app/lib/features/wallet/presentation/screens/wallet_screen.dart` and locale files now render `coin_drop` ledger rows with a real icon and localized reason label.
+- `app/lib/core/analytics/analytics_events.dart` and `app/test/analytics_events_test.dart` now include `boost.coin_drop_announced`, `boost.coin_drop_claimed`, and `boost.coin_drop_full`, bringing the taxonomy to 57 events.
+- `app/assets/translations/{en,fr,ar}.json` gained 5 coin-drop leaves per locale; parity is now 460/460/460.
+
+#### Section 21 closing report
+
+- Scope: S72.6 landed surprise coin drops for match rooms, including secure server-side coin claims, cron/admin activation, in-chat 5-second announcement, wallet rendering, analytics, i18n, and model tests.
+- Files: 14 changed/created files in scope (1 migration, 1 Edge Function, coin-drop model, banner widget, chat repository/screen wiring, wallet icon mapping, 3 locale files, analytics constants/test, coin-drop model test, changelog).
+- Quality gates:
+  - `kluster_code_review_auto` -> unavailable because kluster.ai trial ended; no findings printed and no agent_todo_list returned.
+  - `flutter analyze` from `C:\RivalaNoSpace\app` -> 0 issues.
+  - `flutter test` from `C:\RivalaNoSpace\app` -> 61/61 passed.
+  - `python scripts/copy_audit.py` -> clean, i18n 460/460/460.
+  - `python scripts/copy_audit.py --asometa` -> clean.
+  - `deno check supabase/functions/coin-drop-broadcast/index.ts` -> not run because `deno` is not installed on this Windows machine.
+- Veto check:
+  - Psi-23 Coin/RPC Safety: coin awards are server-side only, require an existing user reaction, lock the active drop row, cap total claims, use unique claim keys, update `profiles.coins_balance`, and append `coin_transactions(reason='coin_drop')`.
+  - Psi-19 Realtime: clients watch `coin_drops` changes per room and refresh active-drop state without trusting mock UI state.
+  - Psi-08 RTL: banner uses directional padding; reward/max numbers remain Latin strings.
+  - Psi-21 Motion: banner auto-fades after 5 seconds and does not block chat input.
+  - LAW-33: announced/claimed/full drop events are in Dart constants and the server CHECK.
+- Deferred:
+  - Deploying `coin-drop-broadcast`, applying migration 0058, and scheduling the cron waits on [HUMAN-C] Supabase staging/prod access.
+  - Push notification copy for `coin_drop_active` moves to S75 notification choreography.
+
 ### S72 Pass 5 - 2026-05-08
 
 #### Added

@@ -46,8 +46,7 @@ class WalletScreen extends ConsumerWidget {
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: () async =>
-            ref.invalidate(recentCoinTransactionsProvider),
+        onRefresh: () async => ref.invalidate(recentCoinTransactionsProvider),
         color: AppColors.primary,
         child: Column(
           children: [
@@ -61,8 +60,7 @@ class WalletScreen extends ConsumerWidget {
                   child: CircularProgressIndicator(color: AppColors.primary),
                 ),
                 error: (_, __) => _ErrorState(
-                  onRetry: () =>
-                      ref.invalidate(recentCoinTransactionsProvider),
+                  onRetry: () => ref.invalidate(recentCoinTransactionsProvider),
                 ),
               ),
             ),
@@ -348,6 +346,8 @@ IconData _iconForReason(String reason) {
       return Icons.replay;
     case 'streak_bonus':
       return Icons.local_fire_department;
+    case 'coin_drop':
+      return Icons.savings;
     case 'buy_shield':
       return Icons.shield_outlined;
     case 'booster_open':

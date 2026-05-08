@@ -378,6 +378,12 @@
                                "banner_subtitle":  "Les {max} prochaines reactions gagnent +{coins} coins.",
                                "toast_first":  "Premier ! +{coins} coins",
                                "toast_awarded":  "+{coins} coins"
+                           },
+                 "coin_drop":  {
+                                   "banner_title":  "Coin drop en direct !",
+                                   "banner_subtitle":  "Reagis {emoji} avant {max} rivaux pour prendre {coins} coins.",
+                                   "toast_claimed":  "Coin drop ! +{coins} coins",
+                                   "toast_full":  "Coin drop complet."
                            }
              },
     "store":  {
@@ -562,6 +568,7 @@
                                   "admin_adjust":  "Ajustement admin",
                                   "iap_refund":  "Remboursement IAP",
                                   "streak_bonus":  "Bonus de serie",
+                                  "coin_drop":  "Coin drop",
                                   "buy_shield":  "Bouclier de serie",
                                   "booster_open":  "Booster ouvert"
                               }

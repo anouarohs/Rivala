@@ -362,6 +362,12 @@
       "banner_subtitle": "أول {max} تفاعلات تربح +{coins} كوينز.",
       "toast_first": "الأول! +{coins} كوينز",
       "toast_awarded": "+{coins} كوينز"
+    },
+    "coin_drop": {
+      "banner_title": "كوين دروب مباشر!",
+      "banner_subtitle": "تفاعل {emoji} قبل {max} منافس وخذ {coins} كوينز.",
+      "toast_claimed": "كوين دروب! +{coins} كوينز",
+      "toast_full": "الكوين دروب امتلأ."
     }
   },
   "store": {
@@ -562,6 +568,7 @@
       "admin_adjust": "تعديل إداري",
       "iap_refund": "استرداد الشراء",
       "streak_bonus": "مكافأة التتالي",
+      "coin_drop": "كوين دروب",
       "buy_shield": "درع التتالي",
       "booster_open": "فتح بوستر"
     }

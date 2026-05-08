@@ -16,6 +16,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/admin/data/moderation_repository.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/features/chat/presentation/widgets/coin_drop_banner.dart';
 import 'package:rivala/features/chat/presentation/widgets/emoji_rain_effect.dart';
 import 'package:rivala/features/chat/presentation/widgets/pin_message_sheet.dart';
 import 'package:rivala/features/chat/presentation/widgets/pinned_messages_strip.dart';
@@ -45,6 +46,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
   ChatMessage? _replyTo;
   String? _rainEmoji;
+  final Set<String> _announcedCoinDropIds = {};
 
   @override
   void initState() {
@@ -103,11 +105,12 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     }
 
     final state = ref.watch(chatRoomNotifierProvider(room.id));
-    final activePins =
-        ref.watch(activePinsProvider(room.id)).valueOrNull ??
-            const <PinnedChatMessage>[];
+    final activePins = ref.watch(activePinsProvider(room.id)).valueOrNull ??
+        const <PinnedChatMessage>[];
     final activeReactionBoost =
         ref.watch(activeReactionBoostProvider(room.id)).valueOrNull;
+    final activeCoinDrop =
+        ref.watch(activeCoinDropProvider(room.id)).valueOrNull;
     final currentUserId = ref.read(currentUserProvider)?.id;
 
     ref.listen<ChatRoomState>(
@@ -119,6 +122,25 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
           WidgetsBinding.instance
               .addPostFrameCallback((_) => _scrollToBottom());
         }
+      },
+    );
+
+    ref.listen(
+      activeCoinDropProvider(room.id),
+      (_, next) {
+        final drop = next.valueOrNull;
+        if (drop == null || _announcedCoinDropIds.contains(drop.id)) return;
+        _announcedCoinDropIds.add(drop.id);
+        ref.read(analyticsServiceProvider).track(
+          AnalyticsEvents.boostCoinDropAnnounced,
+          props: {
+            'room_id': room.id,
+            'drop_id': drop.id,
+            'coins': drop.rewardCoins,
+            'max_claims': drop.maxClaims,
+          },
+        );
+        unawaited(Haptic.trigger(DopamineHaptic.gain));
       },
     );
 
@@ -157,6 +179,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
           if (activeReactionBoost != null)
             ReactionBoostBanner(boost: activeReactionBoost),
+
+          if (activeCoinDrop != null) CoinDropBanner(drop: activeCoinDrop),
 
           // Message list
           Expanded(
@@ -772,11 +796,72 @@ class _MessageBubble extends ConsumerWidget {
               );
           if (!context.mounted) return;
           if (!alreadyReacted) {
+            await _maybeClaimCoinDrop(context, ref, reaction);
+            if (!context.mounted) return;
             await _maybeAwardReactionBoost(context, ref, reaction);
           }
         },
       ),
     );
+  }
+
+  Future<void> _maybeClaimCoinDrop(
+    BuildContext context,
+    WidgetRef ref,
+    String reaction,
+  ) async {
+    try {
+      final result = await ref.read(chatRepositoryProvider).claimCoinDrop(
+            roomId: roomId,
+            messageId: message.id,
+            messageCreatedAt: message.createdAt,
+            reaction: reaction,
+          );
+      if (!context.mounted) return;
+
+      if (result.claimed) {
+        ref.read(analyticsServiceProvider).track(
+          AnalyticsEvents.boostCoinDropClaimed,
+          props: {
+            'room_id': roomId,
+            'message_id': message.id,
+            'coins': result.coinsAwarded,
+            'position': result.position,
+          },
+        );
+        FloatingRewardOverlay.show(
+          context,
+          amount: result.coinsAwarded,
+          type: RewardType.coins,
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'chat.coin_drop.toast_claimed'.tr(
+                namedArgs: {'coins': result.coinsAwarded.toString()},
+              ),
+            ),
+            backgroundColor: AppColors.surface3,
+          ),
+        );
+      } else if (result.reason == 'drop_full') {
+        ref.read(analyticsServiceProvider).track(
+          AnalyticsEvents.boostCoinDropFull,
+          props: {
+            'room_id': roomId,
+            'message_id': message.id,
+          },
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('chat.coin_drop.toast_full'.tr()),
+            backgroundColor: AppColors.surface3,
+          ),
+        );
+      }
+    } on Object {
+      // Coin drops are opportunistic; the reaction itself should still land.
+    }
   }
 
   Future<void> _maybeAwardReactionBoost(

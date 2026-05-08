@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/chat_message.dart';
+import 'package:rivala/core/models/chat_message_pin.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -163,6 +164,7 @@ class ChatRepository {
 
     controller.onCancel = () {
       _client.removeChannel(channel);
+      unawaited(controller.close());
     };
 
     return controller.stream;
@@ -353,6 +355,92 @@ class ChatRepository {
         .eq('reaction', reaction);
   }
 
+  // â”€â”€ Pins â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+  Future<List<PinnedChatMessage>> getActivePins(String roomId) async {
+    final response = await _client
+        .from('v_active_chat_message_pins')
+        .select()
+        .eq('room_id', roomId)
+        .order('expires_at');
+
+    return (response as List<dynamic>)
+        .map((row) => PinnedChatMessage.fromJson(row as Map<String, dynamic>))
+        .toList();
+  }
+
+  Stream<List<PinnedChatMessage>> watchActivePins(String roomId) {
+    // ignore: close_sinks - closed in onCancel after removing the realtime channel.
+    final controller = StreamController<List<PinnedChatMessage>>.broadcast();
+
+    Future<void> refresh() async {
+      try {
+        final pins = await getActivePins(roomId);
+        if (!controller.isClosed) controller.add(pins);
+      } on Object {
+        if (!controller.isClosed) controller.add(const <PinnedChatMessage>[]);
+      }
+    }
+
+    final channel = _client
+        .channel('chat-pins:$roomId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'chat_message_pins',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_id',
+            value: roomId,
+          ),
+          callback: (_) => unawaited(refresh()),
+        )
+        .subscribe();
+
+    unawaited(refresh());
+
+    controller.onCancel = () {
+      _client.removeChannel(channel);
+    };
+
+    return controller.stream;
+  }
+
+  Future<ChatPinPurchaseResult> pinMessage({
+    required String roomId,
+    required String messageId,
+    required DateTime messageCreatedAt,
+    required ChatPinTier tier,
+  }) async {
+    try {
+      final response = await _client.rpc<dynamic>(
+        'pin_message_v1',
+        params: {
+          'p_room_id': roomId,
+          'p_message_id': messageId,
+          'p_message_created_at': messageCreatedAt.toIso8601String(),
+          'p_tier': tier.code,
+        },
+      );
+      return ChatPinPurchaseResult.fromJson(
+        (response as Map).cast<String, dynamic>(),
+      );
+    } on PostgrestException catch (e) {
+      throw ChatPinException(e.message, e.details?.toString());
+    }
+  }
+
+  Future<void> unpinMessage(String pinId) async {
+    try {
+      await _client.rpc<dynamic>(
+        'unpin_message_v1',
+        params: {'p_pin_id': pinId},
+      );
+    } on PostgrestException catch (e) {
+      throw ChatPinException(e.message, e.details?.toString());
+    }
+  }
+
   // ── Presence ───────────────────────────────────────────────────────────────
 
   /// Returns a [RealtimeChannel] with presence tracking.
@@ -511,6 +599,11 @@ final roomMessagesProvider =
 final newMessageStreamProvider =
     StreamProvider.family<ChatMessage, String>((ref, roomId) {
   return ref.watch(chatRepositoryProvider).watchNewMessages(roomId);
+});
+
+final activePinsProvider =
+    StreamProvider.family<List<PinnedChatMessage>, String>((ref, roomId) {
+  return ref.watch(chatRepositoryProvider).watchActivePins(roomId);
 });
 
 // ─── Chat Room Notifier ───────────────────────────────────────────────────────

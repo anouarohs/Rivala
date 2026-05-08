@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/analytics/analytics_events.dart';
+import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/chat_message.dart';
+import 'package:rivala/core/models/chat_message_pin.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
@@ -14,9 +17,12 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/admin/data/moderation_repository.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/chat/presentation/widgets/emoji_rain_effect.dart';
+import 'package:rivala/features/chat/presentation/widgets/pin_message_sheet.dart';
+import 'package:rivala/features/chat/presentation/widgets/pinned_messages_strip.dart';
 import 'package:rivala/features/chat/presentation/widgets/shared_content_bubble.dart';
 import 'package:rivala/features/chat/presentation/widgets/voice_room_action.dart';
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
+import 'package:rivala/shared/dopamine/haptic.dart';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -95,6 +101,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     }
 
     final state = ref.watch(chatRoomNotifierProvider(room.id));
+    final activePins =
+        ref.watch(activePinsProvider(room.id)).valueOrNull ??
+            const <PinnedChatMessage>[];
     final currentUserId = ref.read(currentUserProvider)?.id;
 
     ref.listen<ChatRoomState>(
@@ -126,6 +135,21 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                   .valueOrNull ==
               'true')
             VoiceRoomAction(roomId: room.id),
+
+          PinnedMessagesStrip(
+            pins: activePins,
+            onPinTap: (pin) {
+              ref.read(analyticsServiceProvider).track(
+                AnalyticsEvents.chatPinnedMessageTapped,
+                props: {
+                  'room_id': room.id,
+                  'pin_id': pin.id,
+                  'tier': pin.tier.code,
+                },
+              );
+              _showPinnedMessage(pin);
+            },
+          ),
 
           // Message list
           Expanded(
@@ -198,6 +222,93 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       setState(() => _rainEmoji = '⚽');
     } else if (lower.contains('🎯')) {
       setState(() => _rainEmoji = '🎯');
+    }
+  }
+
+  void _showPinnedMessage(PinnedChatMessage pin) {
+    final currentUserId = ref.read(currentUserProvider)?.id;
+    final canUnpin = currentUserId != null && pin.pinnedBy == currentUserId;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                pin.authorUsername ?? 'Rivala',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                  fontFamily: 'Inter',
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                pin.messageContent.isEmpty ? '-' : pin.messageContent,
+                style: const TextStyle(
+                  color: AppColors.foreground,
+                  fontSize: 15,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (canUnpin)
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(_unpinPinnedMessage(pin));
+                      },
+                      icon: const Icon(Icons.push_pin_outlined, size: 18),
+                      label: Text('chat.pin.unpin'.tr()),
+                    ),
+                  const Spacer(),
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    icon: const Icon(Icons.check, size: 18),
+                    label: Text('common.close'.tr()),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _unpinPinnedMessage(PinnedChatMessage pin) async {
+    try {
+      await ref.read(chatRepositoryProvider).unpinMessage(pin.id);
+      ref.read(analyticsServiceProvider).track(
+        AnalyticsEvents.chatPinEarlyUnpin,
+        props: {
+          'room_id': pin.roomId,
+          'pin_id': pin.id,
+          'tier': pin.tier.code,
+        },
+      );
+      unawaited(Haptic.trigger(DopamineHaptic.micro));
+      ref.invalidate(activePinsProvider(pin.roomId));
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('chat.action_failed'.tr()),
+            backgroundColor: AppColors.surface3,
+          ),
+        );
+      }
     }
   }
 }
@@ -544,6 +655,10 @@ class _MessageBubble extends ConsumerWidget {
           context.pop();
           onReply();
         },
+        onPin: () {
+          context.pop();
+          unawaited(_showPinSheet(context, ref));
+        },
         onDelete: canDelete || isAdmin
             ? () async {
                 context.pop();
@@ -653,6 +768,123 @@ class _MessageBubble extends ConsumerWidget {
     );
   }
 
+  Future<void> _showPinSheet(BuildContext context, WidgetRef ref) async {
+    final analytics = ref.read(analyticsServiceProvider);
+    analytics.track(
+      AnalyticsEvents.chatPinSheetOpened,
+      props: {
+        'room_id': roomId,
+        'message_id': message.id,
+      },
+    );
+    unawaited(Haptic.trigger(DopamineHaptic.micro));
+
+    final repo = ref.read(chatRepositoryProvider);
+    final activePins = ref.read(activePinsProvider(roomId)).valueOrNull ??
+        await repo.getActivePins(roomId);
+    final coinBalance = ref.read(watchCoinBalanceProvider).valueOrNull ?? 0;
+
+    if (!context.mounted) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) {
+        return PinMessageSheet(
+          activePins: activePins,
+          coinBalance: coinBalance,
+          onTierSelected: (tier) {
+            analytics.track(
+              AnalyticsEvents.chatPinTierSelected,
+              props: {
+                'room_id': roomId,
+                'message_id': message.id,
+                'tier': tier.code,
+                'coin_cost': tier.coinCost,
+              },
+            );
+            unawaited(Haptic.trigger(DopamineHaptic.micro));
+          },
+          onConfirm: (tier) async {
+            try {
+              final result = await repo.pinMessage(
+                roomId: roomId,
+                messageId: message.id,
+                messageCreatedAt: message.createdAt,
+                tier: tier,
+              );
+              analytics.track(
+                AnalyticsEvents.chatPinPurchased,
+                props: {
+                  'room_id': roomId,
+                  'message_id': message.id,
+                  'tier': tier.code,
+                  'coin_cost': tier.coinCost,
+                  'pin_id': result.pinId,
+                },
+              );
+              unawaited(Haptic.trigger(DopamineHaptic.gain));
+              ref.invalidate(activePinsProvider(roomId));
+              if (sheetContext.mounted) {
+                Navigator.of(sheetContext).pop();
+              }
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'chat.pin.success'.tr(
+                        namedArgs: {'time': _formatPinTime(result.expiresAt)},
+                      ),
+                    ),
+                    backgroundColor: AppColors.surface3,
+                  ),
+                );
+              }
+            } on ChatPinException catch (e) {
+              analytics.track(
+                AnalyticsEvents.chatPinPurchaseFailed,
+                props: {
+                  'room_id': roomId,
+                  'message_id': message.id,
+                  'tier': tier.code,
+                  'code': e.code,
+                },
+              );
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(_pinFailureMessage(e).tr()),
+                    backgroundColor: AppColors.surface3,
+                  ),
+                );
+              }
+            }
+          },
+        );
+      },
+    );
+  }
+
+  String _formatPinTime(DateTime expiresAt) {
+    final minutes = expiresAt.difference(DateTime.now()).inMinutes;
+    if (minutes < 60) return '${minutes < 1 ? 1 : minutes}m';
+    final hours = (minutes / 60).ceil();
+    return '${hours}h';
+  }
+
+  String _pinFailureMessage(ChatPinException error) {
+    return switch (error.code) {
+      'INSUFFICIENT_COINS' => 'chat.pin.purchase_failed_insufficient',
+      'PIN_TIER_FULL' => 'chat.pin.purchase_failed_full',
+      'PIN_RACE_LOST' => 'chat.pin.purchase_failed_race',
+      _ => 'chat.pin.purchase_failed',
+    };
+  }
+
   String _countryFlag(String countryCode) {
     // Convert 2-letter code to flag emoji
     if (countryCode.length != 2) return '';
@@ -723,6 +955,7 @@ class _MessageMenu extends StatelessWidget {
     required this.canBlock,
     required this.currentUserId,
     required this.onReply,
+    required this.onPin,
     required this.onReport,
     required this.onReact,
     this.onDelete,
@@ -737,6 +970,7 @@ class _MessageMenu extends StatelessWidget {
   final bool canBlock;
   final String? currentUserId;
   final VoidCallback onReply;
+  final VoidCallback onPin;
   final VoidCallback onReport;
   final ValueChanged<String> onReact;
   final VoidCallback? onDelete;
@@ -783,6 +1017,12 @@ class _MessageMenu extends StatelessWidget {
               icon: Icons.reply_outlined,
               label: 'chat.menu_reply'.tr(),
               onTap: onReply,
+            ),
+            _MenuAction(
+              icon: Icons.push_pin_outlined,
+              label: 'chat.menu_pin'.tr(),
+              color: AppColors.primary,
+              onTap: onPin,
             ),
             if (canDelete || (isAdmin && onDelete != null))
               _MenuAction(

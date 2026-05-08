@@ -4,6 +4,42 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S72 Pass 1 - 2026-05-08
+
+#### Added
+
+- `supabase/migrations/0053_chat_message_pins.sql` - paid chat pins backend. Adds `chat_message_pins`, active-pin indexes, public active-select RLS, `v_active_chat_message_pins`, `pin_message_v1`, `unpin_message_v1`, and a 46-event analytics CHECK update. The RPC serializes slot checks per room+tier with an advisory transaction lock, validates the target message is not deleted/flagged, locks the profile wallet row, debits `coins_balance`, inserts the pin, and records `coin_transactions(reason='pin_purchase')` atomically.
+- `app/lib/core/models/chat_message_pin.dart` - typed pin tiers (`pin_15m`, `pin_1h`, `pin_24h`), active pin rows, RPC purchase result, and `ChatPinException`.
+- `app/lib/features/chat/presentation/widgets/pin_message_sheet.dart` - paid pin bottom sheet with 3 tier cards, coin costs, live slot availability, disabled states for insufficient balance/full tier, and a 600ms `AnimatedCoinCounter` wallet preview.
+- `app/lib/features/chat/presentation/widgets/pinned_messages_strip.dart` - horizontal pinned strip above the chat list, RTL-reversed scroll direction, live glow pin label, expiry minutes in Latin digits, and tap-to-open details.
+- `app/test/chat_pin_model_test.dart` - unit coverage for tier server-contract constants and RPC result parsing.
+
+#### Changed
+
+- `app/lib/features/chat/data/chat_repository.dart` now exposes `getActivePins`, `watchActivePins`, `pinMessage`, `unpinMessage`, and `activePinsProvider`.
+- `app/lib/features/chat/presentation/screens/chat_room_screen.dart` now wires long-press `Pin`, opens the paid-pin sheet, tracks pin analytics, refreshes active pins, shows the pinned strip, opens pin details, and lets the pin owner early-unpin with no refund.
+- `app/lib/core/analytics/analytics_events.dart` and `app/test/analytics_events_test.dart` now include the 7 S72.1 chat pin events, bringing the taxonomy to 46 events.
+- `app/assets/translations/{en,fr,ar}.json` gained 22 chat pin leaves per locale; parity is now 422/422/422.
+
+#### Section 21 closing report
+
+- Scope: S72.1 landed the paid chat pin loop from long-press action to wallet-debit RPC, realtime strip, analytics, translations, and tests.
+- Files: 13 changed/created files in scope (1 migration, 1 model, repository, chat screen, 2 widgets, 3 locale files, analytics constants/test, chat pin test, changelog).
+- Quality gates:
+  - `flutter analyze` from `C:\RivalaNoSpace\app` -> 0 issues
+  - `flutter test` from `C:\RivalaNoSpace\app` -> 47/47 passed
+  - `python scripts/copy_audit.py` -> clean, i18n 422/422/422
+  - `python scripts/copy_audit.py --asometa` -> clean
+- Veto check:
+  - Psi-23 Coin/RPC Safety: wallet debit is server-side only, profile row is locked, ledger insert is append-only, tier slots are serialized by advisory lock, and direct client insert/update/delete on `chat_message_pins` is revoked.
+  - Psi-04 Trust & Safety: deleted or flagged messages cannot be pinned; pinned view filters deleted/flagged messages.
+  - Psi-08 RTL: sheet layout uses directional padding; pinned strip reverses horizontal scroll in RTL; coin/minute numbers stay Latin via `TextDirection.ltr`.
+  - Psi-21 Motion: sheet transitions are native bottom-sheet motion, tier selection is 180ms, wallet counter is 600ms, strip glow is non-blocking.
+  - LAW-33: pin sheet open, tier select, purchase, failure, early unpin, and pinned tap are measured.
+- Deferred:
+  - `chat.pin.notify_subscribed` is in the taxonomy/CHECK for S75 notification choreography, but no visible "Notify me" button is shown yet because there is no local notification scheduler in the app. LAW-28 preserved: hidden until it can actually notify.
+  - No Edge Function wrapper was added; RPC + Supabase realtime table changes are enough for S72.1.
+
 ### S72 Pass 0 - 2026-05-08
 
 #### Added

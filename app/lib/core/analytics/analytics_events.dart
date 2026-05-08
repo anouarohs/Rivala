@@ -39,6 +39,13 @@ class AnalyticsEvents {
   static const chatMessageReported = 'chat.message_reported';
   static const chatUserBlocked = 'chat.user_blocked';
   static const chatUserUnblocked = 'chat.user_unblocked';
+  static const chatPinSheetOpened = 'chat.pin.sheet_opened';
+  static const chatPinTierSelected = 'chat.pin.tier_selected';
+  static const chatPinPurchased = 'chat.pin.purchased';
+  static const chatPinPurchaseFailed = 'chat.pin.purchase_failed';
+  static const chatPinEarlyUnpin = 'chat.pin.early_unpin';
+  static const chatPinNotifySubscribed = 'chat.pin.notify_subscribed';
+  static const chatPinnedMessageTapped = 'chat.pinned_message_tapped';
 
   // ── Missions ─────────────────────────────────────────────────────────
   static const missionShootoutKicked = 'mission.shootout_kicked';

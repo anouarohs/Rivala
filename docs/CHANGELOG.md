@@ -4,6 +4,42 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S72 Pass 0 - 2026-05-08
+
+#### Added
+
+- `docs/DESIGN_V10_AUDIT.md` - ingestion gate for the extracted Design v10 prototype. It maps v10 tokens, primitives, screens, animations, localization gaps, founder-flagged bugs, and the top 20 dopamine extraction candidates to the existing Flutter/Supabase runtime. The core decision is explicit: Design v10 guides composition and motion, but it does not override Riverpod providers, Supabase schemas, Edge Functions, RLS, or go_router.
+- `app/lib/shared/dopamine/README.md` - doctrine for S72-S78 dopamine primitives: no prototype runtime truth, non-blocking motion, RTL-safe APIs, Latin sports/coin numerics, and analytics on wired feature surfaces.
+- `app/lib/shared/dopamine/haptic.dart` - semantic haptic wrapper with four levels: `micro`, `gain`, `milestone`, and `impact`.
+- `app/lib/shared/dopamine/confetti_overlay.dart` - `confetti` package wrapper with launch-ready presets for `pinSuccess`, `badgeUnlock`, `bigWin`, and `divisionUp`. The confetti layer is wrapped in `IgnorePointer` so decorative celebration does not block taps.
+- `app/lib/shared/dopamine/counter_tween.dart` - `AnimatedCoinCounter` for 600ms ease-out cubic coin/XP number transitions, formatted with Latin digits even in RTL locales.
+- `app/lib/shared/dopamine/glow_pulse.dart` - `GlowPulse` for live indicators and hot states, with `MediaQuery.disableAnimationsOf(context)` support and a repaint boundary around the animated shadow.
+
+#### Changed
+
+- `.gitignore` now excludes raw design exploration (`design/`, `stitch/`, zip/design source files) and native build caches (`app/android/build/`, Gradle/Kotlin/CXX scratch, iOS Pods/symlinks). Runtime assets remain under `app/assets/`; raw prototypes stay outside Git.
+- `app/test/analytics_events_test.dart` now pins the analytics taxonomy at 39 events, matching `AnalyticsEvents` and migration 0052. The previous expected count of 38 was stale; running the suite through the no-space junction exposed the drift.
+
+#### Section 21 closing report
+
+- Scope: S72.0 reconciled repo truth, extracted Design v10 into an audit document, and created the shared dopamine utility shell for the next S72 feature passes.
+- Files: 9 changed/created files in scope (`.gitignore`, changelog, 1 audit doc, 1 dopamine README, 4 Dart utilities, 1 analytics taxonomy test).
+- Quality gates:
+  - `flutter analyze lib/shared/dopamine` -> 0 issues
+  - `flutter analyze` pre-pass -> 0 issues
+  - `python scripts/copy_audit.py` -> clean
+  - `python scripts/copy_audit.py --asometa` -> clean
+  - `flutter test` from `C:\RivalaNoSpace` -> 45/45 passed; the first run exposed the stale analytics taxonomy count, now repaired.
+- Veto check:
+  - Psi-21 Motion Design: all shipped primitives stay within small, reusable motion scopes; counter default is 600ms, glow is decorative, confetti presets cap particle counts.
+  - Psi-08 Localization/RTL: new widgets use neutral axes or directional alignment; `AnimatedCoinCounter` forces Latin numeric text direction.
+  - Psi-19 Realtime: N/A this pass.
+  - LAW-26: prototype data, routing, and fake outcome handlers are documented as non-authoritative.
+- Deferred:
+  - Per-screen visual porting is tracked in `DESIGN_V10_AUDIT.md`.
+  - Token palette/font migration is deferred to avoid broad visual churn before behavioral S72 features.
+  - Paid chat pins, goal choreography, reaction boosts, streak multipliers, country war, and coin drops remain the next S72 feature passes.
+
 ### S70 Pass G.1 - 2026-04-26
 
 #### Added

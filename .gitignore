@@ -82,3 +82,25 @@ coverage/
 
 # SDK Clones
 flutter/
+
+# Design exploration & raw mockups (NOT runtime assets — those live in app/assets/)
+stitch/
+design/
+*.zip
+*.psd
+*.ai
+*.fig
+*.sketch
+
+# Android Gradle scratch (Flutter rewrites build dir; the literal app/android/build
+# can leak when the relocation in app/android/build.gradle.kts is bypassed)
+app/android/build/
+app/android/.gradle/
+app/android/.kotlin/
+app/android/.cxx/
+
+# iOS Pods cache
+app/ios/Pods/
+app/ios/.symlinks/
+app/ios/Flutter/Flutter.framework
+app/ios/Flutter/Flutter.podspec

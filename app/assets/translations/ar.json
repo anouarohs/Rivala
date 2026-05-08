@@ -35,6 +35,19 @@
     "share_bonus": "مشاركة (+{bonus} كوينز)",
     "coins_unit": "كوينز"
   },
+  "settings": {
+    "title": "الإعدادات",
+    "section_app": "التطبيق",
+    "section_about": "حول",
+    "language": "اللغة",
+    "notifications": "الإشعارات",
+    "notifications_subtitle": "التحكم التفصيلي يصل في التحديث القادم.",
+    "goal_overlay": "احتفالات الأهداف",
+    "goal_overlay_subtitle": "اعرض كاميرا الهدف بملء الشاشة أثناء المباريات المباشرة.",
+    "about": "حول ريفالا",
+    "terms": "الشروط والخصوصية",
+    "available_next_update": "متاح في التحديث القادم"
+  },
   "predict": {
     "title": "توقّع",
     "type_title": "نوع التوقعات",
@@ -261,6 +274,15 @@
     "hero_subtitle": "اختبر معلوماتك واربح الكوينز",
     "empty": "لا توجد اختبارات متاحة حالياً.",
     "reward_coins": "{amount} كوينز في الانتظار"
+  },
+  "match": {
+    "goal": {
+      "title": "هدف!",
+      "scorer": "بواسطة {name}",
+      "minute": "{min}'",
+      "your_pick_winning": "توقعك متقدم",
+      "your_pick_losing": "توقعك في خطر"
+    }
   },
   "chat": {
     "transverse": "المجتمع",

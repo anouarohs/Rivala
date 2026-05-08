@@ -41,6 +41,7 @@ class MatchesRepository {
         .from('matches')
         .select('''
           id, external_id, status, kickoff_at,
+          home_team_id, away_team_id,
           home_team_name, away_team_name, home_team_logo, away_team_logo,
           home_score, away_score, minute,
           is_featured, is_derby, api_league_id,
@@ -71,6 +72,7 @@ class MatchesRepository {
         .from('matches')
         .select('''
           id, external_id, status, kickoff_at,
+          home_team_id, away_team_id,
           home_team_name, away_team_name, home_team_logo, away_team_logo,
           home_score, away_score, minute,
           is_featured, is_derby, api_league_id,
@@ -96,6 +98,7 @@ class MatchesRepository {
         .from('matches')
         .select('''
           id, external_id, status, kickoff_at,
+          home_team_id, away_team_id,
           home_team_name, away_team_name, home_team_logo, away_team_logo,
           home_score, away_score, home_score_ht, away_score_ht, minute,
           venue, is_featured, is_derby, api_league_id,

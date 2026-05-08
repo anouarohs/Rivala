@@ -47,6 +47,11 @@ class AnalyticsEvents {
   static const chatPinNotifySubscribed = 'chat.pin.notify_subscribed';
   static const chatPinnedMessageTapped = 'chat.pinned_message_tapped';
 
+  // ── Match / live ─────────────────────────────────────────────────────
+  static const matchGoalReceived = 'match.goal.received';
+  static const matchGoalOverlayDismissed = 'match.goal.overlay_dismissed';
+  static const matchGoalNotifTapped = 'match.goal.notif_tapped';
+
   // ── Missions ─────────────────────────────────────────────────────────
   static const missionShootoutKicked = 'mission.shootout_kicked';
   static const missionWheelSpun = 'mission.wheel_spun';

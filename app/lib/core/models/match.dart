@@ -8,9 +8,11 @@ class RivalaMatch {
     this.homeTeamNameAr,
     this.homeTeamNameFr,
     this.homeTeamNameEn,
+    this.homeTeamId,
     this.awayTeamNameAr,
     this.awayTeamNameFr,
     this.awayTeamNameEn,
+    this.awayTeamId,
     this.homeTeamLogo,
     this.awayTeamLogo,
     this.homeScore,
@@ -40,9 +42,11 @@ class RivalaMatch {
       homeTeamNameAr: json['home_team_name_ar'] as String?,
       homeTeamNameFr: json['home_team_name_fr'] as String?,
       homeTeamNameEn: json['home_team_name_en'] as String?,
+      homeTeamId: (json['home_team_id'] as num?)?.toInt(),
       awayTeamNameAr: json['away_team_name_ar'] as String?,
       awayTeamNameFr: json['away_team_name_fr'] as String?,
       awayTeamNameEn: json['away_team_name_en'] as String?,
+      awayTeamId: (json['away_team_id'] as num?)?.toInt(),
       homeTeamLogo: json['home_team_logo'] as String?,
       awayTeamLogo: json['away_team_logo'] as String?,
       homeScore: (json['home_score'] as num?)?.toInt(),
@@ -71,9 +75,11 @@ class RivalaMatch {
   final String? homeTeamNameAr;
   final String? homeTeamNameFr;
   final String? homeTeamNameEn;
+  final int? homeTeamId;
   final String? awayTeamNameAr;
   final String? awayTeamNameFr;
   final String? awayTeamNameEn;
+  final int? awayTeamId;
   final String? homeTeamLogo;
   final String? awayTeamLogo;
   final int? homeScore;
@@ -116,9 +122,11 @@ class RivalaMatch {
       homeTeamNameAr: homeTeamNameAr,
       homeTeamNameFr: homeTeamNameFr,
       homeTeamNameEn: homeTeamNameEn,
+      homeTeamId: homeTeamId,
       awayTeamNameAr: awayTeamNameAr,
       awayTeamNameFr: awayTeamNameFr,
       awayTeamNameEn: awayTeamNameEn,
+      awayTeamId: awayTeamId,
       homeTeamLogo: homeTeamLogo,
       awayTeamLogo: awayTeamLogo,
       homeScore: homeScore ?? this.homeScore,

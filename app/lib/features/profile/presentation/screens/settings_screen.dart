@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/preferences/user_preferences.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -15,6 +16,7 @@ class SettingsScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
+          alignment: AlignmentDirectional.centerStart,
           icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
           onPressed: () => context.pop(),
         ),
@@ -44,9 +46,22 @@ class SettingsScreen extends ConsumerWidget {
           _SettingTile(
             icon: Icons.notifications_none,
             label: 'settings.notifications'.tr(),
+            subtitle: 'settings.notifications_subtitle'.tr(),
             trailing: Switch(
               value: true,
-              onChanged: (v) {},
+              onChanged: (_) => _showNextUpdate(context),
+              activeThumbColor: AppColors.primary,
+            ),
+          ),
+          _SettingTile(
+            icon: Icons.sports_soccer,
+            label: 'settings.goal_overlay'.tr(),
+            subtitle: 'settings.goal_overlay_subtitle'.tr(),
+            trailing: Switch(
+              value: ref.watch(goalOverlayEnabledProvider),
+              onChanged: (v) => ref
+                  .read(goalOverlayEnabledProvider.notifier)
+                  .setEnabled(enabled: v),
               activeThumbColor: AppColors.primary,
             ),
           ),
@@ -55,12 +70,12 @@ class SettingsScreen extends ConsumerWidget {
           _SettingTile(
             icon: Icons.info_outline,
             label: 'settings.about'.tr(),
-            onTap: () {},
+            onTap: () => _showNextUpdate(context),
           ),
           _SettingTile(
             icon: Icons.description_outlined,
             label: 'settings.terms'.tr(),
-            onTap: () {},
+            onTap: () => _showNextUpdate(context),
           ),
           const SizedBox(height: 40),
           Center(
@@ -127,6 +142,15 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+
+  void _showNextUpdate(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('settings.available_next_update'.tr()),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -151,9 +175,16 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _SettingTile extends StatelessWidget {
-  const _SettingTile({required this.icon, required this.label, this.trailing, this.onTap});
+  const _SettingTile({
+    required this.icon,
+    required this.label,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
   final IconData icon;
   final String label;
+  final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -167,6 +198,15 @@ class _SettingTile extends StatelessWidget {
         child: Icon(icon, color: AppColors.foreground, size: 20),
       ),
       title: Text(label, style: const TextStyle(color: AppColors.foreground, fontSize: 15)),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 12,
+              ),
+            ),
       trailing: trailing ?? const Icon(Icons.chevron_right, color: AppColors.surface3),
       onTap: onTap,
     );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -5,18 +6,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/analytics/analytics_events.dart';
+import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/models/match_event.dart';
+import 'package:rivala/core/preferences/user_preferences.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/sound_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/live/data/match_events_repository.dart';
 import 'package:rivala/features/live/data/match_stats_repository.dart';
 import 'package:rivala/features/live/presentation/widgets/arena_stats_viz.dart';
+import 'package:rivala/features/live/presentation/widgets/goal_celebration_overlay.dart';
 import 'package:rivala/features/live/presentation/widgets/ia_analyst_card.dart';
 import 'package:rivala/features/live/presentation/widgets/match_commentary_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_h2h_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_timeline_widget.dart';
 import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
+import 'package:rivala/shared/dopamine/haptic.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
@@ -73,12 +82,169 @@ class _MatchDetailSkeleton extends ConsumerWidget {
   }
 }
 
-class _MatchDetailBody extends ConsumerWidget {
+class _MatchDetailBody extends ConsumerStatefulWidget {
   const _MatchDetailBody({required this.match});
   final RivalaMatch match;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MatchDetailBody> createState() => _MatchDetailBodyState();
+}
+
+class _MatchDetailBodyState extends ConsumerState<_MatchDetailBody>
+    with WidgetsBindingObserver {
+  StreamSubscription<MatchEvent>? _goalSubscription;
+
+  RivalaMatch get match => widget.match;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _touchPresence(isActive: true);
+      _subscribeToGoals();
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _MatchDetailBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.match.id != widget.match.id) {
+      _goalSubscription?.cancel();
+      _touchPresence(isActive: true);
+      _subscribeToGoals();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _touchPresence(isActive: true);
+    } else if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _touchPresence(isActive: false);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_goalSubscription?.cancel());
+    _touchPresence(isActive: false);
+    super.dispose();
+  }
+
+  void _subscribeToGoals() {
+    final repo = ref.read(matchEventsRepositoryProvider);
+    _goalSubscription = repo.watchGoalEvents(match).listen(_handleGoalEvent);
+  }
+
+  void _touchPresence({required bool isActive}) {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null) return;
+
+    final repo = ref.read(matchEventsRepositoryProvider);
+    unawaited(
+      repo
+          .touchMatchRoomPresence(match.id, isActive: isActive)
+          .catchError((Object _) {}),
+    );
+  }
+
+  Future<void> _handleGoalEvent(MatchEvent event) async {
+    if (!mounted || !event.isGoal) return;
+
+    ref.invalidate(matchEventsProvider(match.id));
+    ref.read(analyticsServiceProvider).track(
+      AnalyticsEvents.matchGoalReceived,
+      props: {
+        'match_id': match.id,
+        'event_id': event.id,
+        'minute': event.minute,
+        'team': event.isHomeTeam ? 'home' : 'away',
+      },
+    );
+
+    unawaited(Haptic.trigger(DopamineHaptic.impact));
+    unawaited(ref.read(soundServiceProvider).playGoal());
+
+    if (!ref.read(goalOverlayEnabledProvider)) return;
+
+    final teamName = event.isHomeTeam
+        ? context.getLocalizedHomeTeamName(match)
+        : context.getLocalizedAwayTeamName(match);
+    final teamLogo = event.isHomeTeam ? match.homeTeamLogo : match.awayTeamLogo;
+    final scorerName = event.playerName == null
+        ? null
+        : 'match.goal.scorer'.tr(namedArgs: {'name': event.playerName!});
+    final pickStatusLabel = await _pickStatusLabel();
+
+    if (!mounted) return;
+    final data = GoalCelebrationData(
+      title: 'match.goal.title'.tr(),
+      teamName: teamName,
+      teamLogo: teamLogo,
+      minute: event.minute,
+      scorerName: scorerName,
+      pickStatusLabel: pickStatusLabel,
+    );
+
+    await showGoalCelebrationOverlay(
+      context,
+      data: data,
+      onDismissed: () {
+        ref.read(analyticsServiceProvider).track(
+          AnalyticsEvents.matchGoalOverlayDismissed,
+          props: {
+            'match_id': match.id,
+            'event_id': event.id,
+          },
+        );
+      },
+    );
+  }
+
+  Future<String?> _pickStatusLabel() async {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null) return null;
+
+    try {
+      final rows = await ref
+          .read(supabaseClientProvider)
+          .from('predictions')
+          .select('pick_type, pick_value')
+          .eq('match_id', match.id)
+          .eq('user_id', userId)
+          .eq('status', 'pending')
+          .limit(1);
+
+      if (rows.isEmpty) return null;
+      final row = rows.first;
+      if (row['pick_type'] != '1x2') return null;
+
+      final pickValue = row['pick_value'];
+      if (pickValue is! Map) return null;
+      final side = pickValue['side'] as String?;
+      final home = match.homeScore ?? 0;
+      final away = match.awayScore ?? 0;
+      final winningSide = home == away
+          ? 'draw'
+          : home > away
+              ? 'home'
+              : 'away';
+
+      return side == winningSide
+          ? 'match.goal.your_pick_winning'.tr()
+          : 'match.goal.your_pick_losing'.tr();
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final canPredict = !match.isFinished;
 
     return Stack(

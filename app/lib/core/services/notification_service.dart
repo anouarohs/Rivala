@@ -4,6 +4,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/analytics/analytics_events.dart';
+import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 
 /// Service responsible for FCM token management and notification handling
@@ -88,6 +90,12 @@ class NotificationService {
         final notifType = message.data['type'] as String?;
 
         if (matchId != null) {
+          if (notifType == 'match_goal') {
+            _ref.read(analyticsServiceProvider).track(
+              AnalyticsEvents.matchGoalNotifTapped,
+              props: {'match_id': matchId},
+            );
+          }
           // Deep link to match detail — router will handle navigation
           _pendingRoute = '/match/$matchId';
         } else if (predictionId != null || notifType == 'pick_settled') {

@@ -8,7 +8,7 @@ import 'package:rivala/core/analytics/analytics_events.dart';
 ///   (2) every constant matches the documented `<domain>.<verb>` shape
 ///       so the CHECK clause in migration 0052 never has to special-case
 void main() {
-  // Mirror of the 46 constants. If you add an event to AnalyticsEvents,
+  // Mirror of the 49 constants. If you add an event to AnalyticsEvents,
   // add it here AND to the latest analytics CHECK migration.
   const allConstants = <String>[
     AnalyticsEvents.authSignupStarted,
@@ -38,6 +38,9 @@ void main() {
     AnalyticsEvents.chatPinEarlyUnpin,
     AnalyticsEvents.chatPinNotifySubscribed,
     AnalyticsEvents.chatPinnedMessageTapped,
+    AnalyticsEvents.matchGoalReceived,
+    AnalyticsEvents.matchGoalOverlayDismissed,
+    AnalyticsEvents.matchGoalNotifTapped,
     AnalyticsEvents.missionShootoutKicked,
     AnalyticsEvents.missionWheelSpun,
     AnalyticsEvents.missionStreakContinued,
@@ -59,7 +62,7 @@ void main() {
     AnalyticsEvents.appBackgrounded,
   ];
 
-  test('all 46 event constants are unique', () {
+  test('all 49 event constants are unique', () {
     final unique = allConstants.toSet();
     expect(
       unique.length,
@@ -68,7 +71,7 @@ void main() {
     );
     expect(
       allConstants.length,
-      46,
+      49,
       reason: 'taxonomy size drifted — update migration 0052 in lockstep',
     );
   });
@@ -90,6 +93,7 @@ void main() {
       'onboarding',
       'prediction',
       'chat',
+      'match',
       'mission',
       'iap',
       'notif',

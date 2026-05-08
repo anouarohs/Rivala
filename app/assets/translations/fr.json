@@ -35,6 +35,19 @@
                    "share_bonus":  "Partager (+{bonus} coins)",
                    "coins_unit":  "coins"
                },
+    "settings":  {
+                     "title":  "Parametres",
+                     "section_app":  "App",
+                     "section_about":  "A propos",
+                     "language":  "Langue",
+                     "notifications":  "Notifications",
+                     "notifications_subtitle":  "Les controles detailles arrivent dans la prochaine mise a jour.",
+                     "goal_overlay":  "Celebrations de but",
+                     "goal_overlay_subtitle":  "Afficher la goal-cam plein ecran pendant les matchs live.",
+                     "about":  "A propos de Rivala",
+                     "terms":  "Conditions et confidentialite",
+                     "available_next_update":  "Disponible dans la prochaine mise a jour"
+                 },
     "home":  {
                  "live_section":  "EN DIRECT",
                  "today":  "Aujourd\u0027hui",
@@ -278,6 +291,15 @@
                      "continue":  "CONTINUER",
                      "loading":  "Chargement…"
                  },
+    "match":  {
+                  "goal":  {
+                               "title":  "BUT !",
+                               "scorer":  "par {name}",
+                               "minute":  "{min}'",
+                               "your_pick_winning":  "Ton prono gagne",
+                               "your_pick_losing":  "Ton prono est en danger"
+                           }
+              },
     "chat":  {
                  "transverse":  "Communauté",
                  "regional":  "Régions",

@@ -35,6 +35,19 @@
         "share_bonus": "Share (+{bonus} coins)",
         "coins_unit": "coins"
     },
+    "settings": {
+        "title": "Settings",
+        "section_app": "App",
+        "section_about": "About",
+        "language": "Language",
+        "notifications": "Notifications",
+        "notifications_subtitle": "Granular controls land in the next update.",
+        "goal_overlay": "Goal celebrations",
+        "goal_overlay_subtitle": "Show the full-screen goal cam during live matches.",
+        "about": "About Rivala",
+        "terms": "Terms and privacy",
+        "available_next_update": "Available in next update"
+    },
     "home": {
         "live_section": "LIVE NOW",
         "upcoming_section": "COMING UP",
@@ -273,6 +286,15 @@
         "miss": "MISSED! 🥅",
         "continue": "CONTINUE",
         "loading": "Loading…"
+    },
+    "match": {
+        "goal": {
+            "title": "GOAL!",
+            "scorer": "by {name}",
+            "minute": "{min}'",
+            "your_pick_winning": "Your pick is winning",
+            "your_pick_losing": "Your pick is in trouble"
+        }
     },
     "chat": {
         "transverse": "Community",

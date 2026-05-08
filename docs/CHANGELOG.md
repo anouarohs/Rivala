@@ -4,6 +4,45 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S72 Pass 2 - 2026-05-08
+
+#### Added
+
+- `supabase/migrations/0054_match_goal_choreography.sql` - match-room presence table, `touch_match_room_presence_v1`, goal broadcast dedupe ledger, `pg_notify` trigger for inserted goal events, and a 49-event analytics CHECK update.
+- `supabase/functions/match-goal-broadcast/index.ts` - internal/admin Edge Function that scans recent goal events, reserves each event once in `match_goal_broadcasts`, finds users who predicted the match or are active in the match hub, and invokes `send-push-notification` with localized match-goal payloads.
+- `app/lib/features/live/presentation/widgets/goal_celebration_overlay.dart` - 1.8s goal-cam overlay with cached team logo, big-win confetti, glow badge, Latin minute formatting, RTL-safe layout, and tap-to-dismiss.
+- `app/lib/core/preferences/user_preferences.dart` - persisted local `goal_overlay_enabled` preference, defaulting to true.
+- `app/test/match_goal_choreography_test.dart` - coverage for goal-row parsing and RTL overlay rendering with Latin minute text.
+
+#### Changed
+
+- `app/lib/features/live/data/match_events_repository.dart` now reads real `match_events`, watches inserted goal rows over Supabase Realtime, and touches match-room presence through the RPC.
+- `app/lib/features/live/presentation/screens/match_detail_screen.dart` now tracks foreground presence, subscribes to goal events, plays haptic/sound feedback, opens the goal overlay when enabled, refreshes timeline data, and emits goal analytics.
+- `app/lib/features/profile/presentation/screens/settings_screen.dart` now exposes a working "Goal celebrations" toggle and replaces previously empty Settings taps with a localized "Available in next update" snackbar.
+- `app/lib/core/models/match.dart` and `matches_repository.dart` now carry `home_team_id` / `away_team_id` so goal events can map to the scoring side.
+- `app/lib/core/analytics/analytics_events.dart` and `app/test/analytics_events_test.dart` now include `match.goal.received`, `match.goal.overlay_dismissed`, and `match.goal.notif_tapped`.
+- `app/assets/translations/{en,fr,ar}.json` gained 16 new settings/match-goal leaves per locale; parity is now 438/438/438.
+
+#### Section 21 closing report
+
+- Scope: S72.2 landed goal-cam choreography from persisted `match_events` to foreground overlay, active match presence, push fanout foundation, Settings control, analytics, translations, and tests.
+- Files: 18 changed/created files in scope (1 migration, 1 Edge Function, 1 preference provider, 1 overlay widget, match models/repos/screen, Settings, notification service, 3 locale files, analytics test, goal test, changelog).
+- Quality gates:
+  - `kluster_code_review_auto` -> unavailable because kluster.ai trial ended; no findings printed and no agent_todo_list returned
+  - `flutter analyze` from `C:\RivalaNoSpace\app` -> 0 issues
+  - `flutter test` from `C:\RivalaNoSpace\app` -> 49/49 passed
+  - `python scripts/copy_audit.py` -> clean, i18n 438/438/438
+  - `python scripts/copy_audit.py --asometa` -> clean
+- Veto check:
+  - Psi-19 Realtime: foreground match detail watches `match_events` inserts directly; Edge Function handles push/dedupe, not UI truth.
+  - Psi-08 RTL: overlay and Settings use directional layout; minute/score numerals remain Latin.
+  - Psi-21 Motion: goal overlay is capped at 1.8s, tap-to-dismiss, and reuses the big-win confetti preset.
+  - LAW-30: team logos in the overlay use `cached_network_image`, not raw `Image.network`.
+  - LAW-33: received/dismissed/push-tap goal events are in Dart constants and the server CHECK.
+- Deferred:
+  - `match-goal-broadcast` needs deployment + scheduled invocation after [HUMAN-C]/[HUMAN-J] envs are available.
+  - In-room auto-pin of goal events is deferred to the S72 pinned-strip/event-feed pass; the current overlay and timeline already consume the persisted event row.
+
 ### S72 Pass 1 - 2026-05-08
 
 #### Added

@@ -4,6 +4,29 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S73 Pass 0 - 2026-05-09
+
+#### Added
+
+- `docs/TIPSTER_ECONOMY_AUDIT.md` — CTO audit of every tipster surface in the runtime (discovery, profile, follow, stands, telemetry), with a friction matrix, a backend-readiness table, and a recommended S73.1 → S73.6 ordering. Locks the scope before the first feature pass touches the coin economy
+
+#### Why
+
+- Per master directive v5 §3.S73.0, this is the first deliverable of S73. Mapping every existing tipster surface (12 surfaces, 7 frictions, 6 backend gaps) before writing migration 0059 is the cheapest insurance against duplicating logic or shipping a "Become tipster" funnel that bypasses the existing `tipster_profiles_insert_self` RLS path
+- The audit identifies one high-severity blocker: there is currently no user-facing tipster activation CTA in the app despite the RLS policy allowing self-insert. Without fixing this in S73.1 (or earlier in S73.0 follow-up), tipster supply at launch depends on users discovering the schema by accident — unacceptable for the "30+ tipsters MENA M1" target
+
+#### Section 21 closing report
+
+- Scope: S73.0 produces the read-only audit doc that anchors S73.1 → S73.6; no runtime code touched, no migration written
+- Files: 1 (`docs/TIPSTER_ECONOMY_AUDIT.md`)
+- Quality gates:
+  - `flutter analyze` — N/A (no Dart changed); last green run on S72.7 still applies
+  - `flutter test` — N/A (no test changed); 61/61 still applies
+  - `python scripts/copy_audit.py` — N/A (no i18n changed); 460/460/460 still applies
+  - `python scripts/copy_audit.py --asometa` — N/A
+- Veto check: N/A this pass (audit only)
+- Deferred: every monetization layer documented in the audit moves to S73.1 → S73.6 in the recommended order
+
 ### S72 Pass 7 - 2026-05-08
 
 #### Section 21 cumulative closing report

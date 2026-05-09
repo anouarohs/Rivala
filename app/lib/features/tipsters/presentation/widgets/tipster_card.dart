@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/follow_button.dart';
+import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 
 class TipsterCard extends StatelessWidget {
   const TipsterCard({
@@ -165,16 +166,29 @@ class _Header extends StatelessWidget {
                     style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    tipster.roleLabel.toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.mutedForeground,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: 'JetBrainsMono',
-                      letterSpacing: 1,
+                  Flexible(
+                    child: Text(
+                      tipster.roleLabel.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.mutedForeground,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'JetBrainsMono',
+                        letterSpacing: 1,
+                      ),
                     ),
                   ),
+                  if (tipster.tipsterXp != null) ...[
+                    const SizedBox(width: 6),
+                    TipsterLevelBadge(
+                      xp: tipster.tipsterXp,
+                      serverLevel: tipster.tipsterLevel,
+                      compact: true,
+                      showProgress: false,
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -422,4 +436,3 @@ Widget buildWLDRecord(String record) {
     }).toList(),
   );
 }
-

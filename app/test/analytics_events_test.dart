@@ -49,6 +49,9 @@ void main() {
     AnalyticsEvents.streakMultiplierBadgeTapped,
     AnalyticsEvents.leaderboardCountryWarOpened,
     AnalyticsEvents.leaderboardCountryDrilldownOpened,
+    AnalyticsEvents.tipsterXpAwarded,
+    AnalyticsEvents.tipsterLevelUp,
+    AnalyticsEvents.tipsterLevelBadgeTapped,
     AnalyticsEvents.missionShootoutKicked,
     AnalyticsEvents.missionWheelSpun,
     AnalyticsEvents.missionStreakContinued,
@@ -70,7 +73,7 @@ void main() {
     AnalyticsEvents.appBackgrounded,
   ];
 
-  test('all 57 event constants are unique', () {
+  test('all 60 event constants are unique', () {
     final unique = allConstants.toSet();
     expect(
       unique.length,
@@ -79,7 +82,7 @@ void main() {
     );
     expect(
       allConstants.length,
-      57,
+      60,
       reason: 'taxonomy size drifted — update migration 0052 in lockstep',
     );
   });
@@ -105,6 +108,7 @@ void main() {
       'boost',
       'streak',
       'leaderboard',
+      'tipster',
       'mission',
       'iap',
       'notif',

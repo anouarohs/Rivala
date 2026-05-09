@@ -188,7 +188,22 @@
                      "empty":  "Aucun tipster trouve.",
                      "empty_title":  "Aucun tipster disponible",
                      "empty_subtitle":  "Essaie un autre filtre ou reviens plus tard.",
-                     "empty_my_country":  "Aucun tipster public actif dans ton pays pour le moment."
+                     "empty_my_country":  "Aucun tipster public actif dans ton pays pour le moment.",
+                     "xp":  {
+                                "label":  "Niv {level}",
+                                "progress":  "{xp_to_next} XP pour Niv {next_level}",
+                                "max_label":  "Niv 20 · Légende",
+                                "tooltip_title":  "Prestige tipster",
+                                "tooltip_body":  "Gagne de l'XP avec tes picks publics gagnants. Les wins underdog (cote 2.0+) et les séries de 5 wins donnent un bonus XP.",
+                                "level_up_toast":  "Tipster Niv {level} débloqué",
+                                "level_titles":  {
+                                                     "l1":  "Suiveur",
+                                                     "l5":  "Affûté",
+                                                     "l10":  "Stratège",
+                                                     "l15":  "Maestro",
+                                                     "l20":  "Légende"
+                                                 }
+                            }
                  },
     "profile":  {
                     "divisions_title":  "DIVISIONS",

@@ -62,6 +62,11 @@ class AnalyticsEvents {
   // ── Streaks ──────────────────────────────────────────────────────────
   static const streakMultiplierBadgeTapped = 'streak.multiplier_badge_tapped';
 
+  // ── Tipster economy ──────────────────────────────────────────────────
+  static const tipsterXpAwarded = 'tipster.xp_awarded';
+  static const tipsterLevelUp = 'tipster.level_up';
+  static const tipsterLevelBadgeTapped = 'tipster.level_badge_tapped';
+
   // ── Leaderboard ──────────────────────────────────────────────────────
   static const leaderboardCountryWarOpened = 'leaderboard.country_war_opened';
   static const leaderboardCountryDrilldownOpened =

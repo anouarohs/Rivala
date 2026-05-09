@@ -9,6 +9,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_activity_heatmap.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_profit_chart.dart';
+import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_share_sheet.dart';
@@ -146,6 +147,16 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
               style: TextStyle(color: _getDivisionColor(tipster.division ?? 'rookie'), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 2, fontFamily: 'JetBrainsMono'),
             ),
           ),
+          if (tipster.tipsterXp != null) ...[
+            const SizedBox(height: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 220),
+              child: TipsterLevelBadge(
+                xp: tipster.tipsterXp,
+                serverLevel: tipster.tipsterLevel,
+              ),
+            ),
+          ],
         ],
       ),
     );

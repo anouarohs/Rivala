@@ -4,6 +4,51 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S73 Pass 1 - 2026-05-09
+
+#### Added
+
+- `supabase/migrations/0059_tipster_xp_track.sql` — tipster prestige backbone. Adds `tipster_profiles.tipster_xp` (bigint, default 0) + GENERATED `tipster_profiles.tipster_level` column, immutable `tipster_xp_transactions` ledger with a 7-entry CHECK list (`pick_won`, `pick_won_underdog`, `pick_streak_5`, `followers_milestone_50`, `followers_milestone_500`, `featured_week`, `quality_endorsement`) and a `UNIQUE(tipster_id, reason, reference_id)` idempotency key. Replaces `settle_prediction_v3` so winning PUBLIC picks of active tipsters auto-credit XP — `pick_won` (+5), `pick_won_underdog` (+8 when `odds_snapshot >= 2.0`), and a one-shot `pick_streak_5` (+50) when the streak hits 5 exactly. Extends the `analytics_events` CHECK to 60 events
+- `app/lib/core/models/tipster_xp_level.dart` — Dart-side mirror of the server level formula (`level = clamp(1, 20, floor(sqrt(xp/100)) + 1)`), with `xpForCurrentLevel`, `xpForNextLevel`, `progress` (0..1), `xpToNextLevel`, `isMaxLevel`, and a `titleSuffix` (`l1/l5/l10/l15/l20`) that resolves into the localized title via `tipsters.xp.level_titles.<suffix>`. `fromRow()` trusts the server-generated `tipster_level` when present and falls back to the formula otherwise
+- `app/lib/shared/dopamine/tipster_level_badge.dart` — compact prestige badge usable in cards/profile/chat. Renders `Lv {level} · {title}` with a thin XP-to-next-level progress bar; tappable tooltip explains the modifiers; emits `tipster.level_badge_tapped` analytics. RTL-safe: directional padding, latin numerics forced via `Directionality(ltr)` around the level text, no fixed `Alignment` constants
+- `app/lib/core/analytics/analytics_events.dart` + `app/test/analytics_events_test.dart` — 3 new events (`tipster.xp_awarded`, `tipster.level_up`, `tipster.level_badge_tapped`). Taxonomy is now 60 events; the unique/shape/domain invariants stay green and the `tipster` domain is added to the allowed set
+- `app/test/tipster_xp_level_test.dart` — 26 tests pinning the level math, threshold table, server-row trust precedence, and the i18n `titleSuffix` mapping
+- `tipsters.xp.{label, progress, max_label, tooltip_title, tooltip_body, level_up_toast, level_titles.{l1,l5,l10,l15,l20}}` in en/fr/ar (parity now 471/471/471). The `empty_my_country` AR placeholder that was English-only got a real Arabic translation in passing
+
+#### Changed
+
+- `app/lib/core/models/tipster_profile.dart` — model now carries optional `tipsterXp` and `tipsterLevel` (server is authoritative, `tipsterLevel` is GENERATED). `fromJson` reads them; `copyWith` preserves them
+- `app/lib/features/tipsters/presentation/widgets/tipster_card.dart` — header shows the compact `TipsterLevelBadge` next to the role label when XP is available, with an `ellipsis` on the role label so the layout never overflows
+- `app/lib/features/tipsters/presentation/screens/tipster_profile_screen.dart` — hero shows the full `TipsterLevelBadge` (with progress bar) below the division pill when XP is available
+
+#### Why
+
+- Per the v5 directive §3.S73.1, prestige needs a quantitative XP layer separate from trust score so two verified 60% WR tipsters with very different volumes don't read identically. The level map (Sideliner / Sharper / Strategist / Maestro / Legend) gives 5 prestige tiers without devaluing the existing `is_verified` boolean
+- Server-side award is the only safe place: the body sits inside the same transaction as the prediction settlement (LAW-22 idempotency via the unique key), and the GENERATED level column means clients can never disagree with the server about what level a tipster is at
+- The badge is hidden when `tipsterXp == null` so the moment the migration is applied to a project the UI lights up automatically — no extra deploy needed
+
+#### Section 21 closing report
+
+- Scope: S73.1 lands the tipster XP backbone (server award + immutable ledger + Dart mirror + reusable badge + 3 analytics events) and surfaces the level on the existing tipster card and profile hero
+- Files: 11 changed/created (1 migration, 1 model, 1 badge widget, 1 test, 2 UI surfaces, analytics events + test, 3 locale files, changelog)
+- Quality gates:
+  - `flutter analyze lib/core/models lib/shared/dopamine lib/features/tipsters lib/core/analytics test` → 0 issues
+  - `flutter test` (via `C:/RivalaNoSpace` junction to bypass the Windows `objective_c` native-asset hook bug on paths with spaces) → 87/87 passed (61 prior + 26 new XP-level tests)
+  - `python scripts/copy_audit.py` → clean, i18n 471/471/471
+  - `python scripts/copy_audit.py --asometa` → clean
+- Veto check:
+  - Ψ-23 Coin/RPC Safety: XP awards are SECURITY DEFINER, idempotent via UNIQUE(tipster_id, reason, reference_id), the row is locked before the cumulative XP increment, ledger UPDATE/DELETE revoked from anon/authenticated, generated `tipster_level` is server-authoritative
+  - Ψ-08 Localization (RTL): badge uses directional padding, latin numerics forced for level/xp digits, the role label gets a `Flexible+ellipsis` so the new badge never breaks the existing layout in AR
+  - Ψ-21 Motion: badge is a static control (no blocking animation); the existing card entrance animation is unchanged
+  - LAW-26: client mirrors the server formula but never wins — `fromRow` trusts the GENERATED `tipster_level` when present
+  - LAW-28: every visible badge is a real interactive control (analytics + tooltip); when there's no XP yet, the widget renders `SizedBox.shrink`
+  - LAW-33: every prestige interaction is in Dart constants and the server CHECK
+- Deferred:
+  - Followers-milestone XP (`followers_milestone_50`, `followers_milestone_500`) is reserved by the CHECK list but not yet awarded — needs a follower-count trigger or daily cron, scheduled in S73.2 alongside the premium-follow flow
+  - Featured-week XP (`featured_week`) waits on S73.6 Tipster of the Week
+  - Level-up celebration overlay (haptic + confetti when `level_up: true` returns from the RPC) is queued for S75 notification choreography so it shares the same banner stack
+  - Applying migration 0059 to staging/prod waits on [HUMAN-C] Supabase access
+
 ### S73 Pass 0 - 2026-05-09
 
 #### Added

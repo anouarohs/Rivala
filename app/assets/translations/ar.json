@@ -259,7 +259,22 @@
     "empty": "No tipsters found.",
     "empty_title": "No tipsters found",
     "empty_subtitle": "Try another filter or check back later.",
-    "empty_my_country": "No public tipsters are active in your country yet."
+    "empty_my_country": "لا يوجد خبراء عامون نشطون في بلدك بعد.",
+    "xp": {
+      "label": "مستوى {level}",
+      "progress": "{xp_to_next} XP للمستوى {next_level}",
+      "max_label": "مستوى 20 · أسطورة",
+      "tooltip_title": "هيبة الخبير",
+      "tooltip_body": "اكسب XP عبر توقعاتك العامة الناجحة. توقعات الـ underdog (سعر 2.0+) وسلاسل الـ 5 انتصارات تمنح بونص XP.",
+      "level_up_toast": "تم فتح الخبير مستوى {level}",
+      "level_titles": {
+        "l1": "متابع",
+        "l5": "حذق",
+        "l10": "استراتيجي",
+        "l15": "أستاذ",
+        "l20": "أسطورة"
+      }
+    }
   },
   "missions": {
     "title": "الأهداف",

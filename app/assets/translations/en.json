@@ -184,7 +184,22 @@
         "empty": "No tipsters found.",
         "empty_title": "No tipsters found",
         "empty_subtitle": "Try another ranking or check back later.",
-        "empty_my_country": "No public tipsters are active in your country yet."
+        "empty_my_country": "No public tipsters are active in your country yet.",
+        "xp": {
+            "label": "Lv {level}",
+            "progress": "{xp_to_next} XP to Lv {next_level}",
+            "max_label": "Lv 20 · Legend",
+            "tooltip_title": "Tipster prestige",
+            "tooltip_body": "Earn XP by winning public picks. Underdog wins (odds 2.0+) and 5-win streaks award bonus XP.",
+            "level_up_toast": "Tipster Lv {level} unlocked",
+            "level_titles": {
+                "l1": "Sideliner",
+                "l5": "Sharper",
+                "l10": "Strategist",
+                "l15": "Maestro",
+                "l20": "Legend"
+            }
+        }
     },
     "profile": {
         "not_connected": "Not connected",

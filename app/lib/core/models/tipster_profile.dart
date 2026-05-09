@@ -36,6 +36,8 @@ class TipsterProfile {
     this.trustScoreSnapshot,
     this.activatedAt,
     this.lastRecomputeAt,
+    this.tipsterXp,
+    this.tipsterLevel,
     // Joined from profiles
     this.role,
     this.division,
@@ -88,6 +90,8 @@ class TipsterProfile {
       lastRecomputeAt: json['last_recompute_at'] != null
           ? DateTime.parse(json['last_recompute_at'] as String)
           : null,
+      tipsterXp: (json['tipster_xp'] as num?)?.toInt(),
+      tipsterLevel: (json['tipster_level'] as num?)?.toInt(),
       role: profile['role'] as String?,
       division: profile['division'] as String?,
       xp: profile['xp'] as int?,
@@ -130,6 +134,11 @@ class TipsterProfile {
   final double? trustScoreSnapshot;
   final DateTime? activatedAt;
   final DateTime? lastRecomputeAt;
+
+  // Tipster prestige (S73.1). Server is authoritative; tipsterLevel is
+  // GENERATED in `tipster_profiles` (migration 0059).
+  final int? tipsterXp;
+  final int? tipsterLevel;
 
   // From profiles join
   final String? role;
@@ -244,6 +253,8 @@ class TipsterProfile {
       trustScoreSnapshot: trustScoreSnapshot,
       activatedAt: activatedAt,
       lastRecomputeAt: lastRecomputeAt,
+      tipsterXp: tipsterXp,
+      tipsterLevel: tipsterLevel,
       role: role,
       division: division,
       xp: xp,
@@ -329,4 +340,3 @@ class LeaderboardEntry {
     }
   }
 }
-

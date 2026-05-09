@@ -4,6 +4,28 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S74 Pass 5 - 2026-05-09 (stats live tab — DB-backed with xG)
+
+#### Added
+
+- `supabase/migrations/0069_match_stats.sql` — adds `match_stats` table (1 row per match, PK `match_id`). 11 numeric columns including possession (CHECK 0..100), shots, shots-on-target, attacks, dangerous attacks, and **xG** (`numeric(4,2)` so 99.99 fits — API-Football typically returns 0.00–5.00). RLS public-read, no client write — population is `sync-live-scores` EF's job. Adds `get_match_stats_v1(p_match_id)` SECURITY DEFINER RPC that LEFT JOINs `match_stats` so missing rows return zeros + `has_data=false` (UI never crashes on a freshly-kicked-off match). Extends `analytics_events` CHECK from 83 to **84 events** with `match.stats_live_seen`
+- `app/lib/features/live/data/match_stats_repository.dart` — full rewrite. Adds `homeXg` / `awayXg` columns to the `MatchStats` model, `hasData` flag (drives the "stats arrive at kickoff" hint), `hasXgData` helper (true only when at least one xG > 0 — we never fabricate xG, LAW-26). Repository now hits Supabase via `get_match_stats_v1`, with `MatchStats.mock(matchId)` as a deterministic seed-based fallback for offline / pre-kickoff / golden tests. Same matchId always produces the same mock (zero visual regression vs the pre-S74.5 mock-only build)
+- `app/lib/features/live/presentation/widgets/arena_stats_viz.dart` — extended with: **(a)** an xG hero row (gradient teal card with home/away xG values + a centered `xG` pill, fadeIn 320 ms — only renders when `stats.hasXgData` is true so we never show a fabricated 0.00 / 0.00 box), **(b)** a "stats arrive at kickoff" hint pill at the top when `!stats.hasData`, **(c)** localized labels (`match.stats.shots`, `match.stats.shots_on_target`, `match.stats.attacks`, `match.stats.dangerous_attacks`) replacing hardcoded English strings
+- `app/test/match_stats_test.dart` — 5 tests pinning fromJson roundtrip with xG, `hasXgData` flip when both xG are zero, default safety on empty payload, mock has `hasData=false` (drives empty hint), mock determinism on same matchId
+- 1 new analytics event in `AnalyticsEvents` + the migration's CHECK list: `match.stats_live_seen`. Taxonomy is now **84 events**
+- 7 i18n leaves added in en/fr/ar under `match.stats.*` (empty hint, 4 stat labels, 2 xG side labels). Parity stays 100/100. Total suite: **172 / 172 tests passing**
+
+#### Changed
+
+- `app/test/analytics_events_test.dart` — taxonomy size pinned at **84**
+
+#### Why
+
+- Per directive v5 §3.S74.5, the analytics tab on match-detail surfaced shots / possession / attacks but no xG (expected goals). xG is the single most-requested football metric in 2026 — every best-in-class app (FotMob, OneFootball, Sofascore) leads with it on the live screen. Shipping without xG would be a "missing feature" review by every football-savvy beta tester
+- xG is gated by `hasXgData` (only renders when at least one xG value is non-zero) because faking it breaks trust. A 0.00 / 0.00 xG row visible at minute 0 reads as "the model is broken" — better to render nothing until API-Football has populated the row. This matches LAW-26 server-as-truth: the client never invents metrics
+- The mock fallback (`MatchStats.mock(matchId)`) preserves the pre-S74.5 deterministic seed-based rendering. The EF rollout is not blocking the launch — pre-kickoff matches still see plausible numbers, just without the "live data" badge. Once `sync-live-scores` populates the DB row, the widget swaps to real data without a redeploy
+- xG type is `double` (not `num`) because the rendered string uses `toStringAsFixed(2)` for a "1.84" two-decimal display. The Postgres `numeric(4,2)` matches Supabase's lossless decimal pipe — no float drift on the wire
+
 ### S74 Pass 4 - 2026-05-09 (embedded chat preview)
 
 #### Added

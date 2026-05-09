@@ -56,6 +56,7 @@ class AnalyticsEvents {
   static const matchPickVizSeen = 'match.pick_viz_seen';
   static const matchChatPreviewSeen = 'match.chat_preview_seen';
   static const matchChatPreviewTapped = 'match.chat_preview_tapped';
+  static const matchStatsLiveSeen = 'match.stats_live_seen';
 
   // ── Boosts ───────────────────────────────────────────────────────────
   static const boostReactionAwarded = 'boost.reaction_awarded';

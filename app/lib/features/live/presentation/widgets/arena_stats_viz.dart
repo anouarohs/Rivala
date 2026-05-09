@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -12,28 +13,67 @@ class ArenaStatsViz extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        if (!stats.hasData)
+          // Stats are still mocked because the live row hasn't landed.
+          // Surface a small hint so users understand why numbers are
+          // approximate; full data takes over the moment sync-live-
+          // scores fires.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 6,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.surface3.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Text(
+                'match.stats.empty_hint'.tr(),
+                style: const TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontFamily: 'JetBrainsMono',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ),
+          ),
+
         // 1. Possession Hub
         _buildPossessionSection(),
         const SizedBox(height: 32),
 
-        // 2. Technical Stats Bars
+        // 2. xG row — only shown when API-Football has returned values.
+        // We never fabricate xG because the metric is too easy to
+        // misrepresent in a launch demo (LAW-26 server-as-truth +
+        // anti-gambling-promise stance).
+        if (stats.hasXgData) ...[
+          _XgRow(homeXg: stats.homeXg, awayXg: stats.awayXg),
+          const SizedBox(height: 24),
+        ],
+
+        // 3. Technical Stats Bars
         _ComparisonBar(
-          label: 'Shots',
+          label: 'match.stats.shots'.tr(),
           homeValue: stats.homeShots,
           awayValue: stats.awayShots,
         ),
         _ComparisonBar(
-          label: 'Shots on Target',
+          label: 'match.stats.shots_on_target'.tr(),
           homeValue: stats.homeShotsOnTarget,
           awayValue: stats.awayShotsOnTarget,
         ),
         _ComparisonBar(
-          label: 'Attacks',
+          label: 'match.stats.attacks'.tr(),
           homeValue: stats.homeAttacks,
           awayValue: stats.awayAttacks,
         ),
         _ComparisonBar(
-          label: 'Dangerous Attacks',
+          label: 'match.stats.dangerous_attacks'.tr(),
           homeValue: stats.homeDangerousAttacks,
           awayValue: stats.awayDangerousAttacks,
         ),
@@ -88,6 +128,107 @@ class ArenaStatsViz extends StatelessWidget {
       ),
       child: Text(text, style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.bold)),
     );
+  }
+}
+
+class _XgRow extends StatelessWidget {
+  const _XgRow({required this.homeXg, required this.awayXg});
+
+  final double homeXg;
+  final double awayXg;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary.withValues(alpha: 0.10),
+            AppColors.surface3,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.32)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  homeXg.toStringAsFixed(2),
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontFamily: 'JetBrainsMono',
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  'match.stats.xg_home'.tr(),
+                  style: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontFamily: 'JetBrainsMono',
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(8),
+              border:
+                  Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
+            ),
+            child: const Text(
+              'xG',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontFamily: 'JetBrainsMono',
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  awayXg.toStringAsFixed(2),
+                  style: const TextStyle(
+                    color: AppColors.accent,
+                    fontFamily: 'JetBrainsMono',
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  'match.stats.xg_away'.tr(),
+                  style: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontFamily: 'JetBrainsMono',
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ).animate().fadeIn(duration: 320.ms);
   }
 }
 

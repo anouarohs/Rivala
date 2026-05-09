@@ -506,6 +506,15 @@
             "live": "LIVE",
             "empty": "Be the first to chime in",
             "cta": "Join the chat · {count} fans"
+        },
+        "stats": {
+            "empty_hint": "Live stats arrive at kickoff",
+            "shots": "Shots",
+            "shots_on_target": "Shots on Target",
+            "attacks": "Attacks",
+            "dangerous_attacks": "Dangerous Attacks",
+            "xg_home": "EXPECTED · HOME",
+            "xg_away": "EXPECTED · AWAY"
         }
     },
     "chat": {

@@ -510,7 +510,16 @@
                                        "live":  "LIVE",
                                        "empty":  "Sois le premier à parler",
                                        "cta":  "Rejoindre · {count} fans"
-                                   }
+                                   },
+                  "stats":  {
+                                "empty_hint":  "Les stats live arrivent au coup d'envoi",
+                                "shots":  "Tirs",
+                                "shots_on_target":  "Tirs cadrés",
+                                "attacks":  "Attaques",
+                                "dangerous_attacks":  "Attaques dangereuses",
+                                "xg_home":  "ATTENDUS · DOMICILE",
+                                "xg_away":  "ATTENDUS · EXTÉRIEUR"
+                            }
               },
     "chat":  {
                  "transverse":  "Communauté",

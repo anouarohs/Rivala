@@ -4,6 +4,23 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S73 Pass 7 - 2026-05-09 (cumulative close + S79 brainstorm)
+
+#### Added
+
+- `docs/SPRINT_S79_MARKETING_SEO.md` — 250-quality-point marketing & SEO master brainstorm. 8 passes (web SEO core, sitemap depth, OG image factory, content scaffold, Apple ASO, Play ASO, marketing analytics, press kit), benchmark audit covering 18 best-in-class apps (OneFootball, FotMob, Sorare, Discord, Linear, Vercel, Notion, Stripe, Cal.com, Posthog, Pitch, GoFundMe, Reddit, Steam, GitHub, Apple App Store metrics, Mobbin, Plausible), 5-day execution calendar slotted between S78.7 and the 2026-05-28 submission deadline, definition-of-done with 6 CLI gates, blocker register extended from 17 to 22 entries (`[HUMAN-Q]` … `[HUMAN-U]`)
+
+#### Changed
+
+- `BOOTSTRAP.md` — refreshed `Current state` matrix: 64 migrations, 19 EFs, **150 / 150 tests passing**, **583 / 583 / 583 i18n leaves**, 78 analytics events, 183 Dart files, 111 widget classes. Calendar updated to reflect S73.7 cumulative + S79 marketing/SEO scheduled
+- `docs/ROADMAP.md` — full rewrite. S67-S72 marked delivered with commit hashes. S73 marked delivered (8 commits range `7029569..aebdfb9`). S74-S78 detailed pass-by-pass. **S79 added as a planned sprint** with 8-pass breakdown referencing the new brainstorm doc. WC2026 operational gates preserved
+- `docs/TIPSTER_ECONOMY_AUDIT.md` — replaced with the cumulative S73 close. New top half: deliverables matrix (8 passes × commit + test count + verified flag), the closed-loop diagram showing how XP → premium follow → stand pricing → amplification → pin slots → TOTW vote feed the same `coin_transactions` ledger, file-delta numbers, perf/risk register, open-questions table for human ops. Original S73.0 audit appended verbatim as historical context
+
+#### Why
+
+- The 6-pass S73 sprint shipped without a single rollback or revert, but the project documentation was still pointing at S73.4 as the latest landed pass. S73.7 closes the doc gap: every stat, every commit hash, every blocker code is now coherent across `BOOTSTRAP.md`, `ROADMAP.md`, `TIPSTER_ECONOMY_AUDIT.md`, and `CHANGELOG.md`. A future Claude pass (or Anouar opening the repo on a fresh machine) can read just `BOOTSTRAP.md` and know exactly where the project is
+- The S79 brainstorm answers the explicit user instruction "n'oublie pas aussi dans la master roadmap pr amelioré le seo et tt le reste dans app web compagnon et preparé le terrain au marketing etc mais vers la tt fin donc tu va brainstormé au maximum". 250 quality points, 18-source benchmark audit, P0-P3 priority tagging, and a self-contained doc that a marketing freelancer could execute in 5 days without further context. Slotted at S79 (after S78 pre-launch QA, before the 2026-05-28 submission deadline) so the Flutter app gets all its launch polish first, then the web companion + ASO + press kit + analytics scaffolding land on top — the exact sequencing the user asked for
+
 ### S73 Pass 6 - 2026-05-09
 
 #### Added

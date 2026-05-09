@@ -1,7 +1,7 @@
 # Rivala — Bootstrap & Local Test Guide
 
 Last updated: 2026-05-09
-Repo state: S73.4 sponsored pick amplification landed (commit `f5e24a7`)
+Repo state: S73.6 tipster-of-the-week vote landed (commit `aebdfb9`)
 
 This file is not a launch announcement. It documents how to clone the
 repo and run **all three layers (Flutter / web / Supabase)** locally,
@@ -16,17 +16,17 @@ Update this file in the same pass.
 
 | Metric | Value |
 |---|---:|
-| Tracked files | ~487 |
-| Migrations | **62** (`0001` → `0062`) |
-| Edge Functions (excl. `_shared`) | **18** |
-| Dart files in `app/lib` | 175+ |
-| Widget classes | 100+ |
-| Tests | **122/122 passing** (via the Windows junction) |
-| i18n parity | **522 / 522 / 522** (en/fr/ar) |
+| Tracked files | ~503 |
+| Migrations | **64** (`0001` → `0064`) |
+| Edge Functions (excl. `_shared`) | **19** |
+| Dart files in `app/lib` | **183** |
+| Widget classes | **111** |
+| Tests | **150 / 150 passing** (via the Windows junction) |
+| i18n parity | **583 / 583 / 583** (en/fr/ar) |
 | `flutter analyze` | 0 issues |
 | `python scripts/copy_audit.py` | clean |
 | `python scripts/copy_audit.py --asometa` | clean |
-| Analytics events | 71 typed (Dart + server CHECK) |
+| Analytics events | **78** typed (Dart + server CHECK) |
 
 CI pins Flutter `3.41.0`. `pubspec.yaml` tolerates Dart SDK
 `>=3.4.0 <4.0.0`.
@@ -139,10 +139,10 @@ What it runs (LAW-32):
 
 1. `flutter analyze` — must be 0 issues
 2. `flutter test` — must be all green (uses `C:\RivalaNoSpace` junction on Windows)
-3. `python scripts/copy_audit.py` — i18n parity (522/522/522) + LAW-13 banned-words
+3. `python scripts/copy_audit.py` — i18n parity (583/583/583) + LAW-13 banned-words
 4. `python scripts/copy_audit.py --asometa` — character counts on store metadata
 
-Plus a few cross-stack consistency checks (env files exist, migrations ≥ 62, EFs ≥ 18).
+Plus a few cross-stack consistency checks (env files exist, migrations ≥ 64, EFs ≥ 19).
 
 ---
 
@@ -152,14 +152,14 @@ Plus a few cross-stack consistency checks (env files exist, migrations ≥ 62, E
 - Next.js public web companion in `web/`
 - Supabase backend-as-code in `supabase/`
 - Shared design tokens in `shared/tokens.json`
-- AR / FR / EN localization assets in `app/assets/translations/` (parity 522/522/522)
+- AR / FR / EN localization assets in `app/assets/translations/` (parity 583/583/583)
 - Public legal pages: `/`, `/boost`, `/privacy`, `/terms`, `/support`, `/sitemap.xml`
 - IAP server-side verification (Apple + Google) via `verify-receipt` EF + `credit_iap_purchase_v1` RPC
 - Dopamine layer: pinned chat messages (paid), goal-cam choreography, reaction boosts, streak multipliers, Country War rail, surprise coin drops
-- Tipster economy: XP track + 20-level prestige, premium follow tiers (notify / priority + 30 % kickback), dynamic stand pricing, sponsored pick amplification
+- **Tipster economy (S73 closed)**: XP track + 20-level prestige (S73.1), premium follow tiers `notify` / `priority` + 30 % kickback (S73.2), dynamic stand pricing (S73.3), sponsored pick amplification 1h/6h/24h (S73.4), profile pin slots × 3 with quote moderation (S73.5), Tipster of the Week community vote + epic badge (S73.6)
 - Privacy manifest `app/ios/Runner/PrivacyInfo.xcprivacy`
 - ASO metadata submission-ready in `docs/ASO_METADATA.md`
-- 122 Dart tests + Python copy-audit gate
+- 150 Dart tests + Python copy-audit gate
 
 ---
 
@@ -167,14 +167,15 @@ Plus a few cross-stack consistency checks (env files exist, migrations ≥ 62, E
 
 | Blocker | Impact |
 |---|---|
-| `[HUMAN-C]` Supabase Pro EU + staging | Bloque déploiement migrations 0053-0062 et 7 nouveaux EFs |
+| `[HUMAN-C]` Supabase Pro EU + staging | Bloque déploiement migrations 0053-0064 et 8 nouveaux EFs (incl. `totw-cron`) |
 | `[HUMAN-H]` App Store Connect IAP × 5 | Bloque sandbox + prod IAP iOS |
 | `[HUMAN-I]` Google Play Billing IAP × 5 | Bloque IAP Android |
-| `[HUMAN-J]` FCM project + serverKey prod | Bloque push prod |
+| `[HUMAN-J]` FCM project + serverKey prod | Bloque push prod (incl. TOTW winner notification) |
 | `[HUMAN-K]` Sentry DSN prod | Bloque crash S77 |
 | `[HUMAN-M]` Screenshots Figma 96 images | Bloque store listings |
 | `[HUMAN-N]` Privacy Policy + ToS hostés | Bloque App Privacy panel |
 | `[HUMAN-O]` Apple Tax + Bank | Bloque IAP revenue |
+| `[HUMAN-Q]` Supabase scheduler cron jobs | Bloque TOTW (Sun 23:00 UTC nominate, Thu 00:00 UTC close) |
 
 Full list with all 17 blockers in `RIVALA_CLAUDE.md` §8.
 
@@ -198,7 +199,9 @@ without fresh validation in the same pass should be treated as stale.
 ## 9. Calendar
 
 - 2026-05-08 — directive v5 received
-- 2026-05-09 — S73.4 landed, S73.5 in progress
+- 2026-05-09 — S73.1→S73.6 landed (full tipster economy closed). S73.7 cumulative review + S79 Marketing/SEO brainstorm scheduled
+- 2026-05-10 → 2026-05-22 — S74 Match polish · S75 Notifications · S76 Onboarding · S77 Perf · S78 Pre-launch QA
+- 2026-05-23 → 2026-05-27 — **S79 Marketing & SEO Foundation** (web companion polish, OG images, sitemap depth, App Store / Play Store optimization, share-asset factory) — see `docs/SPRINT_S79_MARKETING_SEO.md`
 - 2026-05-28 — store submission deadline
 - 2026-06-01 — soft launch
 - 2026-06-10 — hard launch (WC2026 kickoff)

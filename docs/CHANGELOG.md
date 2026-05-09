@@ -4,6 +4,23 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S74 Pass 6 - 2026-05-09 (closing pass — audit + Android Studio doc)
+
+#### Added
+
+- `docs/S74_MATCH_DETAIL_AUDIT.md` — cumulative S74 close. New screen anatomy diagram (12 sections from app bar to info cards), deliverables matrix (5 sub-passes × commit + migration + new widget + analytics + tests), pre/post-S74 state counters (+5 migrations, +22 tests, +6 events, +32 i18n leaves), risk register (5 risks all mitigated), open-questions table for human ops (4 new `[HUMAN-V/W/X]` blockers tied to API-Football sync wiring), iOS+Android compatibility audit (cross-platform checklist passes for all 4 new widgets + 1 upgrade)
+
+#### Changed
+
+- `BOOTSTRAP.md` — refreshed `Current state` matrix: **69 migrations**, 19 EFs, **172 / 172 tests passing**, **615 / 615 / 615 i18n leaves**, **84 analytics events**, 189 Dart files, 115 widget classes. Added new section §4.4 "Android Studio (recommended IDE for testing)" with step-by-step setup (open from `C:\RivalaNoSpace\app`, Gradle sync, Pixel 6 emulator, run config dart-defines pointing at `10.0.2.2:54321` for Android emulator loopback), 5-row gotchas table (Gradle resolve / Connection refused / Missing FCM / `No SUPABASE_URL` / hot-reload stale providers), unit-test workflow inside Android Studio. Calendar moved S74 to delivered, S75 → S78 next on the path
+- `docs/ROADMAP.md` — S74 marked DELIVERED 2026-05-09 with commit hashes for every sub-pass (`2073bc3`, `2121a21`, `748bcde`, `1eaaa31`, `5db5602`). Cumulative deliverables block lists 4 new widgets, 6 events, 22 tests, 32 i18n leaves
+
+#### Why
+
+- The 5-pass S74 sprint shipped without a single rollback, but the project documentation was still pointing at S73.6 as the latest landed pass. S74.6 closes the doc gap: every stat, every commit hash, every blocker code is now coherent across `BOOTSTRAP.md`, `ROADMAP.md`, the new `S74_MATCH_DETAIL_AUDIT.md`, and `CHANGELOG.md`. A future Claude pass (or Anouar opening the repo on a fresh Android Studio install) can read just `BOOTSTRAP.md` §4.4 and have the project running on a Pixel 6 emulator in 5 minutes
+- The Android Studio section directly answers Anouar's instruction "tjr t'assurer que je puisse bien tester tt sa sur android studio etc". Step-by-step from "open the project" to "tap Run ▶". The `10.0.2.2:54321` hint is the single most-asked Flutter+Supabase question on Stack Overflow — having it in our bootstrap saves a 10-minute debug session for anyone joining the project
+- The S74 audit lists every `[HUMAN-V/W/X]` blocker so the human-ops handoff is explicit. Lineups + xG + chat preview all need API-Football sync EFs to populate their tables; the Flutter widgets degrade gracefully (formation fallback, hidden xG row, hidden chat preview) so a partial rollout doesn't break the screen
+
 ### S74 Pass 5 - 2026-05-09 (stats live tab — DB-backed with xG)
 
 #### Added

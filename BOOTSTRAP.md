@@ -1,7 +1,7 @@
 # Rivala — Bootstrap & Local Test Guide
 
 Last updated: 2026-05-09
-Repo state: S73.6 tipster-of-the-week vote landed (commit `aebdfb9`)
+Repo state: S74.5 stats-live with xG landed (commit `5db5602`). S74.6 closing pass
 
 This file is not a launch announcement. It documents how to clone the
 repo and run **all three layers (Flutter / web / Supabase)** locally,
@@ -16,17 +16,17 @@ Update this file in the same pass.
 
 | Metric | Value |
 |---|---:|
-| Tracked files | ~503 |
-| Migrations | **64** (`0001` → `0064`) |
+| Tracked files | ~520 |
+| Migrations | **69** (`0001` → `0069`) |
 | Edge Functions (excl. `_shared`) | **19** |
-| Dart files in `app/lib` | **183** |
-| Widget classes | **111** |
-| Tests | **150 / 150 passing** (via the Windows junction) |
-| i18n parity | **583 / 583 / 583** (en/fr/ar) |
+| Dart files in `app/lib` | **189** |
+| Widget classes | **115** |
+| Tests | **172 / 172 passing** (via the Windows junction) |
+| i18n parity | **615 / 615 / 615** (en/fr/ar) |
 | `flutter analyze` | 0 issues |
 | `python scripts/copy_audit.py` | clean |
 | `python scripts/copy_audit.py --asometa` | clean |
-| Analytics events | **78** typed (Dart + server CHECK) |
+| Analytics events | **84** typed (Dart + server CHECK) |
 
 CI pins Flutter `3.41.0`. `pubspec.yaml` tolerates Dart SDK
 `>=3.4.0 <4.0.0`.
@@ -126,6 +126,49 @@ Use `scripts/flutter_safe.ps1` for Flutter commands that hit the
 runs from the `C:\RivalaNoSpace` junction so the path-with-spaces bug
 doesn't bite. See `RIVALA_CLAUDE.md` §1.1.
 
+### 4.4 Android Studio (recommended IDE for testing)
+
+Open the project from `C:\RivalaNoSpace\app` (NOT
+`C:\Users\<you>\Rivala\app` — the junction-free path avoids the
+`objective_c` native-asset hook bug on Windows).
+
+```
+1. Open Android Studio Hedgehog (2023.1+) or Iguana (2024.1+)
+2. File → Open → C:\RivalaNoSpace\app
+3. When prompted: "Trust project" → Yes
+4. Wait for Gradle sync (first time: ~3–5 min)
+5. Tools → Device Manager → Create Virtual Device
+   Recommended: Pixel 6 (API 34, x86_64)
+6. Run → Edit Configurations → Flutter
+   - Dart entrypoint: lib/main.dart
+   - Additional run args:
+     --dart-define=SUPABASE_URL=http://10.0.2.2:54321
+     --dart-define=SUPABASE_ANON_KEY=<from `supabase status`>
+   (Note: 10.0.2.2 is the Android emulator's localhost loopback)
+7. Run ▶ — first hot launch ~30 s, subsequent reloads <2 s
+```
+
+Common gotchas:
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `Could not resolve all files for configuration ':classpath'` | Gradle plugin version drift | Delete `android/.gradle` and `~/.gradle/caches/`, re-sync |
+| `Connection refused` on Supabase | Emulator can't reach `localhost:54321` | Use `10.0.2.2:54321` (Android emulator loopback) |
+| `MissingPluginException` for `firebase_messaging` | `google-services.json` not in `app/android/app/` | Pull `google-services.json` from Anouar's drive (HUMAN-J blocker) — debug build tolerates absence |
+| App crashes on cold start with `No SUPABASE_URL` | Missing `--dart-define` flags | Edit run config (step 6) |
+| Hot reload doesn't pick up Dart changes | Riverpod-generated providers stale | Press `R` (capital) for full restart, NOT `r` |
+
+To run unit tests in Android Studio:
+
+```
+1. Right-click `app/test/` folder → Run 'tests in test'
+2. Or from Terminal: cd C:\RivalaNoSpace\app && flutter test
+3. Tests must run from C:\RivalaNoSpace (not the junction-source path)
+```
+
+To run iOS-equivalent tests on Mac (when available): same command,
+no junction needed.
+
 ---
 
 ## 5. Running the 4 quality gates
@@ -139,10 +182,10 @@ What it runs (LAW-32):
 
 1. `flutter analyze` — must be 0 issues
 2. `flutter test` — must be all green (uses `C:\RivalaNoSpace` junction on Windows)
-3. `python scripts/copy_audit.py` — i18n parity (583/583/583) + LAW-13 banned-words
+3. `python scripts/copy_audit.py` — i18n parity (615/615/615) + LAW-13 banned-words
 4. `python scripts/copy_audit.py --asometa` — character counts on store metadata
 
-Plus a few cross-stack consistency checks (env files exist, migrations ≥ 64, EFs ≥ 19).
+Plus a few cross-stack consistency checks (env files exist, migrations ≥ 69, EFs ≥ 19).
 
 ---
 
@@ -152,14 +195,15 @@ Plus a few cross-stack consistency checks (env files exist, migrations ≥ 64, E
 - Next.js public web companion in `web/`
 - Supabase backend-as-code in `supabase/`
 - Shared design tokens in `shared/tokens.json`
-- AR / FR / EN localization assets in `app/assets/translations/` (parity 583/583/583)
+- AR / FR / EN localization assets in `app/assets/translations/` (parity 615/615/615)
 - Public legal pages: `/`, `/boost`, `/privacy`, `/terms`, `/support`, `/sitemap.xml`
 - IAP server-side verification (Apple + Google) via `verify-receipt` EF + `credit_iap_purchase_v1` RPC
 - Dopamine layer: pinned chat messages (paid), goal-cam choreography, reaction boosts, streak multipliers, Country War rail, surprise coin drops
 - **Tipster economy (S73 closed)**: XP track + 20-level prestige (S73.1), premium follow tiers `notify` / `priority` + 30 % kickback (S73.2), dynamic stand pricing (S73.3), sponsored pick amplification 1h/6h/24h (S73.4), profile pin slots × 3 with quote moderation (S73.5), Tipster of the Week community vote + epic badge (S73.6)
 - Privacy manifest `app/ios/Runner/PrivacyInfo.xcprivacy`
 - ASO metadata submission-ready in `docs/ASO_METADATA.md`
-- 150 Dart tests + Python copy-audit gate
+- **Match-detail polish (S74 closed)**: live ticker bar (S74.1), lineups + formations renderer (S74.2), prediction visualization rail with my-pick overlay (S74.3), embedded chat preview (S74.4), live stats tab with xG (S74.5)
+- 172 Dart tests + Python copy-audit gate
 
 ---
 
@@ -199,8 +243,8 @@ without fresh validation in the same pass should be treated as stale.
 ## 9. Calendar
 
 - 2026-05-08 — directive v5 received
-- 2026-05-09 — S73.1→S73.6 landed (full tipster economy closed). S73.7 cumulative review + S79 Marketing/SEO brainstorm scheduled
-- 2026-05-10 → 2026-05-22 — S74 Match polish · S75 Notifications · S76 Onboarding · S77 Perf · S78 Pre-launch QA
+- 2026-05-09 — S73 closed + S74.1→S74.5 landed (live ticker + lineups + prediction viz + chat preview + DB-backed xG stats). S74.6 closing pass
+- 2026-05-10 → 2026-05-22 — S75 Notifications · S76 Onboarding · S77 Perf · S78 Pre-launch QA
 - 2026-05-23 → 2026-05-27 — **S79 Marketing & SEO Foundation** (web companion polish, OG images, sitemap depth, App Store / Play Store optimization, share-asset factory) — see `docs/SPRINT_S79_MARKETING_SEO.md`
 - 2026-05-28 — store submission deadline
 - 2026-06-01 — soft launch

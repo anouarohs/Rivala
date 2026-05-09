@@ -112,20 +112,34 @@ vote = the closed dopamine loop ready for the 35-day tournament window.
 
 ---
 
-## Sprint S74 — Match detail polish (PLANNED 2026-05-10 → 2026-05-12)
+## Sprint S74 — Match detail polish (DELIVERED 2026-05-09)
 
-6 passes. Goal: turn the match-detail screen into a destination people
-open multiple times per game. **No new tables — pure UI/animation
-polish + read-side optimization.**
+6 passes shipped, all committed (range `2073bc3..5db5602`). Match-detail
+screen reading order: hero score → live ticker → lineups → community
+picks → chat preview → IA Analyst → H2H → live stats with xG →
+commentary → timeline → info cards. Full audit in
+`docs/S74_MATCH_DETAIL_AUDIT.md`.
 
-| Pass | Mission |
-| --- | --- |
-| S74.1 | Live ticker bar (sub-events: yellow card, sub, corner) wired to `match_events` realtime |
-| S74.2 | Lineups + formations renderer (4-3-3 / 4-4-2 / 3-5-2 SVG primitives) |
-| S74.3 | Prediction visualization rail (community split + my prediction overlay) |
-| S74.4 | Embedded chat preview (3 latest msgs + tap to open room) |
-| S74.5 | Stats live tab (xG, possession, shots — server-side from `api_football`) |
-| S74.6 | Closing pass (CHANGELOG + analytics events + share card refresh) |
+| Pass | Mission | Commit | Status |
+| --- | --- | --- | --- |
+| S74.1 | Live ticker bar (realtime sub-events: cards, subs, VAR) | `2073bc3` | delivered |
+| S74.2 | Lineups + formations renderer (7 formations × pitch SVG) | `2121a21` | delivered |
+| S74.3 | Prediction visualization rail (community split + my-pick overlay) | `748bcde` | delivered |
+| S74.4 | Embedded chat preview (3 messages + CTA) | `1eaaa31` | delivered |
+| S74.5 | Stats live tab (xG hero + DB-backed) | `5db5602` | delivered |
+| S74.6 | Closing pass (audit + BOOTSTRAP refresh + Android Studio doc) | _this commit_ | in flight |
+
+Cumulative deliverables (S74.1 → S74.5):
+
+- 5 SQL migrations (`0065`-`0069`)
+- 4 new Flutter widgets, 1 widget upgrade (`ArenaStatsViz` + xG)
+- 3 new Dart models (TickerEvent, MatchLineup, MatchPicksSplit)
+- 6 new analytics events (taxonomy: 78 → **84**)
+- ~32 new i18n leaves × 3 locales (parity 615/615/615)
+- 22 new unit tests (suite: 150 → **172 passing**)
+- 4 new `[HUMAN-X]` blockers added to register: `sync-fixtures` lineup
+  population, `sync-live-scores` xG population, `create-match-room` cron,
+  TOTW cron schedule
 
 ## Sprint S75 — Notification choreography (PLANNED 2026-05-13 → 2026-05-14)
 

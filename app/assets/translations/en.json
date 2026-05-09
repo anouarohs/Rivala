@@ -61,7 +61,12 @@
         "empty_matches_subtitle": "Check back soon for the next fixtures.",
         "hero_title": "The Rivalry Starts Here",
         "hero_subtitle": "Football. Live. Between rivals.",
-        "weekly_ranking": "Weekly Ranking"
+        "weekly_ranking": "Weekly Ranking",
+        "featured_picks": {
+            "title": "FEATURED PICKS",
+            "by_tipster": "by {name}",
+            "expires_in": "{minutes}m left"
+        }
     },
     "auth": {
         "welcome": "The Rivalry\nStarts Here",
@@ -167,6 +172,39 @@
             "title": "Pick Locked In!",
             "subtitle": "{stake} coins wagered. Good luck!",
             "shared": "Shared successfully!"
+        },
+        "amplify": {
+            "title": "Amplify this pick",
+            "subtitle": "Boost visibility for your followers and the daily picks room.",
+            "tier_1h": {
+                "title": "1 hour",
+                "description": "Pinned in pronos_du_jour and Featured rail.",
+                "cost": "{coins} coins"
+            },
+            "tier_6h": {
+                "title": "6 hours",
+                "description": "Pinned + Featured + free push to your followers.",
+                "cost": "{coins} coins"
+            },
+            "tier_24h": {
+                "title": "24 hours",
+                "description": "Pinned + Featured + push + Hot pick badge.",
+                "cost": "{coins} coins"
+            },
+            "cta_amplify": "Amplify · {coins} coins",
+            "button_amplify": "Amplify",
+            "hot_pick_badge": "HOT PICK",
+            "expires_in_minutes": "Expires in {minutes}m",
+            "expires_in_hours": "Expires in {hours}h {minutes}m",
+            "success_create": "Pick amplified · {hours}h boost active",
+            "success_extend": "Pick extended · {hours}h added",
+            "error_late": "Match starts too soon to amplify.",
+            "error_not_pending": "Pick already settled.",
+            "error_not_owner": "You can only amplify your own picks.",
+            "error_not_public": "This pick is private — make it public first.",
+            "error_not_tipster": "Activate your tipster profile first.",
+            "error_insufficient": "Need {missing} more coins to amplify",
+            "error_generic": "Couldn't amplify right now. Please retry."
         }
     },
     "tipsters": {

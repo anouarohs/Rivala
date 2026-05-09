@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/models/amplified_pick.dart';
 import 'package:rivala/core/models/prediction.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -155,6 +156,95 @@ class PredictionRepository {
       params: {'p_user_id': userId},
     );
   }
+
+  // ── S73.4 — Sponsored pick amplification ──────────────────────────────
+
+  /// Amplify a public pending prediction for `duration` (LAW-26: server is
+  /// the truth on cost / push eligibility). Returns the structured payload
+  /// regardless of success — the caller branches on `errorCode` to render
+  /// localized snackbars.
+  Future<AmplifyPickResult> amplifyPick({
+    required String predictionId,
+    required AmplifyDuration duration,
+  }) async {
+    try {
+      final raw = await _client.rpc<dynamic>(
+        'amplify_pick_v1',
+        params: {
+          'p_prediction_id': predictionId,
+          'p_duration_hours': duration.hours,
+        },
+      );
+      if (raw is Map<String, dynamic>) {
+        return AmplifyPickResult.fromJson(raw);
+      }
+      if (raw is Map) {
+        return AmplifyPickResult.fromJson(raw.cast<String, dynamic>());
+      }
+      return const AmplifyPickResult(
+        success: false,
+        cost: 0,
+        errorCode: 'UNEXPECTED_PAYLOAD',
+      );
+    } on Object {
+      return const AmplifyPickResult(
+        success: false,
+        cost: 0,
+        errorCode: 'NETWORK_ERROR',
+      );
+    }
+  }
+
+  /// Fetch the active amplified picks targeting `countryCode` (or
+  /// unrestricted) for the Home Featured rail. Returns an empty list on
+  /// any failure so the rail simply hides instead of crashing.
+  Future<List<AmplifiedPick>> getActiveAmplifiedPicks({
+    String? countryCode,
+    int limit = 8,
+  }) async {
+    try {
+      final raw = await _client.rpc<dynamic>(
+        'get_active_amplified_picks_v1',
+        params: {
+          'p_country_code': countryCode,
+          'p_limit': limit,
+        },
+      );
+      if (raw is List) {
+        return raw
+            .whereType<Map<dynamic, dynamic>>()
+            .map((row) => AmplifiedPick.fromRpc(row.cast<String, dynamic>()))
+            .toList(growable: false);
+      }
+      return const <AmplifiedPick>[];
+    } on Object {
+      return const <AmplifiedPick>[];
+    }
+  }
+
+  /// Fire-and-forget impression counter. Errors swallowed.
+  Future<void> trackAmplifiedPickImpression(String amplificationId) async {
+    try {
+      await _client.rpc<dynamic>(
+        'track_amplified_pick_impression',
+        params: {'p_amplification_id': amplificationId},
+      );
+    } on Object {
+      // Telemetry must never break the rail.
+    }
+  }
+
+  /// Fire-and-forget tap counter. Errors swallowed.
+  Future<void> trackAmplifiedPickTap(String amplificationId) async {
+    try {
+      await _client.rpc<dynamic>(
+        'track_amplified_pick_tap',
+        params: {'p_amplification_id': amplificationId},
+      );
+    } on Object {
+      // Telemetry must never break navigation.
+    }
+  }
 }
 
 // ─── Exception ────────────────────────────────────────────────────────────────
@@ -254,6 +344,18 @@ final myPredictionHistoryProvider =
 final predictionCoinBalanceProvider = FutureProvider<int>((ref) {
   return ref.watch(predictionRepositoryProvider).getCoinBalance();
 });
+
+/// Active amplified picks targeting an optional country, used by the Home
+/// Featured rail. autoDispose so navigating away frees the row state.
+final activeAmplifiedPicksProvider = FutureProvider.family
+    .autoDispose<List<AmplifiedPick>, ({String? countryCode, int limit})>(
+  (ref, args) {
+    return ref.watch(predictionRepositoryProvider).getActiveAmplifiedPicks(
+          countryCode: args.countryCode,
+          limit: args.limit,
+        );
+  },
+);
 
 // ─── Submit notifier ──────────────────────────────────────────────────────────
 

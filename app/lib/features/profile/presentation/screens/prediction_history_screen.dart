@@ -2,8 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/features/predict/presentation/widgets/amplify_action_button.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
@@ -80,18 +82,34 @@ class PredictionHistoryScreen extends ConsumerWidget {
   }
 }
 
-class _PredictionHistoryCard extends StatelessWidget {
+class _PredictionHistoryCard extends ConsumerWidget {
   const _PredictionHistoryCard({required this.item});
 
   final Map<String, dynamic> item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final match = _asJsonMap(item['matches']);
     final locale = context.locale.languageCode;
     final matchId = item['match_id'] as String?;
+    final predictionId = item['id'] as String?;
     final status = (item['status'] ?? item['outcome'] ?? 'pending').toString();
+    final isPublic = item['is_public'] != false; // default true
     final kickoffAt = _parseDate(match?['kickoff_at']);
+    final viewerProfile = ref.watch(currentUserProfileProvider).valueOrNull;
+    final viewerRole =
+        (viewerProfile?['role'] as String?) ?? '';
+    final isTipsterRole = const {
+      'tipster',
+      'verified_tipster',
+      'sponsor',
+      'founder',
+    }.contains(viewerRole);
+    final canAmplify = predictionId != null &&
+        isPublic &&
+        status == 'pending' &&
+        isTipsterRole &&
+        kickoffAt.isAfter(DateTime.now().add(const Duration(minutes: 5)));
     final createdAt = _parseDate(item['created_at']);
     final homeScore = match?['home_score'] as num?;
     final awayScore = match?['away_score'] as num?;
@@ -142,6 +160,18 @@ class _PredictionHistoryCard extends StatelessWidget {
                 _StatusPill(status: status),
               ],
             ),
+            if (canAmplify) ...[
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: AmplifyActionButton(
+                  predictionId: predictionId,
+                  visible: true,
+                  dense: true,
+                  onResult: (_) => ref.invalidate(myPredictionHistoryProvider),
+                ),
+              ),
+            ],
             const SizedBox(height: 14),
             Row(
               children: [

@@ -4,6 +4,62 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S73 Pass 4 - 2026-05-09
+
+#### Added
+
+- `supabase/migrations/0062_amplified_picks.sql` — sponsored pick amplification backbone. Creates `amplified_picks` table with `(prediction_id, prediction_created_at)` composite FK, a GENERATED `is_active` boolean (`expires_at > now()`), three CHECK durations (1h/6h/24h), and an append-only `tier_log` jsonb that records every `create` / `extend` transition. Extends `coin_tx_reason` enum with `pick_amplification`. Adds `amplify_pick_v1(p_prediction_id, p_duration_hours)` SECURITY DEFINER RPC validating ownership, public flag, pending status, the 5-minute pre-kickoff lock, the tipster role gate (`tipster|verified_tipster|sponsor|founder`), then locks the profile, debits the cost (200 / 800 / 2500 coins), upserts a fresh row OR extends the active window (Q161), and inserts the `coin_transactions` ledger row. Adds `get_active_amplified_picks_v1(p_country_code, p_limit)` RPC for the Home Featured rail (joins predictions + matches + tipster profile + tipster XP/level in one round-trip). Adds `track_amplified_pick_impression` and `track_amplified_pick_tap` counters. Adds `v_active_amplified_picks` view for the `/boost` web companion. Extends `analytics_events` CHECK to **71 events**
+- `app/lib/core/models/amplified_pick.dart` — typed `AmplifyDuration` enum with cost/hours/i18n suffix mirrors of the SQL CHECK list, `AmplifiedPick` model with locale-aware fields and helpers (`isHotTier` for the 24h tier, `minutesRemaining` clamped, `isExpiringSoon` 5-min threshold), and `AmplifyPickResult` parsing every error code the RPC can return (`INSUFFICIENT_COINS` with missing amount, `TOO_LATE` with kickoff timestamp, `NOT_OWNER` / `NOT_PUBLIC` / `PREDICTION_NOT_PENDING` / `NOT_A_TIPSTER` / `PREDICTION_NOT_FOUND` / `INVALID_DURATION` / `NOT_AUTHENTICATED` / `NETWORK_ERROR` / `UNEXPECTED_PAYLOAD`)
+- `app/lib/features/predict/presentation/widgets/amplify_pick_sheet.dart` — bottom sheet with three tier cards (1h / 6h / 24h), inline `FilledButton` spinner (LAW-31 — sheet stays interactive), localized snackbars per error code (`INSUFFICIENT_COINS` deep-links to `/profile/store` via `SnackBarAction`, `TOO_LATE` warns about kickoff lock). Latin numerics forced via `Directionality(ltr)` on the cost line (LAW-27, Q33). Tracks `pick.amplification_sheet_opened` once at open, plus `pick.amplified` / `pick.amplification_failed` on result
+- `app/lib/features/predict/presentation/widgets/amplify_action_button.dart` — compact "Amplify" badge button with caller-decided visibility (LAW-28: hidden when not eligible). Opens the sheet and forwards the result to a parent callback so the host screen can re-fetch state
+- `app/lib/features/home/presentation/widgets/featured_picks_rail.dart` — horizontal Home rail showing currently amplified picks targeting the viewer's country (or unrestricted). Uses `VisibilityDetector` to count impressions once per amplification, fires `pick.amplification_tapped` analytics + `track_amplified_pick_tap` RPC on navigation. Hidden when empty (LAW-28). Hot tier (24h) gets a `HOT PICK` ribbon. Avatar via `cached_network_image` with crest fallback (LAW-30)
+- `app/lib/features/predict/data/prediction_repository.dart` — extended with `amplifyPick({predictionId, duration})`, `getActiveAmplifiedPicks({countryCode, limit})`, `trackAmplifiedPickImpression`, `trackAmplifiedPickTap`. All four swallow `Object` errors so analytics/UI never throw to the user. New `activeAmplifiedPicksProvider` is `FutureProvider.family.autoDispose` keyed on a record `({String? countryCode, int limit})`
+- 28 i18n leaves added in en/fr/ar under `predict.amplify.*` (titles, three tier descriptions, CTA, success/error copy, hot pick badge) and `home.featured_picks.*` (rail title, by-tipster, expires-in). Parity now **522/522/522**
+- `app/test/amplified_pick_test.dart` — 15 tests pinning the cost/duration enum mirror, the i18n suffix contract with the SQL CHECK, the `AmplifiedPick.fromRpc` parsing edges (display_name fallback, hot tier flag, minutesRemaining clamp, isExpiringSoon), and every error code shape returned by the RPC (success / extension / `INSUFFICIENT_COINS` / `TOO_LATE` / `NOT_OWNER` / `NOT_PUBLIC` / `PREDICTION_NOT_PENDING` / `NOT_A_TIPSTER` / `PREDICTION_NOT_FOUND` / `NOT_AUTHENTICATED` / `INVALID_DURATION`)
+- 4 new analytics events in `AnalyticsEvents` + the migration's CHECK list: `pick.amplification_sheet_opened`, `pick.amplified`, `pick.amplification_failed`, `pick.amplification_tapped`. Taxonomy is now **71 events**; the `pick` domain is added to the test allowed set
+
+#### Changed
+
+- `app/lib/features/profile/presentation/screens/prediction_history_screen.dart` — `_PredictionHistoryCard` is now a `ConsumerWidget`. When the viewer is a tipster (`role IN ('tipster','verified_tipster','sponsor','founder')`), the row's pick is public, status is `pending`, and the kickoff is more than 5 minutes away, an `AmplifyActionButton` appears under the status pill. The button is hidden in every other case (LAW-28: never grey out a button without explanation)
+- `app/lib/features/home/presentation/screens/home_screen.dart` — `FeaturedPicksRail` now sits between the top-tipsters bar and the active rooms row in the main scroll
+- `app/test/analytics_events_test.dart` — taxonomy size pinned at **71** so any future addition without a CHECK update produces a noisy CI failure. The `pick` domain is documented in the allowed-set invariant
+
+#### Why
+
+- Per directive v5 §3.S73.4, sponsored pick amplification is the second mobile-first coin loop for tipster monetization (after S73.2 premium follow tiers). It's per-pick (vs the 30-day follow tiers) and per-duration, so a tipster with a hot opinion on tonight's PSG match can spike their visibility without committing to a long-term stand
+- Locking server-side cost / duration / push-eligibility constants inside `amplify_pick_v1` is the only safe place. The Dart `AmplifyDuration` enum mirrors them but a discrepancy on the wire (server pricing changed, client cached old build) is resolved by the success payload re-write — the snackbar copy uses `result.cost` and `result.durationHours`
+- The "extend rather than overwrite" semantics (Q161 spirit, applied to amplification) means a tipster who tapped Amplify-1h at minute 0 and re-amplifies at minute 50 sees their window end at minute 110, not minute 50+1h. Prevents the user from feeling penalized for renewing early and matches the S73.2 premium-follow precedent
+- `(prediction_id, prediction_created_at)` composite FK respects the `predictions` partition contract (predictions is partitioned by `created_at` — every cross-table FK must carry both columns)
+- The `tier_log` jsonb keeps an audit trail for each transition without bloating the row (cap is informal, but each event is ~120 bytes; a tipster who extends 10 times still stays well under the 4 KB analytics-events trigger). The warehouse can replay the chronology via `previous_until` / `new_until` per entry
+- Featured Picks rail empty-state behaviour is **render nothing** rather than show a "no picks" placeholder — a quiet day shouldn't turn into negative-space copy on the Home (LAW-28 + the principle of "absence is the right state when there's nothing to surface")
+- The push-notif side of the 6h+ tiers is queued for **S75 Notification Choreography** so it shares the granular per-type prefs sweep — the database column `push_eligible` is set at write time so S75 can read it without a schema change
+
+#### Section 21 closing report
+
+- Scope: S73.4 lands sponsored pick amplification end-to-end (3 tiers, server-side debit + extend/create semantics, append-only tier_log, country-targeted Home rail with impression/tap telemetry, eligibility-gated action button on prediction history, 4 analytics events, 15 tests, 28 i18n leaves × 3 locales)
+- Files: 14 changed/created (1 migration, 1 model, 3 widgets, 1 test, repo extensions, profile-screen wiring, home-screen wiring, analytics events + test, 3 locale files, changelog)
+- Quality gates:
+  - `flutter analyze lib/core/models lib/core/analytics lib/features/predict lib/features/home lib/features/profile lib/features/tipsters test` → 0 issues
+  - `flutter test` (via `C:/RivalaNoSpace` junction) → **122/122 passed** (107 prior + 15 new amplified-pick tests)
+  - `python scripts/copy_audit.py` → clean, i18n 522/522/522
+  - `python scripts/copy_audit.py --asometa` → clean
+- Veto check:
+  - Ψ-23 Coin/RPC Safety: profile lock before debit, server-side cost/duration constants, append-only `tier_log` jsonb, ownership check (`prediction.user_id = auth.uid()`), kickoff lock 5 min, role gate, ledger `coin_transactions(reason='pick_amplification')`, GENERATED `is_active`
+  - Ψ-08 Localization (RTL): all widgets use `EdgeInsetsDirectional` and `AlignmentDirectional`; cost line and minutes-remaining counter forced LTR; AR layout receives the same i18n keys
+  - Ψ-21 Motion: bottom sheet uses inline spinner only (LAW-31); rail cards are static
+  - LAW-13: every visible string flows through `tr()`; the only Latin literal in the widgets is the analytics event name
+  - LAW-22 idempotency: extend semantics consolidate retries into a single row; the `tier_log` records every transition for warehouse replay
+  - LAW-26: client mirrors the cost only; the success payload re-writes it before the snackbar; `extends` flag returned by the RPC drives the success-toast copy fork
+  - LAW-28: amplify button hidden when the viewer is not eligible; rail hidden when no active rows
+  - LAW-29: rail loading state renders a 0-height spacer (silent loading); `null` `country_code` is a valid input that returns the unrestricted slice
+  - LAW-30 third-party: avatar via `cached_network_image` with crest fallback; rail never crashes on a broken URL
+  - LAW-33: 4 analytics events in Dart constants and the server CHECK; `pick` domain added to test allowed set
+- Deferred:
+  - **Push notification on 6h+ amplifications** — `push_eligible` flag is written at amplification time, the actual FCM batch send waits on **S75 Notification Choreography** to share the granular settings sweep
+  - **Cancellation refund** before the window ends — informal policy is "no refund" (Q-pragmatic), formal Edge Function `cancel-amplification` queued for post-launch
+  - **Amplification analytics dashboard** (impressions / taps / conversion-to-follow) — the counters are in place; the dashboard surface lands in S78 alongside Stand analytics
+  - Applying migration 0062 to staging/prod waits on [HUMAN-C] Supabase access
+
 ### S73 Pass 3 - 2026-05-09
 
 #### Added

@@ -19,6 +19,7 @@ import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
+import 'package:rivala/features/home/presentation/widgets/featured_picks_rail.dart';
 import 'package:rivala/features/home/presentation/widgets/match_card.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
@@ -333,6 +334,7 @@ class HomeScreen extends ConsumerWidget {
               },
             ),
             const SliverToBoxAdapter(child: _TopTipsterBar()),
+            const SliverToBoxAdapter(child: FeaturedPicksRail()),
             const SliverToBoxAdapter(child: _ActiveRoomsRow()),
             const SliverToBoxAdapter(child: _MiniGameBanner()),
             const SliverToBoxAdapter(child: ActivityFeed()),

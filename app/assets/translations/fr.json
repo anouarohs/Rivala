@@ -61,7 +61,12 @@
                  "rooms_section":  "SALONS CHAUDS",
                  "country_war":  "Guerre des Pays",
                  "country_war_live":  "LIVE 24H",
-                 "weekly_ranking":  "Classement Hebdo"
+                 "weekly_ranking":  "Classement Hebdo",
+                 "featured_picks":  {
+                                        "title":  "PICKS BOOSTÉS",
+                                        "by_tipster":  "par {name}",
+                                        "expires_in":  "{minutes} min restantes"
+                                    }
              },
     "auth":  {
                  "welcome":  "Bienvenue sur Rivala",
@@ -167,6 +172,39 @@
                                     "title":  "Pick Validé !",
                                     "subtitle":  "{stake} coins misés. Bonne chance !",
                                     "shared":  "Partagé avec succès !"
+                                },
+                    "amplify":  {
+                                    "title":  "Booster ce pick",
+                                    "subtitle":  "Augmente la visibilité chez tes followers et dans le salon pronos_du_jour.",
+                                    "tier_1h":  {
+                                                    "title":  "1 heure",
+                                                    "description":  "Pinned dans pronos_du_jour et rail Featured.",
+                                                    "cost":  "{coins} coins"
+                                                },
+                                    "tier_6h":  {
+                                                    "title":  "6 heures",
+                                                    "description":  "Pinned + Featured + push offert à tes followers.",
+                                                    "cost":  "{coins} coins"
+                                                },
+                                    "tier_24h":  {
+                                                     "title":  "24 heures",
+                                                     "description":  "Pinned + Featured + push + badge Hot pick.",
+                                                     "cost":  "{coins} coins"
+                                                 },
+                                    "cta_amplify":  "Booster · {coins} coins",
+                                    "button_amplify":  "Booster",
+                                    "hot_pick_badge":  "HOT PICK",
+                                    "expires_in_minutes":  "Expire dans {minutes} min",
+                                    "expires_in_hours":  "Expire dans {hours}h {minutes}m",
+                                    "success_create":  "Pick boosté · {hours}h actif",
+                                    "success_extend":  "Boost prolongé · +{hours}h",
+                                    "error_late":  "Le match commence trop tôt pour booster.",
+                                    "error_not_pending":  "Pick déjà settlé.",
+                                    "error_not_owner":  "Tu peux booster uniquement tes propres picks.",
+                                    "error_not_public":  "Ce pick est privé — passe-le en public d'abord.",
+                                    "error_not_tipster":  "Active ton profil tipster d'abord.",
+                                    "error_insufficient":  "Il te manque {missing} coins pour booster",
+                                    "error_generic":  "Boost impossible pour le moment. Réessaie."
                                 }
                 },
     "disclaimer":  {

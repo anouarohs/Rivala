@@ -59,6 +59,10 @@ void main() {
     AnalyticsEvents.tipsterFollowKickbackReceived,
     AnalyticsEvents.standSurgeSeen,
     AnalyticsEvents.standPriceInspected,
+    AnalyticsEvents.pickAmplificationSheetOpened,
+    AnalyticsEvents.pickAmplified,
+    AnalyticsEvents.pickAmplificationFailed,
+    AnalyticsEvents.pickAmplificationTapped,
     AnalyticsEvents.missionShootoutKicked,
     AnalyticsEvents.missionWheelSpun,
     AnalyticsEvents.missionStreakContinued,
@@ -80,7 +84,7 @@ void main() {
     AnalyticsEvents.appBackgrounded,
   ];
 
-  test('all 67 event constants are unique', () {
+  test('all 71 event constants are unique', () {
     final unique = allConstants.toSet();
     expect(
       unique.length,
@@ -89,7 +93,7 @@ void main() {
     );
     expect(
       allConstants.length,
-      67,
+      71,
       reason: 'taxonomy size drifted — update migration 0052 in lockstep',
     );
   });
@@ -110,6 +114,7 @@ void main() {
       'auth',
       'onboarding',
       'prediction',
+      'pick',
       'chat',
       'match',
       'boost',

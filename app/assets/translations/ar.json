@@ -93,7 +93,40 @@
     "multiplier": "المضاعف",
     "potential_reward": "المكافأة المحتملة",
     "cta": "أقفل اختياري",
-    "disclaimer": "عملات افتراضية فقط · لا مال حقيقي"
+    "disclaimer": "عملات افتراضية فقط · لا مال حقيقي",
+    "amplify": {
+      "title": "تعزيز هذا التوقع",
+      "subtitle": "زِد ظهور توقعك لدى متابعيك وفي غرفة توقعات اليوم.",
+      "tier_1h": {
+        "title": "ساعة واحدة",
+        "description": "مثبّت في توقعات اليوم وفي شريط Featured.",
+        "cost": "{coins} كوين"
+      },
+      "tier_6h": {
+        "title": "6 ساعات",
+        "description": "مثبّت + Featured + إشعار مجاني لمتابعيك.",
+        "cost": "{coins} كوين"
+      },
+      "tier_24h": {
+        "title": "24 ساعة",
+        "description": "مثبّت + Featured + إشعار + شارة Hot pick.",
+        "cost": "{coins} كوين"
+      },
+      "cta_amplify": "تعزيز · {coins} كوين",
+      "button_amplify": "تعزيز",
+      "hot_pick_badge": "HOT PICK",
+      "expires_in_minutes": "ينتهي خلال {minutes} د",
+      "expires_in_hours": "ينتهي خلال {hours}س {minutes}د",
+      "success_create": "تم تعزيز التوقع · {hours} ساعة فعّالة",
+      "success_extend": "تم تمديد التعزيز · +{hours} ساعة",
+      "error_late": "تبدأ المباراة قريبًا جدًا — لا يمكن التعزيز.",
+      "error_not_pending": "تمّت تسوية هذا التوقع.",
+      "error_not_owner": "يمكنك تعزيز توقعاتك فقط.",
+      "error_not_public": "هذا التوقع خاص — اجعله عامًا أولاً.",
+      "error_not_tipster": "فعّل ملف الخبير أولاً.",
+      "error_insufficient": "تحتاج {missing} كوين إضافيًا للتعزيز",
+      "error_generic": "تعذّر التعزيز الآن. حاول مجددًا."
+    }
   },
   "profile": {
     "divisions_title": "الأقسام",
@@ -183,7 +216,12 @@
     "rooms_section": "الغرف الساخنة",
     "country_war": "حرب الدول",
     "weekly_ranking": "الترتيب الأسبوعي",
-    "country_war_live": "لايف 24س"
+    "country_war_live": "لايف 24س",
+    "featured_picks": {
+      "title": "توقعات معزّزة",
+      "by_tipster": "بواسطة {name}",
+      "expires_in": "متبقّي {minutes} د"
+    }
   },
   "auth": {
     "welcome": "مرحباً بك في ريفالا",

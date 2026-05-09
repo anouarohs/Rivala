@@ -77,6 +77,12 @@ class AnalyticsEvents {
   static const standSurgeSeen = 'stand.surge_seen';
   static const standPriceInspected = 'stand.price_inspected';
 
+  // ── Pick amplification (S73.4) ───────────────────────────────────────
+  static const pickAmplificationSheetOpened = 'pick.amplification_sheet_opened';
+  static const pickAmplified = 'pick.amplified';
+  static const pickAmplificationFailed = 'pick.amplification_failed';
+  static const pickAmplificationTapped = 'pick.amplification_tapped';
+
   // ── Leaderboard ──────────────────────────────────────────────────────
   static const leaderboardCountryWarOpened = 'leaderboard.country_war_opened';
   static const leaderboardCountryDrilldownOpened =

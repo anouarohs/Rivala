@@ -72,6 +72,9 @@ class AnalyticsEvents {
   static const tipsterFollowExpired = 'tipster.follow_expired';
   static const tipsterFollowKickbackReceived =
       'tipster.follow_kickback_received';
+  static const tipsterPinCreated = 'tipster.pin_created';
+  static const tipsterPinReplaced = 'tipster.pin_replaced';
+  static const tipsterPinDeleted = 'tipster.pin_deleted';
 
   // ── Stands (paid visibility) ─────────────────────────────────────────
   static const standSurgeSeen = 'stand.surge_seen';

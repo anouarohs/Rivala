@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/follow_tier.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/core/models/tipster_profile_pin.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -247,6 +248,98 @@ class TipsterRepository {
         .map((e) => e as Map<String, dynamic>)
         .toList();
   }
+
+  // ── S73.5 — Profile pin slots ───────────────────────────────────────
+
+  /// Fetch up to 3 approved (or owner-visible) pin slots for a tipster.
+  /// Returns empty list on any failure so the UI never crashes a profile
+  /// view because of pins.
+  Future<List<TipsterProfilePin>> getProfilePins(String tipsterId) async {
+    try {
+      final response = await _client
+          .from('tipster_profile_pins')
+          .select()
+          .eq('tipster_id', tipsterId)
+          .order('slot_index', ascending: true);
+      return (response as List<dynamic>)
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (row) =>
+                TipsterProfilePin.fromJson(row.cast<String, dynamic>()),
+          )
+          .toList(growable: false);
+    } on Object {
+      return const <TipsterProfilePin>[];
+    }
+  }
+
+  /// Upsert a pin via the SECURITY DEFINER RPC (server validates
+  /// ownership / role / per-content-type rules / quote moderation).
+  Future<ProfilePinResult> setProfilePin({
+    required int slotIndex,
+    required ProfilePinContentType contentType,
+    String? contentId,
+    Map<String, dynamic> contentData = const {},
+  }) async {
+    try {
+      final raw = await _client.rpc<dynamic>(
+        'set_tipster_profile_pin_v1',
+        params: {
+          'p_slot_index': slotIndex,
+          'p_content_type': contentType.wire,
+          'p_content_id': contentId,
+          'p_content_data': contentData,
+        },
+      );
+      if (raw is Map<String, dynamic>) {
+        return ProfilePinResult.fromJson(raw);
+      }
+      if (raw is Map) {
+        return ProfilePinResult.fromJson(raw.cast<String, dynamic>());
+      }
+      return const ProfilePinResult(
+        success: false,
+        errorCode: 'UNEXPECTED_PAYLOAD',
+      );
+    } on Object {
+      return const ProfilePinResult(
+        success: false,
+        errorCode: 'NETWORK_ERROR',
+      );
+    }
+  }
+
+  /// Clear a single slot. Idempotent: deleting an empty slot is a no-op
+  /// success.
+  Future<bool> deleteProfilePin(int slotIndex) async {
+    try {
+      final raw = await _client.rpc<dynamic>(
+        'delete_tipster_profile_pin_v1',
+        params: {'p_slot_index': slotIndex},
+      );
+      if (raw is Map && raw['success'] == true) return true;
+      return false;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Reorder the 3 slots. `newOrder[i]` is the slot index that should
+  /// move to position `i+1`. Throws nothing — returns false on any
+  /// validation failure so the UI can show a localized snackbar.
+  Future<bool> reorderProfilePins(List<int> newOrder) async {
+    if (newOrder.length != 3) return false;
+    try {
+      final raw = await _client.rpc<dynamic>(
+        'reorder_tipster_profile_pins_v1',
+        params: {'p_new_order': newOrder},
+      );
+      if (raw is Map && raw['success'] == true) return true;
+      return false;
+    } on Object {
+      return false;
+    }
+  }
 }
 
 // ─── Providers ────────────────────────────────────────────────────────────────
@@ -260,6 +353,13 @@ final tipsterRepositoryProvider = Provider<TipsterRepository>((ref) {
 final followStateProvider =
     FutureProvider.family.autoDispose<FollowState, String>((ref, tipsterId) {
   return ref.watch(tipsterRepositoryProvider).getFollowState(tipsterId);
+});
+
+/// Pin slots (up to 3) for a tipster's public profile (S73.5).
+/// autoDispose so leaving the profile screen frees the row state.
+final tipsterProfilePinsProvider = FutureProvider.family
+    .autoDispose<List<TipsterProfilePin>, String>((ref, tipsterId) {
+  return ref.watch(tipsterRepositoryProvider).getProfilePins(tipsterId);
 });
 
 final verifiedTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {

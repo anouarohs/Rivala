@@ -5,8 +5,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/features/tipsters/presentation/widgets/profile_pins_section.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_activity_heatmap.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_follow_tiers_card.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_profit_chart.dart';
@@ -90,6 +92,12 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                     TipsterFollowTiersCard(
                       tipsterId: tipster.userId,
                       tipsterDisplayName: tipster.displayName,
+                    ),
+                    const SizedBox(height: 12),
+                    ProfilePinsSection(
+                      tipsterId: tipster.userId,
+                      isOwner: ref.watch(currentUserProvider)?.id ==
+                          tipster.userId,
                     ),
                     const SizedBox(height: 32),
                     _buildRecentPicksHeader(),

@@ -268,7 +268,44 @@
                                                      "title":  "PRIORITY",
                                                      "description":  "Notif prioritaire instantanée + badge Top supporter + part des coins gagnés sur ses séries."
                                                  }
-                                }
+                                },
+                     "pins":  {
+                                  "section_title":  "TES TOPS",
+                                  "section_subtitle_owner":  "Épingle 3 picks, stats ou une citation en haut de ton profil.",
+                                  "section_subtitle_public":  "Ce que ce tipster veut que tu voies en premier.",
+                                  "empty_owner":  "Tape pour épingler ton premier élément",
+                                  "empty_public":  "Aucun élément épinglé pour le moment.",
+                                  "edit":  "Modifier",
+                                  "delete":  "Retirer",
+                                  "tab_pick":  "Pick",
+                                  "tab_stat":  "Stat",
+                                  "tab_quote":  "Citation",
+                                  "pick_subtitle":  "Mets en avant un de tes picks gagnés.",
+                                  "pick_pick_one":  "Choisis une de tes victoires",
+                                  "pick_no_wins":  "Pas encore de pick gagné — settle d'abord.",
+                                  "stat_subtitle":  "Génère une carte stat à partir de tes chiffres en direct.",
+                                  "stat_kind":  {
+                                                    "win_rate_30d":  "Taux de réussite · 30 jours",
+                                                    "roi_30d":  "ROI · 30 jours",
+                                                    "picks_count_30d":  "Picks · 30 jours",
+                                                    "streak":  "Série actuelle",
+                                                    "follower_count":  "Followers",
+                                                    "tipster_level":  "Niveau tipster"
+                                                },
+                                  "quote_subtitle":  "Jusqu'à 80 caractères. Revue par la modération avant publication.",
+                                  "quote_placeholder":  "Ce que tu veux que tes followers retiennent en une ligne",
+                                  "quote_pending":  "En attente de modération",
+                                  "quote_rejected":  "Refusée par la modération",
+                                  "save":  "Sauvegarder · Slot {slot}",
+                                  "saved":  "Sauvegardé dans le slot {slot}",
+                                  "deleted":  "Slot {slot} libéré",
+                                  "moderation_pending_toast":  "La citation sera publique une fois approuvée",
+                                  "error_quote_too_long":  "La citation doit faire {max} caractères max",
+                                  "error_quote_empty":  "La citation ne peut pas être vide",
+                                  "error_pick_not_won":  "Épingle un pick que tu as réellement gagné",
+                                  "error_not_a_tipster":  "Active ton profil tipster d'abord",
+                                  "error_generic":  "Sauvegarde impossible. Réessaie."
+                              }
                  },
     "stand":  {
                   "surge":  {

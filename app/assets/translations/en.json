@@ -264,6 +264,43 @@
                 "title": "PRIORITY",
                 "description": "Instant priority alert + Top supporter badge + share of coin gains on win streaks."
             }
+        },
+        "pins": {
+            "section_title": "HIGHLIGHTS",
+            "section_subtitle_owner": "Pin up to 3 picks, stats, or a quote at the top of your profile.",
+            "section_subtitle_public": "What this tipster wants you to see first.",
+            "empty_owner": "Tap to pin your first showcase",
+            "empty_public": "No highlights pinned yet.",
+            "edit": "Edit",
+            "delete": "Remove",
+            "tab_pick": "Pick",
+            "tab_stat": "Stat",
+            "tab_quote": "Quote",
+            "pick_subtitle": "Showcase one of your settled-won picks.",
+            "pick_pick_one": "Pick one of your past wins",
+            "pick_no_wins": "You haven't won a pick yet — settle one first.",
+            "stat_subtitle": "Generate a stat card from your live numbers.",
+            "stat_kind": {
+                "win_rate_30d": "Win rate · 30 days",
+                "roi_30d": "ROI · 30 days",
+                "picks_count_30d": "Picks · 30 days",
+                "streak": "Current streak",
+                "follower_count": "Followers",
+                "tipster_level": "Tipster level"
+            },
+            "quote_subtitle": "Up to 80 chars. Reviewed by moderation before going public.",
+            "quote_placeholder": "What you want followers to know in one line",
+            "quote_pending": "Pending moderation",
+            "quote_rejected": "Rejected by moderation",
+            "save": "Save · Slot {slot}",
+            "saved": "Saved to slot {slot}",
+            "deleted": "Slot {slot} cleared",
+            "moderation_pending_toast": "Quote will appear once approved",
+            "error_quote_too_long": "Quote must be {max} chars or less",
+            "error_quote_empty": "Quote cannot be empty",
+            "error_pick_not_won": "Pin a pick that you've actually won",
+            "error_not_a_tipster": "Activate your tipster profile first",
+            "error_generic": "Couldn't save the pin. Please retry."
         }
     },
     "stand": {

@@ -4,6 +4,54 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S73 Pass 5 - 2026-05-09
+
+#### Added
+
+- `supabase/migrations/0063_tipster_profile_pins.sql` — adds `tipster_profile_pins` table (3 slots per tipster, `UNIQUE(tipster_id, slot_index)`), 3 SECURITY DEFINER RPCs (`set_tipster_profile_pin_v1`, `delete_tipster_profile_pin_v1`, `reorder_tipster_profile_pins_v1`), and extends the `analytics_events` CHECK to **74 events** with `tipster.pin_created / pin_replaced / pin_deleted`. Three content types: **pick** (server validates ownership + status='won'), **stat** (kind in `win_rate_30d / roi_30d / picks_count_30d / streak / follower_count / tipster_level`), **quote** (≤80 chars, lands `moderation_status='pending'` until an out-of-band Mistral pass approves). Reorder uses a temporary negative-slot dance to bypass the UNIQUE conflict in a single transaction
+- `app/lib/core/models/tipster_profile_pin.dart` — typed `TipsterProfilePin`, `ProfilePinContentType`, `ProfilePinStatKind`, `ProfilePinModerationStatus` enums, and `ProfilePinResult` parser. Helpers: `isApproved` / `isPending` / `isRejected`, `quoteText`, `statKind`, `statValue`. Every error code the RPC can return is typed (15 codes, all roundtrip-tested)
+- `app/lib/features/tipsters/presentation/widgets/profile_pins_section.dart` — `ProfilePinsSection(tipsterId, isOwner)` renders 3 stacked slot cards. Public viewers see only approved content (LAW-28 hides the section when empty for non-owners). Owners see empty placeholders, pending/rejected moderation badges, and a delete button that immediately invalidates the provider
+- `app/lib/features/tipsters/presentation/widgets/profile_pin_editor_sheet.dart` — bottom sheet with 3 tabs (Pick / Stat / Quote). The Pick tab reads `myPredictionHistoryProvider` and filters `status='won'` for showcase candidates. The Stat tab proposes 6 `ProfilePinStatKind` options. The Quote tab is a 80-char text field with `LengthLimitingTextInputFormatter`. Save button is disabled when the input is invalid; on success the sheet returns a `ProfilePinEditorResult(shouldRefresh: true)` so the parent invalidates the provider. Pending-moderation quotes get a localized warning toast `tipsters.pins.moderation_pending_toast` instead of the success toast
+- `app/lib/features/tipsters/data/tipster_repository.dart` — extended with `getProfilePins(tipsterId)`, `setProfilePin({slotIndex, contentType, contentId, contentData})`, `deleteProfilePin(slotIndex)`, `reorderProfilePins(newOrder)`. All four swallow errors at the boundary so the UI never throws to the user. New `tipsterProfilePinsProvider` is `FutureProvider.family.autoDispose` keyed on the tipster id
+- 33 i18n leaves added in en/fr/ar under `tipsters.pins.*` (section copy, 3 tab labels, 6 stat-kind labels, 5 error codes, success/pending/deleted toasts). Parity now **555/555/555**
+- `app/test/tipster_profile_pin_test.dart` — 14 tests pinning the enum/wire contracts, the `TipsterProfilePin.fromJson` shape (quote / stat / pick), and every error code returned by `set_tipster_profile_pin_v1` (15 codes via a parametrized loop)
+- 3 new analytics events in `AnalyticsEvents` + the migration's CHECK list: `tipster.pin_created`, `tipster.pin_replaced`, `tipster.pin_deleted`. Taxonomy is now **74 events**
+
+#### Changed
+
+- `app/lib/features/tipsters/presentation/screens/tipster_profile_screen.dart` — `ProfilePinsSection` is wired below `TipsterFollowTiersCard` and above the recent-picks list. The `isOwner` flag compares `currentUserProvider?.id` to `tipster.userId`, so the editing affordance is only visible to the profile's owner
+- `app/test/analytics_events_test.dart` — taxonomy size pinned at **74**
+
+#### Why
+
+- Per directive v5 §3.S73.5, a tipster's public profile defaulted to a chronological feed. Pin slots let a tipster surface their three best assets (a flagship win, a hero stat, a one-line value prop) at the top, increasing the conversion-to-follow ratio for first-time visitors. This is a no-cost cosmetic feature for the tipster, complementing the paid loops landed in S73.2/S73.3/S73.4
+- Quote moderation is intentionally async: the insert never blocks waiting for a Mistral round-trip, but the public RLS predicate (`moderation_status = 'approved' OR auth.uid() = tipster_id`) means the quote is invisible to outside viewers until it's approved. The owner sees a clear "pending" badge so the UX never feels broken
+- The reorder RPC uses a 2-step UPDATE inside a single transaction (move every row to `slot_index = -slot_index`, then assign the final positions). Postgres checks UNIQUE constraints at statement end inside an explicit transaction, so this avoids the race-condition trap of a naive "UPDATE row 1 to slot 2" sequence
+
+#### Section 21 closing report
+
+- Scope: profile pin slots end-to-end (3 slots, 3 content types, server-validated, 3 RPCs incl. reorder, owner editor sheet, public read-only section, 3 analytics events, 14 tests, 33 i18n leaves × 3 locales)
+- Files: 11 changed/created (1 migration, 1 model, 2 widgets, 1 test, repo extensions, profile-screen wiring, analytics events + test, 3 locale files, changelog)
+- Quality gates:
+  - `flutter analyze` → 0 issues
+  - `flutter test` (via `C:/RivalaNoSpace` junction) → **136/136 passed** (122 prior + 14 new pin tests)
+  - `python scripts/copy_audit.py` → clean, i18n 555/555/555
+  - `python scripts/copy_audit.py --asometa` → clean
+- Veto check:
+  - Ψ-04 Trust & Safety: quotes default `moderation_status='pending'` and are invisible publicly until approved; rejected quotes carry a `moderation_reason` that the warehouse can replay
+  - Ψ-08 RTL: `EdgeInsetsDirectional` everywhere; latin numerics forced via `Directionality(ltr)` on the slot index badge
+  - Ψ-21 Motion: inline button spinner only; no blocking animation
+  - Ψ-23 Coin/RPC Safety: every mutation goes through SECURITY DEFINER; clients have INSERT/UPDATE/DELETE revoked on the table; reorder uses temp-negative-slot dance to stay UNIQUE-safe in a single transaction
+  - LAW-26: client mirrors only the content shape; the moderation decision and the stat-value generation stay server-authoritative
+  - LAW-28: empty slots render only for the owner; public viewers see the section hidden when no approved content exists
+  - LAW-29: pending/rejected quotes carry typed badges with localized copy instead of going blank
+  - LAW-33: 3 events typed in Dart + server CHECK
+- Deferred:
+  - **Mistral auto-moderation cron / Edge Function** for `moderation_status='pending'` quotes — scheduled in **S75 Notification Choreography** alongside the granular settings sweep that touches Mistral
+  - **Drag-and-drop reorder UX** — the RPC `reorder_tipster_profile_pins_v1` is wired and tested at the model layer, but the visual drag handle (a `ReorderableListView` integration) is parked until **S77 Performance** since it touches list virtualization
+  - **Server-side stat-value generator** — for now the stat tab stores only the `kind`; the displayed value renders "—" until the generator lands. Scheduled for **S78 Pre-launch QA** when we sweep all empty-state copy
+  - Applying migration 0063 to staging/prod waits on [HUMAN-C] Supabase access
+
 ### S73 Pass 4.1 - 2026-05-09 (cohérence + local-test sync)
 
 #### Why this mini-pass exists

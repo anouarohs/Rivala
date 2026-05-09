@@ -479,6 +479,15 @@
         "midfielder": "وسط",
         "forward": "هجوم"
       }
+    },
+    "pickviz": {
+      "title": "توقعات المجتمع",
+      "total_picks": "{count} توقع",
+      "my_pick": "توقعي",
+      "empty_title": "كن أول من يتوقع",
+      "empty_subtitle": "لا توجد توقعات بعد — توقعك يطلق الموجة",
+      "viewer_majority": "أنت مع الأغلبية — {pct}% من المجتمع يوافقك",
+      "viewer_contrarian": "رهان جريء! فقط {pct}% من المجتمع معك"
     }
   },
   "chat": {

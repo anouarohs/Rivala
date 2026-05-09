@@ -491,6 +491,15 @@
                 "midfielder": "MID",
                 "forward": "FWD"
             }
+        },
+        "pickviz": {
+            "title": "COMMUNITY PICKS",
+            "total_picks": "{count} picks",
+            "my_pick": "My pick",
+            "empty_title": "Be the first to pick",
+            "empty_subtitle": "No predictions yet — your pick sets the line",
+            "viewer_majority": "You're with the majority — {pct}% of the community agrees",
+            "viewer_contrarian": "Underdog play! Only {pct}% of the community is on your side"
         }
     },
     "chat": {

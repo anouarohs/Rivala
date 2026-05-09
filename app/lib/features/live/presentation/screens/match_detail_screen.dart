@@ -26,6 +26,7 @@ import 'package:rivala/features/live/presentation/widgets/live_ticker_bar.dart';
 import 'package:rivala/features/live/presentation/widgets/match_commentary_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_h2h_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_timeline_widget.dart';
+import 'package:rivala/features/live/presentation/widgets/prediction_viz_rail.dart';
 import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
@@ -264,6 +265,10 @@ class _MatchDetailBodyState extends ConsumerState<_MatchDetailBody>
             // pre-30-min and the full pitch once API-Football has
             // synced lineups.
             SliverToBoxAdapter(child: LineupsCard(match: match)),
+            // S74.3 — Community prediction split + my-pick overlay.
+            // Sits above the IA Analyst card so the social-proof
+            // bars are visible before the AI commentary.
+            SliverToBoxAdapter(child: PredictionVizRail(match: match)),
             SliverToBoxAdapter(child: _MatchInfoSection(match: match)),
             SliverPadding(padding: EdgeInsets.only(bottom: canPredict ? 140 : 100)),
           ],

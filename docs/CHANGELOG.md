@@ -4,6 +4,30 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S74 Pass 3 - 2026-05-09 (prediction visualization rail)
+
+#### Added
+
+- `supabase/migrations/0067_match_picks_split_v1.sql` — adds `get_match_picks_split_v1(p_match_id, p_pick_type)` SECURITY DEFINER RPC that wraps the existing `match_picks_aggregates` row + LEFT JOINs the viewer's own pick into a single round trip, returning `home_pct`, `draw_pct`, `away_pct`, `total_picks`, `viewer_side`, `viewer_stake_coins`, `updated_at`. Empty / un-aggregated matches return zero counts so the UI shows the empty state instead of crashing on null. Extends `analytics_events` CHECK from 80 to **81 events** with `match.pick_viz_seen`
+- `app/lib/core/models/match_picks_split.dart` — typed `MatchPicksSplit` + `PickSide` parsers. Helpers: `hasCommunityData`, `pctFor(side)`, `majoritySide` (returns null on a strict tie), `viewerIsContrarian` (true when viewer is on the minority side, drives the "underdog play" copy)
+- `app/lib/features/predict/data/match_picks_split_repository.dart` — `MatchPicksSplitRepository.getSplit(matchId)` swallows errors at the boundary, never throws to the UI. `matchPicksSplitProvider.family.autoDispose` so leaving the screen frees the row state
+- `app/lib/features/live/presentation/widgets/prediction_viz_rail.dart` — three-bar histogram (Home / Draw / Away) with bar height tweened from 6 dp (0 %) to 80 dp (100 %) via `flutter_animate.scaleY` ease-out 600ms. Highlighted bar when the viewer is on that side: warning-color gold tint + "MY PICK" pill above + soft glow shadow. Localized 2-letter team labels ("MA" / "X" / "AR" for a Morocco-Argentina match) keep the rail compact at 320 dp. Below the bars: a hint pill showing either **"You're with the majority — 60 % of the community agrees"** (profit color) or **"Underdog play! Only 18 % of the community is on your side"** (warning color). Three states: shimmer loading 140 dp, empty rail with `poll_rounded` icon ("Be the first to pick — your pick sets the line"), loaded histogram
+- `app/test/match_picks_split_test.dart` — 8 tests pinning the enum/wire contracts, every fromJson shape, `majoritySide` behavior on clear win + strict tie, `viewerIsContrarian` flip when viewer is on the minority, `pctFor` mapping
+- 1 new analytics event in `AnalyticsEvents` + the migration's CHECK list: `match.pick_viz_seen`. Taxonomy is now **81 events**
+- 7 i18n leaves added in en/fr/ar under `match.pickviz.*` (title, total_picks, my_pick, empty title + subtitle, viewer_majority + viewer_contrarian copy with `{pct}` placeholder). Parity stays 100/100
+
+#### Changed
+
+- `app/lib/features/live/presentation/screens/match_detail_screen.dart` — `PredictionVizRail(match: match)` is wired between `LineupsCard` and `_MatchInfoSection`. Reading order now: score panel → live ticker → lineups → **community picks** → IA Analyst → H2H → analytics → commentary → timeline
+- `app/test/analytics_events_test.dart` — taxonomy size pinned at **81**
+
+#### Why
+
+- Per directive v5 §3.S74.3, the match-detail screen had no surface that nudged a viewer to commit to a pick. The IA Analyst card analyzes, the H2H widget looks back — neither shows what the **community** is doing right now. The Prediction Viz rail closes that gap with a single 140-dp band: bar lengths are immediately readable, the "MY PICK" overlay rewards committed users, and the contrarian/majority hint creates a dopamine moment for both populist and contrarian behaviors
+- The decision to surface the bars BEFORE the IA Analyst card is intentional. Social proof works fastest — a viewer who sees that 60 % of the community is on Morocco will form an instinctive opinion before reading the AI commentary. The AI then either reinforces that intuition (validation dopamine) or contradicts it (curiosity dopamine). Either response drives engagement
+- Bar grow animation is `Curves.easeOutCubic` 600 ms, intentionally slower than the live-ticker pulse (280 ms) and faster than the lineup token stagger (660 ms). The rail's hero moment is the "1 → 100 %" tween, not a pulse
+- The contrarian copy ("Underdog play! Only 18 % of the community is on your side") is one of the most effective dopamine tools in football tipster apps — Sorare, FotMob's prediction tab, and OneFootball all surface "you're with the minority" framing. We do it server-side via `viewerIsContrarian` so the formula stays consistent across iOS / Android / web (LAW-26)
+
 ### S74 Pass 2 - 2026-05-09 (lineups + formations renderer)
 
 #### Added

@@ -4,6 +4,30 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S74 Pass 2 - 2026-05-09 (lineups + formations renderer)
+
+#### Added
+
+- `supabase/migrations/0066_match_lineups.sql` — adds `match_lineups` (1 row per match × team, `UNIQUE(match_id, team_id)`, carries formation string + coach name) and `match_lineup_players` (1 row per player, `UNIQUE(lineup_id, player_number)`, normalized 0..100 grid coords + `is_starter` flag). Public-read RLS, no client write — population is the `sync-fixtures` EF's job from API-Football payload ~30 min before kickoff. Adds `get_match_lineups_v1(p_match_id uuid)` SECURITY DEFINER RPC that LEFT JOINs the two tables into a single 22-row payload (home + away starters + bench). Extends `analytics_events` CHECK from 79 to **80 events** with `match.lineup_viewed`
+- `app/lib/core/models/match_lineup.dart` — typed `MatchLineup`, `MatchLineupPlayer`, `LineupPosition` parsers. `MatchLineup.listFromRows` groups the flat RPC payload by `lineup_id` and splits `is_starter` vs bench. **`FormationCoordinates.resolve(formation, isHome)`** — client-side fallback emitting 11 (gridX, gridY) tuples for the 7 most common formations (4-3-3, 4-4-2, 4-2-3-1, 3-5-2, 5-3-2, 3-4-3, 4-1-4-1) so the renderer is functional even on partial sync where API-Football returned the formation string but not the per-player grid
+- `app/lib/features/live/data/match_lineups_repository.dart` — `MatchLineupsRepository.getLineups(matchId)` returns `0..2` lineups, swallows errors at the boundary, never throws to the UI. `matchLineupsProvider.family.autoDispose` so leaving the screen frees the row state
+- `app/lib/features/live/presentation/widgets/lineups_card.dart` — pitch SVG-style renderer. `_PitchPainter` is a `CustomPainter` drawing the outline + halfway line + center circle + penalty boxes + 6-yard boxes via `Canvas.drawRect / drawLine / drawCircle` (no asset SVG, fully parametric). 11 home + 11 away `_PlayerToken` widgets stacked via `Align(alignment: FractionalOffset(x, y))` with a 28px circular jersey (number on dark) + a player surname pill below (truncated to 14 chars). Entry animation: 30ms-staggered fadeIn + scale-in for the 22 tokens. Bench rendered as a two-column row (home left, away right) showing up to 7 substitutes. Three states: **loading** (ShimmerCard 320 dp), **empty** (single-line hint "Lineups drop ~30 min before kickoff"), **loaded** (header with formation badges + coach + the pitch + bench). Hidden completely on RPC error — never crashes the match-detail screen
+- `app/test/match_lineup_test.dart` — 9 tests pinning enum/wire contracts, every fromJson shape (player + lineup row grouping + lineup-with-no-players edge case), every supported formation returns exactly 11 tuples, away formation mirrors across halfway line, unknown formation falls back to 4-3-3
+- 1 new analytics event in `AnalyticsEvents` + the migration's CHECK list: `match.lineup_viewed`. Taxonomy is now **80 events**
+- 7 i18n leaves added in en/fr/ar under `match.lineup.*` (title, bench, empty subtitle, 4 position labels). Parity stays 100/100
+
+#### Changed
+
+- `app/lib/features/live/presentation/screens/match_detail_screen.dart` — `LineupsCard(match: match)` is wired between `LiveTickerBar` and `_MatchInfoSection`. The reading order is now: score panel → live ticker → lineups → IA Analyst → H2H → analytics → commentary → timeline
+- `app/test/analytics_events_test.dart` — taxonomy size pinned at **80**
+
+#### Why
+
+- Per directive v5 §3.S74.2, the match-detail screen had a TIMELINE section but no formation/lineup view. Pre-match scrolls saw the IA Analyst card → H2H → analytics → commentary → timeline (mostly empty before kickoff). Adding the lineup card gives a viewer a real reason to open the hub 30 minutes before kickoff — the formation reveal is the canonical "ritual" of pre-match research, every football app from FotMob to OneFootball makes it the second-screen anchor
+- Coordinates are stored normalized 0..100 (not in pixels) so the renderer can scale to any device width. The `FormationCoordinates` fallback means a partial API-Football sync (where the formation string came through but the per-player grid didn't — common during high-load WC2026 windows) still produces a usable visual. The Postgres `CHECK (grid_x BETWEEN 0 AND 100)` enforces the contract at the storage layer
+- The CustomPainter approach (vs an SVG asset) is intentional: the pitch renders identically on iOS and Android with zero asset-loading latency, no `flutter_svg` dependency to maintain, and the line opacity (`Colors.white.withValues(alpha: 0.18)`) lets the brand teal bleed through naturally without needing per-theme assets
+- Player tokens use `Align(alignment: FractionalOffset)` over a Stack (not a `Positioned` inside a fixed-size box) so the layout is responsive — same widget renders at 320 dp on iPhone SE and at 600 dp on iPad with no media-query branching. The 30ms-stagger fadeIn animation totals 660ms (22 tokens × 30ms) — under the 1.6s LAW-31 budget, gesture detector unblocked at every frame
+
 ### S74 Pass 1 - 2026-05-09 (live ticker bar)
 
 #### Added

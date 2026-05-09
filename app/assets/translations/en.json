@@ -480,6 +480,17 @@
                 "var": "VAR check",
                 "penalty": "Penalty"
             }
+        },
+        "lineup": {
+            "title": "Lineups",
+            "bench": "Bench",
+            "empty_subtitle": "Lineups drop ~30 min before kickoff",
+            "position": {
+                "goalkeeper": "GK",
+                "defender": "DEF",
+                "midfielder": "MID",
+                "forward": "FWD"
+            }
         }
     },
     "chat": {

@@ -468,6 +468,17 @@
         "var": "تحقق VAR",
         "penalty": "ركلة جزاء"
       }
+    },
+    "lineup": {
+      "title": "التشكيلات",
+      "bench": "البدلاء",
+      "empty_subtitle": "تظهر التشكيلات قبل ~30 دقيقة من بداية المباراة",
+      "position": {
+        "goalkeeper": "ح م",
+        "defender": "دفاع",
+        "midfielder": "وسط",
+        "forward": "هجوم"
+      }
     }
   },
   "chat": {

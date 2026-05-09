@@ -484,6 +484,17 @@
                                                "var":  "Contrôle VAR",
                                                "penalty":  "Penalty"
                                            }
+                             },
+                  "lineup":  {
+                                 "title":  "Compositions",
+                                 "bench":  "Banc",
+                                 "empty_subtitle":  "Les compositions tombent ~30 min avant le coup d'envoi",
+                                 "position":  {
+                                                  "goalkeeper":  "GB",
+                                                  "defender":  "DEF",
+                                                  "midfielder":  "MIL",
+                                                  "forward":  "ATT"
+                                              }
                              }
               },
     "chat":  {

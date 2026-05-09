@@ -79,6 +79,26 @@ class ChatRepository {
     return ChatRoom.fromJson(response);
   }
 
+  /// Fetch the chat room linked to a match (S74.4 — embedded preview).
+  /// Returns null when no room exists yet (the `create-match-room` EF
+  /// hasn't fired). Never throws — the UI falls back to a "Join the
+  /// match chat" CTA on null.
+  Future<ChatRoom?> getRoomByMatch(String matchId) async {
+    if (matchId.isEmpty) return null;
+    try {
+      final response = await _client
+          .from('chat_rooms')
+          .select()
+          .eq('match_id', matchId)
+          .eq('is_active', true)
+          .maybeSingle();
+      if (response == null) return null;
+      return ChatRoom.fromJson(response);
+    } on Object {
+      return null;
+    }
+  }
+
   // ── Messages ───────────────────────────────────────────────────────────────
 
   /// Last [limit] messages for a room, with author profile joined.
@@ -750,6 +770,13 @@ final groupedRoomsProvider =
 final roomMessagesProvider =
     FutureProvider.family<List<ChatMessage>, String>((ref, roomId) {
   return ref.watch(chatRepositoryProvider).getMessages(roomId);
+});
+
+/// Match-scoped chat room (S74.4 — embedded preview). autoDispose so
+/// leaving the match-detail screen frees the row state.
+final matchRoomProvider =
+    FutureProvider.family.autoDispose<ChatRoom?, String>((ref, matchId) {
+  return ref.watch(chatRepositoryProvider).getRoomByMatch(matchId);
 });
 
 /// Realtime new messages stream for a room

@@ -504,7 +504,13 @@
                                   "empty_subtitle":  "Aucun pronostic encore — ton pick lance le mouvement",
                                   "viewer_majority":  "Tu es dans la majorité — {pct}% de la communauté est avec toi",
                                   "viewer_contrarian":  "Pari osé ! Seulement {pct}% de la communauté te suit"
-                              }
+                              },
+                  "chat_preview":  {
+                                       "title":  "CHAT DU MATCH",
+                                       "live":  "LIVE",
+                                       "empty":  "Sois le premier à parler",
+                                       "cta":  "Rejoindre · {count} fans"
+                                   }
               },
     "chat":  {
                  "transverse":  "Communauté",

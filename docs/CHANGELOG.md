@@ -4,6 +4,28 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S74 Pass 4 - 2026-05-09 (embedded chat preview)
+
+#### Added
+
+- `app/lib/features/live/presentation/widgets/match_chat_preview.dart` — embedded 3-message preview of the live match-room. Tap → routes to `/chat/room/<id>` with the room as `extra` (matches the existing `RoomsScreen` → `ChatRoomScreen` signature). Card layout: header (forum icon + "MATCH CHAT" + room display name + green pulsing "LIVE" pip when realtime stream has values) → 3 message rows newest-first (avatar + author + content truncated to 60 chars) → CTA pill ("Join the chat · {N} fans"). Three states: shimmer 180 dp loading, empty rail with "Be the first to chime in", loaded preview. Hidden completely when no match-room exists yet (the `create-match-room` EF hasn't fired — typically until 60 min before kickoff)
+- `supabase/migrations/0068_match_chat_preview_analytics.sql` — extends `analytics_events_event_name_check` from 81 to **83 events** with `match.chat_preview_seen` (impression) + `match.chat_preview_tapped` (CTA tap). Two events let downstream warehouse compute a preview→room CTR
+- `app/lib/features/chat/data/chat_repository.dart` — extended with `getRoomByMatch(matchId)` that fetches the chat room linked to a match via `chat_rooms.match_id` (the FK already shipped in migration 0008 + `idx_rooms_match` partial index). Errors swallowed at the boundary, never throws to the UI. New `matchRoomProvider.family.autoDispose` so leaving the screen frees the row state
+- 2 new analytics events in `AnalyticsEvents`: `matchChatPreviewSeen`, `matchChatPreviewTapped`. Taxonomy is now **83 events**
+- 4 i18n leaves added in en/fr/ar under `match.chat_preview.*` (title, live, empty, cta with `{count}` placeholder). Parity stays 100/100
+
+#### Changed
+
+- `app/lib/features/live/presentation/screens/match_detail_screen.dart` — `MatchChatPreview(match: match)` is wired between `PredictionVizRail` and `_MatchInfoSection`. Reading order now: score panel → live ticker → lineups → community picks → **chat preview** → IA Analyst → H2H → analytics → commentary → timeline. The chat is the last "social" surface above the analytical content
+- `app/test/analytics_events_test.dart` — taxonomy size pinned at **83**
+
+#### Why
+
+- Per directive v5 §3.S74.4, the match-detail screen had no surface that nudged a viewer into the live chat. Once the match was live, the chat room was buried 3 taps deep (Home → Chat tab → Match category → Room). For a match opened via push notification or deeplink, the user was on the detail screen with no clear path into the conversation. The embedded preview collapses that to a single 200-dp band: 3 fresh messages + a 1-tap CTA into the room
+- The decision to show the preview AFTER the prediction rail is intentional: predict first (commit your money), then watch the social conversation (where am I vs the crowd?). Reversing the order would push commit-momentum users into endless scroll before they lock their pick
+- The realtime "LIVE" pulsing pip is a $0-cost dopamine trick: the existing `newMessageStreamProvider` is already a Supabase Realtime subscription used by the full chat room. Reading `liveAsync.hasValue` from the same provider in the preview gives us a "has-loaded-once" signal without paying for a second channel — the channel is already paid for by the chat room route, and Riverpod dedups the subscription
+- iOS+Android: Material primitives only, `dart:async.unawaited` for fire-and-forget haptics, `EdgeInsetsDirectional` everywhere, no Cupertino branching. Tested compile-clean with `flutter analyze`
+
 ### S74 Pass 3 - 2026-05-09 (prediction visualization rail)
 
 #### Added

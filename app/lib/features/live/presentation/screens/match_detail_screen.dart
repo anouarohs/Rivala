@@ -23,6 +23,7 @@ import 'package:rivala/features/live/presentation/widgets/goal_celebration_overl
 import 'package:rivala/features/live/presentation/widgets/ia_analyst_card.dart';
 import 'package:rivala/features/live/presentation/widgets/lineups_card.dart';
 import 'package:rivala/features/live/presentation/widgets/live_ticker_bar.dart';
+import 'package:rivala/features/live/presentation/widgets/match_chat_preview.dart';
 import 'package:rivala/features/live/presentation/widgets/match_commentary_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_h2h_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_timeline_widget.dart';
@@ -269,6 +270,10 @@ class _MatchDetailBodyState extends ConsumerState<_MatchDetailBody>
             // Sits above the IA Analyst card so the social-proof
             // bars are visible before the AI commentary.
             SliverToBoxAdapter(child: PredictionVizRail(match: match)),
+            // S74.4 — Embedded chat preview. 3 latest messages + CTA
+            // pill linking to the full match-room. Hidden when the
+            // create-match-room EF hasn't fired yet.
+            SliverToBoxAdapter(child: MatchChatPreview(match: match)),
             SliverToBoxAdapter(child: _MatchInfoSection(match: match)),
             SliverPadding(padding: EdgeInsets.only(bottom: canPredict ? 140 : 100)),
           ],

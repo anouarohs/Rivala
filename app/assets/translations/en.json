@@ -228,6 +228,15 @@
             }
         }
     },
+    "stand": {
+        "surge": {
+            "title": "Why is this price higher?",
+            "reason_event": "Surge · event live",
+            "reason_season": "Surge · season",
+            "detail_event": "{event} is live — booking prices are at {multiplier} until the window ends.",
+            "detail_season": "Season pricing is at {multiplier} on every active stand slot."
+        }
+    },
     "profile": {
         "not_connected": "Not connected",
         "divisions_title": "DIVISIONS",

@@ -57,6 +57,8 @@ void main() {
     AnalyticsEvents.tipsterFollowRenewed,
     AnalyticsEvents.tipsterFollowExpired,
     AnalyticsEvents.tipsterFollowKickbackReceived,
+    AnalyticsEvents.standSurgeSeen,
+    AnalyticsEvents.standPriceInspected,
     AnalyticsEvents.missionShootoutKicked,
     AnalyticsEvents.missionWheelSpun,
     AnalyticsEvents.missionStreakContinued,
@@ -78,7 +80,7 @@ void main() {
     AnalyticsEvents.appBackgrounded,
   ];
 
-  test('all 65 event constants are unique', () {
+  test('all 67 event constants are unique', () {
     final unique = allConstants.toSet();
     expect(
       unique.length,
@@ -87,7 +89,7 @@ void main() {
     );
     expect(
       allConstants.length,
-      65,
+      67,
       reason: 'taxonomy size drifted — update migration 0052 in lockstep',
     );
   });
@@ -114,6 +116,7 @@ void main() {
       'streak',
       'leaderboard',
       'tipster',
+      'stand',
       'mission',
       'iap',
       'notif',

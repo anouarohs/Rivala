@@ -232,6 +232,15 @@
                                                  }
                                 }
                  },
+    "stand":  {
+                  "surge":  {
+                                "title":  "Pourquoi ce prix est plus élevé ?",
+                                "reason_event":  "Surge · event live",
+                                "reason_season":  "Surge · saison",
+                                "detail_event":  "{event} est en cours — les bookings sont à {multiplier} jusqu'à la fin de la fenêtre.",
+                                "detail_season":  "Le pricing saison est à {multiplier} sur chaque slot actif."
+                            }
+              },
     "profile":  {
                     "divisions_title":  "DIVISIONS",
                     "current_badge":  "ACTUELLE",

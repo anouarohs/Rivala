@@ -4,6 +4,48 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S73 Pass 3 - 2026-05-09
+
+#### Added
+
+- `supabase/migrations/0061_dynamic_stand_pricing.sql` — surge pricing primitives. Seeds `feature_flags.stand_pricing_modifiers` jsonb (`{season_price_multiplier: 1.0, derby_price_multiplier: 1.3, wc2026_price_multiplier: 1.5}`) so the operator can update season pricing from Retool without a deploy. Adds `_stand_pricing_modifier(key, default)` STABLE helper that reads the active flag row safely. Adds `compute_stand_price_v1(p_slot_id, p_duration)` SECURITY DEFINER RPC returning `{success, slot_id, duration, base_price_usd, effective_price_usd, season_multiplier, event_multiplier, surge_active, modifiers[]}` — `modifiers[]` carries the source provenance (`{source:'season'}` / `{source:'event', code, name_en, name_fr, name_ar}`) so the UI can localize the surge reason. Adds `v_effective_stand_price` view (one row per slot×duration) so the `/boost` web companion does the math in a single SELECT. Picks the **largest** active event window's multiplier when several windows overlap. Extends `analytics_events` CHECK to **67 events**
+- `app/lib/core/models/stand_pricing.dart` — typed `StandPricing` with two factories: `fromRpc()` for the function payload, `fromView()` for the view rows with locale-aware event-name picking (`ar / fr / en` fallback chain). Helpers: `surgeActive`, `hasEventSurge`, `isSeasonOnly`, `totalMultiplier`, `multiplierLabel` (`x1.3`)
+- `app/lib/features/stands/presentation/widgets/stand_surge_badge.dart` — compact `StandSurgeBadge` widget with two visual variants (event surge in `AppColors.warning` with flame icon, season-only surge in `AppColors.divElite` with trending-up icon). Tap surfaces a localized `Why is this price higher?` snackbar with provenance. Tracks `stand.surge_seen` once per pricing payload (deduped via composite key) and `stand.price_inspected` on tap. RTL-safe directional padding; multiplier digits are forced LTR via `Directionality(ltr)` so `x1.3` stays Latin in AR layouts (LAW-27, Q33). No animation (LAW-31)
+- `app/lib/features/stands/data/stand_repository.dart` — `computeStandPrice({slotId, duration})` (returns nullable so the booking flow can fall back to the catalog `stand_slots.price_*_usd` when the RPC is unreachable) and `listEffectivePricing({preferredLocale})` reading `v_effective_stand_price` for batch screens. Both swallow errors as a UX guarantee (LAW-30) and emit `null` / `[]` instead of throwing. New `standEffectivePriceProvider` is `FutureProvider.family.autoDispose` keyed on a record `({slotId, duration})` so navigation away from the badge releases state
+- 5 i18n leaves added in en/fr/ar under `stand.surge.{title, reason_event, reason_season, detail_event, detail_season}`. Parity now **494/494/494**
+- `app/test/stand_pricing_test.dart` — 7 tests pinning the model: plain catalog price, season-only surge, event surge with localized name, combined season+event surge math, AR/FR/EN locale picking from the view payload, and the unknown-locale fallback to EN
+- 2 new analytics events in `AnalyticsEvents` + the migration's CHECK list: `stand.surge_seen`, `stand.price_inspected`. Taxonomy is now **67 events**; the `stand` domain is added to the test allowed set
+
+#### Why
+
+- Per directive v5 §3.S73.3, derby nights and WC2026 phases create demand spikes on a fixed catalog of stand slots. Without dynamic pricing the catalog is permanently mispriced — too cheap during peaks (Rivala leaves money on the table), too expensive between events (tipsters skip booking)
+- Locking the multiplier table inside `feature_flags.stand_pricing_modifiers` means an emergency rollback is one Retool toggle. The Edge Function `expire-follow-tiers` from S73.2 is the precedent: every paid surface is gated by a feature-flag row that the operator can flip without a redeploy
+- The `v_effective_stand_price` view is the contract the Next.js companion already needs for `/boost`. Web companion deploy is independent of mobile but both read from the same view, so the price displayed on `rivala.app/boost` always matches what the Flutter "Boost" screen will surface — no math drift between platforms
+- The `modifiers[]` array carries provenance (`source: 'season' | 'event'` plus localized names) so the badge can render `Surge · Casa-Rabat Derby` in FR or `زيادة · ديربي الدار البيضاء-الرباط` in AR. We never show a bare multiplier; the user always sees **why** the price is up
+- Picking the largest active event multiplier (instead of stacking them) is intentional: stacking would let two overlapping events compound to absurd numbers (×1.3 × ×1.5 = ×1.95). One window wins; the operator decides the precedence by setting `price_multiplier` on `event_windows`
+
+#### Section 21 closing report
+
+- Scope: S73.3 lands the surge pricing backbone (RPC + view + view-locale picking + badge widget + repo extension + analytics + i18n + tests). The Flutter "Boost" booking screen that consumes the badge is intentionally not built in this pass — `/boost` web companion is the primary booking surface today, and a future Flutter booking pass will host this widget without changing any of the contracts shipped here
+- Files: 11 changed/created (1 migration, 1 model, 1 widget, 1 test, 1 repo extension, analytics events + test, 3 locale files, changelog)
+- Quality gates:
+  - `flutter analyze lib/core/models lib/core/analytics lib/features/stands lib/features/tipsters test` → 0 issues
+  - `flutter test` (via `C:/RivalaNoSpace` junction) → **107/107 passed** (100 prior + 7 new stand-pricing tests)
+  - `python scripts/copy_audit.py` → clean, i18n 494/494/494
+  - `python scripts/copy_audit.py --asometa` → clean
+- Veto check:
+  - Ψ-23 Coin/RPC Safety: pricing RPC is read-only (no profile lock, no debit). The view is `SELECT`-only and grants `authenticated, anon` so anonymous browsers (web companion) can read prices without an auth round-trip
+  - Ψ-08 Localization (RTL): badge uses `EdgeInsetsDirectional`, multiplier digits forced LTR via `Directionality(ltr)`, the localized event name uses the `ar / fr / en` fallback chain so Arabic users always see Arabic copy when available
+  - Ψ-21 Motion: no animation; surge badge is a static control, snackbar is the platform default
+  - LAW-13: every visible string flows through `tr()`; the `Surge` literal in the badge label is a localized i18n key, not a hardcoded English word
+  - LAW-26: client mirrors the multiplier label only; the math (base × season × event) lives inside the RPC and the view. The Dart `totalMultiplier` getter is a UX convenience derived from the server's `effective_price_usd / base_price_usd`, never recomputed
+  - LAW-30 third-party: pricing never reads API-Football directly. `event_windows` is a Rivala-owned table seeded by the operator
+  - LAW-33: 2 new analytics events in Dart constants and the server CHECK; the `stand` domain is documented in the test invariant
+- Deferred:
+  - **Flutter "Boost" booking screen** that consumes `StandSurgeBadge` — postponed; the `/boost` web companion is the primary booking surface for v1 (Stripe checkout is web-only per Q29). A mobile booking screen is queued for a post-launch pass
+  - **Auto-detect derby from API-Football fixtures** (vs operator-seeded `event_windows`): scheduled for S74 match-detail polish since both touch fixture metadata
+  - Applying migration 0061 to staging/prod waits on [HUMAN-C] Supabase access
+
 ### S73 Pass 2 - 2026-05-09
 
 #### Added

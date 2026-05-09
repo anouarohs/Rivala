@@ -73,6 +73,10 @@ class AnalyticsEvents {
   static const tipsterFollowKickbackReceived =
       'tipster.follow_kickback_received';
 
+  // ── Stands (paid visibility) ─────────────────────────────────────────
+  static const standSurgeSeen = 'stand.surge_seen';
+  static const standPriceInspected = 'stand.price_inspected';
+
   // ── Leaderboard ──────────────────────────────────────────────────────
   static const leaderboardCountryWarOpened = 'leaderboard.country_war_opened';
   static const leaderboardCountryDrilldownOpened =

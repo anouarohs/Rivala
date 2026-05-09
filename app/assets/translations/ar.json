@@ -303,6 +303,15 @@
       }
     }
   },
+  "stand": {
+    "surge": {
+      "title": "لماذا هذا السعر أعلى؟",
+      "reason_event": "زيادة · حدث مباشر",
+      "reason_season": "زيادة · موسم",
+      "detail_event": "{event} مباشر الآن — أسعار الحجز تساوي {multiplier} حتى انتهاء النافذة.",
+      "detail_season": "تسعير الموسم بضرب {multiplier} على كل خانة نشطة."
+    }
+  },
   "missions": {
     "title": "الأهداف",
     "tab_missions": "المهام",

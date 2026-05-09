@@ -26,6 +26,7 @@ import 'package:rivala/features/stands/data/stand_repository.dart';
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart';
+import 'package:rivala/features/tipsters/presentation/widgets/totw_banner.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_map_widget.dart';
@@ -232,7 +233,8 @@ class HomeScreen extends ConsumerWidget {
             ..invalidate(countryWarProvider)
             ..invalidate(top7dTipstersProvider)
             ..invalidate(permanentRoomsProvider)
-            ..invalidate(activeStandsProvider('homepage_hero'));
+            ..invalidate(activeStandsProvider('homepage_hero'))
+            ..invalidate(currentTotwWeekProvider);
         },
         child: CustomScrollView(
           slivers: [
@@ -247,6 +249,7 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             const SliverToBoxAdapter(child: _HomeHero()),
+            const SliverToBoxAdapter(child: TotwBanner()),
             SliverToBoxAdapter(
               child: ArenaStreakBanner(
                 onTap: () => context.push('/missions'),

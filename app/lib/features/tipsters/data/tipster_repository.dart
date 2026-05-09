@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/follow_tier.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/models/tipster_profile_pin.dart';
+import 'package:rivala/core/models/totw_week.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -264,8 +265,7 @@ class TipsterRepository {
       return (response as List<dynamic>)
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (row) =>
-                TipsterProfilePin.fromJson(row.cast<String, dynamic>()),
+            (row) => TipsterProfilePin.fromJson(row.cast<String, dynamic>()),
           )
           .toList(growable: false);
     } on Object {
@@ -340,6 +340,96 @@ class TipsterRepository {
       return false;
     }
   }
+
+  // ── S73.6 — Tipster of the Week (community vote) ───────────────────
+
+  /// Read the active TOTW week (voting or just-announced). Returns
+  /// `null` if no row matches — the home banner then renders
+  /// `SizedBox.shrink()`. Never throws so the home screen stays
+  /// crash-free if the RPC is missing on a stale env.
+  Future<TotwWeek?> getCurrentTotwWeek() async {
+    try {
+      final raw = await _client.rpc<dynamic>('get_current_totw_week_v1');
+      if (raw is List && raw.isNotEmpty) {
+        final first = raw.first;
+        if (first is Map<String, dynamic>) return TotwWeek.fromJson(first);
+        if (first is Map) {
+          return TotwWeek.fromJson(first.cast<String, dynamic>());
+        }
+      }
+      return null;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Read the 5 nominees for a given week. Returns an empty list on any
+  /// failure so the vote screen falls back to its empty state.
+  Future<List<TotwNominee>> getTotwNominees(String weekId) async {
+    if (weekId.isEmpty) return const <TotwNominee>[];
+    try {
+      final raw = await _client.rpc<dynamic>(
+        'get_totw_nominees_v1',
+        params: {'p_week_id': weekId},
+      );
+      if (raw is List) {
+        return raw
+            .whereType<Map<dynamic, dynamic>>()
+            .map((row) => TotwNominee.fromJson(row.cast<String, dynamic>()))
+            .toList(growable: false);
+      }
+      return const <TotwNominee>[];
+    } on Object {
+      return const <TotwNominee>[];
+    }
+  }
+
+  /// Read the viewer's vote for a given week, or `null` if not voted.
+  Future<TotwMyVote?> getMyTotwVote(String weekId) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null || weekId.isEmpty) return null;
+    try {
+      final raw = await _client.rpc<dynamic>(
+        'get_my_totw_vote_v1',
+        params: {'p_week_id': weekId},
+      );
+      if (raw is List && raw.isNotEmpty) {
+        final first = raw.first;
+        if (first is Map<String, dynamic>) return TotwMyVote.fromJson(first);
+        if (first is Map) {
+          return TotwMyVote.fromJson(first.cast<String, dynamic>());
+        }
+      }
+      return null;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Cast a vote for a tipster this week. The server is the truth on
+  /// week id, eligibility, division gate, and weight — the client
+  /// only ships `p_tipster_id`. Errors are mapped to typed codes.
+  Future<TotwVoteResult> voteForTotw(String tipsterId) async {
+    try {
+      final raw = await _client.rpc<dynamic>(
+        'vote_totw_v1',
+        params: {'p_tipster_id': tipsterId},
+      );
+      if (raw is Map<String, dynamic>) return TotwVoteResult.fromJson(raw);
+      if (raw is Map) {
+        return TotwVoteResult.fromJson(raw.cast<String, dynamic>());
+      }
+      return const TotwVoteResult(
+        success: false,
+        errorCode: 'UNEXPECTED_PAYLOAD',
+      );
+    } on Object {
+      return const TotwVoteResult(
+        success: false,
+        errorCode: 'NETWORK_ERROR',
+      );
+    }
+  }
 }
 
 // ─── Providers ────────────────────────────────────────────────────────────────
@@ -410,4 +500,28 @@ final leaderboardProvider =
 final pastTournamentsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) {
   return ref.watch(tipsterRepositoryProvider).getPastTournaments();
+});
+
+// ─── S73.6 — Tipster of the Week providers ────────────────────────────────
+
+/// Active TOTW week (voting or freshly announced). autoDispose so
+/// leaving home frees the row state and a refresh re-hits the RPC.
+final currentTotwWeekProvider = FutureProvider.autoDispose<TotwWeek?>((ref) {
+  return ref.watch(tipsterRepositoryProvider).getCurrentTotwWeek();
+});
+
+/// 5 nominees for a given TOTW week id. Family so the vote screen,
+/// the home banner peek, and the winner overlay all share the same
+/// fetched list.
+final totwNomineesProvider =
+    FutureProvider.family.autoDispose<List<TotwNominee>, String>((ref, weekId) {
+  return ref.watch(tipsterRepositoryProvider).getTotwNominees(weekId);
+});
+
+/// Viewer's own vote for a given week (or null). autoDispose so the
+/// row refreshes the moment the screen rebuilds after a successful
+/// vote (`ref.invalidate(myTotwVoteProvider(weekId))`).
+final myTotwVoteProvider =
+    FutureProvider.family.autoDispose<TotwMyVote?, String>((ref, weekId) {
+  return ref.watch(tipsterRepositoryProvider).getMyTotwVote(weekId);
 });

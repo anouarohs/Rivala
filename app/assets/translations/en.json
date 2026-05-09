@@ -301,6 +301,48 @@
             "error_pick_not_won": "Pin a pick that you've actually won",
             "error_not_a_tipster": "Activate your tipster profile first",
             "error_generic": "Couldn't save the pin. Please retry."
+        },
+        "totw": {
+            "screen_title": "Tipster of the Week",
+            "empty_title": "No vote running this week",
+            "empty_subtitle": "Nominees drop every Sunday — come back then.",
+            "vote_success": "Vote sent for {name} · weight {weight}",
+            "banner": {
+                "title": "TIPSTER OF THE WEEK",
+                "closes_in": "Closes in",
+                "vote_cta": "Vote now",
+                "see_winner": "See winner",
+                "announced": "Winner of week {week}"
+            },
+            "header": {
+                "title": "Pick this week's MVP · W{week}",
+                "voting_subtitle": "5 nominees, 1 vote per account. Your division weights how loud your vote is.",
+                "announced_subtitle": "The community has decided. Tap to see the badge."
+            },
+            "nominee": {
+                "subtitle": "{picks} picks · {win_rate} win rate this week"
+            },
+            "cta": {
+                "vote": "Vote",
+                "voted": "Voted",
+                "you": "You",
+                "closed": "Closed"
+            },
+            "winner": {
+                "title": "Tipster of the Week · W{week}",
+                "barrier_label": "Tipster of the Week winner",
+                "weight": "Total weight: {weight}",
+                "badge": "BADGE UNLOCKED",
+                "continue": "Celebrate"
+            },
+            "errors": {
+                "not_authenticated": "Sign in to vote.",
+                "cannot_vote_self": "You can't vote for yourself.",
+                "no_active_vote": "No vote is open right now.",
+                "not_a_nominee": "This tipster isn't in this week's top 5.",
+                "division_too_low": "Reach Captain division to unlock voting.",
+                "unknown": "Couldn't send your vote. Please retry."
+            }
         }
     },
     "stand": {

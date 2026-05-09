@@ -376,6 +376,48 @@
       "error_pick_not_won": "ثبّت توقعًا فُزت به فعلاً",
       "error_not_a_tipster": "فعّل ملف الخبير أولاً",
       "error_generic": "تعذّر الحفظ. حاول مجددًا."
+    },
+    "totw": {
+      "screen_title": "خبير الأسبوع",
+      "empty_title": "لا يوجد تصويت هذا الأسبوع",
+      "empty_subtitle": "تظهر الترشيحات كل أحد — عد لاحقًا.",
+      "vote_success": "تم تصويتك لصالح {name} · الوزن {weight}",
+      "banner": {
+        "title": "خبير الأسبوع",
+        "closes_in": "ينتهي خلال",
+        "vote_cta": "صوّت الآن",
+        "see_winner": "شاهد الفائز",
+        "announced": "فائز الأسبوع {week}"
+      },
+      "header": {
+        "title": "اختر نجم الأسبوع · أ{week}",
+        "voting_subtitle": "5 مرشحين، صوت واحد لكل حساب. تُحدد قوة صوتك حسب رتبتك.",
+        "announced_subtitle": "قرّر المجتمع. اضغط لرؤية الشارة."
+      },
+      "nominee": {
+        "subtitle": "{picks} توقع · {win_rate} نسبة فوز هذا الأسبوع"
+      },
+      "cta": {
+        "vote": "صوّت",
+        "voted": "تم التصويت",
+        "you": "أنت",
+        "closed": "مغلق"
+      },
+      "winner": {
+        "title": "خبير الأسبوع · أ{week}",
+        "barrier_label": "فائز خبير الأسبوع",
+        "weight": "الوزن الكلي: {weight}",
+        "badge": "تم فتح الشارة",
+        "continue": "احتفل"
+      },
+      "errors": {
+        "not_authenticated": "سجّل الدخول للتصويت.",
+        "cannot_vote_self": "لا يمكنك التصويت لنفسك.",
+        "no_active_vote": "لا يوجد تصويت مفتوح حاليًا.",
+        "not_a_nominee": "هذا الخبير ليس ضمن قائمة الأسبوع.",
+        "division_too_low": "ارتقِ إلى رتبة الكابتن لتتمكن من التصويت.",
+        "unknown": "تعذّر إرسال صوتك. حاول مجددًا."
+      }
     }
   },
   "stand": {

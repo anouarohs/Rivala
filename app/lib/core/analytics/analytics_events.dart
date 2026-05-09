@@ -76,6 +76,12 @@ class AnalyticsEvents {
   static const tipsterPinReplaced = 'tipster.pin_replaced';
   static const tipsterPinDeleted = 'tipster.pin_deleted';
 
+  // ── Tipster of the Week (S73.6) ──────────────────────────────────────
+  static const tipsterTotwBannerSeen = 'tipster.totw_banner_seen';
+  static const tipsterTotwVoted = 'tipster.totw_voted';
+  static const tipsterTotwWinnerAnnounced = 'tipster.totw_winner_announced';
+  static const tipsterTotwScreenOpened = 'tipster.totw_screen_opened';
+
   // ── Stands (paid visibility) ─────────────────────────────────────────
   static const standSurgeSeen = 'stand.surge_seen';
   static const standPriceInspected = 'stand.price_inspected';

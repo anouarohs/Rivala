@@ -45,6 +45,7 @@ import 'package:rivala/features/profile/presentation/screens/settings_screen.dar
 import 'package:rivala/features/store/presentation/screens/store_screen.dart';
 import 'package:rivala/features/tipsters/presentation/screens/tipster_profile_screen.dart';
 import 'package:rivala/features/tipsters/presentation/screens/tipsters_screen.dart';
+import 'package:rivala/features/tipsters/presentation/screens/totw_vote_screen.dart';
 import 'package:rivala/features/wallet/presentation/screens/wallet_screen.dart';
 import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
 import 'package:rivala/shared/widgets/arena_ticker.dart';
@@ -109,6 +110,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/global-activity',
         builder: (context, state) => const GlobalActivityScreen(),
+      ),
+      GoRoute(
+        path: '/totw',
+        builder: (context, state) => const TotwVoteScreen(),
       ),
       GoRoute(
         path: '/notifications',

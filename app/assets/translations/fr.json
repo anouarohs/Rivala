@@ -305,7 +305,49 @@
                                   "error_pick_not_won":  "Épingle un pick que tu as réellement gagné",
                                   "error_not_a_tipster":  "Active ton profil tipster d'abord",
                                   "error_generic":  "Sauvegarde impossible. Réessaie."
-                              }
+                              },
+                  "totw":  {
+                              "screen_title":  "Tipster de la semaine",
+                              "empty_title":  "Aucun vote en cours cette semaine",
+                              "empty_subtitle":  "Les nominés tombent chaque dimanche — reviens à ce moment.",
+                              "vote_success":  "Vote envoyé pour {name} · poids {weight}",
+                              "banner":  {
+                                            "title":  "TIPSTER DE LA SEMAINE",
+                                            "closes_in":  "Ferme dans",
+                                            "vote_cta":  "Vote maintenant",
+                                            "see_winner":  "Voir le gagnant",
+                                            "announced":  "Vainqueur de la semaine {week}"
+                                        },
+                              "header":  {
+                                            "title":  "Choisis le MVP de la semaine · S{week}",
+                                            "voting_subtitle":  "5 nominés, 1 vote par compte. Ta division pondère la force de ton vote.",
+                                            "announced_subtitle":  "La communauté a tranché. Tape pour voir le badge."
+                                        },
+                              "nominee":  {
+                                            "subtitle":  "{picks} picks · {win_rate} de réussite cette semaine"
+                                        },
+                              "cta":  {
+                                        "vote":  "Voter",
+                                        "voted":  "Voté",
+                                        "you":  "Toi",
+                                        "closed":  "Fermé"
+                                    },
+                              "winner":  {
+                                            "title":  "Tipster de la semaine · S{week}",
+                                            "barrier_label":  "Vainqueur du Tipster de la semaine",
+                                            "weight":  "Poids total : {weight}",
+                                            "badge":  "BADGE DÉBLOQUÉ",
+                                            "continue":  "Célébrer"
+                                        },
+                              "errors":  {
+                                            "not_authenticated":  "Connecte-toi pour voter.",
+                                            "cannot_vote_self":  "Tu ne peux pas voter pour toi.",
+                                            "no_active_vote":  "Aucun vote ouvert pour le moment.",
+                                            "not_a_nominee":  "Ce tipster n'est pas dans le top 5 de la semaine.",
+                                            "division_too_low":  "Atteins la division Capitaine pour voter.",
+                                            "unknown":  "Vote impossible. Réessaie."
+                                        }
+                          }
                  },
     "stand":  {
                   "surge":  {

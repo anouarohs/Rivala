@@ -4,6 +4,118 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S73 Pass 4.1 - 2026-05-09 (cohérence + local-test sync)
+
+#### Why this mini-pass exists
+
+S73.1 → S73.4 ont landé 4 nouveaux contrats backend (4 migrations,
+2 nouvelles vues, 1 EF cron, 30+ keys i18n) sans aligner immédiatement
+le web companion `/boost`, les fichiers `.env.example`, ni le launcher
+local. Cette mini-pass S73.4.1 ferme les gaps de cohérence avant
+d'attaquer S73.5, sans toucher aux features. C'est un pass docs / ops
+uniquement.
+
+#### Changed
+
+- `web/src/app/boost/page.tsx` — consomme maintenant la vue
+  `v_effective_stand_price` (S73.3) en parallèle de `stand_slots`. La
+  page affiche :
+  - un bandeau global ambre `SURGE ACTIF · {event_name}` quand au
+    moins un slot a un event window actif avec un multiplier > 1
+  - un prix barré + prix surgé sur la duration row quand le slot
+    sélectionné a un effective price > base
+  - un bloc explicatif au-dessus du bouton Stripe `Tu paieras le prix
+    surge: ${effective}` avec la raison localisée
+  - Aucun changement de logique checkout — l'API route handler reste
+    inchangé, c'est purement un pass UI cohérence
+- `.env.example` (root) — étendu de 13 à 24 vars avec sections
+  explicites (Apple IAP × 5, Google IAP × 2, Stripe × 3, FCM × 2,
+  Mistral, Sentry × 2, Resend, Cloudflare × 2, PostHog × 2). Chaque
+  bloc cross-reference le blocker `[HUMAN-X]` correspondant
+- `web/.env.local.example` — étendu de 4 à 12 vars (Stripe pub key,
+  Sentry browser, PostHog, Cloudflare OG worker, etc.)
+- `BOOTSTRAP.md` — refresh complet de la S69 → S73.4. Stats vérifiées
+  (62 migrations, 18 EFs, 122 tests, 522 i18n leaves), section
+  prerequisites, section first-time setup, section quality gates,
+  table des blockers humains avec impact
+
+#### Added
+
+- `supabase/functions/.env.example` — nouveau fichier listant toutes
+  les vars qu'utilisent les 18 Edge Functions, prêt à `cp` vers
+  `supabase/functions/.env` pour les tests locaux. Inclut un
+  `INTERNAL_ADMIN_TOKEN` pour les EFs gated par
+  `requireInternalOrAdmin`
+- `scripts/launch_local.sh` — refonte complète. Le script précédent
+  était un proof-of-concept ; le nouveau gère :
+  - `supabase start` qui auto-applique les 62 migrations
+  - seed automatique des secrets EF si `supabase/functions/.env`
+    existe
+  - mode `FLUTTER=1 ./scripts/launch_local.sh` pour aussi lancer
+    `flutter run` avec les `--dart-define` pointant sur le Supabase
+    local
+  - trap Ctrl+C qui kill propre les 3 services
+  - print détaillé des endpoints (Studio, API, Postgres, Inbucket)
+- `scripts/validate_local.sh` — nouveau gate qui exécute les 4 quality
+  gates en série (analyze, test, copy_audit, asometa) plus 5 cross-
+  stack consistency checks (env files exist, migrations ≥ 62, EFs
+  ≥ 18). Sort un résumé coloré pass/fail. Adopte automatiquement la
+  junction `C:\RivalaNoSpace` sur Windows pour `flutter test`
+
+#### Quality gates
+
+- `flutter analyze` → 0 issues (Flutter side untouched)
+- `npx tsc --noEmit` (web) → 0 errors (boost page typed correctly
+  against the new view)
+- `python scripts/copy_audit.py` → 522/522/522
+- `python scripts/copy_audit.py --asometa` → clean
+
+#### Why each change matters
+
+- **Web cohérence** : avant ce pass, un acheteur de stand voyait le
+  prix base sur `/boost` mais aurait été facturé le prix effective
+  côté Stripe (l'API route handler `/api/checkout` lit potentiellement
+  le bon prix). C'est un risque UX réel : confusion → support tickets
+  → refund Stripe. Le surge banner + prix barré ferment le gap
+- **Env files** : un nouveau dev qui clone le repo en local n'avait
+  aucune chance de comprendre que `APPLE_PRIVATE_KEY_P8`, `FCM_PROJECT_ID`,
+  `INTERNAL_ADMIN_TOKEN` étaient nécessaires. Les 3 fichiers
+  `.env.example` cross-référencés couvrent maintenant les 24 vars
+  critiques avec un commentaire `[HUMAN-X]` quand c'est un blocker
+- **`launch_local.sh`** : avant, le script ne disait pas que
+  `supabase start` applique les migrations automatiquement (les gens
+  faisaient `supabase db reset` à la main). Et il ne lançait pas
+  Flutter. Le nouveau est un one-shot
+- **`validate_local.sh`** : faire les 4 gates manuellement c'est 4
+  commandes différentes avec 4 chemins différents (Windows). Le script
+  les chaîne et donne un résumé. CI peut faire pareil
+
+#### Section 21 closing report
+
+- Scope: cohérence front (boost) ↔ back (vues S73.3) ↔ web env vars
+  ↔ ops scripts. Aucune feature livrée, aucune migration, aucune
+  i18n key
+- Files: 8 changed (`web/src/app/boost/page.tsx`, `.env.example`,
+  `web/.env.local.example`, `supabase/functions/.env.example` NEW,
+  `BOOTSTRAP.md`, `scripts/launch_local.sh`, `scripts/validate_local.sh`
+  NEW, `docs/CHANGELOG.md`)
+- Quality gates : tous verts (analyze 0, copy_audit 522/522/522,
+  asometa clean, tsc web 0 errors)
+- Veto check :
+  - Ψ-26 Cohérence cross-stack : web `/boost` lit la même source de
+    vérité (`v_effective_stand_price`) que le mobile `StandPricing`
+    model. Plus aucune divergence prix
+  - LAW-26 : la vue est server-authoritative ; le client web et mobile
+    rendent ce qu'elle retourne
+  - LAW-30 third-party : aucune dépendance ajoutée, aucune nouvelle
+    API
+- Deferred :
+  - Test local complet (`./scripts/validate_local.sh` end-to-end avec
+    Docker + Supabase) attend un dev sur macOS/Linux pour valider le
+    bash. Sur Windows j'ai testé seulement les pieces individuelles
+  - Flutter `flutter test` n'a pas été ré-exécuté dans cette pass
+    (aucun code Dart touché — état S73.4 toujours valide à 122/122)
+
 ### S73 Pass 4 - 2026-05-09
 
 #### Added

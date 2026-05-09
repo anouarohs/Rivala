@@ -1,60 +1,204 @@
-# RIVALA - Bootstrap Status
+# Rivala — Bootstrap & Local Test Guide
 
-Last updated: 2026-04-23
-Repo state: S69 repo-truth hardening
+Last updated: 2026-05-09
+Repo state: S73.4 sponsored pick amplification landed (commit `f5e24a7`)
 
-This file is not a launch announcement.
-It is the current bootstrap and delivery status for the real repo.
+This file is not a launch announcement. It documents how to clone the
+repo and run **all three layers (Flutter / web / Supabase)** locally,
+with every migration and Edge Function exercised against your machine.
 
-## Current state
+If anything below disagrees with committed code, the codebase wins.
+Update this file in the same pass.
 
-Rivala is an active monorepo with:
+---
 
-- `393` tracked files (verified by `git ls-files` during S70 Pass A)
-- `229` Flutter tracked files under `app/`
-- `137` Dart files under `app/lib`
-- `38` Flutter screen files (`*_screen.dart`)
-- `49` SQL migrations
-- `13` Supabase Edge Functions plus `_shared`
-- `8` App Router entries under `web/src/app`
-- CI pins Flutter `3.41.0`; `pubspec.yaml` tolerates Dart SDK `>=3.4.0 <4.0.0`
+## 1. Current state (verified 2026-05-09)
 
-The repository is usable for ongoing product work, but it is not launch-ready yet.
+| Metric | Value |
+|---|---:|
+| Tracked files | ~487 |
+| Migrations | **62** (`0001` → `0062`) |
+| Edge Functions (excl. `_shared`) | **18** |
+| Dart files in `app/lib` | 175+ |
+| Widget classes | 100+ |
+| Tests | **122/122 passing** (via the Windows junction) |
+| i18n parity | **522 / 522 / 522** (en/fr/ar) |
+| `flutter analyze` | 0 issues |
+| `python scripts/copy_audit.py` | clean |
+| `python scripts/copy_audit.py --asometa` | clean |
+| Analytics events | 71 typed (Dart + server CHECK) |
 
-## What is already in place
+CI pins Flutter `3.41.0`. `pubspec.yaml` tolerates Dart SDK
+`>=3.4.0 <4.0.0`.
+
+---
+
+## 2. Prerequisites
+
+| Tool | Version | Notes |
+|---|---|---|
+| Flutter SDK | 3.41+ | macOS / Linux / Windows. **Windows: junction `C:\RivalaNoSpace` mandatory** for `flutter test` (see RIVALA_CLAUDE.md §1.1) |
+| Dart | 3.4+ | bundled with Flutter |
+| Node | 20+ | for the web companion |
+| npm | 10+ | for the web companion |
+| Python | 3.10+ | for `scripts/copy_audit.py` and `scripts/validate_local.sh` |
+| Supabase CLI | 1.150+ | https://supabase.com/docs/guides/cli |
+| Docker | latest | required by `supabase start` |
+| jq | latest | optional, used by `launch_local.sh` |
+| Xcode 15+ | iOS only | for the iPhone simulator + IPA builds |
+| Android Studio + SDK 34 | Android | for the emulator + APK builds |
+
+---
+
+## 3. First-time setup
+
+```bash
+git clone https://github.com/anouarohs/Rivala.git
+cd Rivala
+
+# 1. Root env vars
+cp .env.example .env
+# Fill what you need (Supabase will print local keys after `supabase start`).
+
+# 2. Web companion env vars
+cp web/.env.local.example web/.env.local
+# Fill at minimum NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY.
+
+# 3. Edge Functions secrets (only if you need to test EFs that call
+#    third-party APIs locally — Apple/Google IAP, Stripe, FCM, Mistral)
+cp supabase/functions/.env.example supabase/functions/.env
+# Fill in the ones you need.
+
+# 4. Flutter deps
+( cd app && flutter pub get )
+
+# 5. Web deps
+( cd web && npm install )
+```
+
+---
+
+## 4. Running locally
+
+### 4.1 One-shot launcher (Supabase + Next.js)
+
+```bash
+chmod +x scripts/launch_local.sh
+./scripts/launch_local.sh                    # Supabase + Next.js
+FLUTTER=1 ./scripts/launch_local.sh          # also `flutter run`
+```
+
+Endpoints exposed:
+
+| Service | URL |
+|---|---|
+| Next.js | http://localhost:3000 |
+| Supabase API | http://localhost:54321 |
+| Supabase Studio | http://localhost:54323 |
+| Postgres | localhost:54322 (`postgres` / `postgres`) |
+| Inbucket (email outbox) | http://localhost:54324 |
+
+### 4.2 Manual mode
+
+```bash
+# Backend
+( cd supabase && supabase start )
+
+# Verify migrations
+( cd supabase && supabase migration list )
+
+# Edge Functions live (only those you need)
+( cd supabase && supabase functions serve match-goal-broadcast --env-file functions/.env )
+
+# Web
+( cd web && npm run dev )
+
+# Flutter — pass dart-defines so the app talks to the local Supabase
+( cd app && flutter run \
+  --dart-define=SUPABASE_URL=http://localhost:54321 \
+  --dart-define=SUPABASE_ANON_KEY="<value from supabase status>" )
+```
+
+### 4.3 Windows note
+
+Use `scripts/flutter_safe.ps1` for Flutter commands that hit the
+`objective_c` native-asset hook (e.g. `flutter test`). It transparently
+runs from the `C:\RivalaNoSpace` junction so the path-with-spaces bug
+doesn't bite. See `RIVALA_CLAUDE.md` §1.1.
+
+---
+
+## 5. Running the 4 quality gates
+
+```bash
+chmod +x scripts/validate_local.sh
+./scripts/validate_local.sh
+```
+
+What it runs (LAW-32):
+
+1. `flutter analyze` — must be 0 issues
+2. `flutter test` — must be all green (uses `C:\RivalaNoSpace` junction on Windows)
+3. `python scripts/copy_audit.py` — i18n parity (522/522/522) + LAW-13 banned-words
+4. `python scripts/copy_audit.py --asometa` — character counts on store metadata
+
+Plus a few cross-stack consistency checks (env files exist, migrations ≥ 62, EFs ≥ 18).
+
+---
+
+## 6. What's already in place
 
 - Flutter mobile app in `app/`
 - Next.js public web companion in `web/`
 - Supabase backend-as-code in `supabase/`
-- shared design tokens in `shared/tokens.json`
-- CI workflows on `main`
-- AR / FR / EN localization assets
-- public legal pages:
-  - `/privacy`
-  - `/terms`
-  - `/support`
+- Shared design tokens in `shared/tokens.json`
+- AR / FR / EN localization assets in `app/assets/translations/` (parity 522/522/522)
+- Public legal pages: `/`, `/boost`, `/privacy`, `/terms`, `/support`, `/sitemap.xml`
+- IAP server-side verification (Apple + Google) via `verify-receipt` EF + `credit_iap_purchase_v1` RPC
+- Dopamine layer: pinned chat messages (paid), goal-cam choreography, reaction boosts, streak multipliers, Country War rail, surprise coin drops
+- Tipster economy: XP track + 20-level prestige, premium follow tiers (notify / priority + 30 % kickback), dynamic stand pricing, sponsored pick amplification
+- Privacy manifest `app/ios/Runner/PrivacyInfo.xcprivacy`
+- ASO metadata submission-ready in `docs/ASO_METADATA.md`
+- 122 Dart tests + Python copy-audit gate
 
-## What is still blocking launch
+---
 
-- mobile IAP is not wired to real Apple / Google purchase flows yet
-- wallet / coin transaction history UI is still missing
-- release proof for Android and iOS is still missing
-- several repo-truth docs had drifted and need to be kept in sync with code
+## 7. What's still blocking launch
 
-## Runtime notes
+| Blocker | Impact |
+|---|---|
+| `[HUMAN-C]` Supabase Pro EU + staging | Bloque déploiement migrations 0053-0062 et 7 nouveaux EFs |
+| `[HUMAN-H]` App Store Connect IAP × 5 | Bloque sandbox + prod IAP iOS |
+| `[HUMAN-I]` Google Play Billing IAP × 5 | Bloque IAP Android |
+| `[HUMAN-J]` FCM project + serverKey prod | Bloque push prod |
+| `[HUMAN-K]` Sentry DSN prod | Bloque crash S77 |
+| `[HUMAN-M]` Screenshots Figma 96 images | Bloque store listings |
+| `[HUMAN-N]` Privacy Policy + ToS hostés | Bloque App Privacy panel |
+| `[HUMAN-O]` Apple Tax + Bank | Bloque IAP revenue |
 
-- source repo: `C:\\Users\\Anouar Ohsain\\Rivala`
-- Flutter runtime copy used in some validation passes: `C:\\Rivala\\app`
-- reason: Windows paths with spaces previously broke parts of the Flutter toolchain and native hook execution
+Full list with all 17 blockers in `RIVALA_CLAUDE.md` §8.
 
-## Source of truth order
+---
+
+## 8. Source of truth order
 
 When documents disagree:
 
-1. committed code and migrations
-2. `RIVALA_CLAUDE.md`
-3. `docs/SPRINT.md`
-4. `docs/TODO.md`
-5. older historical reports
+1. Committed code and migrations
+2. `RIVALA_CLAUDE.md` (operating guide)
+3. `docs/CHANGELOG.md` (Section 21 closing reports per pass)
+4. `docs/REPO_MAP.md`
+5. Older historical reports
 
-Any file claiming "released", "launch ready", or "production ready" without fresh validation in the same pass should be treated as stale.
+Any file claiming "released", "launch ready", or "production ready"
+without fresh validation in the same pass should be treated as stale.
+
+---
+
+## 9. Calendar
+
+- 2026-05-08 — directive v5 received
+- 2026-05-09 — S73.4 landed, S73.5 in progress
+- 2026-05-28 — store submission deadline
+- 2026-06-01 — soft launch
+- 2026-06-10 — hard launch (WC2026 kickoff)

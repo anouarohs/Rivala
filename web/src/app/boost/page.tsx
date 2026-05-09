@@ -49,6 +49,18 @@ type StandSlot = {
 
 type StandPriceKey = "price_24h_usd" | "price_7d_usd" | "price_30d_usd";
 
+// S73.3 dynamic pricing — joined from v_effective_stand_price.
+type EffectivePrice = {
+  slot_id: string;
+  duration: "24h" | "7d" | "30d";
+  base_price_usd: number;
+  effective_price_usd: number;
+  surge_active: boolean;
+  event_code: string | null;
+  event_name_en: string | null;
+  event_name_fr: string | null;
+};
+
 export default function BoostPage() {
   const hasSupabaseConfig = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -59,6 +71,7 @@ export default function BoostPage() {
     [hasSupabaseConfig],
   );
   const [slots, setSlots] = useState<StandSlot[]>([]);
+  const [effective, setEffective] = useState<EffectivePrice[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedSlot, setSelectedSlot] = useState<StandSlot | null>(null);
   const [duration, setDuration] = useState<"24h" | "7d" | "30d">("24h");
@@ -79,18 +92,43 @@ export default function BoostPage() {
         return;
       }
 
-      const { data } = await supabase
-        .from("stand_slots")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order", { ascending: true });
+      // Catalog (base prices, sort, description) + the effective pricing
+      // view (S73.3 — applies season + event multipliers). The view is a
+      // public SELECT so anon + authenticated both read it.
+      const [{ data: catalog }, { data: dynamicPricing }] = await Promise.all([
+        supabase
+          .from("stand_slots")
+          .select("*")
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true }),
+        supabase.from("v_effective_stand_price").select("*"),
+      ]);
 
-      setSlots(data || []);
+      setSlots(catalog || []);
+      setEffective((dynamicPricing as EffectivePrice[] | null) || []);
       setLoading(false);
     }
 
     fetchSlots();
   }, [supabase]);
+
+  // Lookup the effective row for the currently selected (slot, duration).
+  const selectedEffective = useMemo(() => {
+    if (!selectedSlot) return null;
+    return (
+      effective.find(
+        (row) => row.slot_id === selectedSlot.id && row.duration === duration,
+      ) || null
+    );
+  }, [effective, selectedSlot, duration]);
+
+  // Active surge? Used both for the global banner (any slot) and the
+  // per-CTA price label (selected slot+duration).
+  const globalSurge = useMemo(() => {
+    return effective.find(
+      (row) => row.surge_active && row.event_code !== null,
+    );
+  }, [effective]);
 
   const handleCheckout = async () => {
     if (!selectedSlot) return;
@@ -160,6 +198,17 @@ export default function BoostPage() {
               donc la reservation de stand est desactivee localement jusqu&apos;a configuration.
             </div>
           )}
+          {globalSurge && (
+            <div className="max-w-3xl rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+              <div className="flex items-center gap-2 font-bold text-amber-300">
+                <Zap className="w-4 h-4 fill-current" />
+                <span>SURGE ACTIF · {globalSurge.event_name_fr || globalSurge.event_name_en || globalSurge.event_code}</span>
+              </div>
+              <p className="text-amber-200/80 text-xs mt-1">
+                Les prix des stands sont temporairement majores tant que cet evenement est en cours.
+              </p>
+            </div>
+          )}
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -220,29 +269,49 @@ export default function BoostPage() {
                     label: "1 Mois",
                     priceKey: "price_30d_usd" as StandPriceKey,
                   },
-                ].map((option) => (
-                  <button
-                    key={option.id}
-                    onClick={() =>
-                      setDuration(option.id as "24h" | "7d" | "30d")
-                    }
-                    disabled={!selectedSlot?.[option.priceKey]}
-                    className={`flex-1 p-4 rounded-xl border transition-all ${
-                      duration === option.id
-                        ? "bg-white text-black font-bold border-white"
-                        : "bg-transparent border-white/10 text-muted-foreground hover:border-white/30 disabled:opacity-30"
-                    }`}
-                  >
-                    <div className="text-xs uppercase opacity-70">
-                      {option.label}
-                    </div>
-                    <div className="text-xl">
-                      {selectedSlot?.[option.priceKey]
-                        ? `$${selectedSlot[option.priceKey]}`
-                        : "--"}
-                    </div>
-                  </button>
-                ))}
+                ].map((option) => {
+                  const eff = effective.find(
+                    (row) =>
+                      selectedSlot &&
+                      row.slot_id === selectedSlot.id &&
+                      row.duration === option.id,
+                  );
+                  const basePrice = selectedSlot?.[option.priceKey];
+                  const showSurge =
+                    eff && eff.surge_active && basePrice && eff.effective_price_usd > basePrice;
+                  return (
+                    <button
+                      key={option.id}
+                      onClick={() =>
+                        setDuration(option.id as "24h" | "7d" | "30d")
+                      }
+                      disabled={!basePrice}
+                      className={`flex-1 p-4 rounded-xl border transition-all ${
+                        duration === option.id
+                          ? "bg-white text-black font-bold border-white"
+                          : "bg-transparent border-white/10 text-muted-foreground hover:border-white/30 disabled:opacity-30"
+                      }`}
+                    >
+                      <div className="text-xs uppercase opacity-70">
+                        {option.label}
+                      </div>
+                      {showSurge ? (
+                        <div className="space-y-1">
+                          <div className="text-xs line-through opacity-50">
+                            ${basePrice}
+                          </div>
+                          <div className="text-xl text-amber-400">
+                            ${eff!.effective_price_usd}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-xl">
+                          {basePrice ? `$${basePrice}` : "--"}
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </section>
 
@@ -307,6 +376,15 @@ export default function BoostPage() {
               </div>
             </section>
 
+            {selectedEffective && selectedEffective.surge_active && (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-amber-200/90">
+                Tu paieras le prix surge: $
+                {selectedEffective.effective_price_usd}
+                {selectedEffective.event_name_fr && (
+                  <> · raison: {selectedEffective.event_name_fr}</>
+                )}
+              </div>
+            )}
             <button
               onClick={handleCheckout}
               disabled={!selectedSlot || isCheckingOut || !hasSupabaseConfig}

@@ -41,6 +41,7 @@ void main() {
     AnalyticsEvents.matchGoalReceived,
     AnalyticsEvents.matchGoalOverlayDismissed,
     AnalyticsEvents.matchGoalNotifTapped,
+    AnalyticsEvents.matchTickerEventSeen,
     AnalyticsEvents.boostReactionAwarded,
     AnalyticsEvents.boostPosition,
     AnalyticsEvents.boostCoinDropAnnounced,
@@ -91,7 +92,7 @@ void main() {
     AnalyticsEvents.appBackgrounded,
   ];
 
-  test('all 78 event constants are unique', () {
+  test('all 79 event constants are unique', () {
     final unique = allConstants.toSet();
     expect(
       unique.length,
@@ -100,8 +101,8 @@ void main() {
     );
     expect(
       allConstants.length,
-      78,
-      reason: 'taxonomy size drifted — update migration 0052 in lockstep',
+      79,
+      reason: 'taxonomy size drifted — update migration 0065 in lockstep',
     );
   });
 

@@ -21,6 +21,7 @@ import 'package:rivala/features/live/data/match_stats_repository.dart';
 import 'package:rivala/features/live/presentation/widgets/arena_stats_viz.dart';
 import 'package:rivala/features/live/presentation/widgets/goal_celebration_overlay.dart';
 import 'package:rivala/features/live/presentation/widgets/ia_analyst_card.dart';
+import 'package:rivala/features/live/presentation/widgets/live_ticker_bar.dart';
 import 'package:rivala/features/live/presentation/widgets/match_commentary_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_h2h_widget.dart';
 import 'package:rivala/features/live/presentation/widgets/match_timeline_widget.dart';
@@ -253,6 +254,11 @@ class _MatchDetailBodyState extends ConsumerState<_MatchDetailBody>
           slivers: [
             const SliverPadding(padding: EdgeInsets.only(top: 100)),
             SliverToBoxAdapter(child: _HeroScorePanel(match: match)),
+            // S74.1 — Live ticker (renders only while match.isLive).
+            // Sits above the IA Analyst card so a viewer's first
+            // glance after the score panel is the realtime sub-events
+            // strip.
+            SliverToBoxAdapter(child: LiveTickerBar(match: match)),
             SliverToBoxAdapter(child: _MatchInfoSection(match: match)),
             SliverPadding(padding: EdgeInsets.only(bottom: canPredict ? 140 : 100)),
           ],

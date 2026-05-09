@@ -457,6 +457,17 @@
       "minute": "{min}'",
       "your_pick_winning": "توقعك متقدم",
       "your_pick_losing": "توقعك في خطر"
+    },
+    "ticker": {
+      "empty": "مباشر · في انتظار أول حدث",
+      "event": {
+        "goal": "هدف",
+        "yellow_card": "بطاقة صفراء",
+        "red_card": "بطاقة حمراء",
+        "substitution": "تبديل",
+        "var": "تحقق VAR",
+        "penalty": "ركلة جزاء"
+      }
     }
   },
   "chat": {

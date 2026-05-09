@@ -51,6 +51,7 @@ class AnalyticsEvents {
   static const matchGoalReceived = 'match.goal.received';
   static const matchGoalOverlayDismissed = 'match.goal.overlay_dismissed';
   static const matchGoalNotifTapped = 'match.goal.notif_tapped';
+  static const matchTickerEventSeen = 'match.ticker_event_seen';
 
   // ── Boosts ───────────────────────────────────────────────────────────
   static const boostReactionAwarded = 'boost.reaction_awarded';

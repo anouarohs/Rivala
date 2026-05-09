@@ -4,6 +4,28 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S74 Pass 1 - 2026-05-09 (live ticker bar)
+
+#### Added
+
+- `app/lib/features/live/presentation/widgets/live_ticker_bar.dart` — horizontal pill row of recent match events. Surfaces yellow / red cards, substitutions, VAR checks, penalties, and goals as they land via Supabase Realtime. Mounted at the top of the match-hub scroll so a viewer who opens mid-game gets the same urgency signal a stadium fan does. Newest pill auto-scrolls to leading edge with a 280ms ease-out curve, pulses with a soft box-shadow glow, and triggers `HapticFeedback.lightImpact()`. Capped at 8 events so the row stays scrollable in a single horizontal flick on a 360 dp Android. Hidden when `match.isLive` is false; shows a low-contrast empty placeholder ("Live · waiting for the first event") between kickoff and the first event so the section doesn't pop in/out
+- `supabase/migrations/0065_match_ticker_analytics.sql` — extends `analytics_events_event_name_check` from 78 to **79 events** with `match.ticker_event_seen`. No table change — pure CHECK extension
+- `app/lib/features/live/data/match_events_repository.dart` — extended with `watchAllEvents(match)` returning a `Stream<MatchEvent>` over Supabase Realtime. Distinct channel name `match-ticker:<id>` so the goal-cam subscription (`match-goals:<id>`) and the ticker subscription coexist without colliding. `liveMatchEventsStreamProvider.family.autoDispose` so leaving the match-detail screen tears down the channel (Realtime channels are a finite resource — leaks eat into the live-match concurrency budget)
+- 1 new analytics event in `AnalyticsEvents` + the migration's CHECK list: `match.ticker_event_seen`. Taxonomy is now **79 events**
+- 8 i18n leaves added in en/fr/ar under `match.ticker.*` (empty state + 6 event-type labels). Parity stays 100/100
+
+#### Changed
+
+- `app/lib/features/live/presentation/screens/match_detail_screen.dart` — `LiveTickerBar(match: match)` is wired between `_HeroScorePanel` and `_MatchInfoSection` so the realtime strip is the first thing a viewer sees after the score
+- `app/test/analytics_events_test.dart` — taxonomy size pinned at **79**
+
+#### Why
+
+- Per directive v5 §3.S74.1, the match-detail screen had a TIMELINE section but no urgent realtime strip. Opening the hub mid-game required scrolling past the IA Analyst card + H2H + analytics + commentary + timeline before knowing what had happened in the last 60 seconds. The LiveTickerBar collapses that to a single horizontal glance — the first 60 dp of vertical real-estate is now a stream of "what just happened"
+- The decision to NOT filter the realtime stream by event type (unlike `watchGoalEvents` which only fires for goals) is intentional: the ticker is meant to surface micro-events like a yellow card on the captain or a 70th-minute substitution, the kind of moment that drives a viewer back into the chat room or back to amplify a pick. Filtering would defeat the point
+- Capping at 8 events + auto-scroll to leading edge prevents the row from becoming a wall of pills on a 90-minute match. A scroll gesture exists for users who want to look back, but the default state always shows the freshest moments
+- `HapticFeedback.lightImpact()` on every new event is cross-platform (works identically on iOS and Android), under the 200ms perception threshold, and short enough that a goal still gets the louder `mediumImpact` from the existing goal-cam choreography without conflicting
+
 ### S73 Pass 7 - 2026-05-09 (cumulative close + S79 brainstorm)
 
 #### Added

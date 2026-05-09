@@ -473,7 +473,18 @@
                                "minute":  "{min}'",
                                "your_pick_winning":  "Ton prono gagne",
                                "your_pick_losing":  "Ton prono est en danger"
-                           }
+                           },
+                  "ticker":  {
+                                 "empty":  "En direct · en attente du premier événement",
+                                 "event":  {
+                                               "goal":  "But",
+                                               "yellow_card":  "Carton jaune",
+                                               "red_card":  "Carton rouge",
+                                               "substitution":  "Remplacement",
+                                               "var":  "Contrôle VAR",
+                                               "penalty":  "Penalty"
+                                           }
+                             }
               },
     "chat":  {
                  "transverse":  "Communauté",

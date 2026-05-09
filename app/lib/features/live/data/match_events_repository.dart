@@ -68,6 +68,48 @@ class MatchEventsRepository {
     return controller.stream;
   }
 
+  /// Realtime stream of EVERY new match event (S74.1 LiveTickerBar).
+  /// Unlike `watchGoalEvents`, this does NOT filter by type — the
+  /// ticker surfaces yellow / red cards, substitutions, VAR checks,
+  /// penalties, and goals so a viewer who opens the hub mid-game gets
+  /// the same urgency signal a stadium fan does.
+  ///
+  /// Channel name is distinct from `match-goals:` so the goal-cam
+  /// subscription and the ticker subscription coexist on the same
+  /// match without colliding on Supabase Realtime.
+  Stream<MatchEvent> watchAllEvents(RivalaMatch match) {
+    // ignore: close_sinks - closed in onCancel after removing the realtime channel.
+    final controller = StreamController<MatchEvent>.broadcast();
+    final channel = _client
+        .channel('match-ticker:${match.id}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'match_events',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'match_id',
+            value: match.id,
+          ),
+          callback: (payload) {
+            controller.add(
+              MatchEvent.fromJson(
+                payload.newRecord,
+                homeTeamId: match.homeTeamId,
+                awayTeamId: match.awayTeamId,
+              ),
+            );
+          },
+        )
+        .subscribe();
+
+    controller.onCancel = () {
+      _client.removeChannel(channel);
+    };
+
+    return controller.stream;
+  }
+
   Future<void> touchMatchRoomPresence(
     String matchId, {
     required bool isActive,
@@ -102,4 +144,13 @@ final matchEventsRepositoryProvider = Provider<MatchEventsRepository>((ref) {
 final matchEventsProvider =
     FutureProvider.family<List<MatchEvent>, String>((ref, matchId) {
   return ref.watch(matchEventsRepositoryProvider).getMatchEvents(matchId);
+});
+
+/// Realtime stream of every match event for the LiveTickerBar (S74.1).
+/// autoDispose so leaving the match-detail screen tears down the
+/// Supabase channel — Realtime channels are a finite resource on the
+/// pool, leaking them would eat into the live-match concurrency budget.
+final liveMatchEventsStreamProvider =
+    StreamProvider.family.autoDispose<MatchEvent, RivalaMatch>((ref, match) {
+  return ref.watch(matchEventsRepositoryProvider).watchAllEvents(match);
 });

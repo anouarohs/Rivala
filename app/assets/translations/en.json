@@ -469,6 +469,17 @@
             "minute": "{min}'",
             "your_pick_winning": "Your pick is winning",
             "your_pick_losing": "Your pick is in trouble"
+        },
+        "ticker": {
+            "empty": "Live · waiting for the first event",
+            "event": {
+                "goal": "Goal",
+                "yellow_card": "Yellow card",
+                "red_card": "Red card",
+                "substitution": "Substitution",
+                "var": "VAR check",
+                "penalty": "Penalty"
+            }
         }
     },
     "chat": {

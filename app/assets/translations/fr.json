@@ -203,7 +203,34 @@
                                                      "l15":  "Maestro",
                                                      "l20":  "Légende"
                                                  }
-                            }
+                            },
+                     "follow":  {
+                                    "section_title":  "FOLLOW PREMIUM",
+                                    "section_subtitle":  "Paie en coins. Reçois une alerte instantanée à chaque nouveau pick.",
+                                    "cost":  "{coins} coins / 30j",
+                                    "active_until":  "Actif · {days} jours restants",
+                                    "cta_upgrade":  "Activer",
+                                    "cta_renew":  "Renouveler · 30 jours",
+                                    "cta_free_default":  "Tu suis ce tipster — palier gratuit actif",
+                                    "cta_free_downgrade":  "Palier gratuit (par défaut)",
+                                    "cta_top_up":  "Acheter des coins",
+                                    "success_toast":  "{tier} activé · {days} jours",
+                                    "error_insufficient":  "Il te manque {missing} coins pour activer",
+                                    "error_self":  "Tu ne peux pas te suivre toi-même",
+                                    "error_generic":  "Impossible pour le moment. Réessaie.",
+                                    "free":  {
+                                                 "title":  "GRATUIT",
+                                                 "description":  "Vois tous les picks publics du tipster."
+                                             },
+                                    "notify":  {
+                                                   "title":  "NOTIFY",
+                                                   "description":  "Push notif sur chaque nouveau pick + avantages gratuits."
+                                               },
+                                    "priority":  {
+                                                     "title":  "PRIORITY",
+                                                     "description":  "Notif prioritaire instantanée + badge Top supporter + part des coins gagnés sur ses séries."
+                                                 }
+                                }
                  },
     "profile":  {
                     "divisions_title":  "DIVISIONS",

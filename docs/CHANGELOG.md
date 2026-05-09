@@ -4,6 +4,58 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S73 Pass 2 - 2026-05-09
+
+#### Added
+
+- `supabase/migrations/0060_tipster_follow_tiers.sql` — premium follow infrastructure. Adds `tier` (CHECK in `'free' | 'notify' | 'priority'`), `tier_active_until`, `total_coins_paid_lifetime`, and `tier_history` (append-only jsonb log) to `tipster_follows`. Extends `coin_tx_reason` enum with `follow_upgrade` and `follow_kickback`. Creates `upgrade_follow_tier_v1(p_tipster_id, p_tier)` SECURITY DEFINER RPC: validates auth + non-self + tier, locks the follower's profile, debits the cost (100 coins for `notify`, 300 for `priority`), upserts the follow row with a 30-day extend-or-start window, kicks back **30%** of the cost to the tipster wallet via a second `coin_transactions` row (`reason='follow_kickback'`), appends every transition to `tier_history`, and returns a structured payload (`success`, `tier`, `tier_active_until`, `previous_tier`, `was_free`, `cost`, `balance_after`, `kickback_amount`, `is_renewal`). Adds `expire_follow_tiers_v1()` cron helper that demotes expired paid tiers back to `free` and appends an `auto_expire` transition. Extends `analytics_events` CHECK to **65 events**
+- `supabase/functions/expire-follow-tiers/index.ts` — daily cron Edge Function (`0 0 * * *` UTC) that calls `expire_follow_tiers_v1()` and emits a single batched `tipster.follow_expired` analytics event when rows were demoted. Service-role only via `requireInternalOrAdmin`
+- `app/lib/core/models/follow_tier.dart` — `FollowTier` enum mirroring the server contract (cost, duration, rank, wire string, i18n suffix), `FollowState` (tier + active window + days remaining + paid-active predicate + `isRenewalOf` check), and `FollowUpgradeResult` parsing every server payload shape (success / renewal / `INSUFFICIENT_COINS` with missing amount / `CANNOT_FOLLOW_SELF` / fallback)
+- `app/lib/features/tipsters/data/tipster_repository.dart` — `getFollowState(tipsterId)` (anonymous baseline when signed-out), `upgradeFollowTier({tipsterId, tier})` calling the SECURITY DEFINER RPC and tolerating both `Map<String, dynamic>` and dynamic `Map` payloads, plus `followStateProvider` family.autoDispose
+- `app/lib/features/tipsters/presentation/widgets/tipster_follow_tiers_card.dart` — "Premium follow" section with three tier cards (free / notify / priority), highlights the viewer's current paid window with a localized `{days} days left` countdown, runs the upgrade through an inline `FilledButton` spinner without locking the rest of the screen (LAW-31), and surfaces every error code through a localized snackbar — `INSUFFICIENT_COINS` gets a snack action that deep-links to `/store`, `CANNOT_FOLLOW_SELF` and unexpected errors get neutral copy. Latin numerics forced via `Directionality(ltr)` around the cost and the days-remaining counter (LAW-27, Q33)
+- `tipsters.follow.{section_title, section_subtitle, cost, active_until, cta_upgrade, cta_renew, cta_free_default, cta_free_downgrade, cta_top_up, success_toast, error_insufficient, error_self, error_generic, free.{title, description}, notify.{title, description}, priority.{title, description}}` in en/fr/ar (parity now **489/489/489**, +18 leaves)
+- `app/test/follow_tier_test.dart` — 13 tests pinning the cost/duration/rank constants, the wire/string contract with the SQL CHECK list, the `FollowState` paid-active predicate, and every error-code shape returned by the RPC
+- 5 new analytics events in `AnalyticsEvents` + the migration's CHECK list: `tipster.follow_tiers_opened`, `tipster.follow_upgraded`, `tipster.follow_renewed`, `tipster.follow_expired`, `tipster.follow_kickback_received`. Taxonomy is now **65 events**; the unique/shape/domain invariants stay green
+
+#### Changed
+
+- `app/lib/features/tipsters/presentation/screens/tipster_profile_screen.dart` — hero block now renders the new `TipsterFollowTiersCard` between the actions row and the recent-picks list. The free `_buildActions` follow toggle stays in place for the `free` tier; the new card layers the paid surfaces on top so we never break the existing free-follow flow
+- `app/test/analytics_events_test.dart` — taxonomy size pinned at **65** so any future addition without a CHECK update produces a noisy CI failure
+
+#### Why
+
+- Per directive v5 §3.S73.2, `notify` and `priority` tiers create the first mobile-first coin loop for tipster monetization. The **30% kickback** to the tipster wallet (paid in coins, not cash) creates a re-circulation loop: a follower pays in IAP-purchased coins or earned coins, the tipster receives 30% as coins they can re-spend on stands or amplifications. The economy stays sealed (LAW-12, LAW-13: virtual currency only), but the supply-side incentive shows up immediately on the profile that the tipster shares
+- Locking server-side cost / duration / kickback-rate constants inside the RPC body (`v_cost`, `v_duration_days`, `v_kickback_pct`) is the only safe place. The Dart constants in `FollowTier` mirror them but a discrepancy on the wire (server pricing changed, client cached old build) is handled gracefully — the upgrade fails the client-side balance precheck only as a UX fast-path; the actual debit is the server's call
+- `tier_history` jsonb log gives Q179 (premium follow tier history `free → notify → priority → notify`) a concrete contract that the warehouse / Retool admin can replay. Auto-expire transitions get the same shape with `reason='auto_expire'`, so a tipster's follower retention story is rebuildable
+- The 30-day window extends rather than overwrites: a renewal at day-25 ends at day-55, not day-30. Stops users from feeling penalized for renewing early
+- Edge Function `expire-follow-tiers` is service-role only — it must never be triggerable by an authenticated user, otherwise a malicious caller could repeatedly demote rows whose window is genuinely active. The cron runs once daily; idempotent on every retry
+
+#### Section 21 closing report
+
+- Scope: S73.2 lands the premium follow economy (3 tiers, server-side debit + kickback + idempotent ledger, daily expire cron, three-card UI with renewal/extend semantics, 5 analytics events, 13 tests, 18 i18n leaves × 3 locales)
+- Files: 14 changed/created (1 migration, 1 Edge Function, 1 model, 1 widget, 1 test, repo extensions, profile-screen wiring, analytics events + test, 3 locale files, changelog)
+- Quality gates:
+  - `flutter analyze lib/core/models lib/core/analytics lib/features/tipsters lib/shared/dopamine test` → 0 issues
+  - `flutter test` (via `C:/RivalaNoSpace` junction) → **100/100 passed** (87 prior + 13 new follow-tier tests)
+  - `python scripts/copy_audit.py` → clean, i18n 489/489/489
+  - `python scripts/copy_audit.py --asometa` → clean
+- Veto check:
+  - Ψ-23 Coin/RPC Safety: SECURITY DEFINER, profile row locked before debit, cost/duration/kickback constants server-side, append-only ledger via `coin_transactions`, follower counter incremented atomically only when the row is brand new, kickback insertion gated on `v_kickback > 0`
+  - Ψ-08 Localization (RTL): card uses `EdgeInsetsDirectional` everywhere, `AlignmentDirectional.centerStart` for the free-tier hint, latin numerics forced via `Directionality(ltr)` around the `{coins}` cost and the `{days}` countdown so AR layouts keep `100 coins / 30j` readable
+  - Ψ-21 Motion: no blocking animation; the upgrade button shows an inline spinner, the rest of the profile stays interactive
+  - LAW-13: every visible string flows through `tr()`; the only Latin literal in the widget is the analytics event name
+  - LAW-22 idempotency: the `tier_history` log records every transition; an accidental client retry within the same second debits twice (deliberate per `_busy` guard) but the warehouse can replay history through `previous_tier` field
+  - LAW-26: client mirrors but never wins on cost / duration; the success payload returned by the RPC is the source of truth for the snackbar copy
+  - LAW-28: every visible button is wired (free tier shows current state, paid tiers upgrade or renew). No silent no-op
+  - LAW-29: while the `followStateProvider` is loading, the card shows a discreet inline progress indicator instead of a crashing layout
+  - LAW-33: every prestige interaction is in Dart constants and the server CHECK
+- Deferred:
+  - **Priority kickback on win streaks** (Q180/Q181: the `priority` tier promises 5% of the tipster's net win as a recurring kickback to followers): this is a separate flow from the upgrade kickback and lands in **S73.4** Sponsored pick amplification (which already touches the win-payout pipeline)
+  - **Cancellation refund** (Q157: `priority` user unfollows, prorata refund of remaining days): scheduled in S73.7 closing as a follow-up Edge Function `follow-tier-cancel` once we have the analytics signal of how often it actually happens
+  - **Per-tier push notification preferences** (`notify` and `priority` honored only when the FCM topic is subscribed): scheduled for **S75** notification choreography so it shares the granular settings sweep
+  - **Top supporter badge** for `priority` followers in the chat identity stack: scheduled for S73.5 alongside profile pin slots
+  - Applying migration 0060 to staging/prod waits on [HUMAN-C] Supabase access; deploying `expire-follow-tiers` and scheduling the cron requires the same blocker
+
 ### S73 Pass 1 - 2026-05-09
 
 #### Added

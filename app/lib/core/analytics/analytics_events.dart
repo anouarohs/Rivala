@@ -66,6 +66,12 @@ class AnalyticsEvents {
   static const tipsterXpAwarded = 'tipster.xp_awarded';
   static const tipsterLevelUp = 'tipster.level_up';
   static const tipsterLevelBadgeTapped = 'tipster.level_badge_tapped';
+  static const tipsterFollowTiersOpened = 'tipster.follow_tiers_opened';
+  static const tipsterFollowUpgraded = 'tipster.follow_upgraded';
+  static const tipsterFollowRenewed = 'tipster.follow_renewed';
+  static const tipsterFollowExpired = 'tipster.follow_expired';
+  static const tipsterFollowKickbackReceived =
+      'tipster.follow_kickback_received';
 
   // ── Leaderboard ──────────────────────────────────────────────────────
   static const leaderboardCountryWarOpened = 'leaderboard.country_war_opened';

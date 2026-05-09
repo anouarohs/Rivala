@@ -199,6 +199,33 @@
                 "l15": "Maestro",
                 "l20": "Legend"
             }
+        },
+        "follow": {
+            "section_title": "PREMIUM FOLLOW",
+            "section_subtitle": "Pay in coins. Get instant alerts on every new pick.",
+            "cost": "{coins} coins / 30d",
+            "active_until": "Active · {days} days left",
+            "cta_upgrade": "Upgrade",
+            "cta_renew": "Renew · 30 days",
+            "cta_free_default": "You're following — free tier active",
+            "cta_free_downgrade": "Free tier (default)",
+            "cta_top_up": "Buy coins",
+            "success_toast": "{tier} unlocked · {days} days",
+            "error_insufficient": "Need {missing} more coins to upgrade",
+            "error_self": "You can't follow yourself",
+            "error_generic": "Couldn't upgrade. Please try again.",
+            "free": {
+                "title": "FREE",
+                "description": "See all public picks of this tipster."
+            },
+            "notify": {
+                "title": "NOTIFY",
+                "description": "Push alert on every new pick + free benefits."
+            },
+            "priority": {
+                "title": "PRIORITY",
+                "description": "Instant priority alert + Top supporter badge + share of coin gains on win streaks."
+            }
         }
     },
     "profile": {

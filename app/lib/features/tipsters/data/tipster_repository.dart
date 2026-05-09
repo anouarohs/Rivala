@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/models/follow_tier.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -183,6 +184,54 @@ class TipsterRepository {
     );
   }
 
+  /// Read the current viewer's follow state (tier + active window) for a
+  /// given tipster. Returns the unfollowed baseline if no row exists.
+  Future<FollowState> getFollowState(String tipsterId) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return FollowState.unfollowed();
+
+    final response = await _client
+        .from('tipster_follows')
+        .select('tier, tier_active_until, total_coins_paid_lifetime')
+        .eq('follower_id', userId)
+        .eq('tipster_id', tipsterId)
+        .maybeSingle();
+
+    return FollowState.fromJson(response);
+  }
+
+  /// Upgrade or renew a paid follow tier via the SECURITY DEFINER RPC.
+  /// The server is the truth on cost / kickback / window.
+  Future<FollowUpgradeResult> upgradeFollowTier({
+    required String tipsterId,
+    required FollowTier tier,
+  }) async {
+    final raw = await _client.rpc<dynamic>(
+      'upgrade_follow_tier_v1',
+      params: {
+        'p_tipster_id': tipsterId,
+        'p_tier': tier.wire,
+      },
+    );
+
+    if (raw is Map<String, dynamic>) {
+      return FollowUpgradeResult.fromJson(raw);
+    }
+    if (raw is Map) {
+      return FollowUpgradeResult.fromJson(
+        raw.cast<String, dynamic>(),
+      );
+    }
+    // Unexpected shape — return a synthetic failure so the UI can surface
+    // a localized retry rather than throwing.
+    return const FollowUpgradeResult(
+      success: false,
+      tier: FollowTier.free,
+      cost: 0,
+      errorCode: 'UNEXPECTED_PAYLOAD',
+    );
+  }
+
   /// Fetch historical tournament snapshots.
   Future<List<Map<String, dynamic>>> getPastTournaments() async {
     // In a real app, we'd query a table of tournament seasons.
@@ -204,6 +253,13 @@ class TipsterRepository {
 
 final tipsterRepositoryProvider = Provider<TipsterRepository>((ref) {
   return TipsterRepository(ref.watch(supabaseClientProvider));
+});
+
+/// Per-tipster follow state for the signed-in viewer. autoDispose so
+/// every profile screen entry refreshes without dragging stale rows.
+final followStateProvider =
+    FutureProvider.family.autoDispose<FollowState, String>((ref, tipsterId) {
+  return ref.watch(tipsterRepositoryProvider).getFollowState(tipsterId);
 });
 
 final verifiedTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
@@ -255,4 +311,3 @@ final pastTournamentsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) {
   return ref.watch(tipsterRepositoryProvider).getPastTournaments();
 });
-

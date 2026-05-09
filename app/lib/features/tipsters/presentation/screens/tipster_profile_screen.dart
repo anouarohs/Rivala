@@ -8,6 +8,7 @@ import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_activity_heatmap.dart';
+import 'package:rivala/features/tipsters/presentation/widgets/tipster_follow_tiers_card.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_profit_chart.dart';
 import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
@@ -85,6 +86,11 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                     _buildDeepMuseSection(tipster),
                     const SizedBox(height: 24),
                     _buildActions(tipster),
+                    const SizedBox(height: 24),
+                    TipsterFollowTiersCard(
+                      tipsterId: tipster.userId,
+                      tipsterDisplayName: tipster.displayName,
+                    ),
                     const SizedBox(height: 32),
                     _buildRecentPicksHeader(),
                     _buildRecentPicksList(tipster),

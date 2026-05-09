@@ -52,6 +52,11 @@ void main() {
     AnalyticsEvents.tipsterXpAwarded,
     AnalyticsEvents.tipsterLevelUp,
     AnalyticsEvents.tipsterLevelBadgeTapped,
+    AnalyticsEvents.tipsterFollowTiersOpened,
+    AnalyticsEvents.tipsterFollowUpgraded,
+    AnalyticsEvents.tipsterFollowRenewed,
+    AnalyticsEvents.tipsterFollowExpired,
+    AnalyticsEvents.tipsterFollowKickbackReceived,
     AnalyticsEvents.missionShootoutKicked,
     AnalyticsEvents.missionWheelSpun,
     AnalyticsEvents.missionStreakContinued,
@@ -73,7 +78,7 @@ void main() {
     AnalyticsEvents.appBackgrounded,
   ];
 
-  test('all 60 event constants are unique', () {
+  test('all 65 event constants are unique', () {
     final unique = allConstants.toSet();
     expect(
       unique.length,
@@ -82,7 +87,7 @@ void main() {
     );
     expect(
       allConstants.length,
-      60,
+      65,
       reason: 'taxonomy size drifted — update migration 0052 in lockstep',
     );
   });

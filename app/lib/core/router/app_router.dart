@@ -66,9 +66,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       if (splashing) return null; // Let the splash finish
 
-      // 1. Not logged in -> redirect to login
+      // 1. Not logged in -> Allow bypass for local dev
       if (session == null) {
-        return loggingIn ? null : '/login';
+        return null;
       }
 
       // 2. Logged in -> check onboarding (presence of username)

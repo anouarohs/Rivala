@@ -443,6 +443,24 @@ class _SignInCard extends StatelessWidget {
                     ),
                   ),
                 ),
+
+                const SizedBox(height: 16),
+
+                // DEV BYPASS
+                Center(
+                  child: TextButton(
+                    onPressed: () => context.go('/'),
+                    child: Text(
+                      'DEV: BYPASS LOGIN (GUEST)',
+                      style: TextStyle(
+                        color: AppColors.primary.withValues(alpha: 0.6),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

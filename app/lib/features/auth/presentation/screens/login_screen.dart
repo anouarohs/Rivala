@@ -503,10 +503,10 @@ class _SignInCard extends StatelessWidget {
         'username': 'dev_user',
         'display_name': 'Dev Tester',
         'country_code': 'MA',
-        'coins_balance': 5000,
-        'streak_count': 7,
+        'coins': 5000,
+        'streak_days': 7,
         'division': 'captain',
-        'role': 'user',
+        'role': 'member',
       });
     }
 

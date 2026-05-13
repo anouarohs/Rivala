@@ -1,790 +1,819 @@
 {
-    "app_title": "Rivala",
-    "app": {
-        "tagline": "Football · Live · Rivals"
-    },
-    "nav": {
-        "home": "Home",
-        "explore": "Explore",
-        "missions": "Missions",
-        "chat": "Arena Chat",
-        "profile": "Profile",
-        "leaderboard": "Leaderboard",
-        "predict": "Predict",
-        "share": "Share",
-        "share_bonus": "Share (+{bonus} coins)",
-        "coins_unit": "coins",
-        "free": "Free"
-    },
-    "common": {
-        "ok": "OK",
-        "cancel": "Cancel",
-        "confirm": "Confirm",
-        "save": "Save",
-        "continue": "CONTINUE",
-        "skip": "Skip",
-        "delete": "Delete",
-        "loading": "Loading...",
-        "error": "An error occurred",
-        "error_generic": "Something went wrong. Please try again.",
-        "connection_error": "Connection Error",
-        "search": "Search",
-        "required": "This field is required",
-        "retry": "Retry",
-        "close": "Close",
-        "share_bonus": "Share (+{bonus} coins)",
-        "coins_unit": "coins"
-    },
-    "settings": {
-        "title": "Settings",
-        "section_app": "App",
-        "section_about": "About",
-        "language": "Language",
-        "notifications": "Notifications",
-        "notifications_subtitle": "Granular controls land in the next update.",
-        "goal_overlay": "Goal celebrations",
-        "goal_overlay_subtitle": "Show the full-screen goal cam during live matches.",
-        "about": "About Rivala",
-        "terms": "Terms and privacy",
-        "available_next_update": "Available in next update"
-    },
-    "home": {
-        "live_section": "LIVE NOW",
-        "upcoming_section": "COMING UP",
-        "tipsters_section": "TOP TIPSTERS",
-        "rooms_section": "HOT ROOMS",
-        "country_war": "COUNTRY WAR",
-        "country_war_live": "24H LIVE",
-        "today": "Today",
-        "tomorrow": "Tomorrow",
-        "empty_matches_title": "No upcoming matches",
-        "empty_matches_subtitle": "Check back soon for the next fixtures.",
-        "hero_title": "The Rivalry Starts Here",
-        "hero_subtitle": "Football. Live. Between rivals.",
-        "weekly_ranking": "Weekly Ranking",
-        "featured_picks": {
-            "title": "FEATURED PICKS",
-            "by_tipster": "by {name}",
-            "expires_in": "{minutes}m left"
-        }
-    },
-    "auth": {
-        "welcome": "The Rivalry\nStarts Here",
-        "tagline": "Football. Live. Between rivals.",
-        "login_title": "Sign In",
-        "login_subtitle": "Enter your email. 6-digit code. No password.",
-        "email_hint": "your@email.com",
-        "email_required": "Email is required",
-        "email_invalid": "Invalid email",
-        "get_code": "ENTER THE ARENA",
-        "apple_signin": "Continue with Apple",
-        "cta": "ENTER THE ARENA",
-        "trust": "Virtual coins only · No real money · 18+",
-        "no_spam": "NO PASSWORD · NO SPAM · 18+",
-        "otp_title": "Verification",
-        "otp_subtitle": "Code sent to {email}",
-        "otp_sent": "Code sent!",
-        "verify_otp": "Verify Code",
-        "resend_otp": "Resend Code"
-    },
-    "onboarding": {
-        "language": {
-            "title": "Choose your language",
-            "subtitle": "Content, commentary, and missions will open in your language first.",
-            "age_gate": "I confirm that I am 18 or older.",
-            "age_gate_hint": "Virtual coins only. No real money. You must be 18+ to access Rivala."
-        },
-        "country": {
-            "title": "Select your country",
-            "subtitle": "We use this to surface the right rivals, rooms, and local football energy."
-        },
-        "club": {
-            "title": "Your team. Your identity.",
-            "subtitle": "Your club badge appears next to your name across chat, profile, and rivalry surfaces.",
-            "search_hint": "Search clubs or national teams",
-            "national_team": "MY NATIONAL TEAM",
-            "empty_title": "No clubs found",
-            "empty_subtitle": "Try another search or continue and choose later from your profile."
-        },
-        "username": {
-            "title": "Create your identity",
-            "subtitle": "Choose the @name rivals will remember when you post picks and climb divisions.",
-            "label": "Username",
-            "helper": "Use at least {min} characters.",
-            "checking": "Checking availability...",
-            "available": "Username available",
-            "error_taken": "That username is already taken.",
-            "error_min": "Use at least {min} characters.",
-            "error_max": "Use {max} characters or fewer.",
-            "error_format": "Use letters, numbers, and underscores only.",
-            "preview_label": "PROFILE PREVIEW",
-            "preview_hint": "This handle appears in chat, leaderboards, and tipster surfaces."
-        },
-        "displayName": {
-            "label": "Display name",
-            "hint": "Optional name shown on your profile card",
-            "subtitle": "Leave this empty if you want Rivala to use your username everywhere."
-        },
-        "create_account": "ENTER THE ARENA"
-    },
-    "predict": {
-        "title": "Make Your Pick",
-        "type_title": "Pick Type",
-        "choice_title": "Your Choice",
-        "stake_title": "YOUR WAGER",
-        "booster_title": "MULTIPLIER",
-        "stake": "YOUR WAGER",
-        "stake_label": "YOUR WAGER",
-        "booster": "MULTIPLIER",
-        "multiplier": "MULTIPLIER",
-        "potential_reward": "POTENTIAL REWARD",
-        "reward_label": "POTENTIAL REWARD",
-        "cost_label": "TOTAL COST",
-        "submit": "LOCK IN MY PICK",
-        "submit_disabled": "Match Locked",
-        "cta": "LOCK IN MY PICK",
-        "locked": "Match Locked",
-        "disclaimer": "Virtual coins only · No real money",
-        "cashback_info": "Rivala Protect: 10% refund if you lose",
-        "types": {
-            "1x2": "Match Result",
-            "score": "Exact Score",
-            "ou25": "Over / Under 2.5",
-            "btts": "Both Teams Score"
-        },
-        "boosters": {
-            "x1_desc": "No multiplier",
-            "x2_desc": "Double your reward",
-            "x3_desc": "Triple your reward"
-        },
-        "labels": {
-            "draw": "Draw",
-            "over": "Over",
-            "over_desc": "Over 2.5 goals",
-            "under": "Under",
-            "under_desc": "Under 2.5",
-            "yes": "Yes",
-            "no": "No",
-            "yes_desc": "Both score",
-            "no_desc": "Not both"
-        },
-        "success": {
-            "title": "Pick Locked In!",
-            "subtitle": "{stake} coins wagered. Good luck!",
-            "shared": "Shared successfully!"
-        },
-        "amplify": {
-            "title": "Amplify this pick",
-            "subtitle": "Boost visibility for your followers and the daily picks room.",
-            "tier_1h": {
-                "title": "1 hour",
-                "description": "Pinned in pronos_du_jour and Featured rail.",
-                "cost": "{coins} coins"
-            },
-            "tier_6h": {
-                "title": "6 hours",
-                "description": "Pinned + Featured + free push to your followers.",
-                "cost": "{coins} coins"
-            },
-            "tier_24h": {
-                "title": "24 hours",
-                "description": "Pinned + Featured + push + Hot pick badge.",
-                "cost": "{coins} coins"
-            },
-            "cta_amplify": "Amplify · {coins} coins",
-            "button_amplify": "Amplify",
-            "hot_pick_badge": "HOT PICK",
-            "expires_in_minutes": "Expires in {minutes}m",
-            "expires_in_hours": "Expires in {hours}h {minutes}m",
-            "success_create": "Pick amplified · {hours}h boost active",
-            "success_extend": "Pick extended · {hours}h added",
-            "error_late": "Match starts too soon to amplify.",
-            "error_not_pending": "Pick already settled.",
-            "error_not_owner": "You can only amplify your own picks.",
-            "error_not_public": "This pick is private — make it public first.",
-            "error_not_tipster": "Activate your tipster profile first.",
-            "error_insufficient": "Need {missing} more coins to amplify",
-            "error_generic": "Couldn't amplify right now. Please retry."
-        }
-    },
-    "tipsters": {
-        "follow": "FOLLOW",
-        "following": "FOLLOWING",
-        "verified": "VERIFIED",
-        "sponsored": "SPONSORED",
-        "partner": "PARTNER",
-        "screen_subtitle": "Follow the sharpest public form and social channels.",
-        "live_badge": "EXPERTS LIVE",
-        "top_7d": "TOP 7D",
-        "top_30d": "TOP 30D",
-        "trending": "TRENDING",
-        "my_country": "MY COUNTRY",
-        "empty": "No tipsters found.",
-        "empty_title": "No tipsters found",
-        "empty_subtitle": "Try another ranking or check back later.",
-        "empty_my_country": "No public tipsters are active in your country yet.",
-        "xp": {
-            "label": "Lv {level}",
-            "progress": "{xp_to_next} XP to Lv {next_level}",
-            "max_label": "Lv 20 · Legend",
-            "tooltip_title": "Tipster prestige",
-            "tooltip_body": "Earn XP by winning public picks. Underdog wins (odds 2.0+) and 5-win streaks award bonus XP.",
-            "level_up_toast": "Tipster Lv {level} unlocked",
-            "level_titles": {
-                "l1": "Sideliner",
-                "l5": "Sharper",
-                "l10": "Strategist",
-                "l15": "Maestro",
-                "l20": "Legend"
-            }
-        },
-        "follow": {
-            "section_title": "PREMIUM FOLLOW",
-            "section_subtitle": "Pay in coins. Get instant alerts on every new pick.",
-            "cost": "{coins} coins / 30d",
-            "active_until": "Active · {days} days left",
-            "cta_upgrade": "Upgrade",
-            "cta_renew": "Renew · 30 days",
-            "cta_free_default": "You're following — free tier active",
-            "cta_free_downgrade": "Free tier (default)",
-            "cta_top_up": "Buy coins",
-            "success_toast": "{tier} unlocked · {days} days",
-            "error_insufficient": "Need {missing} more coins to upgrade",
-            "error_self": "You can't follow yourself",
-            "error_generic": "Couldn't upgrade. Please try again.",
-            "free": {
-                "title": "FREE",
-                "description": "See all public picks of this tipster."
-            },
-            "notify": {
-                "title": "NOTIFY",
-                "description": "Push alert on every new pick + free benefits."
-            },
-            "priority": {
-                "title": "PRIORITY",
-                "description": "Instant priority alert + Top supporter badge + share of coin gains on win streaks."
-            }
-        },
-        "pins": {
-            "section_title": "HIGHLIGHTS",
-            "section_subtitle_owner": "Pin up to 3 picks, stats, or a quote at the top of your profile.",
-            "section_subtitle_public": "What this tipster wants you to see first.",
-            "empty_owner": "Tap to pin your first showcase",
-            "empty_public": "No highlights pinned yet.",
-            "edit": "Edit",
-            "delete": "Remove",
-            "tab_pick": "Pick",
-            "tab_stat": "Stat",
-            "tab_quote": "Quote",
-            "pick_subtitle": "Showcase one of your settled-won picks.",
-            "pick_pick_one": "Pick one of your past wins",
-            "pick_no_wins": "You haven't won a pick yet — settle one first.",
-            "stat_subtitle": "Generate a stat card from your live numbers.",
-            "stat_kind": {
-                "win_rate_30d": "Win rate · 30 days",
-                "roi_30d": "ROI · 30 days",
-                "picks_count_30d": "Picks · 30 days",
-                "streak": "Current streak",
-                "follower_count": "Followers",
-                "tipster_level": "Tipster level"
-            },
-            "quote_subtitle": "Up to 80 chars. Reviewed by moderation before going public.",
-            "quote_placeholder": "What you want followers to know in one line",
-            "quote_pending": "Pending moderation",
-            "quote_rejected": "Rejected by moderation",
-            "save": "Save · Slot {slot}",
-            "saved": "Saved to slot {slot}",
-            "deleted": "Slot {slot} cleared",
-            "moderation_pending_toast": "Quote will appear once approved",
-            "error_quote_too_long": "Quote must be {max} chars or less",
-            "error_quote_empty": "Quote cannot be empty",
-            "error_pick_not_won": "Pin a pick that you've actually won",
-            "error_not_a_tipster": "Activate your tipster profile first",
-            "error_generic": "Couldn't save the pin. Please retry."
-        },
-        "totw": {
-            "screen_title": "Tipster of the Week",
-            "empty_title": "No vote running this week",
-            "empty_subtitle": "Nominees drop every Sunday — come back then.",
-            "vote_success": "Vote sent for {name} · weight {weight}",
-            "banner": {
-                "title": "TIPSTER OF THE WEEK",
-                "closes_in": "Closes in",
-                "vote_cta": "Vote now",
-                "see_winner": "See winner",
-                "announced": "Winner of week {week}"
-            },
-            "header": {
-                "title": "Pick this week's MVP · W{week}",
-                "voting_subtitle": "5 nominees, 1 vote per account. Your division weights how loud your vote is.",
-                "announced_subtitle": "The community has decided. Tap to see the badge."
-            },
-            "nominee": {
-                "subtitle": "{picks} picks · {win_rate} win rate this week"
-            },
-            "cta": {
-                "vote": "Vote",
-                "voted": "Voted",
-                "you": "You",
-                "closed": "Closed"
-            },
-            "winner": {
-                "title": "Tipster of the Week · W{week}",
-                "barrier_label": "Tipster of the Week winner",
-                "weight": "Total weight: {weight}",
-                "badge": "BADGE UNLOCKED",
-                "continue": "Celebrate"
-            },
-            "errors": {
-                "not_authenticated": "Sign in to vote.",
-                "cannot_vote_self": "You can't vote for yourself.",
-                "no_active_vote": "No vote is open right now.",
-                "not_a_nominee": "This tipster isn't in this week's top 5.",
-                "division_too_low": "Reach Captain division to unlock voting.",
-                "unknown": "Couldn't send your vote. Please retry."
-            }
-        }
-    },
-    "stand": {
-        "surge": {
-            "title": "Why is this price higher?",
-            "reason_event": "Surge · event live",
-            "reason_season": "Surge · season",
-            "detail_event": "{event} is live — booking prices are at {multiplier} until the window ends.",
-            "detail_season": "Season pricing is at {multiplier} on every active stand slot."
-        }
-    },
-    "profile": {
-        "not_connected": "Not connected",
-        "divisions_title": "DIVISIONS",
-        "current_badge": "CURRENT",
-        "avatar_shop": "AVATAR SHOP",
-        "avatar_shop_subtitle": "Unlock high-definition identities",
-        "total_coins": "TOTAL COINS",
-        "history_title": "PREDICTION HISTORY",
-        "history_empty_title": "No picks yet",
-        "history_empty_subtitle": "Your recent arena picks will appear here after your first prediction.",
-        "history_pick_label": "PICK",
-        "history_stake_label": "STAKE",
-        "history_reward_label": "REWARD",
-        "history_locked_label": "LOCKED",
-        "history_home_fallback": "Home",
-        "history_away_fallback": "Away",
-        "error_loading": "Couldn't load the profile. Try again.",
-        "tiles": {
-            "leaderboard": "GLOBAL LEADERBOARD",
-            "missions": "MISSIONS & OBJECTIVES",
-            "history": "PREDICTION HISTORY",
-            "wallet": "WALLET",
-            "avatar_shop": "AVATAR SHOP",
-            "inventory": "MY INVENTORY",
-            "refer": "REFER & EARN",
-            "sign_out": "SIGN OUT"
-        },
-        "stats": {
-            "coins": "COINS",
-            "xp": "XP",
-            "rank": "RANK"
-        },
-        "division_panel": {
-            "status": "DIVISION STATUS",
-            "icon_reached": "ICON TIER REACHED",
-            "wins_prestige": "{count} WINS · TOP PRESTIGE UNLOCKED",
-            "progress": "DIVISION PROGRESS",
-            "wins_to": "{count} WINS TO {label}",
-            "wins_count": "{current} / {target} WINS",
-            "xp_to": "{count} XP TO {label}"
-        },
-        "recent_form": {
-            "label": "RECENT FORM",
-            "subtitle": "Last public results in the arena"
-        },
-        "division_names": {
-            "rookie": "ROOKIE",
-            "starter": "STARTER",
-            "captain": "CAPTAIN",
-            "ultra": "ULTRA",
-            "elite": "ELITE",
-            "legend": "LEGEND",
-            "icon": "ICON"
-        }
-    },
-    "leaderboard": {
-        "title": "Leaderboard",
-        "weekly": "WEEKLY",
-        "global": "GLOBAL",
-        "empty": "Leaderboard is being calculated...",
-        "you": "YOU",
-        "points_unit": "pts",
-        "win_rate_abbr": "WR",
-        "picks_abbr": "picks",
-        "country": {
-            "active_users": "{count} active",
-            "delta": "{delta} vs yesterday",
-            "top_users": "Top fans in {country}",
-            "empty": "No country points yet."
-        }
-    },
-    "missions": {
-        "title": "Missions",
-        "tab_missions": "MISSIONS",
-        "tab_quizzes": "QUIZZES",
-        "empty": "No missions available at the moment.",
-        "claim": "CLAIM",
-        "shootout_title": "SHOOTOUT",
-        "shootout_subtitle": "5 shots · Win up to 75 coins",
-        "wheel_title": "RIVAL WHEEL",
-        "wheel_subtitle": "Spin every 72h · Win 1000 coins",
-        "streak": {
-            "active": "🔥 {n}-day streak · +{bonus} coins today",
-            "start": "Start your streak today â†’ +25 coins"
-        }
-    },
-    "wheel": {
-        "title": "RIVAL WHEEL",
-        "tagline": "SPIN · WIN · REPEAT",
-        "spin_free": "SPIN FOR FREE",
-        "spin_paid": "SPIN FOR {amount} COINS",
-        "next_free": "NEXT FREE SPIN IN: {time}",
-        "jackpot": "JACKPOT!",
-        "winner": "WINNER!",
-        "magnificent": "MAGNIFICENT!",
-        "win_coins": "+{amount} COINS",
-        "claim": "CLAIM",
-        "loading": "Loading…"
-    },
-    "shootout": {
-        "title": "SHOOTOUT",
-        "free_left": "FREE SHOTS: {count}/5",
-        "goal": "GOAL! ⚽",
-        "save": "SAVED! 🧤",
-        "miss": "MISSED! 🥅",
-        "continue": "CONTINUE",
-        "loading": "Loading…"
-    },
-    "match": {
-        "goal": {
-            "title": "GOAL!",
-            "scorer": "by {name}",
-            "minute": "{min}'",
-            "your_pick_winning": "Your pick is winning",
-            "your_pick_losing": "Your pick is in trouble"
-        },
-        "ticker": {
-            "empty": "Live · waiting for the first event",
-            "event": {
-                "goal": "Goal",
-                "yellow_card": "Yellow card",
-                "red_card": "Red card",
-                "substitution": "Substitution",
-                "var": "VAR check",
-                "penalty": "Penalty"
-            }
-        },
-        "lineup": {
-            "title": "Lineups",
-            "bench": "Bench",
-            "empty_subtitle": "Lineups drop ~30 min before kickoff",
-            "position": {
-                "goalkeeper": "GK",
-                "defender": "DEF",
-                "midfielder": "MID",
-                "forward": "FWD"
-            }
-        },
-        "pickviz": {
-            "title": "COMMUNITY PICKS",
-            "total_picks": "{count} picks",
-            "my_pick": "My pick",
-            "empty_title": "Be the first to pick",
-            "empty_subtitle": "No predictions yet — your pick sets the line",
-            "viewer_majority": "You're with the majority — {pct}% of the community agrees",
-            "viewer_contrarian": "Underdog play! Only {pct}% of the community is on your side"
-        },
-        "chat_preview": {
-            "title": "MATCH CHAT",
-            "live": "LIVE",
-            "empty": "Be the first to chime in",
-            "cta": "Join the chat · {count} fans"
-        },
-        "stats": {
-            "empty_hint": "Live stats arrive at kickoff",
-            "shots": "Shots",
-            "shots_on_target": "Shots on Target",
-            "attacks": "Attacks",
-            "dangerous_attacks": "Dangerous Attacks",
-            "xg_home": "EXPECTED · HOME",
-            "xg_away": "EXPECTED · AWAY"
-        }
-    },
-    "chat": {
-        "transverse": "Community",
-        "regional": "Regions",
-        "country": "Countries",
-        "league": "Leagues",
-        "match": "Live Matches",
-        "lounge_desc": "Verified tipsters only",
-        "general_desc": "General discussion",
-        "regional_desc": "Regional community",
-        "country_desc": "Fans and supporters",
-        "league_desc": "News and picks",
-        "transverse_desc": "Daily picks — share your picks",
-        "match_desc": "Match live discussion",
-        "online_count": "{count} online",
-        "no_messages": "No messages yet. Start the conversation!",
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "archived": "Archived",
-        "reported_success": "Message reported.",
-        "message_deleted": "Message deleted.",
-        "menu_reply": "Reply",
-        "menu_delete": "Delete",
-        "menu_report": "Report",
-        "menu_block": "Block user",
-        "menu_pin": "Pin",
-        "blocked_success": "User blocked.",
-        "action_failed": "Action failed. Please try again.",
-        "report_title": "Report this message",
-        "report_subtitle": "Pick a reason. Our team reviews every report within 24 hours.",
-        "report_reason": {
-            "harassment": "Harassment or bullying",
-            "hate_speech": "Hate speech",
-            "spam": "Spam or ads",
-            "gambling_ad": "Gambling promotion",
-            "scam": "Scam or fraud",
-            "inappropriate": "Inappropriate content",
-            "other": "Other"
-        },
-        "block_confirm_title": "Block this user?",
-        "block_confirm_body": "You won't see messages from @{name} anymore.",
-        "block_confirm_body_anon": "You won't see this user's messages anymore.",
-        "block_confirm_cta": "Block",
-        "block_cancel": "Cancel",
-        "wallet_after": "Wallet after pin",
-        "pinned_strip_label": "Pinned · {count}",
-        "pin": {
-            "title": "Pin this message",
-            "subtitle": "Make your prediction visible at the top of the room",
-            "tier_15m_title": "15 minutes",
-            "tier_1h_title": "1 hour",
-            "tier_24h_title": "24 hours",
-            "tier_cost": "{coins} coins",
-            "tier_15m_slots": "{available}/3 slots open",
-            "tier_1h_slots": "{available}/2 slots open",
-            "tier_24h_slots": "{available}/1 slot open",
-            "confirm_button": "Pin · {coins} coins",
-            "success": "Pinned · expires in {time}",
-            "insufficient": "Need {missing} more coins",
-            "tier_full": "All slots taken · Try again in {minutes}m",
-            "notify_me": "Notify me when slot frees",
-            "unpin": "Unpin (no refund)",
-            "purchase_failed": "Pin failed. Please try again.",
-            "purchase_failed_insufficient": "Not enough coins for this pin.",
-            "purchase_failed_full": "This pin tier is full. Try again soon.",
-            "purchase_failed_race": "Already pinned by someone else. Your coins are safe."
-        },
-        "boost": {
-            "banner_title": "+{coins} coins to the first reactor",
-            "banner_subtitle": "Next {max} reactions earn +{coins} coins.",
-            "toast_first": "First! +{coins} coins",
-            "toast_awarded": "+{coins} coins"
-        },
-        "coin_drop": {
-            "banner_title": "Coin drop live!",
-            "banner_subtitle": "React {emoji} before {max} rivals to grab {coins} coins.",
-            "toast_claimed": "Coin drop! +{coins} coins",
-            "toast_full": "Coin drop is full."
-        }
-    },
-    "store": {
-        "title": "ARENA STORE",
-        "tab": {
-            "coins": "COINS",
-            "badges": "BADGES",
-            "boosters": "BOOSTERS"
-        },
-        "hero_title": "Arena Store",
-        "hero_subtitle": "Fuel your rivalry",
-        "section_coins": "COIN PACKS",
-        "section_badges": "BADGE PACKS",
-        "coin_intro_title": "Top up before the next rivalry spike.",
-        "coin_intro_subtitle": "Coin packs stay visible and easy to scan so the value ladder is clear in one scroll.",
-        "badges_intro_title": "Unlock identity that shows in chat.",
-        "badges_intro_subtitle": "Cosmetics should feel prestigious, legible, and worth flexing next to your name.",
-        "boosters_intro_title": "Load tactical boosts for key picks.",
-        "boosters_intro_subtitle": "Each booster is a clean utility item for one prediction, not noisy casino chrome.",
-        "collection_note": "Cosmetics appear next to your name in chat and on your public profile.",
-        "boosters_note": "Virtual coins only · No real money · 18+",
-        "booster_empty_title": "No boosters live right now",
-        "badge_empty_title": "No badge packs live yet",
-        "badge_empty_subtitle": "New cosmetics will surface here as soon as they are activated in the store catalog.",
-        "virtual_disclaimer": "Virtual coins only · No real money · 18+",
-        "bonus_label": "+{n} bonus coins",
-        "buy_for": "Buy for {price}",
-        "purchase": {
-            "starting": "Opening checkout...",
-            "verifying": "Verifying your purchase...",
-            "success": "Coins added to your wallet",
-            "error_retry": "Purchase didn't complete. Try again."
-        },
-        "restore": {
-            "cta": "Restore purchases",
-            "success": "Restore check complete.",
-            "none": "No purchases to restore."
-        },
-        "unavailable": {
-            "title": "Coin checkout is not available",
-            "subtitle": "Your store account isn't linked or we can't reach the billing service. Try again later."
-        },
-        "popular_badge": "POPULAR",
-        "best_value_badge": "BEST VALUE",
-        "limited_badge": "LIMITED",
-        "unlock": "UNLOCK",
-        "close": "CLOSE",
-        "share_pack": "COPY",
-        "pack_opening_title": "YOU UNLOCKED",
-        "pack_copied": "Pack summary copied.",
-        "purchase_success": "Added to your inventory",
-        "error_insufficient": "You need more coins to unlock this item.",
-        "error_generic": "Something went wrong. Try again.",
-        "badge_fallback": "Cosmetic unlock for your Rivala identity.",
-        "booster_fallback": "reward boost for one prediction.",
-        "section_boosters": "BOOSTERS",
-        "section_customization": "BADGES",
-        "booster_empty": "No boosters available. Visit the store!"
-    },
-    "stat_card": {
-        "win_rate": "WIN RATE",
-        "total_picks": "PICKS",
-        "streak": "STREAK",
-        "rank": "RANK",
-        "coins_balance": "BALANCE"
-    },
-    "reward": {
-        "coins_earned": "+{amount} coins",
-        "xp_earned": "+{amount} XP",
-        "goal_scored": "GOAL!",
-        "shot_saved": "SAVED!",
-        "mission_complete": "Mission complete!"
-    },
-    "streak": {
-        "current": "🔥 {days}-day streak!",
-        "bonus_today": "+{amount} bonus if you play today",
-        "progress": "{current}/{target} for the badge",
-        "multiplier": {
-            "label": "x{multiplier}",
-            "tooltip": "Active boost: {sources}. Applied to winning pick rewards.",
-            "combined": "Combined multiplier: x{multiplier} (cap x2.5).",
-            "source_login_7": "7-day login streak",
-            "source_login_30": "30-day login streak",
-            "source_login_100": "100-day login streak",
-            "source_quiz_7": "7-day quiz streak",
-            "source_wc_morocco": "Morocco WC match"
-        }
-    },
-    "quizzes": {
-        "empty": "No quizzes available right now.",
-        "hero_title": "Football IQ",
-        "hero_subtitle": "Test your knowledge · Win coins",
-        "reward_coins": "{amount} coins waiting"
-    },
-    "arena": {
-        "nav_label": "ARENA",
-        "cup_title": "ARENA CUP",
-        "cup_subtitle": "DOMINATE THE WEEKLY LEADERBOARD",
-        "global_activity": "GLOBAL LIVE ACTIVITY"
-    },
-    "ia_analyst": {
-        "title": "AI ANALYST INSIGHTS",
-        "tactical_view": "TACTICAL OVERVIEW",
-        "win_prob": "WIN PROBABILITY",
-        "key_stat": "KEY STAT",
-        "generating": "Generating tactical intelligence..."
-    },
-    "notifications": {
-        "title": "Notifications",
-        "empty_title": "No notifications yet",
-        "empty_subtitle": "Your match updates, rewards, and social activity will appear here.",
-        "banner": {
-            "denied_title": "NOTIFICATIONS OFF",
-            "denied_body": "Turn on alerts to follow your predictions live and catch your rewards.",
-            "provisional_title": "QUIET MODE ON",
-            "provisional_body": "Alerts are arriving silently. Enable full alerts so you don't miss anything."
-        }
-    },
-    "disclaimer": {
-        "tokens": "Coins are virtual currency with no real monetary value.",
-        "service": "Rivala is a sports prediction game, not a betting service."
-    },
-    "errors": {
-        "generic": "Something went wrong. Try again.",
-        "prediction": {
-            "UNKNOWN": "Something went wrong. Try again.",
-            "METHOD_NOT_ALLOWED": "This action is not allowed.",
-            "INVALID_JSON": "Invalid request.",
-            "MATCH_ID_REQUIRED": "A match is required.",
-            "INVALID_PICK_TYPE": "This pick type is not supported.",
-            "INVALID_STAKE": "Stake must be between {min} and {max} coins.",
-            "PICK_VALUE_INVALID": "Invalid pick value.",
-            "BOOSTER_NOT_FOUND": "This booster is not in your inventory.",
-            "BOOSTER_WRONG_TYPE": "This item is not a booster.",
-            "MATCH_NOT_FOUND": "Match not found.",
-            "MATCH_CLOSED": "This match is closed for predictions.",
-            "MATCH_LOCKED": "Predictions close {lock_minutes} minutes before kickoff.",
-            "INSUFFICIENT_COINS": "Not enough coins for this pick.",
-            "DUPLICATE_PREDICTION": "You already have this prediction.",
-            "PREDICTION_WRITE_FAILED": "Could not save your prediction. Try again.",
-            "LEDGER_WRITE_FAILED": "Could not record the coin transaction.",
-            "BOOSTER_CONSUME_FAILED": "Could not apply the booster.",
-            "RATE_LIMIT_EXCEEDED": "Too many predictions. Take a break and try again later.",
-            "INTERNAL_ERROR": "Server error. Try again."
-        },
-        "iap": {
-            "UNKNOWN": "Something went wrong. Please try again.",
-            "UNAUTHORIZED": "Please sign in again to purchase coins.",
-            "INVALID_REQUEST": "The purchase could not be processed. Please try again.",
-            "PLATFORM_UNSUPPORTED": "This purchase method is not supported.",
-            "PRODUCT_NOT_FOUND": "This coin pack is no longer available.",
-            "PRODUCT_MISMATCH": "The purchased item does not match the coin pack. Contact support.",
-            "RECEIPT_INVALID": "We could not verify your purchase receipt.",
-            "STORE_UNREACHABLE": "Could not reach the store to verify your purchase. Please try again in a moment.",
-            "STORE_AUTH_FAILED": "Store verification is temporarily unavailable. Our team has been notified.",
-            "ALREADY_PROCESSED": "Your coins have already been credited.",
-            "LEDGER_WRITE_FAILED": "Could not credit your coins. Please contact support.",
-            "INTERNAL_ERROR": "Server error. Please try again."
-        }
-    },
-    "wallet": {
-        "title": "Wallet",
-        "balance_label": "Current balance",
-        "buy_coins": "Buy coins",
-        "empty_title": "No transactions yet",
-        "empty_subtitle": "Your coin activity will appear here once you start predicting.",
-        "empty_cta": "Make a prediction",
-        "error_title": "Could not load your wallet",
-        "error_retry": "Retry",
-        "footer_disclaimer": "Coins are virtual · no real monetary value",
-        "reason": {
-            "signup_bonus": "Welcome bonus",
-            "daily_login": "Daily login",
-            "prediction_win": "Prediction win",
-            "pick_stake": "Prediction stake",
-            "pick_refund": "Prediction refund",
-            "quiz_reward": "Quiz reward",
-            "mission_reward": "Mission reward",
-            "referral_reward": "Referral reward",
-            "iap_purchase": "Coin pack",
-            "stand_purchase": "Stand purchase",
-            "badge_purchase": "Badge purchase",
-            "booster_purchase": "Booster purchase",
-            "pin_purchase": "Pin purchase",
-            "cosmetic_purchase": "Cosmetic purchase",
-            "admin_adjust": "Admin adjustment",
-            "iap_refund": "IAP refund",
-            "streak_bonus": "Streak bonus",
-            "coin_drop": "Coin drop",
-            "buy_shield": "Streak shield",
-            "booster_open": "Booster opened"
-        }
+  "app_title": "Rivala",
+  "app": {
+    "tagline": "Football · Live · Rivals"
+  },
+  "nav": {
+    "home": "Home",
+    "explore": "Explore",
+    "missions": "Missions",
+    "chat": "Arena Chat",
+    "profile": "Profile",
+    "leaderboard": "Leaderboard",
+    "predict": "Predict",
+    "share": "Share",
+    "share_bonus": "Share (+{bonus} coins)",
+    "coins_unit": "coins",
+    "free": "Free"
+  },
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "continue": "CONTINUE",
+    "skip": "Skip",
+    "delete": "Delete",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "error_generic": "Something went wrong. Please try again.",
+    "connection_error": "Connection Error",
+    "search": "Search",
+    "required": "This field is required",
+    "retry": "Retry",
+    "close": "Close",
+    "share_bonus": "Share (+{bonus} coins)",
+    "coins_unit": "coins"
+  },
+  "settings": {
+    "title": "Settings",
+    "section_app": "App",
+    "section_about": "About",
+    "language": "Language",
+    "notifications": "Notifications",
+    "notifications_subtitle": "Granular controls land in the next update.",
+    "goal_overlay": "Goal celebrations",
+    "goal_overlay_subtitle": "Show the full-screen goal cam during live matches.",
+    "about": "About Rivala",
+    "terms": "Terms and privacy",
+    "available_next_update": "Available in next update"
+  },
+  "home": {
+    "live_section": "LIVE NOW",
+    "upcoming_section": "COMING UP",
+    "tipsters_section": "TOP TIPSTERS",
+    "rooms_section": "HOT ROOMS",
+    "country_war": "COUNTRY WAR",
+    "country_war_live": "24H LIVE",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "empty_matches_title": "No upcoming matches",
+    "empty_matches_subtitle": "Check back soon for the next fixtures.",
+    "hero_title": "The Rivalry Starts Here",
+    "hero_subtitle": "Football. Live. Between rivals.",
+    "weekly_ranking": "Weekly Ranking",
+    "featured_picks": {
+      "title": "FEATURED PICKS",
+      "by_tipster": "by {name}",
+      "expires_in": "{minutes}m left"
     }
+  },
+  "auth": {
+    "welcome": "The Rivalry\nStarts Here",
+    "tagline": "Football. Live. Between rivals.",
+    "login_title": "Sign In",
+    "login_subtitle": "Enter your email. 6-digit code. No password.",
+    "email_hint": "your@email.com",
+    "email_required": "Email is required",
+    "email_invalid": "Invalid email",
+    "get_code": "ENTER THE ARENA",
+    "apple_signin": "Continue with Apple",
+    "cta": "ENTER THE ARENA",
+    "trust": "Virtual coins only · No real money · 18+",
+    "no_spam": "NO PASSWORD · NO SPAM · 18+",
+    "otp_title": "Verification",
+    "otp_subtitle": "Code sent to {email}",
+    "otp_sent": "Code sent!",
+    "verify_otp": "Verify Code",
+    "resend_otp": "Resend Code"
+  },
+  "onboarding": {
+    "language": {
+      "title": "Choose your language",
+      "subtitle": "Content, commentary, and missions will open in your language first.",
+      "age_gate": "I confirm that I am 18 or older.",
+      "age_gate_hint": "Virtual coins only. No real money. You must be 18+ to access Rivala."
+    },
+    "country": {
+      "title": "Select your country",
+      "subtitle": "We use this to surface the right rivals, rooms, and local football energy."
+    },
+    "club": {
+      "title": "Your team. Your identity.",
+      "subtitle": "Your club badge appears next to your name across chat, profile, and rivalry surfaces.",
+      "search_hint": "Search clubs or national teams",
+      "national_team": "MY NATIONAL TEAM",
+      "empty_title": "No clubs found",
+      "empty_subtitle": "Try another search or continue and choose later from your profile."
+    },
+    "username": {
+      "title": "Create your identity",
+      "subtitle": "Choose the @name rivals will remember when you post picks and climb divisions.",
+      "label": "Username",
+      "helper": "Use at least {min} characters.",
+      "checking": "Checking availability...",
+      "available": "Username available",
+      "error_taken": "That username is already taken.",
+      "error_min": "Use at least {min} characters.",
+      "error_max": "Use {max} characters or fewer.",
+      "error_format": "Use letters, numbers, and underscores only.",
+      "preview_label": "PROFILE PREVIEW",
+      "preview_hint": "This handle appears in chat, leaderboards, and tipster surfaces."
+    },
+    "displayName": {
+      "label": "Display name",
+      "hint": "Optional name shown on your profile card",
+      "subtitle": "Leave this empty if you want Rivala to use your username everywhere."
+    },
+    "create_account": "ENTER THE ARENA"
+  },
+  "predict": {
+    "title": "Make Your Pick",
+    "type_title": "Pick Type",
+    "choice_title": "Your Choice",
+    "stake_title": "YOUR WAGER",
+    "booster_title": "MULTIPLIER",
+    "stake": "YOUR WAGER",
+    "stake_label": "YOUR WAGER",
+    "booster": "MULTIPLIER",
+    "multiplier": "MULTIPLIER",
+    "potential_reward": "POTENTIAL REWARD",
+    "reward_label": "POTENTIAL REWARD",
+    "cost_label": "TOTAL COST",
+    "submit": "LOCK IN MY PICK",
+    "submit_disabled": "Match Locked",
+    "cta": "LOCK IN MY PICK",
+    "locked": "Match Locked",
+    "disclaimer": "Virtual coins only · No real money",
+    "cashback_info": "Rivala Protect: 10% refund if you lose",
+    "types": {
+      "1x2": "Match Result",
+      "score": "Exact Score",
+      "ou25": "Over / Under 2.5",
+      "btts": "Both Teams Score"
+    },
+    "boosters": {
+      "x1_desc": "No multiplier",
+      "x2_desc": "Double your reward",
+      "x3_desc": "Triple your reward"
+    },
+    "labels": {
+      "draw": "Draw",
+      "over": "Over",
+      "over_desc": "Over 2.5 goals",
+      "under": "Under",
+      "under_desc": "Under 2.5",
+      "yes": "Yes",
+      "no": "No",
+      "yes_desc": "Both score",
+      "no_desc": "Not both"
+    },
+    "success": {
+      "title": "Pick Locked In!",
+      "subtitle": "{stake} coins wagered. Good luck!",
+      "shared": "Shared successfully!"
+    },
+    "amplify": {
+      "title": "Amplify this pick",
+      "subtitle": "Boost visibility for your followers and the daily picks room.",
+      "tier_1h": {
+        "title": "1 hour",
+        "description": "Pinned in pronos_du_jour and Featured rail.",
+        "cost": "{coins} coins"
+      },
+      "tier_6h": {
+        "title": "6 hours",
+        "description": "Pinned + Featured + free push to your followers.",
+        "cost": "{coins} coins"
+      },
+      "tier_24h": {
+        "title": "24 hours",
+        "description": "Pinned + Featured + push + Hot pick badge.",
+        "cost": "{coins} coins"
+      },
+      "cta_amplify": "Amplify · {coins} coins",
+      "button_amplify": "Amplify",
+      "hot_pick_badge": "HOT PICK",
+      "expires_in_minutes": "Expires in {minutes}m",
+      "expires_in_hours": "Expires in {hours}h {minutes}m",
+      "success_create": "Pick amplified · {hours}h boost active",
+      "success_extend": "Pick extended · {hours}h added",
+      "error_late": "Match starts too soon to amplify.",
+      "error_not_pending": "Pick already settled.",
+      "error_not_owner": "You can only amplify your own picks.",
+      "error_not_public": "This pick is private — make it public first.",
+      "error_not_tipster": "Activate your tipster profile first.",
+      "error_insufficient": "Need {missing} more coins to amplify",
+      "error_generic": "Couldn't amplify right now. Please retry."
+    }
+  },
+  "tipsters": {
+    "follow": {
+      "section_title": "PREMIUM FOLLOW",
+      "section_subtitle": "Pay in coins. Get instant alerts on every new pick.",
+      "cost": "{coins} coins / 30d",
+      "active_until": "Active · {days} days left",
+      "cta_upgrade": "Upgrade",
+      "cta_renew": "Renew · 30 days",
+      "cta_free_default": "You're following — free tier active",
+      "cta_free_downgrade": "Free tier (default)",
+      "cta_top_up": "Buy coins",
+      "success_toast": "{tier} unlocked · {days} days",
+      "error_insufficient": "Need {missing} more coins to upgrade",
+      "error_self": "You can't follow yourself",
+      "error_generic": "Couldn't upgrade. Please try again.",
+      "free": {
+        "title": "FREE",
+        "description": "See all public picks of this tipster."
+      },
+      "notify": {
+        "title": "NOTIFY",
+        "description": "Push alert on every new pick + free benefits."
+      },
+      "priority": {
+        "title": "PRIORITY",
+        "description": "Instant priority alert + Top supporter badge + share of coin gains on win streaks."
+      }
+    },
+    "following": "FOLLOWING",
+    "verified": "VERIFIED",
+    "sponsored": "SPONSORED",
+    "partner": "PARTNER",
+    "screen_subtitle": "Follow the sharpest public form and social channels.",
+    "live_badge": "EXPERTS LIVE",
+    "top_7d": "TOP 7D",
+    "top_30d": "TOP 30D",
+    "trending": "TRENDING",
+    "my_country": "MY COUNTRY",
+    "empty": "No tipsters found.",
+    "empty_title": "No tipsters found",
+    "empty_subtitle": "Try another ranking or check back later.",
+    "empty_my_country": "No public tipsters are active in your country yet.",
+    "xp": {
+      "label": "Lv {level}",
+      "progress": "{xp_to_next} XP to Lv {next_level}",
+      "max_label": "Lv 20 · Legend",
+      "tooltip_title": "Tipster prestige",
+      "tooltip_body": "Earn XP by winning public picks. Underdog wins (odds 2.0+) and 5-win streaks award bonus XP.",
+      "level_up_toast": "Tipster Lv {level} unlocked",
+      "level_titles": {
+        "l1": "Sideliner",
+        "l5": "Sharper",
+        "l10": "Strategist",
+        "l15": "Maestro",
+        "l20": "Legend"
+      }
+    },
+    "pins": {
+      "section_title": "HIGHLIGHTS",
+      "section_subtitle_owner": "Pin up to 3 picks, stats, or a quote at the top of your profile.",
+      "section_subtitle_public": "What this tipster wants you to see first.",
+      "empty_owner": "Tap to pin your first showcase",
+      "empty_public": "No highlights pinned yet.",
+      "edit": "Edit",
+      "delete": "Remove",
+      "tab_pick": "Pick",
+      "tab_stat": "Stat",
+      "tab_quote": "Quote",
+      "pick_subtitle": "Showcase one of your settled-won picks.",
+      "pick_pick_one": "Pick one of your past wins",
+      "pick_no_wins": "You haven't won a pick yet — settle one first.",
+      "stat_subtitle": "Generate a stat card from your live numbers.",
+      "stat_kind": {
+        "win_rate_30d": "Win rate · 30 days",
+        "roi_30d": "ROI · 30 days",
+        "picks_count_30d": "Picks · 30 days",
+        "streak": "Current streak",
+        "follower_count": "Followers",
+        "tipster_level": "Tipster level"
+      },
+      "quote_subtitle": "Up to 80 chars. Reviewed by moderation before going public.",
+      "quote_placeholder": "What you want followers to know in one line",
+      "quote_pending": "Pending moderation",
+      "quote_rejected": "Rejected by moderation",
+      "save": "Save · Slot {slot}",
+      "saved": "Saved to slot {slot}",
+      "deleted": "Slot {slot} cleared",
+      "moderation_pending_toast": "Quote will appear once approved",
+      "error_quote_too_long": "Quote must be {max} chars or less",
+      "error_quote_empty": "Quote cannot be empty",
+      "error_pick_not_won": "Pin a pick that you've actually won",
+      "error_not_a_tipster": "Activate your tipster profile first",
+      "error_generic": "Couldn't save the pin. Please retry."
+    },
+    "totw": {
+      "screen_title": "Tipster of the Week",
+      "empty_title": "No vote running this week",
+      "empty_subtitle": "Nominees drop every Sunday — come back then.",
+      "vote_success": "Vote sent for {name} · weight {weight}",
+      "banner": {
+        "title": "TIPSTER OF THE WEEK",
+        "closes_in": "Closes in",
+        "vote_cta": "Vote now",
+        "see_winner": "See winner",
+        "announced": "Winner of week {week}"
+      },
+      "header": {
+        "title": "Pick this week's MVP · W{week}",
+        "voting_subtitle": "5 nominees, 1 vote per account. Your division weights how loud your vote is.",
+        "announced_subtitle": "The community has decided. Tap to see the badge."
+      },
+      "nominee": {
+        "subtitle": "{picks} picks · {win_rate} win rate this week"
+      },
+      "cta": {
+        "vote": "Vote",
+        "voted": "Voted",
+        "you": "You",
+        "closed": "Closed"
+      },
+      "winner": {
+        "title": "Tipster of the Week · W{week}",
+        "barrier_label": "Tipster of the Week winner",
+        "weight": "Total weight: {weight}",
+        "badge": "BADGE UNLOCKED",
+        "continue": "Celebrate"
+      },
+      "errors": {
+        "not_authenticated": "Sign in to vote.",
+        "cannot_vote_self": "You can't vote for yourself.",
+        "no_active_vote": "No vote is open right now.",
+        "not_a_nominee": "This tipster isn't in this week's top 5.",
+        "division_too_low": "Reach Captain division to unlock voting.",
+        "unknown": "Couldn't send your vote. Please retry."
+      }
+    }
+  },
+  "stand": {
+    "surge": {
+      "title": "Why is this price higher?",
+      "reason_event": "Surge · event live",
+      "reason_season": "Surge · season",
+      "detail_event": "{event} is live — booking prices are at {multiplier} until the window ends.",
+      "detail_season": "Season pricing is at {multiplier} on every active stand slot."
+    }
+  },
+  "profile": {
+    "not_connected": "Not connected",
+    "divisions_title": "DIVISIONS",
+    "current_badge": "CURRENT",
+    "avatar_shop": "AVATAR SHOP",
+    "avatar_shop_subtitle": "Unlock high-definition identities",
+    "total_coins": "TOTAL COINS",
+    "history_title": "PREDICTION HISTORY",
+    "history_empty_title": "No picks yet",
+    "history_empty_subtitle": "Your recent arena picks will appear here after your first prediction.",
+    "history_pick_label": "PICK",
+    "history_stake_label": "STAKE",
+    "history_reward_label": "REWARD",
+    "history_locked_label": "LOCKED",
+    "history_home_fallback": "Home",
+    "history_away_fallback": "Away",
+    "error_loading": "Couldn't load the profile. Try again.",
+    "tiles": {
+      "leaderboard": "GLOBAL LEADERBOARD",
+      "missions": "MISSIONS & OBJECTIVES",
+      "history": "PREDICTION HISTORY",
+      "wallet": "WALLET",
+      "avatar_shop": "AVATAR SHOP",
+      "inventory": "MY INVENTORY",
+      "refer": "REFER & EARN",
+      "sign_out": "SIGN OUT"
+    },
+    "stats": {
+      "coins": "COINS",
+      "xp": "XP",
+      "rank": "RANK"
+    },
+    "division_panel": {
+      "status": "DIVISION STATUS",
+      "icon_reached": "ICON TIER REACHED",
+      "wins_prestige": "{count} WINS · TOP PRESTIGE UNLOCKED",
+      "progress": "DIVISION PROGRESS",
+      "wins_to": "{count} WINS TO {label}",
+      "wins_count": "{current} / {target} WINS",
+      "xp_to": "{count} XP TO {label}"
+    },
+    "recent_form": {
+      "label": "RECENT FORM",
+      "subtitle": "Last public results in the arena"
+    },
+    "division_names": {
+      "rookie": "ROOKIE",
+      "starter": "STARTER",
+      "captain": "CAPTAIN",
+      "ultra": "ULTRA",
+      "elite": "ELITE",
+      "legend": "LEGEND",
+      "icon": "ICON"
+    }
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "weekly": "WEEKLY",
+    "global": "GLOBAL",
+    "empty": "Leaderboard is being calculated...",
+    "you": "YOU",
+    "points_unit": "pts",
+    "win_rate_abbr": "WR",
+    "picks_abbr": "picks",
+    "country": {
+      "active_users": "{count} active",
+      "delta": "{delta} vs yesterday",
+      "top_users": "Top fans in {country}",
+      "empty": "No country points yet."
+    }
+  },
+  "missions": {
+    "title": "Missions",
+    "tab_missions": "MISSIONS",
+    "tab_quizzes": "QUIZZES",
+    "empty": "No missions available at the moment.",
+    "claim": "CLAIM",
+    "shootout_title": "SHOOTOUT",
+    "shootout_subtitle": "5 shots · Win up to 75 coins",
+    "wheel_title": "RIVAL WHEEL",
+    "wheel_subtitle": "Spin every 72h · Win 1000 coins",
+    "streak": {
+      "active": "🔥 {n}-day streak · +{bonus} coins today",
+      "start": "Start your streak today â†’ +25 coins"
+    }
+  },
+  "wheel": {
+    "title": "RIVAL WHEEL",
+    "tagline": "SPIN · WIN · REPEAT",
+    "spin_free": "SPIN FOR FREE",
+    "spin_paid": "SPIN FOR {amount} COINS",
+    "next_free": "NEXT FREE SPIN IN: {time}",
+    "jackpot": "JACKPOT!",
+    "winner": "WINNER!",
+    "magnificent": "MAGNIFICENT!",
+    "win_coins": "+{amount} COINS",
+    "claim": "CLAIM",
+    "loading": "Loading…"
+  },
+  "shootout": {
+    "title": "SHOOTOUT",
+    "free_left": "FREE SHOTS: {count}/5",
+    "goal": "GOAL! ⚽",
+    "save": "SAVED! 🧤",
+    "miss": "MISSED! 🥅",
+    "continue": "CONTINUE",
+    "loading": "Loading…"
+  },
+  "match": {
+    "goal": {
+      "title": "GOAL!",
+      "scorer": "by {name}",
+      "minute": "{min}'",
+      "your_pick_winning": "Your pick is winning",
+      "your_pick_losing": "Your pick is in trouble"
+    },
+    "ticker": {
+      "empty": "Live · waiting for the first event",
+      "event": {
+        "goal": "Goal",
+        "yellow_card": "Yellow card",
+        "red_card": "Red card",
+        "substitution": "Substitution",
+        "var": "VAR check",
+        "penalty": "Penalty"
+      }
+    },
+    "lineup": {
+      "title": "Lineups",
+      "bench": "Bench",
+      "empty_subtitle": "Lineups drop ~30 min before kickoff",
+      "position": {
+        "goalkeeper": "GK",
+        "defender": "DEF",
+        "midfielder": "MID",
+        "forward": "FWD"
+      }
+    },
+    "pickviz": {
+      "title": "COMMUNITY PICKS",
+      "total_picks": "{count} picks",
+      "my_pick": "My pick",
+      "empty_title": "Be the first to pick",
+      "empty_subtitle": "No predictions yet — your pick sets the line",
+      "viewer_majority": "You're with the majority — {pct}% of the community agrees",
+      "viewer_contrarian": "Underdog play! Only {pct}% of the community is on your side"
+    },
+    "chat_preview": {
+      "title": "MATCH CHAT",
+      "live": "LIVE",
+      "empty": "Be the first to chime in",
+      "cta": "Join the chat · {count} fans"
+    },
+    "stats": {
+      "empty_hint": "Live stats arrive at kickoff",
+      "shots": "Shots",
+      "shots_on_target": "Shots on Target",
+      "attacks": "Attacks",
+      "dangerous_attacks": "Dangerous Attacks",
+      "xg_home": "EXPECTED · HOME",
+      "xg_away": "EXPECTED · AWAY"
+    }
+  },
+  "chat": {
+    "transverse": "Community",
+    "regional": "Regions",
+    "country": "Countries",
+    "league": "Leagues",
+    "match": "Live Matches",
+    "lounge_desc": "Verified tipsters only",
+    "general_desc": "General discussion",
+    "regional_desc": "Regional community",
+    "country_desc": "Fans and supporters",
+    "league_desc": "News and picks",
+    "transverse_desc": "Daily picks — share your picks",
+    "match_desc": "Match live discussion",
+    "online_count": "{count} online",
+    "no_messages": "No messages yet. Start the conversation!",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "archived": "Archived",
+    "reported_success": "Message reported.",
+    "message_deleted": "Message deleted.",
+    "menu_reply": "Reply",
+    "menu_delete": "Delete",
+    "menu_report": "Report",
+    "menu_block": "Block user",
+    "menu_pin": "Pin",
+    "blocked_success": "User blocked.",
+    "action_failed": "Action failed. Please try again.",
+    "report_title": "Report this message",
+    "report_subtitle": "Pick a reason. Our team reviews every report within 24 hours.",
+    "report_reason": {
+      "harassment": "Harassment or bullying",
+      "hate_speech": "Hate speech",
+      "spam": "Spam or ads",
+      "gambling_ad": "Gambling promotion",
+      "scam": "Scam or fraud",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    },
+    "block_confirm_title": "Block this user?",
+    "block_confirm_body": "You won't see messages from @{name} anymore.",
+    "block_confirm_body_anon": "You won't see this user's messages anymore.",
+    "block_confirm_cta": "Block",
+    "block_cancel": "Cancel",
+    "wallet_after": "Wallet after pin",
+    "pinned_strip_label": "Pinned · {count}",
+    "pin": {
+      "title": "Pin this message",
+      "subtitle": "Make your prediction visible at the top of the room",
+      "tier_15m_title": "15 minutes",
+      "tier_1h_title": "1 hour",
+      "tier_24h_title": "24 hours",
+      "tier_cost": "{coins} coins",
+      "tier_15m_slots": "{available}/3 slots open",
+      "tier_1h_slots": "{available}/2 slots open",
+      "tier_24h_slots": "{available}/1 slot open",
+      "confirm_button": "Pin · {coins} coins",
+      "success": "Pinned · expires in {time}",
+      "insufficient": "Need {missing} more coins",
+      "tier_full": "All slots taken · Try again in {minutes}m",
+      "notify_me": "Notify me when slot frees",
+      "unpin": "Unpin (no refund)",
+      "purchase_failed": "Pin failed. Please try again.",
+      "purchase_failed_insufficient": "Not enough coins for this pin.",
+      "purchase_failed_full": "This pin tier is full. Try again soon.",
+      "purchase_failed_race": "Already pinned by someone else. Your coins are safe."
+    },
+    "boost": {
+      "banner_title": "+{coins} coins to the first reactor",
+      "banner_subtitle": "Next {max} reactions earn +{coins} coins.",
+      "toast_first": "First! +{coins} coins",
+      "toast_awarded": "+{coins} coins"
+    },
+    "coin_drop": {
+      "banner_title": "Coin drop live!",
+      "banner_subtitle": "React {emoji} before {max} rivals to grab {coins} coins.",
+      "toast_claimed": "Coin drop! +{coins} coins",
+      "toast_full": "Coin drop is full."
+    }
+  },
+  "store": {
+    "title": "ARENA STORE",
+    "tab": {
+      "coins": "COINS",
+      "badges": "BADGES",
+      "boosters": "BOOSTERS"
+    },
+    "hero_title": "Arena Store",
+    "hero_subtitle": "Fuel your rivalry",
+    "section_coins": "COIN PACKS",
+    "section_badges": "BADGE PACKS",
+    "coin_intro_title": "Top up before the next rivalry spike.",
+    "coin_intro_subtitle": "Coin packs stay visible and easy to scan so the value ladder is clear in one scroll.",
+    "badges_intro_title": "Unlock identity that shows in chat.",
+    "badges_intro_subtitle": "Cosmetics should feel prestigious, legible, and worth flexing next to your name.",
+    "boosters_intro_title": "Load tactical boosts for key picks.",
+    "boosters_intro_subtitle": "Each booster is a clean utility item for one prediction, not noisy casino chrome.",
+    "collection_note": "Cosmetics appear next to your name in chat and on your public profile.",
+    "boosters_note": "Virtual coins only · No real money · 18+",
+    "booster_empty_title": "No boosters live right now",
+    "badge_empty_title": "No badge packs live yet",
+    "badge_empty_subtitle": "New cosmetics will surface here as soon as they are activated in the store catalog.",
+    "virtual_disclaimer": "Virtual coins only · No real money · 18+",
+    "bonus_label": "+{n} bonus coins",
+    "buy_for": "Buy for {price}",
+    "purchase": {
+      "starting": "Opening checkout...",
+      "verifying": "Verifying your purchase...",
+      "success": "Coins added to your wallet",
+      "error_retry": "Purchase didn't complete. Try again."
+    },
+    "restore": {
+      "cta": "Restore purchases",
+      "success": "Restore check complete.",
+      "none": "No purchases to restore."
+    },
+    "unavailable": {
+      "title": "Coin checkout is not available",
+      "subtitle": "Your store account isn't linked or we can't reach the billing service. Try again later."
+    },
+    "popular_badge": "POPULAR",
+    "best_value_badge": "BEST VALUE",
+    "limited_badge": "LIMITED",
+    "unlock": "UNLOCK",
+    "close": "CLOSE",
+    "share_pack": "COPY",
+    "pack_opening_title": "YOU UNLOCKED",
+    "pack_copied": "Pack summary copied.",
+    "purchase_success": "Added to your inventory",
+    "error_insufficient": "You need more coins to unlock this item.",
+    "error_generic": "Something went wrong. Try again.",
+    "badge_fallback": "Cosmetic unlock for your Rivala identity.",
+    "booster_fallback": "reward boost for one prediction.",
+    "section_boosters": "BOOSTERS",
+    "section_customization": "BADGES",
+    "booster_empty": "No boosters available. Visit the store!"
+  },
+  "stat_card": {
+    "win_rate": "WIN RATE",
+    "total_picks": "PICKS",
+    "streak": "STREAK",
+    "rank": "RANK",
+    "coins_balance": "BALANCE"
+  },
+  "reward": {
+    "coins_earned": "+{amount} coins",
+    "xp_earned": "+{amount} XP",
+    "goal_scored": "GOAL!",
+    "shot_saved": "SAVED!",
+    "mission_complete": "Mission complete!"
+  },
+  "streak": {
+    "current": "🔥 {days}-day streak!",
+    "bonus_today": "+{amount} bonus if you play today",
+    "progress": "{current}/{target} for the badge",
+    "multiplier": {
+      "label": "x{multiplier}",
+      "tooltip": "Active boost: {sources}. Applied to winning pick rewards.",
+      "combined": "Combined multiplier: x{multiplier} (cap x2.5).",
+      "source_login_7": "7-day login streak",
+      "source_login_30": "30-day login streak",
+      "source_login_100": "100-day login streak",
+      "source_quiz_7": "7-day quiz streak",
+      "source_wc_morocco": "Morocco WC match"
+    }
+  },
+  "quizzes": {
+    "empty": "No quizzes available right now.",
+    "hero_title": "Football IQ",
+    "hero_subtitle": "Test your knowledge · Win coins",
+    "reward_coins": "{amount} coins waiting"
+  },
+  "arena": {
+    "nav_label": "ARENA",
+    "cup_title": "ARENA CUP",
+    "cup_subtitle": "DOMINATE THE WEEKLY LEADERBOARD",
+    "global_activity": "GLOBAL LIVE ACTIVITY"
+  },
+  "ia_analyst": {
+    "title": "AI ANALYST INSIGHTS",
+    "tactical_view": "TACTICAL OVERVIEW",
+    "win_prob": "WIN PROBABILITY",
+    "key_stat": "KEY STAT",
+    "generating": "Generating tactical intelligence..."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty_title": "No notifications yet",
+    "empty_subtitle": "Your match updates, rewards, and social activity will appear here.",
+    "banner": {
+      "denied_title": "NOTIFICATIONS OFF",
+      "denied_body": "Turn on alerts to follow your predictions live and catch your rewards.",
+      "provisional_title": "QUIET MODE ON",
+      "provisional_body": "Alerts are arriving silently. Enable full alerts so you don't miss anything."
+    }
+  },
+  "disclaimer": {
+    "tokens": "Coins are virtual currency with no real monetary value.",
+    "service": "Rivala is a sports prediction game, not a betting service."
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "prediction": {
+      "UNKNOWN": "Something went wrong. Try again.",
+      "METHOD_NOT_ALLOWED": "This action is not allowed.",
+      "INVALID_JSON": "Invalid request.",
+      "MATCH_ID_REQUIRED": "A match is required.",
+      "INVALID_PICK_TYPE": "This pick type is not supported.",
+      "INVALID_STAKE": "Stake must be between {min} and {max} coins.",
+      "PICK_VALUE_INVALID": "Invalid pick value.",
+      "BOOSTER_NOT_FOUND": "This booster is not in your inventory.",
+      "BOOSTER_WRONG_TYPE": "This item is not a booster.",
+      "MATCH_NOT_FOUND": "Match not found.",
+      "MATCH_CLOSED": "This match is closed for predictions.",
+      "MATCH_LOCKED": "Predictions close {lock_minutes} minutes before kickoff.",
+      "INSUFFICIENT_COINS": "Not enough coins for this pick.",
+      "DUPLICATE_PREDICTION": "You already have this prediction.",
+      "PREDICTION_WRITE_FAILED": "Could not save your prediction. Try again.",
+      "LEDGER_WRITE_FAILED": "Could not record the coin transaction.",
+      "BOOSTER_CONSUME_FAILED": "Could not apply the booster.",
+      "RATE_LIMIT_EXCEEDED": "Too many predictions. Take a break and try again later.",
+      "INTERNAL_ERROR": "Server error. Try again."
+    },
+    "iap": {
+      "UNKNOWN": "Something went wrong. Please try again.",
+      "UNAUTHORIZED": "Please sign in again to purchase coins.",
+      "INVALID_REQUEST": "The purchase could not be processed. Please try again.",
+      "PLATFORM_UNSUPPORTED": "This purchase method is not supported.",
+      "PRODUCT_NOT_FOUND": "This coin pack is no longer available.",
+      "PRODUCT_MISMATCH": "The purchased item does not match the coin pack. Contact support.",
+      "RECEIPT_INVALID": "We could not verify your purchase receipt.",
+      "STORE_UNREACHABLE": "Could not reach the store to verify your purchase. Please try again in a moment.",
+      "STORE_AUTH_FAILED": "Store verification is temporarily unavailable. Our team has been notified.",
+      "ALREADY_PROCESSED": "Your coins have already been credited.",
+      "LEDGER_WRITE_FAILED": "Could not credit your coins. Please contact support.",
+      "INTERNAL_ERROR": "Server error. Please try again."
+    }
+  },
+  "wallet": {
+    "title": "Wallet",
+    "balance_label": "Current balance",
+    "buy_coins": "Buy coins",
+    "empty_title": "No transactions yet",
+    "empty_subtitle": "Your coin activity will appear here once you start predicting.",
+    "empty_cta": "Make a prediction",
+    "error_title": "Could not load your wallet",
+    "error_retry": "Retry",
+    "footer_disclaimer": "Coins are virtual · no real monetary value",
+    "reason": {
+      "signup_bonus": "Welcome bonus",
+      "daily_login": "Daily login",
+      "prediction_win": "Prediction win",
+      "pick_stake": "Prediction stake",
+      "pick_refund": "Prediction refund",
+      "quiz_reward": "Quiz reward",
+      "mission_reward": "Mission reward",
+      "referral_reward": "Referral reward",
+      "iap_purchase": "Coin pack",
+      "stand_purchase": "Stand purchase",
+      "badge_purchase": "Badge purchase",
+      "booster_purchase": "Booster purchase",
+      "pin_purchase": "Pin purchase",
+      "cosmetic_purchase": "Cosmetic purchase",
+      "admin_adjust": "Admin adjustment",
+      "iap_refund": "IAP refund",
+      "streak_bonus": "Streak bonus",
+      "coin_drop": "Coin drop",
+      "buy_shield": "Streak shield",
+      "booster_open": "Booster opened"
+    }
+  },
+  "push": {
+    "match_start_title": "⚽ {home} vs {away} — Kickoff!",
+    "match_start_body": "The match is live. Lock your prediction now!",
+    "match_goal_title": "🥅 GOAL! {team} scores",
+    "match_goal_body": "{player} makes it {score} ({minute}')",
+    "match_end_title": "🏁 Full Time: {home} {homeScore}-{awayScore} {away}",
+    "match_end_body": "Check your predictions results.",
+    "pick_won_title": "🎉 You won {coins} coins!",
+    "pick_won_body": "Your prediction on {home} vs {away} was correct.",
+    "pick_lost_title": "😤 Close one!",
+    "pick_lost_body": "Your pick on {home} vs {away} didn't land. Try again!",
+    "streak_milestone_title": "🔥 {count}-win streak!",
+    "streak_milestone_body": "You're on fire. Keep the momentum going.",
+    "daily_bonus_title": "💰 Daily bonus ready",
+    "daily_bonus_body": "Claim your free coins now.",
+    "new_follower_title": "👤 {username} follows you",
+    "new_follower_body": "Your tipster profile is growing!",
+    "chat_mention_title": "💬 {username} mentioned you",
+    "chat_mention_body": "in {room}: \"{preview}\"",
+    "totw_nominated_title": "🏆 TOTW Nomination!",
+    "totw_nominated_body": "You've been nominated for Tipster of the Week.",
+    "mission_complete_title": "✅ Mission complete",
+    "mission_complete_body": "You earned {coins} coins. Check your rewards.",
+    "coin_drop_title": "🪙 Coin Drop active!",
+    "coin_drop_body": "Grab free coins before they're gone.",
+    "welcome_back_title": "👋 We missed you!",
+    "welcome_back_body": "New matches are waiting. Come back to the Arena.",
+    "promo_title": "🎁 {title}",
+    "promo_body": "{body}"
+  }
 }

@@ -283,7 +283,33 @@
     "create_account": "ادخل إلى الساحة"
   },
   "tipsters": {
-    "follow": "FOLLOW",
+    "follow": {
+      "section_title": "متابعة بريميوم",
+      "section_subtitle": "ادفع بالكوينز. احصل على تنبيه فوري لكل توقع جديد.",
+      "cost": "{coins} كوين / 30 يوم",
+      "active_until": "مفعّل · باقٍ {days} يومًا",
+      "cta_upgrade": "تفعيل",
+      "cta_renew": "تجديد · 30 يومًا",
+      "cta_free_default": "أنت تتابع — الباقة المجانية مفعّلة",
+      "cta_free_downgrade": "الباقة المجانية (افتراضية)",
+      "cta_top_up": "شراء كوينز",
+      "success_toast": "تم تفعيل {tier} · {days} يومًا",
+      "error_insufficient": "تحتاج {missing} كوين إضافيًا للتفعيل",
+      "error_self": "لا يمكنك متابعة نفسك",
+      "error_generic": "تعذّر التفعيل الآن. حاول مجددًا.",
+      "free": {
+        "title": "مجاني",
+        "description": "شاهد جميع توقعات هذا الخبير العامة."
+      },
+      "notify": {
+        "title": "تنبيه",
+        "description": "إشعار فوري عند كل توقع جديد + كل مزايا الباقة المجانية."
+      },
+      "priority": {
+        "title": "أولوية",
+        "description": "تنبيه فوري بأولوية + شارة الداعم المميّز + حصة من الكوينز المكتسبة في سلاسل النصر."
+      }
+    },
     "following": "FOLLOWING",
     "verified": "VERIFIED",
     "sponsored": "SPONSORED",
@@ -311,33 +337,6 @@
         "l10": "استراتيجي",
         "l15": "أستاذ",
         "l20": "أسطورة"
-      }
-    },
-    "follow": {
-      "section_title": "متابعة بريميوم",
-      "section_subtitle": "ادفع بالكوينز. احصل على تنبيه فوري لكل توقع جديد.",
-      "cost": "{coins} كوين / 30 يوم",
-      "active_until": "مفعّل · باقٍ {days} يومًا",
-      "cta_upgrade": "تفعيل",
-      "cta_renew": "تجديد · 30 يومًا",
-      "cta_free_default": "أنت تتابع — الباقة المجانية مفعّلة",
-      "cta_free_downgrade": "الباقة المجانية (افتراضية)",
-      "cta_top_up": "شراء كوينز",
-      "success_toast": "تم تفعيل {tier} · {days} يومًا",
-      "error_insufficient": "تحتاج {missing} كوين إضافيًا للتفعيل",
-      "error_self": "لا يمكنك متابعة نفسك",
-      "error_generic": "تعذّر التفعيل الآن. حاول مجددًا.",
-      "free": {
-        "title": "مجاني",
-        "description": "شاهد جميع توقعات هذا الخبير العامة."
-      },
-      "notify": {
-        "title": "تنبيه",
-        "description": "إشعار فوري عند كل توقع جديد + كل مزايا الباقة المجانية."
-      },
-      "priority": {
-        "title": "أولوية",
-        "description": "تنبيه فوري بأولوية + شارة الداعم المميّز + حصة من الكوينز المكتسبة في سلاسل النصر."
       }
     },
     "pins": {
@@ -786,5 +785,35 @@
       "buy_shield": "درع التتالي",
       "booster_open": "فتح بوستر"
     }
+  },
+  "push": {
+    "match_start_title": "⚽ {home} ضد {away} — انطلاق!",
+    "match_start_body": "المباراة مباشرة. ثبّت توقعك الآن!",
+    "match_goal_title": "🥅 هدف! {team} يسجل",
+    "match_goal_body": "{player} يجعلها {score} ({minute}')",
+    "match_end_title": "🏁 نهاية: {home} {homeScore}-{awayScore} {away}",
+    "match_end_body": "تحقق من نتائج توقعاتك.",
+    "pick_won_title": "🎉 ربحت {coins} عملة!",
+    "pick_won_body": "توقعك على {home} ضد {away} كان صحيحاً.",
+    "pick_lost_title": "😤 قريب!",
+    "pick_lost_body": "توقعك على {home} ضد {away} لم ينجح. حاول مجدداً!",
+    "streak_milestone_title": "🔥 سلسلة {count} انتصارات!",
+    "streak_milestone_body": "أنت مشتعل. واصل الزخم.",
+    "daily_bonus_title": "💰 المكافأة اليومية جاهزة",
+    "daily_bonus_body": "اجمع عملاتك المجانية الآن.",
+    "new_follower_title": "👤 {username} يتابعك",
+    "new_follower_body": "ملفك كتيبستر ينمو!",
+    "chat_mention_title": "💬 {username} ذكرك",
+    "chat_mention_body": "في {room}: \"{preview}\"",
+    "totw_nominated_title": "🏆 ترشيح TOTW!",
+    "totw_nominated_body": "تم ترشيحك لتيبستر الأسبوع.",
+    "mission_complete_title": "✅ مهمة مكتملة",
+    "mission_complete_body": "ربحت {coins} عملة. تحقق من مكافآتك.",
+    "coin_drop_title": "🪙 إسقاط عملات نشط!",
+    "coin_drop_body": "اجمع عملات مجانية قبل أن تختفي.",
+    "welcome_back_title": "👋 افتقدناك!",
+    "welcome_back_body": "مباريات جديدة بانتظارك. عد إلى الأرينا.",
+    "promo_title": "🎁 {title}",
+    "promo_body": "{body}"
   }
 }

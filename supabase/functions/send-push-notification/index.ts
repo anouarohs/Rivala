@@ -152,6 +152,7 @@ Deno.serve(async (req: Request) => {
     const {
       user_id,
       type,
+      template_id,
       title_fr,
       title_ar,
       title_en,
@@ -162,6 +163,51 @@ Deno.serve(async (req: Request) => {
     } = await req.json();
 
     if (!user_id) throw new Error("user_id is required");
+
+    // S75.2: Smart batching — rate limit check
+    // Rules: ≤3 notifications/hour outside live match windows.
+    // match_start, match_goal, match_end are exempt during live games.
+    const isLiveExempt = ["match_start", "match_goal", "match_end"].includes(
+      template_id ?? type ?? "",
+    );
+
+    if (!isLiveExempt) {
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const { count } = await adminClient
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user_id)
+        .gte("sent_at", oneHourAgo);
+
+      if ((count ?? 0) >= 3) {
+        return jsonResponse({
+          ok: true,
+          batched: true,
+          message: "Rate limit: ≤3/hour. Notification queued silently.",
+        });
+      }
+    }
+
+    // Welcome back: max 1 per 48h
+    if ((template_id ?? type) === "welcome_back") {
+      const twoDaysAgo = new Date(
+        Date.now() - 48 * 60 * 60 * 1000,
+      ).toISOString();
+      const { count } = await adminClient
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user_id)
+        .eq("type", "welcome_back")
+        .gte("sent_at", twoDaysAgo);
+
+      if ((count ?? 0) >= 1) {
+        return jsonResponse({
+          ok: true,
+          batched: true,
+          message: "welcome_back: max 1 per 48h.",
+        });
+      }
+    }
 
     // 1. Fetch user language preference
     const { data: profile, error: profileErr } = await adminClient

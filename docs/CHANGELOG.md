@@ -4,6 +4,46 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S74.7 — 2026-05-13 (Environment Stabilization + Match Feed Contract)
+
+#### Added
+
+- `supabase/seed.sql` — idempotent dev seed: 3 matches (PSG-Real live, City-Bayern, Wydad-Raja derby), match_stats with xG, 4 match_events, 4 missions. Applied automatically by `supabase db reset`.
+- `supabase/migrations/0070_s74_env_fixes.sql` — idempotent enum/backfill fixes for clean resets.
+- `docs/AUDIT_S74_7_STABILIZATION.md` — full CTO audit of project state.
+- `matchStatsEffectiveProvider` + `matchEventsEffectiveProvider` — Riverpod providers that combine static + live data without anti-pattern nested `ref.watch`.
+- Dev auth bypass: login screen "DEV BYPASS" now creates a real Supabase session (signUp/signIn `dev@rivala.local`) + upserts profile. All providers work in local dev.
+- `_ErrorState` widget shows error details in `kDebugMode`.
+
+#### Changed
+
+- `matches_repository.dart` — **BREAKING FIX**: removed `minute` column + `leagues!api_league_id(name, logo)` embed from all queries. Uses `_matchColumns` constant with 30 real schema columns. Eliminates PostgREST 400 errors.
+- `match.dart` — `fromJson` fallbacks: `external_id ?? api_football_id`, `home_team_name_en ?? home_team_name`, getters prefer FR > EN > AR > placeholder.
+- `main.dart` — removed temporary Dio diagnostic, cleaned URL/key getters (Web=127.0.0.1, Android=10.0.2.2).
+- `rival_wheel_screen.dart` — fixed `assets/images/rivala_logo.png` → `images/rivala_logo.png`.
+- `missions_screen.dart` — fixed `assets/images/quiz_hero.png` → `images/quiz_hero.png`.
+- `arena_ticker.dart`, `avatar_showcase_screen.dart` — asset paths already fixed (no `assets/` prefix).
+- `match_detail_screen.dart` — removed nested `ref.watch` anti-pattern, uses effective providers.
+- `match_timeline_widget.dart` — added empty state hint.
+- `notification_service.dart` — `kIsWeb` guard for Firebase.
+
+#### Fixed (Migrations — in-place for clean reset)
+
+- `0001`: `UNIQUE(id, created_at)` on predictions for composite FK in 0062.
+- `0003`: `room_type` enum extended (general, regional, transverse, country, league).
+- `0004`: `UNIQUE` on `leagues.external_id` + `clubs.external_id`.
+- `0011`: missions type CHECK extended (permanent, special, challenge).
+- `0013`: fix duplicate `external_id=13` (Liga MX → 2013).
+- `0019`: UNIQUE INDEX on `chat_rooms.scope` before INSERT.
+- `0062`: `amplified_picks.is_active` as regular boolean (not generated — `now()` not immutable).
+- `0064`, `0066`: quoted reserved word `"position"` in `RETURNS TABLE`.
+
+#### Quality Gates
+
+- `flutter analyze`: **0 errors** (19 info trailing commas)
+- `flutter test`: **172/172 passing**
+- `supabase db reset`: **clean** (0001→0070 + seed)
+
 ### S74 Pass 6 - 2026-05-09 (closing pass — audit + Android Studio doc)
 
 #### Added
@@ -156,7 +196,7 @@ All notable changes to Rivala are documented here.
 
 #### Added
 
-- `supabase/migrations/0064_tipster_of_the_week.sql` — adds `totw_weeks` (one row per ISO week, status `nominating → voting → announced → archived`), `totw_nominations` (5 per week, `UNIQUE(week_id, position)` + `UNIQUE(week_id, tipster_id)`), and `totw_votes` (`UNIQUE(week_id, voter_id)` so 1 vote/account/week). Three SECURITY DEFINER RPCs: `nominate_totw_weekly_v1()` (Sun 23:00 cron — picks top 5 trust_score with ≥10 picks settled this week, idempotent on the (year_iso, week_iso) tuple), `vote_totw_v1(p_tipster_id)` (auth + division-gated, refuses self-vote / non-Captain+, UPSERT pattern via DELETE-then-INSERT, refreshes nominees aggregates in the same statement), `close_totw_voting_v1()` (Thu 00:00 cron — picks winner by total_weight tie-broken by votes_count then position, idempotent badge upsert on `totw_<year>_w<NN>`, marks status `announced`). Three read helpers: `get_current_totw_week_v1`, `get_totw_nominees_v1`, `get_my_totw_vote_v1`. The vote weight formula lives in `_totw_vote_weight(division, xp)` — Captain=1, Ultra=2, Elite=3, Legend=5, Icon=8 multiplied by `1 + log10(GREATEST(xp, 10))`, capped at 60 (LAW-26: client never computes the weight). Extends `analytics_events` CHECK to **78 events** (4 TOTW events)
+- `supabase/migrations/0064_tipster_of_the_week.sql` — adds `totw_weeks` (one row per ISO week, status `nominating → voting → announced → archived`), `totw_nominations` (5 per week, `UNIQUE(week_id, position)` + `UNIQUE(week_id, tipster_id)`), and `totw_votes` (`UNIQUE(week_id, voter_id)` so 1 vote/account/week). Three SECURITY DEFINER RPCs: `nominate_totw_weekly_v1()` (Sun 23:00 cron — picks top 5 trust*score with ≥10 picks settled this week, idempotent on the (year_iso, week_iso) tuple), `vote_totw_v1(p_tipster_id)` (auth + division-gated, refuses self-vote / non-Captain+, UPSERT pattern via DELETE-then-INSERT, refreshes nominees aggregates in the same statement), `close_totw_voting_v1()` (Thu 00:00 cron — picks winner by total_weight tie-broken by votes_count then position, idempotent badge upsert on `totw*<year>\_w<NN>`, marks status `announced`). Three read helpers: `get_current_totw_week_v1`, `get_totw_nominees_v1`, `get_my_totw_vote_v1`. The vote weight formula lives in `\_totw_vote_weight(division, xp)`— Captain=1, Ultra=2, Elite=3, Legend=5, Icon=8 multiplied by`1 + log10(GREATEST(xp, 10))`, capped at 60 (LAW-26: client never computes the weight). Extends `analytics_events` CHECK to **78 events** (4 TOTW events)
 - `supabase/functions/totw-cron/index.ts` — service-role cron handler. Two modes via `?mode=` query param: `nominate` (Sun 23:00 UTC → calls `nominate_totw_weekly_v1`) and `close` (Thu 00:00 UTC → calls `close_totw_voting_v1` + invokes `send-push-notification` EF with localized `title_fr/title_en/title_ar` + `body_fr/body_en/body_ar` for the winner). Idempotency: re-running either mode is a no-op (RPCs return `code: NO_PENDING_WEEK` or `nominees_inserted: 0` on the second pass). Push fan-out is best-effort — the cron returns 200 even if FCM is down so the badge award is never rolled back
 - `app/lib/core/models/totw_week.dart` — typed `TotwWeek`, `TotwWeekStatus`, `TotwNominee`, `TotwVoteResult`, `TotwMyVote` parsers. Lifecycle helpers: `isVoting`, `isAnnounced`, `isVotingOpen` (clock-aware), `timeLeftToVote`. Every documented error code from `vote_totw_v1` is typed (`NOT_AUTHENTICATED`, `CANNOT_VOTE_SELF`, `NO_ACTIVE_VOTE`, `NOT_A_NOMINEE`, `DIVISION_TOO_LOW`) so the UI maps them to localized snackbars without raw `Map<String, dynamic>` indexing
 - `app/lib/features/tipsters/data/tipster_repository.dart` — extended with `getCurrentTotwWeek`, `getTotwNominees(weekId)`, `getMyTotwVote(weekId)`, `voteForTotw(tipsterId)`. All four swallow errors at the boundary so the home banner / vote screen never crash on a stale env. Three new providers: `currentTotwWeekProvider` (autoDispose), `totwNomineesProvider.family<weekId>` (autoDispose), `myTotwVoteProvider.family<weekId>` (autoDispose). On a successful vote, the screen invalidates both `myTotwVoteProvider(weekId)` and `totwNomineesProvider(weekId)` so the aggregates refresh inline
@@ -249,7 +289,7 @@ uniquement.
   - un prix barré + prix surgé sur la duration row quand le slot
     sélectionné a un effective price > base
   - un bloc explicatif au-dessus du bouton Stripe `Tu paieras le prix
-    surge: ${effective}` avec la raison localisée
+surge: ${effective}` avec la raison localisée
   - Aucun changement de logique checkout — l'API route handler reste
     inchangé, c'est purement un pass UI cohérence
 - `.env.example` (root) — étendu de 13 à 24 vars avec sections
@@ -1053,7 +1093,7 @@ uniquement.
 
 - The profile tab was the single largest English-only surface left in the app — eight action tiles, three KPI boxes, two panel headers, recent-form labels, all hardcoded in capital English. An Arabic-speaking or French-speaking user landing on the profile tab saw a screen that was almost entirely English regardless of locale, which is a 4.0/5.0 readiness blocker for store submission and an App Review localization spot-check magnet
 - The `(division ?? 'rookie').toUpperCase()` badge was a particular trap because it round-tripped a database string (`profile.division`) through `toUpperCase()` and rendered it as the user-facing label — meaning the column value (`elite`, `legend`, `icon`) was leaking directly into the UI as if it were copy. The new `'profile.division_names.$division'.tr()` lookup decouples the schema from the copy: future schema additions need a translation row, but the schema stays free of English-style display strings
-- The `'$winsToNext WINS TO ${nextMilestone.label}'` interpolation was the worst case in the file: the noun `WINS TO` was English, and `nextMilestone.label` was *also* English (`STARTER` / `CAPTAIN` / `ULTRA`), so two layers of hardcoding compounded. The new `wins_to` key takes both as named args and re-localizes the milestone label via `profile.division_names`, so a French user reads `15 VICTOIRES POUR CAPITAINE` and an Arabic user reads `15 انتصارًا للوصول إلى قائد`
+- The `'$winsToNext WINS TO ${nextMilestone.label}'` interpolation was the worst case in the file: the noun `WINS TO` was English, and `nextMilestone.label` was _also_ English (`STARTER` / `CAPTAIN` / `ULTRA`), so two layers of hardcoding compounded. The new `wins_to` key takes both as named args and re-localizes the milestone label via `profile.division_names`, so a French user reads `15 VICTOIRES POUR CAPITAINE` and an Arabic user reads `15 انتصارًا للوصول إلى قائد`
 - LAW-13 (copy audit) — the `'Error: $err'` snackbar surfaced raw `Object.toString()` to users, which can leak Dart internals (`PostgrestException(message: ..., code: ...)` / network stack traces). Replacing with `profile.error_loading` keeps the user-facing copy clean while errors still propagate through the existing logging path
 
 #### Validation
@@ -1076,8 +1116,8 @@ uniquement.
 
 #### Why
 
-- The pre-existing `ASO_STRATEGY.md` was a long-form *positioning* doc, not a *submission* doc. Several entries (App Title, Long Description) were over Apple's hard limits — e.g. `Rivala — Football Live Scores & Predictions` is 41 characters, well past the 30-char App Name limit. Submitting that would have hit a Connect validation error before the build even finished uploading
-- Apple Connect's "Promotional Text" field is the only metadata field that can be edited *without* requiring a new build, which makes it the right home for short-term campaign copy. The new file calls that out explicitly so future operators know the field's leverage
+- The pre-existing `ASO_STRATEGY.md` was a long-form _positioning_ doc, not a _submission_ doc. Several entries (App Title, Long Description) were over Apple's hard limits — e.g. `Rivala — Football Live Scores & Predictions` is 41 characters, well past the 30-char App Name limit. Submitting that would have hit a Connect validation error before the build even finished uploading
+- Apple Connect's "Promotional Text" field is the only metadata field that can be edited _without_ requiring a new build, which makes it the right home for short-term campaign copy. The new file calls that out explicitly so future operators know the field's leverage
 - Apple's 30-char Subtitle / App Name limits are byte-counted on a UTF-16 surface, but our Arabic and French strings stay under the limit even on a Unicode codepoint count basis, so the field doesn't trip on either reading. Verified by Python `len()` over the strings: 28/30 / 26/30 (en), 20/30 / 24/30 (fr), 20/30 / 23/30 (ar)
 - Keywords (Apple, 100-char comma-separated CSV): the en/fr lists are loaded with high-volume terms (`football,soccer,predictions,live scores,leaderboard,tipster,fantasy,EPL,la liga,UCL,fans,chat,coins`) plus genre-specific (`tipster,fantasy`); the ar list deliberately includes MENA-specific high-volume terms (`الدوري السعودي`, `دوري أبطال آسيا`) that won't surface in the en/fr lists — these are the queries an Arabic-speaking user actually types, and skipping them is what kills MENA discovery on Day 1
 
@@ -1526,7 +1566,7 @@ uniquement.
   - `floating_reward_overlay.dart`
   - `arena_stats_viz.dart`
   - `pulse_ripple.dart`
-  returned `No issues found!`
+    returned `No issues found!`
 - full runtime analyze on `C:\Rivala\app` returned `ERROR_COUNT=0`
 - repo-wide analyzer debt baseline is now `621 issues`
 

@@ -20,29 +20,29 @@ yet.
 
 Goal: stabilize launch blockers and restore repo-truth coherence.
 
-| Mission | Priority | Status | Goal |
-| --- | --- | --- | --- |
-| M0 | P0 | delivered | docs cleanup and sync |
-| M1 | P0 | delivered | iOS bundle ID set to `app.rivala.mobile` |
-| M2 | P0 | delivered (keystore loader in `build.gradle.kts`) | Android release signing |
-| M3 | P0 | delivered | widget test repair |
-| M4 | P0 | delivered | `submit-prediction` rate limiting (20 picks / hour) |
-| M5 | P0 | partial | Apple Sign In — dep present, end-to-end usage verified in S70 |
-| M6 | P1 | delivered | French translation completion |
-| M7 | P1 | delivered | Arabic translation completion |
-| M8 | P1 | delivered | `recent_form` persistence |
-| M9 | P1 | delivered | mission double-claim guard |
-| M10 | P2 | delivered | `divisionColor('icon')` fix |
+| Mission | Priority | Status                                            | Goal                                                          |
+| ------- | -------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| M0      | P0       | delivered                                         | docs cleanup and sync                                         |
+| M1      | P0       | delivered                                         | iOS bundle ID set to `app.rivala.mobile`                      |
+| M2      | P0       | delivered (keystore loader in `build.gradle.kts`) | Android release signing                                       |
+| M3      | P0       | delivered                                         | widget test repair                                            |
+| M4      | P0       | delivered                                         | `submit-prediction` rate limiting (20 picks / hour)           |
+| M5      | P0       | partial                                           | Apple Sign In — dep present, end-to-end usage verified in S70 |
+| M6      | P1       | delivered                                         | French translation completion                                 |
+| M7      | P1       | delivered                                         | Arabic translation completion                                 |
+| M8      | P1       | delivered                                         | `recent_form` persistence                                     |
+| M9      | P1       | delivered                                         | mission double-claim guard                                    |
+| M10     | P2       | delivered                                         | `divisionColor('icon')` fix                                   |
 
 ## Sprint S69 — Conversion Features (DELIVERED 2026-04-23)
 
-| Mission | Status | Notes |
-| --- | --- | --- |
-| M11 Prediction History screen | delivered | routed at `/profile/picks` |
-| M12 Premium Membership IAP | delivered (S70) | `in_app_purchase 3.2`, `verify-receipt` EF |
-| M13 DB index migration for critical queries | delivered | `0048_indexes.sql` |
-| M14 MENA-first onboarding pass | delivered | start locale `en` for Apple review, MENA flag set |
-| M15 Wallet view with transaction history | delivered (S70) | `coin_transactions` ledger + `/profile/wallet` screen |
+| Mission                                     | Status          | Notes                                                 |
+| ------------------------------------------- | --------------- | ----------------------------------------------------- |
+| M11 Prediction History screen               | delivered       | routed at `/profile/picks`                            |
+| M12 Premium Membership IAP                  | delivered (S70) | `in_app_purchase 3.2`, `verify-receipt` EF            |
+| M13 DB index migration for critical queries | delivered       | `0048_indexes.sql`                                    |
+| M14 MENA-first onboarding pass              | delivered       | start locale `en` for Apple review, MENA flag set     |
+| M15 Wallet view with transaction history    | delivered (S70) | `coin_transactions` ledger + `/profile/wallet` screen |
 
 ## Sprint S70 — Android build + runtime + Edge hardening (DELIVERED 2026-04-25)
 
@@ -79,17 +79,17 @@ Goal: make the tipster role the dominant monetization + status engine.
 Six paid/prestige loops landed in 6 sub-passes plus a cohérence fix and
 a cumulative close. Total: 7 commits, 64 migrations, 19 EFs.
 
-| Pass | Mission | Commit | Status |
-| --- | --- | --- | --- |
-| S73.0 | Audit + repo cleanup | `7029569` | delivered |
-| S73.1 | Tipster XP track + 20-level prestige (`tipster_xp_level` GENERATED column) | `4a1c8f2` | delivered |
-| S73.2 | Premium follow tiers `notify` / `priority` + 30 % kickback to tipster | `c5e93b1` | delivered |
-| S73.3 | Dynamic stand pricing (`v_effective_stand_price` view + surge modifiers) | `8a2d471` | delivered |
-| S73.4 | Sponsored pick amplification (1h=200 / 6h=800 / 24h=2500 coins) | `f5e24a7` | delivered |
-| S73.4.1 | Cohérence front/back/web compagnon + local-test sync | `8622382` | delivered |
-| S73.5 | Profile pin slots × 3 (pick / stat / quote with moderation) | `b71cada` | delivered |
-| S73.6 | Tipster of the Week community vote + `epic` badge | `aebdfb9` | delivered |
-| S73.7 | Cumulative close (this pass) | _this commit_ | in flight |
+| Pass    | Mission                                                                    | Commit        | Status    |
+| ------- | -------------------------------------------------------------------------- | ------------- | --------- |
+| S73.0   | Audit + repo cleanup                                                       | `7029569`     | delivered |
+| S73.1   | Tipster XP track + 20-level prestige (`tipster_xp_level` GENERATED column) | `4a1c8f2`     | delivered |
+| S73.2   | Premium follow tiers `notify` / `priority` + 30 % kickback to tipster      | `c5e93b1`     | delivered |
+| S73.3   | Dynamic stand pricing (`v_effective_stand_price` view + surge modifiers)   | `8a2d471`     | delivered |
+| S73.4   | Sponsored pick amplification (1h=200 / 6h=800 / 24h=2500 coins)            | `f5e24a7`     | delivered |
+| S73.4.1 | Cohérence front/back/web compagnon + local-test sync                       | `8622382`     | delivered |
+| S73.5   | Profile pin slots × 3 (pick / stat / quote with moderation)                | `b71cada`     | delivered |
+| S73.6   | Tipster of the Week community vote + `epic` badge                          | `aebdfb9`     | delivered |
+| S73.7   | Cumulative close (this pass)                                               | _this commit_ | in flight |
 
 Cumulative deliverables (S73.0 → S73.6):
 
@@ -106,7 +106,7 @@ Cumulative deliverables (S73.0 → S73.6):
   RTL-safe (LAW-27), every CTA covered or hidden (LAW-28),
   ≥1 analytics event per surface (LAW-33)
 
-WC2026 monetization readiness: tipster XP awards + 50 %  XP multiplier
+WC2026 monetization readiness: tipster XP awards + 50 % XP multiplier
 during WC2026 mode + amplification + premium follow + TOTW community
 vote = the closed dopamine loop ready for the 35-day tournament window.
 
@@ -120,26 +120,29 @@ picks → chat preview → IA Analyst → H2H → live stats with xG →
 commentary → timeline → info cards. Full audit in
 `docs/S74_MATCH_DETAIL_AUDIT.md`.
 
-| Pass | Mission | Commit | Status |
-| --- | --- | --- | --- |
-| S74.1 | Live ticker bar (realtime sub-events: cards, subs, VAR) | `2073bc3` | delivered |
-| S74.2 | Lineups + formations renderer (7 formations × pitch SVG) | `2121a21` | delivered |
-| S74.3 | Prediction visualization rail (community split + my-pick overlay) | `748bcde` | delivered |
-| S74.4 | Embedded chat preview (3 messages + CTA) | `1eaaa31` | delivered |
-| S74.5 | Stats live tab (xG hero + DB-backed) | `5db5602` | delivered |
-| S74.6 | Closing pass (audit + BOOTSTRAP refresh + Android Studio doc) | _this commit_ | in flight |
+| Pass  | Mission                                                           | Commit               | Status    |
+| ----- | ----------------------------------------------------------------- | -------------------- | --------- |
+| S74.1 | Live ticker bar (realtime sub-events: cards, subs, VAR)           | `2073bc3`            | delivered |
+| S74.2 | Lineups + formations renderer (7 formations × pitch SVG)          | `2121a21`            | delivered |
+| S74.3 | Prediction visualization rail (community split + my-pick overlay) | `748bcde`            | delivered |
+| S74.4 | Embedded chat preview (3 messages + CTA)                          | `1eaaa31`            | delivered |
+| S74.5 | Stats live tab (xG hero + DB-backed)                              | `5db5602`            | delivered |
+| S74.6 | Closing pass (audit + BOOTSTRAP refresh + Android Studio doc)     | `046166c`            | delivered |
+| S74.7 | Environment stabilization + match feed contract                   | `48a7e03`..`6277f0e` | delivered |
 
-Cumulative deliverables (S74.1 → S74.5):
+Cumulative deliverables (S74.1 → S74.7):
 
-- 5 SQL migrations (`0065`-`0069`)
+- 6 SQL migrations (`0065`-`0070`)
 - 4 new Flutter widgets, 1 widget upgrade (`ArenaStatsViz` + xG)
 - 3 new Dart models (TickerEvent, MatchLineup, MatchPicksSplit)
+- 2 new Riverpod "Effective" providers (stats + events live/static merge)
 - 6 new analytics events (taxonomy: 78 → **84**)
 - ~32 new i18n leaves × 3 locales (parity 615/615/615)
 - 22 new unit tests (suite: 150 → **172 passing**)
-- 4 new `[HUMAN-X]` blockers added to register: `sync-fixtures` lineup
-  population, `sync-live-scores` xG population, `create-match-room` cron,
-  TOTW cron schedule
+- Dev seed (`supabase/seed.sql`) for local testing
+- Dev auth bypass (real Supabase session in debug mode)
+- Match feed contract aligned with real schema (no more 400s)
+- 4 new `[HUMAN-X]` blockers added to register
 
 ## Sprint S75 — Notification choreography (PLANNED 2026-05-13 → 2026-05-14)
 
@@ -147,12 +150,12 @@ Cumulative deliverables (S74.1 → S74.5):
 batched, localized, deferred-deeplink-aware system that respects user
 focus.
 
-| Pass | Mission |
-| --- | --- |
-| S75.1 | In-app banner system (top-of-screen, swipe-dismiss, 4-second auto-fade) |
+| Pass  | Mission                                                                           |
+| ----- | --------------------------------------------------------------------------------- |
+| S75.1 | In-app banner system (top-of-screen, swipe-dismiss, 4-second auto-fade)           |
 | S75.2 | 14 push templates en/fr/ar parity + smart batching (≤3 / hour outside live games) |
-| S75.3 | Granular settings screen (per-domain toggles: predictions, social, marketing) |
-| S75.4 | Deferred deeplink wrapper + `notif.tapped` route resolver (cold-launch safe) |
+| S75.3 | Granular settings screen (per-domain toggles: predictions, social, marketing)     |
+| S75.4 | Deferred deeplink wrapper + `notif.tapped` route resolver (cold-launch safe)      |
 
 ## Sprint S76 — Onboarding magic (PLANNED 2026-05-15 → 2026-05-17)
 
@@ -160,42 +163,42 @@ focus.
 backed first session that lands a `prediction.locked` event before the
 user closes the app.
 
-| Pass | Mission |
-| --- | --- |
+| Pass  | Mission                                                                 |
+| ----- | ----------------------------------------------------------------------- |
 | S76.1 | Welcome celebration overlay (per-language warmth + first-50-coins drop) |
-| S76.2 | Tutorial pick sheet (in-onboarding mock match) |
-| S76.3 | Empty-state sweep (all 27 known empty states get a CTA + hero icon) |
-| S76.4 | First-win choreography (full-screen overlay, 8s, dismissible) |
-| S76.5 | Closing pass (analytics, gates, CHANGELOG) |
+| S76.2 | Tutorial pick sheet (in-onboarding mock match)                          |
+| S76.3 | Empty-state sweep (all 27 known empty states get a CTA + hero icon)     |
+| S76.4 | First-win choreography (full-screen overlay, 8s, dismissible)           |
+| S76.5 | Closing pass (analytics, gates, CHANGELOG)                              |
 
 ## Sprint S77 — Perf + crash safety (PLANNED 2026-05-18 → 2026-05-20)
 
 6 passes. Goal: cold start < 2 s on a $200 Android, zero unhandled
 exceptions on the 10-day pre-launch monitor.
 
-| Pass | Mission |
-| --- | --- |
-| S77.1 | Image cache (100 MB ceiling, LRU, `cached_network_image` migration) |
-| S77.2 | List virtualization audit (every horizontal/vertical list confirmed sliver) |
-| S77.3 | Cold-start perf budget (deferred provider warm-up, < 2 s `firstFrame`) |
+| Pass  | Mission                                                                       |
+| ----- | ----------------------------------------------------------------------------- |
+| S77.1 | Image cache (100 MB ceiling, LRU, `cached_network_image` migration)           |
+| S77.2 | List virtualization audit (every horizontal/vertical list confirmed sliver)   |
+| S77.3 | Cold-start perf budget (deferred provider warm-up, < 2 s `firstFrame`)        |
 | S77.4 | Sentry DSN + breadcrumb taxonomy (every analytics event becomes a breadcrumb) |
-| S77.5 | `dio` retry interceptor (3 retries with exp backoff on 5xx + network) |
-| S77.6 | Closing pass (gates, CHANGELOG, perf benchmark report) |
+| S77.5 | `dio` retry interceptor (3 retries with exp backoff on 5xx + network)         |
+| S77.6 | Closing pass (gates, CHANGELOG, perf benchmark report)                        |
 
 ## Sprint S78 — Pre-launch QA + Store gate (PLANNED 2026-05-21 → 2026-05-22)
 
 7 passes. Goal: 50-persona QA matrix green, golden-day E2E green, store
 submission package locked.
 
-| Pass | Mission |
-| --- | --- |
-| S78.1 | 50-persona QA matrix (10 personas × 5 device classes, doc + run) |
-| S78.2 | Golden-day E2E (full user journey from signup → first win, recorded) |
+| Pass  | Mission                                                                                              |
+| ----- | ---------------------------------------------------------------------------------------------------- |
+| S78.1 | 50-persona QA matrix (10 personas × 5 device classes, doc + run)                                     |
+| S78.2 | Golden-day E2E (full user journey from signup → first win, recorded)                                 |
 | S78.3 | Screenshot capture set (96 images: iPad/iPhone/Android phone/Android tablet × en/fr/ar × 8 surfaces) |
-| S78.4 | `store_readiness.dart` test (asserts every store-listing field present) |
-| S78.5 | Apple App Privacy panel + ATT string final review |
-| S78.6 | Play Data Safety form final review |
-| S78.7 | Submission package (TestFlight upload + Play internal track) |
+| S78.4 | `store_readiness.dart` test (asserts every store-listing field present)                              |
+| S78.5 | Apple App Privacy panel + ATT string final review                                                    |
+| S78.6 | Play Data Safety form final review                                                                   |
+| S78.7 | Submission package (TestFlight upload + Play internal track)                                         |
 
 ---
 
@@ -212,16 +215,16 @@ zero impact on the Flutter app — every change ships in `web/`,
 Full 250-point brainstorm + benchmark audit + execution plan in
 **`docs/SPRINT_S79_MARKETING_SEO.md`**.
 
-| Pass | Mission |
-| --- | --- |
-| S79.1 | Web companion SEO core (Next.js metadata API, Open Graph, Twitter cards, structured data Schema.org `WebApplication` + `Organization`) |
-| S79.2 | Sitemap.xml depth (current → tipsters + leaderboards + match-detail public summaries) + `robots.txt` review + canonical URLs |
-| S79.3 | OG image factory (Edge Function `og-image` rendering per-tipster + per-match social cards on demand) |
-| S79.4 | Content scaffold: `/blog`, `/glossary`, `/how-it-works`, `/about`, `/press`, `/jobs` (SEO-friendly Next.js routes with MDX content) |
+| Pass  | Mission                                                                                                                                  |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| S79.1 | Web companion SEO core (Next.js metadata API, Open Graph, Twitter cards, structured data Schema.org `WebApplication` + `Organization`)   |
+| S79.2 | Sitemap.xml depth (current → tipsters + leaderboards + match-detail public summaries) + `robots.txt` review + canonical URLs             |
+| S79.3 | OG image factory (Edge Function `og-image` rendering per-tipster + per-match social cards on demand)                                     |
+| S79.4 | Content scaffold: `/blog`, `/glossary`, `/how-it-works`, `/about`, `/press`, `/jobs` (SEO-friendly Next.js routes with MDX content)      |
 | S79.5 | App Store Optimization deep pass (title + subtitle + 100-char keyword field + 4 700-char description + 3 promo text variants × en/fr/ar) |
-| S79.6 | Play Store Optimization deep pass (short description × en/fr/ar + 4 000-char long × en/fr/ar + tagline + Data Safety polish) |
-| S79.7 | Marketing analytics (UTM scaffolding, GA4 + Plausible, attribution view in `analytics_events`, retention funnels) |
-| S79.8 | Press kit + media assets (logo SVG/PNG/EPS, brand colors PDF, founder bio, 1-pager, screenshot grid, brand guidelines page) |
+| S79.6 | Play Store Optimization deep pass (short description × en/fr/ar + 4 000-char long × en/fr/ar + tagline + Data Safety polish)             |
+| S79.7 | Marketing analytics (UTM scaffolding, GA4 + Plausible, attribution view in `analytics_events`, retention funnels)                        |
+| S79.8 | Press kit + media assets (logo SVG/PNG/EPS, brand colors PDF, founder bio, 1-pager, screenshot grid, brand guidelines page)              |
 
 ---
 

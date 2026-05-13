@@ -126,7 +126,10 @@ class _MissionsListUhd extends ConsumerWidget {
                           .animate()
                           .fadeIn(delay: (index * 50).ms, duration: 400.ms)
                           .slideX(
-                              begin: 0.05, end: 0, curve: Curves.easeOutCubic,);
+                            begin: 0.05,
+                            end: 0,
+                            curve: Curves.easeOutCubic,
+                          );
                     },
                     childCount: missions.length,
                   ),
@@ -191,8 +194,11 @@ class _WorldCupPromoBanner extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.emoji_events_rounded,
-                        size: 24, color: Colors.white,),
+                    const Icon(
+                      Icons.emoji_events_rounded,
+                      size: 24,
+                      color: Colors.white,
+                    ),
                     const SizedBox(width: 12),
                     Text(
                       'QUEST TO 2026'.toUpperCase(),
@@ -290,9 +296,10 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
                   ),
                 )
                     .animate(
-                        onPlay: (controller) => isCompleted && !isClaimed
-                            ? controller.repeat()
-                            : null,)
+                      onPlay: (controller) => isCompleted && !isClaimed
+                          ? controller.repeat()
+                          : null,
+                    )
                     .shimmer(
                       duration: 2.seconds,
                     ),
@@ -649,7 +656,7 @@ class _QuizHeroUhd extends StatelessWidget {
           colors: [Color(0xFF1A237E), Color(0xFF311B92)],
         ),
         image: const DecorationImage(
-          image: AssetImage('assets/images/quiz_hero.png'),
+          image: AssetImage('images/quiz_hero.png'),
           fit: BoxFit.cover,
           opacity: 0.3,
         ),

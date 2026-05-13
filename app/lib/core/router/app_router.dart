@@ -36,6 +36,7 @@ import 'package:rivala/features/onboarding/presentation/screens/onboarding_club_
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_country_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_language_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_username_screen.dart';
+import 'package:rivala/features/onboarding/presentation/widgets/welcome_celebration_overlay.dart';
 import 'package:rivala/features/profile/data/economy_repository.dart';
 import 'package:rivala/features/profile/presentation/screens/avatar_shop_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/badges_screen.dart';
@@ -52,6 +53,7 @@ import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
 import 'package:rivala/shared/widgets/arena_ticker.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/in_app_banner.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -448,6 +450,32 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
     final supabase = ref.read(supabaseClientProvider);
     final user = supabase.auth.currentUser;
     if (user == null) return;
+
+    // S76.1: Check if this is the user's first session (welcome overlay)
+    final prefs = await SharedPreferences.getInstance();
+    final hasSeenWelcome =
+        prefs.getBool('has_seen_welcome_${user.id}') ?? false;
+
+    if (!hasSeenWelcome && mounted) {
+      await prefs.setBool('has_seen_welcome_${user.id}', true);
+      // Fetch username for personalized welcome
+      final profile = await supabase
+          .from('profiles')
+          .select('username, display_name')
+          .eq('id', user.id)
+          .maybeSingle();
+      final username = profile?['display_name'] as String? ??
+          profile?['username'] as String? ??
+          'Champion';
+
+      if (mounted) {
+        await WelcomeCelebrationOverlay.show(
+          context,
+          username: username,
+          coinsAwarded: 50,
+        );
+      }
+    }
 
     final economyRepo = ref.read(economyRepositoryProvider);
     final result = await economyRepo.claimDailyBonus(user.id);

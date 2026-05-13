@@ -125,7 +125,11 @@
       "hint": "Optional name shown on your profile card",
       "subtitle": "Leave this empty if you want Rivala to use your username everywhere."
     },
-    "create_account": "ENTER THE ARENA"
+    "create_account": "ENTER THE ARENA",
+    "welcome_title": "Welcome to the Arena, {0}!",
+    "welcome_subtitle": "Your football prediction journey starts now. Make your first pick and prove your instinct.",
+    "welcome_coins_label": "Welcome bonus coins",
+    "welcome_cta": "TAP ANYWHERE TO START"
   },
   "predict": {
     "title": "Make Your Pick",

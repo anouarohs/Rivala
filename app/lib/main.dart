@@ -29,10 +29,15 @@ void main() async {
 
   debugPrint('🚀 Initializing Supabase with URL: $_supabaseUrl');
 
-  await Supabase.initialize(
-    url: _supabaseUrl,
-    anonKey: _supabaseAnonKey,
-  );
+  // S77.3: Timeout guard — if Supabase takes >5s, continue anyway
+  try {
+    await Supabase.initialize(
+      url: _supabaseUrl,
+      anonKey: _supabaseAnonKey,
+    ).timeout(const Duration(seconds: 5));
+  } on Exception catch (e) {
+    debugPrint('⚠️ Supabase init issue: $e — app will retry on first request');
+  }
 
   final prefs = await SharedPreferences.getInstance();
 

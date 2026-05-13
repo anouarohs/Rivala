@@ -30,9 +30,7 @@
     "**/.dart_tool": true,
     "flutter/**": true
   },
-  "dart.analysisExcludedFolders": [
-    "flutter"
-  ],
+  "dart.analysisExcludedFolders": ["flutter"],
   "typescript.tsdk": "web/node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true
 }

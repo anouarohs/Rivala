@@ -50,11 +50,12 @@ class ArenaBottomNav extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                   _buildTab(context, 0, Icons.grid_view_outlined, 'Home'),
-                   _buildTab(context, 1, Icons.search_outlined, 'Explore'),
-                   const Spacer(flex: 2), // Space for center button
-                   _buildTab(context, 3, Icons.chat_bubble_outline, 'Chat'),
-                   _buildTab(context, 4, Icons.person_outline, 'Profile'),
+                  _buildTab(context, 0, Icons.home_rounded, 'Home'),
+                  _buildTab(context, 1, Icons.emoji_events_rounded, 'Explore'),
+                  const Spacer(flex: 2), // Space for center button
+                  _buildTab(context, 3, Icons.chat_bubble_rounded, 'Chat'),
+                  _buildTab(
+                      context, 4, Icons.account_circle_rounded, 'Profile'),
                 ],
               ),
             ),
@@ -88,7 +89,9 @@ class ArenaBottomNav extends ConsumerWidget {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: (hasLiveMatches ? Colors.redAccent : AppColors.primary)
+                            color: (hasLiveMatches
+                                    ? Colors.redAccent
+                                    : AppColors.primary)
                                 .withValues(alpha: 0.2),
                             blurRadius: 20,
                             spreadRadius: -2,
@@ -96,7 +99,8 @@ class ArenaBottomNav extends ConsumerWidget {
                         ],
                       ),
                       padding: const EdgeInsets.all(14),
-                      child: RepaintBoundary(child: GoalPostIcon(isLive: hasLiveMatches)),
+                      child: RepaintBoundary(
+                          child: GoalPostIcon(isLive: hasLiveMatches)),
                     ),
                   ),
                 ),
@@ -121,14 +125,18 @@ class ArenaBottomNav extends ConsumerWidget {
                       Positioned(
                         top: -12,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 4, vertical: 1),
                           decoration: BoxDecoration(
                             color: Colors.redAccent,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
                             'LIVE',
-                            style: TextStyle(color: Colors.white, fontSize: 6, fontWeight: FontWeight.w900),
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 6,
+                                fontWeight: FontWeight.w900),
                           ),
                         ),
                       ),
@@ -142,7 +150,8 @@ class ArenaBottomNav extends ConsumerWidget {
     );
   }
 
-  Widget _buildTab(BuildContext context, int index, IconData icon, String label) {
+  Widget _buildTab(
+      BuildContext context, int index, IconData icon, String label) {
     final isSelected = currentIndex == index;
     final color = isSelected
         ? AppColors.primary
@@ -157,7 +166,18 @@ class ArenaBottomNav extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, color: color, size: 22),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
+            // Active indicator line
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: isSelected ? 16 : 0,
+              height: 2,
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(1),
+              ),
+            ),
+            const SizedBox(height: 4),
             Text(
               label.toUpperCase(),
               style: TextStyle(

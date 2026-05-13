@@ -50,6 +50,7 @@ import 'package:rivala/features/wallet/presentation/screens/wallet_screen.dart';
 import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
 import 'package:rivala/shared/widgets/arena_ticker.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/in_app_banner.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -355,6 +356,8 @@ class MainAppShell extends ConsumerStatefulWidget {
 }
 
 class _MainAppShellState extends ConsumerState<MainAppShell> {
+  StreamSubscription<dynamic>? _foregroundSub;
+
   @override
   void initState() {
     super.initState();
@@ -371,10 +374,49 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
     // requestPermission() is safe to call repeatedly. On Android 13+ this
     // surfaces the POST_NOTIFICATIONS system prompt; iOS uses APNS.
     try {
-      await ref.read(notificationServiceProvider).initialize();
+      final service = ref.read(notificationServiceProvider);
+      await service.initialize();
+
+      // S75.1: Listen to foreground messages and show InAppBanner
+      _foregroundSub = service.foregroundMessages.listen((message) {
+        if (!mounted) return;
+        final title = message.notification?.title ??
+            message.data['title'] as String? ??
+            '';
+        final body =
+            message.notification?.body ?? message.data['body'] as String? ?? '';
+        final type = message.data['type'] as String?;
+        final matchId = message.data['match_id'] as String?;
+
+        if (title.isEmpty) return;
+
+        InAppBanner.show(
+          context,
+          title: title,
+          body: body.isNotEmpty ? body : null,
+          type: _bannerTypeFromNotif(type),
+          onTap: () {
+            if (matchId != null) {
+              GoRouter.of(context).push('/match/$matchId');
+            } else {
+              GoRouter.of(context).push('/notifications');
+            }
+          },
+        );
+      });
     } on Exception catch (e) {
       debugPrint('NotificationService init skipped: $e');
     }
+  }
+
+  BannerType _bannerTypeFromNotif(String? type) {
+    return switch (type) {
+      'match_goal' || 'match_event' => BannerType.matchEvent,
+      'pick_settled' || 'pick_won' => BannerType.success,
+      'follow' || 'social' || 'chat' => BannerType.social,
+      'marketing' || 'promo' => BannerType.warning,
+      _ => BannerType.info,
+    };
   }
 
   Future<void> _initializeIap() async {
@@ -407,6 +449,12 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
         type: RewardType.coins,
       );
     }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_foregroundSub?.cancel());
+    super.dispose();
   }
 
   @override

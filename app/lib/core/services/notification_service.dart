@@ -28,6 +28,10 @@ class NotificationService {
   StreamSubscription<RemoteMessage>? _openedAppSubscription;
   String? _pendingRoute;
   AuthorizationStatus _lastStatus = AuthorizationStatus.notDetermined;
+  final _foregroundController = StreamController<RemoteMessage>.broadcast();
+
+  /// Stream of foreground push messages for UI banner display (S75.1).
+  Stream<RemoteMessage> get foregroundMessages => _foregroundController.stream;
 
   /// Last-known authorization status from Firebase Messaging.
   /// Returns [AuthorizationStatus.notDetermined] before [initialize] runs
@@ -81,6 +85,8 @@ class NotificationService {
       _foregroundSubscription ??=
           FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('FCM: Foreground message: ${message.notification?.title}');
+        // Emit to the foreground stream so UI can show InAppBanner
+        _foregroundController.add(message);
       });
 
       _openedAppSubscription ??=
@@ -160,6 +166,7 @@ class NotificationService {
     unawaited(_tokenRefreshSubscription?.cancel());
     unawaited(_foregroundSubscription?.cancel());
     unawaited(_openedAppSubscription?.cancel());
+    unawaited(_foregroundController.close());
   }
 }
 

@@ -70,6 +70,7 @@ void main() {
     AnalyticsEvents.tipsterTotwVoted,
     AnalyticsEvents.tipsterTotwWinnerAnnounced,
     AnalyticsEvents.tipsterTotwScreenOpened,
+    AnalyticsEvents.tipsterStatCardShared,
     AnalyticsEvents.standSurgeSeen,
     AnalyticsEvents.standPriceInspected,
     AnalyticsEvents.pickAmplificationSheetOpened,
@@ -117,7 +118,7 @@ void main() {
     );
     expect(
       allConstants.length,
-      95,
+      96,
       reason: 'taxonomy size drifted — update migration CHECK in lockstep',
     );
   });

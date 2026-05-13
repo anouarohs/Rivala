@@ -91,6 +91,7 @@ class AnalyticsEvents {
   static const tipsterTotwVoted = 'tipster.totw_voted';
   static const tipsterTotwWinnerAnnounced = 'tipster.totw_winner_announced';
   static const tipsterTotwScreenOpened = 'tipster.totw_screen_opened';
+  static const tipsterStatCardShared = 'tipster.stat_card_shared';
 
   // ── Stands (paid visibility) ─────────────────────────────────────────
   static const standSurgeSeen = 'stand.surge_seen';

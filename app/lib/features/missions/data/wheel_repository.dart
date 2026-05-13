@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/features/missions/data/wheel_exception.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class WheelEligibility {
@@ -64,7 +65,11 @@ class WheelRepository {
     final response = await _client.functions.invoke('wheel-engine');
 
     if (response.status != 200) {
-      throw Exception('Server error: ${response.data}');
+      final data = response.data;
+      if (data is Map && data['error'] != null) {
+        throw WheelException.fromServerError(data['error'] as Object);
+      }
+      throw const WheelException(code: WheelErrorCode.internalError);
     }
 
     return WheelSpinResult.fromJson(response.data as Map<String, dynamic>);
@@ -75,7 +80,7 @@ final wheelRepositoryProvider = Provider<WheelRepository>((ref) {
   return WheelRepository(ref.watch(supabaseClientProvider));
 });
 
-final wheelEligibilityProvider = FutureProvider.family<WheelEligibility, String>((ref, userId) {
+final wheelEligibilityProvider =
+    FutureProvider.family<WheelEligibility, String>((ref, userId) {
   return ref.watch(wheelRepositoryProvider).getEligibility(userId);
 });
-

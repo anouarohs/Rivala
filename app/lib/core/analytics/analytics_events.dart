@@ -114,6 +114,13 @@ class AnalyticsEvents {
   static const missionDailyClaimed = 'mission.daily_claimed';
   static const missionQuizAnswered = 'mission.quiz_answered';
 
+  // ── Games (granular) ─────────────────────────────────────────────────
+  static const gamesWheelSpinStarted = 'games.wheel_spin_started';
+  static const gamesWheelSpinResult = 'games.wheel_spin_result';
+  static const gamesShootoutShotTaken = 'games.shootout_shot_taken';
+  static const gamesShootoutGoal = 'games.shootout_goal';
+  static const gamesShootoutSave = 'games.shootout_save';
+
   // ── Store / IAP ──────────────────────────────────────────────────────
   static const iapCheckoutOpened = 'iap.checkout_opened';
   static const iapPurchaseSucceeded = 'iap.purchase_succeeded';

@@ -81,6 +81,11 @@ void main() {
     AnalyticsEvents.missionStreakContinued,
     AnalyticsEvents.missionDailyClaimed,
     AnalyticsEvents.missionQuizAnswered,
+    AnalyticsEvents.gamesWheelSpinStarted,
+    AnalyticsEvents.gamesWheelSpinResult,
+    AnalyticsEvents.gamesShootoutShotTaken,
+    AnalyticsEvents.gamesShootoutGoal,
+    AnalyticsEvents.gamesShootoutSave,
     AnalyticsEvents.iapCheckoutOpened,
     AnalyticsEvents.iapPurchaseSucceeded,
     AnalyticsEvents.iapPurchaseFailed,
@@ -112,7 +117,7 @@ void main() {
     );
     expect(
       allConstants.length,
-      90,
+      95,
       reason: 'taxonomy size drifted — update migration CHECK in lockstep',
     );
   });
@@ -142,6 +147,7 @@ void main() {
       'tipster',
       'stand',
       'mission',
+      'games',
       'iap',
       'notif',
       'push',

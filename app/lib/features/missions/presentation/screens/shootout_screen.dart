@@ -1,14 +1,22 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/analytics/analytics_events.dart';
+import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/missions/data/shootout_exception.dart';
 import 'package:rivala/features/missions/data/shootout_repository.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
-import 'package:rivala/shared/widgets/football_field_pattern.dart';
-import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
+/// S76.6.4 — Shootout Screen (full UX refonte).
+///
+/// Design spec: 3×3 zone grid over goal, animated goalkeeper,
+/// ball flight animation, haptic feedback per outcome, mounted guards.
 class ShootoutScreen extends ConsumerStatefulWidget {
   const ShootoutScreen({super.key});
 
@@ -16,130 +24,541 @@ class ShootoutScreen extends ConsumerStatefulWidget {
   ConsumerState<ShootoutScreen> createState() => _ShootoutScreenState();
 }
 
-class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
+class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
+    with TickerProviderStateMixin {
   bool _isShooting = false;
-  ShootoutResult? _lastResult;
   bool _isLoading = false;
+  ShootoutResult? _lastResult;
+  int? _selectedZone;
+  String? _error;
 
-  void _onSwipeEnd(DragEndDetails details, Size screenSize) {
-    if (_isShooting || _isLoading) return;
+  // Goalkeeper animation
+  late AnimationController _gkController;
+  late Animation<Offset> _gkAnimation;
 
-    final velocity = details.velocity.pixelsPerSecond;
-    if (velocity.dy >= 0) return; // Only up swipe
+  // Ball animation
+  late AnimationController _ballController;
+  late Animation<Alignment> _ballAnimation;
 
-    // Determine target zone based on swipe direction (X and Y)
-    // Simplified 9-zone logic
-    var zone = 5; // Center
-    final vx = velocity.dx;
-    final vy = velocity.dy;
+  @override
+  void initState() {
+    super.initState();
+    _gkController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    _gkAnimation = Tween<Offset>(
+      begin: Offset.zero,
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _gkController,
+      curve: Curves.easeOutBack,
+    ));
 
-    if (vx < -500) {
-      if (vy < -1500) {
-        zone = 1; // Top Left
-      } else if (vy > -800) {
-        zone = 7; // Bottom Left
-      } else {
-        zone = 4; // Mid Left
-      }
-    } else if (vx > 500) {
-      if (vy < -1500) {
-        zone = 3; // Top Right
-      } else if (vy > -800) {
-        zone = 9; // Bottom Right
-      } else {
-        zone = 6; // Mid Right
-      }
-    } else {
-      if (vy < -1500) {
-        zone = 2; // Top Center
-      } else if (vy > -800) {
-        zone = 8; // Bottom Center
-      } else {
-        zone = 5; // Mid Center
-      }
-    }
-
-    _playShootout(zone);
+    _ballController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    _ballAnimation = AlignmentTween(
+      begin: const Alignment(0, 1),
+      end: Alignment.center,
+    ).animate(CurvedAnimation(
+      parent: _ballController,
+      curve: Curves.easeIn,
+    ));
   }
 
-  Future<void> _playShootout(int zone) async {
+  @override
+  void dispose() {
+    _gkController.dispose();
+    _ballController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _shoot(int zone) async {
+    if (_isShooting || _isLoading || !mounted) return;
+
     setState(() {
       _isLoading = true;
       _isShooting = true;
+      _selectedZone = zone;
+      _error = null;
+      _lastResult = null;
     });
+
+    // Track shot
+    ref.read(analyticsServiceProvider).track(
+      AnalyticsEvents.missionShootoutKicked,
+      props: {'target_zone': zone},
+    );
 
     try {
       final result = await ref.read(shootoutRepositoryProvider).kick(zone);
+      if (!mounted) return;
+
       setState(() {
         _lastResult = result;
+        _isLoading = false;
       });
 
-      // Animation delay to sync with ball flight
-      await Future<void>.delayed(800.ms);
-      
-      if (mounted) {
-        if (result.coinsWon > 0) {
-          FloatingRewardOverlay.show(
-            context,
-            amount: result.coinsWon,
-            type: RewardType.coins,
-          );
-        }
-        _showResultOverlay(result);
+      // Animate ball to target zone
+      _ballAnimation = AlignmentTween(
+        begin: const Alignment(0, 1),
+        end: _zoneToAlignment(zone),
+      ).animate(CurvedAnimation(
+        parent: _ballController,
+        curve: Curves.easeIn,
+      ));
+      _ballController.reset();
+      unawaited(_ballController.forward());
+
+      // Animate goalkeeper to their zone
+      _gkAnimation = Tween<Offset>(
+        begin: Offset.zero,
+        end: _gkZoneToOffset(result.gkZone),
+      ).animate(CurvedAnimation(
+        parent: _gkController,
+        curve: Curves.easeOutBack,
+      ));
+      _gkController.reset();
+      unawaited(_gkController.forward());
+
+      // Wait for animations
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      if (!mounted) return;
+
+      // Haptic based on outcome
+      switch (result.outcome) {
+        case 'goal':
+          HapticFeedback.heavyImpact();
+        case 'save':
+          HapticFeedback.mediumImpact();
+        case 'miss':
+          HapticFeedback.lightImpact();
       }
-    } on Exception catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('errors.generic'.tr())));
+
+      // Show reward
+      if (result.coinsWon > 0) {
+        FloatingRewardOverlay.show(
+          context,
+          amount: result.coinsWon,
+          type: RewardType.coins,
+        );
       }
-    } finally {
-      setState(() {
-        _isLoading = false;
-        _isShooting = false;
-      });
+
+      // Show result bottom sheet
+      if (mounted) _showResultSheet(result);
+
       // Refresh stats
       final user = ref.read(currentUserProvider);
       if (user != null) ref.invalidate(shootoutStatsProvider(user.id));
+    } on ShootoutException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.localizedMessage();
+        _isLoading = false;
+        _isShooting = false;
+      });
+    } on Exception catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'common.error_generic'.tr();
+        _isLoading = false;
+        _isShooting = false;
+      });
     }
   }
 
-  void _showResultOverlay(ShootoutResult result) {
-    showDialog<void>(
+  Alignment _zoneToAlignment(int zone) {
+    // Map 1-9 zones to alignment within the goal area
+    return switch (zone) {
+      1 => const Alignment(-0.8, -0.8),
+      2 => const Alignment(0, -0.8),
+      3 => const Alignment(0.8, -0.8),
+      4 => const Alignment(-0.8, 0),
+      5 => Alignment.center,
+      6 => const Alignment(0.8, 0),
+      7 => const Alignment(-0.8, 0.8),
+      8 => const Alignment(0, 0.8),
+      9 => const Alignment(0.8, 0.8),
+      _ => Alignment.center,
+    };
+  }
+
+  Offset _gkZoneToOffset(int gkZone) {
+    // GK dives: left zones → negative X, right zones → positive X
+    final x = switch (gkZone) {
+      1 || 4 || 7 => -60.0,
+      3 || 6 || 9 => 60.0,
+      _ => 0.0,
+    };
+    final y = switch (gkZone) {
+      1 || 2 || 3 => -20.0,
+      7 || 8 || 9 => 20.0,
+      _ => 0.0,
+    };
+    return Offset(x, y);
+  }
+
+  void _showResultSheet(ShootoutResult result) {
+    final outcomeText = switch (result.outcome) {
+      'goal' => '⚽ BUT ! +${result.coinsWon} 🪙',
+      'save' => '🛑 ARRÊT !',
+      'miss' => '🥅 POTEAU !',
+      _ => '',
+    };
+    final outcomeColor = switch (result.outcome) {
+      'goal' => AppColors.profit,
+      'save' => AppColors.loss,
+      _ => AppColors.warning,
+    };
+
+    showModalBottomSheet(
       context: context,
-      barrierDismissible: false,
-      builder: (context) => Center(
+      backgroundColor: Colors.transparent,
+      isDismissible: true,
+      builder: (ctx) => Container(
+        margin: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        decoration: BoxDecoration(
+          color: AppColors.surface2,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: outcomeColor, width: 1.5),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              result.outcome == 'goal' ? 'shootout.goal'.tr() : 'shootout.save'.tr(),
+              outcomeText,
               style: TextStyle(
-                fontSize: 48,
-                fontWeight: FontWeight.w900,
-                color: result.outcome == 'goal' ? AppColors.primary : AppColors.loss,
                 fontFamily: 'SpaceGrotesk',
+                fontWeight: FontWeight.bold,
+                fontSize: 24,
+                color: outcomeColor,
               ),
-            ).animate().scale(duration: 400.ms, curve: Curves.elasticOut).shimmer(),
-            const SizedBox(height: 20),
-            if (result.coinsWon > 0)
+            ),
+            const SizedBox(height: 16),
+            if (result.remainingFree > 0)
               Text(
-                'reward.coins_earned'.tr(namedArgs: {'amount': result.coinsWon.toString()}),
+                'Tirs restants : ${result.remainingFree}/5',
                 style: const TextStyle(
                   fontFamily: 'JetBrainsMono',
-                  fontSize: 24,
-                  color: AppColors.warning,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 14,
+                  color: AppColors.mutedForeground,
                 ),
-              ).animate().fadeIn(delay: 300.ms),
-            const SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15)),
-              child: Text(
-                'shootout.continue'.tr(),
-                style: const TextStyle(
-                  color: AppColors.background,
-                  fontWeight: FontWeight.bold,
+              ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _resetForNextShot();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: outcomeColor,
+                  foregroundColor: Colors.black,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  result.remainingFree > 0 ? 'TIRER ENCORE' : 'VOIR MES STATS',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ).then((_) => _resetForNextShot());
+  }
+
+  void _resetForNextShot() {
+    if (!mounted) return;
+    setState(() {
+      _isShooting = false;
+      _selectedZone = null;
+      _lastResult = null;
+    });
+    _gkController.reset();
+    _ballController.reset();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider);
+    final statsAsync =
+        user != null ? ref.watch(shootoutStatsProvider(user.id)) : null;
+
+    return ArenaScaffold(
+      showBackButton: true,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const SizedBox(height: 8),
+            // Header
+            _buildHeader(statsAsync),
+            const SizedBox(height: 16),
+            // Stats row
+            _buildStatsRow(statsAsync),
+            const Spacer(flex: 1),
+            // Goal area with zones
+            _buildGoalWithZones(),
+            const Spacer(flex: 2),
+            // Error
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.loss,
+                    fontSize: 13,
+                    fontFamily: 'SpaceGrotesk',
+                  ),
+                ),
+              ),
+            // Paid CTA when free shots exhausted
+            _buildPaidCTA(statsAsync),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(AsyncValue<ShootoutStats>? statsAsync) {
+    final freeShots = statsAsync?.valueOrNull?.freeShotsToday ?? 5;
+    return Column(
+      children: [
+        const Text(
+          'PENALTY SHOOTOUT',
+          style: TextStyle(
+            fontFamily: 'SpaceGrotesk',
+            fontWeight: FontWeight.bold,
+            fontSize: 26,
+            color: Colors.white,
+            letterSpacing: 1,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '$freeShots tirs gratuits restants',
+          style: TextStyle(
+            fontFamily: 'JetBrainsMono',
+            fontSize: 12,
+            color: Colors.white.withValues(alpha: 0.6),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatsRow(AsyncValue<ShootoutStats>? statsAsync) {
+    final stats = statsAsync?.valueOrNull;
+    final totalShots = stats?.totalShotsLifetime ?? 0;
+    final totalGoals = stats?.totalGoalsLifetime ?? 0;
+    final accuracy =
+        totalShots > 0 ? ((totalGoals / totalShots) * 100).round() : 0;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _StatChip(label: 'Tirs', value: '$totalShots'),
+        const SizedBox(width: 12),
+        _StatChip(label: 'Buts', value: '$totalGoals'),
+        const SizedBox(width: 12),
+        _StatChip(label: 'Précision', value: '$accuracy%'),
+      ],
+    );
+  }
+
+  Widget _buildGoalWithZones() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: AspectRatio(
+        aspectRatio: 16 / 10,
+        child: Stack(
+          children: [
+            // Goal frame
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _GoalFramePainter(),
+              ),
+            ),
+
+            // 3×3 zone grid
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: _buildZoneGrid(),
+              ),
+            ),
+
+            // Goalkeeper (animated)
+            Center(
+              child: AnimatedBuilder(
+                animation: _gkController,
+                builder: (context, child) {
+                  return Transform.translate(
+                    offset: _gkAnimation.value,
+                    child: child,
+                  );
+                },
+                child: Container(
+                  width: 50,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: AppColors.warning.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.person, color: Colors.black, size: 28),
+                      Text(
+                        'GK',
+                        style: TextStyle(
+                          fontFamily: 'JetBrainsMono',
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Ball (animated)
+            if (_isShooting)
+              AnimatedBuilder(
+                animation: _ballController,
+                builder: (context, child) {
+                  return Align(
+                    alignment: _ballAnimation.value,
+                    child: child,
+                  );
+                },
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black54,
+                        blurRadius: 6,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.sports_soccer,
+                    size: 22,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildZoneGrid() {
+    return Column(
+      children: [
+        Expanded(child: _buildZoneRow([1, 2, 3])),
+        Expanded(child: _buildZoneRow([4, 5, 6])),
+        Expanded(child: _buildZoneRow([7, 8, 9])),
+      ],
+    );
+  }
+
+  Widget _buildZoneRow(List<int> zones) {
+    return Row(
+      children: zones.map((zone) => Expanded(child: _buildZone(zone))).toList(),
+    );
+  }
+
+  Widget _buildZone(int zone) {
+    final isSelected = _selectedZone == zone;
+    final isDisabled = _isShooting || _isLoading;
+
+    return GestureDetector(
+      onTap: isDisabled ? null : () => _shoot(zone),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 100),
+        margin: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.primary.withValues(alpha: 0.3)
+              : AppColors.surface2.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: isSelected
+                ? AppColors.primary
+                : Colors.white.withValues(alpha: 0.15),
+            width: isSelected ? 2 : 0.5,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPaidCTA(AsyncValue<ShootoutStats>? statsAsync) {
+    final freeShots = statsAsync?.valueOrNull?.freeShotsToday ?? 5;
+    if (freeShots > 0) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.warning.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.warning, width: 1),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              'TIR SUPPLÉMENTAIRE — 50 🪙',
+              style: TextStyle(
+                fontFamily: 'JetBrainsMono',
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: AppColors.warning,
+              ),
+            ),
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: _isShooting ? null : () => _shoot(5),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.warning,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  'TIRER',
+                  style: TextStyle(
+                    fontFamily: 'SpaceGrotesk',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                    color: Colors.black,
+                  ),
                 ),
               ),
             ),
@@ -148,245 +567,87 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen> {
       ),
     );
   }
+}
+
+// ─── Stat Chip ───────────────────────────────────────────────────────────────
+
+class _StatChip extends StatelessWidget {
+  const _StatChip({required this.label, required this.value});
+  final String label;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(currentUserProvider);
-    final statsAsync = user != null ? ref.watch(shootoutStatsProvider(user.id)) : null;
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          // 1. Stadium Background (Blur HD)
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/home_hero.png',
-              fit: BoxFit.cover,
-            ).animate().blur(begin: Offset.zero, end: const Offset(5, 5), duration: 1.seconds),
-          ),
-          
-          // 2. FootballFieldPattern overlay
-          const Positioned.fill(
-            child: FootballFieldPattern(
-              opacity: 0.08,
-              color: AppColors.primary,
-            ),
-          ),
-          
-          // 3. Gradient overlay
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.surface2.withValues(alpha: 0.3),
-                  AppColors.background.withValues(alpha: 0.7),
-                ],
-              ),
-            ),
-          ),
-
-          // 4. The Goal (High-Def Frame)
-          _buildGoalArea(),
-
-          // 5. Goalkeeper (Animated)
-          _buildGoalkeeper(),
-
-          // 6. The Ball (Interactive)
-          if (!_isShooting) _buildBallInteractive(),
-          if (_isShooting) _buildBallAnimated(),
-
-          // 7. HUD (Stats & Coins)
-          _buildHUD(statsAsync),
-
-          // Back Button
-          Positioned(
-            top: 50,
-            left: 20,
-            child: IconButton(
-              icon: const Icon(Icons.close, color: Colors.white, size: 30),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGoalArea() {
-    return Positioned(
-      top: 150,
-      left: 20,
-      right: 20,
-      height: 250,
-      child: CustomPaint(
-        painter: _GoalPainter(),
-      ),
-    );
-  }
-
-  Widget _buildGoalkeeper() {
-    // Determine GK animation based on _lastResult
-    return Positioned(
-      top: 250,
-      left: 0,
-      right: 0,
-      child: Center(
-        child: const RivalaAvatar(size: 80, division: 'icon')
-            .animate(target: _isShooting ? 1 : 0)
-            .moveY(end: -50, duration: 300.ms, curve: Curves.easeOut)
-            .slideX(
-              begin: 0,
-              end: _getGkSlideX(),
-              duration: 500.ms,
-              curve: Curves.easeOutExpo,
-            ),
-      ),
-    );
-  }
-
-  double _getGkSlideX() {
-    if (_lastResult == null) return 0;
-    // Map zones 1-9 to X offsets (-1 to 1)
-    final zone = _lastResult!.gkZone;
-    if ([1, 4, 7].contains(zone)) return -1.2;
-    if ([3, 6, 9].contains(zone)) return 1.2;
-    return 0;
-  }
-
-  Widget _buildBallInteractive() {
-    return Positioned(
-      bottom: 80,
-      left: 0,
-      right: 0,
-      child: Center(
-        child: GestureDetector(
-          onVerticalDragEnd: (details) => _onSwipeEnd(details, MediaQuery.of(context).size),
-          child: Hero(
-            tag: 'football',
-            child: Container(
-              width: 70,
-              height: 70,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 5))],
-              ),
-              child: const Icon(Icons.sports_soccer, size: 50, color: Colors.black),
-            ),
-          ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.3),
         ),
       ),
-    );
-  }
-
-  Widget _buildBallAnimated() {
-    return Positioned(
-      bottom: 80,
-      left: 0,
-      right: 0,
-      child: Center(
-        child: Container(
-          width: 70,
-          height: 70,
-          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-          child: const Icon(Icons.sports_soccer, size: 50, color: Colors.black),
-        )
-            .animate()
-            .moveY(end: -400, duration: 800.ms, curve: Curves.easeOut)
-            .scale(end: const Offset(0.4, 0.4), duration: 800.ms)
-            .rotate(end: 5, duration: 800.ms),
-      ),
-    );
-  }
-
-  Widget _buildHUD(AsyncValue<ShootoutStats>? statsAsync) {
-    return Positioned(
-      top: 100,
-      left: 0,
-      right: 0,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'shootout.title'.tr(),
+            value,
             style: const TextStyle(
+              fontFamily: 'JetBrainsMono',
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
               color: Colors.white,
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              fontFamily: 'SpaceGrotesk',
-              letterSpacing: 2,
             ),
           ),
-          statsAsync?.when(
-            data: (stats) => Container(
-              margin: const EdgeInsets.only(top: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.black54,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
-              ),
-              child: Text(
-                'shootout.free_left'.tr(
-                  namedArgs: {'count': '${stats.freeShotsToday}'},
-                ),
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'JetBrainsMono',
-                ),
-              ),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'JetBrainsMono',
+              fontSize: 10,
+              color: AppColors.mutedForeground,
             ),
-            loading: () => Text(
-              'shootout.loading'.tr(),
-              style: const TextStyle(color: Colors.white70),
-            ),
-            error: (_, __) => const SizedBox.shrink(),
-          ) ?? const SizedBox.shrink(),
+          ),
         ],
       ),
     );
   }
 }
 
+// ─── Goal Frame Painter ──────────────────────────────────────────────────────
 
-// ─── Goal Painter (Football-Authentic Design) ────────────────────────────────
-
-class _GoalPainter extends CustomPainter {
+class _GoalFramePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    // Outer posts
+    // Goal posts (white frame)
     final postPaint = Paint()
       ..color = Colors.white
       ..strokeWidth = 4
-      ..style = PaintingStyle.stroke;
-    
-    // Draw goal frame
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
     final goalRect = Rect.fromLTWH(0, 0, size.width, size.height);
     canvas.drawRect(goalRect, postPaint);
-    
-    // Net pattern
+
+    // Net pattern (subtle)
     final netPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.08)
-      ..strokeWidth = 1
+      ..color = Colors.white.withValues(alpha: 0.06)
+      ..strokeWidth = 0.5
       ..style = PaintingStyle.stroke;
-    
-    // Vertical lines
-    for (double x = 0; x <= size.width; x += 20) {
+
+    // Vertical net lines
+    const spacing = 16.0;
+    for (double x = spacing; x < size.width; x += spacing) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), netPaint);
     }
-    
-    // Horizontal lines
-    for (double y = 0; y <= size.height; y += 20) {
+    // Horizontal net lines
+    for (double y = spacing; y < size.height; y += spacing) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), netPaint);
     }
-    
-    // Glow effect
+
+    // Glow on posts
     final glowPaint = Paint()
-      ..color = AppColors.primary.withValues(alpha: 0.15)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
+      ..color = AppColors.primary.withValues(alpha: 0.1)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
     canvas.drawRect(goalRect, glowPaint);
   }
 

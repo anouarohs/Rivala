@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/features/missions/data/shootout_exception.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ShootoutResult {
@@ -58,18 +59,27 @@ class ShootoutRepository {
         .select()
         .eq('user_id', userId)
         .maybeSingle();
-    
-    if (response == null) return ShootoutStats(freeShotsToday: 5, totalShotsLifetime: 0, totalGoalsLifetime: 0);
+
+    if (response == null)
+      return ShootoutStats(
+          freeShotsToday: 5, totalShotsLifetime: 0, totalGoalsLifetime: 0);
     return ShootoutStats.fromJson(response);
   }
 
   Future<ShootoutResult> kick(int targetZone) async {
-    final response = await _client.functions.invoke('shootout-engine', body: {
-      'target_zone': targetZone,
-    },);
+    final response = await _client.functions.invoke(
+      'shootout-engine',
+      body: {
+        'target_zone': targetZone,
+      },
+    );
 
     if (response.status != 200) {
-      throw Exception('Server error: ${response.data}');
+      final data = response.data;
+      if (data is Map && data['error'] != null) {
+        throw ShootoutException.fromServerError(data['error'] as Object);
+      }
+      throw const ShootoutException(code: ShootoutErrorCode.internalError);
     }
 
     return ShootoutResult.fromJson(response.data as Map<String, dynamic>);
@@ -80,7 +90,7 @@ final shootoutRepositoryProvider = Provider<ShootoutRepository>((ref) {
   return ShootoutRepository(ref.watch(supabaseClientProvider));
 });
 
-final shootoutStatsProvider = FutureProvider.family<ShootoutStats, String>((ref, userId) {
+final shootoutStatsProvider =
+    FutureProvider.family<ShootoutStats, String>((ref, userId) {
   return ref.watch(shootoutRepositoryProvider).getStats(userId);
 });
-

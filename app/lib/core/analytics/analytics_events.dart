@@ -143,4 +143,17 @@ class AnalyticsEvents {
   static const appSessionStarted = 'app.session_started';
   static const appForegrounded = 'app.foregrounded';
   static const appBackgrounded = 'app.backgrounded';
+
+  // ── Profile ──────────────────────────────────────────────────────────
+  static const profileViewed = 'profile.viewed';
+  static const profileWalletOpened = 'profile.wallet_opened';
+  static const profileSettingsOpened = 'profile.settings_opened';
+  static const profileSignedOut = 'profile.signed_out';
+
+  // ── Wallet ───────────────────────────────────────────────────────────
+  static const walletTransactionViewed = 'wallet.transaction_viewed';
+
+  // ── Marketplace ──────────────────────────────────────────────────────
+  static const marketplaceOpened = 'marketplace.opened';
+  static const marketplaceTradeViewed = 'marketplace.trade_viewed';
 }

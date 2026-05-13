@@ -107,6 +107,13 @@ void main() {
     AnalyticsEvents.onboardingTutorialSeen,
     AnalyticsEvents.onboardingTutorialSkipped,
     AnalyticsEvents.onboardingFirstWinSeen,
+    AnalyticsEvents.profileViewed,
+    AnalyticsEvents.profileWalletOpened,
+    AnalyticsEvents.profileSettingsOpened,
+    AnalyticsEvents.profileSignedOut,
+    AnalyticsEvents.walletTransactionViewed,
+    AnalyticsEvents.marketplaceOpened,
+    AnalyticsEvents.marketplaceTradeViewed,
   ];
 
   test('all 90 event constants are unique', () {
@@ -118,7 +125,7 @@ void main() {
     );
     expect(
       allConstants.length,
-      96,
+      103,
       reason: 'taxonomy size drifted — update migration CHECK in lockstep',
     );
   });
@@ -153,6 +160,9 @@ void main() {
       'notif',
       'push',
       'app',
+      'profile',
+      'wallet',
+      'marketplace',
     };
     for (final name in allConstants) {
       final domain = name.split('.').first;

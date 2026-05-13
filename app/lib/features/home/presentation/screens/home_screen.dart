@@ -21,6 +21,8 @@ import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
 import 'package:rivala/features/home/presentation/widgets/featured_picks_rail.dart';
+import 'package:rivala/features/home/presentation/widgets/featured_match_hero_card.dart';
+import 'package:rivala/features/home/presentation/widgets/active_predictions_rail.dart';
 import 'package:rivala/features/home/presentation/widgets/match_card.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
@@ -256,6 +258,8 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () => context.push('/missions'),
               ),
             ),
+            const SliverToBoxAdapter(child: FeaturedMatchHeroCard()),
+            const SliverToBoxAdapter(child: ActivePredictionsRail()),
             const SliverPadding(padding: EdgeInsets.only(top: 12)),
             const SliverToBoxAdapter(child: _CountryWarSection()),
             liveAsync.when(
@@ -1653,7 +1657,7 @@ class _MiniGameBanner extends StatelessWidget {
               onTap: () => context.push('/missions/shootout'),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: _MiniGameTile(
               icon: Icons.rotate_right_rounded,
@@ -1661,6 +1665,16 @@ class _MiniGameBanner extends StatelessWidget {
               subtitle: 'missions.wheel_subtitle'.tr(),
               color: AppColors.neonPurple,
               onTap: () => context.push('/missions/wheel'),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _MiniGameTile(
+              icon: Icons.psychology_rounded,
+              title: 'quizzes.hero_title'.tr(),
+              subtitle: 'quizzes.hero_subtitle'.tr(),
+              color: AppColors.warning,
+              onTap: () => context.push('/missions/quiz'),
             ),
           ),
         ],

@@ -709,7 +709,19 @@
       "denied_body": "Turn on alerts to follow your predictions live and catch your rewards.",
       "provisional_title": "QUIET MODE ON",
       "provisional_body": "Alerts are arriving silently. Enable full alerts so you don't miss anything."
-    }
+    },
+    "settings_title": "Notification Preferences",
+    "settings_subtitle": "Choose what alerts you want to receive.",
+    "domain_match": "Match Events",
+    "domain_match_desc": "Goals, kickoffs, full-time results",
+    "domain_predictions": "Predictions",
+    "domain_predictions_desc": "Pick results, streaks, settlements",
+    "domain_social": "Social",
+    "domain_social_desc": "New followers, mentions, chat activity",
+    "domain_rewards": "Rewards",
+    "domain_rewards_desc": "Daily bonus, missions, coin drops",
+    "domain_marketing": "Marketing",
+    "domain_marketing_desc": "Promotions, new features, events"
   },
   "disclaimer": {
     "tokens": "Coins are virtual currency with no real monetary value.",

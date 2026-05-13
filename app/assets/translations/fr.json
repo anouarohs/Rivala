@@ -713,7 +713,19 @@
       "denied_body": "Active les alertes pour suivre tes pronos en direct et tes récompenses.",
       "provisional_title": "MODE SILENCIEUX ACTIVÉ",
       "provisional_body": "Les alertes arrivent en silence. Active-les pour ne rien manquer."
-    }
+    },
+    "settings_title": "Préférences de notifications",
+    "settings_subtitle": "Choisis les alertes que tu veux recevoir.",
+    "domain_match": "Événements de match",
+    "domain_match_desc": "Buts, coups d'envoi, résultats",
+    "domain_predictions": "Pronostics",
+    "domain_predictions_desc": "Résultats de picks, séries, règlements",
+    "domain_social": "Social",
+    "domain_social_desc": "Nouveaux abonnés, mentions, activité chat",
+    "domain_rewards": "Récompenses",
+    "domain_rewards_desc": "Bonus quotidien, missions, coin drops",
+    "domain_marketing": "Marketing",
+    "domain_marketing_desc": "Promotions, nouvelles fonctionnalités, événements"
   },
   "errors": {
     "generic": "Une erreur est survenue. Réessaie.",

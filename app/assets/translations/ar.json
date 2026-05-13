@@ -713,7 +713,19 @@
       "denied_body": "فعّل التنبيهات لمتابعة توقعاتك المباشرة واستلام مكافآتك.",
       "provisional_title": "وضع التنبيه الصامت مفعّل",
       "provisional_body": "التنبيهات تصلك بصمت. فعّل التنبيهات الكاملة كي لا تفوّت شيئًا."
-    }
+    },
+    "settings_title": "تفضيلات الإشعارات",
+    "settings_subtitle": "اختر التنبيهات التي تريد تلقيها.",
+    "domain_match": "أحداث المباراة",
+    "domain_match_desc": "أهداف، انطلاق، نتائج نهائية",
+    "domain_predictions": "التوقعات",
+    "domain_predictions_desc": "نتائج التوقعات، السلاسل، التسويات",
+    "domain_social": "اجتماعي",
+    "domain_social_desc": "متابعون جدد، إشارات، نشاط الدردشة",
+    "domain_rewards": "المكافآت",
+    "domain_rewards_desc": "مكافأة يومية، مهام، إسقاط عملات",
+    "domain_marketing": "تسويق",
+    "domain_marketing_desc": "عروض، ميزات جديدة، أحداث"
   },
   "errors": {
     "generic": "حدث خطأ. حاول مرة أخرى.",

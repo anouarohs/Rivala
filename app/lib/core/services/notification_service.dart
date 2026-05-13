@@ -4,7 +4,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 
@@ -82,6 +81,17 @@ class NotificationService {
       _tokenRefreshSubscription ??=
           fcm.onTokenRefresh.listen(_saveTokenToSupabase);
 
+      // S75.4: Cold-launch — check if app was opened from a terminated state
+      // via a notification tap. getInitialMessage() returns the message only
+      // once (consumed on read).
+      final initialMessage = await fcm.getInitialMessage();
+      if (initialMessage != null) {
+        debugPrint(
+            'FCM: Cold-launch from notification: ${initialMessage.data}');
+        _resolveRoute(initialMessage);
+        _trackNotifTapped(initialMessage);
+      }
+
       _foregroundSubscription ??=
           FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('FCM: Foreground message: ${message.notification?.title}');
@@ -92,27 +102,55 @@ class NotificationService {
       _openedAppSubscription ??=
           FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         debugPrint('FCM: Notification clicked: ${message.data}');
-        // Route to specific screen based on notification data
-        final matchId = message.data['match_id'] as String?;
-        final predictionId = message.data['prediction_id'] as String?;
-        final notifType = message.data['type'] as String?;
-
-        if (matchId != null) {
-          if (notifType == 'match_goal') {
-            _ref.read(analyticsServiceProvider).track(
-              AnalyticsEvents.matchGoalNotifTapped,
-              props: {'match_id': matchId},
-            );
-          }
-          // Deep link to match detail — router will handle navigation
-          _pendingRoute = '/match/$matchId';
-        } else if (predictionId != null || notifType == 'pick_settled') {
-          _pendingRoute = '/profile/picks';
-        } else {
-          _pendingRoute = '/notifications';
-        }
+        _resolveRoute(message);
+        _trackNotifTapped(message);
       });
     }
+  }
+
+  /// S75.4: Resolve the deep-link route from a notification message.
+  void _resolveRoute(RemoteMessage message) {
+    final matchId = message.data['match_id'] as String?;
+    final predictionId = message.data['prediction_id'] as String?;
+    final notifType = message.data['type'] as String?;
+    final roomId = message.data['room_id'] as String?;
+    final tipsterId = message.data['tipster_id'] as String?;
+
+    if (matchId != null) {
+      _pendingRoute = '/match/$matchId';
+    } else if (roomId != null) {
+      _pendingRoute = '/chat/room/$roomId';
+    } else if (tipsterId != null) {
+      _pendingRoute = '/explore/tipster/$tipsterId';
+    } else if (predictionId != null ||
+        notifType == 'pick_settled' ||
+        notifType == 'pick_won' ||
+        notifType == 'pick_lost') {
+      _pendingRoute = '/profile/picks';
+    } else if (notifType == 'totw_nominated') {
+      _pendingRoute = '/totw';
+    } else if (notifType == 'mission_complete') {
+      _pendingRoute = '/missions';
+    } else if (notifType == 'coin_drop') {
+      _pendingRoute = '/';
+    } else {
+      _pendingRoute = '/notifications';
+    }
+  }
+
+  /// S75.4: Track notification tap analytics.
+  void _trackNotifTapped(RemoteMessage message) {
+    final notifType = message.data['type'] as String? ?? 'unknown';
+    final templateId = message.data['template_id'] as String?;
+    _ref.read(analyticsServiceProvider).track(
+      'push.tapped',
+      props: {
+        'type': notifType,
+        if (templateId != null) 'template_id': templateId,
+        if (message.data['match_id'] != null)
+          'match_id': message.data['match_id'],
+      },
+    );
   }
 
   Future<void> _updateToken() async {

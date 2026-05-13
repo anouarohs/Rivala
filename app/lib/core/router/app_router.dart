@@ -382,6 +382,14 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
       final service = ref.read(notificationServiceProvider);
       await service.initialize();
 
+      // S75.4: Consume pending route from cold-launch notification tap.
+      final pendingRoute = service.consumePendingRoute();
+      if (pendingRoute != null && mounted) {
+        Future.delayed(const Duration(milliseconds: 300), () {
+          if (mounted) GoRouter.of(context).push(pendingRoute);
+        });
+      }
+
       // S75.1: Listen to foreground messages and show InAppBanner
       _foregroundSub = service.foregroundMessages.listen((message) {
         if (!mounted) return;

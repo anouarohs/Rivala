@@ -21,6 +21,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
+  // S77.1: Image cache LRU 100MB
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 100 * 1024 * 1024;
+
   _assertRuntimeConfig();
   await _initializeFirebase();
 

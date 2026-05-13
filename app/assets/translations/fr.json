@@ -782,6 +782,21 @@
       "ALREADY_PROCESSED": "Tes coins ont déjà été crédités.",
       "LEDGER_WRITE_FAILED": "Impossible de créditer tes coins. Contacte le support.",
       "INTERNAL_ERROR": "Erreur serveur. Réessaie."
+    },
+    "wheel": {
+      "eligibilityError": "Impossible de vérifier ton éligibilité.",
+      "insufficientCoins": "Coins insuffisants pour relancer.",
+      "debitFailed": "Échec du débit. Réessaie.",
+      "internalError": "Erreur interne. Réessaie.",
+      "spinLimit": "Limite de spins atteinte. Reviens plus tard."
+    },
+    "shootout": {
+      "invalidZone": "Zone de tir invalide. Choisis entre 1 et 9.",
+      "insufficientCoins": "Coins insuffisants pour un tir supplémentaire.",
+      "debitFailed": "Échec du débit. Réessaie.",
+      "statsError": "Impossible de charger tes stats. Réessaie.",
+      "internalError": "Erreur interne. Réessaie.",
+      "dailyLimit": "Tirs gratuits épuisés. Reviens demain ou paie un extra."
     }
   },
   "wallet": {

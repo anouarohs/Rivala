@@ -782,6 +782,21 @@
       "ALREADY_PROCESSED": "Your coins have already been credited.",
       "LEDGER_WRITE_FAILED": "Could not credit your coins. Please contact support.",
       "INTERNAL_ERROR": "Server error. Please try again."
+    },
+    "wheel": {
+      "eligibilityError": "Could not verify wheel eligibility.",
+      "insufficientCoins": "Not enough coins to spin again.",
+      "debitFailed": "Could not deduct coins. Try again.",
+      "internalError": "Something went wrong. Try again.",
+      "spinLimit": "Spin limit reached. Come back later."
+    },
+    "shootout": {
+      "invalidZone": "Invalid shot zone. Pick a zone 1-9.",
+      "insufficientCoins": "Not enough coins for an extra shot.",
+      "debitFailed": "Could not deduct coins. Try again.",
+      "statsError": "Could not load your stats. Try again.",
+      "internalError": "Something went wrong. Try again.",
+      "dailyLimit": "Daily free shots used. Come back tomorrow or pay for extra."
     }
   },
   "wallet": {

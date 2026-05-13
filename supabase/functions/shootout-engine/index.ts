@@ -2,7 +2,7 @@
 
 /**
  * shootout-engine Edge Function (P23)
- * 
+ *
  * Logic:
  * 1. Verify User Auth
  * 2. Check/Reset daily free shots (5) using check_and_reset_shootout_stats
@@ -17,124 +17,158 @@
  * 7. Return outcome + gk_zone
  */
 
-import { corsHeaders, handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-import { requireAuth, createAdminClient } from '../_shared/auth.ts'
+import {
+  corsHeaders,
+  handleCors,
+  jsonResponse,
+  errorResponse,
+  errorCodeResponse,
+} from "../_shared/cors.ts";
+import { requireAuth, createAdminClient } from "../_shared/auth.ts";
 
 interface RequestBody {
-  target_zone: number // 1 to 9
+  target_zone: number; // 1 to 9
 }
 
 Deno.serve(async (req: Request) => {
-  const corsResp = handleCors(req)
-  if (corsResp) return corsResp
+  const corsResp = handleCors(req);
+  if (corsResp) return corsResp;
 
-  if (req.method !== 'POST') return errorResponse('Method not allowed', 405)
+  if (req.method !== "POST") return errorResponse("Method not allowed", 405);
 
   try {
-    const user = await requireAuth(req)
-    const admin = createAdminClient()
+    const user = await requireAuth(req);
+    const admin = createAdminClient();
 
-    const body: RequestBody = await req.json()
-    const { target_zone } = body
+    const body: RequestBody = await req.json();
+    const { target_zone } = body;
 
     if (!target_zone || target_zone < 1 || target_zone > 9) {
-      return errorResponse('Zone de tir invalide (1-9)')
+      return errorCodeResponse("SHOOTOUT_INVALID_ZONE", 400);
     }
 
     // ── 1. Load Feature Flags for Pricing ──
-    const { data: flags } = await admin.from('feature_flags').select('key, value')
-    const getFlag = (k: string, def: string) => flags?.find(f => f.key === k)?.value ?? def
+    const { data: flags } = await admin
+      .from("feature_flags")
+      .select("key, value");
+    const getFlag = (k: string, def: string) =>
+      flags?.find((f) => f.key === k)?.value ?? def;
 
-    const paidCost = parseInt(getFlag('shootout_paid_cost', '50'))
-    const goalReward = parseInt(getFlag('shootout_goal_reward', '75'))
+    const paidCost = parseInt(getFlag("shootout_paid_cost", "50"));
+    const goalReward = parseInt(getFlag("shootout_goal_reward", "75"));
 
     // ── 2. Check/Reset Stats ──
-    const { data: stats, error: statsErr } = await admin.rpc('check_and_reset_shootout_stats', { u_id: user.id })
-    if (statsErr || !stats) return errorResponse('Erreur lors de la récupération des stats')
+    const { data: stats, error: statsErr } = await admin.rpc(
+      "check_and_reset_shootout_stats",
+      { u_id: user.id },
+    );
+    if (statsErr || !stats)
+      return errorCodeResponse("SHOOTOUT_STATS_ERROR", 500);
 
-    let isPaid = false
-    let currentBalance = 0
+    let isPaid = false;
+    let currentBalance = 0;
 
     // ── 3. Deduct Coins if needed ──
     if (stats.free_shots_today <= 0) {
-      const { data: profile } = await admin.from('profiles').select('coins_balance').eq('id', user.id).single()
-      currentBalance = profile?.coins_balance ?? 0
+      const { data: profile } = await admin
+        .from("profiles")
+        .select("coins_balance")
+        .eq("id", user.id)
+        .single();
+      currentBalance = profile?.coins_balance ?? 0;
 
       if (currentBalance < paidCost) {
-        return errorResponse('Coins insuffisants pour un tir supplémentaire')
+        return errorCodeResponse("SHOOTOUT_INSUFFICIENT_COINS", 400, {
+          required: paidCost,
+          current: currentBalance,
+        });
       }
 
-      const { data: bAfter, error: bErr } = await admin.rpc('debit_coins_for_prediction', {
-         p_user_id: user.id,
-         p_amount: paidCost,
-         p_match_id: null // Not a match prediction
-      })
-      if (bErr) return errorResponse('Échec du débit des coins')
-      
-      isPaid = true
-      currentBalance = bAfter as number
+      const { data: bAfter, error: bErr } = await admin.rpc(
+        "debit_coins_for_prediction",
+        {
+          p_user_id: user.id,
+          p_amount: paidCost,
+          p_match_id: null, // Not a match prediction
+        },
+      );
+      if (bErr) return errorCodeResponse("SHOOTOUT_DEBIT_FAILED", 500);
+
+      isPaid = true;
+      currentBalance = bAfter as number;
     } else {
       // Consume free shot
-      await admin.from('shootout_stats').update({
-        free_shots_today: stats.free_shots_today - 1,
-        last_shot_at: new Date().toISOString()
-      }).eq('user_id', user.id)
+      await admin
+        .from("shootout_stats")
+        .update({
+          free_shots_today: stats.free_shots_today - 1,
+          last_shot_at: new Date().toISOString(),
+        })
+        .eq("user_id", user.id);
     }
 
     // ── 4. Calculate Outcome ──
-    const gk_zone = Math.floor(Math.random() * 9) + 1
-    let outcome: 'goal' | 'save' | 'miss' = 'goal'
-    let coinsWon = 0
+    const gk_zone = Math.floor(Math.random() * 9) + 1;
+    let outcome: "goal" | "save" | "miss" = "goal";
+    let coinsWon = 0;
 
     if (target_zone === gk_zone) {
-      outcome = 'save'
+      outcome = "save";
     } else {
       // Small chance to miss even if GK doesn't save
-      const rng = Math.random()
+      const rng = Math.random();
       if (rng < 0.1) {
-        outcome = 'miss'
+        outcome = "miss";
       } else {
-        outcome = 'goal'
-        coinsWon = goalReward
+        outcome = "goal";
+        coinsWon = goalReward;
       }
     }
 
     // ── 5. Process Reward ──
     if (coinsWon > 0) {
-      const { data: bAfter } = await admin.rpc('credit_coins', {
+      const { data: bAfter } = await admin.rpc("credit_coins", {
         p_user_id: user.id,
         p_amount: coinsWon,
-        p_reason: 'shootout_win',
-        p_reference_id: null
-      })
-      currentBalance = bAfter as number
+        p_reason: "shootout_win",
+        p_reference_id: null,
+      });
+      currentBalance = bAfter as number;
     }
 
     // ── 6. Update Stats & Log ──
-    await admin.from('shootout_stats').update({
-      total_shots_lifetime: stats.total_shots_lifetime + 1,
-      total_goals_lifetime: stats.total_goals_lifetime + (outcome === 'goal' ? 1 : 0)
-    }).eq('user_id', user.id)
+    await admin
+      .from("shootout_stats")
+      .update({
+        total_shots_lifetime: stats.total_shots_lifetime + 1,
+        total_goals_lifetime:
+          stats.total_goals_lifetime + (outcome === "goal" ? 1 : 0),
+      })
+      .eq("user_id", user.id);
 
-    const { data: log } = await admin.from('shootout_logs').insert({
-      user_id: user.id,
-      outcome,
-      coins_won: coinsWon,
-      is_paid: isPaid,
-      target_zone,
-      gk_zone
-    }).select().single()
+    const { data: log } = await admin
+      .from("shootout_logs")
+      .insert({
+        user_id: user.id,
+        outcome,
+        coins_won: coinsWon,
+        is_paid: isPaid,
+        target_zone,
+        gk_zone,
+      })
+      .select()
+      .single();
 
     // ── 7. Audit transaction ──
     if (isPaid || coinsWon > 0) {
-        await admin.from('coin_transactions').insert({
-          user_id: user.id,
-          amount: isPaid ? -paidCost : coinsWon,
-          balance_after: currentBalance,
-          reason: isPaid ? 'cosmetic_purchase' : 'mission_reward',
-          reference_id: log.id,
-          metadata: { game: 'shootout', outcome }
-        })
+      await admin.from("coin_transactions").insert({
+        user_id: user.id,
+        amount: isPaid ? -paidCost : coinsWon,
+        balance_after: currentBalance,
+        reason: isPaid ? "cosmetic_purchase" : "mission_reward",
+        reference_id: log.id,
+        metadata: { game: "shootout", outcome },
+      });
     }
 
     return jsonResponse({
@@ -142,11 +176,10 @@ Deno.serve(async (req: Request) => {
       gk_zone,
       coins_won: coinsWon,
       is_paid: isPaid,
-      remaining_free: isPaid ? 0 : stats.free_shots_today - 1
-    })
-
+      remaining_free: isPaid ? 0 : stats.free_shots_today - 1,
+    });
   } catch (err) {
-    console.error('[shootout-engine] Error:', err)
-    return errorResponse('Erreur interne')
+    console.error("[shootout-engine] Error:", err);
+    return errorCodeResponse("SHOOTOUT_INTERNAL_ERROR", 500);
   }
-})
+});

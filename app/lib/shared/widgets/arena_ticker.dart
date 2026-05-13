@@ -146,7 +146,7 @@ class _AvatarBubble extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 0.5),
         image: DecorationImage(
-          image: AssetImage('assets/images/avatars/$avatarId.png'),
+          image: AssetImage('images/avatars/$avatarId.png'),
           fit: BoxFit.cover,
           onError: (_, __) {},
         ),

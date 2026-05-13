@@ -73,7 +73,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                   Positioned(
                     bottom: 40,
                     child: Image.asset(
-                      'assets/images/avatars/${current.id}.png',
+                      'images/avatars/${current.id}.png',
                       height: 180,
                       errorBuilder: (context, _, __) => Icon(Icons.account_circle, size: 180, color: current.auraColor.withValues(alpha: 0.5)),
                     )
@@ -164,7 +164,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                     ),
                     child: Center(
                       child: Image.asset(
-                        'assets/images/avatars/${avatar.id}.png',
+                        'images/avatars/${avatar.id}.png',
                         width: 50,
                         errorBuilder: (context, _, __) => Icon(Icons.account_circle, color: isSelected ? avatar.auraColor : Colors.white24),
                       ),

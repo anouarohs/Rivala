@@ -87,7 +87,7 @@ RETURNS TABLE (
   player_id int,
   player_number int,
   player_name text,
-  position text,
+  "position" text,
   grid_x int,
   grid_y int,
   is_starter boolean
@@ -106,7 +106,7 @@ AS $$
     mlp.player_id,
     mlp.player_number,
     mlp.player_name,
-    mlp.position,
+    mlp.position AS "position",
     mlp.grid_x,
     mlp.grid_y,
     mlp.is_starter

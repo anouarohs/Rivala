@@ -91,10 +91,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/avatars/
+
     - assets/icons/
     - assets/lottie/
     - assets/translations/
     - assets/sounds/
+
 
   fonts:
     - family: SpaceGrotesk

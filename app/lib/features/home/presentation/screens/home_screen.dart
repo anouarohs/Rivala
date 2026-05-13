@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -309,8 +310,9 @@ class HomeScreen extends ConsumerWidget {
                   child: ShimmerCard(height: 110),
                 ),
               ),
-              error: (_, __) => SliverToBoxAdapter(
+              error: (error, stack) => SliverToBoxAdapter(
                 child: _ErrorState(
+                  error: error,
                   onRetry: () {
                     ref.invalidate(upcomingMatchesProvider);
                   },
@@ -1563,9 +1565,10 @@ class _CountryUserRow extends StatelessWidget {
 }
 
 class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.onRetry});
+  const _ErrorState({required this.onRetry, this.error});
 
   final VoidCallback onRetry;
+  final Object? error;
 
   @override
   Widget build(BuildContext context) {
@@ -1587,6 +1590,30 @@ class _ErrorState extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
+          if (kDebugMode && error != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.loss.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.loss.withValues(alpha: 0.2),
+                ),
+              ),
+              child: Text(
+                'DEBUG: ${error.runtimeType}\n${error.toString()}',
+                style: const TextStyle(
+                  color: AppColors.loss,
+                  fontSize: 11,
+                  fontFamily: 'JetBrainsMono',
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 6,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           ElevatedButton(
             onPressed: onRetry,

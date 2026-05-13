@@ -21,7 +21,8 @@ class RivalWheelScreen extends ConsumerStatefulWidget {
   ConsumerState<RivalWheelScreen> createState() => _RivalWheelScreenState();
 }
 
-class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with TickerProviderStateMixin {
+class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
+    with TickerProviderStateMixin {
   late AnimationController _spinController;
   late Animation<double> _animation;
   late ConfettiController _confettiController;
@@ -33,16 +34,19 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
   @override
   void initState() {
     super.initState();
-    _spinController = AnimationController(vsync: this, duration: const Duration(seconds: 5));
-    _animation = CurvedAnimation(parent: _spinController, curve: Curves.easeOutQuart);
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
-    
+    _spinController =
+        AnimationController(vsync: this, duration: const Duration(seconds: 5));
+    _animation =
+        CurvedAnimation(parent: _spinController, curve: Curves.easeOutQuart);
+    _confettiController =
+        ConfettiController(duration: const Duration(seconds: 3));
+
     _spinController.addListener(() {
       setState(() {
-         _currentRotation = _spinController.value;
-         if ((_currentRotation * 360 * 10).toInt() % 450 == 0) {
-           HapticFeedback.lightImpact();
-         }
+        _currentRotation = _spinController.value;
+        if ((_currentRotation * 360 * 10).toInt() % 450 == 0) {
+          HapticFeedback.lightImpact();
+        }
       });
     });
 
@@ -77,12 +81,12 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
 
       const fullRotations = 6;
       final targetAngle = (360 * fullRotations) + (result.segmentIndex * 45.0);
-      
+
       _spinController.reset();
       _animation = Tween<double>(begin: 0, end: targetAngle / 360).animate(
         CurvedAnimation(parent: _spinController, curve: Curves.easeOutQuart),
       );
-      
+
       unawaited(_spinController.forward());
     } on Exception catch (_) {
       if (mounted) setState(() => _isLoading = false);
@@ -100,8 +104,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
 
     if (_lastResult != null) {
       HapticFeedback.heavyImpact();
-      
-      if (_lastResult!.prizeType == 'jackpot' || _lastResult!.prizeValue >= 250) {
+
+      if (_lastResult!.prizeType == 'jackpot' ||
+          _lastResult!.prizeValue >= 250) {
         _confettiController.play();
       }
 
@@ -113,7 +118,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
         );
       }
       _showResultOverlay(_lastResult!);
-      
+
       final user = ref.read(currentUserProvider);
       if (user != null) {
         ref.invalidate(wheelEligibilityProvider(user.id));
@@ -144,7 +149,10 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                   fontFamily: 'SpaceGrotesk',
                   letterSpacing: -1,
                 ),
-              ).animate().scale(duration: 600.ms, curve: Curves.elasticOut).shimmer(),
+              )
+                  .animate()
+                  .scale(duration: 600.ms, curve: Curves.elasticOut)
+                  .shimmer(),
               const SizedBox(height: 12),
               Text(
                 'wheel.win_coins'.tr(
@@ -162,11 +170,16 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
               GestureDetector(
                 onTap: () => Navigator.pop(context),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 60, vertical: 20),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 20)],
+                    boxShadow: [
+                      BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.4),
+                          blurRadius: 20)
+                    ],
                   ),
                   child: Text(
                     'wheel.claim'.tr(),
@@ -188,7 +201,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
-    final eligibilityAsync = user != null ? ref.watch(wheelEligibilityProvider(user.id)) : null;
+    final eligibilityAsync =
+        user != null ? ref.watch(wheelEligibilityProvider(user.id)) : null;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -223,7 +237,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                   AnimatedBuilder(
                     animation: _spinController,
                     builder: (context, child) {
-                      final intensity = _isSpinning ? (1.0 - (_spinController.value * 0.5)) : 0.0;
+                      final intensity = _isSpinning
+                          ? (1.0 - (_spinController.value * 0.5))
+                          : 0.0;
                       return Container(
                         width: 340,
                         height: 340,
@@ -231,7 +247,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.2 + (0.3 * intensity)),
+                              color: AppColors.primary
+                                  .withValues(alpha: 0.2 + (0.3 * intensity)),
                               blurRadius: 40 + (40 * intensity),
                               spreadRadius: 5 + (15 * intensity),
                             ),
@@ -243,16 +260,19 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
 
                   // Light Trails (Speed sensitive)
                   if (_isSpinning)
-                    ...List.generate(3, (i) => 
-                      RotationTransition(
-                        turns: AlwaysStoppedAnimation(_spinController.value * (1 + i * 0.1)),
+                    ...List.generate(
+                      3,
+                      (i) => RotationTransition(
+                        turns: AlwaysStoppedAnimation(
+                            _spinController.value * (1 + i * 0.1)),
                         child: Container(
                           width: 330,
                           height: 330,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.1 - (i * 0.03)),
+                              color: AppColors.primary
+                                  .withValues(alpha: 0.1 - (i * 0.03)),
                               width: 2,
                             ),
                           ),
@@ -278,7 +298,11 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 15)],
+                      boxShadow: [
+                        BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            blurRadius: 15)
+                      ],
                       gradient: const RadialGradient(
                         colors: [Colors.white, Color(0xFF90A4AE)],
                         stops: [0.3, 1.0],
@@ -288,8 +312,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Image.asset(
-                          'assets/images/rivala_logo.png', 
-                          errorBuilder: (_, __, ___) => const Icon(Icons.star, color: Colors.blueGrey, size: 30),
+                          'images/rivala_logo.png',
+                          errorBuilder: (_, __, ___) => const Icon(Icons.star,
+                              color: Colors.blueGrey, size: 30),
                         ),
                       ),
                     ),
@@ -298,7 +323,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
                   // Indicator (Fixed) - Reactive to ticks
                   Positioned(
                     top: -10,
-                    child: const Icon(Icons.arrow_drop_down, color: Colors.white, size: 60)
+                    child: const Icon(Icons.arrow_drop_down,
+                            color: Colors.white, size: 60)
                         .animate(target: _isSpinning ? 1 : 0)
                         .shake(hz: 8, rotation: 0.1)
                         .moveY(end: 5),
@@ -324,7 +350,12 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
             child: ConfettiWidget(
               confettiController: _confettiController,
               blastDirectionality: BlastDirectionality.explosive,
-              colors: const [AppColors.primary, AppColors.accent, Colors.white, Colors.amber],
+              colors: const [
+                AppColors.primary,
+                AppColors.accent,
+                Colors.white,
+                Colors.amber
+              ],
               createParticlePath: _drawStar,
             ),
           ),
@@ -334,7 +365,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
             top: 50,
             left: 20,
             child: IconButton(
-              icon: const Icon(Icons.chevron_left, color: Colors.white, size: 40),
+              icon:
+                  const Icon(Icons.chevron_left, color: Colors.white, size: 40),
               onPressed: () => Navigator.pop(context),
             ),
           ),
@@ -356,8 +388,11 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
     final fullAngle = degToRad(360);
     path.moveTo(size.width, halfWidth);
     for (double step = 0; step < fullAngle; step += degreesPerStep) {
-      path.lineTo(halfWidth + externalRadius * math.cos(step), halfWidth + externalRadius * math.sin(step));
-      path.lineTo(halfWidth + internalRadius * math.cos(step + halfDegreesPerStep), halfWidth + internalRadius * math.sin(step + halfDegreesPerStep));
+      path.lineTo(halfWidth + externalRadius * math.cos(step),
+          halfWidth + externalRadius * math.sin(step));
+      path.lineTo(
+          halfWidth + internalRadius * math.cos(step + halfDegreesPerStep),
+          halfWidth + internalRadius * math.sin(step + halfDegreesPerStep));
     }
     path.close();
     return path;
@@ -397,28 +432,45 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen> with Ticker
 
   Widget _buildSpinButton(WheelEligibility? eligibility) {
     final isFree = eligibility?.canSpinFree ?? false;
-    
+
     return GestureDetector(
       onTap: _startSpin,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(40),
-          gradient: const LinearGradient(colors: [Colors.white, Color(0xFFCFD8DC)]),
+          gradient:
+              const LinearGradient(colors: [Colors.white, Color(0xFFCFD8DC)]),
           boxShadow: [
-            BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 20, offset: const Offset(0, 5)),
+            BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.4),
+                blurRadius: 20,
+                offset: const Offset(0, 5)),
           ],
         ),
         child: _isLoading
-          ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-          : Text(
-              isFree
-                  ? 'wheel.spin_free'.tr()
-                  : 'wheel.spin_paid'.tr(namedArgs: const {'amount': '100'}),
-              style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 16),
-            ),
+            ? const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: Colors.black))
+            : Text(
+                isFree
+                    ? 'wheel.spin_free'.tr()
+                    : 'wheel.spin_paid'.tr(namedArgs: const {'amount': '100'}),
+                style: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16),
+              ),
       ),
-    ).animate(target: _isSpinning ? 0 : 1).scale(begin: const Offset(0.9, 0.9), duration: 2.seconds, curve: Curves.easeInOut).shimmer(color: Colors.white30);
+    )
+        .animate(target: _isSpinning ? 0 : 1)
+        .scale(
+            begin: const Offset(0.9, 0.9),
+            duration: 2.seconds,
+            curve: Curves.easeInOut)
+        .shimmer(color: Colors.white30);
   }
 }
 
@@ -428,9 +480,9 @@ class WheelPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
     final rect = Rect.fromCircle(center: center, radius: radius);
-    
+
     final paint = Paint()..style = PaintingStyle.fill;
-    
+
     final colors = <Color>[
       const Color(0xFF0D47A1), // Deep Blue
       const Color(0xFF1565C0),
@@ -446,7 +498,7 @@ class WheelPainter extends CustomPainter {
 
     for (var i = 0; i < 8; i++) {
       final startAngle = i * segmentAngle - (math.pi / 2) - (segmentAngle / 2);
-      
+
       // 1. Segment Base with Gradient
       paint.shader = RadialGradient(
         colors: [
@@ -455,19 +507,22 @@ class WheelPainter extends CustomPainter {
         ],
         radius: 0.8,
       ).createShader(rect);
-      
+
       canvas.drawArc(rect, startAngle, segmentAngle, true, paint);
-      
+
       // 2. Segment Highlights (Specular edge)
       final highlightPaint = Paint()
         ..color = Colors.white.withValues(alpha: 0.1)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1;
-      canvas.drawArc(rect.deflate(2), startAngle, segmentAngle, true, highlightPaint);
+      canvas.drawArc(
+          rect.deflate(2), startAngle, segmentAngle, true, highlightPaint);
 
       // 3. Segment Borders (Neon lines)
       final borderPaint = Paint()
-        ..color = i == 7 ? Colors.amber.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.2)
+        ..color = i == 7
+            ? Colors.amber.withValues(alpha: 0.5)
+            : Colors.white.withValues(alpha: 0.2)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2;
       canvas.drawArc(rect, startAngle, segmentAngle, true, borderPaint);
@@ -496,9 +551,14 @@ class WheelPainter extends CustomPainter {
       center.dx + radius * math.cos(angle),
       center.dy + radius * math.sin(angle),
     );
-    
+
     // Pin Glow
-    canvas.drawCircle(pinPos, 6, Paint()..color = Colors.white.withValues(alpha: 0.2)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    canvas.drawCircle(
+        pinPos,
+        6,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.2)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
     // Pin Core
     canvas.drawCircle(pinPos, 3, Paint()..color = Colors.white);
   }
@@ -508,7 +568,7 @@ class WheelPainter extends CustomPainter {
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(i * segmentAngle);
-    
+
     final textPainter = TextPainter(
       text: TextSpan(
         text: _getPrizeLabel(i),
@@ -518,7 +578,9 @@ class WheelPainter extends CustomPainter {
           fontWeight: FontWeight.w900,
           fontFamily: 'SpaceGrotesk',
           letterSpacing: 1,
-          shadows: [Shadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 4)],
+          shadows: [
+            Shadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 4)
+          ],
         ),
       ),
       textDirection: ui.TextDirection.ltr,

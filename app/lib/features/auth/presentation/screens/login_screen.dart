@@ -10,6 +10,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_notifier.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -196,8 +197,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       error: authState.error,
                       onSubmit: _submit,
                       showAppleSignIn: showAppleSignIn,
-                      onAppleSignIn: () =>
-                          ref.read(authNotifierProvider.notifier).signInWithApple(),
+                      onAppleSignIn: () => ref
+                          .read(authNotifierProvider.notifier)
+                          .signInWithApple(),
                     )
                         .animate()
                         .slideY(
@@ -446,27 +448,69 @@ class _SignInCard extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
-                // DEV BYPASS
-                Center(
-                  child: TextButton(
-                    onPressed: () => context.go('/'),
-                    child: Text(
-                      'DEV: BYPASS LOGIN (GUEST)',
-                      style: TextStyle(
-                        color: AppColors.primary.withValues(alpha: 0.6),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
+                // DEV BYPASS — signs in as a local dev user so all providers work
+                if (kDebugMode)
+                  Center(
+                    child: TextButton(
+                      onPressed: () => _devBypassLogin(context),
+                      child: Text(
+                        'DEV: BYPASS LOGIN (GUEST)',
+                        style: TextStyle(
+                          color: AppColors.primary.withValues(alpha: 0.6),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.2,
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _devBypassLogin(BuildContext context) async {
+    const devEmail = 'dev@rivala.local';
+    const devPassword = 'devpass123456';
+
+    final supabase = Supabase.instance.client;
+
+    try {
+      await supabase.auth.signInWithPassword(
+        email: devEmail,
+        password: devPassword,
+      );
+    } on Object {
+      try {
+        await supabase.auth.signUp(
+          email: devEmail,
+          password: devPassword,
+          data: {'username': 'dev_user'},
+        );
+      } on Object {
+        if (context.mounted) context.go('/');
+        return;
+      }
+    }
+
+    final user = supabase.auth.currentUser;
+    if (user != null) {
+      await supabase.from('profiles').upsert({
+        'id': user.id,
+        'username': 'dev_user',
+        'display_name': 'Dev Tester',
+        'country_code': 'MA',
+        'coins_balance': 5000,
+        'streak_count': 7,
+        'division': 'captain',
+        'role': 'user',
+      });
+    }
+
+    if (context.mounted) context.go('/');
   }
 }
 
@@ -528,7 +572,8 @@ class _HeroStatCard extends StatelessWidget {
                   color: color,
                   shape: BoxShape.circle,
                   boxShadow: [
-                    BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 6),
+                    BoxShadow(
+                        color: color.withValues(alpha: 0.5), blurRadius: 6),
                   ],
                 ),
               ),
@@ -564,7 +609,11 @@ class _HeroStatCard extends StatelessWidget {
     )
         .animate(delay: delay)
         .slideX(
-            begin: 0.25, end: 0, duration: 500.ms, curve: Curves.easeOutCubic,)
+          begin: 0.25,
+          end: 0,
+          duration: 500.ms,
+          curve: Curves.easeOutCubic,
+        )
         .fadeIn(duration: 500.ms);
   }
 }

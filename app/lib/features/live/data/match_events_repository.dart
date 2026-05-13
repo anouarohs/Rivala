@@ -146,6 +146,56 @@ final matchEventsProvider =
   return ref.watch(matchEventsRepositoryProvider).getMatchEvents(matchId);
 });
 
+/// Realtime stream of every match event for the LiveTickerBar (S74.1)
+/// AND the full Timeline (S74.4).
+///
+/// Merges the initial persisted timeline with new events that arrive
+/// via Supabase Realtime so the UI is always up to date without
+/// requiring a pull-to-refresh.
+final liveMatchEventsProvider =
+    StreamProvider.family.autoDispose<List<MatchEvent>, RivalaMatch>((ref, match) {
+  final repo = ref.watch(matchEventsRepositoryProvider);
+
+  // ignore: close_sinks - stream closed by autoDispose.
+  final controller = StreamController<List<MatchEvent>>();
+  final events = <MatchEvent>[];
+  final seenIds = <String>{};
+
+  void addEvents(List<MatchEvent> newEvents) {
+    var changed = false;
+    for (final e in newEvents) {
+      if (seenIds.add(e.id)) {
+        events.add(e);
+        changed = true;
+      }
+    }
+    if (changed) {
+      // Sort: newest first (standard for match timeline/ticker)
+      events.sort((a, b) {
+        final minuteCmp = b.minute.compareTo(a.minute);
+        if (minuteCmp != 0) return minuteCmp;
+        return b.id.compareTo(a.id); // Tie-breaker
+      });
+      controller.add(List.from(events));
+    }
+  }
+
+  // 1. Initial hydration
+  repo.getMatchEvents(match.id).then(addEvents);
+
+  // 2. Realtime subscription
+  final sub = repo.watchAllEvents(match).listen((event) {
+    addEvents([event]);
+  });
+
+  ref.onDispose(() {
+    sub.cancel();
+    controller.close();
+  });
+
+  return controller.stream;
+});
+
 /// Realtime stream of every match event for the LiveTickerBar (S74.1).
 /// autoDispose so leaving the match-detail screen tears down the
 /// Supabase channel — Realtime channels are a finite resource on the
@@ -153,4 +203,18 @@ final matchEventsProvider =
 final liveMatchEventsStreamProvider =
     StreamProvider.family.autoDispose<MatchEvent, RivalaMatch>((ref, match) {
   return ref.watch(matchEventsRepositoryProvider).watchAllEvents(match);
+});
+
+/// Consolidates static and live match events into a single provider.
+/// Uses static data as fallback while the live stream is connecting/hydrating.
+final matchEventsEffectiveProvider =
+    Provider.family.autoDispose<AsyncValue<List<MatchEvent>>, RivalaMatch>((ref, match) {
+  final live = ref.watch(liveMatchEventsProvider(match));
+  final base = ref.watch(matchEventsProvider(match.id));
+
+  return live.when(
+    data: AsyncValue.data,
+    loading: () => base,
+    error: (err, stack) => base,
+  );
 });

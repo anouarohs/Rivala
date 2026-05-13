@@ -68,7 +68,8 @@ CREATE TABLE predictions (
   status prediction_status DEFAULT 'pending',
   settled_at timestamptz,
   created_at timestamptz DEFAULT now(),
-  UNIQUE(user_id, match_id, pick_type)
+  UNIQUE(user_id, match_id, pick_type),
+  UNIQUE(id, created_at)
 );
 
 -- Coin transactions ledger (append-only)

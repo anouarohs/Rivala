@@ -128,6 +128,19 @@ class MatchStatsRepository {
       return MatchStats.mock(matchId);
     }
   }
+
+  /// Realtime stream of match stats. Useful for updating possession
+  /// and xG bars without a pull-to-refresh.
+  Stream<MatchStats> watchMatchStats(String matchId) {
+    return _client
+        .from('match_stats')
+        .stream(primaryKey: ['match_id'])
+        .eq('match_id', matchId)
+        .map((rows) {
+          if (rows.isEmpty) return MatchStats.mock(matchId);
+          return MatchStats.fromJson(rows.first);
+        });
+  }
 }
 
 final matchStatsRepositoryProvider = Provider<MatchStatsRepository>((ref) {
@@ -137,4 +150,23 @@ final matchStatsRepositoryProvider = Provider<MatchStatsRepository>((ref) {
 final matchStatsProvider =
     FutureProvider.family<MatchStats, String>((ref, matchId) {
   return ref.watch(matchStatsRepositoryProvider).getMatchStats(matchId);
+});
+
+final liveMatchStatsProvider =
+    StreamProvider.family.autoDispose<MatchStats, String>((ref, matchId) {
+  return ref.watch(matchStatsRepositoryProvider).watchMatchStats(matchId);
+});
+
+/// Consolidates static and live match stats into a single provider.
+/// Uses static data as fallback while the live stream is connecting.
+final matchStatsEffectiveProvider =
+    Provider.family.autoDispose<AsyncValue<MatchStats>, String>((ref, matchId) {
+  final live = ref.watch(liveMatchStatsProvider(matchId));
+  final base = ref.watch(matchStatsProvider(matchId));
+
+  return live.when(
+    data: AsyncValue.data,
+    loading: () => base,
+    error: (err, stack) => base,
+  );
 });

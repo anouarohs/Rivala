@@ -65,9 +65,6 @@ secret = ""
 redirect_uri = "http://localhost:54321/auth/v1/callback"
 
 
-[edge_functions]
-enabled = true
-
 [functions.submit-prediction]
 verify_jwt = true
 

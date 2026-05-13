@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS clubs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_clubs_country ON clubs(country_code);
-CREATE INDEX IF NOT EXISTS idx_clubs_external ON clubs(external_id) WHERE external_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_clubs_external ON clubs(external_id);
 
 ALTER TABLE clubs ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "clubs_select_public" ON clubs FOR SELECT USING (true);
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS leagues (
 );
 
 CREATE INDEX IF NOT EXISTS idx_leagues_country ON leagues(country_code);
-CREATE INDEX IF NOT EXISTS idx_leagues_external ON leagues(external_id) WHERE external_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_leagues_external ON leagues(external_id);
 CREATE INDEX IF NOT EXISTS idx_leagues_priority ON leagues(priority DESC) WHERE is_active = true;
 
 ALTER TABLE leagues ENABLE ROW LEVEL SECURITY;

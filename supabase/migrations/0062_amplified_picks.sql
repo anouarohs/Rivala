@@ -59,9 +59,7 @@ CREATE TABLE IF NOT EXISTS amplified_picks (
   coin_cost int NOT NULL CHECK (coin_cost > 0),
   started_at timestamptz NOT NULL DEFAULT now(),
   expires_at timestamptz NOT NULL,
-  is_active boolean GENERATED ALWAYS AS (
-    expires_at > now()
-  ) STORED,
+  is_active boolean NOT NULL DEFAULT true,
   push_eligible boolean NOT NULL DEFAULT false,
   push_sent_at timestamptz,
   impressions_count int NOT NULL DEFAULT 0,
@@ -75,7 +73,7 @@ CREATE TABLE IF NOT EXISTS amplified_picks (
 
 CREATE INDEX IF NOT EXISTS idx_amp_active_country
   ON amplified_picks(tipster_id, expires_at)
-  WHERE is_active;
+  WHERE is_active = true;
 
 CREATE INDEX IF NOT EXISTS idx_amp_tipster_recent
   ON amplified_picks(tipster_id, started_at DESC);

@@ -114,7 +114,7 @@ CREATE POLICY "qa_insert_self" ON quiz_answers FOR INSERT
 CREATE TABLE IF NOT EXISTS missions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   code text UNIQUE NOT NULL,
-  type text NOT NULL CHECK (type IN ('daily','weekly','seasonal','one_shot')),
+  type text NOT NULL CHECK (type IN ('daily','weekly','seasonal','one_shot','permanent','special','challenge')),
   name_fr text NOT NULL,
   name_ar text,
   name_en text,

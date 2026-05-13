@@ -2,7 +2,7 @@
 -- These enums may already exist from 0001; use IF NOT EXISTS pattern.
 
 DO $$ BEGIN
-  CREATE TYPE room_type AS ENUM ('permanent','match','event','dm');
+  CREATE TYPE room_type AS ENUM ('permanent','match','event','dm','general','country','regional','transverse','league');
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 DO $$ BEGIN

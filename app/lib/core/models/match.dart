@@ -34,18 +34,26 @@ class RivalaMatch {
   });
   factory RivalaMatch.fromJson(Map<String, dynamic> json) {
     final status = json['status'] as String? ?? 'scheduled';
+
+    // External ID fallback: external_id ?? api_football_id ?? ''
+    final rawExternal = json['external_id'] ?? json['api_football_id'];
+
+    // Home team name fallback: prefer localized, then base column
+    final homeFlat = json['home_team_name'] as String?;
+    final awayFlat = json['away_team_name'] as String?;
+
     return RivalaMatch(
       id: json['id'] as String,
-      externalId: (json['external_id'] ?? '').toString(),
+      externalId: (rawExternal ?? '').toString(),
       status: status,
       kickoffAt: DateTime.parse(json['kickoff_at'] as String),
       homeTeamNameAr: json['home_team_name_ar'] as String?,
       homeTeamNameFr: json['home_team_name_fr'] as String?,
-      homeTeamNameEn: json['home_team_name_en'] as String?,
+      homeTeamNameEn: json['home_team_name_en'] as String? ?? homeFlat,
       homeTeamId: (json['home_team_id'] as num?)?.toInt(),
       awayTeamNameAr: json['away_team_name_ar'] as String?,
       awayTeamNameFr: json['away_team_name_fr'] as String?,
-      awayTeamNameEn: json['away_team_name_en'] as String?,
+      awayTeamNameEn: json['away_team_name_en'] as String? ?? awayFlat,
       awayTeamId: (json['away_team_id'] as num?)?.toInt(),
       homeTeamLogo: json['home_team_logo'] as String?,
       awayTeamLogo: json['away_team_logo'] as String?,
@@ -53,6 +61,9 @@ class RivalaMatch {
       awayScore: (json['away_score'] as num?)?.toInt(),
       homeScoreHt: (json['home_score_ht'] as num?)?.toInt(),
       awayScoreHt: (json['away_score_ht'] as num?)?.toInt(),
+      // `minute` does NOT exist on `matches` in the canonical schema
+      // (it lives on match_events). We keep the field for in-memory
+      // live state propagation via copyWith, but never read it from DB.
       minute: (json['minute'] as num?)?.toInt(),
       venue: json['venue'] as String?,
       isLive: status == 'live',
@@ -100,12 +111,14 @@ class RivalaMatch {
   final Map<String, dynamic>? metadata;
 
   // Convenience Getters for UHD UI
+  // Prefer FR > EN > AR > empty (the locale-aware widget layer applies the
+  // actual active locale selection; these getters are a last-resort fallback).
   String get homeTeamName =>
-      homeTeamNameEn ?? homeTeamNameFr ?? homeTeamNameAr ?? 'Unknown';
+      homeTeamNameFr ?? homeTeamNameEn ?? homeTeamNameAr ?? 'Équipe A';
   String get awayTeamName =>
-      awayTeamNameEn ?? awayTeamNameFr ?? awayTeamNameAr ?? 'Unknown';
+      awayTeamNameFr ?? awayTeamNameEn ?? awayTeamNameAr ?? 'Équipe B';
   String get leagueName =>
-      leagueNameEn ?? leagueNameFr ?? leagueNameAr ?? 'Unknown';
+      leagueNameFr ?? leagueNameEn ?? leagueNameAr ?? 'Football';
 
   RivalaMatch copyWith({
     int? homeScore,
@@ -147,4 +160,3 @@ class RivalaMatch {
     );
   }
 }
-

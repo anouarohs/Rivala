@@ -2,6 +2,9 @@
 -- These rooms are never archived. Created once, always active.
 -- Scopes are stable string keys used by client to look up rooms.
 
+-- Unique index on scope (must exist before ON CONFLICT clause below)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_chat_rooms_scope_unique ON chat_rooms (scope);
+
 INSERT INTO chat_rooms (type, scope, name_fr, name_ar, name_en, is_active, is_archived, max_members)
 VALUES
 
@@ -43,10 +46,6 @@ VALUES
 ('transverse', 'lounge_tipsters', 'Lounge Tipsters',  'لاونج التيبسترز', 'Tipsters Lounge', true, false, 50000)
 
 ON CONFLICT (scope) DO NOTHING;
-
--- Unique index to prevent duplicate scopes
-CREATE UNIQUE INDEX IF NOT EXISTS idx_chat_rooms_scope_unique ON chat_rooms (scope)
-  WHERE scope IS NOT NULL;
 
 -- ─── REPLICA IDENTITY FULL for Realtime (section 10.6) ───────────────────
 ALTER TABLE chat_messages REPLICA IDENTITY FULL;

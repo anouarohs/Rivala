@@ -34,6 +34,6 @@ INSERT INTO leagues (external_id, name, country_code, priority, is_active) VALUE
 (235, 'Russian Premier League', 'RU', 70, true),
 (169, 'Scottish Premiership', 'GB', 68, true),
 (218, 'MLS', 'US', 72, true),
-(13, 'Liga MX', 'MX', 73, true),
+(2013, 'Liga MX', 'MX', 73, true),
 (71, 'Serie A Brasil', 'BR', 74, true)
 ON CONFLICT (external_id) DO NOTHING;

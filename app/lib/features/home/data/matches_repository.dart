@@ -32,6 +32,23 @@ class MatchesRepository {
     );
   }
 
+  /// Canonical column list — aligned with real Supabase schema (0001 + 0031 + 0032).
+  /// NOTE: No `minute` column exists on `matches` (minute lives on match_events).
+  /// NOTE: No `leagues!api_league_id` embed — league names are denormalized via
+  /// league_name_ar/fr/en + league_logo columns directly on matches.
+  static const String _matchColumns = '''
+    id, api_football_id, external_id, status, kickoff_at,
+    home_team_id, away_team_id,
+    home_team_name, away_team_name,
+    home_team_name_ar, home_team_name_fr, home_team_name_en,
+    away_team_name_ar, away_team_name_fr, away_team_name_en,
+    home_team_logo, away_team_logo,
+    home_score, away_score, home_score_ht, away_score_ht,
+    venue, is_featured, is_derby, api_league_id,
+    league_name_ar, league_name_fr, league_name_en, league_logo,
+    metadata
+  ''';
+
   /// Fixtures for today + next 2 days (home feed)
   Future<List<RivalaMatch>> getUpcomingFixtures() async {
     final now = DateTime.now().toUtc();
@@ -39,14 +56,7 @@ class MatchesRepository {
 
     final response = await _client
         .from('matches')
-        .select('''
-          id, external_id, status, kickoff_at,
-          home_team_id, away_team_id,
-          home_team_name, away_team_name, home_team_logo, away_team_logo,
-          home_score, away_score, minute,
-          is_featured, is_derby, api_league_id,
-          leagues!api_league_id(name, logo)
-        ''')
+        .select(_matchColumns)
         .gte('kickoff_at', now.toIso8601String())
         .lte('kickoff_at', threeDaysLater.toIso8601String())
         .neq('status', 'cancelled')
@@ -54,67 +64,34 @@ class MatchesRepository {
         .order('kickoff_at')
         .limit(50);
 
-    return (response as List<dynamic>).map((row) {
-      final map = row as Map<String, dynamic>;
-      // Flatten league join
-      final league = map['leagues'] as Map<String, dynamic>?;
-      return RivalaMatch.fromJson({
-        ...map,
-        'league_name': league?['name'],
-        'league_logo': league?['logo'],
-      });
-    }).toList();
+    return (response as List<dynamic>)
+        .map((row) => RivalaMatch.fromJson(row as Map<String, dynamic>))
+        .toList();
   }
 
   /// All currently live matches
   Future<List<RivalaMatch>> getLiveMatches() async {
     final response = await _client
         .from('matches')
-        .select('''
-          id, external_id, status, kickoff_at,
-          home_team_id, away_team_id,
-          home_team_name, away_team_name, home_team_logo, away_team_logo,
-          home_score, away_score, minute,
-          is_featured, is_derby, api_league_id,
-          leagues!api_league_id(name, logo)
-        ''')
+        .select(_matchColumns)
         .eq('status', 'live')
         .order('kickoff_at');
 
-    return (response as List<dynamic>).map((row) {
-      final map = row as Map<String, dynamic>;
-      final league = map['leagues'] as Map<String, dynamic>?;
-      return RivalaMatch.fromJson({
-        ...map,
-        'league_name': league?['name'],
-        'league_logo': league?['logo'],
-      });
-    }).toList();
+    return (response as List<dynamic>)
+        .map((row) => RivalaMatch.fromJson(row as Map<String, dynamic>))
+        .toList();
   }
 
   /// Single match by id
   Future<RivalaMatch?> getMatchById(String matchId) async {
     final response = await _client
         .from('matches')
-        .select('''
-          id, external_id, status, kickoff_at,
-          home_team_id, away_team_id,
-          home_team_name, away_team_name, home_team_logo, away_team_logo,
-          home_score, away_score, home_score_ht, away_score_ht, minute,
-          venue, is_featured, is_derby, api_league_id,
-          leagues!api_league_id(name, logo)
-        ''')
+        .select(_matchColumns)
         .eq('id', matchId)
         .maybeSingle();
 
     if (response == null) return null;
-    final league = response['leagues'] as Map<String, dynamic>?;
-    final responseMap = response;
-    return RivalaMatch.fromJson({
-      ...responseMap,
-      'league_name': league?['name'],
-      'league_logo': league?['logo'],
-    });
+    return RivalaMatch.fromJson(response);
   }
 
   /// Realtime stream for a single match (score updates)
@@ -153,12 +130,14 @@ final liveMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
   return ref.watch(matchesRepositoryProvider).getLiveMatches();
 });
 
-final matchByIdProvider = FutureProvider.family<RivalaMatch?, String>((ref, id) {
+final matchByIdProvider =
+    FutureProvider.family<RivalaMatch?, String>((ref, id) {
   return ref.watch(matchesRepositoryProvider).getMatchById(id);
 });
 
 /// Realtime stream provider for a single match
-final watchMatchProvider = StreamProvider.family<RivalaMatch, String>((ref, matchId) {
+final watchMatchProvider =
+    StreamProvider.family<RivalaMatch, String>((ref, matchId) {
   return ref.watch(matchesRepositoryProvider).watchMatch(matchId);
 });
 
@@ -167,20 +146,39 @@ final watchLiveMatchesProvider = StreamProvider<List<RivalaMatch>>((ref) {
   return ref.watch(matchesRepositoryProvider).watchLiveMatches();
 });
 
-final matchH2HProvider = FutureProvider.family<MatchH2H, String>((ref, matchId) {
+final matchH2HProvider =
+    FutureProvider.family<MatchH2H, String>((ref, matchId) {
   return ref.watch(matchesRepositoryProvider).getMatchH2H(matchId);
 });
 
-final matchCommentaryProvider = FutureProvider.family<List<MatchCommentary>, String>((ref, matchId) async {
+final matchCommentaryProvider =
+    FutureProvider.family<List<MatchCommentary>, String>((ref, matchId) async {
   // Simulate network latency
   await Future<void>.delayed(const Duration(milliseconds: 500));
-  
+
   return [
-    const MatchCommentary(minute: 45, text: "L'ambiance monte d'un cran dans l'Arène ! Le public pousse fort."),
-    const MatchCommentary(minute: 38, text: "Pression intense de l'équipe à domicile. La défense adverse tient bon.", isCritical: true),
-    const MatchCommentary(minute: 32, text: 'Le milieu de terrain est une véritable zone de guerre tactique.'),
-    const MatchCommentary(minute: 25, text: 'Double parade magistrale ! Le gardien est en feu ce soir.', isCritical: true),
-    const MatchCommentary(minute: 15, text: 'Premières escarmouches, le rythme est déjà très élevé.'),
+    const MatchCommentary(
+      minute: 45,
+      text: "L'ambiance monte d'un cran dans l'Arène ! Le public pousse fort.",
+    ),
+    const MatchCommentary(
+      minute: 38,
+      text:
+          "Pression intense de l'équipe à domicile. La défense adverse tient bon.",
+      isCritical: true,
+    ),
+    const MatchCommentary(
+      minute: 32,
+      text: 'Le milieu de terrain est une véritable zone de guerre tactique.',
+    ),
+    const MatchCommentary(
+      minute: 25,
+      text: 'Double parade magistrale ! Le gardien est en feu ce soir.',
+      isCritical: true,
+    ),
+    const MatchCommentary(
+      minute: 15,
+      text: 'Premières escarmouches, le rythme est déjà très élevé.',
+    ),
   ];
 });
-

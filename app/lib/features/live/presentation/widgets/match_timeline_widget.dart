@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/match_event.dart';
@@ -9,7 +10,28 @@ class MatchTimelineWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (events.isEmpty) return const SizedBox.shrink();
+    if (events.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40),
+          child: Column(
+            children: [
+              const Icon(Icons.history_toggle_off, color: AppColors.mutedForeground, size: 32),
+              const SizedBox(height: 12),
+              Text(
+                'match.timeline.empty'.tr(),
+                style: const TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontFamily: 'JetBrainsMono',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Stack(
       children: [
@@ -165,4 +187,3 @@ class _EventDetails extends StatelessWidget {
     );
   }
 }
-

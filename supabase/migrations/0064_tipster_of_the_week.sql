@@ -469,7 +469,7 @@ GRANT EXECUTE ON FUNCTION get_current_totw_week_v1()
 
 CREATE OR REPLACE FUNCTION get_totw_nominees_v1(p_week_id uuid)
 RETURNS TABLE (
-  position int,
+  "position" int,
   tipster_id uuid,
   tipster_username text,
   tipster_display_name text,
@@ -489,7 +489,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
   SELECT
-    n.position,
+    n.position AS "position",
     n.tipster_id,
     pr.username AS tipster_username,
     pr.display_name AS tipster_display_name,

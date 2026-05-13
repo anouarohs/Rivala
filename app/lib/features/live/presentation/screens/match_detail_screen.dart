@@ -270,6 +270,14 @@ class _MatchDetailBodyState extends ConsumerState<_MatchDetailBody>
             // Sits above the IA Analyst card so the social-proof
             // bars are visible before the AI commentary.
             SliverToBoxAdapter(child: PredictionVizRail(match: match)),
+            // S74.5 — IA Analyst Card. Moved here to provide expert
+            // context immediately after community sentiment.
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: IAAnalystCard(match: match),
+              ),
+            ),
             // S74.4 — Embedded chat preview. 3 latest messages + CTA
             // pill linking to the full match-room. Hidden when the
             // create-match-room EF hasn't fired yet.
@@ -491,14 +499,15 @@ class _MatchInfoSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final statsAsync = ref.watch(matchStatsEffectiveProvider(match.id));
+    final eventsAsync = ref.watch(matchEventsEffectiveProvider(match));
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IAAnalystCard(match: match),
-          const SizedBox(height: 32),
-
+          const SizedBox(height: 16),
           const _SectionTitle(title: 'HEAD TO HEAD'),
           const SizedBox(height: 16),
           ref.watch(matchH2HProvider(match.id)).when(
@@ -513,13 +522,13 @@ class _MatchInfoSection extends ConsumerWidget {
           
           const _SectionTitle(title: 'MATCH ANALYTICS'),
           const SizedBox(height: 16),
-          ref.watch(matchStatsProvider(match.id)).when(
+          statsAsync.when(
             data: (stats) => ArenaCard(
               padding: const EdgeInsets.all(24),
               child: ArenaStatsViz(stats: stats),
             ),
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-            error: (err, _) => Center(child: Text('Analytics Error: $err')),
+            error: (err, _) => const SizedBox.shrink(), // Fallback handled by provider
           ),
           const SizedBox(height: 32),
 
@@ -537,17 +546,16 @@ class _MatchInfoSection extends ConsumerWidget {
 
           const _SectionTitle(title: 'TIMELINE'),
           const SizedBox(height: 16),
-          // We assume matchEventsProvider is defined in matches_repository.dart or similar
-          // If not, it will be added subsequently.
-          ref.watch(matchEventsProvider(match.id)).when(
+          eventsAsync.when(
             data: (events) => ArenaCard(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: MatchTimelineWidget(events: events),
             ),
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-            error: (err, _) => Center(child: Text('Timeline Error: $err')),
+            error: (err, _) => const SizedBox.shrink(), // Fallback handled by provider
           ),
           const SizedBox(height: 32),
+
 
           if ((match.isLive || match.isFinished) && match.homeScoreHt != null) ...[
             _InfoCard(label: 'Half-Time Score', value: '${match.homeScoreHt} - ${match.awayScoreHt}'),

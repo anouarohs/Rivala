@@ -45,6 +45,7 @@ class NotificationService {
   /// repeatedly; no-op if Firebase is not configured. Returns the new
   /// status so callers can switch on it without a second read.
   Future<AuthorizationStatus> refreshAuthorizationStatus() async {
+    if (kIsWeb) return _lastStatus;
     if (Firebase.apps.isEmpty) return _lastStatus;
     try {
       final fcm = _fcm ??= FirebaseMessaging.instance;
@@ -57,6 +58,7 @@ class NotificationService {
   }
 
   Future<void> initialize() async {
+    if (kIsWeb) return;
     if (Firebase.apps.isEmpty) {
       debugPrint('FCM: Firebase is not configured; notifications disabled.');
       return;
@@ -108,6 +110,7 @@ class NotificationService {
   }
 
   Future<void> _updateToken() async {
+    if (kIsWeb) return;
     if (Firebase.apps.isEmpty) return;
 
     try {

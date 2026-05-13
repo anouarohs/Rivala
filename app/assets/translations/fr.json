@@ -133,7 +133,11 @@
     "tutorial_title": "Fais Ton Premier Prono",
     "tutorial_subtitle": "Choisis qui va gagner selon toi. Ca prend 10 secondes.",
     "tutorial_cta": "PRONOSTIQUER",
-    "tutorial_skip": "Plus tard"
+    "tutorial_skip": "Plus tard",
+    "first_win_title": "PREMIERE VICTOIRE !",
+    "first_win_subtitle": "Ton instinct est affute. L Arena recompense ceux qui osent.",
+    "first_win_coins": "COINS GAGNES",
+    "first_win_dismiss": "TOUCHE POUR CONTINUER"
   },
   "predict": {
     "title": "Fais ton Pick",

@@ -291,7 +291,11 @@
     "tutorial_title": "قم بأول توقع",
     "tutorial_subtitle": "اختر من سيفوز برأيك. يستغرق 10 ثوان فقط.",
     "tutorial_cta": "توقع الآن",
-    "tutorial_skip": "لاحقا"
+    "tutorial_skip": "لاحقا",
+    "first_win_title": "أول فوز!",
+    "first_win_subtitle": "حدسك حاد. الأرينا تكافئ من يجرؤ.",
+    "first_win_coins": "عملات مكتسبة",
+    "first_win_dismiss": "المس للمتابعة"
   },
   "tipsters": {
     "follow": {

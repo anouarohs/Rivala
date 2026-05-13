@@ -26,6 +26,10 @@ class AnalyticsEvents {
   static const onboardingClubSelected = 'onboarding.club_selected';
   static const onboardingUsernameSet = 'onboarding.username_set';
   static const onboardingCompleted = 'onboarding.completed';
+  static const onboardingWelcomeSeen = 'onboarding.welcome_seen';
+  static const onboardingTutorialSeen = 'onboarding.tutorial_seen';
+  static const onboardingTutorialSkipped = 'onboarding.tutorial_skipped';
+  static const onboardingFirstWinSeen = 'onboarding.first_win_seen';
 
   // ── Predictions ──────────────────────────────────────────────────────
   static const predictionSheetOpened = 'prediction.sheet_opened';
@@ -124,6 +128,8 @@ class AnalyticsEvents {
   static const notifPermissionGranted = 'notif.permission_granted';
   static const notifPermissionProvisional = 'notif.permission_provisional';
   static const notifTapped = 'notif.tapped';
+  static const pushTapped = 'push.tapped';
+  static const pushBannerShown = 'push.banner_shown';
 
   // ── Lifecycle ────────────────────────────────────────────────────────
   static const appSessionStarted = 'app.session_started';

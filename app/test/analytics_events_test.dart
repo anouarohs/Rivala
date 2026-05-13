@@ -92,12 +92,18 @@ void main() {
     AnalyticsEvents.notifPermissionGranted,
     AnalyticsEvents.notifPermissionProvisional,
     AnalyticsEvents.notifTapped,
+    AnalyticsEvents.pushTapped,
+    AnalyticsEvents.pushBannerShown,
     AnalyticsEvents.appSessionStarted,
     AnalyticsEvents.appForegrounded,
     AnalyticsEvents.appBackgrounded,
+    AnalyticsEvents.onboardingWelcomeSeen,
+    AnalyticsEvents.onboardingTutorialSeen,
+    AnalyticsEvents.onboardingTutorialSkipped,
+    AnalyticsEvents.onboardingFirstWinSeen,
   ];
 
-  test('all 84 event constants are unique', () {
+  test('all 90 event constants are unique', () {
     final unique = allConstants.toSet();
     expect(
       unique.length,
@@ -106,8 +112,8 @@ void main() {
     );
     expect(
       allConstants.length,
-      84,
-      reason: 'taxonomy size drifted — update migration 0069 in lockstep',
+      90,
+      reason: 'taxonomy size drifted — update migration CHECK in lockstep',
     );
   });
 
@@ -138,6 +144,7 @@ void main() {
       'mission',
       'iap',
       'notif',
+      'push',
       'app',
     };
     for (final name in allConstants) {

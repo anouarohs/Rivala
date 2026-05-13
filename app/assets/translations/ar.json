@@ -197,7 +197,10 @@
       "delta": "{delta} مقابل أمس",
       "top_users": "أفضل المشجعين في {country}",
       "empty": "لا توجد نقاط للدول بعد."
-    }
+    },
+    "empty_title": "الترتيب فارغ",
+    "empty_subtitle": "قم بتوقعات لتتسلق الترتيب.",
+    "empty_cta": "ابدأ التوقع"
   },
   "disclaimer": {
     "tokens": "الكوينز هي عملة افتراضية وليس لها قيمة مالية حقيقية.",
@@ -425,7 +428,9 @@
         "division_too_low": "ارتقِ إلى رتبة الكابتن لتتمكن من التصويت.",
         "unknown": "تعذّر إرسال صوتك. حاول مجددًا."
       }
-    }
+    },
+    "not_found_title": "تيبستر غير موجود",
+    "not_found_subtitle": "ربما تم تعطيل هذا الملف."
   },
   "stand": {
     "surge": {
@@ -449,7 +454,9 @@
     "streak": {
       "active": "🔥 سلسلة {n} أيام · +{bonus} كوين اليوم",
       "start": "ابدأ سلسلتك اليوم ← +25 كوين"
-    }
+    },
+    "empty_title": "لا مهام بعد",
+    "empty_subtitle": "مهام جديدة تصل يوميا. عد غدا!"
   },
   "quizzes": {
     "hero_title": "تحدي الاختبار اليومي",
@@ -835,5 +842,9 @@
     "welcome_back_body": "مباريات جديدة بانتظارك. عد إلى الأرينا.",
     "promo_title": "🎁 {title}",
     "promo_body": "{body}"
+  },
+  "marketplace": {
+    "history_empty_title": "لا مراكز مغلقة",
+    "history_empty_subtitle": "سيظهر سجل تداولك هنا."
   }
 }

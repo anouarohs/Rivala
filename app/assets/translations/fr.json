@@ -354,7 +354,9 @@
         "division_too_low": "Atteins la division Capitaine pour voter.",
         "unknown": "Vote impossible. Réessaie."
       }
-    }
+    },
+    "not_found_title": "Tipster introuvable",
+    "not_found_subtitle": "Ce profil a peut-etre ete desactive."
   },
   "stand": {
     "surge": {
@@ -434,7 +436,10 @@
       "delta": "{delta} vs hier",
       "top_users": "Top fans en {country}",
       "empty": "Aucun point pays pour le moment."
-    }
+    },
+    "empty_title": "Classement vide",
+    "empty_subtitle": "Fais des pronostics pour grimper.",
+    "empty_cta": "COMMENCER"
   },
   "missions": {
     "title": "Objectifs",
@@ -449,7 +454,9 @@
     "streak": {
       "active": "🔥 Série de {n} jours · +{bonus} coins aujourd'hui",
       "start": "Lance ta série aujourd'hui → +25 coins"
-    }
+    },
+    "empty_title": "Pas de missions",
+    "empty_subtitle": "De nouvelles missions arrivent chaque jour. Reviens demain !"
   },
   "wheel": {
     "title": "THE RIVAL WHEEL",
@@ -835,5 +842,9 @@
     "welcome_back_body": "De nouveaux matchs t'attendent. Reviens dans l'Arène.",
     "promo_title": "🎁 {title}",
     "promo_body": "{body}"
+  },
+  "marketplace": {
+    "history_empty_title": "Aucune position fermee",
+    "history_empty_subtitle": "Ton historique de trading apparaitra ici."
   }
 }

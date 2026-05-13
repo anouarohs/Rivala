@@ -16,6 +16,7 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/division_badge_widget.dart';
+import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
@@ -125,11 +126,12 @@ class _LeaderboardList extends ConsumerWidget {
     return asyncEntries.when(
       data: (entries) {
         if (entries.isEmpty) {
-          return Center(
-            child: Text(
-              'leaderboard.empty'.tr(),
-              style: const TextStyle(color: AppColors.mutedForeground),
-            ),
+          return EmptyStateWidget(
+            icon: Icons.leaderboard_rounded,
+            title: 'leaderboard.empty_title'.tr(),
+            subtitle: 'leaderboard.empty_subtitle'.tr(),
+            ctaLabel: 'leaderboard.empty_cta'.tr(),
+            onCta: () => context.go('/'),
           );
         }
 
@@ -435,7 +437,6 @@ class _LeaderboardTile extends StatelessWidget {
   }
 }
 
-
 class _ShimmerRow extends StatefulWidget {
   const _ShimmerRow();
   @override
@@ -475,21 +476,40 @@ class _ShimmerRowState extends State<_ShimmerRow>
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
             children: [
-              Container(width: 32, height: 16, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
+              Container(
+                  width: 32,
+                  height: 16,
+                  decoration: BoxDecoration(
+                      color: c, borderRadius: BorderRadius.circular(4))),
               const SizedBox(width: 12),
-              Container(width: 40, height: 40, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+              Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(height: 12, width: 120, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
+                    Container(
+                        height: 12,
+                        width: 120,
+                        decoration: BoxDecoration(
+                            color: c, borderRadius: BorderRadius.circular(4))),
                     const SizedBox(height: 6),
-                    Container(height: 10, width: 80, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
+                    Container(
+                        height: 10,
+                        width: 80,
+                        decoration: BoxDecoration(
+                            color: c, borderRadius: BorderRadius.circular(4))),
                   ],
                 ),
               ),
-              Container(width: 48, height: 20, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
+              Container(
+                  width: 48,
+                  height: 20,
+                  decoration: BoxDecoration(
+                      color: c, borderRadius: BorderRadius.circular(4))),
             ],
           ),
         );

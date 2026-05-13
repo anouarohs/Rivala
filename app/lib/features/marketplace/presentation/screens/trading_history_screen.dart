@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
 class TradingHistoryScreen extends ConsumerWidget {
   const TradingHistoryScreen({super.key});
@@ -20,25 +22,36 @@ class TradingHistoryScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         title: const Text(
           'TRADING HISTORY',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'SpaceGrotesk', letterSpacing: 2),
+          style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 16,
+              fontFamily: 'SpaceGrotesk',
+              letterSpacing: 2),
         ),
       ),
       body: historyAsync.when(
-        data: (history) => history.isEmpty 
-          ? const Center(child: Text('NO CLOSED POSITIONS YET', style: TextStyle(color: AppColors.mutedForeground, letterSpacing: 1)))
-          : ListView.builder(
-              padding: const EdgeInsets.all(24),
-              itemCount: history.length,
-              itemBuilder: (context, index) {
-                final trade = history[index];
-                return _TradeHistoryItem(trade: trade)
-                    .animate()
-                    .fadeIn(delay: (index * 50).ms)
-                    .slideY(begin: 0.1, end: 0);
-              },
-            ),
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.white))),
+        data: (history) => history.isEmpty
+            ? EmptyStateWidget(
+                icon: Icons.swap_horiz_rounded,
+                title: 'marketplace.history_empty_title'.tr(),
+                subtitle: 'marketplace.history_empty_subtitle'.tr(),
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.all(24),
+                itemCount: history.length,
+                itemBuilder: (context, index) {
+                  final trade = history[index];
+                  return _TradeHistoryItem(trade: trade)
+                      .animate()
+                      .fadeIn(delay: (index * 50).ms)
+                      .slideY(begin: 0.1, end: 0);
+                },
+              ),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: AppColors.primary)),
+        error: (err, _) => Center(
+            child: Text('Error: $err',
+                style: const TextStyle(color: Colors.white))),
       ),
     );
   }
@@ -51,13 +64,17 @@ class _TradeHistoryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final match = (trade['matches'] as Map<String, dynamic>?) ?? {};
-    final buyPrice = double.tryParse(trade['avg_buy_price']?.toString() ?? '0') ?? 0;
-    final sellPrice = double.tryParse(trade['closing_price']?.toString() ?? '0') ?? 0;
-    final shares = double.tryParse(trade['shares_count']?.toString() ?? '0') ?? 0;
-    
+    final buyPrice =
+        double.tryParse(trade['avg_buy_price']?.toString() ?? '0') ?? 0;
+    final sellPrice =
+        double.tryParse(trade['closing_price']?.toString() ?? '0') ?? 0;
+    final shares =
+        double.tryParse(trade['shares_count']?.toString() ?? '0') ?? 0;
+
     final pnl = (sellPrice - buyPrice) * shares;
     final isProfit = pnl >= 0;
-    final date = DateTime.tryParse(trade['closed_at']?.toString() ?? '') ?? DateTime.now();
+    final date = DateTime.tryParse(trade['closed_at']?.toString() ?? '') ??
+        DateTime.now();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -72,25 +89,39 @@ class _TradeHistoryItem extends StatelessWidget {
                   children: [
                     Text(
                       '${match['home_team_name'] ?? 'Unknown'} vs ${match['away_team_name'] ?? 'Unknown'}',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${trade['outcome']?.toString().toUpperCase() ?? 'N/A'} • ${DateFormat('dd MMM HH:mm').format(date)}',
-                      style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          color: AppColors.mutedForeground,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: (isProfit ? Colors.green : Colors.red).withValues(alpha: 0.1),
+                    color: (isProfit ? Colors.green : Colors.red)
+                        .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: (isProfit ? Colors.green : Colors.red).withValues(alpha: 0.3)),
+                    border: Border.all(
+                        color: (isProfit ? Colors.green : Colors.red)
+                            .withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     '${isProfit ? "+" : ""}${pnl.toStringAsFixed(0)} Ҝ',
-                    style: TextStyle(color: isProfit ? Colors.green : Colors.red, fontWeight: FontWeight.w900, fontSize: 12, fontFamily: 'JetBrainsMono'),
+                    style: TextStyle(
+                        color: isProfit ? Colors.green : Colors.red,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                        fontFamily: 'JetBrainsMono'),
                   ),
                 ),
               ],
@@ -101,7 +132,8 @@ class _TradeHistoryItem extends StatelessWidget {
               children: [
                 _HistoryStat(label: 'SHARES', value: shares.toStringAsFixed(1)),
                 _HistoryStat(label: 'BUY', value: buyPrice.toStringAsFixed(1)),
-                _HistoryStat(label: 'SELL', value: sellPrice.toStringAsFixed(1)),
+                _HistoryStat(
+                    label: 'SELL', value: sellPrice.toStringAsFixed(1)),
               ],
             ),
           ],
@@ -119,10 +151,16 @@ class _HistoryStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8)),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold, fontFamily: 'JetBrainsMono')),
+        Text(label,
+            style:
+                const TextStyle(color: AppColors.mutedForeground, fontSize: 8)),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'JetBrainsMono')),
       ],
     );
   }
 }
-

@@ -350,7 +350,9 @@
         "division_too_low": "Reach Captain division to unlock voting.",
         "unknown": "Couldn't send your vote. Please retry."
       }
-    }
+    },
+    "not_found_title": "Tipster not found",
+    "not_found_subtitle": "This profile may have been deactivated."
   },
   "stand": {
     "surge": {
@@ -430,7 +432,10 @@
       "delta": "{delta} vs yesterday",
       "top_users": "Top fans in {country}",
       "empty": "No country points yet."
-    }
+    },
+    "empty_title": "Leaderboard is empty",
+    "empty_subtitle": "Make predictions to climb the ranks.",
+    "empty_cta": "START PREDICTING"
   },
   "missions": {
     "title": "Missions",
@@ -445,7 +450,9 @@
     "streak": {
       "active": "🔥 {n}-day streak · +{bonus} coins today",
       "start": "Start your streak today â†’ +25 coins"
-    }
+    },
+    "empty_title": "No missions yet",
+    "empty_subtitle": "New missions drop daily. Come back tomorrow!"
   },
   "wheel": {
     "title": "RIVAL WHEEL",
@@ -835,5 +842,9 @@
     "welcome_back_body": "New matches are waiting. Come back to the Arena.",
     "promo_title": "🎁 {title}",
     "promo_body": "{body}"
+  },
+  "marketplace": {
+    "history_empty_title": "No closed positions",
+    "history_empty_subtitle": "Your trading history will appear here."
   }
 }

@@ -129,7 +129,11 @@
     "welcome_title": "Bienvenue dans lArena, {0} !",
     "welcome_subtitle": "Ton aventure de pronostics football commence maintenant. Fais ton premier pick et prouve ton instinct.",
     "welcome_coins_label": "Coins de bienvenue",
-    "welcome_cta": "TOUCHE POUR COMMENCER"
+    "welcome_cta": "TOUCHE POUR COMMENCER",
+    "tutorial_title": "Fais Ton Premier Prono",
+    "tutorial_subtitle": "Choisis qui va gagner selon toi. Ca prend 10 secondes.",
+    "tutorial_cta": "PRONOSTIQUER",
+    "tutorial_skip": "Plus tard"
   },
   "predict": {
     "title": "Fais ton Pick",

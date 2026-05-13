@@ -36,6 +36,7 @@ import 'package:rivala/features/onboarding/presentation/screens/onboarding_club_
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_country_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_language_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_username_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/tutorial_pick_screen.dart';
 import 'package:rivala/features/onboarding/presentation/widgets/welcome_celebration_overlay.dart';
 import 'package:rivala/features/profile/data/economy_repository.dart';
 import 'package:rivala/features/profile/presentation/screens/avatar_shop_screen.dart';
@@ -178,6 +179,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'username',
             builder: (context, state) => const OnboardingUsernameScreen(),
+          ),
+          GoRoute(
+            path: 'tutorial',
+            builder: (context, state) => const TutorialPickScreen(),
           ),
         ],
       ),

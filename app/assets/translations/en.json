@@ -129,7 +129,11 @@
     "welcome_title": "Welcome to the Arena, {0}!",
     "welcome_subtitle": "Your football prediction journey starts now. Make your first pick and prove your instinct.",
     "welcome_coins_label": "Welcome bonus coins",
-    "welcome_cta": "TAP ANYWHERE TO START"
+    "welcome_cta": "TAP ANYWHERE TO START",
+    "tutorial_title": "Make Your First Pick",
+    "tutorial_subtitle": "Choose who you think will win. It only takes 10 seconds.",
+    "tutorial_cta": "PREDICT NOW",
+    "tutorial_skip": "Maybe later"
   },
   "predict": {
     "title": "Make Your Pick",

@@ -284,7 +284,11 @@
     "welcome_title": "مرحبا في الأرينا {0}!",
     "welcome_subtitle": "رحلتك في توقعات كرة القدم تبدأ الآن. قم بأول توقع وأثبت حدسك.",
     "welcome_coins_label": "عملات الترحيب",
-    "welcome_cta": "المس في أي مكان للبدء"
+    "welcome_cta": "المس في أي مكان للبدء",
+    "tutorial_title": "قم بأول توقع",
+    "tutorial_subtitle": "اختر من سيفوز برأيك. يستغرق 10 ثوان فقط.",
+    "tutorial_cta": "توقع الآن",
+    "tutorial_skip": "لاحقا"
   },
   "tipsters": {
     "follow": {

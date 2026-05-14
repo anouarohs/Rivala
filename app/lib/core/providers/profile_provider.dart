@@ -13,3 +13,16 @@ final currentUserProfileProvider = StreamProvider<Map<String, dynamic>?>((ref) {
       .map((rows) => rows.isEmpty ? null : rows.first);
 });
 
+/// S80.4: Whether the current user has an active premium subscription.
+/// Returns true if profiles.premium_until > now().
+final isPremiumProvider = Provider<bool>((ref) {
+  final profile = ref.watch(currentUserProfileProvider).valueOrNull;
+  if (profile == null) return false;
+  final premiumUntil = profile['premium_until'] as String?;
+  if (premiumUntil == null) return false;
+  try {
+    return DateTime.parse(premiumUntil).isAfter(DateTime.now());
+  } on FormatException {
+    return false;
+  }
+});

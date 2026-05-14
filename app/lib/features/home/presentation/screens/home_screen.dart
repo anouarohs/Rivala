@@ -23,6 +23,7 @@ import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
 import 'package:rivala/features/home/presentation/widgets/featured_picks_rail.dart';
 import 'package:rivala/features/home/presentation/widgets/featured_match_hero_card.dart';
 import 'package:rivala/features/home/presentation/widgets/active_predictions_rail.dart';
+import 'package:rivala/features/home/presentation/widgets/underdog_banner.dart';
 import 'package:rivala/features/home/presentation/widgets/match_card.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
@@ -342,6 +343,7 @@ class HomeScreen extends ConsumerWidget {
                 );
               },
             ),
+            const SliverToBoxAdapter(child: UnderdogBanner()),
             const SliverToBoxAdapter(child: _TopTipsterBar()),
             const SliverToBoxAdapter(child: FeaturedPicksRail()),
             const SliverToBoxAdapter(child: _ActiveRoomsRow()),

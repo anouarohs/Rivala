@@ -86,6 +86,7 @@ flutter/
 # Design exploration & raw mockups (NOT runtime assets — those live in app/assets/)
 stitch/
 design/
+claude_design_v11/
 *.zip
 *.psd
 *.ai

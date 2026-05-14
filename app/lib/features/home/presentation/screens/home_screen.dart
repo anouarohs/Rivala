@@ -931,8 +931,9 @@ class _TopTipsterBar extends ConsumerWidget {
                 }
               }
 
+              // S80.5: Enforce 30% max sponsored ratio (1 sponsored : 3 organic)
               final visibleTipsters =
-                  tipsters.take(sponsoredStand == null ? 3 : 2).toList();
+                  tipsters.take(sponsoredStand == null ? 4 : 3).toList();
               final itemCount =
                   visibleTipsters.length + (sponsoredStand == null ? 0 : 1);
 

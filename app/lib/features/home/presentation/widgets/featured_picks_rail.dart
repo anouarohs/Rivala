@@ -33,8 +33,7 @@ class FeaturedPicksRail extends ConsumerStatefulWidget {
   final int limit;
 
   @override
-  ConsumerState<FeaturedPicksRail> createState() =>
-      _FeaturedPicksRailState();
+  ConsumerState<FeaturedPicksRail> createState() => _FeaturedPicksRailState();
 }
 
 class _FeaturedPicksRailState extends ConsumerState<FeaturedPicksRail> {
@@ -51,6 +50,15 @@ class _FeaturedPicksRailState extends ConsumerState<FeaturedPicksRail> {
     return picksAsync.when(
       data: (picks) {
         if (picks.isEmpty) return const SizedBox.shrink();
+
+        // S80.5: Enforce sponsored ratio cap (max 30% of visible rail).
+        // If we have more amplified picks than the cap allows,
+        // truncate to maintain trust (§7 brainstorm: 1:3 ratio).
+        final maxSponsored = (widget.limit * 0.3).ceil();
+        final displayPicks = picks.length > maxSponsored
+            ? picks.sublist(0, maxSponsored)
+            : picks;
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -76,12 +84,11 @@ class _FeaturedPicksRailState extends ConsumerState<FeaturedPicksRail> {
               height: 132,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding:
-                    const EdgeInsetsDirectional.symmetric(horizontal: 16),
-                itemCount: picks.length,
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+                itemCount: displayPicks.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
                 itemBuilder: (context, i) {
-                  final pick = picks[i];
+                  final pick = displayPicks[i];
                   return _FeaturedPickCard(
                     pick: pick,
                     onVisible: _trackImpression,
@@ -253,9 +260,7 @@ class _FeaturedPickCard extends StatelessWidget {
                           },
                         ),
                         style: TextStyle(
-                          color: pick.isExpiringSoon
-                              ? AppColors.loss
-                              : accent,
+                          color: pick.isExpiringSoon ? AppColors.loss : accent,
                           fontWeight: FontWeight.w800,
                           fontSize: 10,
                           fontFamily: 'JetBrainsMono',
@@ -290,7 +295,8 @@ class _Avatar extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
-      child: const Icon(Icons.person, size: 16, color: AppColors.mutedForeground),
+      child:
+          const Icon(Icons.person, size: 16, color: AppColors.mutedForeground),
     );
     if (url == null || url!.isEmpty) return fallback;
     return ClipOval(

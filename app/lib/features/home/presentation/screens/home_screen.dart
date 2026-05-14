@@ -1670,11 +1670,11 @@ class _MiniGameBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: _MiniGameTile(
-              icon: Icons.psychology_rounded,
-              title: 'quizzes.hero_title'.tr(),
-              subtitle: 'quizzes.hero_subtitle'.tr(),
+              icon: Icons.style_rounded,
+              title: 'SCRATCH',
+              subtitle: 'Gratte & gagne',
               color: AppColors.warning,
-              onTap: () => context.push('/missions/quiz'),
+              onTap: () => context.push('/missions/scratch'),
             ),
           ),
         ],

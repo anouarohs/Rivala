@@ -48,6 +48,7 @@ import 'package:rivala/features/profile/presentation/screens/profile_screen.dart
 import 'package:rivala/features/profile/presentation/screens/settings_screen.dart';
 import 'package:rivala/features/store/presentation/screens/store_screen.dart';
 import 'package:rivala/features/tipsters/presentation/screens/tipster_profile_screen.dart';
+import 'package:rivala/features/tipsters/presentation/screens/tipster_dashboard_screen.dart';
 import 'package:rivala/features/tipsters/presentation/screens/tipsters_screen.dart';
 import 'package:rivala/features/tipsters/presentation/screens/totw_vote_screen.dart';
 import 'package:rivala/features/wallet/presentation/screens/wallet_screen.dart';
@@ -228,6 +229,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       final id = state.pathParameters['id']!;
                       return TipsterProfileScreen(userId: id);
                     },
+                  ),
+                  GoRoute(
+                    path: 'dashboard',
+                    builder: (context, state) => const TipsterDashboardScreen(),
                   ),
                 ],
               ),

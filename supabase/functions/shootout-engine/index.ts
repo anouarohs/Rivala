@@ -56,6 +56,7 @@ Deno.serve(async (req: Request) => {
 
     const paidCost = parseInt(getFlag("shootout_paid_cost", "50"));
     const goalReward = parseInt(getFlag("shootout_goal_reward", "75"));
+    const freeCapPerDay = parseInt(getFlag("shootout_free_cap_per_day", "3"));
 
     // ── 2. Check/Reset Stats ──
     const { data: stats, error: statsErr } = await admin.rpc(
@@ -65,11 +66,14 @@ Deno.serve(async (req: Request) => {
     if (statsErr || !stats)
       return errorCodeResponse("SHOOTOUT_STATS_ERROR", 500);
 
+    // S80.0: enforce feature-flag cap (may be lower than DB reset value)
+    const effectiveFreeShots = Math.min(stats.free_shots_today, freeCapPerDay);
+
     let isPaid = false;
     let currentBalance = 0;
 
     // ── 3. Deduct Coins if needed ──
-    if (stats.free_shots_today <= 0) {
+    if (effectiveFreeShots <= 0) {
       const { data: profile } = await admin
         .from("profiles")
         .select("coins_balance")
@@ -176,7 +180,7 @@ Deno.serve(async (req: Request) => {
       gk_zone,
       coins_won: coinsWon,
       is_paid: isPaid,
-      remaining_free: isPaid ? 0 : stats.free_shots_today - 1,
+      remaining_free: isPaid ? 0 : effectiveFreeShots - 1,
     });
   } catch (err) {
     console.error("[shootout-engine] Error:", err);

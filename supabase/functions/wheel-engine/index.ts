@@ -91,54 +91,40 @@ Deno.serve(async (req: Request) => {
         .eq("user_id", user.id);
     }
 
-    // ── 3. Calculate Weighted Prize ──
-    // 8 Segments logic:
-    // 0: Small Coins (50) - 30%
-    // 1: Medium Coins (100) - 20%
-    // 2: XP Boost (2x 1h) - 15%
-    // 3: Energy Refill - 15%
-    // 4: Large Coins (250) - 10%
-    // 5: Mystery Item - 7%
-    // 6: Mega Coins (500) - 2%
-    // 7: JACKPOT (1000) - 1%
+    // ── 3. Calculate Weighted Prize (flag-driven, S80.0 rebalance) ──
+    // Reads wheel_probability_table from feature_flags if available,
+    // otherwise falls back to default distribution.
+    // Rebalanced EV: ~150 coins (down from ~400) to support +200/day target.
+    const probTableRaw = getFlag("wheel_probability_table", "");
+    let segments: Array<{ pct: number; type: string; value: number }>;
+
+    if (probTableRaw) {
+      try {
+        const parsed = JSON.parse(probTableRaw);
+        segments = Object.keys(parsed)
+          .sort()
+          .map((k) => parsed[k]);
+      } catch {
+        segments = _defaultSegments();
+      }
+    } else {
+      segments = _defaultSegments();
+    }
 
     const rng = Math.random() * 100;
     let segmentIndex = 0;
     let prizeType = "coins";
-    let prizeValue = 50;
+    let prizeValue = 25;
+    let cumulative = 0;
 
-    if (rng < 1) {
-      segmentIndex = 7;
-      prizeType = "jackpot";
-      prizeValue = jackpotValue;
-    } else if (rng < 3) {
-      segmentIndex = 6;
-      prizeType = "coins";
-      prizeValue = 500;
-    } else if (rng < 10) {
-      segmentIndex = 5;
-      prizeType = "item";
-      prizeValue = 1;
-    } else if (rng < 20) {
-      segmentIndex = 4;
-      prizeType = "coins";
-      prizeValue = 250;
-    } else if (rng < 35) {
-      segmentIndex = 3;
-      prizeType = "energy";
-      prizeValue = 100;
-    } else if (rng < 50) {
-      segmentIndex = 2;
-      prizeType = "xp_boost";
-      prizeValue = 1;
-    } else if (rng < 70) {
-      segmentIndex = 1;
-      prizeType = "coins";
-      prizeValue = 100;
-    } else {
-      segmentIndex = 0;
-      prizeType = "coins";
-      prizeValue = 50;
+    for (let i = 0; i < segments.length; i++) {
+      cumulative += segments[i].pct;
+      if (rng < cumulative) {
+        segmentIndex = i;
+        prizeType = segments[i].type;
+        prizeValue = segments[i].value;
+        break;
+      }
     }
 
     // ── 4. Process Prize ──
@@ -202,3 +188,17 @@ Deno.serve(async (req: Request) => {
     return errorCodeResponse("WHEEL_INTERNAL_ERROR", 500);
   }
 });
+
+// ── Default segments (fallback if feature flag not set) ──
+function _defaultSegments() {
+  return [
+    { pct: 40, type: "coins", value: 25 },
+    { pct: 25, type: "coins", value: 50 },
+    { pct: 15, type: "xp_boost", value: 1 },
+    { pct: 10, type: "energy", value: 1 },
+    { pct: 5, type: "coins", value: 100 },
+    { pct: 3, type: "coins", value: 250 },
+    { pct: 1.5, type: "coins", value: 500 },
+    { pct: 0.5, type: "jackpot", value: 2000 },
+  ];
+}

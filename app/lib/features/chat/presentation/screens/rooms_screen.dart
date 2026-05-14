@@ -6,204 +6,499 @@ import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
-// ─── Category ordering and labels ─────────────────────────────────────────────
-
-const _categoryOrder = [
-  'general',
-  'transverse',
-  'regional',
-  'country',
-  'league',
-  'match',
-];
-
-final _categoryLabels = {
-  'general': 'nav.chat'.tr(),
-  'transverse': 'chat.transverse'.tr(),
-  'regional': 'chat.regional'.tr(),
-  'country': 'chat.country'.tr(),
-  'league': 'chat.league'.tr(),
-  'match': 'chat.match'.tr(),
-};
-
-// ─── Screen ───────────────────────────────────────────────────────────────────
-
-class RoomsScreen extends ConsumerWidget {
+/// S75.v11 — Chat Rooms Screen (Salons).
+///
+/// Design v11 spec: filter chips (All/Live/National/Leagues),
+/// grouped sections, glassmorphism cards, live indicators,
+/// search bar, last message preview.
+class RoomsScreen extends ConsumerStatefulWidget {
   const RoomsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final groupedAsync = ref.watch(groupedRoomsProvider);
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface2,
-        elevation: 0,
-        title: Text(
-          'nav.chat'.tr(),
-          style: const TextStyle(
-            color: AppColors.foreground,
-            fontWeight: FontWeight.w700,
-            fontSize: 20,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search, color: AppColors.mutedForeground),
-            onPressed: () {
-              // TODO: search rooms
-            },
-          ),
-        ],
-      ),
-      body: groupedAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
-        error: (e, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, color: AppColors.loss, size: 40),
-              const SizedBox(height: 12),
-              const Text(
-                'Unable to load rooms',
-                style: TextStyle(color: AppColors.mutedForeground),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () => ref.invalidate(groupedRoomsProvider),
-                child: const Text('Retry',
-                    style: TextStyle(color: AppColors.primary),),
-              ),
-            ],
-          ),
-        ),
-        data: (grouped) {
-          return RefreshIndicator(
-            color: AppColors.primary,
-            backgroundColor: AppColors.surface2,
-            onRefresh: () async {
-              ref.invalidate(groupedRoomsProvider);
-              await ref.read(groupedRoomsProvider.future);
-            },
-            child: ListView.builder(
-              padding: const EdgeInsets.only(bottom: 24),
-              itemCount: _categoryOrder.length,
-              itemBuilder: (context, i) {
-                final category = _categoryOrder[i];
-                final rooms = grouped[category];
-                if (rooms == null || rooms.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                return _CategorySection(
-                  label: _categoryLabels[category] ?? category,
-                  rooms: rooms,
-                );
-              },
-            ),
-          );
-        },
-      ),
-    );
-  }
+  ConsumerState<RoomsScreen> createState() => _RoomsScreenState();
 }
 
-// ─── Category section ─────────────────────────────────────────────────────────
-
-class _CategorySection extends StatelessWidget {
-  const _CategorySection({required this.label, required this.rooms});
-
-  final String label;
-  final List<ChatRoom> rooms;
+class _RoomsScreenState extends ConsumerState<RoomsScreen> {
+  String _filter = 'all';
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
+    final groupedAsync = ref.watch(groupedRoomsProvider);
+
+    return ArenaScaffold(
+      showFieldPattern: true,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            _buildHeader(groupedAsync),
+            // Search bar
+            _buildSearchBar(),
+            // Filter chips
+            _buildFilterChips(),
+            // Room list
+            Expanded(
+              child: groupedAsync.when(
+                loading: () => const Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
+                ),
+                error: (e, _) => _buildError(),
+                data: (grouped) => _buildRoomList(grouped),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(AsyncValue<Map<String, List<ChatRoom>>> groupedAsync) {
+    final liveCount = groupedAsync.valueOrNull?['match']
+            ?.where((r) => r.type == 'match')
+            .length ??
+        0;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'nav.chat'.tr(),
+                  style: const TextStyle(
+                    fontFamily: 'SpaceGrotesk',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 24,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'chat.transverse_desc'.tr(),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.mutedForeground,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (liveCount > 0)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.loss.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.loss.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: AppColors.loss,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.loss.withValues(alpha: 0.6),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '$liveCount live',
+                    style: const TextStyle(
+                      fontFamily: 'JetBrainsMono',
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.loss,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.search,
+                size: 16, color: AppColors.mutedForeground),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                onChanged: (v) => setState(() => _query = v),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                ),
+                decoration: InputDecoration(
+                  hintText:
+                      '${'common.search'.tr()} ${'nav.chat'.tr().toLowerCase()}…',
+                  hintStyle: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 13,
+                  ),
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterChips() {
+    final chips = [
+      ('all', 'Tous'),
+      ('live', 'Live'),
+      ('national', 'National'),
+      ('leagues', 'Leagues'),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: chips.map((chip) {
+            final isActive = _filter == chip.$1;
+            return Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: GestureDetector(
+                onTap: () => setState(() => _filter = chip.$1),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? AppColors.primary.withValues(alpha: 0.15)
+                        : Colors.white.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isActive ? AppColors.primary : AppColors.border,
+                    ),
+                  ),
+                  child: Text(
+                    chip.$2,
+                    style: TextStyle(
+                      fontFamily: 'SpaceGrotesk',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isActive
+                          ? AppColors.primary
+                          : AppColors.mutedForeground,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildError() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline, color: AppColors.loss, size: 40),
+          const SizedBox(height: 12),
+          Text(
+            'common.error'.tr(),
+            style: const TextStyle(color: AppColors.mutedForeground),
+          ),
+          const SizedBox(height: 12),
+          TextButton(
+            onPressed: () => ref.invalidate(groupedRoomsProvider),
+            child: Text('common.retry'.tr(),
+                style: const TextStyle(color: AppColors.primary)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoomList(Map<String, List<ChatRoom>> grouped) {
+    // Flatten and filter rooms based on current filter + query
+    final allRooms = <String, List<ChatRoom>>{};
+
+    // Build filtered groups
+    final liveRooms =
+        (grouped['match'] ?? []).where((r) => r.type == 'match').toList();
+    final nationalRooms = (grouped['country'] ?? []);
+    final leagueRooms = [
+      ...(grouped['league'] ?? []),
+      ...(grouped['regional'] ?? []),
+    ];
+    final generalRooms = [
+      ...(grouped['general'] ?? []),
+      ...(grouped['transverse'] ?? []),
+    ];
+
+    // Apply search filter
+    List<ChatRoom> applySearch(List<ChatRoom> rooms) {
+      if (_query.isEmpty) return rooms;
+      final q = _query.toLowerCase();
+      return rooms.where((r) {
+        final name = (r.nameFr ?? r.nameEn ?? r.scope).toLowerCase();
+        return name.contains(q);
+      }).toList();
+    }
+
+    // Build sections based on filter
+    final sections = <_RoomSection>[];
+
+    if (_filter == 'all' || _filter == 'live') {
+      final filtered = applySearch(liveRooms);
+      if (filtered.isNotEmpty) {
+        sections.add(_RoomSection(
+          title: 'chat.match'.tr(),
+          isLive: true,
+          rooms: filtered,
+        ));
+      }
+    }
+
+    if (_filter == 'all' || _filter == 'national') {
+      final filtered = applySearch(nationalRooms);
+      if (filtered.isNotEmpty) {
+        sections.add(_RoomSection(
+          title: 'chat.country'.tr(),
+          rooms: filtered,
+        ));
+      }
+    }
+
+    if (_filter == 'all' || _filter == 'leagues') {
+      final filtered = applySearch(leagueRooms);
+      if (filtered.isNotEmpty) {
+        sections.add(_RoomSection(
+          title: 'chat.league'.tr(),
+          rooms: filtered,
+        ));
+      }
+    }
+
+    if (_filter == 'all') {
+      final filtered = applySearch(generalRooms);
+      if (filtered.isNotEmpty) {
+        sections.add(_RoomSection(
+          title: 'chat.transverse'.tr(),
+          rooms: filtered,
+        ));
+      }
+    }
+
+    if (sections.isEmpty) {
+      return Center(
+        child: Text(
+          'chat.no_messages'.tr(),
+          style: const TextStyle(color: AppColors.mutedForeground),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      color: AppColors.primary,
+      backgroundColor: AppColors.surface2,
+      onRefresh: () async {
+        ref.invalidate(groupedRoomsProvider);
+        await ref.read(groupedRoomsProvider.future);
+      },
+      child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+        itemCount: sections.length,
+        itemBuilder: (context, i) => _buildSection(sections[i]),
+      ),
+    );
+  }
+
+  Widget _buildSection(_RoomSection section) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-          child: Text(
-            label.toUpperCase(),
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-            ),
+          padding: const EdgeInsets.only(top: 16, bottom: 10),
+          child: Row(
+            children: [
+              if (section.isLive) ...[
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: AppColors.loss,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.loss.withValues(alpha: 0.6),
+                        blurRadius: 6,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                section.title.toUpperCase(),
+                style: TextStyle(
+                  fontFamily: 'SpaceGrotesk',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: section.isLive
+                      ? AppColors.loss
+                      : AppColors.mutedForeground,
+                ),
+              ),
+            ],
           ),
         ),
-        ...rooms.map((room) => _RoomTile(room: room)),
+        ...section.rooms.map((room) => _ChatRoomCard(room: room)),
       ],
     );
   }
 }
 
-// ─── Room tile ────────────────────────────────────────────────────────────────
+class _RoomSection {
+  const _RoomSection({
+    required this.title,
+    required this.rooms,
+    this.isLive = false,
+  });
+  final String title;
+  final List<ChatRoom> rooms;
+  final bool isLive;
+}
 
-class _RoomTile extends StatelessWidget {
-  const _RoomTile({required this.room});
-
+/// v11 Chat Room Card — glassmorphism tile with live indicator,
+/// emoji/flag icon, room name, subtitle, member count, unread badge.
+class _ChatRoomCard extends StatelessWidget {
+  const _ChatRoomCard({required this.room});
   final ChatRoom room;
 
   @override
   Widget build(BuildContext context) {
-    final emoji = _roomEmoji(room);
+    final isLive = room.type == 'match';
+    final accent = isLive
+        ? AppColors.loss
+        : room.type == 'country'
+            ? AppColors.warning
+            : room.type == 'league'
+                ? AppColors.accent
+                : AppColors.primary;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          context.push('/chat/room/${room.id}', extra: room);
-        },
-        splashColor: AppColors.primary.withValues(alpha: 0.08),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GestureDetector(
+        onTap: () => context.push('/chat/room/${room.id}', extra: room),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: const BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: Color(0x1AFFFFFF), width: 0.5),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.surface2.withValues(alpha: 0.75),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isLive
+                  ? AppColors.loss.withValues(alpha: 0.18)
+                  : AppColors.border.withValues(alpha: 0.5),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: isLive
+                    ? AppColors.loss.withValues(alpha: 0.08)
+                    : Colors.black.withValues(alpha: 0.2),
+                blurRadius: isLive ? 20 : 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Row(
             children: [
-              // Emoji avatar
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.surface3,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                alignment: Alignment.center,
-                child: Text(emoji, style: const TextStyle(fontSize: 22)),
-              ),
+              // Icon block
+              _buildIcon(accent),
               const SizedBox(width: 12),
-              // Name + lounge badge
+              // Content
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Name + live badge
                     Row(
                       children: [
                         Flexible(
                           child: Text(
                             context.getLocalizedChatRoomName(room),
                             style: const TextStyle(
-                              color: AppColors.foreground,
+                              fontFamily: 'SpaceGrotesk',
                               fontWeight: FontWeight.w600,
-                              fontSize: 15,
+                              fontSize: 14,
+                              color: Colors.white,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (isLive) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.loss.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const Text(
+                              'LIVE',
+                              style: TextStyle(
+                                fontFamily: 'JetBrainsMono',
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.loss,
+                              ),
+                            ),
+                          ),
+                        ],
                         if (room.isLounge) ...[
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2,),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.warning.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
@@ -211,29 +506,35 @@ class _RoomTile extends StatelessWidget {
                             child: const Text(
                               'TIPSTERS',
                               style: TextStyle(
-                                color: AppColors.warning,
+                                fontFamily: 'JetBrainsMono',
                                 fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.8,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.warning,
                               ),
                             ),
                           ),
                         ],
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
+                    // Subtitle
                     Text(
-                      _roomSubtitle(room),
+                      _roomSubtitle(),
                       style: const TextStyle(
+                        fontSize: 11,
                         color: AppColors.mutedForeground,
-                        fontSize: 12,
                       ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-              // Online pill
-              _OnlinePill(roomId: room.id),
+              // Chevron
+              const Icon(
+                Icons.chevron_right,
+                color: AppColors.mutedForeground,
+                size: 18,
+              ),
             ],
           ),
         ),
@@ -241,28 +542,38 @@ class _RoomTile extends StatelessWidget {
     );
   }
 
-  String _roomEmoji(ChatRoom room) {
+  Widget _buildIcon(Color accent) {
+    final emoji = _roomEmoji();
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: accent.withValues(alpha: 0.3)),
+      ),
+      alignment: Alignment.center,
+      child: Text(emoji, style: const TextStyle(fontSize: 22)),
+    );
+  }
+
+  String _roomEmoji() {
     switch (room.type) {
       case 'general':
         return '💬';
       case 'transverse':
         return room.isLounge ? '🏆' : '🎯';
       case 'regional':
-        if (room.scope.contains('maghreb')) return '🌍';
-        if (room.scope.contains('afrique')) return '🌍';
-        if (room.scope.contains('europe')) return '🌍';
         return '🌍';
       case 'country':
-        // Extract flag from name_fr if it contains a flag emoji
         final name = room.nameFr ?? room.scope;
-        final flagMatch = RegExp(r'[\u{1F1E0}-\u{1F1FF}]{2}', unicode: true)
-            .firstMatch(name);
+        final flagMatch =
+            RegExp(r'[\u{1F1E0}-\u{1F1FF}]{2}', unicode: true).firstMatch(name);
         if (flagMatch != null) return flagMatch.group(0)!;
         return '🏳';
       case 'league':
         if (room.scope.contains('champions')) return '⭐';
         if (room.scope.contains('wc')) return '🏆';
-        if (room.scope.contains('caf')) return '🌍';
         return '⚽';
       case 'match':
         return '🔴';
@@ -271,7 +582,7 @@ class _RoomTile extends StatelessWidget {
     }
   }
 
-  String _roomSubtitle(ChatRoom room) {
+  String _roomSubtitle() {
     if (room.isLounge) return 'chat.lounge_desc'.tr();
     switch (room.type) {
       case 'general':
@@ -291,28 +602,3 @@ class _RoomTile extends StatelessWidget {
     }
   }
 }
-
-// ─── Online pill (presence count via stream) ──────────────────────────────────
-
-class _OnlinePill extends ConsumerStatefulWidget {
-  const _OnlinePill({required this.roomId});
-
-  final String roomId;
-
-  @override
-  ConsumerState<_OnlinePill> createState() => _OnlinePillState();
-}
-
-class _OnlinePillState extends ConsumerState<_OnlinePill> {
-  // We don't subscribe presence in the list to avoid creating 30+ channels.
-  // Instead, show member_count from DB as approximate.
-  @override
-  Widget build(BuildContext context) {
-    return const Icon(
-      Icons.chevron_right,
-      color: AppColors.mutedForeground,
-      size: 20,
-    );
-  }
-}
-

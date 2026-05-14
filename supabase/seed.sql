@@ -136,3 +136,129 @@ ON CONFLICT (code) DO NOTHING;
 -- Cannot seed without a real auth user. Country War section will show empty
 -- in dev until a real user makes predictions.
 
+
+-- ═══════════════════════════════════════════════════════════════════════════════
+-- 9. Additional matches for richer local testing (S75.v11)
+-- ═══════════════════════════════════════════════════════════════════════════════
+
+-- Upcoming: Maroc vs Brésil (WC2026 — the hard launch target match)
+INSERT INTO matches (
+  api_football_id, league_id, season,
+  home_team_id, away_team_id,
+  home_team_name, away_team_name,
+  home_team_name_fr, away_team_name_fr,
+  home_team_name_en, away_team_name_en,
+  home_team_name_ar, away_team_name_ar,
+  status, kickoff_at,
+  league_name_fr, league_name_en, league_name_ar,
+  league_logo,
+  is_featured, is_derby, api_league_id
+) VALUES (
+  900004, 1, 2026,
+  31, 6,
+  'Maroc', 'Brésil',
+  'Maroc', 'Brésil',
+  'Morocco', 'Brazil',
+  'المغرب', 'البرازيل',
+  'scheduled', '2026-06-13 18:00:00+00',
+  'Coupe du Monde 2026', 'World Cup 2026', 'كأس العالم 2026',
+  'https://media.api-sports.io/football/leagues/1.png',
+  true, false, 1
+) ON CONFLICT (api_football_id) DO NOTHING;
+
+-- Upcoming: Algérie vs Argentine (WC2026)
+INSERT INTO matches (
+  api_football_id, league_id, season,
+  home_team_id, away_team_id,
+  home_team_name, away_team_name,
+  home_team_name_fr, away_team_name_fr,
+  home_team_name_en, away_team_name_en,
+  home_team_name_ar, away_team_name_ar,
+  status, kickoff_at,
+  league_name_fr, league_name_en, league_name_ar,
+  league_logo,
+  is_featured, is_derby, api_league_id
+) VALUES (
+  900005, 1, 2026,
+  1530, 26,
+  'Algérie', 'Argentine',
+  'Algérie', 'Argentine',
+  'Algeria', 'Argentina',
+  'الجزائر', 'الأرجنتين',
+  'scheduled', '2026-06-14 21:00:00+00',
+  'Coupe du Monde 2026', 'World Cup 2026', 'كأس العالم 2026',
+  'https://media.api-sports.io/football/leagues/1.png',
+  true, false, 1
+) ON CONFLICT (api_football_id) DO NOTHING;
+
+-- Upcoming: Barça vs Liverpool (Champions League)
+INSERT INTO matches (
+  api_football_id, league_id, season,
+  home_team_id, away_team_id,
+  home_team_name, away_team_name,
+  home_team_name_fr, away_team_name_fr,
+  home_team_name_en, away_team_name_en,
+  home_team_name_ar, away_team_name_ar,
+  status, kickoff_at,
+  league_name_fr, league_name_en, league_name_ar,
+  league_logo,
+  is_featured, is_derby, api_league_id
+) VALUES (
+  900006, 1, 2026,
+  529, 40,
+  'FC Barcelona', 'Liverpool',
+  'FC Barcelone', 'Liverpool',
+  'FC Barcelona', 'Liverpool',
+  'برشلونة', 'ليفربول',
+  'scheduled', now() + interval '5 hours',
+  'Ligue des Champions', 'Champions League', 'دوري أبطال أوروبا',
+  'https://media.api-sports.io/football/leagues/2.png',
+  true, false, 2
+) ON CONFLICT (api_football_id) DO NOTHING;
+
+-- Live: Al Ahly vs Espérance (CAF Champions League)
+INSERT INTO matches (
+  api_football_id, league_id, season,
+  home_team_id, away_team_id,
+  home_team_name, away_team_name,
+  home_team_name_fr, away_team_name_fr,
+  home_team_name_en, away_team_name_en,
+  home_team_name_ar, away_team_name_ar,
+  status, kickoff_at,
+  home_score, away_score,
+  league_name_fr, league_name_en, league_name_ar,
+  league_logo,
+  is_featured, is_derby, api_league_id
+) VALUES (
+  900007, 1, 2026,
+  1032, 1067,
+  'Al Ahly', 'Espérance Tunis',
+  'Al Ahly', 'Espérance de Tunis',
+  'Al Ahly', 'Espérance Tunis',
+  'الأهلي', 'الترجي التونسي',
+  'live', now() - interval '67 minutes',
+  1, 1,
+  'Ligue des Champions CAF', 'CAF Champions League', 'دوري أبطال أفريقيا',
+  'https://media.api-sports.io/football/leagues/12.png',
+  true, false, 12
+) ON CONFLICT (api_football_id) DO UPDATE SET
+  status = 'live',
+  home_score = 1,
+  away_score = 1,
+  kickoff_at = now() - interval '67 minutes';
+
+-- 10. Quizzes seed for local testing
+INSERT INTO quizzes (id, title_fr, title_en, title_ar, reward_coins, is_active, questions)
+VALUES (
+  'quiz_daily_001',
+  'Football IQ du Jour',
+  'Daily Football IQ',
+  'اختبار كرة القدم اليومي',
+  100,
+  true,
+  '[
+    {"q_fr": "Qui a marqué le plus de buts en Coupe du Monde ?", "q_en": "Who scored the most World Cup goals?", "q_ar": "من سجل أكبر عدد من الأهداف في كأس العالم؟", "options": ["Pelé", "Miroslav Klose", "Ronaldo", "Gerd Müller"], "answer": 1},
+    {"q_fr": "En quelle année le Maroc a atteint les demi-finales du Mondial ?", "q_en": "In what year did Morocco reach the World Cup semi-finals?", "q_ar": "في أي عام وصل المغرب إلى نصف نهائي كأس العالم؟", "options": ["2018", "2022", "2014", "2026"], "answer": 1},
+    {"q_fr": "Combien de Ballons d''Or a Messi ?", "q_en": "How many Ballon d''Or has Messi won?", "q_ar": "كم كرة ذهبية فاز بها ميسي؟", "options": ["6", "7", "8", "5"], "answer": 2}
+  ]'::jsonb
+) ON CONFLICT (id) DO NOTHING;

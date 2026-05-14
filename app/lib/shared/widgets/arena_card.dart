@@ -18,7 +18,8 @@ enum ArenaCardLevel {
 
 class ArenaCard extends StatelessWidget {
   const ArenaCard({
-    required this.child, super.key,
+    required this.child,
+    super.key,
     this.padding = const EdgeInsets.all(20),
     this.borderColor,
     this.glowColor,
@@ -82,16 +83,22 @@ class ArenaCard extends StatelessWidget {
               color: effectiveBorder,
               width: borderWidth,
             ),
-            // Specular highlight — top edge catches "light"
+            // Liquid glass effect — multi-stop gradient simulating
+            // light refraction through frosted glass (v1/v2 aesthetic).
+            // Subtle enough to not distract, premium enough to feel iOS 26.
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Colors.white.withValues(alpha: 0.04),
+                Colors.white.withValues(
+                    alpha: level == ArenaCardLevel.heavy ? 0.06 : 0.04),
+                Colors.white.withValues(alpha: 0.02),
                 Colors.transparent,
                 Colors.transparent,
+                AppColors.primary.withValues(
+                    alpha: level == ArenaCardLevel.heavy ? 0.03 : 0.01),
               ],
-              stops: const [0.0, 0.3, 1.0],
+              stops: const [0.0, 0.15, 0.4, 0.8, 1.0],
             ),
           ),
           child: child,
@@ -112,11 +119,20 @@ class ArenaCard extends StatelessWidget {
               blurRadius: 24,
               spreadRadius: -4,
             ),
+          // Liquid glass depth — heavier cards float more
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: Colors.black
+                .withValues(alpha: level == ArenaCardLevel.heavy ? 0.35 : 0.25),
+            blurRadius: level == ArenaCardLevel.heavy ? 24 : 16,
+            offset: Offset(0, level == ArenaCardLevel.heavy ? 8 : 4),
           ),
+          // Subtle teal ambient for heavy cards (v1/v2 glow)
+          if (level == ArenaCardLevel.heavy)
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.06),
+              blurRadius: 40,
+              spreadRadius: -8,
+            ),
         ],
       ),
       child: card,
@@ -128,9 +144,12 @@ class ArenaCard extends StatelessWidget {
 
     if (enableEntryAnimation) {
       return container.animate().fadeIn(duration: 350.ms).slideY(
-          begin: 0.04, end: 0, duration: 350.ms, curve: Curves.easeOutCubic,);
+            begin: 0.04,
+            end: 0,
+            duration: 350.ms,
+            curve: Curves.easeOutCubic,
+          );
     }
     return container;
   }
 }
-

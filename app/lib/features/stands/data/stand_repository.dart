@@ -3,14 +3,16 @@ import 'package:rivala/core/models/stand_pricing.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 
 class Stand {
-
   Stand({
     required this.id,
     required this.slotCode,
     required this.zone,
     required this.tipsterId,
     required this.tipsterName,
-    required this.creative, required this.startsAt, required this.endsAt, this.tipsterAvatar,
+    required this.creative,
+    required this.startsAt,
+    required this.endsAt,
+    this.tipsterAvatar,
   });
 
   factory Stand.fromJson(Map<String, dynamic> json) {
@@ -49,23 +51,33 @@ class StandsRepository {
   final dynamic _client;
 
   Future<List<Stand>> getActiveStands(String zone) async {
-    final response = await _client.rpc('get_active_stands', params: {'p_zone': zone});
+    final response =
+        await _client.rpc('get_active_stands', params: {'p_zone': zone});
     final data = response as List<dynamic>;
-    return data.map((json) => Stand.fromJson(json as Map<String, dynamic>)).toList();
+    return data
+        .map((json) => Stand.fromJson(json as Map<String, dynamic>))
+        .toList();
   }
 
   Future<void> trackImpression(String bookingId, {String? source}) async {
-    await _client.rpc('track_stand_impression', params: {
-      'p_booking_id': bookingId,
-      'p_source': source,
-    },);
+    await _client.rpc(
+      'track_stand_impression',
+      params: {
+        'p_booking_id': bookingId,
+        'p_source': source,
+      },
+    );
   }
 
-  Future<void> trackClick(String bookingId, {String destinationType = 'profile'}) async {
-    await _client.rpc('track_stand_click', params: {
-      'p_booking_id': bookingId,
-      'p_destination_type': destinationType,
-    },);
+  Future<void> trackClick(String bookingId,
+      {String destinationType = 'profile'}) async {
+    await _client.rpc(
+      'track_stand_click',
+      params: {
+        'p_booking_id': bookingId,
+        'p_destination_type': destinationType,
+      },
+    );
   }
 
   /// Server-computed effective stand price (LAW-26: server is the truth).
@@ -102,8 +114,7 @@ class StandsRepository {
     String? preferredLocale,
   }) async {
     try {
-      final response =
-          await _client.from('v_effective_stand_price').select();
+      final response = await _client.from('v_effective_stand_price').select();
       final data = response as List<dynamic>;
       return data
           .map(
@@ -117,13 +128,40 @@ class StandsRepository {
       return const <StandPricing>[];
     }
   }
+
+  /// S80.1: Fetch visibility metrics for a stand slot (30-day rolling).
+  /// Returns estimated impressions, clicks, and CTR based on historical
+  /// data for this slot. Returns null if insufficient data.
+  Future<StandVisibilityMetrics?> getSlotVisibilityMetrics(
+      String slotId) async {
+    try {
+      final raw = await _client.rpc(
+        'get_stand_slot_visibility_v1',
+        params: {'p_slot_id': slotId},
+      );
+      if (raw is Map<String, dynamic>) {
+        if (raw['has_data'] == true) {
+          return StandVisibilityMetrics.fromRpc(raw);
+        }
+      } else if (raw is Map) {
+        final data = raw.cast<String, dynamic>();
+        if (data['has_data'] == true) {
+          return StandVisibilityMetrics.fromRpc(data);
+        }
+      }
+      return null;
+    } on Object {
+      return null;
+    }
+  }
 }
 
 final standsRepositoryProvider = Provider<StandsRepository>((ref) {
   return StandsRepository(ref.watch(supabaseClientProvider));
 });
 
-final activeStandsProvider = FutureProvider.family<List<Stand>, String>((ref, zone) {
+final activeStandsProvider =
+    FutureProvider.family<List<Stand>, String>((ref, zone) {
   return ref.watch(standsRepositoryProvider).getActiveStands(zone);
 });
 
@@ -138,3 +176,35 @@ final standEffectivePriceProvider = FutureProvider.family
         );
   },
 );
+
+/// S80.1: Visibility metrics for a stand slot (30-day rolling average).
+final standVisibilityMetricsProvider =
+    FutureProvider.family.autoDispose<StandVisibilityMetrics?, String>(
+  (ref, slotId) {
+    return ref.watch(standsRepositoryProvider).getSlotVisibilityMetrics(slotId);
+  },
+);
+
+/// S80.1: Estimated visibility data for a stand slot.
+class StandVisibilityMetrics {
+  const StandVisibilityMetrics({
+    required this.impressions30d,
+    required this.clicks30d,
+    required this.ctrPercent,
+    required this.activeBookings30d,
+  });
+
+  factory StandVisibilityMetrics.fromRpc(Map<String, dynamic> json) {
+    return StandVisibilityMetrics(
+      impressions30d: (json['impressions_30d'] as num?)?.toInt() ?? 0,
+      clicks30d: (json['clicks_30d'] as num?)?.toInt() ?? 0,
+      ctrPercent: (json['ctr_percent'] as num?)?.toDouble() ?? 0.0,
+      activeBookings30d: (json['active_bookings_30d'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  final int impressions30d;
+  final int clicks30d;
+  final double ctrPercent;
+  final int activeBookings30d;
+}

@@ -258,8 +258,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
       'jackpot' => 'wheel.jackpot'.tr(),
       'coins' => 'wheel.winner'.tr(),
       'xp_boost' => 'XP BOOST x2',
-      'energy' => '⚡ ENERGY',
-      'item' => '🎁 MYSTERY',
+      'energy' => 'ENERGY',
+      'item' => 'MYSTERY',
       _ => 'wheel.winner'.tr(),
     };
   }

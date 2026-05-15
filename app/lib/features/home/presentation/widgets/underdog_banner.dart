@@ -129,7 +129,7 @@ class UnderdogBanner extends ConsumerWidget {
                       ),
                       if (streak > 0)
                         Text(
-                          '🔥$streak',
+                          '$streak',
                           style: const TextStyle(
                             fontFamily: 'JetBrainsMono',
                             fontSize: 12,

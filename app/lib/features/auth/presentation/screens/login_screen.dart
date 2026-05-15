@@ -183,7 +183,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 8),
                     const _HeroStatCard(
                       tone: _HeroTone.streak,
-                      leading: '🔥 STREAK',
+                      leading: 'STREAK',
                       content: '7 days · +50 coins today',
                     ),
 

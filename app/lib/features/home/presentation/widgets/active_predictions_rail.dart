@@ -161,7 +161,7 @@ class _ActivePickCard extends StatelessWidget {
                   ),
                   if (outcome == null && potentialReward > 0)
                     Text(
-                      '+$potentialReward 🪙',
+                      '+$potentialReward',
                       style: const TextStyle(
                         fontFamily: 'JetBrainsMono',
                         fontSize: 9,

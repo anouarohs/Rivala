@@ -122,7 +122,8 @@ class DynamicIsland extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🔥', style: TextStyle(fontSize: 16)),
+            const Icon(Icons.local_fire_department_rounded,
+                color: AppColors.warning, size: 16),
             const SizedBox(width: 6),
             Text(
               '+1 STREAK',

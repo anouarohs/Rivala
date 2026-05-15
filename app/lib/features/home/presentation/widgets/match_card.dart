@@ -68,7 +68,8 @@ class MatchCard extends StatelessWidget {
                           ),
                       ],
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 16),
                         child: Row(
                           children: [
                             Expanded(
@@ -107,10 +108,12 @@ class _AnimatedGradientBorder extends StatefulWidget {
   final bool isActive;
 
   @override
-  State<_AnimatedGradientBorder> createState() => _AnimatedGradientBorderState();
+  State<_AnimatedGradientBorder> createState() =>
+      _AnimatedGradientBorderState();
 }
 
-class _AnimatedGradientBorderState extends State<_AnimatedGradientBorder> with SingleTickerProviderStateMixin {
+class _AnimatedGradientBorderState extends State<_AnimatedGradientBorder>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -181,7 +184,8 @@ class _GradientBorderPainter extends CustomPainter {
 }
 
 class _LeagueHeader extends StatelessWidget {
-  const _LeagueHeader({required this.name, required this.isLive, required this.isDerby});
+  const _LeagueHeader(
+      {required this.name, required this.isLive, required this.isDerby});
   final String name;
   final bool isLive;
   final bool isDerby;
@@ -218,9 +222,7 @@ class _LeagueHeader extends StatelessWidget {
                   letterSpacing: 2,
                 ),
               ),
-            )
-                .animate(onPlay: (c) => c.repeat())
-                .shimmer(
+            ).animate(onPlay: (c) => c.repeat()).shimmer(
                   duration: 1500.ms,
                   color: Colors.white.withValues(alpha: 0.4),
                 ),
@@ -238,7 +240,12 @@ class _LeagueHeader extends StatelessWidget {
           ),
           if (isDerby) ...[
             const Spacer(),
-            const Text('🔥 DERBY', style: TextStyle(color: AppColors.warning, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+            const Text('DERBY',
+                style: TextStyle(
+                    color: AppColors.warning,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1)),
           ],
         ],
       ),
@@ -266,9 +273,12 @@ class _TeamSide extends StatelessWidget {
             border: Border.all(color: Colors.white10),
           ),
           child: ClipOval(
-            child: logo != null 
-              ? Image.network(logo!, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.sports_soccer, color: Colors.white24)) 
-              : const Icon(Icons.sports_soccer, color: Colors.white24),
+            child: logo != null
+                ? Image.network(logo!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) =>
+                        const Icon(Icons.sports_soccer, color: Colors.white24))
+                : const Icon(Icons.sports_soccer, color: Colors.white24),
           ),
         ),
         const SizedBox(height: 8),
@@ -280,7 +290,9 @@ class _TeamSide extends StatelessWidget {
             fontWeight: FontWeight.w800,
             fontFamily: 'SpaceGrotesk',
           ),
-          textAlign: align == CrossAxisAlignment.start ? TextAlign.left : TextAlign.right,
+          textAlign: align == CrossAxisAlignment.start
+              ? TextAlign.left
+              : TextAlign.right,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -309,7 +321,11 @@ class _ScoreCenterUHD extends StatelessWidget {
               _ScoreFlip(value: homeScore),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text(':', style: TextStyle(color: Colors.white24, fontSize: 24, fontWeight: FontWeight.bold)),
+                child: Text(':',
+                    style: TextStyle(
+                        color: Colors.white24,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold)),
               ),
               _ScoreFlip(value: awayScore),
             ],
@@ -325,9 +341,18 @@ class _ScoreCenterUHD extends StatelessWidget {
               ),
             ),
           if (!match.isLive && !match.isFinished)
-            Text(DateFormat('HH:mm').format(match.kickoffAt.toLocal()), style: const TextStyle(color: Colors.white38, fontWeight: FontWeight.bold, fontSize: 11)),
+            Text(DateFormat('HH:mm').format(match.kickoffAt.toLocal()),
+                style: const TextStyle(
+                    color: Colors.white38,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11)),
           if (match.isFinished)
-            const Text('FINISHED', style: TextStyle(color: Colors.white24, fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1)),
+            const Text('FINISHED',
+                style: TextStyle(
+                    color: Colors.white24,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 10,
+                    letterSpacing: 1)),
         ],
       ),
     );
@@ -351,9 +376,12 @@ class _ScoreFlip extends StatelessWidget {
       child: Text(
         value,
         key: ValueKey(value),
-        style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+        style: const TextStyle(
+            color: Colors.white,
+            fontSize: 32,
+            fontWeight: FontWeight.w900,
+            fontFamily: 'JetBrainsMono'),
       ),
     );
   }
 }
-

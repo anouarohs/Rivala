@@ -202,9 +202,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
 
   void _showResultSheet(ShootoutResult result) {
     final outcomeText = switch (result.outcome) {
-      'goal' => '⚽ BUT ! +${result.coinsWon} 🪙',
-      'save' => '🛑 ARRÊT !',
-      'miss' => '🥅 POTEAU !',
+      'goal' => 'BUT ! +${result.coinsWon} coins',
+      'save' => 'ARRET !',
+      'miss' => 'POTEAU !',
       _ => '',
     };
     final outcomeColor = switch (result.outcome) {
@@ -533,7 +533,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
-              'TIR SUPPLÉMENTAIRE — 50 🪙',
+              'TIR SUPPLÉMENTAIRE — 50 coins',
               style: TextStyle(
                 fontFamily: 'JetBrainsMono',
                 fontSize: 13,

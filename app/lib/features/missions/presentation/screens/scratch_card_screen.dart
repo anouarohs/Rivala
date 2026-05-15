@@ -300,7 +300,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                     ),
                   ),
                   child: const Text(
-                    '200 🪙',
+                    '200 coins',
                     style: TextStyle(
                       fontFamily: 'JetBrainsMono',
                       fontWeight: FontWeight.bold,
@@ -463,11 +463,11 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
 
   String _getTierSymbol(String tier) {
     return switch (tier) {
-      'jackpot' => '💎',
-      'large' => '🏆',
-      'medium' => '⭐',
-      'small' => '🪙',
-      'zero' => '❌',
+      'jackpot' => 'MAX',
+      'large' => 'TOP',
+      'medium' => 'MID',
+      'small' => 'LOW',
+      'zero' => 'X',
       _ => '?',
     };
   }

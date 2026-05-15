@@ -87,6 +87,7 @@ flutter/
 stitch/
 design/
 claude_design_v11/
+rivala_v13_extracted/
 *.zip
 *.psd
 *.ai

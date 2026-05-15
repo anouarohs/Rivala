@@ -106,3 +106,21 @@ verify_jwt = true
 
 [functions.verify-receipt]
 verify_jwt = true
+
+[functions.scratch-card-engine]
+verify_jwt = true
+
+[functions.totw-cron]
+verify_jwt = true
+
+[functions.match-goal-broadcast]
+verify_jwt = true
+
+[functions.coin-drop-broadcast]
+verify_jwt = true
+
+[functions.award-reaction-boost]
+verify_jwt = true
+
+[functions.expire-follow-tiers]
+verify_jwt = true

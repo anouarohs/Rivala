@@ -869,5 +869,56 @@
   "marketplace": {
     "history_empty_title": "لا مراكز مغلقة",
     "history_empty_subtitle": "سيظهر سجل تداولك هنا."
+  },
+  "verification": {
+    "label_verified": "مستشار موثق",
+    "label_premium": "عضو Rivala Premium",
+    "tooltip_verified": "مستشار موثق · ≥50 توقع محسوم، نسبة نجاح ≥53%، حساب ≥21 يوم",
+    "tooltip_premium": "اشتراك Rivala Premium نشط"
+  },
+  "report": {
+    "title": "إبلاغ",
+    "subtitle": "ساعدنا في الحفاظ على Rivala آمنة. بلاغك يبقى مجهولاً.",
+    "reason_scam": "احتيال أو دفع مزور",
+    "reason_fake_picks": "توقعات مزيفة أو معدلة",
+    "reason_harassment": "تحرش أو خطاب كراهية",
+    "reason_spam": "رسائل مزعجة أو محتوى ترويجي",
+    "reason_impersonation": "انتحال هوية",
+    "reason_other": "أخرى",
+    "details_hint": "تفاصيل (اختياري) — 200 حرف كحد أقصى",
+    "submit": "إرسال البلاغ",
+    "submitted": "تم إرسال البلاغ. فريقنا يراجعه خلال 24 ساعة.",
+    "error": "تعذر إرسال البلاغ. حاول مرة أخرى لاحقاً.",
+    "cooldown": "لقد أبلغت عن هذا المستخدم مؤخراً.",
+    "menu_report": "الإبلاغ عن هذا المستخدم",
+    "menu_block": "حظر هذا المستخدم"
+  },
+  "search": {
+    "title": "بحث",
+    "placeholder": "مستشار، فريق، مباراة…",
+    "section_tipsters": "المستشارون",
+    "section_matches": "المباريات",
+    "section_users": "المستخدمون",
+    "empty_recent": "اكتب للبحث",
+    "no_results": "لا نتائج",
+    "no_results_subtitle": "جرب مصطلحاً آخر أو كلمات مفتاحية مختلفة."
+  },
+  "ads": {
+    "watch_for_coins": "شاهد لتربح +{coins}",
+    "reward_modal_title": "مشاهدة إعلان؟",
+    "reward_modal_body": "أكمل الفيديو لتحصل على {coins} عملة. الحد: {remaining}/{cap} اليوم.",
+    "reward_unlock": "بدء الفيديو",
+    "reward_received": "+{coins} عملة مضافة!",
+    "reward_cap_reached": "وصلت للحد اليومي. عد غداً!",
+    "banner_remove": "بدون إعلانات مع Premium"
+  },
+  "stand_visibility": {
+    "title": "الظهور المقدّر",
+    "subtitle": "بناءً على الحجوزات خلال آخر 30 يوم لهذا الموقع",
+    "impressions_label": "مرات الظهور",
+    "clicks_label": "النقرات المقدّرة",
+    "ctr_label": "معدل النقر",
+    "loading": "جاري حساب التقدير…",
+    "unavailable": "التقدير غير متاح — بيانات غير كافية لهذا الموقع"
   }
 }

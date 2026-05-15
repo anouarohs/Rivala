@@ -869,5 +869,56 @@
   "marketplace": {
     "history_empty_title": "No closed positions",
     "history_empty_subtitle": "Your trading history will appear here."
+  },
+  "verification": {
+    "label_verified": "Verified tipster",
+    "label_premium": "Rivala Premium member",
+    "tooltip_verified": "Verified tipster · ≥50 settled picks, win rate ≥53%, account ≥21 days",
+    "tooltip_premium": "Active Rivala Premium subscription"
+  },
+  "report": {
+    "title": "Report",
+    "subtitle": "Help us keep Rivala safe. Your report stays anonymous.",
+    "reason_scam": "Scam or fraudulent payment",
+    "reason_fake_picks": "Falsified or edited picks",
+    "reason_harassment": "Harassment or hate speech",
+    "reason_spam": "Spam or unsolicited promotional content",
+    "reason_impersonation": "Impersonation",
+    "reason_other": "Other",
+    "details_hint": "Details (optional) — 200 characters max",
+    "submit": "Submit report",
+    "submitted": "Report sent. Our team reviews it within 24 h.",
+    "error": "Unable to send report. Try again later.",
+    "cooldown": "You already reported this user recently.",
+    "menu_report": "Report this user",
+    "menu_block": "Block this user"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Tipster, team, match…",
+    "section_tipsters": "Tipsters",
+    "section_matches": "Matches",
+    "section_users": "Users",
+    "empty_recent": "Type a search to get started",
+    "no_results": "No results",
+    "no_results_subtitle": "Try a different term or keywords."
+  },
+  "ads": {
+    "watch_for_coins": "Watch to earn +{coins}",
+    "reward_modal_title": "Watch an ad?",
+    "reward_modal_body": "Finish the video to receive {coins} coins. Limit: {remaining}/{cap} today.",
+    "reward_unlock": "Start video",
+    "reward_received": "+{coins} coins added!",
+    "reward_cap_reached": "You've reached the daily limit. Come back tomorrow!",
+    "banner_remove": "Ad-free with Premium"
+  },
+  "stand_visibility": {
+    "title": "Estimated visibility",
+    "subtitle": "Based on bookings over the last 30 days for this slot",
+    "impressions_label": "Impressions",
+    "clicks_label": "Estimated clicks",
+    "ctr_label": "Average CTR",
+    "loading": "Calculating estimate…",
+    "unavailable": "Estimate unavailable — insufficient data for this slot"
   }
 }

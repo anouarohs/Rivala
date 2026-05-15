@@ -869,5 +869,56 @@
   "marketplace": {
     "history_empty_title": "Aucune position fermee",
     "history_empty_subtitle": "Ton historique de trading apparaitra ici."
+  },
+  "verification": {
+    "label_verified": "Tipster vérifié",
+    "label_premium": "Membre Rivala Premium",
+    "tooltip_verified": "Tipster vérifié · ≥50 picks réglés, taux de réussite ≥53 %, compte ≥21 jours",
+    "tooltip_premium": "Abonnement Rivala Premium actif"
+  },
+  "report": {
+    "title": "Signaler",
+    "subtitle": "Aide-nous à garder Rivala sain. Ton signalement reste anonyme.",
+    "reason_scam": "Arnaque ou paiement frauduleux",
+    "reason_fake_picks": "Picks falsifiés ou édités",
+    "reason_harassment": "Harcèlement ou propos haineux",
+    "reason_spam": "Spam ou contenu promotionnel",
+    "reason_impersonation": "Usurpation d'identité",
+    "reason_other": "Autre",
+    "details_hint": "Détails (optionnel) — 200 caractères max",
+    "submit": "Envoyer le signalement",
+    "submitted": "Signalement envoyé. Notre équipe l'examine sous 24 h.",
+    "error": "Impossible d'envoyer le signalement. Réessaie plus tard.",
+    "cooldown": "Tu as déjà signalé cet utilisateur récemment.",
+    "menu_report": "Signaler cet utilisateur",
+    "menu_block": "Bloquer cet utilisateur"
+  },
+  "search": {
+    "title": "Recherche",
+    "placeholder": "Tipster, équipe, match…",
+    "section_tipsters": "Tipsters",
+    "section_matches": "Matchs",
+    "section_users": "Utilisateurs",
+    "empty_recent": "Tape une recherche pour commencer",
+    "no_results": "Aucun résultat",
+    "no_results_subtitle": "Essaie un autre terme ou des mots-clés différents."
+  },
+  "ads": {
+    "watch_for_coins": "Regarde pour gagner +{coins}",
+    "reward_modal_title": "Regarder une publicité ?",
+    "reward_modal_body": "Termine la vidéo pour recevoir {coins} coins. Limite : {remaining}/{cap} aujourd'hui.",
+    "reward_unlock": "Lancer la vidéo",
+    "reward_received": "+{coins} coins ajoutés !",
+    "reward_cap_reached": "Tu as atteint la limite quotidienne. Reviens demain !",
+    "banner_remove": "Sans pub avec Premium"
+  },
+  "stand_visibility": {
+    "title": "Visibilité estimée",
+    "subtitle": "Basée sur les bookings 30 derniers jours pour ce slot",
+    "impressions_label": "Impressions",
+    "clicks_label": "Clics estimés",
+    "ctr_label": "CTR moyen",
+    "loading": "Calcul de l'estimation…",
+    "unavailable": "Estimation indisponible — données insuffisantes pour ce slot"
   }
 }

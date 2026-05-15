@@ -54,8 +54,11 @@ import 'package:rivala/features/tipsters/presentation/screens/totw_vote_screen.d
 import 'package:rivala/features/wallet/presentation/screens/wallet_screen.dart';
 import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
 import 'package:rivala/shared/widgets/arena_ticker.dart';
+import 'package:rivala/shared/widgets/dynamic_island.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/in_app_banner.dart';
+import 'package:rivala/features/home/data/matches_repository.dart'
+    show watchLiveMatchesProvider;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -515,9 +518,38 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final liveAsync = ref.watch(watchLiveMatchesProvider);
+    final liveMatches = liveAsync.valueOrNull ?? [];
+    final diState = liveMatches.isNotEmpty
+        ? DynamicIslandState.live
+        : DynamicIslandState.idle;
+    final diData = liveMatches.isNotEmpty
+        ? DynamicIslandData(
+            homeTeam: liveMatches.first.homeTeamName,
+            awayTeam: liveMatches.first.awayTeamName,
+            homeScore: liveMatches.first.homeScore,
+            awayScore: liveMatches.first.awayScore,
+            minute: liveMatches.first.minute,
+          )
+        : null;
+
     return Scaffold(
       extendBody: true,
-      body: widget.navigationShell,
+      body: Stack(
+        children: [
+          widget.navigationShell,
+          // S75.v11: Dynamic Island wired into shell
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: DynamicIsland(state: diState, data: diData),
+              ),
+            ),
+          ),
+        ],
+      ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

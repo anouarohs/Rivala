@@ -1,14 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:confetti/confetti.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/scratch_repository.dart';
+import 'package:rivala/features/missions/presentation/widgets/holographic_scratch_canvas.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
@@ -29,9 +27,6 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
   ScratchResult? _result;
   String? _error;
   late ConfettiController _confettiController;
-
-  // Track which cells are scratched
-  final _scratchedCells = [false, false, false];
 
   @override
   void initState() {
@@ -83,21 +78,6 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
         _error = 'common.error_generic'.tr();
         _isLoading = false;
       });
-    }
-  }
-
-  void _onCellScratched(int index) {
-    if (_result == null) return;
-
-    setState(() {
-      _scratchedCells[index] = true;
-    });
-
-    HapticFeedback.lightImpact();
-
-    // Check if all 3 cells are revealed
-    if (_scratchedCells.every((s) => s)) {
-      _onFullReveal();
     }
   }
 
@@ -228,27 +208,59 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
       ),
       child: Column(
         children: [
-          const Text(
-            '🎰',
-            style: TextStyle(fontSize: 64),
+          // Premium R-Coin instead of emoji
+          Container(
+            width: 80,
+            height: 80,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const RadialGradient(
+                center: Alignment(-0.3, -0.3),
+                colors: [
+                  Color(0xFFFFE36A),
+                  Color(0xFFF5C518),
+                  Color(0xFF8E6713)
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warning.withValues(alpha: 0.4),
+                  blurRadius: 24,
+                  spreadRadius: -4,
+                ),
+              ],
+            ),
+            child: const Center(
+              child: Text(
+                'R',
+                style: TextStyle(
+                  fontFamily: 'Anton',
+                  fontSize: 48,
+                  color: Color(0xFF5C3F0A),
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           const Text(
             'GRATTE & GAGNE',
             style: TextStyle(
-              fontFamily: 'SpaceGrotesk',
+              fontFamily: 'Anton',
               fontWeight: FontWeight.bold,
-              fontSize: 20,
+              fontSize: 28,
               color: Colors.white,
+              letterSpacing: 2,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'Jusqu\'à 5000 coins !',
+            'Jusqu\'a 5000 coins !',
             style: TextStyle(
               fontFamily: 'JetBrainsMono',
-              fontSize: 13,
+              fontSize: 12,
               color: AppColors.warning.withValues(alpha: 0.8),
+              letterSpacing: 1,
             ),
           ),
           const SizedBox(height: 24),
@@ -317,105 +329,104 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
   }
 
   Widget _buildScratchCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.warning.withValues(alpha: 0.15),
-            AppColors.surface2,
-          ],
+    final result = _result!;
+    final tierColor = _getTierColor(result.tier);
+
+    return Column(
+      children: [
+        const Text(
+          'SWIPE POUR REVELER',
+          style: TextStyle(
+            fontFamily: 'SpaceGrotesk',
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+            color: AppColors.warning,
+            letterSpacing: 1.5,
+          ),
         ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: AppColors.warning.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Column(
-        children: [
-          const Text(
-            'GRATTE LES 3 CASES',
-            style: TextStyle(
-              fontFamily: 'SpaceGrotesk',
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-              color: AppColors.warning,
-              letterSpacing: 1,
+        const SizedBox(height: 14),
+        // Holographic foil scratch canvas
+        AspectRatio(
+          aspectRatio: 9 / 12,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: tierColor.withValues(alpha: 0.3),
+                  blurRadius: 30,
+                  spreadRadius: -4,
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.4),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: HolographicScratchCanvas(
+              onRevealed: _onFullReveal,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0, -0.2),
+                    radius: 1.0,
+                    colors: [
+                      tierColor.withValues(alpha: 0.4),
+                      AppColors.surface2,
+                      AppColors.surface1,
+                    ],
+                    stops: const [0.0, 0.5, 1.0],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: tierColor.withValues(alpha: 0.6),
+                    width: 1.5,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Tier label
+                    Text(
+                      _getTierSymbol(result.tier),
+                      style: TextStyle(
+                        color: tierColor,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'JetBrainsMono',
+                        letterSpacing: 3,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    // Reward amount big
+                    Text(
+                      result.coinsWon > 0 ? '+${result.coinsWon}' : '0',
+                      style: TextStyle(
+                        color: tierColor,
+                        fontSize: 64,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'Anton',
+                        letterSpacing: -2,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'COINS',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: 11,
+                        fontFamily: 'JetBrainsMono',
+                        letterSpacing: 4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 20),
-          // 3 scratch cells
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: List.generate(3, (i) => _buildCell(i)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCell(int index) {
-    final isScratched = _scratchedCells[index];
-    final tierSymbol = _result != null ? _getTierSymbol(_result!.tier) : '?';
-
-    return GestureDetector(
-      onTap: () => _onCellScratched(index),
-      onPanEnd: (_) => _onCellScratched(index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        width: 90,
-        height: 90,
-        decoration: BoxDecoration(
-          color: isScratched
-              ? AppColors.surface2
-              : AppColors.warning.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isScratched
-                ? _getTierColor(_result?.tier ?? 'zero')
-                : AppColors.warning.withValues(alpha: 0.5),
-            width: isScratched ? 2 : 1,
-          ),
-          boxShadow: isScratched
-              ? [
-                  BoxShadow(
-                    color: _getTierColor(_result?.tier ?? 'zero')
-                        .withValues(alpha: 0.2),
-                    blurRadius: 12,
-                  ),
-                ]
-              : null,
         ),
-        alignment: Alignment.center,
-        child: isScratched
-            ? Text(
-                tierSymbol,
-                style: const TextStyle(fontSize: 36),
-              )
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.touch_app,
-                    color: AppColors.warning.withValues(alpha: 0.6),
-                    size: 28,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'GRATTE',
-                    style: TextStyle(
-                      fontFamily: 'JetBrainsMono',
-                      fontSize: 9,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.warning.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ],
-              ),
-      ),
+      ],
     );
   }
 
@@ -435,8 +446,8 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
         children: [
           Text(
             result.coinsWon > 0
-                ? '🎉 +${result.coinsWon} COINS !'
-                : '😤 Pas de chance...',
+                ? '+${result.coinsWon} COINS !'
+                : 'Pas de chance...',
             style: TextStyle(
               fontFamily: 'JetBrainsMono',
               fontWeight: FontWeight.bold,

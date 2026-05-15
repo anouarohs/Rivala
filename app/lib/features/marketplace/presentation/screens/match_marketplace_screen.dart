@@ -2,17 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/analytics/analytics_events.dart';
+import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
-class MatchMarketplaceScreen extends ConsumerWidget {
+class MatchMarketplaceScreen extends ConsumerStatefulWidget {
   const MatchMarketplaceScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MatchMarketplaceScreen> createState() =>
+      _MatchMarketplaceScreenState();
+}
+
+class _MatchMarketplaceScreenState
+    extends ConsumerState<MatchMarketplaceScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(analyticsServiceProvider)
+          .track(AnalyticsEvents.marketplaceOpened);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final matchesAsync = ref.watch(tradeableMatchesProvider);
 
     return ArenaScaffold(

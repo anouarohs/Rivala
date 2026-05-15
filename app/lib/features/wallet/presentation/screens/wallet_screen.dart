@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
+import 'package:rivala/core/analytics/analytics_events.dart';
+import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/coin_transaction.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
@@ -14,11 +16,27 @@ import 'package:rivala/shared/widgets/empty_state_widget.dart';
 /// Balance header reuses the global `coinBalanceProvider` real-time stream;
 /// the ledger list is a one-shot fetch of the 50 most recent entries with
 /// pull-to-refresh. Cursor-based pagination is tracked as follow-up in TODO.md.
-class WalletScreen extends ConsumerWidget {
+class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WalletScreen> createState() => _WalletScreenState();
+}
+
+class _WalletScreenState extends ConsumerState<WalletScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(analyticsServiceProvider)
+          .track(AnalyticsEvents.profileWalletOpened);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final txAsync = ref.watch(recentCoinTransactionsProvider);
     final balanceAsync = ref.watch(coinBalanceProvider);
 

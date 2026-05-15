@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/analytics/analytics_events.dart';
+import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/sound_service.dart';
@@ -25,6 +27,18 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
   int _coinsToInvest = 100;
   String _targetOutcome = 'home';
   bool _isTrading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(analyticsServiceProvider).track(
+        AnalyticsEvents.marketplaceTradeViewed,
+        props: {'match_id': widget.match.id},
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

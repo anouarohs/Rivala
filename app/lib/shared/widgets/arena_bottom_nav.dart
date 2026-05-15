@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
-import 'package:rivala/shared/widgets/goal_post_icon.dart';
+import 'package:rivala/shared/identity/rivala_icons.dart';
 import 'package:rivala/shared/widgets/pulse_ripple.dart';
 
 /// The custom UHD bottom navigation bar for Rivala.
@@ -85,22 +85,26 @@ class ArenaBottomNav extends ConsumerWidget {
                         border: Border.all(
                           color: hasLiveMatches
                               ? Colors.redAccent.withValues(alpha: 0.5)
-                              : AppColors.primary.withValues(alpha: 0.3),
+                              : const Color(0xFFF5C518).withValues(alpha: 0.4),
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: (hasLiveMatches
                                     ? Colors.redAccent
-                                    : AppColors.primary)
-                                .withValues(alpha: 0.2),
+                                    : const Color(0xFFF5C518))
+                                .withValues(alpha: 0.25),
                             blurRadius: 20,
                             spreadRadius: -2,
                           ),
+                          const BoxShadow(
+                            color: Color(0x40000000),
+                            blurRadius: 12,
+                            offset: Offset(0, 6),
+                          ),
                         ],
                       ),
-                      padding: const EdgeInsets.all(14),
-                      child: RepaintBoundary(
-                          child: GoalPostIcon(isLive: hasLiveMatches)),
+                      padding: const EdgeInsets.all(8),
+                      child: RepaintBoundary(child: RivalaIcons.coin(size: 38)),
                     ),
                   ),
                 ),

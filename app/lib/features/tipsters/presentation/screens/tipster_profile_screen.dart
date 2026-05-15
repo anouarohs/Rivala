@@ -18,6 +18,8 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_share_sheet.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/widgets/report_sheet.dart';
+import 'package:rivala/shared/widgets/verification_badge.dart';
 
 class TipsterProfileScreen extends ConsumerStatefulWidget {
   const TipsterProfileScreen({required this.userId, super.key});
@@ -82,7 +84,26 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                 const Icon(Icons.ios_share, color: AppColors.primary, size: 22),
             onPressed: () => _showShareSheet(context, tipsterAsync.value),
           ),
-          const SizedBox(width: 8),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert,
+                color: AppColors.foreground, size: 22),
+            color: AppColors.surface2,
+            onSelected: (value) {
+              if (value == 'report') {
+                ReportSheet.show(context, ref, reportedUserId: widget.userId);
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'report',
+                child: Text(
+                  'report.menu_report'.tr(),
+                  style: const TextStyle(color: AppColors.loss, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 4),
         ],
       ),
       body: tipsterAsync.when(
@@ -170,9 +191,13 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
               ),
               const SizedBox(width: 6),
               Text(tipster.flag, style: const TextStyle(fontSize: 18)),
-              if (tipster.isVerified) ...[
+              if (tipster.isVerified || tipster.role == 'premium') ...[
                 const SizedBox(width: 8),
-                const Icon(Icons.verified, color: AppColors.primary, size: 20),
+                VerificationBadge(
+                  isVerified: tipster.isVerified,
+                  isPremium: tipster.role == 'premium',
+                  size: 18,
+                ),
               ],
             ],
           ),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/identity/rivala_icons.dart';
 
 class CoinBalanceChip extends ConsumerWidget {
   const CoinBalanceChip({super.key});
@@ -31,11 +32,7 @@ class CoinBalanceChip extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.bolt_rounded,
-                  color: AppColors.warning,
-                  size: 15,
-                ),
+                RivalaIcons.coin(size: 16),
                 const SizedBox(width: 5),
                 TweenAnimationBuilder<int>(
                   tween: IntTween(begin: 0, end: balance),

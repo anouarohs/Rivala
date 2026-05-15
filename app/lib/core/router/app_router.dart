@@ -46,6 +46,7 @@ import 'package:rivala/features/profile/presentation/screens/divisions_screen.da
 import 'package:rivala/features/profile/presentation/screens/prediction_history_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/profile_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/settings_screen.dart';
+import 'package:rivala/features/search/presentation/screens/search_screen.dart';
 import 'package:rivala/features/store/presentation/screens/store_screen.dart';
 import 'package:rivala/features/tipsters/presentation/screens/tipster_profile_screen.dart';
 import 'package:rivala/features/tipsters/presentation/screens/tipster_dashboard_screen.dart';
@@ -132,6 +133,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications/settings',
         builder: (context, state) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/search',
+        builder: (context, state) => const SearchScreen(),
       ),
       GoRoute(
         path: '/admin',

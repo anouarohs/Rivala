@@ -266,7 +266,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
 
   String _getPrizeValueText(WheelSpinResult result) {
     return switch (result.prizeType) {
-      'coins' || 'jackpot' => '+${result.prizeValue} 🪙',
+      'coins' || 'jackpot' => '+${result.prizeValue}',
       'xp_boost' => 'x2 · 1h',
       'energy' => '+100%',
       'item' => '???',
@@ -350,42 +350,45 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
         const Text(
           'LA ROUE RIVALE',
           style: TextStyle(
-            fontFamily: 'SpaceGrotesk',
+            fontFamily: 'Anton',
             fontWeight: FontWeight.bold,
-            fontSize: 28,
+            fontSize: 32,
             color: Colors.white,
-            letterSpacing: 1,
+            letterSpacing: 2,
           ),
         ),
         const SizedBox(height: 8),
         Text(
-          '1 spin gratuit / 72h · Relance : 100 🪙',
+          '1 spin gratuit / 72h · Relance : 100 coins',
           style: TextStyle(
             fontFamily: 'JetBrainsMono',
-            fontSize: 12,
-            color: Colors.white.withValues(alpha: 0.6),
+            fontSize: 11,
+            color: Colors.white.withValues(alpha: 0.5),
           ),
         ),
         const SizedBox(height: 12),
         // Eligibility badge
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
             color: isFree
-                ? AppColors.primary.withValues(alpha: 0.15)
-                : AppColors.warning.withValues(alpha: 0.15),
+                ? AppColors.primary.withValues(alpha: 0.12)
+                : AppColors.warning.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isFree ? AppColors.primary : AppColors.warning,
+              color: isFree
+                  ? AppColors.primary.withValues(alpha: 0.5)
+                  : AppColors.warning.withValues(alpha: 0.5),
               width: 1,
             ),
           ),
           child: Text(
-            isFree ? 'GRATUIT' : '100 🪙',
+            isFree ? 'GRATUIT' : '100 COINS',
             style: TextStyle(
               fontFamily: 'JetBrainsMono',
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1,
               color: isFree ? AppColors.primary : AppColors.warning,
             ),
           ),
@@ -419,13 +422,19 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
             ),
           ),
 
-          // Rotating wheel
+          // Rotating wheel with 3D perspective tilt
           RepaintBoundary(
-            child: Transform.rotate(
-              angle: _spinAnimation.value * 2 * math.pi,
-              child: CustomPaint(
-                size: Size(size, size),
-                painter: _RivalWheelPainter(),
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.001) // perspective
+                ..rotateX(0.18), // 10° tilt for 3D feel
+              child: Transform.rotate(
+                angle: _spinAnimation.value * 2 * math.pi,
+                child: CustomPaint(
+                  size: Size(size, size),
+                  painter: _RivalWheelPainter(),
+                ),
               ),
             ),
           ),
@@ -502,7 +511,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                         elevation: 0,
                       ),
                       child: const Text(
-                        '⚡ LANCER LA ROUE',
+                        'LANCER LA ROUE',
                         style: TextStyle(
                           fontFamily: 'SpaceGrotesk',
                           fontWeight: FontWeight.bold,
@@ -524,7 +533,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                         ),
                       ),
                       child: const Text(
-                        '🔄 RELANCER (100 🪙)',
+                        'RELANCER · 100 COINS',
                         style: TextStyle(
                           fontFamily: 'SpaceGrotesk',
                           fontWeight: FontWeight.bold,
@@ -545,13 +554,13 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
 class _RivalWheelPainter extends CustomPainter {
   // Segment config: [label, bgColor, textColor]
   static const _segments = [
-    _Seg('50 🪙', AppColors.surface2, AppColors.primary),
-    _Seg('100 🪙', AppColors.surface2, AppColors.accent),
+    _Seg('+50', AppColors.surface2, AppColors.primary),
+    _Seg('+100', AppColors.surface2, AppColors.accent),
     _Seg('XP x2', AppColors.surface2, AppColors.neonPurple),
-    _Seg('⚡', AppColors.surface2, AppColors.profit),
-    _Seg('250 🪙', AppColors.warning, AppColors.background),
-    _Seg('🎁', AppColors.surface1, AppColors.warning),
-    _Seg('500 🪙', AppColors.warning, AppColors.background),
+    _Seg('ENERGY', AppColors.surface2, AppColors.profit),
+    _Seg('+250', AppColors.warning, AppColors.background),
+    _Seg('MYSTERY', AppColors.surface1, AppColors.warning),
+    _Seg('+500', AppColors.warning, AppColors.background),
     _Seg('JACKPOT', AppColors.primary, AppColors.background),
   ];
 
@@ -594,12 +603,27 @@ class _RivalWheelPainter extends CustomPainter {
       _drawSegmentLabel(canvas, center, radius, i, seg);
     }
 
-    // Outer ring
-    final ringPaint = Paint()
-      ..color = AppColors.primary.withValues(alpha: 0.3)
+    // Outer gold rim (premium feel)
+    final goldRimPaint = Paint()
+      ..shader = SweepGradient(
+        colors: const [
+          Color(0xFFFFE36A),
+          Color(0xFF8E6713),
+          Color(0xFFF5C518),
+          Color(0xFF8E6713),
+          Color(0xFFFFE36A),
+        ],
+      ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
-    canvas.drawCircle(center, radius, ringPaint);
+      ..strokeWidth = 4;
+    canvas.drawCircle(center, radius, goldRimPaint);
+
+    // Inner subtle ring
+    final innerRingPaint = Paint()
+      ..color = const Color(0x33FFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    canvas.drawCircle(center, radius - 6, innerRingPaint);
   }
 
   void _drawSegmentLabel(
@@ -642,7 +666,7 @@ class _Seg {
   final Color textColor;
 }
 
-/// Triangle pointer at the top of the wheel.
+/// Gold triangle pointer at the top of the wheel.
 class _PointerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -652,17 +676,21 @@ class _PointerPainter extends CustomPainter {
       ..lineTo(size.width, 0)
       ..close();
 
-    canvas.drawPath(
-      path,
-      Paint()..color = AppColors.primary,
-    );
+    // Gold gradient fill
+    final paint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFFFE36A), Color(0xFF9E7A11)],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+    canvas.drawPath(path, paint);
 
     // Drop shadow
     canvas.drawPath(
       path,
       Paint()
-        ..color = AppColors.primary.withValues(alpha: 0.4)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+        ..color = const Color(0x66D4AF37)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
   }
 

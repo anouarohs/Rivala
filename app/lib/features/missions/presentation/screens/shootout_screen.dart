@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -340,11 +341,11 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
         const Text(
           'PENALTY SHOOTOUT',
           style: TextStyle(
-            fontFamily: 'SpaceGrotesk',
+            fontFamily: 'Anton',
             fontWeight: FontWeight.bold,
-            fontSize: 26,
+            fontSize: 32,
             color: Colors.white,
-            letterSpacing: 1,
+            letterSpacing: 2,
           ),
         ),
         const SizedBox(height: 6),
@@ -352,8 +353,8 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
           '$freeShots tirs gratuits restants',
           style: TextStyle(
             fontFamily: 'JetBrainsMono',
-            fontSize: 12,
-            color: Colors.white.withValues(alpha: 0.6),
+            fontSize: 11,
+            color: Colors.white.withValues(alpha: 0.5),
           ),
         ),
       ],
@@ -381,94 +382,118 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
 
   Widget _buildGoalWithZones() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: AspectRatio(
-        aspectRatio: 16 / 10,
-        child: Stack(
-          children: [
-            // Goal frame
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _GoalFramePainter(),
-              ),
+        aspectRatio: 16 / 11,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            // Stadium night gradient background
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                const Color(0xFF0A1F2C),
+                const Color(0xFF0E3A20).withValues(alpha: 0.6),
+                const Color(0xFF0A2410),
+              ],
             ),
-
-            // 3×3 zone grid
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: _buildZoneGrid(),
-              ),
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.15),
             ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              children: [
+                // Pitch lines (perspective)
+                Positioned.fill(
+                  child: CustomPaint(painter: _PitchPerspectivePainter()),
+                ),
 
-            // Goalkeeper (animated)
-            Center(
-              child: AnimatedBuilder(
-                animation: _gkController,
-                builder: (context, child) {
-                  return Transform.translate(
-                    offset: _gkAnimation.value,
-                    child: child,
-                  );
-                },
-                child: Container(
-                  width: 50,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: AppColors.warning.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.person, color: Colors.black, size: 28),
-                      Text(
-                        'GK',
-                        style: TextStyle(
-                          fontFamily: 'JetBrainsMono',
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
+                // Goal frame with subtle 3D perspective
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.0008)
+                        ..rotateX(-0.08),
+                      child: Stack(
+                        children: [
+                          // Goal frame
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _GoalFramePainter(),
+                            ),
+                          ),
+                          // 3×3 zone grid
+                          Positioned.fill(
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: _buildZoneGrid(),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
 
-            // Ball (animated)
-            if (_isShooting)
-              AnimatedBuilder(
-                animation: _ballController,
-                builder: (context, child) {
-                  return Align(
-                    alignment: _ballAnimation.value,
-                    child: child,
-                  );
-                },
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black54,
-                        blurRadius: 6,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.sports_soccer,
-                    size: 22,
-                    color: Colors.black87,
+                // Goalkeeper (animated, premium styled)
+                Center(
+                  child: AnimatedBuilder(
+                    animation: _gkController,
+                    builder: (context, child) {
+                      return Transform.translate(
+                        offset: _gkAnimation.value,
+                        child: child,
+                      );
+                    },
+                    child: const _Goalkeeper(),
                   ),
                 ),
-              ),
-          ],
+
+                // Ball (animated)
+                if (_isShooting)
+                  AnimatedBuilder(
+                    animation: _ballController,
+                    builder: (context, child) {
+                      return Align(
+                        alignment: _ballAnimation.value,
+                        child: child,
+                      );
+                    },
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                          BoxShadow(
+                            color: Colors.white.withValues(alpha: 0.3),
+                            blurRadius: 12,
+                            spreadRadius: -2,
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.sports_soccer,
+                        size: 28,
+                        color: Color(0xFF0A0A0A),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -497,19 +522,28 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
     return GestureDetector(
       onTap: isDisabled ? null : () => _shoot(zone),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
+        duration: const Duration(milliseconds: 150),
         margin: const EdgeInsets.all(2),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.3)
-              : AppColors.surface2.withValues(alpha: 0.2),
-          borderRadius: BorderRadius.circular(4),
+              ? AppColors.primary.withValues(alpha: 0.35)
+              : Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(
             color: isSelected
                 ? AppColors.primary
-                : Colors.white.withValues(alpha: 0.15),
-            width: isSelected ? 2 : 0.5,
+                : Colors.white.withValues(alpha: 0.18),
+            width: isSelected ? 2.5 : 0.8,
           ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.5),
+                    blurRadius: 16,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : null,
         ),
       ),
     );
@@ -613,42 +647,241 @@ class _StatChip extends StatelessWidget {
   }
 }
 
-// ─── Goal Frame Painter ──────────────────────────────────────────────────────
+// ─── Goal Frame Painter (premium chrome posts) ──────────────────────────────
 
 class _GoalFramePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    // Goal posts (white frame)
+    // Goal posts — chrome gradient
     final postPaint = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 4
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xFFFFFFFF),
+          Color(0xFFD4DAE1),
+          Color(0xFFFFFFFF),
+        ],
+        stops: [0.0, 0.5, 1.0],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..strokeWidth = 5
       ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
 
-    final goalRect = Rect.fromLTWH(0, 0, size.width, size.height);
-    canvas.drawRect(goalRect, postPaint);
+    // Draw 3 posts (left vertical + top horizontal + right vertical)
+    final goalPath = Path()
+      ..moveTo(2, size.height)
+      ..lineTo(2, 4)
+      ..lineTo(size.width - 2, 4)
+      ..lineTo(size.width - 2, size.height);
+    canvas.drawPath(goalPath, postPaint);
 
-    // Net pattern (subtle)
+    // Net pattern (diagonal hatching for depth)
     final netPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.06)
-      ..strokeWidth = 0.5
+      ..color = Colors.white.withValues(alpha: 0.10)
+      ..strokeWidth = 0.6
       ..style = PaintingStyle.stroke;
 
-    // Vertical net lines
-    const spacing = 16.0;
-    for (double x = spacing; x < size.width; x += spacing) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), netPaint);
+    // Diagonal lines for depth
+    const spacing = 14.0;
+    for (double x = 0; x < size.width + size.height; x += spacing) {
+      canvas.drawLine(
+          Offset(x, 0), Offset(x - size.height, size.height), netPaint);
     }
-    // Horizontal net lines
-    for (double y = spacing; y < size.height; y += spacing) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), netPaint);
+    for (double x = 0; x < size.width + size.height; x += spacing) {
+      canvas.drawLine(
+          Offset(x - size.height, 0), Offset(x, size.height), netPaint);
     }
 
-    // Glow on posts
-    final glowPaint = Paint()
-      ..color = AppColors.primary.withValues(alpha: 0.1)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
-    canvas.drawRect(goalRect, glowPaint);
+    // Subtle inner glow
+    final innerGlowPaint = Paint()
+      ..color = AppColors.primary.withValues(alpha: 0.06)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    canvas.drawRect(
+      Rect.fromLTWH(2, 4, size.width - 4, size.height - 6),
+      innerGlowPaint,
+    );
+
+    // Top crossbar shadow
+    final shadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.3)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.drawLine(
+      const Offset(4, 8),
+      Offset(size.width - 4, 8),
+      shadowPaint..strokeWidth = 4,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ─── Pitch Perspective Painter (stadium ground feel) ─────────────────────────
+
+class _PitchPerspectivePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Penalty box converging lines (perspective vanishing point top-center)
+    final linePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.10)
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+
+    // Vanishing point at top-center
+    final vp = Offset(size.width / 2, size.height * 0.15);
+
+    // Bottom corners (closer to viewer)
+    final blCorner = Offset(0, size.height);
+    final brCorner = Offset(size.width, size.height);
+
+    canvas.drawLine(blCorner, vp, linePaint);
+    canvas.drawLine(brCorner, vp, linePaint);
+
+    // Penalty spot (white circle on the ground)
+    final spotPaint = Paint()..color = Colors.white.withValues(alpha: 0.4);
+    canvas.drawCircle(
+      Offset(size.width / 2, size.height * 0.85),
+      4,
+      spotPaint,
+    );
+
+    // Grass texture (subtle horizontal lines)
+    final grassPaint = Paint()
+      ..color = const Color(0xFF0E5530).withValues(alpha: 0.15)
+      ..strokeWidth = 0.5
+      ..style = PaintingStyle.stroke;
+    for (double y = size.height * 0.55; y < size.height; y += 6) {
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        grassPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ─── Premium Goalkeeper widget ───────────────────────────────────────────────
+
+class _Goalkeeper extends StatelessWidget {
+  const _Goalkeeper();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 56,
+      height: 76,
+      child: CustomPaint(painter: _GoalkeeperPainter()),
+    );
+  }
+}
+
+class _GoalkeeperPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Body (jersey) — neon teal gradient, premium look
+    final jerseyPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xFF22F5C7),
+          Color(0xFF14E7B8),
+          Color(0xFF0FAE8A),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+
+    // Body torso (rounded rect)
+    final torsoPath = Path()
+      ..addRRect(RRect.fromRectAndCorners(
+        Rect.fromLTWH(w * 0.18, h * 0.32, w * 0.64, h * 0.45),
+        topLeft: const Radius.circular(8),
+        topRight: const Radius.circular(8),
+        bottomLeft: const Radius.circular(4),
+        bottomRight: const Radius.circular(4),
+      ));
+    canvas.drawPath(torsoPath, jerseyPaint);
+
+    // Arms (extended sideways for ready-to-dive pose)
+    final armPaint = Paint()
+      ..color = const Color(0xFF14E7B8)
+      ..strokeWidth = w * 0.18
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(w * 0.18, h * 0.42),
+      Offset(0, h * 0.55),
+      armPaint,
+    );
+    canvas.drawLine(
+      Offset(w * 0.82, h * 0.42),
+      Offset(w, h * 0.55),
+      armPaint,
+    );
+
+    // Head (skin tone)
+    final headPaint = Paint()..color = const Color(0xFFE8B894);
+    canvas.drawCircle(Offset(w / 2, h * 0.18), w * 0.20, headPaint);
+
+    // Hair (dark)
+    final hairPaint = Paint()..color = const Color(0xFF1A1A1A);
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(w / 2, h * 0.18), radius: w * 0.20),
+      3.14,
+      3.14,
+      true,
+      hairPaint,
+    );
+
+    // Legs (shorts + skin)
+    final shortsPaint = Paint()..color = const Color(0xFF0A0A0A);
+    canvas.drawRect(
+      Rect.fromLTWH(w * 0.22, h * 0.74, w * 0.56, h * 0.10),
+      shortsPaint,
+    );
+
+    // Lower legs
+    final legPaint = Paint()
+      ..color = const Color(0xFFE8B894)
+      ..strokeWidth = w * 0.14
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(w * 0.36, h * 0.84),
+      Offset(w * 0.36, h * 0.96),
+      legPaint,
+    );
+    canvas.drawLine(
+      Offset(w * 0.64, h * 0.84),
+      Offset(w * 0.64, h * 0.96),
+      legPaint,
+    );
+
+    // Gloves (large, brand color)
+    final glovePaint = Paint()..color = const Color(0xFFFFE36A);
+    canvas.drawCircle(Offset(0, h * 0.55), w * 0.15, glovePaint);
+    canvas.drawCircle(Offset(w, h * 0.55), w * 0.15, glovePaint);
+
+    // Jersey number "1" (centered on torso)
+    final tp = TextPainter(
+      text: const TextSpan(
+        text: '1',
+        style: TextStyle(
+          color: Color(0xFF0A0A0A),
+          fontSize: 18,
+          fontWeight: FontWeight.w900,
+          fontFamily: 'Anton',
+        ),
+      ),
+      textDirection: ui.TextDirection.ltr,
+    );
+    tp.layout();
+    tp.paint(canvas, Offset((w - tp.width) / 2, h * 0.48));
   }
 
   @override

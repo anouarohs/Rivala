@@ -425,3 +425,48 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [HD-060] DONE · Logo wordmark italic white + ball positioned consistently in launch + favicon · ref D1.021 P0/S still owner-pending design but assets shipped
 
 ---
+
+# PART 3 — ANIM Choreography Audit (40)
+
+[ANIM-001] DONE · `RivalaCurves.bounce/snap/flow` paired with 320/220/380ms durations (D2.009 `26c2309`) · ref core/theme/rivala_curves.dart
+[ANIM-002] PARTIAL · Spring physics `damping 0.8 / stiffness 280` not literally configured — `RivalaCurves` are bezier curves; SpringSimulation absent · ref D2.008 not_started
+[ANIM-003] DONE · `MediaQuery.disableAnimations` short-circuits `GlowPulse`, `GoalCelebrationOverlay`, motion overlays · ref D1.025
+[ANIM-004] DONE · Confetti caps verified: first_win=50, totw=30, store=18, scratch=30, wheel=40, purchase=28 — all <80 (D2.016 `fdd87ba`) · ref D2.016
+[ANIM-005] PARTIAL · Stagger animations 50ms on leaderboard (D2.010 not_started); `flutter_animate` ad-hoc on a few cards · effort M
+[ANIM-006] DONE · Tab haptic on switch only when index changes (D1.027 `3c93185`) — no spam on same-tab tap · ref D1.027
+[ANIM-007] PARTIAL · Scratch foil uses `ValueListenable` + RepaintBoundary (D2.018 `676f389`) — 60fps target, not measured on device · ref D2.018 + MC-025
+[ANIM-008] DONE · Wheel uses Matrix4 perspective tilt 10° + gold rim · ref rival_wheel_screen.dart:435-438
+[ANIM-009] PARTIAL · Tab page change uses go_router default (no slide); `SharedAxisTransition` absent (MC-015) · ref MC-015 TODO
+[ANIM-010] DONE · `AnimatedCheck` 400ms snap CustomPainter (D2.037 `a8a2022`) · ref D2.037
+[ANIM-011] DONE · `ErrorShake` 320ms decaying (D2.038 `a756882`) · ref D2.038
+[ANIM-012] DONE · `TweenAnimationBuilder<int>` 600ms on coin balance count-up · ref coin_balance_chip.dart:41
+[ANIM-013] PARTIAL · `flutter_animate` chain length audit — D2.041 verified all chains 1-3 effects (under 4-effect budget) · ref D2.041
+[ANIM-014] PARTIAL · `Hero` widget transitions absent (PP-025); match card → detail uses fade only · effort M
+[ANIM-015] PARTIAL · `RefreshIndicator` 8 sites teal-colored (D1.035); no custom Rive ball · ref MC-011 PARTIAL
+[ANIM-016] DONE · `RivalaSheet` enter via radius 32 + handle + RivalaCurves.snap 220ms (D2.009 `26c2309`) · ref MC-016
+[ANIM-017] DONE · `RivalaDialog` enter via 180-220ms snap curve · ref MC-017
+[ANIM-018] DONE · `RivalaSnackbar` slide entrance from bottom · ref MC-018
+[ANIM-019] PARTIAL · OnboardingPageView uses default scroll physics; no easeOutQuart parallax · ref MC-019
+[ANIM-020] PARTIAL · Mission completion confetti (purchase 28 particles); no Rive coin-flip · ref MC-020
+[ANIM-021] PARTIAL · Live dot uses `PulseRipple` Container ripple; not custom shader · ref MC-029
+[ANIM-022] DONE · Goal celebration choreography 2s — flash + bump + confetti + sound + haptic (D2.025 `e909c76`) · ref D2.025
+[ANIM-023] PARTIAL · Reaction boost flash 1.2s (D2.026 not_started); no animated implementation yet · effort M
+[ANIM-024] PARTIAL · Streak multiplier UI x2/x3 on FAB (D2.027 not_started) · effort M
+[ANIM-025] PARTIAL · Coin drop broadcast rain 800ms (D2.028 not_started); no broadcast event listener wired · effort M
+[ANIM-026] PARTIAL · Underdog reveal spotlight (D2.029 not_started) · effort S
+[ANIM-027] PARTIAL · Country war live ribbon ticker (D2.030 not_started); no rolling marquee · effort M
+[ANIM-028] PARTIAL · Tipster XP bar level-up glow (D2.031 not_started); current uses static fill · effort M
+[ANIM-029] PARTIAL · Dynamic stand pricing slot machine (D2.032 not_started) · effort S
+[ANIM-030] PARTIAL · Amplified picks border glow + pulse (D2.033 not_started) · effort M
+[ANIM-031] PARTIAL · Match ticker pause on tap (D2.034 not_started); current scrolls regardless · effort S
+[ANIM-032] PARTIAL · Live score pulse + haptic.light + son (D2.035 not_started) · effort M
+[ANIM-033] DONE · GlowPulse used on `goal_celebration_overlay` and `welcome_celebration_overlay` · ref grep
+[ANIM-034] DONE · 14 RepaintBoundary call sites isolated for animation perf (Glass shimmer, confetti, scratch foil, wheel transform) · ref VFX-023 + D2.004 `d7061c1`
+[ANIM-035] PARTIAL · `BouncingScrollPhysics` not enabled; lists default to platform physics (PP-024) · ref PP-024 TODO
+[ANIM-036] DONE · `flutter_animate` 1-3 effect chains (D2.041 audit) — no jank from over-stacked animations · ref D2.041
+[ANIM-037] PARTIAL · 60fps lock confetti/wheel on 120Hz overhead (D2.050 not_started); current relies on Impeller default · ref D2.050
+[ANIM-038] PARTIAL · Implicit animations (`AnimatedContainer`/`AnimatedOpacity`) used in nav, splash, overlays · ref D2.047 not_started
+[ANIM-039] PARTIAL · Long-press haptic 500ms `mediumImpact` (D2.049 not_started) on chat reactions/profile actions · effort S
+[ANIM-040] PARTIAL · `TweenSequence` showcases (D2.046 not_started); current uses single Tweens · effort S, low priority
+
+---

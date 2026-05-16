@@ -14,19 +14,19 @@ Update this file in the same pass.
 
 ## 1. Current state (verified 2026-05-09)
 
-| Metric | Value |
-|---|---:|
-| Tracked files | ~520 |
-| Migrations | **69** (`0001` → `0069`) |
-| Edge Functions (excl. `_shared`) | **19** |
-| Dart files in `app/lib` | **189** |
-| Widget classes | **115** |
-| Tests | **172 / 172 passing** (via the Windows junction) |
-| i18n parity | **615 / 615 / 615** (en/fr/ar) |
-| `flutter analyze` | 0 issues |
-| `python scripts/copy_audit.py` | clean |
-| `python scripts/copy_audit.py --asometa` | clean |
-| Analytics events | **84** typed (Dart + server CHECK) |
+| Metric                                   |                                            Value |
+| ---------------------------------------- | -----------------------------------------------: |
+| Tracked files                            |                                             ~520 |
+| Migrations                               |                         **69** (`0001` → `0069`) |
+| Edge Functions (excl. `_shared`)         |                                           **19** |
+| Dart files in `app/lib`                  |                                          **189** |
+| Widget classes                           |                                          **115** |
+| Tests                                    | **172 / 172 passing** (via the Windows junction) |
+| i18n parity                              |                   **615 / 615 / 615** (en/fr/ar) |
+| `flutter analyze`                        |                                         0 issues |
+| `python scripts/copy_audit.py`           |                                            clean |
+| `python scripts/copy_audit.py --asometa` |                                            clean |
+| Analytics events                         |               **84** typed (Dart + server CHECK) |
 
 CI pins Flutter `3.41.0`. `pubspec.yaml` tolerates Dart SDK
 `>=3.4.0 <4.0.0`.
@@ -35,18 +35,18 @@ CI pins Flutter `3.41.0`. `pubspec.yaml` tolerates Dart SDK
 
 ## 2. Prerequisites
 
-| Tool | Version | Notes |
-|---|---|---|
-| Flutter SDK | 3.41+ | macOS / Linux / Windows. **Windows: junction `C:\RivalaNoSpace` mandatory** for `flutter test` (see RIVALA_CLAUDE.md §1.1) |
-| Dart | 3.4+ | bundled with Flutter |
-| Node | 20+ | for the web companion |
-| npm | 10+ | for the web companion |
-| Python | 3.10+ | for `scripts/copy_audit.py` and `scripts/validate_local.sh` |
-| Supabase CLI | 1.150+ | https://supabase.com/docs/guides/cli |
-| Docker | latest | required by `supabase start` |
-| jq | latest | optional, used by `launch_local.sh` |
-| Xcode 15+ | iOS only | for the iPhone simulator + IPA builds |
-| Android Studio + SDK 34 | Android | for the emulator + APK builds |
+| Tool                    | Version  | Notes                                                                                                                      |
+| ----------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Flutter SDK             | 3.41+    | macOS / Linux / Windows. **Windows: junction `C:\RivalaNoSpace` mandatory** for `flutter test` (see RIVALA_CLAUDE.md §1.1) |
+| Dart                    | 3.4+     | bundled with Flutter                                                                                                       |
+| Node                    | 20+      | for the web companion                                                                                                      |
+| npm                     | 10+      | for the web companion                                                                                                      |
+| Python                  | 3.10+    | for `scripts/copy_audit.py` and `scripts/validate_local.sh`                                                                |
+| Supabase CLI            | 1.150+   | https://supabase.com/docs/guides/cli                                                                                       |
+| Docker                  | latest   | required by `supabase start`                                                                                               |
+| jq                      | latest   | optional, used by `launch_local.sh`                                                                                        |
+| Xcode 15+               | iOS only | for the iPhone simulator + IPA builds                                                                                      |
+| Android Studio + SDK 34 | Android  | for the emulator + APK builds                                                                                              |
 
 ---
 
@@ -90,13 +90,13 @@ FLUTTER=1 ./scripts/launch_local.sh          # also `flutter run`
 
 Endpoints exposed:
 
-| Service | URL |
-|---|---|
-| Next.js | http://localhost:3000 |
-| Supabase API | http://localhost:54321 |
-| Supabase Studio | http://localhost:54323 |
-| Postgres | localhost:54322 (`postgres` / `postgres`) |
-| Inbucket (email outbox) | http://localhost:54324 |
+| Service                 | URL                                       |
+| ----------------------- | ----------------------------------------- |
+| Next.js                 | http://localhost:3000                     |
+| Supabase API            | http://localhost:54321                    |
+| Supabase Studio         | http://localhost:54323                    |
+| Postgres                | localhost:54322 (`postgres` / `postgres`) |
+| Inbucket (email outbox) | http://localhost:54324                    |
 
 ### 4.2 Manual mode
 
@@ -150,13 +150,13 @@ Open the project from `C:\RivalaNoSpace\app` (NOT
 
 Common gotchas:
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| `Could not resolve all files for configuration ':classpath'` | Gradle plugin version drift | Delete `android/.gradle` and `~/.gradle/caches/`, re-sync |
-| `Connection refused` on Supabase | Emulator can't reach `localhost:54321` | Use `10.0.2.2:54321` (Android emulator loopback) |
-| `MissingPluginException` for `firebase_messaging` | `google-services.json` not in `app/android/app/` | Pull `google-services.json` from Anouar's drive (HUMAN-J blocker) — debug build tolerates absence |
-| App crashes on cold start with `No SUPABASE_URL` | Missing `--dart-define` flags | Edit run config (step 6) |
-| Hot reload doesn't pick up Dart changes | Riverpod-generated providers stale | Press `R` (capital) for full restart, NOT `r` |
+| Symptom                                                      | Cause                                            | Fix                                                                                               |
+| ------------------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `Could not resolve all files for configuration ':classpath'` | Gradle plugin version drift                      | Delete `android/.gradle` and `~/.gradle/caches/`, re-sync                                         |
+| `Connection refused` on Supabase                             | Emulator can't reach `localhost:54321`           | Use `10.0.2.2:54321` (Android emulator loopback)                                                  |
+| `MissingPluginException` for `firebase_messaging`            | `google-services.json` not in `app/android/app/` | Pull `google-services.json` from Anouar's drive (HUMAN-J blocker) — debug build tolerates absence |
+| App crashes on cold start with `No SUPABASE_URL`             | Missing `--dart-define` flags                    | Edit run config (step 6)                                                                          |
+| Hot reload doesn't pick up Dart changes                      | Riverpod-generated providers stale               | Press `R` (capital) for full restart, NOT `r`                                                     |
 
 To run unit tests in Android Studio:
 
@@ -209,17 +209,17 @@ Plus a few cross-stack consistency checks (env files exist, migrations ≥ 69, E
 
 ## 7. What's still blocking launch
 
-| Blocker | Impact |
-|---|---|
-| `[HUMAN-C]` Supabase Pro EU + staging | Bloque déploiement migrations 0053-0064 et 8 nouveaux EFs (incl. `totw-cron`) |
-| `[HUMAN-H]` App Store Connect IAP × 5 | Bloque sandbox + prod IAP iOS |
-| `[HUMAN-I]` Google Play Billing IAP × 5 | Bloque IAP Android |
-| `[HUMAN-J]` FCM project + serverKey prod | Bloque push prod (incl. TOTW winner notification) |
-| `[HUMAN-K]` Sentry DSN prod | Bloque crash S77 |
-| `[HUMAN-M]` Screenshots Figma 96 images | Bloque store listings |
-| `[HUMAN-N]` Privacy Policy + ToS hostés | Bloque App Privacy panel |
-| `[HUMAN-O]` Apple Tax + Bank | Bloque IAP revenue |
-| `[HUMAN-Q]` Supabase scheduler cron jobs | Bloque TOTW (Sun 23:00 UTC nominate, Thu 00:00 UTC close) |
+| Blocker                                  | Impact                                                                        |
+| ---------------------------------------- | ----------------------------------------------------------------------------- |
+| `[HUMAN-C]` Supabase Pro EU + staging    | Bloque déploiement migrations 0053-0064 et 8 nouveaux EFs (incl. `totw-cron`) |
+| `[HUMAN-H]` App Store Connect IAP × 5    | Bloque sandbox + prod IAP iOS                                                 |
+| `[HUMAN-I]` Google Play Billing IAP × 5  | Bloque IAP Android                                                            |
+| `[HUMAN-J]` FCM project + serverKey prod | Bloque push prod (incl. TOTW winner notification)                             |
+| `[HUMAN-K]` Sentry DSN prod              | Bloque crash S77                                                              |
+| `[HUMAN-M]` Screenshots Figma 96 images  | Bloque store listings                                                         |
+| `[HUMAN-N]` Privacy Policy + ToS hostés  | Bloque App Privacy panel                                                      |
+| `[HUMAN-O]` Apple Tax + Bank             | Bloque IAP revenue                                                            |
+| `[HUMAN-Q]` Supabase scheduler cron jobs | Bloque TOTW (Sun 23:00 UTC nominate, Thu 00:00 UTC close)                     |
 
 Full list with all 17 blockers in `RIVALA_CLAUDE.md` §8.
 
@@ -249,3 +249,37 @@ without fresh validation in the same pass should be treated as stale.
 - 2026-05-28 — store submission deadline
 - 2026-06-01 — soft launch
 - 2026-06-10 — hard launch (WC2026 kickoff)
+
+---
+
+## Riverpod Codegen Workflow (D6.008)
+
+The project uses `riverpod_generator` for new providers. Legacy manual providers
+coexist and will be migrated incrementally.
+
+### Running codegen
+
+```bash
+cd app
+dart run build_runner build --delete-conflicting-outputs
+```
+
+### Adding a new provider (codegen style)
+
+```dart
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+part 'my_provider.g.dart';
+
+@riverpod
+Stream<int> coinBalance(CoinBalanceRef ref) {
+  // ...
+}
+```
+
+### Migration strategy
+
+- New providers: always use @riverpod annotation
+- Existing providers: migrate per-feature when touching the file
+- Never mix manual + codegen in the same file
+- Run `build_runner` after any @riverpod change
+- CI runs codegen as part of the build step

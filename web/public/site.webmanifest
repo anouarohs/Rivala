@@ -1,0 +1,27 @@
+{
+  "name": "Rivala",
+  "short_name": "Rivala",
+  "description": "Le foot, en live, entre rivaux. Predictions sociales, scores en direct, chat football et marketplace tipsters.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050E12",
+  "theme_color": "#050E12",
+  "orientation": "portrait",
+  "lang": "fr",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.svg",
+      "sizes": "180x180",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

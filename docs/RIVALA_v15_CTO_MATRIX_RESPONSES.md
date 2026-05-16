@@ -332,3 +332,23 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [PN-015] PARTIAL · Push localization via FCM `notification.title_loc_key` not used; current sends pre-translated payloads from EF · effort S, accept current
 
 ---
+
+## PROFIL 29 — Asset Pipeline Engineer (15)
+
+[AP-001] PARTIAL · `country-flags` SVG submodule wired via .gitmodules + CountryFlag widget (API.01 `c1e9e40`); team crests/club logos NOT in pipeline · ref API.01 + PP-004
+[AP-002] TODO · No automated WebP@2x crest generation pipeline; ApiFootballClient (`371d8ec`) returns logo URLs from API-Football CDN, no local resize · ref API.03 + AP-003 dependency
+[AP-003] BLOCKED · Storage buckets (`team-crests`, `player-photos`, `stadium-photos`) not provisioned (API.05 pending) · BLOCKED humain (Supabase dashboard or migration)
+[AP-004] BLOCKED · `sync-team-assets` Edge Function not shipped (API.06 pending); needs to scrape API-Football → resize WebP → upload to Storage · BLOCKED API.05
+[AP-005] PARTIAL · `MatchBanner` widget shows team names/colors, no stadium hero image (API.07 pending) · effort M, depends AP-003
+[AP-006] DONE · iOS app icon AssetCatalog complete (1024 + 180 + 120 + 167 + 152 + 76 sizes generated) · ref app/ios/Runner/Assets.xcassets/AppIcon.appiconset
+[AP-007] DONE · Android adaptive icon (3 layers: bg/fg/monochrome) generated via flutter_launcher_icons · ref pubspec.yaml flutter_launcher_icons block
+[AP-008] DONE · Web favicon SVG + apple-touch-icon SVG + site.webmanifest (D1.022 `98f8228`) shipped · ref D1.022
+[AP-009] PARTIAL · Splash screen via `flutter_native_splash` (D5.005 `9b99eb5` configured); needs `flutter pub run flutter_native_splash:create` at deploy · ref D5.005
+[AP-010] PARTIAL · Asset budget audit: SVG flags submodule shallow; fonts <1MB; sounds bundle 0KB; total assets/ <5MB; raster crests pending pipeline · effort S
+[AP-011] DONE · `cached_network_image` w/ DPR-aware memCacheWidth/Height shipped 7 call sites (D1.045/046 `00219d9`) · ref D1.045
+[AP-012] TODO · No `flutter_image_compress` deferred re-encode for user-uploaded images; profile avatars rely on raw upload · effort S, post-launch
+[AP-013] PARTIAL · Asset license tracking — country-flags submodule MIT; fonts via Google Fonts (OFL); SFX bundle empty so no licensing yet · ref BRAND.md font policy
+[AP-014] PARTIAL · `palette_generator` not in deps; team color ambient gradient (PP-008 / VFX-008) deferred · ref VFX-008 TODO
+[AP-015] TODO · No CI step to fail build on asset >500KB raw or >100KB after compress; manual inspection only · effort S
+
+---

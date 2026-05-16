@@ -123,4 +123,57 @@ class BrandTypography {
   static TextStyle bodyMediumFor(Locale locale) {
     return locale.languageCode == 'ar' ? arabic(bodyMedium) : bodyMedium;
   }
+
+  // ── v15 D1.002 — Semantic text style factories ────────────────────────
+  //
+  // Use these instead of inlining `fontFamily: 'SpaceGrotesk'` at call
+  // sites. They compose with copyWith so you can override size/weight
+  // without losing the family assignment.
+
+  /// Display family (SpaceGrotesk). Use for titles, hero text, CTAs.
+  static TextStyle display({
+    double fontSize = 16,
+    FontWeight fontWeight = FontWeight.w700,
+    Color? color,
+    double? height,
+    double? letterSpacing,
+  }) =>
+      TextStyle(
+        fontFamily: 'SpaceGrotesk',
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color ?? AppColors.foreground,
+        height: height,
+        letterSpacing: letterSpacing,
+      );
+
+  /// Body family (Inter). Use for descriptions, subtitles, form labels.
+  static TextStyle body({
+    double fontSize = 14,
+    FontWeight fontWeight = FontWeight.w400,
+    Color? color,
+    double? height,
+  }) =>
+      TextStyle(
+        fontFamily: 'Inter',
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color ?? AppColors.foreground,
+        height: height,
+      );
+
+  /// Mono family (JetBrainsMono). Use for KPIs, scores, timestamps, badges.
+  static TextStyle mono({
+    double fontSize = 14,
+    FontWeight fontWeight = FontWeight.w600,
+    Color? color,
+    double? letterSpacing,
+  }) =>
+      TextStyle(
+        fontFamily: 'JetBrainsMono',
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color ?? AppColors.foreground,
+        letterSpacing: letterSpacing,
+      );
 }

@@ -37,7 +37,8 @@
     "retry": "إعادة المحاولة",
     "close": "إغلاق",
     "share_bonus": "مشاركة (+{bonus} كوينز)",
-    "coins_unit": "كوينز"
+    "coins_unit": "كوينز",
+    "offline_banner": "وضع عدم الاتصال — اتصال محدود"
   },
   "settings": {
     "title": "الإعدادات",

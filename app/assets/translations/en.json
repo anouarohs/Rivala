@@ -37,7 +37,8 @@
     "retry": "Retry",
     "close": "Close",
     "share_bonus": "Share (+{bonus} coins)",
-    "coins_unit": "coins"
+    "coins_unit": "coins",
+    "offline_banner": "Offline mode - limited connectivity"
   },
   "settings": {
     "title": "Settings",

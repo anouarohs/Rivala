@@ -37,7 +37,8 @@
     "retry": "Réessayer",
     "close": "Fermer",
     "share_bonus": "Partager (+{bonus} coins)",
-    "coins_unit": "coins"
+    "coins_unit": "coins",
+    "offline_banner": "Mode hors-ligne — connexion limitée"
   },
   "settings": {
     "title": "Parametres",

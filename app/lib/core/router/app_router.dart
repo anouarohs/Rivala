@@ -59,6 +59,7 @@ import 'package:rivala/shared/widgets/arena_ticker.dart';
 import 'package:rivala/shared/widgets/dynamic_island.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/in_app_banner.dart';
+import 'package:rivala/shared/widgets/offline_banner.dart';
 import 'package:rivala/shared/widgets/session_cap_listener.dart';
 import 'package:rivala/features/home/data/matches_repository.dart'
     show watchLiveMatchesProvider;
@@ -559,6 +560,12 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
                   child: DynamicIsland(state: diState, data: diData),
                 ),
               ),
+            ),
+            // D5.030: persistent offline banner above content. Slim,
+            // animated AnimatedSize collapses to 0 when online.
+            const Align(
+              alignment: Alignment.topCenter,
+              child: OfflineBanner(),
             ),
           ],
         ),

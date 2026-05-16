@@ -140,7 +140,7 @@ class RivalaSnackbar {
     );
   }
 
-  /// Green accent — wins, confirmations, payouts.
+  /// Green accent  wins, confirmations, virtual coin gains.
   static void success(BuildContext context, String message, {String? detail}) {
     show(
       context,

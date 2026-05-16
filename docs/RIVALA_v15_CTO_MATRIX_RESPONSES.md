@@ -470,3 +470,69 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [ANIM-040] PARTIAL · `TweenSequence` showcases (D2.046 not_started); current uses single Tweens · effort S, low priority
 
 ---
+
+# PART 4 — Brand Voice / Copy Audit (50)
+
+## BV-001 to BV-025 — Brand Voice
+
+[BV-001] PARTIAL · `docs/BRAND.md:122-180` lists voice principles ("Direct over decorative", "Rivalry-positive", "No gambling promises") but no standalone `BRAND_VOICE.md` · ref BC-033 TODO
+[BV-002] DONE · "Direct over decorative" — most CTAs ≤3 words: `RESTAURER`, `CONTINUER`, `Rejoindre`, `Voir tout` · ref fr.json review
+[BV-003] DONE · "Rivalry-positive" — no dehumanizing language; chat uses `rivaux` not `ennemis` · ref BRAND.md:127
+[BV-004] DONE · "No gambling promises" — banned words `bet/wager/jackpot/parier` enforced via copy_audit.py LAW-13 · ref BRAND.md:127 + scripts/copy_audit.py
+[BV-005] PARTIAL · Tone consistency across error/success/empty surfaces — primitives use `tr()` keys; case-by-case drift acceptable · effort S
+[BV-006] PARTIAL · Brand voice inflection FR vs AR vs EN — AR uses formal third-person, FR uses direct second-person `tu`; not harmonized · effort S
+[BV-007] PARTIAL · Push copy voice taxonomy (hype/insight/FOMO/reward) — templates exist but not formalized 4-tone bank · ref BC-004 TODO
+[BV-008] PARTIAL · Empty state voice: 16 empty states use friendly direct copy via EmptyStateWidget; quality drift on edge cases · ref D1.009
+[BV-009] PARTIAL · Error state voice: 3 error widgets via ErrorStateWidget — humanized; legacy raw error strings still in 8 sites · ref BC-006
+[BV-010] PARTIAL · Success state voice (snackbar `success` variant) uses celebratory tone; consistent · ref RivalaSnackbar
+[BV-011] PARTIAL · Onboarding voice — welcome/national_team/club use direct second-person; full pass not done · ref BC-008
+[BV-012] DONE · Paywall voice "Passe au niveau Pro" not pushy — fact + benefit · ref fr.json:127-138 BC-010
+[BV-013] DONE · Age gate copy informative ("Si tu n'as pas l'âge requis...") not punitive · ref BC-015
+[BV-014] DONE · Responsible play copy informative not paternalistic; cap_message uses "Tu joues depuis..." · ref BC-016
+[BV-015] PARTIAL · Delete account warning copy clear + non-coercive; missing "Cette action est irréversible" emphasis · ref BC-014
+[BV-016] PARTIAL · Privacy/ToS link copy ("Politique de confidentialité"/"Conditions") direct · ref settings_screen.dart
+[BV-017] PARTIAL · Match card status copy: "LIVE", "MI-TEMPS", "FINI" — capitalized acronyms; could be sentence-case · effort XS
+[BV-018] PARTIAL · Pick CTA copy: `predict.cta="Verrouiller mon pick"` direct · ref fr.json predict block
+[BV-019] PARTIAL · Locked state copy `predict.locked="Match Verrouillé"` clear · ref BC-018
+[BV-020] PARTIAL · Wheel/scratch copy "Tente ta chance, réclame ta gloire" — high-energy gambling-adjacent but virtual-coin disclaimer present · ref BC-019
+[BV-021] PARTIAL · Tipster verification copy `tipsters.verified` — direct + tooltip · ref BC-023
+[BV-022] PARTIAL · Streak copy `streak_milestone_3/7/14` — celebratory but no break-warning humanization · ref BC-027/028
+[BV-023] PARTIAL · Mission complete copy via `missions.empty_title` + per-mission · ref BC-021
+[BV-024] PARTIAL · Friend/follow copy ("Suivre"/"Suivi") binary; no level-up nudge · effort XS
+[BV-025] PARTIAL · Settings menu labels — sentence-case mostly; "À propos" / "Aide" direct · audit OK
+
+## SL-001 to SL-010 — Slogans / Taglines
+
+[SL-001] PARTIAL · Primary tagline `app.tagline="Football · Live · Rivaux"` shipped (fr.json:4) — not the rivalry trinôme spec · ref BC-001
+[SL-002] DONE · BRAND.md tagline EN/FR/AR triplet shipped (`Football. Live. Between rivals.`) · ref BRAND.md:9 + BC-001
+[SL-003] TODO · No 12-15 word sub-tagline locked across 3 locales · ref BC-002 TODO
+[SL-004] PARTIAL · Apple subtitle ASO 26ch EN / 24ch FR / 23ch AR locked under 30 (D9 ASO) · ref BC-003
+[SL-005] PARTIAL · Tagline used at age_gate, splash, BRAND.md only; not on welcome screen hero · effort XS
+[SL-006] TODO · No WC2026 themed slogans bank (5 strings) for marketing surface · ref BC-034 TODO
+[SL-007] DONE · "100% virtual coins, no real money" disclaimer present in store metadata + age gate · ref BRAND.md:127 LAW-13
+[SL-008] PARTIAL · Marketing tagline alternates ("La rivalité, c'est ton stade" v14 vs current) — no version-locked decision · BLOCKED humain (Anouar pick)
+[SL-009] PARTIAL · Tagline localized but not adapted (literal translation) · effort XS
+[SL-010] TODO · Slogan A/B test infra absent (D3.044 not_started) · ref D3.044
+
+## MCC-001 to MCC-010 — Match Card Copy
+
+[MCC-001] DONE · Match card team names from `MatchEntry.homeTeamName`/`awayTeamName` localized via `team_name` keys · ref matches_repository
+[MCC-002] PARTIAL · Match status text `LIVE/HT/FT` capitalized acronyms (BV-017) · ref BV-017
+[MCC-003] DONE · Time format locale-aware via `TimeFormat.matchTime()` (D1.032) · ref D1.032
+[MCC-004] PARTIAL · Score display proportional digits (no tabular) — minor visual jitter on score-change · ref PP-028
+[MCC-005] PARTIAL · Lock countdown copy `predict.locked` not localized with `T-5min`-style live counter · effort S
+[MCC-006] DONE · Pick badge `MY PICK` in 3-bar viz (D3.003) — clear social-proof overlay · ref PredictionVizRail
+[MCC-007] PARTIAL · Stadium / venue not displayed on match card (info hidden); requires detail screen · effort XS, design choice
+[MCC-008] PARTIAL · WC2026 group label (Group A/B/...) not displayed on card · effort XS
+[MCC-009] PARTIAL · Live event indicator (red dot + 'LIVE') consistent · ref BV-017
+[MCC-010] PARTIAL · Post-match summary copy ("Maroc gagne 2-1") absent — auto-narrative not generated · ref SDS-017 TODO
+
+## PNC-001 to PNC-005 — Push Copy
+
+[PNC-001] PARTIAL · Push templates exist (`push_template.dart`) for match_start / pick_settle / streak_milestone · ref BC-027
+[PNC-002] PARTIAL · Push copy locale-aware via EF translation (server-side) · ref LQ-023
+[PNC-003] PARTIAL · Push CTA deeplink quality (D3.011 not_started); copy `Voir le match` consistent · ref D3.011
+[PNC-004] PARTIAL · Re-engagement D1 push copy not specified · ref D3.014 not_started
+[PNC-005] PARTIAL · Quiet hours respected via PushTiming (D3.010); copy unaffected · ref D3.010 + PN-002
+
+---

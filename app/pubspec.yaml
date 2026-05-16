@@ -81,6 +81,7 @@ dev_dependencies:
   flutter_lints: ^4.0.0
   flutter_launcher_icons: ^0.14.1
   flutter_native_splash: ^2.4.0
+  golden_toolkit: ^0.15.0
 
   # Code Generation
   build_runner: ^2.4.9

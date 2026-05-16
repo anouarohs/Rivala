@@ -28,8 +28,11 @@ class ShimmerCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ).animate(onPlay: (controller) => controller.repeat()).shimmer(
+            // D2.036: subtle teal-tinted shimmer (was pure white).
+            // Lower alpha keeps the effect quiet while signaling "Rivala
+            // is loading" with brand color rather than generic OS feel.
             duration: 1500.ms,
-            color: Colors.white.withValues(alpha: 0.06),
+            color: AppColors.primary.withValues(alpha: 0.05),
           ),
     );
   }

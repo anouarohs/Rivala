@@ -136,7 +136,7 @@ class _Header extends StatelessWidget {
                   ),
                   if (tipster.isVerified)
                     Container(
-                      margin: const EdgeInsets.only(left: 6),
+                      margin: const EdgeInsetsDirectional.only(start: 6),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
@@ -273,7 +273,7 @@ class _WldRow extends StatelessWidget {
           };
 
           return Padding(
-            padding: const EdgeInsets.only(right: 3),
+            padding: const EdgeInsetsDirectional.only(end: 3),
             child: Text(
               char,
               style: TextStyle(

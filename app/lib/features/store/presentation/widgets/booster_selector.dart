@@ -5,7 +5,8 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/store/data/store_repository.dart';
 
 class BoosterSelector extends ConsumerWidget {
-  const BoosterSelector({required this.selectedItemId, required this.onSelected, super.key});
+  const BoosterSelector(
+      {required this.selectedItemId, required this.onSelected, super.key});
   final String? selectedItemId;
   final void Function(String? itemId, double multiplier) onSelected;
 
@@ -15,14 +16,17 @@ class BoosterSelector extends ConsumerWidget {
 
     return asyncInventory.when(
       data: (items) {
-        final boosters = items.where((i) => i['store_items']['item_type'] == 'booster').toList();
+        final boosters = items
+            .where((i) => i['store_items']['item_type'] == 'booster')
+            .toList();
 
         if (boosters.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'store.booster_empty'.tr(),
-              style: const TextStyle(color: AppColors.mutedForeground, fontSize: 11),
+              style: const TextStyle(
+                  color: AppColors.mutedForeground, fontSize: 11),
             ),
           );
         }
@@ -37,7 +41,8 @@ class BoosterSelector extends ConsumerWidget {
               final item = inv['store_items'];
               final itemId = inv['id']; // inventory item id
               final isSelected = selectedItemId == itemId;
-              final multiplier = (item['metadata']['multiplier'] as num).toDouble();
+              final multiplier =
+                  (item['metadata']['multiplier'] as num).toDouble();
 
               return GestureDetector(
                 onTap: () {
@@ -49,30 +54,40 @@ class BoosterSelector extends ConsumerWidget {
                 },
                 child: Container(
                   width: 80,
-                  margin: const EdgeInsets.only(right: 12),
+                  margin: const EdgeInsetsDirectional.only(end: 12),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface2,
+                    color: isSelected
+                        ? AppColors.primary.withValues(alpha: 0.1)
+                        : AppColors.surface2,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isSelected ? AppColors.primary : AppColors.surfaceHover,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.surfaceHover,
                       width: 2,
                     ),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.bolt, color: isSelected ? AppColors.primary : AppColors.mutedForeground),
+                      Icon(Icons.bolt,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.mutedForeground),
                       const SizedBox(height: 4),
                       Text(
                         'x$multiplier',
                         style: TextStyle(
-                          color: isSelected ? AppColors.primary : AppColors.foreground,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.foreground,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         'Qte: ${inv['quantity']}',
-                        style: const TextStyle(color: AppColors.mutedForeground, fontSize: 9),
+                        style: const TextStyle(
+                            color: AppColors.mutedForeground, fontSize: 9),
                       ),
                     ],
                   ),
@@ -82,9 +97,9 @@ class BoosterSelector extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+      loading: () => const SizedBox(
+          height: 100, child: Center(child: CircularProgressIndicator())),
       error: (_, __) => const SizedBox.shrink(),
     );
   }
 }
-

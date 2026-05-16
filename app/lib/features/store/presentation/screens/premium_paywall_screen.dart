@@ -140,7 +140,7 @@ class _PaywallAppBar extends StatelessWidget {
           ),
           const Spacer(),
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsetsDirectional.only(end: 16),
             child: Text(
               'paywall.eyebrow'.tr(),
               style: const TextStyle(

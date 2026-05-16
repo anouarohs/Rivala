@@ -32,6 +32,7 @@ import 'package:rivala/features/missions/presentation/screens/scratch_card_scree
 import 'package:rivala/features/missions/presentation/screens/shootout_screen.dart';
 import 'package:rivala/features/notifications/presentation/screens/notification_settings_screen.dart';
 import 'package:rivala/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:rivala/features/onboarding/presentation/screens/age_gate_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/arena_splash_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_club_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_country_screen.dart';
@@ -68,6 +69,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
+  final prefs = ref.watch(sharedPreferencesProvider);
 
   return GoRouter(
     initialLocation: '/splash',
@@ -77,6 +79,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       final loggingIn = state.matchedLocation.startsWith('/login');
       final onboarding = state.matchedLocation.startsWith('/onboarding');
       final splashing = state.matchedLocation == '/splash';
+      final onAgeGate = state.matchedLocation == '/age-gate';
+
+      // D8.008 - Age gate before everything else. Self-attestation is
+      // device-local (SharedPreferences) so we read it synchronously
+      // without an async call. Once cleared, never asked again on this
+      // device unless app data is wiped.
+      final ageConfirmed = prefs.getBool('age_confirmed') ?? false;
+      if (!ageConfirmed && !onAgeGate && !splashing) {
+        return '/age-gate';
+      }
+      if (ageConfirmed && onAgeGate) {
+        return '/';
+      }
 
       if (splashing) return null; // Let the splash finish
 
@@ -112,6 +127,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/splash',
         builder: (context, state) => const ArenaSplashScreen(),
+      ),
+      GoRoute(
+        path: '/age-gate',
+        builder: (context, state) => const AgeGateScreen(),
       ),
       GoRoute(
         path: '/hall-of-fame',

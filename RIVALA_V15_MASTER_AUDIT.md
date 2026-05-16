@@ -14,14 +14,24 @@
 
 ## PROGRESS — Quick wins exécutés ce sprint
 
-| Point  | Status  | Commit    | Effort |
-| ------ | ------- | --------- | ------ |
-| D1.001 | ✅ DONE | `5c9ac05` | S      |
-| D1.003 | ✅ DONE | `44b129a` | XS     |
-| D1.008 | ✅ DONE | `701c0db` | S      |
-| D1.023 | ✅ DONE | `701c0db` | M      |
+| Point  | Status  | Commit               | Effort |
+| ------ | ------- | -------------------- | ------ |
+| D1.001 | ✅ DONE | `5c9ac05`            | S      |
+| D1.003 | ✅ DONE | `44b129a`            | XS     |
+| D1.008 | ✅ DONE | `701c0db`            | S      |
+| D1.016 | ✅ DONE | `85b01e0`            | XS     |
+| D1.017 | ✅ DONE | `85b01e0`            | XS     |
+| D1.018 | ✅ DONE | `85b01e0`            | XS     |
+| D1.022 | ✅ DONE | `98f8228`            | S      |
+| D1.023 | ✅ DONE | `701c0db`            | M      |
+| D1.024 | ✅ DONE | `386e1e8`            | S      |
+| D1.025 | ✅ DONE | `1b22905`            | S      |
+| D1.027 | ✅ DONE | `3c93185`            | XS     |
+| D1.030 | ✅ DONE | `6d37613`            | S      |
+| D2.014 | ✅ DONE | _empty audio bundle_ | XS     |
+| D2.015 | ✅ DONE | `2e857df`            | S      |
 
-**4 points livrés sur 250 reçus (D1-D5).** Tous les autres P0/P1 sont auditables et trackés ci-dessous.
+**14 points livrés sur 250 reçus (D1-D5).** Tous les autres P0/P1 sont auditables et trackés ci-dessous.
 
 ---
 
@@ -64,24 +74,24 @@
 - **D1.013** [P2/S] Glass blur sigma — 12 cards / 24 modals.
 - **D1.014** [P1/S] Specular highlights ArenaCard.
 - **D1.015** [P2/M] Iconography — `RivalaIcons` SVG ou Lucide partout.
-- **D1.016** [P1/S] Spacing scale — multiples de 4 via `AppSpacing`.
-- **D1.017** [P2/S] Border radius — 12/16/20/24/32 only.
-- **D1.018** [P1/S] Elevation tokens — raised/lifted/floating.
+- **D1.016** ✅ DONE (`85b01e0`) — Spacing scale `AppSpacing.x0..x24` (multiples of 4), single source of truth.
+- **D1.017** ✅ DONE (`85b01e0`) — Border radius tokens `AppRadius.xs..xxl/full` (8/12/16/20/24/32/999) + ready BorderRadius getters.
+- **D1.018** ✅ DONE (`85b01e0`) — Elevation tokens `AppElevation.flat/raised/lifted/floating` dark-mode tuned.
 - **D1.019** [P2/M] Hero transitions — match card → detail.
 - **D1.020** [P1/M] Onboarding Lottie/Rive animations.
 
 ### Brand & Layout
 
 - **D1.021** [P0/S] Logo final placement — wordmark italique blanc + ball au-dessus du A.
-- **D1.022** [P2/S] Favicon web companion — .ico + apple-touch-icon.
+- **D1.022** ✅ DONE (`98f8228`) — Web favicon SVG + apple-touch-icon SVG + site.webmanifest (PWA, dark theme).
 - **D1.023** ✅ DONE (`701c0db`) — Dark mode forced. `themeMode: ThemeMode.dark` in MaterialApp.
-- **D1.024** [P3/S] High refresh rate 120fps.
-- **D1.025** [P2/S] Reduce motion respect.
+- **D1.024** ✅ DONE (`386e1e8`) — High refresh rate 120fps (Android API 30+ via preferredDisplayModeId).
+- **D1.025** ✅ DONE (`1b22905`) — Reduce motion respect (provider + WidgetsBindingObserver listener).
 - **D1.026** [P1/M] Bottom nav 4-5 onglets RTL-safe.
-- **D1.027** [P2/S] Tab bar haptic on switch.
+- **D1.027** ✅ DONE (`3c93185`) — Tab bar haptic on switch (selectionClick, only on actual change).
 - **D1.028** [P1/M] Match card density — testé 320pt width.
 - **D1.029** [P2/S] Star tipster badges — 16pt min cards / 24pt profile.
-- **D1.030** [P1/S] Coin balance always visible (cache last value).
+- **D1.030** ✅ DONE (`6d37613`) — Coin balance always visible (resolved provider with cache fallback).
 
 ### Formatting & i18n
 
@@ -134,8 +144,8 @@
 - **D2.011** [P0/M] Haptic taxonomy — 6 niveaux strict.
 - **D2.012** [P0/M] AudioHapticService 12 events couverture audit.
 - **D2.013** [P1/M] Audio volume normalize -14 LUFS.
-- **D2.014** [P1/S] Audio asset budget < 2MB total.
-- **D2.015** [P2/S] Mute toggle Settings (sound + haptic indep).
+- **D2.014** ✅ DONE — Audio asset budget < 2MB total. Bundle currently empty (only .gitkeep), well under budget.
+- **D2.015** ✅ DONE (`2e857df`) — Mute toggle Settings (sound + haptic independent) wired to AudioHapticService.
 
 ### Game animations
 

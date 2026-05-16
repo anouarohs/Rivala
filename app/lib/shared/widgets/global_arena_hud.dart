@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/number_format.dart';
 
 /// Global Arena HUD — shows real live picks count from DB.
 /// NEVER hardcoded. If DB is empty → shows 0.
@@ -17,9 +18,7 @@ class GlobalArenaHud extends ConsumerWidget {
 
     final label = count == 0
         ? 'GLOBAL ARENA'
-        : count >= 1000
-            ? '${(count / 1000).toStringAsFixed(1)}K LIVE PICKS'
-            : '$count LIVE PICKS';
+        : '${NumberFormatRivala.compactCoins(count)} LIVE PICKS';
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -30,7 +29,8 @@ class GlobalArenaHud extends ConsumerWidget {
           decoration: BoxDecoration(
             color: AppColors.surface2.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
+            border:
+                Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -50,9 +50,7 @@ class GlobalArenaHud extends ConsumerWidget {
                       ),
                     ],
                   ),
-                )
-                    .animate(onPlay: (c) => c.repeat())
-                    .fade(
+                ).animate(onPlay: (c) => c.repeat()).fade(
                       begin: 0.4,
                       end: 1,
                       duration: 900.ms,
@@ -85,4 +83,3 @@ class GlobalArenaHud extends ConsumerWidget {
     );
   }
 }
-

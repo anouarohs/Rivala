@@ -16,6 +16,7 @@ import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/number_format.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
@@ -660,7 +661,7 @@ class _CoinBalanceChip extends StatelessWidget {
                   duration: const Duration(milliseconds: 600),
                   builder: (context, animatedBalance, _) {
                     return Text(
-                      _formatBalance(animatedBalance),
+                      NumberFormatRivala.compactCoins(animatedBalance),
                       style: const TextStyle(
                         color: AppColors.warning,
                         fontWeight: FontWeight.w700,
@@ -676,13 +677,6 @@ class _CoinBalanceChip extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _formatBalance(int value) {
-    if (value >= 1000) {
-      return '${(value / 1000).toStringAsFixed(1)}K';
-    }
-    return '$value';
   }
 }
 

@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
+import 'package:rivala/core/constants/legal_versions.dart';
 import 'package:rivala/core/preferences/user_preferences.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/rivala_dialog.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -127,9 +129,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: () => _showNextUpdate(context),
           ),
           _SettingTile(
+            icon: Icons.privacy_tip_outlined,
+            label: 'settings.privacy_policy'.tr(),
+            onTap: () => _openUrl(LegalVersions.privacyUrl),
+          ),
+          _SettingTile(
             icon: Icons.description_outlined,
             label: 'settings.terms'.tr(),
-            onTap: () => _showNextUpdate(context),
+            onTap: () => _openUrl(LegalVersions.termsUrl),
+          ),
+          _SettingTile(
+            icon: Icons.code_rounded,
+            label: 'settings.licenses'.tr(),
+            onTap: () => showLicensePage(
+              context: context,
+              applicationName: 'Rivala',
+              applicationVersion: '1.0.0',
+            ),
           ),
           const SizedBox(height: 32),
           _SectionHeader(title: 'settings.section_account'.tr()),
@@ -227,6 +243,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         behavior: SnackBarBehavior.floating,
       ),
     );
+  }
+
+  Future<void> _openUrl(String url) async {
+    final uri = Uri.parse(url);
+    final ok = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok && mounted) {
+      RivalaSnackbar.error(
+        context,
+        'common.error_generic'.tr(),
+        detail: url,
+      );
+    }
   }
 
   /// D8.018 - In-app account deletion flow.

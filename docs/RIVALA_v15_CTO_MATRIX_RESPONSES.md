@@ -292,3 +292,23 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [A11Y-020] TODO · No accessibility statement (`/legal/accessibility` web page) · effort S, post-launch
 
 ---
+
+## PROFIL 27 — Onboarding Architect (15)
+
+[OB-001] DONE · 7 onboarding screens shipped: ArenaSplash → AgeGate → Language → Country → Club → Username → TutorialPick · ref app/lib/features/onboarding/presentation/screens/
+[OB-002] DONE · Age gate 18+ blocks before any other screen (P1.A compliance, `ada5f58`+ ageGateProvider) · ref D8 P1.A age_gate.dart
+[OB-003] PARTIAL · "Aha moment ≤ 60s" target not measured via funnel; `TutorialPickScreen` uses pulsing CTA · ref D3.012 not_started
+[OB-004] DONE · First-day mission queue (5 missions seeded `516e537`+ migration `0089`) wired post-onboarding · ref D3.013
+[OB-005] PARTIAL · Cinematic onboarding (Lottie/Rive parallax 7 slides) NOT shipped; current is functional but not "Apple Sports / Strava" cinematic · ref D2.039 P3, BLOCKED MC-001
+[OB-006] DONE · Keyboard handling on username form (resize + tap-outside-to-dismiss D1.044 `1217ee2`) · ref D1.044
+[OB-007] DONE · Locale picker first screen post-splash (LanguageScreen routes pre-Country) · ref onboarding_language_screen.dart
+[OB-008] PARTIAL · National team picker present (per docs) but not all 32 WC2026 nations seeded — depends on onboarding/national_team flow · ref D9 not_listed
+[OB-009] PARTIAL · Club picker uses search; no ranked-popular-clubs default carousel for AR-locale users · effort S
+[OB-010] PARTIAL · Username validation client-side (regex + length); no profanity filter pre-submit · effort S
+[OB-011] DONE · EULA + privacy consent checkbox via `eula_check.dart` + version diff modal · ref P1.C EULA flow
+[OB-012] DONE · Referral code auto-fill from localStorage on web → onboarding completion (D9.021 `1d4f398`) · ref D9.021
+[OB-013] PARTIAL · Notification opt-in priming after first win (D3.045 not_started); current asks at app start · effort M
+[OB-014] PARTIAL · Welcome celebration overlay shipped (`welcome_celebration_overlay`) but uses confetti+scale only, no Rive trophy reveal · ref MC-005
+[OB-015] PARTIAL · "Continue" CTA copy `CONTINUER` UPPERCASE (BC-009); not migrated to sentence-case `Allons-y` per BRAND.md voice direction · ref BC-009
+
+---

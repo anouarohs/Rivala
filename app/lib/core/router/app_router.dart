@@ -45,6 +45,7 @@ import 'package:rivala/features/profile/presentation/screens/badges_screen.dart'
 import 'package:rivala/features/profile/presentation/screens/divisions_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/prediction_history_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/profile_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/responsible_play_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/settings_screen.dart';
 import 'package:rivala/features/search/presentation/screens/search_screen.dart';
 import 'package:rivala/features/store/presentation/screens/store_screen.dart';
@@ -325,6 +326,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'settings',
                     builder: (context, state) => const SettingsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'responsible-play',
+                    builder: (context, state) => const ResponsiblePlayScreen(),
                   ),
                   GoRoute(
                     path: 'badges',

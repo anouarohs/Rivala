@@ -112,6 +112,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 32),
           _SectionHeader(title: 'settings.section_about'.tr()),
           _SettingTile(
+            icon: Icons.shield_outlined,
+            label: 'settings.responsible_play'.tr(),
+            subtitle: 'settings.responsible_play_subtitle'.tr(),
+            onTap: () => context.push('/profile/responsible-play'),
+          ),
+          _SettingTile(
             icon: Icons.info_outline,
             label: 'settings.about'.tr(),
             onTap: () => _showNextUpdate(context),

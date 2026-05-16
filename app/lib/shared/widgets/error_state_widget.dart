@@ -23,7 +23,7 @@ class ErrorStateWidget extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.icon = Icons.error_outline_rounded,
-    this.tone = _ErrorTone.danger,
+    this.tone = ErrorStateTone.danger,
     this.detail,
     this.ctaLabel,
     this.onCta,
@@ -42,7 +42,7 @@ class ErrorStateWidget extends StatelessWidget {
     return ErrorStateWidget(
       key: key,
       icon: Icons.wifi_off_rounded,
-      tone: _ErrorTone.warning,
+      tone: ErrorStateTone.warning,
       title: title ?? _t('common.error_network_title', 'Connexion perdue'),
       subtitle: subtitle ??
           _t('common.error_network_subtitle',
@@ -64,7 +64,7 @@ class ErrorStateWidget extends StatelessWidget {
     return ErrorStateWidget(
       key: key,
       icon: Icons.search_off_rounded,
-      tone: _ErrorTone.muted,
+      tone: ErrorStateTone.muted,
       title: title ?? _t('common.error_not_found_title', 'Introuvable'),
       subtitle: subtitle ??
           _t('common.error_not_found_subtitle',
@@ -77,7 +77,7 @@ class ErrorStateWidget extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
-  final _ErrorTone tone;
+  final ErrorStateTone tone;
 
   /// Optional technical detail (error message). Shown only in debug builds
   /// or when explicitly passed through. Never echoes a stack trace.
@@ -93,11 +93,11 @@ class ErrorStateWidget extends StatelessWidget {
 
   Color get _accentColor {
     switch (tone) {
-      case _ErrorTone.danger:
+      case ErrorStateTone.danger:
         return AppColors.destructive;
-      case _ErrorTone.warning:
+      case ErrorStateTone.warning:
         return AppColors.warning;
-      case _ErrorTone.muted:
+      case ErrorStateTone.muted:
         return AppColors.mutedForeground;
     }
   }
@@ -201,4 +201,4 @@ class ErrorStateWidget extends StatelessWidget {
   }
 }
 
-enum _ErrorTone { danger, warning, muted }
+enum ErrorStateTone { danger, warning, muted }

@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:rivala/core/services/audio_haptic_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
@@ -67,6 +68,7 @@ class ArenaBottomNav extends ConsumerWidget {
           bottom: MediaQuery.of(context).padding.bottom + 12,
           child: GestureDetector(
             onTap: () {
+              ref.read(audioHapticServiceProvider).uiTap();
               onTap(2);
             },
             child: Column(
@@ -163,36 +165,44 @@ class ArenaBottomNav extends ConsumerWidget {
 
     return Expanded(
       flex: 2,
-      child: GestureDetector(
-        onTap: () => onTap(index),
-        behavior: HitTestBehavior.opaque,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(height: 4),
-            // Active indicator line
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: isSelected ? 16 : 0,
-              height: 2,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(1),
+      child: Consumer(
+        builder: (context, ref, _) => GestureDetector(
+          onTap: () {
+            // D1.027: tab haptic on switch (no sound, only on actual change)
+            if (!isSelected) {
+              ref.read(audioHapticServiceProvider).uiTap();
+            }
+            onTap(index);
+          },
+          behavior: HitTestBehavior.opaque,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: color, size: 22),
+              const SizedBox(height: 4),
+              // Active indicator line
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: isSelected ? 16 : 0,
+                height: 2,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(1),
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label.toUpperCase(),
-              style: TextStyle(
-                color: color,
-                fontFamily: 'SpaceGrotesk',
-                fontSize: 8,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                letterSpacing: 0.5,
+              const SizedBox(height: 4),
+              Text(
+                label.toUpperCase(),
+                style: TextStyle(
+                  color: color,
+                  fontFamily: 'SpaceGrotesk',
+                  fontSize: 8,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                  letterSpacing: 0.5,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

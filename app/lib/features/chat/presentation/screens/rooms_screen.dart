@@ -342,6 +342,10 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
       child: ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
         itemCount: sections.length,
+        // D5.020: stateless rows  no auto keep-alive overhead.
+        // D2.007: prefetch 800px ahead for smoother scroll.
+        addAutomaticKeepAlives: false,
+        cacheExtent: 800,
         itemBuilder: (context, i) => _buildSection(sections[i]),
       ),
     );

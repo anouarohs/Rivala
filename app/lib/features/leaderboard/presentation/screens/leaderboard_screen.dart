@@ -196,6 +196,11 @@ class _LeaderboardList extends ConsumerWidget {
                         childCount: entries.length > 3
                             ? entries.length - 3
                             : entries.length,
+                        // D5.020: leaderboard rows are stateless, no need to
+                        // keep them alive when scrolled out  saves memory
+                        // on long lists (1000+ entries).
+                        addAutomaticKeepAlives: false,
+                        addRepaintBoundaries: true,
                       ),
                     ),
                   ),

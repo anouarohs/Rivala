@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/search/data/search_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
@@ -163,13 +164,8 @@ class _SearchBar extends StatelessWidget {
                         ),
                         tooltip: 'search.voice_tooltip'.tr(),
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('search.voice_coming_soon'.tr()),
-                              behavior: SnackBarBehavior.floating,
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
+                          RivalaSnackbar.info(
+                              context, 'search.voice_coming_soon'.tr());
                         },
                       )
                     : IconButton(

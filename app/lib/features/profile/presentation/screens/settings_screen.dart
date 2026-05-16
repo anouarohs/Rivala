@@ -243,12 +243,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _showNextUpdate(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('settings.available_next_update'.tr()),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    RivalaSnackbar.info(context, 'settings.available_next_update'.tr());
   }
 
   Future<void> _openUrl(String url) async {

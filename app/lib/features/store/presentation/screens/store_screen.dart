@@ -13,6 +13,7 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/store/data/iap_repository.dart';
 import 'package:rivala/features/store/data/store_repository.dart';
 import 'package:rivala/features/store/presentation/widgets/purchase_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/features/store/presentation/widgets/store_pack_opening_dialog.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
@@ -213,9 +214,7 @@ class _RestoreFooter extends ConsumerWidget {
           await HapticFeedback.selectionClick();
           await ref.read(iapServiceProvider).restorePurchases();
           if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('store.restore.success'.tr())),
-          );
+          RivalaSnackbar.success(context, 'store.restore.success'.tr());
         },
         icon: const Icon(
           Icons.restore_rounded,
@@ -440,15 +439,11 @@ class _CoinPackInfoSheet extends ConsumerWidget {
     if (!context.mounted) return;
 
     if (result?.status == IapPurchaseStatus.success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('store.purchase_success'.tr())),
-      );
+      RivalaSnackbar.success(context, 'store.purchase_success'.tr());
     } else if (result?.status == IapPurchaseStatus.error) {
       final msg =
           result?.error?.localizedMessage ?? 'store.purchase.error_retry'.tr();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg)),
-      );
+      RivalaSnackbar.error(context, msg);
     }
   }
 

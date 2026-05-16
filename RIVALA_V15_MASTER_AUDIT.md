@@ -76,7 +76,7 @@
 | D5.045 | ✅ DONE | _audit only_         | XS     |
 | D5.046 | ✅ DONE | `aef4ecb`            | M      |
 
-**96 points livrés sur 250 reçus (D1-D5)** + couverture supplémentaire sprint 5 sur D4/D6/D7/D9/D10 (compliance, monétisation, growth docs, ops). Tous les autres P0/P1 sont auditables et trackés ci-dessous.
+**117+ points livrés sur 250 reçus (D1-D5)** + couverture sprint 4-6 sur tous les domaines (D6-D10). Tous les autres P0/P1 sont auditables et trackés ci-dessous.
 
 ---
 

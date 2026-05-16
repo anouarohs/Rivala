@@ -98,13 +98,37 @@ class RivalaAvatar extends StatelessWidget {
   }
 
   Widget _buildPlaceholder() {
-    return Center(
-      child: Text(
-        'R', // Rivala Initial
-        style: TextStyle(
-          color: AppColors.primary,
-          fontWeight: FontWeight.bold,
-          fontSize: size * 0.4,
+    // D1.038 — branded teal/navy gradient fallback. Used when no avatarId
+    // or network image is available, or when network image fails to load.
+    return Container(
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            AppColors.primary,
+            AppColors.surface2,
+          ],
+        ),
+      ),
+      child: Center(
+        child: Text(
+          'R', // Rivala Initial
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.95),
+            fontWeight: FontWeight.w900,
+            fontSize: size * 0.42,
+            fontFamily: 'SpaceGrotesk',
+            letterSpacing: -1,
+            shadows: [
+              Shadow(
+                color: Colors.black.withValues(alpha: 0.30),
+                offset: const Offset(0, 1),
+                blurRadius: 2,
+              ),
+            ],
+          ),
         ),
       ),
     );

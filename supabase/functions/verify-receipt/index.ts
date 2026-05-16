@@ -44,6 +44,9 @@ import {
   verifyGooglePurchase,
   GoogleVerifyError,
 } from "../_shared/google-verify.ts";
+import { makeLogger } from "../_shared/logger.ts";
+
+const log = makeLogger("verify-receipt");
 
 type Platform = "apple" | "google";
 
@@ -138,10 +141,7 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (packErr) {
-      console.error(
-        "[verify-receipt] coin_packs lookup error:",
-        packErr.message,
-      );
+      log.error("coin_packs_lookup_error", { message: packErr.message });
       return errorCodeResponse("INTERNAL_ERROR", 500);
     }
     if (!data) {
@@ -169,13 +169,14 @@ Deno.serve(async (req: Request) => {
   } catch (e) {
     if (e instanceof AppleVerifyError || e instanceof GoogleVerifyError) {
       const status = mapVerifyErrorStatus(e.code);
-      console.error(
-        `[verify-receipt] ${platform} verify failed: ${e.code}`,
-        e.details,
-      );
+      log.error("store_verify_failed", {
+        platform,
+        code: e.code,
+        details: e.details,
+      });
       return errorCodeResponse(e.code, status, e.details);
     }
-    console.error("[verify-receipt] unexpected verify error:", e);
+    log.error("unexpected_verify_error", { error: String(e) });
     return errorCodeResponse("INTERNAL_ERROR", 500);
   }
 
@@ -222,7 +223,7 @@ Deno.serve(async (req: Request) => {
       if (msg.includes("PROFILE_NOT_FOUND")) {
         return errorCodeResponse("PROFILE_NOT_FOUND", 404);
       }
-      console.error("[verify-receipt] premium RPC error:", premiumErr);
+      log.error("premium_rpc_error", { message: premiumErr.message });
       return errorCodeResponse("LEDGER_WRITE_FAILED", 500);
     }
 
@@ -267,7 +268,7 @@ Deno.serve(async (req: Request) => {
       // overlap, but we'd rather fail loud than silently double-credit.
       return errorCodeResponse("TRANSACTION_ID_COLLISION", 409);
     }
-    console.error("[verify-receipt] credit RPC error:", creditErr);
+    log.error("credit_rpc_error", { message: creditErr.message });
     return errorCodeResponse("LEDGER_WRITE_FAILED", 500);
   }
 

@@ -568,7 +568,30 @@
       "start": "Start your streak today â†’ +25 coins"
     },
     "empty_title": "No missions yet",
-    "empty_subtitle": "New missions drop daily. Come back tomorrow!"
+    "empty_subtitle": "New missions drop daily. Come back tomorrow!",
+    "onboarding": {
+      "section_title": "FIRST DAY",
+      "first_pick": {
+        "title": "Make your first pick",
+        "desc": "Lock a prediction on any match."
+      },
+      "first_follow": {
+        "title": "Follow a tipster",
+        "desc": "Subscribe to a tipster to see their picks."
+      },
+      "first_chat": {
+        "title": "Send a message",
+        "desc": "Join a room and send your first message."
+      },
+      "first_wheel": {
+        "title": "Spin the wheel",
+        "desc": "Take your first free spin."
+      },
+      "share_code": {
+        "title": "Share your code",
+        "desc": "Invite a friend with your referral code."
+      }
+    }
   },
   "wheel": {
     "title": "RIVAL WHEEL",

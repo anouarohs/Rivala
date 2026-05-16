@@ -572,7 +572,30 @@
       "start": "Lance ta série aujourd'hui → +25 coins"
     },
     "empty_title": "Pas de missions",
-    "empty_subtitle": "De nouvelles missions arrivent chaque jour. Reviens demain !"
+    "empty_subtitle": "De nouvelles missions arrivent chaque jour. Reviens demain !",
+    "onboarding": {
+      "section_title": "PREMIER JOUR",
+      "first_pick": {
+        "title": "Fais ton premier pronostic",
+        "desc": "Verrouille un pick sur n'importe quel match."
+      },
+      "first_follow": {
+        "title": "Suis un tipster",
+        "desc": "Abonne-toi a un tipster pour voir ses picks."
+      },
+      "first_chat": {
+        "title": "Envoie un message",
+        "desc": "Rejoins un salon et envoie ton premier message."
+      },
+      "first_wheel": {
+        "title": "Tourne la roue",
+        "desc": "Lance ton premier spin gratuit."
+      },
+      "share_code": {
+        "title": "Partage ton code",
+        "desc": "Invite un ami avec ton code parrainage."
+      }
+    }
   },
   "wheel": {
     "title": "THE RIVAL WHEEL",

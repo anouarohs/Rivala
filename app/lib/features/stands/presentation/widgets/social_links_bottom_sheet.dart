@@ -154,7 +154,7 @@ class SocialLinksBottomSheet extends StatelessWidget {
           handle: _displayHandle(tipster.telegramUrl!),
           uri: Uri.parse(tipster.telegramUrl!),
           destinationType: 'external_telegram',
-          color: const Color(0xFF24A1DE),
+          color: AppColors.socialTelegram,
         ),
       );
     }
@@ -166,7 +166,7 @@ class SocialLinksBottomSheet extends StatelessWidget {
           handle: _displayHandle(tipster.whatsappUrl!),
           uri: Uri.parse(tipster.whatsappUrl!),
           destinationType: 'external_whatsapp',
-          color: const Color(0xFF25D366),
+          color: AppColors.socialWhatsapp,
         ),
       );
     }
@@ -181,7 +181,7 @@ class SocialLinksBottomSheet extends StatelessWidget {
             'https://www.snapchat.com/add/${snapHandle.replaceFirst('@', '')}',
           ),
           destinationType: 'external_snap',
-          color: const Color(0xFFFFFC00),
+          color: AppColors.socialSnap,
         ),
       );
     }
@@ -356,4 +356,3 @@ class _SocialLinkData {
   final String destinationType;
   final Color color;
 }
-

@@ -141,7 +141,7 @@ class _PremiumCrown extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFFFE269), Color(0xFF9E7A11)],
+              colors: [AppColors.goldHi, AppColors.goldLo],
             ),
             border: Border.all(
               color: AppColors.warning.withValues(alpha: 0.5),

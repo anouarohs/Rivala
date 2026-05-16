@@ -164,13 +164,13 @@ class _WorldCupPromoBanner extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         gradient: const LinearGradient(
-          colors: [Color(0xFF800000), Color(0xFFB00000)],
+          colors: [AppColors.missionRedDark, AppColors.missionRedLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF800000).withValues(alpha: 0.3),
+            color: AppColors.missionRedDark.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -466,7 +466,7 @@ class _UhdProgressBar extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF0D47A1), AppColors.primary],
+                  colors: [AppColors.missionBlueDeep, AppColors.primary],
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -653,7 +653,7 @@ class _QuizHeroUhd extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         gradient: const LinearGradient(
-          colors: [Color(0xFF1A237E), Color(0xFF311B92)],
+          colors: [AppColors.missionIndigoDark, AppColors.missionPurpleDeep],
         ),
         image: const DecorationImage(
           image: AssetImage('images/quiz_hero.png'),

@@ -19,7 +19,8 @@ class VoiceRoomAction extends ConsumerWidget {
     final participantCount = state.participantCount;
 
     return GestureDetector(
-      onTap: voiceEnabled ? () => context.push('/chat/room/$roomId/voice') : null,
+      onTap:
+          voiceEnabled ? () => context.push('/chat/room/$roomId/voice') : null,
       child: Container(
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -42,7 +43,9 @@ class VoiceRoomAction extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            _LiveBadge(isActive: state.connectionState == VoiceConnectionState.connected),
+            _LiveBadge(
+                isActive:
+                    state.connectionState == VoiceConnectionState.connected),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -68,8 +71,8 @@ class VoiceRoomAction extends ConsumerWidget {
                     ),
                   ),
                 ],
-                ),
               ),
+            ),
             Icon(
               voiceEnabled ? Icons.chevron_right : Icons.mic_off_outlined,
               color:
@@ -109,7 +112,8 @@ class _LiveBadge extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF010810), width: 2),
+                border: Border.all(
+                    color: AppColors.leaderboardRadialInner, width: 2),
               ),
             ),
           ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1.seconds),
@@ -118,4 +122,3 @@ class _LiveBadge extends StatelessWidget {
     );
   }
 }
-

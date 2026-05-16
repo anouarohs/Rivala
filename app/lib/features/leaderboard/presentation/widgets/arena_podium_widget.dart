@@ -30,10 +30,10 @@ class ArenaPodiumWidget extends StatelessWidget {
                   entry: second,
                   rank: 2,
                   height: 120,
-                  color: const Color(0xFFC0C0C0), // Silver
+                  color: AppColors.podiumSilver,
                 ),
               ),
-            
+
             // Rank 1 (Center)
             Expanded(
               child: _PodiumPedestal(
@@ -49,13 +49,13 @@ class ArenaPodiumWidget extends StatelessWidget {
             if (third != null)
               Expanded(
                 child: _PodiumPedestal(
-                entry: third,
-                rank: 3,
-                height: 100,
-                color: const Color(0xFFCD7F32), // Bronze
+                  entry: third,
+                  rank: 3,
+                  height: 100,
+                  color: AppColors.podiumBronze,
+                ),
               ),
-            ),
-        ],
+          ],
         ),
       ),
     );
@@ -97,22 +97,27 @@ class _PodiumPedestal extends StatelessWidget {
                     colors: [color.withValues(alpha: 0.2), Colors.transparent],
                   ),
                 ),
-              ).animate(onPlay: (c) => c.repeat()).scale(duration: 2.seconds, begin: const Offset(0.8, 0.8), curve: Curves.easeInOut),
-            
+              ).animate(onPlay: (c) => c.repeat()).scale(
+                  duration: 2.seconds,
+                  begin: const Offset(0.8, 0.8),
+                  curve: Curves.easeInOut),
             RivalaAvatar(
               size: isCenter ? 80 : 60,
               avatarId: entry.avatarId,
               division: entry.division ?? 'rookie',
             ),
-            
             Positioned(
               bottom: -4,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                 decoration: BoxDecoration(
                   color: color,
                   borderRadius: BorderRadius.circular(20),
-                  boxShadow: [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10)],
+                  boxShadow: [
+                    BoxShadow(
+                        color: color.withValues(alpha: 0.5), blurRadius: 10)
+                  ],
                 ),
                 child: Text(
                   '#$rank',
@@ -127,9 +132,9 @@ class _PodiumPedestal extends StatelessWidget {
             ),
           ],
         ),
-        
+
         const SizedBox(height: 16),
-        
+
         // 2. Pedestal Class
         Container(
           width: double.infinity,
@@ -175,7 +180,8 @@ class _PodiumPedestal extends StatelessWidget {
               ),
             ],
           ),
-        ).animate().slideY(begin: 1, end: 0, duration: 800.ms, curve: Curves.easeOutCubic),
+        ).animate().slideY(
+            begin: 1, end: 0, duration: 800.ms, curve: Curves.easeOutCubic),
       ],
     );
   }

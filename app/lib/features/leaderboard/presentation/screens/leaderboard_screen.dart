@@ -34,7 +34,10 @@ class LeaderboardScreen extends ConsumerWidget {
               gradient: RadialGradient(
                 center: Alignment.topCenter,
                 radius: 1.5,
-                colors: [Color(0xFF03101C), Color(0xFF010810)],
+                colors: [
+                  AppColors.leaderboardRadialOuter,
+                  AppColors.leaderboardRadialInner
+                ],
               ),
             ),
           ),

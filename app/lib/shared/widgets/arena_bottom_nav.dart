@@ -85,13 +85,13 @@ class ArenaBottomNav extends ConsumerWidget {
                         border: Border.all(
                           color: hasLiveMatches
                               ? Colors.redAccent.withValues(alpha: 0.5)
-                              : const Color(0xFFF5C518).withValues(alpha: 0.4),
+                              : AppColors.goldBrand.withValues(alpha: 0.4),
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: (hasLiveMatches
                                     ? Colors.redAccent
-                                    : const Color(0xFFF5C518))
+                                    : AppColors.goldBrand)
                                 .withValues(alpha: 0.25),
                             blurRadius: 20,
                             spreadRadius: -2,

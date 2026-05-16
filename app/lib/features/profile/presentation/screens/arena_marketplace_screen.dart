@@ -28,7 +28,12 @@ class ArenaMarketplaceScreen extends ConsumerWidget {
         elevation: 0,
         title: const Text(
           'ARENA MARKETPLACE',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, fontFamily: 'SpaceGrotesk', letterSpacing: 2),
+          style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              fontSize: 18,
+              fontFamily: 'SpaceGrotesk',
+              letterSpacing: 2),
         ),
         actions: [
           _MarketCoinChip(balance: balance),
@@ -43,15 +48,19 @@ class ArenaMarketplaceScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Row(
               children: [
-                _MarketTabItem(label: 'PACKS', index: 0, activeIndex: activeTab),
+                _MarketTabItem(
+                    label: 'PACKS', index: 0, activeIndex: activeTab),
                 const SizedBox(width: 16),
-                _MarketTabItem(label: 'LIMITED', index: 1, activeIndex: activeTab),
+                _MarketTabItem(
+                    label: 'LIMITED', index: 1, activeIndex: activeTab),
               ],
             ),
           ),
-          
+
           Expanded(
-            child: activeTab == 0 ? const _BoosterPacksGrid() : const _LimitedSeriesGrid(),
+            child: activeTab == 0
+                ? const _BoosterPacksGrid()
+                : const _LimitedSeriesGrid(),
           ),
         ],
       ),
@@ -100,84 +109,108 @@ class _BoosterPackCard extends ConsumerWidget {
           color: AppColors.surface2.withValues(alpha: 0.75),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: color.withValues(alpha: 0.4)),
-          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.05), blurRadius: 20)],
+          boxShadow: [
+            BoxShadow(color: color.withValues(alpha: 0.05), blurRadius: 20)
+          ],
         ),
         child: Row(
-        children: [
-          // Pack Image / Icon
-          Container(
-            width: 120,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [color.withValues(alpha: 0.2), Colors.transparent],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          children: [
+            // Pack Image / Icon
+            Container(
+              width: 120,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [color.withValues(alpha: 0.2), Colors.transparent],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Center(
+                child: Icon(Icons.inventory_2, size: 48, color: color)
+                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                    .scale(
+                        duration: 2.seconds,
+                        begin: const Offset(1, 1),
+                        end: const Offset(1.1, 1.1)),
               ),
             ),
-            child: Center(
-              child: Icon(Icons.inventory_2, size: 48, color: color)
-                  .animate(onPlay: (c) => c.repeat(reverse: true))
-                  .scale(duration: 2.seconds, begin: const Offset(1, 1), end: const Offset(1.1, 1.1)),
-            ),
-          ),
-          // Info
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    pack.rarity.toUpperCase(),
-                    style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1, fontFamily: 'JetBrainsMono'),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    pack.name,
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk'),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    pack.description,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
-                    maxLines: 2,
-                  ),
-                  const Spacer(),
-                  Row(
-                    children: [
-                      const Icon(Icons.toll, color: AppColors.primary, size: 16),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${pack.price}',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'JetBrainsMono'),
-                      ),
-                    ],
-                  ),
-                ],
+            // Info
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      pack.rarity.toUpperCase(),
+                      style: TextStyle(
+                          color: color,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1,
+                          fontFamily: 'JetBrainsMono'),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      pack.name,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          fontFamily: 'SpaceGrotesk'),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      pack.description,
+                      style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          fontSize: 11),
+                      maxLines: 2,
+                    ),
+                    const Spacer(),
+                    Row(
+                      children: [
+                        const Icon(Icons.toll,
+                            color: AppColors.primary, size: 16),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${pack.price}',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 16,
+                              fontFamily: 'JetBrainsMono'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 
   Color _getPackColor(String rarity) {
     return switch (rarity) {
-      'legend' => const Color(0xFFFFD700),
-      'elite' => const Color(0xFFA335EE),
+      'legend' => AppColors.goldIconic,
+      'elite' => AppColors.rarityEpicAlt,
       _ => AppColors.primary,
     };
   }
 
-  Future<void> _openPack(BuildContext context, WidgetRef ref, BoosterPack pack) async {
-    unawaited(showDialog<void>(
-      context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.95),
-      builder: (context) => PackOpeningDialog(pack: pack),
-    ),);
+  Future<void> _openPack(
+      BuildContext context, WidgetRef ref, BoosterPack pack) async {
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierColor: Colors.black.withValues(alpha: 0.95),
+        builder: (context) => PackOpeningDialog(pack: pack),
+      ),
+    );
   }
 }
 
@@ -211,16 +244,21 @@ class _LimitedItemCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.account_circle, size: 48, color: avatar.auraColor.withValues(alpha: 0.5)),
+          Icon(Icons.account_circle,
+              size: 48, color: avatar.auraColor.withValues(alpha: 0.5)),
           const SizedBox(height: 12),
-          Text(avatar.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+          Text(avatar.name,
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(Icons.toll, size: 12, color: AppColors.primary),
               const SizedBox(width: 4),
-              Text('${avatar.price}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              Text('${avatar.price}',
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.bold)),
             ],
           ),
         ],
@@ -231,7 +269,8 @@ class _LimitedItemCard extends StatelessWidget {
 
 // Support Widgets
 class _MarketTabItem extends ConsumerWidget {
-  const _MarketTabItem({required this.label, required this.index, required this.activeIndex});
+  const _MarketTabItem(
+      {required this.label, required this.index, required this.activeIndex});
   final String label;
   final int index;
   final int activeIndex;
@@ -259,7 +298,13 @@ class _MarketTabItem extends ConsumerWidget {
             height: 2,
             decoration: BoxDecoration(
               color: isActive ? AppColors.primary : Colors.transparent,
-              boxShadow: isActive ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 4)] : null,
+              boxShadow: isActive
+                  ? [
+                      BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.5),
+                          blurRadius: 4)
+                    ]
+                  : null,
             ),
           ),
         ],
@@ -289,7 +334,11 @@ class _MarketCoinChip extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             '$balance',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13, fontFamily: 'JetBrainsMono'),
+            style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 13,
+                fontFamily: 'JetBrainsMono'),
           ),
         ],
       ),

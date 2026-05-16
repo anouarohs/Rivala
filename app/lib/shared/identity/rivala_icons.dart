@@ -34,10 +34,10 @@ class RivalaIcons {
   /// Trophy — replaces 🏆 emoji. Tier-colored.
   static Widget trophy({double size = 20, String tier = 'gold'}) {
     final color = tier == 'gold'
-        ? const Color(0xFFFFE269)
+        ? AppColors.goldHi
         : tier == 'silver'
-            ? const Color(0xFFE0E5E9)
-            : const Color(0xFFE8A872);
+            ? AppColors.silverIcon
+            : AppColors.bronzeTrophy; // bronze
     return Icon(Icons.emoji_events_rounded, color: color, size: size);
   }
 
@@ -89,7 +89,7 @@ class _CoinCustomPainter extends CustomPainter {
     final radius = size.width / 2;
 
     // Outer rim (dark gold)
-    final rimPaint = Paint()..color = const Color(0xFF5C3F0A);
+    final rimPaint = Paint()..color = AppColors.goldShadow;
     canvas.drawCircle(center, radius, rimPaint);
 
     // Coin face gradient (gold radial)
@@ -98,9 +98,9 @@ class _CoinCustomPainter extends CustomPainter {
         center: const Alignment(-0.3, -0.3),
         radius: 1.0,
         colors: const [
-          Color(0xFFFFE36A),
-          Color(0xFFF5C518),
-          Color(0xFF8E6713),
+          AppColors.goldMid,
+          AppColors.goldBrand,
+          AppColors.goldDeep,
         ],
         stops: const [0.0, 0.55, 1.0],
       ).createShader(Rect.fromCircle(center: center, radius: radius * 0.93));
@@ -122,7 +122,7 @@ class _CoinCustomPainter extends CustomPainter {
 
     // R letter (debossed dark)
     final rPath = _buildRPath(center, radius * 0.45);
-    final rShadowPaint = Paint()..color = const Color(0xFF5C3F0A);
+    final rShadowPaint = Paint()..color = AppColors.goldShadow;
     canvas.drawPath(rPath, rShadowPaint);
 
     // R letter (highlight offset)
@@ -207,14 +207,14 @@ class RivalaCoinFab extends StatelessWidget {
         border: Border.all(
           color: isLive
               ? AppColors.loss.withValues(alpha: 0.6)
-              : const Color(0xFFF5C518).withValues(alpha: 0.4),
+              : AppColors.goldBrand.withValues(alpha: 0.4),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
             color: isLive
                 ? AppColors.loss.withValues(alpha: 0.25)
-                : const Color(0xFFF5C518).withValues(alpha: 0.25),
+                : AppColors.goldBrand.withValues(alpha: 0.25),
             blurRadius: 20,
             spreadRadius: -2,
           ),

@@ -16,7 +16,8 @@ class TournamentHubScreen extends ConsumerStatefulWidget {
   const TournamentHubScreen({super.key});
 
   @override
-  ConsumerState<TournamentHubScreen> createState() => _TournamentHubScreenState();
+  ConsumerState<TournamentHubScreen> createState() =>
+      _TournamentHubScreenState();
 }
 
 class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
@@ -27,7 +28,8 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
   void initState() {
     super.initState();
     _updateTimeLeft();
-    _timer = Timer.periodic(const Duration(minutes: 1), (_) => _updateTimeLeft());
+    _timer =
+        Timer.periodic(const Duration(minutes: 1), (_) => _updateTimeLeft());
   }
 
   @override
@@ -41,8 +43,9 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
     // Calculate next Sunday at 23:59:59
     var daysUntilSunday = DateTime.sunday - now.weekday;
     if (daysUntilSunday < 0) daysUntilSunday += 7;
-    
-    final nextSunday = DateTime(now.year, now.month, now.day + daysUntilSunday, 23, 59, 59);
+
+    final nextSunday =
+        DateTime(now.year, now.month, now.day + daysUntilSunday, 23, 59, 59);
     setState(() {
       _timeLeft = nextSunday.difference(now);
     });
@@ -51,7 +54,8 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
   @override
   Widget build(BuildContext context) {
     final userId = ref.watch(currentUserProvider)?.id;
-    final profileAsync = userId != null ? ref.watch(profileProvider(userId)) : null;
+    final profileAsync =
+        userId != null ? ref.watch(profileProvider(userId)) : null;
     final profile = profileAsync?.valueOrNull as TipsterProfile?;
     final divisionName = (profile?.divisionLabel ?? 'ELITE').toUpperCase();
 
@@ -72,7 +76,10 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
               height: 400,
               decoration: BoxDecoration(
                 gradient: RadialGradient(
-                  colors: [AppColors.primary.withValues(alpha: 0.15), Colors.transparent],
+                  colors: [
+                    AppColors.primary.withValues(alpha: 0.15),
+                    Colors.transparent
+                  ],
                   radius: 1.2,
                 ),
               ),
@@ -89,7 +96,8 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                     children: [
                       const GlobalArenaHud(),
                       const SizedBox(height: 32),
-                      const Icon(Icons.emoji_events_rounded, color: AppColors.primary, size: 80)
+                      const Icon(Icons.emoji_events_rounded,
+                              color: AppColors.primary, size: 80)
                           .animate(onPlay: (c) => c.repeat())
                           .shimmer(duration: 3.seconds),
                       const SizedBox(height: 16),
@@ -128,17 +136,27 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                       children: [
                         const Text(
                           'FIN DE LA SESSION DANS',
-                          style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+                          style: TextStyle(
+                              color: AppColors.mutedForeground,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.5),
                         ),
                         const SizedBox(height: 16),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _HubTimerSegment(value: days.toString().padLeft(2, '0'), label: 'JOURS'),
+                            _HubTimerSegment(
+                                value: days.toString().padLeft(2, '0'),
+                                label: 'JOURS'),
                             _HubTimerSeparator(),
-                            _HubTimerSegment(value: hours.toString().padLeft(2, '0'), label: 'HEURES'),
+                            _HubTimerSegment(
+                                value: hours.toString().padLeft(2, '0'),
+                                label: 'HEURES'),
                             _HubTimerSeparator(),
-                            _HubTimerSegment(value: minutes.toString().padLeft(2, '0'), label: 'MINUTES'),
+                            _HubTimerSegment(
+                                value: minutes.toString().padLeft(2, '0'),
+                                label: 'MINUTES'),
                           ],
                         ),
                       ],
@@ -159,18 +177,30 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: AppColors.background,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16)),
                         elevation: 0,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                           Text('CLAIM YOUR REWARDS'.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 14)),
-                           const Text('SESSION TERMINÉE', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5, fontSize: 9, color: Colors.white70)),
+                          Text('CLAIM YOUR REWARDS'.toUpperCase(),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1,
+                                  fontSize: 14)),
+                          const Text('SESSION TERMINÉE',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                  fontSize: 9,
+                                  color: Colors.white70)),
                         ],
                       ),
                     ),
-                  ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
+                  )
+                      .animate(onPlay: (c) => c.repeat())
+                      .shimmer(duration: 2.seconds),
                 ),
               ),
 
@@ -210,14 +240,14 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                         title: "ÉPÉE D'ARGENT",
                         reward: '15 000 COINS',
                         badgeIcon: Icons.auto_awesome,
-                        color: Color(0xFFC0C0C0),
+                        color: AppColors.podiumSilver,
                       ),
                       _PrizeCard(
                         rank: 'TOP 50',
                         title: 'BOUCLIER BRONZE',
                         reward: '5 000 COINS',
                         badgeIcon: Icons.military_tech,
-                        color: Color(0xFFCD7F32),
+                        color: AppColors.podiumBronze,
                       ),
                     ],
                   ),
@@ -260,14 +290,43 @@ class _PrizeCard extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
-              child: Text(rank, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+              decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(20)),
+              child: Text(rank,
+                  style: TextStyle(
+                      color: color,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      fontFamily: 'JetBrainsMono')),
             ),
             const SizedBox(height: 20),
-            Icon(badgeIcon, color: color, size: 48).animate(onPlay: (c) => c.repeat()).scale(duration: 1.seconds, begin: const Offset(1, 1), end: const Offset(1.1, 1.1), curve: Curves.easeInOut).then().scale(duration: 1.seconds, begin: const Offset(1.1, 1.1), end: const Offset(1, 1), curve: Curves.easeInOut),
+            Icon(badgeIcon, color: color, size: 48)
+                .animate(onPlay: (c) => c.repeat())
+                .scale(
+                    duration: 1.seconds,
+                    begin: const Offset(1, 1),
+                    end: const Offset(1.1, 1.1),
+                    curve: Curves.easeInOut)
+                .then()
+                .scale(
+                    duration: 1.seconds,
+                    begin: const Offset(1.1, 1.1),
+                    end: const Offset(1, 1),
+                    curve: Curves.easeInOut),
             const SizedBox(height: 20),
-            Text(title, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk')),
-            Text(reward, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+            Text(title,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'SpaceGrotesk')),
+            Text(reward,
+                style: TextStyle(
+                    color: color,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5)),
           ],
         ),
       ),
@@ -284,8 +343,18 @@ class _HubTimerSegment extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
-        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 32,
+                fontWeight: FontWeight.w900,
+                fontFamily: 'JetBrainsMono')),
+        Text(label,
+            style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 8,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1)),
       ],
     );
   }
@@ -296,8 +365,11 @@ class _HubTimerSeparator extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 16),
-      child: Text(':', style: TextStyle(color: AppColors.mutedForeground, fontSize: 24, fontWeight: FontWeight.w900)),
+      child: Text(':',
+          style: TextStyle(
+              color: AppColors.mutedForeground,
+              fontSize: 24,
+              fontWeight: FontWeight.w900)),
     );
   }
 }
-

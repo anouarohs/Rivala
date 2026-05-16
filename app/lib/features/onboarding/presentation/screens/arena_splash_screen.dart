@@ -62,7 +62,7 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                   center: Alignment(0, -0.3),
                   radius: 1.2,
                   colors: [
-                    Color(0xFF071A22),
+                    AppColors.splashRadial,
                     AppColors.background,
                   ],
                 ),
@@ -154,9 +154,7 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                       color: AppColors.mutedForeground,
                       letterSpacing: 3.5,
                     ),
-                  )
-                      .animate(delay: 300.ms)
-                      .fadeIn(duration: 500.ms),
+                  ).animate(delay: 300.ms).fadeIn(duration: 500.ms),
 
                   const SizedBox(height: 32),
 
@@ -164,15 +162,23 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _SplashPill(icon: Icons.sports_soccer_rounded, label: 'Live Scores'),
+                      _SplashPill(
+                          icon: Icons.sports_soccer_rounded,
+                          label: 'Live Scores'),
                       SizedBox(width: 8),
-                      _SplashPill(icon: Icons.bolt_rounded, label: 'Predictions'),
+                      _SplashPill(
+                          icon: Icons.bolt_rounded, label: 'Predictions'),
                       SizedBox(width: 8),
-                      _SplashPill(icon: Icons.people_outline_rounded, label: 'Community'),
+                      _SplashPill(
+                          icon: Icons.people_outline_rounded,
+                          label: 'Community'),
                     ],
                   )
                       .animate(delay: 500.ms)
-                      .slideY(begin: 0.3, duration: 500.ms, curve: Curves.easeOutCubic)
+                      .slideY(
+                          begin: 0.3,
+                          duration: 500.ms,
+                          curve: Curves.easeOutCubic)
                       .fadeIn(duration: 500.ms),
                 ],
               ),
@@ -192,7 +198,8 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                     value: _progressController.value,
                     minHeight: 2,
                     backgroundColor: AppColors.surface3,
-                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 );
               },
@@ -226,7 +233,8 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                 decoration: BoxDecoration(
                   color: AppColors.surface2.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.08)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

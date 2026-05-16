@@ -444,8 +444,8 @@ class _CoinPackInfoSheet extends ConsumerWidget {
         SnackBar(content: Text('store.purchase_success'.tr())),
       );
     } else if (result?.status == IapPurchaseStatus.error) {
-      final msg = result?.error?.localizedMessage ??
-          'store.purchase.error_retry'.tr();
+      final msg =
+          result?.error?.localizedMessage ?? 'store.purchase.error_retry'.tr();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg)),
       );
@@ -861,14 +861,18 @@ class _BadgePackCard extends ConsumerWidget {
     final wrapped = _RarityFrame(rarity: rarity, child: content);
 
     if (rarity == _StoreRarity.epic) {
-      return wrapped.animate(onPlay: (controller) => controller.repeat()).shimmer(
+      return wrapped
+          .animate(onPlay: (controller) => controller.repeat())
+          .shimmer(
             duration: 4.seconds,
             color: AppColors.neonPurple.withValues(alpha: 0.18),
           );
     }
 
     if (rarity == _StoreRarity.legendary) {
-      return wrapped.animate(onPlay: (controller) => controller.repeat()).shimmer(
+      return wrapped
+          .animate(onPlay: (controller) => controller.repeat())
+          .shimmer(
             duration: 2.seconds,
             color: AppColors.divElite.withValues(alpha: 0.22),
           );
@@ -1173,7 +1177,9 @@ class _BoosterCard extends ConsumerWidget {
     await HapticFeedback.mediumImpact();
 
     try {
-      await ref.read(storeRepositoryProvider).purchaseItem(item['id'] as String);
+      await ref
+          .read(storeRepositoryProvider)
+          .purchaseItem(item['id'] as String);
       ref
         ..invalidate(userInventoryProvider)
         ..invalidate(coinBalanceProvider);
@@ -1347,7 +1353,7 @@ enum _StoreRarity {
         _StoreRarity.rare => AppColors.divStarter,
         _StoreRarity.epic => AppColors.neonPurple,
         _StoreRarity.legendary => AppColors.divElite,
-        _StoreRarity.mythic => const Color(0xFFFF6B9D),
+        _StoreRarity.mythic => AppColors.rarityMythicGold,
       };
 
   String get label => switch (this) {
@@ -1374,10 +1380,10 @@ class _RarityFrame extends StatelessWidget {
       return _AnimatedGradientFrame(
         radius: 18,
         colors: const [
-          Color(0xFFFF6B9D),
+          AppColors.rarityMythicGold,
           AppColors.divElite,
           AppColors.neonPurple,
-          Color(0xFFFF6B9D),
+          AppColors.rarityMythicGold,
         ],
         child: child,
       );

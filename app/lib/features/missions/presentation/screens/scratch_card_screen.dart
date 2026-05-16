@@ -217,9 +217,9 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
               gradient: const RadialGradient(
                 center: Alignment(-0.3, -0.3),
                 colors: [
-                  Color(0xFFFFE36A),
-                  Color(0xFFF5C518),
-                  Color(0xFF8E6713)
+                  AppColors.goldMid,
+                  AppColors.goldBrand,
+                  AppColors.goldDeep
                 ],
               ),
               boxShadow: [
@@ -236,7 +236,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                 style: TextStyle(
                   fontFamily: 'Anton',
                   fontSize: 48,
-                  color: Color(0xFF5C3F0A),
+                  color: AppColors.goldShadow,
                   fontWeight: FontWeight.w900,
                 ),
               ),

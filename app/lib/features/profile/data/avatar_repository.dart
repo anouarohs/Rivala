@@ -43,11 +43,11 @@ class AvatarMetadata {
 
   Color get auraColor {
     return switch (rarity) {
-      'mythic' => const Color(0xFFFF3CAC), // Neon Pink/Purple
-      'iconic' => const Color(0xFFFFD700), // Gold
-      'epic' => const Color(0xFFA335EE), // Purple
-      'rare' => const Color(0xFF0070DD), // Blue
-      _ => const Color(0xFF9D9D9D), // Common
+      'mythic' => AppColors.rarityMythicPink, // Neon Pink/Purple
+      'iconic' => AppColors.goldIconic, // Gold
+      'epic' => AppColors.rarityEpicAlt, // Purple
+      'rare' => AppColors.rarityRare, // Blue
+      _ => AppColors.rarityCommon, // Common
     };
   }
 }
@@ -60,17 +60,59 @@ class AvatarRepository {
   List<AvatarMetadata> getAvailableAvatars() {
     return [
       // MENA
-      const AvatarMetadata(id: 'referee', name: 'L''Arbitre', category: 'mena', price: 0, rarity: 'common', description: 'Le gardien des règles de l''Arène.'),
-      const AvatarMetadata(id: 'ultra_fan', name: 'Ultra Fan', category: 'mena', price: 500, rarity: 'rare', description: 'Le cœur battant des tribunes Rivala.'),
-      const AvatarMetadata(id: 'lion_atlas', name: 'Lion de l''Atlas', category: 'mena', price: 2000, rarity: 'epic', description: 'La puissance et la fierté du Maghreb.'),
-      
+      const AvatarMetadata(
+          id: 'referee',
+          name: 'L' 'Arbitre',
+          category: 'mena',
+          price: 0,
+          rarity: 'common',
+          description: 'Le gardien des règles de l' 'Arène.'),
+      const AvatarMetadata(
+          id: 'ultra_fan',
+          name: 'Ultra Fan',
+          category: 'mena',
+          price: 500,
+          rarity: 'rare',
+          description: 'Le cœur battant des tribunes Rivala.'),
+      const AvatarMetadata(
+          id: 'lion_atlas',
+          name: 'Lion de l' 'Atlas',
+          category: 'mena',
+          price: 2000,
+          rarity: 'epic',
+          description: 'La puissance et la fierté du Maghreb.'),
+
       // EU
-      const AvatarMetadata(id: 'gentleman_uk', name: 'Gentleman UK', category: 'eu', price: 1000, rarity: 'rare', description: 'L''élégance tactique à l''anglaise.'),
-      const AvatarMetadata(id: 'coq_fr', name: 'Coq FR', category: 'eu', price: 1500, rarity: 'epic', description: 'Le prestige et le panache tricolore.'),
-      
+      const AvatarMetadata(
+          id: 'gentleman_uk',
+          name: 'Gentleman UK',
+          category: 'eu',
+          price: 1000,
+          rarity: 'rare',
+          description: 'L' 'élégance tactique à l' 'anglaise.'),
+      const AvatarMetadata(
+          id: 'coq_fr',
+          name: 'Coq FR',
+          category: 'eu',
+          price: 1500,
+          rarity: 'epic',
+          description: 'Le prestige et le panache tricolore.'),
+
       // Special
-      const AvatarMetadata(id: 'wall_keeper', name: 'Wall Keeper', category: 'classic', price: 5000, rarity: 'iconic', description: 'Le protecteur légendaire du temple Rivala.'),
-      const AvatarMetadata(id: 'arena_oracle', name: 'L''Oracle d''Or', category: 'classic', price: 10000, rarity: 'mythic', description: 'Celui qui voit l''issue de chaque bataille.'),
+      const AvatarMetadata(
+          id: 'wall_keeper',
+          name: 'Wall Keeper',
+          category: 'classic',
+          price: 5000,
+          rarity: 'iconic',
+          description: 'Le protecteur légendaire du temple Rivala.'),
+      const AvatarMetadata(
+          id: 'arena_oracle',
+          name: 'L' 'Oracle d' 'Or',
+          category: 'classic',
+          price: 10000,
+          rarity: 'mythic',
+          description: 'Celui qui voit l' 'issue de chaque bataille.'),
     ];
   }
 
@@ -91,7 +133,7 @@ class AvatarRepository {
         price: 750,
         rarity: 'elite',
         imageAsset: 'assets/images/packs/pack_elite.png',
-        description: 'Chances accrues d''obtenir des items Epic.',
+        description: 'Chances accrues d' 'obtenir des items Epic.',
       ),
       const BoosterPack(
         id: 'mythic_chest',
@@ -99,7 +141,8 @@ class AvatarRepository {
         price: 2500,
         rarity: 'legend',
         imageAsset: 'assets/images/packs/pack_mythic.png',
-        description: 'Contient obligatoirement un item Rare+ et 5% de chance de MYTHIC.',
+        description:
+            'Contient obligatoirement un item Rare+ et 5% de chance de MYTHIC.',
       ),
     ];
   }
@@ -110,14 +153,17 @@ class AvatarRepository {
     required String packId,
     required int price,
   }) async {
-    final response = await _client.rpc<Map<String, dynamic>>('open_pack', params: {
-      'u_id': userId,
-      'pack_id': packId,
-      'p_cost': price,
-    },);
+    final response = await _client.rpc<Map<String, dynamic>>(
+      'open_pack',
+      params: {
+        'u_id': userId,
+        'pack_id': packId,
+        'p_cost': price,
+      },
+    );
 
     if (response['success'] != true) {
-      throw Exception(response['message'] ?? 'Échec de l''ouverture du pack');
+      throw Exception(response['message'] ?? 'Échec de l' 'ouverture du pack');
     }
 
     final winId = response['avatar_id'] as String;
@@ -130,7 +176,7 @@ class AvatarRepository {
         .from('avatar_inventory')
         .select('avatar_id')
         .eq('user_id', userId);
-    
+
     return (response as List).map((e) => e['avatar_id'] as String).toList();
   }
 
@@ -140,11 +186,14 @@ class AvatarRepository {
     required String avatarId,
     required int price,
   }) async {
-    await _client.rpc<void>('unlock_avatar', params: {
-      'u_id': userId,
-      'a_id': avatarId,
-      'a_price': price,
-    },);
+    await _client.rpc<void>(
+      'unlock_avatar',
+      params: {
+        'u_id': userId,
+        'a_id': avatarId,
+        'a_price': price,
+      },
+    );
   }
 
   /// Update active avatar in profile
@@ -159,11 +208,11 @@ final avatarRepositoryProvider = Provider<AvatarRepository>((ref) {
   return AvatarRepository(ref.watch(supabaseClientProvider));
 });
 
-final ownedAvatarsProvider = FutureProvider.family<List<String>, String>((ref, userId) {
+final ownedAvatarsProvider =
+    FutureProvider.family<List<String>, String>((ref, userId) {
   return ref.watch(avatarRepositoryProvider).getOwnedAvatars(userId);
 });
 
 final profileProvider = FutureProvider.family<dynamic, String>((ref, userId) {
   return ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId);
 });
-

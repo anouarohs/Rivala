@@ -86,7 +86,7 @@ class _ArenaCupRewardDialogState extends State<ArenaCupRewardDialog> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                       _RewardLootCard(icon: Icons.workspace_premium, label: 'SILVER BADGE', color: const Color(0xFFC0C0C0), delay: 800.ms),
+                       _RewardLootCard(icon: Icons.workspace_premium, label: 'SILVER BADGE', color: AppColors.podiumSilver, delay: 800.ms),
                        const SizedBox(width: 16),
                        _RewardLootCard(icon: Icons.monetization_on, label: '+15,000 COINS', color: AppColors.primary, delay: 1100.ms),
                        const SizedBox(width: 16),

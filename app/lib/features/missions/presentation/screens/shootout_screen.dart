@@ -393,9 +393,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                const Color(0xFF0A1F2C),
-                const Color(0xFF0E3A20).withValues(alpha: 0.6),
-                const Color(0xFF0A2410),
+                AppColors.stadiumNavy,
+                AppColors.stadiumGreen.withValues(alpha: 0.6),
+                AppColors.stadiumDark,
               ],
             ),
             border: Border.all(
@@ -487,7 +487,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
                       child: const Icon(
                         Icons.sports_soccer,
                         size: 28,
-                        color: Color(0xFF0A0A0A),
+                        color: AppColors.jetBlack,
                       ),
                     ),
                   ),
@@ -658,9 +658,9 @@ class _GoalFramePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0xFFFFFFFF),
-          Color(0xFFD4DAE1),
-          Color(0xFFFFFFFF),
+          AppColors.foreground, // jersey gradient — closest to white
+          AppColors.secondaryForeground,
+          AppColors.foreground,
         ],
         stops: [0.0, 0.5, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
@@ -749,7 +749,7 @@ class _PitchPerspectivePainter extends CustomPainter {
 
     // Grass texture (subtle horizontal lines)
     final grassPaint = Paint()
-      ..color = const Color(0xFF0E5530).withValues(alpha: 0.15)
+      ..color = AppColors.pitchGrass.withValues(alpha: 0.15)
       ..strokeWidth = 0.5
       ..style = PaintingStyle.stroke;
     for (double y = size.height * 0.55; y < size.height; y += 6) {
@@ -792,9 +792,9 @@ class _GoalkeeperPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0xFF22F5C7),
-          Color(0xFF14E7B8),
-          Color(0xFF0FAE8A),
+          AppColors.jerseyTealHi,
+          AppColors.jerseyTealMid,
+          AppColors.jerseyTealLo,
         ],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
 
@@ -811,7 +811,7 @@ class _GoalkeeperPainter extends CustomPainter {
 
     // Arms (extended sideways for ready-to-dive pose)
     final armPaint = Paint()
-      ..color = const Color(0xFF14E7B8)
+      ..color = AppColors.jerseyTealMid
       ..strokeWidth = w * 0.18
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
@@ -826,11 +826,11 @@ class _GoalkeeperPainter extends CustomPainter {
     );
 
     // Head (skin tone)
-    final headPaint = Paint()..color = const Color(0xFFE8B894);
+    final headPaint = Paint()..color = AppColors.skinTone;
     canvas.drawCircle(Offset(w / 2, h * 0.18), w * 0.20, headPaint);
 
     // Hair (dark)
-    final hairPaint = Paint()..color = const Color(0xFF1A1A1A);
+    final hairPaint = Paint()..color = AppColors.hairBlack;
     canvas.drawArc(
       Rect.fromCircle(center: Offset(w / 2, h * 0.18), radius: w * 0.20),
       3.14,
@@ -840,7 +840,7 @@ class _GoalkeeperPainter extends CustomPainter {
     );
 
     // Legs (shorts + skin)
-    final shortsPaint = Paint()..color = const Color(0xFF0A0A0A);
+    final shortsPaint = Paint()..color = AppColors.jetBlack;
     canvas.drawRect(
       Rect.fromLTWH(w * 0.22, h * 0.74, w * 0.56, h * 0.10),
       shortsPaint,
@@ -848,7 +848,7 @@ class _GoalkeeperPainter extends CustomPainter {
 
     // Lower legs
     final legPaint = Paint()
-      ..color = const Color(0xFFE8B894)
+      ..color = AppColors.skinTone
       ..strokeWidth = w * 0.14
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
@@ -863,7 +863,7 @@ class _GoalkeeperPainter extends CustomPainter {
     );
 
     // Gloves (large, brand color)
-    final glovePaint = Paint()..color = const Color(0xFFFFE36A);
+    final glovePaint = Paint()..color = AppColors.goldMid;
     canvas.drawCircle(Offset(0, h * 0.55), w * 0.15, glovePaint);
     canvas.drawCircle(Offset(w, h * 0.55), w * 0.15, glovePaint);
 
@@ -872,7 +872,7 @@ class _GoalkeeperPainter extends CustomPainter {
       text: const TextSpan(
         text: '1',
         style: TextStyle(
-          color: Color(0xFF0A0A0A),
+          color: AppColors.jetBlack,
           fontSize: 18,
           fontWeight: FontWeight.w900,
           fontFamily: 'Anton',

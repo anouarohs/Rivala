@@ -462,19 +462,19 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
   Color _getDivisionColor(String division) {
     switch (division) {
       case 'rookie':
-        return const Color(0xFF78848F);
+        return AppColors.divRookie;
       case 'starter':
-        return const Color(0xFF3B82F6);
+        return AppColors.divStarter;
       case 'captain':
-        return const Color(0xFF10B981);
+        return AppColors.divCaptain;
       case 'ultra':
-        return const Color(0xFF7C3AED);
+        return AppColors.divUltra;
       case 'elite':
-        return const Color(0xFFD4AF37);
+        return AppColors.divElite;
       case 'legend':
-        return const Color(0xFFBE123C);
+        return AppColors.divLegend;
       case 'icon':
-        return const Color(0xFFD4AF37);
+        return AppColors.divElite; // gold treatment for icon division
       default:
         return AppColors.mutedForeground;
     }

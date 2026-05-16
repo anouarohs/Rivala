@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
 /// v14.6 — Holographic swipe-to-reveal scratch canvas.
 ///
@@ -128,11 +129,11 @@ class _ScratchFoilPainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          const Color(0xFF14E7B8),
-          const Color(0xFFA46EF0),
-          const Color(0xFFF5C518),
-          const Color(0xFF1FD5FF),
-          const Color(0xFF14E7B8),
+          AppColors.foilTeal,
+          AppColors.foilViolet,
+          AppColors.goldBrand,
+          AppColors.foilCyan,
+          AppColors.foilTeal,
         ],
         stops: const [0.0, 0.3, 0.55, 0.8, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));

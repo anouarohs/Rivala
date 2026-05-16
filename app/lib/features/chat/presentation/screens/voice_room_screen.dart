@@ -17,7 +17,8 @@ class VoiceRoomScreen extends ConsumerStatefulWidget {
   ConsumerState<VoiceRoomScreen> createState() => _VoiceRoomScreenState();
 }
 
-class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> with SingleTickerProviderStateMixin {
+class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _waveCtrl;
 
   @override
@@ -97,12 +98,12 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> with SingleTi
               children: [
                 _buildHeader(context, state),
                 const Spacer(),
-                
+
                 // 3. Central Voice Pulse & Participants
                 _ArenaVoiceHub(state: state, waveCtrl: _waveCtrl),
-                
+
                 const Spacer(),
-                
+
                 // 4. Luxury Controls
                 _VoiceControls(roomId: widget.roomId, state: state),
                 const SizedBox(height: 48),
@@ -120,8 +121,8 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> with SingleTi
         gradient: RadialGradient(
           radius: 1.2,
           colors: [
-            Color(0xFF03101C),
-            Color(0xFF010810),
+            AppColors.leaderboardRadialOuter,
+            AppColors.leaderboardRadialInner,
           ],
         ),
       ),
@@ -150,13 +151,29 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen> with SingleTi
             children: [
               Text(
                 'SALON VOCAL ELITE'.toUpperCase(),
-                style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.w900, fontSize: 16, fontFamily: 'SpaceGrotesk', letterSpacing: 2),
+                style: const TextStyle(
+                    color: AppColors.foreground,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                    fontFamily: 'SpaceGrotesk',
+                    letterSpacing: 2),
               ),
               Row(
                 children: [
-                  Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)).animate(onPlay: (c) => c.repeat()).shimmer(),
+                  Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                              color: AppColors.primary, shape: BoxShape.circle))
+                      .animate(onPlay: (c) => c.repeat())
+                      .shimmer(),
                   const SizedBox(width: 8),
-                  Text('${state.participantCount} MEMBRES CONNECTÉS', style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                  Text('${state.participantCount} MEMBRES CONNECTÉS',
+                      style: const TextStyle(
+                          color: AppColors.mutedForeground,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1)),
                 ],
               ),
             ],
@@ -187,17 +204,23 @@ class _ArenaVoiceHub extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.primary.withValues(alpha: 0.05),
-              boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.1), blurRadius: 100, spreadRadius: 20)],
+              boxShadow: [
+                BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    blurRadius: 100,
+                    spreadRadius: 20)
+              ],
             ),
           ),
-          
+
           // Audio Wave Visualizer
           _UHDWaveVisualizer(
-            controller: waveCtrl, 
-            active: state.connectionState == VoiceConnectionState.connected && !state.isMuted,
+            controller: waveCtrl,
+            active: state.connectionState == VoiceConnectionState.connected &&
+                !state.isMuted,
             volume: state.currentVolume,
           ),
-          
+
           // Participant Circle (Mock)
           ...List.generate(6, (i) {
             final angle = (i * 60) * (pi / 180);
@@ -213,7 +236,8 @@ class _ArenaVoiceHub extends StatelessWidget {
 }
 
 class _UHDWaveVisualizer extends StatelessWidget {
-  const _UHDWaveVisualizer({required this.controller, required this.active, required this.volume});
+  const _UHDWaveVisualizer(
+      {required this.controller, required this.active, required this.volume});
   final AnimationController controller;
   final bool active;
   final double volume;
@@ -225,7 +249,8 @@ class _UHDWaveVisualizer extends StatelessWidget {
       builder: (context, child) {
         return CustomPaint(
           size: const Size(220, 220),
-          painter: _WavePainter(progress: controller.value, active: active, volume: volume),
+          painter: _WavePainter(
+              progress: controller.value, active: active, volume: volume),
         );
       },
     );
@@ -250,11 +275,28 @@ class _ParticipantNode extends StatelessWidget {
         height: 48,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: isSpeaking ? AppColors.primary : Colors.white24, width: isSpeaking ? 3 : 1),
-          boxShadow: isSpeaking ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 15)] : null,
+          border: Border.all(
+              color: isSpeaking ? AppColors.primary : Colors.white24,
+              width: isSpeaking ? 3 : 1),
+          boxShadow: isSpeaking
+              ? [
+                  BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.4),
+                      blurRadius: 15)
+                ]
+              : null,
         ),
-        child: ClipOval(child: Container(color: AppColors.surface3, child: const Center(child: Icon(Icons.person, color: Colors.white24, size: 24)))),
-      ).animate(target: isSpeaking ? 1 : 0).scale(begin: const Offset(1, 1), end: const Offset(1.15, 1.15), duration: 200.ms, curve: Curves.easeOutBack),
+        child: ClipOval(
+            child: Container(
+                color: AppColors.surface3,
+                child: const Center(
+                    child:
+                        Icon(Icons.person, color: Colors.white24, size: 24)))),
+      ).animate(target: isSpeaking ? 1 : 0).scale(
+          begin: const Offset(1, 1),
+          end: const Offset(1.15, 1.15),
+          duration: 200.ms,
+          curve: Curves.easeOutBack),
     );
   }
 }
@@ -276,14 +318,19 @@ class _VoiceControls extends StatelessWidget {
             _ControlButton(
               icon: state.isMuted ? Icons.mic_off : Icons.mic,
               color: state.isMuted ? AppColors.loss : AppColors.primary,
-              onTap: () => ref.read(voiceProvider(roomId).notifier).toggleMute(),
+              onTap: () =>
+                  ref.read(voiceProvider(roomId).notifier).toggleMute(),
               isLarge: true,
             ),
             const SizedBox(width: 32),
-            _ControlButton(icon: Icons.exit_to_app, color: AppColors.loss.withValues(alpha: 0.8), onTap: () {
-              ref.read(voiceProvider(roomId).notifier).disconnect();
-              context.pop();
-            },),
+            _ControlButton(
+              icon: Icons.exit_to_app,
+              color: AppColors.loss.withValues(alpha: 0.8),
+              onTap: () {
+                ref.read(voiceProvider(roomId).notifier).disconnect();
+                context.pop();
+              },
+            ),
           ],
         );
       },
@@ -292,7 +339,11 @@ class _VoiceControls extends StatelessWidget {
 }
 
 class _ControlButton extends StatelessWidget {
-  const _ControlButton({required this.icon, required this.onTap, this.color, this.isLarge = false});
+  const _ControlButton(
+      {required this.icon,
+      required this.onTap,
+      this.color,
+      this.isLarge = false});
   final IconData icon;
   final VoidCallback onTap;
   final Color? color;
@@ -308,17 +359,27 @@ class _ControlButton extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: (color ?? Colors.white10).withValues(alpha: 0.1),
-          border: Border.all(color: (color ?? Colors.white24).withValues(alpha: 0.3)),
-          boxShadow: isLarge ? [BoxShadow(color: (color ?? AppColors.primary).withValues(alpha: 0.1), blurRadius: 20)] : null,
+          border: Border.all(
+              color: (color ?? Colors.white24).withValues(alpha: 0.3)),
+          boxShadow: isLarge
+              ? [
+                  BoxShadow(
+                      color:
+                          (color ?? AppColors.primary).withValues(alpha: 0.1),
+                      blurRadius: 20)
+                ]
+              : null,
         ),
-        child: Icon(icon, color: color ?? Colors.white70, size: isLarge ? 32 : 24),
+        child:
+            Icon(icon, color: color ?? Colors.white70, size: isLarge ? 32 : 24),
       ),
     );
   }
 }
 
 class _WavePainter extends CustomPainter {
-  _WavePainter({required this.progress, required this.active, required this.volume});
+  _WavePainter(
+      {required this.progress, required this.active, required this.volume});
   final double progress;
   final bool active;
   final double volume;
@@ -341,11 +402,12 @@ class _WavePainter extends CustomPainter {
     final maxExpansion = 80 + (40 * volume);
 
     for (var i = 0; i < 3; i++) {
-        final currentProgress = (progress + (i * 0.3)) % 1.0;
-        final radius = baseRadius + (maxExpansion * currentProgress);
-        final opacity = 1.0 - currentProgress;
-        paint.color = AppColors.primary.withValues(alpha: opacity * 0.4 * volume.clamp(0.2, 1.0));
-        canvas.drawCircle(center, radius, paint);
+      final currentProgress = (progress + (i * 0.3)) % 1.0;
+      final radius = baseRadius + (maxExpansion * currentProgress);
+      final opacity = 1.0 - currentProgress;
+      paint.color = AppColors.primary
+          .withValues(alpha: opacity * 0.4 * volume.clamp(0.2, 1.0));
+      canvas.drawCircle(center, radius, paint);
     }
   }
 
@@ -356,7 +418,9 @@ class _WavePainter extends CustomPainter {
 class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white..strokeWidth = 0.5;
+    final paint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 0.5;
     for (double i = 0; i < size.width; i += 40) {
       canvas.drawLine(Offset(i, 0), Offset(i, size.height), paint);
     }
@@ -364,7 +428,7 @@ class _GridPainter extends CustomPainter {
       canvas.drawLine(Offset(0, i), Offset(size.width, i), paint);
     }
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

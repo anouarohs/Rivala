@@ -135,8 +135,8 @@ class TipsterLevelBadge extends ConsumerWidget {
 
   Color _bgFor(TipsterXpLevel lvl) {
     if (lvl.level >= 20) {
-      return AppColors.divIcon == const Color(0xFF1F1F1F)
-          ? const Color(0xFFE5E4E2)
+      return AppColors.divIcon == AppColors.jetBlack
+          ? AppColors.silverIcon
           : AppColors.divIcon;
     }
     if (lvl.level >= 15) return AppColors.divLegend;

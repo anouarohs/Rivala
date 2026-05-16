@@ -137,7 +137,7 @@ class RivalaAvatar extends StatelessWidget {
         glowIntensity = 1.0;
         break;
       case 'icon':
-        frameColor = const Color(0xFFFF00FF); // Magenta/Neon
+        frameColor = AppColors.rarityMythicPink; // neon pink for top tier
         glowIntensity = 1.2;
         break;
       default:
@@ -193,4 +193,3 @@ class RivalaAvatar extends StatelessWidget {
 class CenterAlignment {
   static const Alignment center = Alignment.center;
 }
-

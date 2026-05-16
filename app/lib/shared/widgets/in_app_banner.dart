@@ -209,7 +209,7 @@ class _BannerWidget extends StatelessWidget {
       };
 
   Color get _backgroundColor => switch (type) {
-        BannerType.matchEvent => const Color(0xFF1A0A0A),
+        BannerType.matchEvent => AppColors.matchEventBg,
         _ => AppColors.surface2,
       };
 

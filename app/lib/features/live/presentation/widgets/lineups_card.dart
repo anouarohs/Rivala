@@ -229,8 +229,7 @@ class _TeamHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final align =
-        alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start;
+    final align = alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start;
     final textAlign = alignEnd ? TextAlign.end : TextAlign.start;
 
     return Column(
@@ -430,8 +429,8 @@ class _PitchPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0xFF0F2A1F),
-          Color(0xFF051710),
+          AppColors.pitchDarkGreen,
+          AppColors.pitchDeepGreen,
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(
@@ -550,7 +549,8 @@ class _BenchSide extends StatelessWidget {
     if (players.isEmpty) {
       return Text(
         '—',
-        style: TextStyle(color: AppColors.mutedForeground.withValues(alpha: 0.6)),
+        style:
+            TextStyle(color: AppColors.mutedForeground.withValues(alpha: 0.6)),
       );
     }
     final color = isHome ? AppColors.primary : AppColors.warning;

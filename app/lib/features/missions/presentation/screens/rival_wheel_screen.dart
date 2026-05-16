@@ -607,11 +607,11 @@ class _RivalWheelPainter extends CustomPainter {
     final goldRimPaint = Paint()
       ..shader = SweepGradient(
         colors: const [
-          Color(0xFFFFE36A),
-          Color(0xFF8E6713),
-          Color(0xFFF5C518),
-          Color(0xFF8E6713),
-          Color(0xFFFFE36A),
+          AppColors.goldMid,
+          AppColors.goldDeep,
+          AppColors.goldBrand,
+          AppColors.goldDeep,
+          AppColors.goldMid,
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
@@ -681,7 +681,7 @@ class _PointerPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFFFFE36A), Color(0xFF9E7A11)],
+        colors: [AppColors.goldMid, AppColors.goldLo],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawPath(path, paint);
 

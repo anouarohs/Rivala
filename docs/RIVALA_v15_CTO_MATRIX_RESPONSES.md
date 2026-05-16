@@ -536,3 +536,38 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [PNC-005] PARTIAL · Quiet hours respected via PushTiming (D3.010); copy unaffected · ref D3.010 + PN-002
 
 ---
+
+# PART 6 — Inspiration Benchmarking (30)
+
+[INSP-001] PARTIAL · Phantom Wallet card 3D — referenced in `RIVALA_V15_CTO_BRAINSTORM_FINAL.md`; not implemented. Premium gold border on RivalaAvatar (D1.038) is closest analogue · ref D1.038
+[INSP-002] PARTIAL · Apple Sports match cards minimalism — informs current ArenaCard design · ref AppElevation/RivalaGlass primitives
+[INSP-003] PARTIAL · SofaScore match detail tabs (Lineup/Stats/H2H) — current matches `match_h2h_widget` + `match_timeline_widget` + `arena_stats_viz` · ref SDS-001/004/005
+[INSP-004] PARTIAL · Strava cinematic onboarding — onboarding works but not cinematic (OB-005) · ref OB-005 PARTIAL
+[INSP-005] PARTIAL · Robinhood haptic-on-reveal — confetti+sound (D2.025) covers goal celebration; no Robinhood-style haptic crescendo on wheel · ref D2.025
+[INSP-006] PARTIAL · Rainbow Wallet glass + gradient — `RivalaGlass` covers glass; gold radial gradient on paywall covers gradient · ref D1.012/013
+[INSP-007] PARTIAL · Linear minimalist haptics — discrete `HapticFeedback.selectionClick` on tab (D1.027); no over-stimulation · ref D1.027
+[INSP-008] PARTIAL · Coinbase wallet 3D balance hero — `CoinBalanceChip` 600ms TweenAnimationBuilder + glow; flat 2D, not 3D · ref ANIM-012
+[INSP-009] PARTIAL · Apex Legends loot box reveal — wheel uses Matrix4 perspective + confetti; not cinematic loot-box · ref VFX-011
+[INSP-010] BLOCKED · 10-screen Phantom/Linear/Apple Sports side-by-side audit not run · BLOCKED humain (visual QA reference doc)
+[INSP-011] PARTIAL · Polymarket prediction-market card — current pick UI 3-bar split similar (PredictionVizRail) · ref SDS-003
+[INSP-012] PARTIAL · Strava social-feed achievement — first_win_overlay shows stat card; no "Follower notif" social moment · effort M
+[INSP-013] PARTIAL · Apple Live Activities Dynamic Island — `dynamic_island.dart` is shim; LA-001 BLOCKED · ref LA-001
+[INSP-014] PARTIAL · Headspace mnémonique sound on app open — `audio_haptic_service` could play on start; not configured · effort XS
+[INSP-015] PARTIAL · Apple Sports light/dark adaptive UI — Rivala dark-locked (D1.023); intentional brand decision · ref D1.023
+[INSP-016] PARTIAL · Phantom Wallet sticky FAB → `RivalaCoinFab` 65×65 with PulseRipple · ref MC-013
+[INSP-017] PARTIAL · Apple App Store hero metadata — ASO_METADATA.md complete · ref BC-003
+[INSP-018] PARTIAL · Strava activity heatmap — country war + leaderboard cover scoring viz; no calendar heatmap · ref SDS-015 TODO
+[INSP-019] PARTIAL · Robinhood notif copy "Up 12%" tone — push templates direct; no quantified-tone audit · ref BV-007
+[INSP-020] PARTIAL · Linear keyboard shortcuts — web only; A11Y-016 TODO · ref A11Y-016
+[INSP-021] PARTIAL · Phantom 60fps animations — Impeller validation pending (MC-025) · ref MC-025 BLOCKED
+[INSP-022] PARTIAL · Apple Sports match preview hero — current MatchH2HWidget covers H2H pre-match · ref SDS-001
+[INSP-023] PARTIAL · Coinbase pull-to-refresh teal spinner — D1.035 done · ref D1.035
+[INSP-024] PARTIAL · Strava share-card 9:16 — `TipsterStatCard` 9:16 PNG share (D6 share infra) · ref SDS-006
+[INSP-025] PARTIAL · Discord chat density — chat_room_screen multi-line bubbles + reactions · ref chat features
+[INSP-026] PARTIAL · Apple Music 3-tap audio control — settings audio toggles (D2.015 `2e857df`) · ref D2.015
+[INSP-027] PARTIAL · Polymarket order-book live update — Realtime broadcasts (D7.024 not_started) · ref D7.024-026
+[INSP-028] PARTIAL · Phantom Wallet biometric unlock — not in scope (no funds at stake; virtual coins) · audit N/A
+[INSP-029] PARTIAL · SofaScore stadium photos — API.07 MatchBanner pending (AP-005) · ref AP-005
+[INSP-030] PARTIAL · Apex Legends loot-box opening sequence — wheel reveal is closest; no cinematic 3D opening · ref VFX-011
+
+---

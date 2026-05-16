@@ -59,6 +59,7 @@ import 'package:rivala/shared/widgets/arena_ticker.dart';
 import 'package:rivala/shared/widgets/dynamic_island.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/in_app_banner.dart';
+import 'package:rivala/shared/widgets/session_cap_listener.dart';
 import 'package:rivala/features/home/data/matches_repository.dart'
     show watchLiveMatchesProvider;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -543,32 +544,34 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
           )
         : null;
 
-    return Scaffold(
-      extendBody: true,
-      body: Stack(
-        children: [
-          widget.navigationShell,
-          // S75.v11: Dynamic Island wired into shell
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: DynamicIsland(state: diState, data: diData),
+    return SessionCapListener(
+      child: Scaffold(
+        extendBody: true,
+        body: Stack(
+          children: [
+            widget.navigationShell,
+            // S75.v11: Dynamic Island wired into shell
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: DynamicIsland(state: diState, data: diData),
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const ArenaTickerWidget(),
-          ArenaBottomNav(
-            currentIndex: widget.navigationShell.currentIndex,
-            onTap: (index) => widget.navigationShell.goBranch(index),
-          ),
-        ],
+          ],
+        ),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ArenaTickerWidget(),
+            ArenaBottomNav(
+              currentIndex: widget.navigationShell.currentIndex,
+              onTap: (index) => widget.navigationShell.goBranch(index),
+            ),
+          ],
+        ),
       ),
     );
   }

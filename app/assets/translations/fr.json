@@ -80,6 +80,12 @@
     "help_link": "Besoin d'aide ?",
     "help_message": "Contacte-nous a support@rivala.app si tu sens que ton usage devient problematique."
   },
+  "session": {
+    "cap_title": "Une pause ?",
+    "cap_message": "Tu as joue plus de 2h aujourd'hui. Faire une pause aide a garder le plaisir intact.",
+    "cap_continue": "Continuer 30 min",
+    "cap_stop": "Stop pour aujourd'hui"
+  },
   "home": {
     "live_section": "EN DIRECT",
     "today": "Aujourd'hui",

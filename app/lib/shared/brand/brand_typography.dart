@@ -94,4 +94,33 @@ class BrandTypography {
     letterSpacing: 1,
     color: AppColors.mutedForeground,
   );
+
+  // ── v15 D1.003 — Arabic-aware helper ──────────────────────────────────
+  //
+  // For Arabic text, we use platform fontFamilyFallback chain so the OS
+  // picks the best Arabic font available (San Francisco Arabic on iOS,
+  // Noto Naskh / system Arabic on Android). This keeps APK size small
+  // and gives native-feel readability in MENA. If we ever bundle
+  // IBMPlexSansArabic .ttf locally (see pubspec.yaml comment), the
+  // fallback chain still works as a safety net.
+  static const List<String> _arabicFallback = <String>[
+    'IBMPlexSansArabic', // bundled if added later
+    '.SF Arabic', // iOS system Arabic
+    'Geeza Pro', // older iOS fallback
+    'Noto Naskh Arabic', // Android system Arabic
+  ];
+
+  /// Apply Arabic-aware fontFamilyFallback to any base TextStyle.
+  ///
+  /// Usage: `BrandTypography.arabic(BrandTypography.bodyMedium)`
+  /// Or wire automatically in `BrandTypography.body(locale)` based on
+  /// `Localizations.localeOf(context).languageCode == 'ar'`.
+  static TextStyle arabic(TextStyle base) {
+    return base.copyWith(fontFamilyFallback: _arabicFallback);
+  }
+
+  /// Locale-aware variant of [bodyMedium].
+  static TextStyle bodyMediumFor(Locale locale) {
+    return locale.languageCode == 'ar' ? arabic(bodyMedium) : bodyMedium;
+  }
 }

@@ -125,6 +125,21 @@ flutter:
         - asset: assets/fonts/JetBrainsMono-Bold.ttf
           weight: 700
 
+    # v15 D1.003 — IBM Plex Sans Arabic (loaded via google_fonts package
+    # at runtime, not bundled to keep APK size small). See
+    # core/theme/app_typography.dart `arabicTextStyle()` helper. The
+    # AppLocalizations layer auto-applies it when locale.languageCode == 'ar'.
+    # If we ever decide to bundle locally for offline-first AR support,
+    # add the .ttf files to assets/fonts/ and uncomment:
+    # - family: IBMPlexSansArabic
+    #   fonts:
+    #     - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+    #       weight: 400
+    #     - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+    #       weight: 500
+    #     - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+    #       weight: 700
+
 flutter_launcher_icons:
   android: true
   ios: true

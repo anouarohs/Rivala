@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/totw_week.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 /// Thursday-morning announcement choreography for the freshly crowned
@@ -191,9 +192,8 @@ class _Card extends StatelessWidget {
               namedArgs: {'week': '${week.weekIso}'},
             ),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: BrandTypography.display(
               color: AppColors.foreground,
-              fontFamily: 'SpaceGrotesk',
               fontSize: 20,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.4,
@@ -206,9 +206,8 @@ class _Card extends StatelessWidget {
             winner.visibleName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: BrandTypography.display(
               color: AppColors.foreground,
-              fontFamily: 'SpaceGrotesk',
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -219,9 +218,8 @@ class _Card extends StatelessWidget {
               'tipsters.totw.winner.weight'.tr(
                 namedArgs: {'weight': '${winner.totalWeight}'},
               ),
-              style: const TextStyle(
+              style: BrandTypography.mono(
                 color: AppColors.warning,
-                fontFamily: 'JetBrainsMono',
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 0.4,
@@ -248,9 +246,8 @@ class _Card extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   'tipsters.totw.winner.badge'.tr(),
-                  style: const TextStyle(
+                  style: BrandTypography.mono(
                     color: AppColors.warning,
-                    fontFamily: 'JetBrainsMono',
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.4,
@@ -274,8 +271,7 @@ class _Card extends StatelessWidget {
               ),
               child: Text(
                 'tipsters.totw.winner.continue'.tr().toUpperCase(),
-                style: const TextStyle(
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontWeight: FontWeight.w900,
                   fontSize: 13,
                   letterSpacing: 0.6,

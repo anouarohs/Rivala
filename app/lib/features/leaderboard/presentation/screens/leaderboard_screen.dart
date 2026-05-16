@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/features/leaderboard/presentation/widgets/arena_podium_widget.dart';
 import 'package:rivala/features/leaderboard/presentation/widgets/tournament_banner.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
@@ -57,11 +58,10 @@ class LeaderboardScreen extends ConsumerWidget {
               ),
               title: Text(
                 'leaderboard.title'.tr().toUpperCase(),
-                style: const TextStyle(
+                style: BrandTypography.display(
                   color: AppColors.foreground,
                   fontWeight: FontWeight.w900,
                   fontSize: 20,
-                  fontFamily: 'SpaceGrotesk',
                   letterSpacing: 2,
                 ),
               ),
@@ -86,11 +86,10 @@ class LeaderboardScreen extends ConsumerWidget {
                 labelColor: AppColors.primary,
                 unselectedLabelColor:
                     AppColors.mutedForeground.withValues(alpha: 0.5),
-                labelStyle: const TextStyle(
+                labelStyle: BrandTypography.mono(
                   fontWeight: FontWeight.w900,
                   fontSize: 13,
                   letterSpacing: 1.5,
-                  fontFamily: 'JetBrainsMono',
                 ),
                 tabs: [
                   Tab(text: 'leaderboard.weekly'.tr().toUpperCase()),
@@ -270,11 +269,10 @@ class _StickyMyRankBar extends StatelessWidget {
                     ),
                     Text(
                       '#${entry.rank}',
-                      style: const TextStyle(
+                      style: BrandTypography.mono(
                         color: AppColors.primary,
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'JetBrainsMono',
                       ),
                     ),
                   ],
@@ -355,13 +353,12 @@ class _LeaderboardTile extends StatelessWidget {
               width: 40,
               child: Text(
                 '#${entry.rank}',
-                style: TextStyle(
+                style: BrandTypography.mono(
                   color: entry.rank <= 10
                       ? AppColors.primary
                       : AppColors.mutedForeground.withValues(alpha: 0.3),
                   fontWeight: FontWeight.w900,
                   fontSize: 16,
-                  fontFamily: 'JetBrainsMono',
                 ),
               ),
             ),
@@ -380,11 +377,10 @@ class _LeaderboardTile extends StatelessWidget {
                     children: [
                       Text(
                         entry.displayName,
-                        style: const TextStyle(
+                        style: BrandTypography.display(
                           color: AppColors.foreground,
                           fontWeight: FontWeight.w800,
                           fontSize: 14,
-                          fontFamily: 'SpaceGrotesk',
                         ),
                       ),
                       if (entry.flag.isNotEmpty) ...[
@@ -417,11 +413,10 @@ class _LeaderboardTile extends StatelessWidget {
               children: [
                 Text(
                   entry.points.toStringAsFixed(0),
-                  style: const TextStyle(
+                  style: BrandTypography.mono(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w900,
                     fontSize: 18,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
                 const Text(

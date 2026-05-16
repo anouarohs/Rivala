@@ -25,6 +25,7 @@ import 'package:rivala/features/chat/presentation/widgets/shared_content_bubble.
 import 'package:rivala/features/chat/presentation/widgets/voice_room_action.dart';
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -275,11 +276,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
             children: [
               Text(
                 pin.authorUsername ?? 'Rivala',
-                style: const TextStyle(
+                style: BrandTypography.body(
                   color: AppColors.primary,
                   fontWeight: FontWeight.w800,
                   fontSize: 13,
-                  fontFamily: 'Inter',
                 ),
               ),
               const SizedBox(height: 8),
@@ -404,10 +404,9 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
           if (onlineCount > 0)
             Text(
               'chat.online_count'.tr(namedArgs: {'count': '$onlineCount'}),
-              style: const TextStyle(
+              style: BrandTypography.mono(
                 color: AppColors.primary,
                 fontSize: 10,
-                fontFamily: 'JetBrainsMono',
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.6,
               ),
@@ -551,11 +550,10 @@ class _MessageBubble extends ConsumerWidget {
                             message.authorUsername ?? 'Utilisateur',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: BrandTypography.body(
                               color: AppColors.foreground,
                               fontWeight: FontWeight.w600,
                               fontSize: 13,
-                              fontFamily: 'Inter',
                             ),
                           ),
                           if (clubBadgeUrl != null) ...[
@@ -583,10 +581,9 @@ class _MessageBubble extends ConsumerWidget {
                           const SizedBox(width: 6),
                           Text(
                             _formatTime(message.createdAt),
-                            style: const TextStyle(
+                            style: BrandTypography.mono(
                               color: AppColors.mutedForeground,
                               fontSize: 10,
-                              fontFamily: 'JetBrainsMono',
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -626,11 +623,10 @@ class _MessageBubble extends ConsumerWidget {
                     ),
                     child: Text(
                       message.content,
-                      style: const TextStyle(
+                      style: BrandTypography.body(
                         color: AppColors.foreground,
                         fontSize: 14,
                         height: 1.4,
-                        fontFamily: 'Inter',
                       ),
                     ),
                   ),

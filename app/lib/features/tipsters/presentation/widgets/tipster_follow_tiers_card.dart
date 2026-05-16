@@ -9,6 +9,7 @@ import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/follow_tier.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// "Premium follow" section on a tipster profile. Renders three tier
 /// cards (free / notify / priority), highlights the viewer's current
@@ -78,11 +79,10 @@ class _TipsterFollowTiersCardState
         children: [
           Text(
             'tipsters.follow.section_title'.tr(),
-            style: const TextStyle(
+            style: BrandTypography.display(
               color: AppColors.foreground,
               fontWeight: FontWeight.w900,
               fontSize: 14,
-              fontFamily: 'SpaceGrotesk',
               letterSpacing: 1.4,
             ),
           ),
@@ -327,11 +327,10 @@ class _TierCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'tipsters.follow.${tier.i18nSuffix}.title'.tr(),
-                  style: TextStyle(
+                  style: BrandTypography.mono(
                     color: accent,
                     fontWeight: FontWeight.w900,
                     fontSize: 12,
-                    fontFamily: 'JetBrainsMono',
                     letterSpacing: 1.2,
                   ),
                 ),
@@ -343,11 +342,10 @@ class _TierCard extends StatelessWidget {
                     'tipsters.follow.cost'.tr(
                       namedArgs: {'coins': '$cost'},
                     ),
-                    style: const TextStyle(
+                    style: BrandTypography.mono(
                       color: AppColors.foreground,
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
-                      fontFamily: 'JetBrainsMono',
                     ),
                   ),
                 ),
@@ -370,11 +368,10 @@ class _TierCard extends StatelessWidget {
                 'tipsters.follow.active_until'.tr(
                   namedArgs: {'days': '${state.daysRemaining}'},
                 ),
-                style: TextStyle(
+                style: BrandTypography.mono(
                   color: accent,
                   fontWeight: FontWeight.w700,
                   fontSize: 11,
-                  fontFamily: 'JetBrainsMono',
                   letterSpacing: 0.8,
                 ),
               ),

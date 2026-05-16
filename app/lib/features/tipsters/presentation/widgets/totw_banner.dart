@@ -12,6 +12,7 @@ import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/totw_week.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Home-screen banner that surfaces the active "Tipster of the Week"
 /// week. Renders three states:
@@ -150,9 +151,8 @@ class _TotwBannerCard extends StatelessWidget {
                   children: [
                     Text(
                       'tipsters.totw.banner.title'.tr(),
-                      style: const TextStyle(
+                      style: BrandTypography.display(
                         color: AppColors.foreground,
-                        fontFamily: 'SpaceGrotesk',
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 0.4,
@@ -166,9 +166,8 @@ class _TotwBannerCard extends StatelessWidget {
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: BrandTypography.mono(
                           color: accent,
-                          fontFamily: 'JetBrainsMono',
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.4,
@@ -196,9 +195,8 @@ class _TotwBannerCard extends StatelessWidget {
                   isAnnounced
                       ? 'tipsters.totw.banner.see_winner'.tr().toUpperCase()
                       : 'tipsters.totw.banner.vote_cta'.tr().toUpperCase(),
-                  style: const TextStyle(
+                  style: BrandTypography.display(
                     color: Colors.black,
-                    fontFamily: 'SpaceGrotesk',
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.6,
@@ -268,9 +266,8 @@ class _CountdownLabelState extends State<_CountdownLabel> {
       textDirection: ui.TextDirection.ltr,
       child: Text(
         '$h:$m:$s',
-        style: TextStyle(
+        style: BrandTypography.mono(
           color: widget.accent,
-          fontFamily: 'JetBrainsMono',
           fontSize: 11,
           fontWeight: FontWeight.w900,
           letterSpacing: 0.4,
@@ -283,9 +280,8 @@ class _CountdownLabelState extends State<_CountdownLabel> {
       children: [
         Text(
           'tipsters.totw.banner.closes_in'.tr(),
-          style: const TextStyle(
+          style: BrandTypography.mono(
             color: AppColors.mutedForeground,
-            fontFamily: 'JetBrainsMono',
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.4,

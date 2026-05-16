@@ -9,6 +9,7 @@ import 'package:rivala/core/models/coin_transaction.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/wallet/data/wallet_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
 /// Read-only wallet screen over `coin_transactions` (RLS-gated to auth.uid()).
@@ -136,11 +137,10 @@ class _BalanceHeader extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       numberFormat.format(balance),
-                      style: const TextStyle(
+                      style: BrandTypography.display(
                         color: AppColors.foreground,
                         fontSize: 28,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'SpaceGrotesk',
                       ),
                     ),
                   ],
@@ -160,8 +160,7 @@ class _BalanceHeader extends StatelessWidget {
             icon: const Icon(Icons.add, size: 16),
             label: Text(
               'wallet.buy_coins'.tr(),
-              style: const TextStyle(
-                fontFamily: 'SpaceGrotesk',
+              style: BrandTypography.display(
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
                 letterSpacing: 0.8,
@@ -252,20 +251,18 @@ class _TransactionTile extends StatelessWidget {
               children: [
                 Text(
                   reasonLabel,
-                  style: const TextStyle(
+                  style: BrandTypography.body(
                     color: AppColors.foreground,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'Inter',
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   dateFormat.format(tx.createdAt.toLocal()),
-                  style: const TextStyle(
+                  style: BrandTypography.body(
                     color: AppColors.mutedForeground,
                     fontSize: 11,
-                    fontFamily: 'Inter',
                   ),
                 ),
               ],
@@ -273,11 +270,10 @@ class _TransactionTile extends StatelessWidget {
           ),
           Text(
             '$amountPrefix${numberFormat.format(tx.amount)}',
-            style: TextStyle(
+            style: BrandTypography.display(
               color: amountColor,
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              fontFamily: 'SpaceGrotesk',
             ),
           ),
         ],
@@ -318,10 +314,9 @@ class _DisclaimerFooter extends StatelessWidget {
       child: Text(
         'wallet.footer_disclaimer'.tr(),
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: BrandTypography.body(
           color: AppColors.mutedForeground,
           fontSize: 11,
-          fontFamily: 'Inter',
         ),
       ),
     );

@@ -16,6 +16,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/sound_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/live/data/match_events_repository.dart';
 import 'package:rivala/features/live/data/match_stats_repository.dart';
@@ -60,11 +61,10 @@ class MatchDetailScreen extends ConsumerWidget {
         ),
         title: Text(
           'MATCH HUB'.toUpperCase(),
-          style: const TextStyle(
+          style: BrandTypography.display(
               color: AppColors.foreground,
               fontWeight: FontWeight.w900,
               fontSize: 16,
-              fontFamily: 'SpaceGrotesk',
               letterSpacing: 2),
         ),
         centerTitle: true,
@@ -403,12 +403,10 @@ class _ScoreRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(showScore ? (match.homeScore?.toString() ?? '0') : '-',
-                      style: const TextStyle(
+                      style: BrandTypography.mono(
                           color: AppColors.foreground,
                           fontSize: 52,
-                          fontWeight: FontWeight.w900,
-                          height: 1,
-                          fontFamily: 'JetBrainsMono')),
+                          fontWeight: FontWeight.w900)),
                   const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16),
                       child: Text(':',
@@ -417,21 +415,18 @@ class _ScoreRow extends StatelessWidget {
                               fontSize: 32,
                               fontWeight: FontWeight.w900))),
                   Text(showScore ? (match.awayScore?.toString() ?? '0') : '-',
-                      style: const TextStyle(
+                      style: BrandTypography.mono(
                           color: AppColors.foreground,
                           fontSize: 52,
-                          fontWeight: FontWeight.w900,
-                          height: 1,
-                          fontFamily: 'JetBrainsMono')),
+                          fontWeight: FontWeight.w900)),
                 ],
               ),
               if (match.isLive && match.homeScoreHt != null)
                 Text('HT: ${match.homeScoreHt}-${match.awayScoreHt}',
-                    style: const TextStyle(
+                    style: BrandTypography.mono(
                         color: AppColors.mutedForeground,
                         fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: 'JetBrainsMono')),
+                        fontWeight: FontWeight.w700)),
             ],
           ),
           _TeamBlock(
@@ -601,12 +596,11 @@ class _ScheduledBadge extends StatelessWidget {
       decoration: BoxDecoration(
           color: AppColors.surface3, borderRadius: BorderRadius.circular(24)),
       child: Text(label.toUpperCase(),
-          style: const TextStyle(
+          style: BrandTypography.mono(
               color: AppColors.mutedForeground,
               fontSize: 10,
               fontWeight: FontWeight.w900,
-              letterSpacing: 1,
-              fontFamily: 'JetBrainsMono')),
+              letterSpacing: 1)),
     );
   }
 }
@@ -713,12 +707,11 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title.toUpperCase(),
-      style: const TextStyle(
+      style: BrandTypography.mono(
         color: AppColors.mutedForeground,
         fontSize: 10,
         fontWeight: FontWeight.w900,
         letterSpacing: 2,
-        fontFamily: 'JetBrainsMono',
       ),
     );
   }

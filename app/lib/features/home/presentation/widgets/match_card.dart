@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Main match card used in home feed and live tab (UHD Edition V2).
 class MatchCard extends StatelessWidget {
@@ -213,10 +214,9 @@ class _LeagueHeader extends StatelessWidget {
                 color: AppColors.loss,
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: const Text(
+              child: Text(
                 'LIVE',
-                style: TextStyle(
-                  fontFamily: 'JetBrainsMono',
+                style: BrandTypography.mono(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -231,12 +231,11 @@ class _LeagueHeader extends StatelessWidget {
           ],
           Text(
             name.toUpperCase(),
-            style: TextStyle(
+            style: BrandTypography.display(
               color: isLive ? AppColors.primary : Colors.white24,
               fontSize: 10,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.5,
-              fontFamily: 'SpaceGrotesk',
             ),
           ),
           if (isDerby) ...[
@@ -293,11 +292,10 @@ class _TeamSide extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           name,
-          style: const TextStyle(
+          style: BrandTypography.display(
             color: Colors.white,
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            fontFamily: 'SpaceGrotesk',
           ),
           textAlign: align == CrossAxisAlignment.start
               ? TextAlign.left
@@ -342,11 +340,10 @@ class _ScoreCenterUHD extends StatelessWidget {
           if (match.isLive)
             Text(
               "${match.minute}'",
-              style: const TextStyle(
+              style: BrandTypography.mono(
                 color: AppColors.mutedForeground,
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
-                fontFamily: 'JetBrainsMono',
               ),
             ),
           if (!match.isLive && !match.isFinished)
@@ -385,11 +382,11 @@ class _ScoreFlip extends StatelessWidget {
       child: Text(
         value,
         key: ValueKey(value),
-        style: const TextStyle(
-            color: Colors.white,
-            fontSize: 32,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'JetBrainsMono'),
+        style: BrandTypography.mono(
+          color: Colors.white,
+          fontSize: 32,
+          fontWeight: FontWeight.w900,
+        ),
       ),
     );
   }

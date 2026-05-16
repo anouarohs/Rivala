@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -37,11 +38,10 @@ class MissionsScreen extends ConsumerWidget {
           ),
           title: Text(
             'missions.title'.tr(),
-            style: const TextStyle(
+            style: BrandTypography.display(
               color: AppColors.foreground,
               fontWeight: FontWeight.w900,
               fontSize: 24,
-              fontFamily: 'SpaceGrotesk',
               letterSpacing: 1,
             ),
           ),
@@ -202,11 +202,10 @@ class _WorldCupPromoBanner extends StatelessWidget {
                     const SizedBox(width: 12),
                     Text(
                       'QUEST TO 2026'.toUpperCase(),
-                      style: const TextStyle(
+                      style: BrandTypography.display(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'SpaceGrotesk',
                         letterSpacing: 1,
                       ),
                     ),
@@ -310,11 +309,10 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
                     children: [
                       Text(
                         context.getLocalizedName(mission, 'name').toUpperCase(),
-                        style: const TextStyle(
+                        style: BrandTypography.display(
                           color: AppColors.foreground,
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
-                          fontFamily: 'SpaceGrotesk',
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -434,11 +432,10 @@ class _UhdProgressBar extends StatelessWidget {
             const SizedBox.shrink(),
             Text(
               label,
-              style: const TextStyle(
+              style: BrandTypography.mono(
                 color: AppColors.primary,
                 fontSize: 10,
                 fontWeight: FontWeight.w900,
-                fontFamily: 'JetBrainsMono',
               ),
             ),
           ],
@@ -513,11 +510,10 @@ class _UhdRewardChip extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             '+$value',
-            style: TextStyle(
+            style: BrandTypography.mono(
               color: color,
               fontSize: 12,
               fontWeight: FontWeight.w900,
-              fontFamily: 'JetBrainsMono',
             ),
           ),
         ],
@@ -619,11 +615,10 @@ class _QuizCardUhd extends StatelessWidget {
             context.getLocalizedName(quiz, 'title'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: BrandTypography.display(
               color: AppColors.foreground,
               fontWeight: FontWeight.w900,
               fontSize: 14,
-              fontFamily: 'SpaceGrotesk',
             ),
           ),
           if (!isCompleted)
@@ -667,12 +662,11 @@ class _QuizHeroUhd extends StatelessWidget {
           children: [
             Text(
               'quizzes.hero_title'.tr().toUpperCase(),
-              style: const TextStyle(
+              style: BrandTypography.display(
                 color: Colors.white,
                 fontWeight: FontWeight.w900,
                 fontSize: 24,
                 letterSpacing: 2,
-                fontFamily: 'SpaceGrotesk',
               ),
             ),
             const Text(

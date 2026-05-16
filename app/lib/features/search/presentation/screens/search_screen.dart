@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/search/data/search_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
@@ -137,10 +138,9 @@ class _SearchBar extends StatelessWidget {
               focusNode: focusNode,
               onChanged: onChanged,
               autofocus: true,
-              style: const TextStyle(
+              style: BrandTypography.body(
                 color: AppColors.foreground,
                 fontSize: 15,
-                fontFamily: 'Inter',
               ),
               decoration: InputDecoration(
                 hintText: 'search.placeholder'.tr(),
@@ -241,9 +241,8 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Text(
         label.toUpperCase(),
-        style: const TextStyle(
+        style: BrandTypography.mono(
           color: AppColors.mutedForeground,
-          fontFamily: 'JetBrainsMono',
           fontSize: 11,
           fontWeight: FontWeight.w900,
           letterSpacing: 1.2,
@@ -297,10 +296,9 @@ class _TipsterTile extends StatelessWidget {
                   ),
                   Text(
                     '@${tipster.username} · ${tipster.followersCount} followers',
-                    style: const TextStyle(
+                    style: BrandTypography.mono(
                       color: AppColors.mutedForeground,
                       fontSize: 11,
-                      fontFamily: 'JetBrainsMono',
                     ),
                   ),
                 ],
@@ -309,11 +307,10 @@ class _TipsterTile extends StatelessWidget {
             if (tipster.winRateLifetime != null)
               Text(
                 '${tipster.winRateLifetime!.toStringAsFixed(0)}%',
-                style: const TextStyle(
+                style: BrandTypography.mono(
                   color: AppColors.profit,
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono',
                 ),
               ),
           ],
@@ -374,11 +371,10 @@ class _MatchTile extends StatelessWidget {
                 ),
                 child: Text(
                   '${match.homeScore ?? 0}-${match.awayScore ?? 0}',
-                  style: const TextStyle(
+                  style: BrandTypography.mono(
                     color: AppColors.loss,
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
               )
@@ -425,10 +421,9 @@ class _UserTile extends StatelessWidget {
                   ),
                   Text(
                     '@${user.username}',
-                    style: const TextStyle(
+                    style: BrandTypography.mono(
                       color: AppColors.mutedForeground,
                       fontSize: 11,
-                      fontFamily: 'JetBrainsMono',
                     ),
                   ),
                 ],
@@ -437,11 +432,10 @@ class _UserTile extends StatelessWidget {
             if (user.division != null)
               Text(
                 user.division!.toUpperCase(),
-                style: const TextStyle(
+                style: BrandTypography.mono(
                   color: AppColors.primary,
                   fontSize: 10,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono',
                   letterSpacing: 1,
                 ),
               ),

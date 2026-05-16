@@ -1,0 +1,451 @@
+{
+  "tournament": "FIFA World Cup 2026",
+  "host_countries": ["US", "MX", "CA"],
+  "kickoff_date": "2026-06-14",
+  "final_date": "2026-07-19",
+  "teams": [
+    { "code": "MA", "name": "Morocco", "name_ar": "المغرب", "group": "A" },
+    { "code": "BR", "name": "Brazil", "name_ar": "البرازيل", "group": "A" },
+    { "code": "JP", "name": "Japan", "name_ar": "اليابان", "group": "A" },
+    { "code": "NG", "name": "Nigeria", "name_ar": "نيجيريا", "group": "A" },
+    { "code": "FR", "name": "France", "name_ar": "فرنسا", "group": "B" },
+    { "code": "AR", "name": "Argentina", "name_ar": "الأرجنتين", "group": "B" },
+    {
+      "code": "KR",
+      "name": "South Korea",
+      "name_ar": "كوريا الجنوبية",
+      "group": "B"
+    },
+    { "code": "GH", "name": "Ghana", "name_ar": "غانا", "group": "B" },
+    { "code": "DE", "name": "Germany", "name_ar": "ألمانيا", "group": "C" },
+    { "code": "MX", "name": "Mexico", "name_ar": "المكسيك", "group": "C" },
+    { "code": "AU", "name": "Australia", "name_ar": "أستراليا", "group": "C" },
+    { "code": "DZ", "name": "Algeria", "name_ar": "الجزائر", "group": "C" },
+    { "code": "ES", "name": "Spain", "name_ar": "إسبانيا", "group": "D" },
+    {
+      "code": "US",
+      "name": "United States",
+      "name_ar": "الولايات المتحدة",
+      "group": "D"
+    },
+    { "code": "SN", "name": "Senegal", "name_ar": "السنغال", "group": "D" },
+    { "code": "IR", "name": "Iran", "name_ar": "إيران", "group": "D" },
+    { "code": "GB-ENG", "name": "England", "name_ar": "إنجلترا", "group": "E" },
+    { "code": "NL", "name": "Netherlands", "name_ar": "هولندا", "group": "E" },
+    { "code": "EG", "name": "Egypt", "name_ar": "مصر", "group": "E" },
+    { "code": "CA", "name": "Canada", "name_ar": "كندا", "group": "E" },
+    { "code": "PT", "name": "Portugal", "name_ar": "البرتغال", "group": "F" },
+    { "code": "CO", "name": "Colombia", "name_ar": "كولومبيا", "group": "F" },
+    { "code": "TN", "name": "Tunisia", "name_ar": "تونس", "group": "F" },
+    {
+      "code": "SA",
+      "name": "Saudi Arabia",
+      "name_ar": "السعودية",
+      "group": "F"
+    },
+    { "code": "IT", "name": "Italy", "name_ar": "إيطاليا", "group": "G" },
+    { "code": "UY", "name": "Uruguay", "name_ar": "أوروغواي", "group": "G" },
+    { "code": "CM", "name": "Cameroon", "name_ar": "الكاميرون", "group": "G" },
+    {
+      "code": "CR",
+      "name": "Costa Rica",
+      "name_ar": "كوستاريكا",
+      "group": "G"
+    },
+    { "code": "BE", "name": "Belgium", "name_ar": "بلجيكا", "group": "H" },
+    { "code": "HR", "name": "Croatia", "name_ar": "كرواتيا", "group": "H" },
+    {
+      "code": "CI",
+      "name": "Ivory Coast",
+      "name_ar": "ساحل العاج",
+      "group": "H"
+    },
+    { "code": "QA", "name": "Qatar", "name_ar": "قطر", "group": "H" }
+  ],
+  "group_stage_matches": [
+    {
+      "home": "MA",
+      "away": "BR",
+      "date": "2026-06-14T18:00:00Z",
+      "stadium": "MetLife Stadium, New Jersey",
+      "group": "A",
+      "matchday": 1
+    },
+    {
+      "home": "JP",
+      "away": "NG",
+      "date": "2026-06-14T21:00:00Z",
+      "stadium": "SoFi Stadium, Los Angeles",
+      "group": "A",
+      "matchday": 1
+    },
+    {
+      "home": "FR",
+      "away": "GH",
+      "date": "2026-06-15T18:00:00Z",
+      "stadium": "AT&T Stadium, Dallas",
+      "group": "B",
+      "matchday": 1
+    },
+    {
+      "home": "AR",
+      "away": "KR",
+      "date": "2026-06-15T21:00:00Z",
+      "stadium": "Hard Rock Stadium, Miami",
+      "group": "B",
+      "matchday": 1
+    },
+    {
+      "home": "DE",
+      "away": "DZ",
+      "date": "2026-06-16T18:00:00Z",
+      "stadium": "Estadio Azteca, Mexico City",
+      "group": "C",
+      "matchday": 1
+    },
+    {
+      "home": "MX",
+      "away": "AU",
+      "date": "2026-06-16T21:00:00Z",
+      "stadium": "Estadio Azteca, Mexico City",
+      "group": "C",
+      "matchday": 1
+    },
+    {
+      "home": "ES",
+      "away": "IR",
+      "date": "2026-06-17T18:00:00Z",
+      "stadium": "Mercedes-Benz Stadium, Atlanta",
+      "group": "D",
+      "matchday": 1
+    },
+    {
+      "home": "US",
+      "away": "SN",
+      "date": "2026-06-17T21:00:00Z",
+      "stadium": "Lincoln Financial Field, Philadelphia",
+      "group": "D",
+      "matchday": 1
+    },
+    {
+      "home": "GB-ENG",
+      "away": "CA",
+      "date": "2026-06-18T18:00:00Z",
+      "stadium": "BMO Field, Toronto",
+      "group": "E",
+      "matchday": 1
+    },
+    {
+      "home": "NL",
+      "away": "EG",
+      "date": "2026-06-18T21:00:00Z",
+      "stadium": "Lumen Field, Seattle",
+      "group": "E",
+      "matchday": 1
+    },
+    {
+      "home": "PT",
+      "away": "SA",
+      "date": "2026-06-19T18:00:00Z",
+      "stadium": "Levi's Stadium, San Francisco",
+      "group": "F",
+      "matchday": 1
+    },
+    {
+      "home": "CO",
+      "away": "TN",
+      "date": "2026-06-19T21:00:00Z",
+      "stadium": "NRG Stadium, Houston",
+      "group": "F",
+      "matchday": 1
+    },
+    {
+      "home": "IT",
+      "away": "CR",
+      "date": "2026-06-20T18:00:00Z",
+      "stadium": "Gillette Stadium, Boston",
+      "group": "G",
+      "matchday": 1
+    },
+    {
+      "home": "UY",
+      "away": "CM",
+      "date": "2026-06-20T21:00:00Z",
+      "stadium": "BC Place, Vancouver",
+      "group": "G",
+      "matchday": 1
+    },
+    {
+      "home": "BE",
+      "away": "CI",
+      "date": "2026-06-21T18:00:00Z",
+      "stadium": "Arrowhead Stadium, Kansas City",
+      "group": "H",
+      "matchday": 1
+    },
+    {
+      "home": "HR",
+      "away": "QA",
+      "date": "2026-06-21T21:00:00Z",
+      "stadium": "Guadalajara Stadium, Guadalajara",
+      "group": "H",
+      "matchday": 1
+    },
+    {
+      "home": "BR",
+      "away": "JP",
+      "date": "2026-06-22T18:00:00Z",
+      "stadium": "MetLife Stadium, New Jersey",
+      "group": "A",
+      "matchday": 2
+    },
+    {
+      "home": "MA",
+      "away": "NG",
+      "date": "2026-06-22T21:00:00Z",
+      "stadium": "SoFi Stadium, Los Angeles",
+      "group": "A",
+      "matchday": 2
+    },
+    {
+      "home": "AR",
+      "away": "GH",
+      "date": "2026-06-23T18:00:00Z",
+      "stadium": "Hard Rock Stadium, Miami",
+      "group": "B",
+      "matchday": 2
+    },
+    {
+      "home": "FR",
+      "away": "KR",
+      "date": "2026-06-23T21:00:00Z",
+      "stadium": "AT&T Stadium, Dallas",
+      "group": "B",
+      "matchday": 2
+    },
+    {
+      "home": "MX",
+      "away": "DZ",
+      "date": "2026-06-24T18:00:00Z",
+      "stadium": "Estadio Azteca, Mexico City",
+      "group": "C",
+      "matchday": 2
+    },
+    {
+      "home": "DE",
+      "away": "AU",
+      "date": "2026-06-24T21:00:00Z",
+      "stadium": "Mercedes-Benz Stadium, Atlanta",
+      "group": "C",
+      "matchday": 2
+    },
+    {
+      "home": "US",
+      "away": "IR",
+      "date": "2026-06-25T18:00:00Z",
+      "stadium": "Lincoln Financial Field, Philadelphia",
+      "group": "D",
+      "matchday": 2
+    },
+    {
+      "home": "ES",
+      "away": "SN",
+      "date": "2026-06-25T21:00:00Z",
+      "stadium": "NRG Stadium, Houston",
+      "group": "D",
+      "matchday": 2
+    },
+    {
+      "home": "NL",
+      "away": "CA",
+      "date": "2026-06-26T18:00:00Z",
+      "stadium": "BMO Field, Toronto",
+      "group": "E",
+      "matchday": 2
+    },
+    {
+      "home": "GB-ENG",
+      "away": "EG",
+      "date": "2026-06-26T21:00:00Z",
+      "stadium": "Lumen Field, Seattle",
+      "group": "E",
+      "matchday": 2
+    },
+    {
+      "home": "CO",
+      "away": "SA",
+      "date": "2026-06-27T18:00:00Z",
+      "stadium": "Levi's Stadium, San Francisco",
+      "group": "F",
+      "matchday": 2
+    },
+    {
+      "home": "PT",
+      "away": "TN",
+      "date": "2026-06-27T21:00:00Z",
+      "stadium": "NRG Stadium, Houston",
+      "group": "F",
+      "matchday": 2
+    },
+    {
+      "home": "UY",
+      "away": "CR",
+      "date": "2026-06-28T18:00:00Z",
+      "stadium": "Gillette Stadium, Boston",
+      "group": "G",
+      "matchday": 2
+    },
+    {
+      "home": "IT",
+      "away": "CM",
+      "date": "2026-06-28T21:00:00Z",
+      "stadium": "BC Place, Vancouver",
+      "group": "G",
+      "matchday": 2
+    },
+    {
+      "home": "HR",
+      "away": "CI",
+      "date": "2026-06-29T18:00:00Z",
+      "stadium": "Arrowhead Stadium, Kansas City",
+      "group": "H",
+      "matchday": 2
+    },
+    {
+      "home": "BE",
+      "away": "QA",
+      "date": "2026-06-29T21:00:00Z",
+      "stadium": "Guadalajara Stadium, Guadalajara",
+      "group": "H",
+      "matchday": 2
+    },
+    {
+      "home": "NG",
+      "away": "BR",
+      "date": "2026-06-30T18:00:00Z",
+      "stadium": "MetLife Stadium, New Jersey",
+      "group": "A",
+      "matchday": 3
+    },
+    {
+      "home": "JP",
+      "away": "MA",
+      "date": "2026-06-30T18:00:00Z",
+      "stadium": "SoFi Stadium, Los Angeles",
+      "group": "A",
+      "matchday": 3
+    },
+    {
+      "home": "KR",
+      "away": "AR",
+      "date": "2026-07-01T18:00:00Z",
+      "stadium": "Hard Rock Stadium, Miami",
+      "group": "B",
+      "matchday": 3
+    },
+    {
+      "home": "GH",
+      "away": "FR",
+      "date": "2026-07-01T18:00:00Z",
+      "stadium": "AT&T Stadium, Dallas",
+      "group": "B",
+      "matchday": 3
+    },
+    {
+      "home": "AU",
+      "away": "MX",
+      "date": "2026-07-02T18:00:00Z",
+      "stadium": "Estadio Azteca, Mexico City",
+      "group": "C",
+      "matchday": 3
+    },
+    {
+      "home": "DZ",
+      "away": "DE",
+      "date": "2026-07-02T18:00:00Z",
+      "stadium": "Mercedes-Benz Stadium, Atlanta",
+      "group": "C",
+      "matchday": 3
+    },
+    {
+      "home": "SN",
+      "away": "US",
+      "date": "2026-07-03T18:00:00Z",
+      "stadium": "Lincoln Financial Field, Philadelphia",
+      "group": "D",
+      "matchday": 3
+    },
+    {
+      "home": "IR",
+      "away": "ES",
+      "date": "2026-07-03T18:00:00Z",
+      "stadium": "NRG Stadium, Houston",
+      "group": "D",
+      "matchday": 3
+    },
+    {
+      "home": "CA",
+      "away": "GB-ENG",
+      "date": "2026-07-04T18:00:00Z",
+      "stadium": "BMO Field, Toronto",
+      "group": "E",
+      "matchday": 3
+    },
+    {
+      "home": "EG",
+      "away": "NL",
+      "date": "2026-07-04T18:00:00Z",
+      "stadium": "Lumen Field, Seattle",
+      "group": "E",
+      "matchday": 3
+    },
+    {
+      "home": "SA",
+      "away": "PT",
+      "date": "2026-07-05T18:00:00Z",
+      "stadium": "Levi's Stadium, San Francisco",
+      "group": "F",
+      "matchday": 3
+    },
+    {
+      "home": "TN",
+      "away": "CO",
+      "date": "2026-07-05T18:00:00Z",
+      "stadium": "NRG Stadium, Houston",
+      "group": "F",
+      "matchday": 3
+    },
+    {
+      "home": "CR",
+      "away": "IT",
+      "date": "2026-07-06T18:00:00Z",
+      "stadium": "Gillette Stadium, Boston",
+      "group": "G",
+      "matchday": 3
+    },
+    {
+      "home": "CM",
+      "away": "UY",
+      "date": "2026-07-06T18:00:00Z",
+      "stadium": "BC Place, Vancouver",
+      "group": "G",
+      "matchday": 3
+    },
+    {
+      "home": "CI",
+      "away": "BE",
+      "date": "2026-07-07T18:00:00Z",
+      "stadium": "Arrowhead Stadium, Kansas City",
+      "group": "H",
+      "matchday": 3
+    },
+    {
+      "home": "QA",
+      "away": "HR",
+      "date": "2026-07-07T18:00:00Z",
+      "stadium": "Guadalajara Stadium, Guadalajara",
+      "group": "H",
+      "matchday": 3
+    }
+  ]
+}

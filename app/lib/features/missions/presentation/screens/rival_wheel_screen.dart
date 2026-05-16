@@ -283,6 +283,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
         user != null ? ref.watch(wheelEligibilityProvider(user.id)) : null;
 
     final isFree = eligibilityAsync?.valueOrNull?.canSpinFree ?? false;
+    // D3.025: cooldown enforced here — isFree is false when cooldown active,
+    // hiding the free spin CTA and showing paid-only option.
     final screenWidth = MediaQuery.of(context).size.width;
     final wheelSize = (screenWidth * 0.75).clamp(240.0, 320.0);
 

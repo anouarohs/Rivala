@@ -80,6 +80,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
   flutter_launcher_icons: ^0.14.1
+  flutter_native_splash: ^2.4.0
 
   # Code Generation
   build_runner: ^2.4.9
@@ -151,3 +152,19 @@ flutter_launcher_icons:
     generate: false
   macos:
     generate: false
+
+# D5.005 - flutter_native_splash config.
+# Run `dart run flutter_native_splash:create` after every image asset
+# change. The launcher icon serves as the splash logo while the
+# Flutter engine bootstraps  pre-paint perception cuts ~200 ms off
+# perceived cold start.
+flutter_native_splash:
+  color: "#050E12" # AppColors.background
+  image: "assets/icon/icon_1024.png"
+  android_12:
+    color: "#050E12"
+    image: "assets/icon/icon_1024.png"
+    icon_background_color: "#050E12"
+  ios: true
+  android: true
+  web: false

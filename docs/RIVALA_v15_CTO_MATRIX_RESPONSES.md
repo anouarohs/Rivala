@@ -42,3 +42,38 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [PP-030] BLOCKED · Side-by-side SofaScore audit not performed; D1.050 P1/M open · BLOCKED humain (visual QA on devices)
 
 ---
+
+## PROFIL 19 — Motion Choreographer
+
+[MC-001] BLOCKED · No Rive or Lottie integration in app/lib (0 imports); decision pending. BLOCKED UX-decision (Rive vs Lottie + asset budget) · ref D2.039 P3
+[MC-002] N/A · Bundle target moot until MC-001 decided; current animation bundle = 0KB (no .riv/.json) · BLOCKED MC-001
+[MC-003] TODO · Welcome screen uses confetti + scale only (welcome_celebration_overlay) — no 1.8s Rive intro · effort M, depends MC-001
+[MC-004] PARTIAL · `goal_celebration_overlay` ships GlowPulse + confetti + audio+haptic via D2.025 (e909c76), but not 5-layer Rive choreography · ref e909c76
+[MC-005] PARTIAL · `first_win_overlay` runs winCelebrationCap=2s (D3.027 26c2b4d) confetti + scale, no Rive trophy reveal · ref D3.027
+[MC-006] TODO · `premium_paywall_screen` ships gold radial gradient + crown icon, no Rive locked→unlocked · effort M, depends MC-001
+[MC-007] PARTIAL · `rival_wheel_screen` has confetti + gold gradient (lines 617-621), no Matrix4 perspective tilt or 3D rim · ref D2.017 not_started
+[MC-008] DONE · `holographic_scratch_canvas` migrated to ValueListenable (no setState) for 60fps; D2.018 commit 676f389 · ref D2.018
+[MC-009] DONE · `coin_balance_chip.dart:41` uses `TweenAnimationBuilder<int>` 600ms; same pattern in home/store/wallet · ref coin_balance_chip.dart:41-44
+[MC-010] TODO · No streak fire icon Rive; `arena_streak_banner` uses static InkWell · effort S, depends MC-001
+[MC-011] PARTIAL · 8 `RefreshIndicator` shipped with `AppColors.primary` color (D1.035), no custom Rive ball · ref D1.035
+[MC-012] PARTIAL · `arena_bottom_nav` uses haptic on switch (D1.027 3c93185) but no icon morph; tabs use IndexedStack via go_router (no slide) · ref D1.027
+[MC-013] PARTIAL · `RivalaCoinFab` ships glow + pulse-when-live (rivala_icons.dart:188); 2s breathing loop not coded explicitly · effort XS
+[MC-014] PARTIAL · `PulseRipple` shipped (shared/widgets/pulse_ripple.dart) used on FAB, but not on per-match-card live dot at 1.2s cadence · effort S
+[MC-015] TODO · 0 `SharedAxisTransition`/`CustomTransitionPage` in router; go_router uses default page transitions · effort M
+[MC-016] DONE · `RivalaSheet` ships radius 32 + handle 32×4 + glass + RivalaCurves.snap 220ms · ref D1.041 commit 62ec8a7 + D2.009 26c2309
+[MC-017] DONE · `RivalaDialog.show/confirm` with destructive variant uses RivalaCurves.snap 180-220ms · ref D1.042 commit 021ac79
+[MC-018] DONE · `RivalaSnackbar` ships glass blur + 4 variants (info/success/warning/error) with slide entrance · ref D1.040 commit f810a5a
+[MC-019] PARTIAL · `OnboardingPageView` exists but no easeOutQuart parallax; `flutter_animate` used ad-hoc · effort M
+[MC-020] PARTIAL · Mission completion uses confetti (purchase_overlay 28 particles) but no Rive coin flip · ref D2.020 not_started
+[MC-021] DONE · `AnimatedCheck` ships CustomPainter draw-on 400ms with RivalaCurves.snap; verifies tipster badge contexts · ref D2.037 commit a8a2022
+[MC-022] DONE · `ErrorShake` shipped 320ms decaying horizontal (8>5>2px) for OTP/balance/rejected pick; trigger callable from controller · ref D2.038 commit a756882
+[MC-023] DONE · `reduceMotionProvider` reads `MediaQueryData.disableAnimations`; `ReduceMotionListener` re-evaluates on resume · ref D1.025 commit 1b22905
+[MC-024] PARTIAL · Confetti caps: first_win=50 (D2.016 fdd87ba), totw=30, store=18, scratch=30, wheel=40 — all <80; stress not measured · ref D2.016
+[MC-025] BLOCKED · GPU 16ms scroll budget unverified on iPhone 12+Pixel 6; D5.001 IMPELLER_VALIDATION runbook ready · BLOCKED humain (device profiling)
+[MC-026] PARTIAL · 19 AnimationController dispose() verified across lib/ (D5.045 audit), but Rive controllers N/A (no Rive yet) · ref D5.045
+[MC-027] N/A · No motion library reference doc shipped (Phantom/Rainbow/Polymarket/Linear study) · v2+ inspiration phase, out of scope
+[MC-028] TODO · No 7-swipes Easter egg; `easter` keyword absent from app/lib · effort S, depends MC-001
+[MC-029] TODO · Live match dot uses `PulseRipple` + container, no custom shader gradient · effort M, blocked on shader tooling
+[MC-030] TODO · No 3-30Hz seizure check; `reduceMotionProvider` gates animations but no per-effect Hz audit · effort S
+
+---

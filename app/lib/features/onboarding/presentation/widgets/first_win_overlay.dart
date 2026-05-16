@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
 /// S76.4 — First-win choreography overlay.
@@ -62,8 +63,11 @@ class _FirstWinOverlayState extends State<FirstWinOverlay> {
   @override
   void initState() {
     super.initState();
+    // D3.027: cap the confetti at 2s. The overlay itself can stay
+    // visible longer so the user reads the message, but the active
+    // particle emission stops at 2s.
     _confettiController =
-        ConfettiController(duration: const Duration(seconds: 5));
+        ConfettiController(duration: AppConstants.winCelebrationCap);
     _confettiController.play();
     unawaited(HapticFeedback.heavyImpact());
 

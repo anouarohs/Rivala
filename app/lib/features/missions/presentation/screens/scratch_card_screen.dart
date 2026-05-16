@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
+import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/scratch_repository.dart';
 import 'package:rivala/features/missions/presentation/widgets/holographic_scratch_canvas.dart';
@@ -32,7 +33,8 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
   void initState() {
     super.initState();
     _confettiController = ConfettiController(
-      duration: const Duration(seconds: 4),
+      // D3.027: cap win celebrations at 2s.
+      duration: AppConstants.winCelebrationCap,
     );
   }
 

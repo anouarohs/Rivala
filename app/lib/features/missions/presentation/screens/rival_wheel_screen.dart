@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
+import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/wheel_exception.dart';
@@ -53,7 +54,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
       curve: Curves.easeOutQuart,
     );
     _confettiController = ConfettiController(
-      duration: const Duration(seconds: 5),
+      // D3.027: cap win celebrations at 2s.
+      duration: AppConstants.winCelebrationCap,
     );
 
     _spinController.addListener(_onSpinTick);

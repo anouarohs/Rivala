@@ -5,7 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/preferences/user_preferences.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_dialog.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -127,6 +131,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             label: 'settings.terms'.tr(),
             onTap: () => _showNextUpdate(context),
           ),
+          const SizedBox(height: 32),
+          _SectionHeader(title: 'settings.section_account'.tr()),
+          _SettingTile(
+            icon: Icons.delete_outline_rounded,
+            label: 'settings.delete_account'.tr(),
+            subtitle: 'settings.delete_account_subtitle'.tr(),
+            trailing: const Icon(
+              Icons.chevron_right,
+              color: AppColors.destructive,
+            ),
+            onTap: _onDeleteAccountTap,
+          ),
           const SizedBox(height: 40),
           Center(
             child: Text(
@@ -211,6 +227,52 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         behavior: SnackBarBehavior.floating,
       ),
     );
+  }
+
+  /// D8.018 - In-app account deletion flow.
+  ///
+  /// 1. Confirm with destructive RivalaDialog.
+  /// 2. Call delete-account EF.
+  /// 3. Sign out locally + go to /age-gate so the next user starts fresh.
+  /// 4. On error, surface RivalaSnackbar.error with detail.
+  Future<void> _onDeleteAccountTap() async {
+    final ok = await RivalaDialog.confirm(
+      context,
+      title: 'settings.delete_account_confirm_title'.tr(),
+      message: 'settings.delete_account_warning'.tr(),
+      confirmLabel: 'settings.delete_account_confirm_cta'.tr(),
+      cancelLabel: 'common.cancel'.tr(),
+      destructive: true,
+    );
+    if (ok != true) return;
+    if (!mounted) return;
+
+    final supabase = ref.read(supabaseClientProvider);
+    try {
+      final response = await supabase.functions.invoke(
+        'delete-account',
+        method: HttpMethod.post,
+      );
+      if (response.status >= 400) {
+        throw Exception(
+          'EF returned ${response.status}: ${response.data}',
+        );
+      }
+      await supabase.auth.signOut();
+      if (!mounted) return;
+      RivalaSnackbar.success(
+        context,
+        'settings.delete_account_success'.tr(),
+      );
+      context.go('/age-gate');
+    } on Object catch (e) {
+      if (!mounted) return;
+      RivalaSnackbar.error(
+        context,
+        'settings.delete_account_error'.tr(),
+        detail: e.toString(),
+      );
+    }
   }
 }
 

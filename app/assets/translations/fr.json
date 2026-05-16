@@ -44,6 +44,7 @@
     "title": "Parametres",
     "section_app": "App",
     "section_about": "A propos",
+    "section_account": "Compte",
     "language": "Langue",
     "notifications": "Notifications",
     "notifications_subtitle": "Les controles detailles arrivent dans la prochaine mise a jour.",
@@ -57,6 +58,13 @@
     "terms": "Conditions et confidentialite",
     "responsible_play": "Jeu responsable",
     "responsible_play_subtitle": "Limites de depense, auto-exclusion, pause quotidienne",
+    "delete_account": "Supprimer mon compte",
+    "delete_account_subtitle": "Suppression definitive et immediate",
+    "delete_account_confirm_title": "Supprimer mon compte ?",
+    "delete_account_warning": "Toutes tes donnees (predictions, R-Coins, badges, abonnements, achats) seront supprimees definitivement. Cette action est irreversible.",
+    "delete_account_confirm_cta": "Supprimer",
+    "delete_account_success": "Compte supprime. A bientot peut-etre.",
+    "delete_account_error": "Suppression echouee. Reessaie ou contacte le support.",
     "available_next_update": "Disponible dans la prochaine mise a jour"
   },
   "responsible_play": {

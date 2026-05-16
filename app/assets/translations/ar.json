@@ -44,6 +44,7 @@
     "title": "الإعدادات",
     "section_app": "التطبيق",
     "section_about": "حول",
+    "section_account": "الحساب",
     "language": "اللغة",
     "notifications": "الإشعارات",
     "notifications_subtitle": "التحكم التفصيلي يصل في التحديث القادم.",
@@ -57,6 +58,13 @@
     "terms": "الشروط والخصوصية",
     "responsible_play": "اللعب المسؤول",
     "responsible_play_subtitle": "حد الإنفاق، الإيقاف الذاتي، حد الجلسة اليومية",
+    "delete_account": "حذف حسابي",
+    "delete_account_subtitle": "حذف فوري ودائم",
+    "delete_account_confirm_title": "حذف حسابي؟",
+    "delete_account_warning": "ستُحذف جميع بياناتك (التوقعات، العملات، الشارات، الاشتراكات، المشتريات) نهائيًا. هذا الإجراء لا يمكن التراجع عنه.",
+    "delete_account_confirm_cta": "حذف",
+    "delete_account_success": "تم حذف الحساب. ربما نراك قريبًا.",
+    "delete_account_error": "فشل الحذف. حاول مجددًا أو تواصل مع الدعم.",
     "available_next_update": "متاح في التحديث القادم"
   },
   "responsible_play": {

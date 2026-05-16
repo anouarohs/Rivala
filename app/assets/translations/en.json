@@ -44,6 +44,7 @@
     "title": "Settings",
     "section_app": "App",
     "section_about": "About",
+    "section_account": "Account",
     "language": "Language",
     "notifications": "Notifications",
     "notifications_subtitle": "Granular controls land in the next update.",
@@ -57,6 +58,13 @@
     "terms": "Terms and privacy",
     "responsible_play": "Responsible play",
     "responsible_play_subtitle": "Spending limit, self-exclusion, daily session cap",
+    "delete_account": "Delete my account",
+    "delete_account_subtitle": "Permanent and immediate deletion",
+    "delete_account_confirm_title": "Delete my account?",
+    "delete_account_warning": "All your data (predictions, R-Coins, badges, subscriptions, purchases) will be deleted permanently. This cannot be undone.",
+    "delete_account_confirm_cta": "Delete",
+    "delete_account_success": "Account deleted. See you maybe.",
+    "delete_account_error": "Deletion failed. Try again or contact support.",
     "available_next_update": "Available in next update"
   },
   "responsible_play": {

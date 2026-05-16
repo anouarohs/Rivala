@@ -105,6 +105,8 @@ class RivalaApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Rivala',
       theme: AppTheme.darkTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.dark, // v15 D1.023 — Rivala is dark-first only
       debugShowCheckedModeBanner: false,
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
@@ -112,7 +114,18 @@ class RivalaApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) {
         ErrorWidget.builder = (details) => _ArenaErrorWidget(details: details);
-        return child!;
+        // v15 D1.008 — Clamp text scaling to prevent layouts breaking on
+        // accessibility large text. iOS allows up to 1.5x by default;
+        // 1.3x is our tested sweet spot.
+        final mq = MediaQuery.of(context);
+        final clampedScaler = mq.textScaler.clamp(
+          minScaleFactor: 1.0,
+          maxScaleFactor: 1.3,
+        );
+        return MediaQuery(
+          data: mq.copyWith(textScaler: clampedScaler),
+          child: child!,
+        );
       },
     );
   }

@@ -1,15 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
-/// v14.6 — Holographic swipe-to-reveal scratch canvas.
+/// v14.6 - Holographic swipe-to-reveal scratch canvas.
 ///
 /// Inspired by FIFA Ultimate Team pack reveal + StockX foil cards.
 /// User swipes finger across the card; mask pixels are removed under
-/// the touch. When `revealThreshold` is reached (default 60%), the
-/// `onRevealed` callback fires and the card auto-completes.
+/// the touch. When [revealThreshold] is reached (default 60%), the
+/// [onRevealed] callback fires and the card auto-completes.
 ///
-/// Below the foil mask: the reward content widget (CoinIcon + amount).
+/// D2.018 perf - touch points stored in a [ValueNotifier], not in
+/// State. The foil [CustomPaint] subscribes via [RepaintBoundary] +
+/// [ValueListenableBuilder] so each pan update repaints ONLY the
+/// foil layer; the surrounding Stack + ClipRRect tree never rebuilds.
+/// This avoids the per-frame setState that was triggering N parent
+/// widget rebuilds at 120 Hz.
 class HolographicScratchCanvas extends StatefulWidget {
   const HolographicScratchCanvas({
     required this.child,
@@ -37,22 +43,33 @@ class HolographicScratchCanvas extends StatefulWidget {
 }
 
 class _HolographicScratchCanvasState extends State<HolographicScratchCanvas> {
-  final List<Offset?> _touchPoints = [];
-  bool _hasRevealed = false;
+  /// D2.018 - touch points published via a ValueNotifier so only the
+  /// foil CustomPaint listens. Parent Stack does not rebuild.
+  final ValueNotifier<List<Offset?>> _points = ValueNotifier(<Offset?>[]);
+
+  bool _revealed = false;
   Size? _canvasSize;
 
+  @override
+  void dispose() {
+    _points.dispose();
+    super.dispose();
+  }
+
   void _onPanUpdate(DragUpdateDetails details) {
-    if (_hasRevealed) return;
+    if (_revealed) return;
 
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
     _canvasSize = renderBox.size;
     final localPos = renderBox.globalToLocal(details.globalPosition);
 
-    setState(() => _touchPoints.add(localPos));
+    // Append + notify (one allocation per pan update is unavoidable;
+    // we accept it because the parent does not rebuild).
+    _points.value = <Offset?>[..._points.value, localPos];
 
-    // Light haptic every ~10 points
-    if (_touchPoints.length % 10 == 0) {
+    // Light haptic every ~10 points.
+    if (_points.value.length % 10 == 0) {
       HapticFeedback.selectionClick();
     }
 
@@ -60,20 +77,21 @@ class _HolographicScratchCanvasState extends State<HolographicScratchCanvas> {
   }
 
   void _onPanEnd(DragEndDetails _) {
-    setState(() => _touchPoints.add(null));
+    if (_revealed) return;
+    _points.value = <Offset?>[..._points.value, null];
   }
 
   void _checkReveal() {
-    if (_canvasSize == null) return;
-    final totalArea = _canvasSize!.width * _canvasSize!.height;
+    final size = _canvasSize;
+    if (size == null) return;
+    final totalArea = size.width * size.height;
     final brushArea = widget.brushSize * widget.brushSize * 3.14;
-    // Rough estimate: each non-null touch point covers brushArea
-    final scratchedPoints = _touchPoints.where((p) => p != null).length;
-    final scratchedArea = scratchedPoints * brushArea * 0.3; // dedup overlap
+    final scratchedPoints = _points.value.where((p) => p != null).length;
+    final scratchedArea = scratchedPoints * brushArea * 0.3;
     final ratio = scratchedArea / totalArea;
 
-    if (ratio >= widget.revealThreshold && !_hasRevealed) {
-      _hasRevealed = true;
+    if (ratio >= widget.revealThreshold && !_revealed) {
+      _revealed = true;
       HapticFeedback.heavyImpact();
       widget.onRevealed();
     }
@@ -87,20 +105,24 @@ class _HolographicScratchCanvasState extends State<HolographicScratchCanvas> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Reward content beneath
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: widget.child,
           ),
-
-          // Holographic foil overlay (scratchable)
-          if (!_hasRevealed)
+          if (!_revealed)
             ClipRRect(
               borderRadius: BorderRadius.circular(20),
-              child: CustomPaint(
-                painter: _ScratchFoilPainter(
-                  touchPoints: _touchPoints,
-                  brushSize: widget.brushSize,
+              child: RepaintBoundary(
+                child: ValueListenableBuilder<List<Offset?>>(
+                  valueListenable: _points,
+                  builder: (context, value, _) {
+                    return CustomPaint(
+                      painter: _ScratchFoilPainter(
+                        touchPoints: value,
+                        brushSize: widget.brushSize,
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -117,35 +139,32 @@ class _ScratchFoilPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Save layer for blend mode (clear holes from foil)
     canvas.saveLayer(
       Rect.fromLTWH(0, 0, size.width, size.height),
       Paint(),
     );
 
-    // 1. Holographic foil background (gradient teal -> violet -> gold shifting)
     final foilPaint = Paint()
-      ..shader = LinearGradient(
+      ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
+        colors: <Color>[
           AppColors.foilTeal,
           AppColors.foilViolet,
           AppColors.goldBrand,
           AppColors.foilCyan,
           AppColors.foilTeal,
         ],
-        stops: const [0.0, 0.3, 0.55, 0.8, 1.0],
+        stops: <double>[0.0, 0.3, 0.55, 0.8, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(
       Rect.fromLTWH(0, 0, size.width, size.height),
       foilPaint,
     );
 
-    // 2. Diagonal stripes overlay for foil texture
     final stripePaint = Paint()..color = Colors.white.withValues(alpha: 0.18);
     const stripeSpacing = 14.0;
-    for (double x = -size.height;
+    for (var x = -size.height;
         x < size.width + size.height;
         x += stripeSpacing) {
       canvas.drawLine(
@@ -155,7 +174,6 @@ class _ScratchFoilPainter extends CustomPainter {
       );
     }
 
-    // 3. Center "SCRATCH ME" text watermark
     final tp = TextPainter(
       text: const TextSpan(
         text: 'SCRATCH ME',
@@ -175,7 +193,6 @@ class _ScratchFoilPainter extends CustomPainter {
       Offset((size.width - tp.width) / 2, (size.height - tp.height) / 2),
     );
 
-    // 4. Punch holes through the foil where user has touched
     final clearPaint = Paint()
       ..blendMode = BlendMode.clear
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
@@ -190,7 +207,7 @@ class _ScratchFoilPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ScratchFoilPainter oldDelegate) {
-    return oldDelegate.touchPoints.length != touchPoints.length;
+  bool shouldRepaint(covariant _ScratchFoilPainter old) {
+    return old.touchPoints.length != touchPoints.length;
   }
 }

@@ -11,14 +11,35 @@ import 'package:rivala/core/theme/app_colors.dart';
 /// Tap shows a tooltip-style snackbar with the criteria. Never embeds
 /// business logic — callers decide what to pass based on
 /// `tipster_profiles.is_verified` and `profiles.premium_until > now()`.
+///
+/// **D1.029 sizing tokens** — to keep the brand surface coherent across
+/// densities, callers should use these constants instead of arbitrary
+/// pixel values:
+///
+///   - [sizeInline] (12) : chat tag row, dense leaderboard rows
+///   - [sizeCard]   (16) : tipster cards, picks rail, follow cards
+///   - [sizeRow]    (20) : standard list rows, comments
+///   - [sizeProfile] (24) : profile header, hero section
 class VerificationBadge extends StatelessWidget {
   const VerificationBadge({
     required this.isVerified,
     this.isPremium = false,
-    this.size = 18,
+    this.size = sizeRow,
     this.spacing = 4,
     super.key,
   });
+
+  /// 12 logical px — chat tag, dense leaderboard.
+  static const double sizeInline = 12;
+
+  /// 16 logical px — tipster card, picks rail.
+  static const double sizeCard = 16;
+
+  /// 20 logical px — standard list rows.
+  static const double sizeRow = 20;
+
+  /// 24 logical px — profile header.
+  static const double sizeProfile = 24;
 
   /// True when the tipster has cleared the verification threshold
   /// (`tipster_profiles.is_verified`).
@@ -168,11 +189,13 @@ class _PremiumCrown extends StatelessWidget {
 
 /// Compact variant for dense rows (leaderboard, chat tag, follow card).
 /// No background circle, no tap target — pure inline glyph row.
+///
+/// D1.029: default size [VerificationBadge.sizeInline] (12).
 class VerificationBadgeInline extends StatelessWidget {
   const VerificationBadgeInline({
     required this.isVerified,
     this.isPremium = false,
-    this.size = 14,
+    this.size = VerificationBadge.sizeInline,
     this.spacing = 3,
     super.key,
   });

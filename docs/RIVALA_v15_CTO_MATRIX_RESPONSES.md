@@ -352,3 +352,76 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [AP-015] TODO · No CI step to fail build on asset >500KB raw or >100KB after compress; manual inspection only · effort S
 
 ---
+
+# PART 2 — HD Pixel-Perfect Heuristic Detection (60)
+
+## HD-001 to HD-020 — Layout & Geometry
+
+[HD-001] DONE · Spacing scale rigorously 4-multiples via `AppSpacing.x0..x24` (D1.016 `85b01e0`); no off-grid magic numbers in primitives · ref app_spacing.dart:18-29
+[HD-002] PARTIAL · Border radius scale 8/12/16/20/24/32/999 (`AppRadius`) consistent in primitives; ad-hoc `BorderRadius.circular(10)` still present in some legacy widgets (~12 sites) · ref D1.017 + grep
+[HD-003] DONE · Elevation tokens `flat/raised/lifted/floating` (D1.018 `85b01e0`) cap shadows to 4 tiers; no inline `BoxShadow(blurRadius: 23.7)` anywhere · ref D1.001 token leak audit
+[HD-004] PARTIAL · Grid system 4/8/12-col informal; `MediaQuery.size.width` used for breakpoints in 6 screens, no centralized `Breakpoints` token · effort S
+[HD-005] PARTIAL · Screen padding consistency: `AppSpacing.x16/x20/x24` used in scaffolds; outliers in 3 deep features · effort S
+[HD-006] DONE · `MinTouchTarget` (44×44) enforces minimum tap area (D1.006 `fe1a6d4`) · ref MinTouchTarget primitive
+[HD-007] PARTIAL · Card width/height aspect ratio 16:9 / 4:3 — match cards use 16:9; tipster cards bespoke ratios · effort XS
+[HD-008] PARTIAL · Hairline borders `0.5px` used in `RivalaGlass`/`RivalaSnackbar`/`arena_ticker`; some `width: 1.0` legacy in 8 widgets · ref PP-018
+[HD-009] PARTIAL · Edge alignment: `EdgeInsetsDirectional.symmetric` predominant; mix of vertical/horizontal patterns occasionally inconsistent · effort S
+[HD-010] DONE · SafeArea wrapping at app shell (`MainAppShell` SafeArea + bottom inset for nav) · ref MainAppShell
+[HD-011] PARTIAL · Status bar handling: `SystemUiOverlayStyle` not annotated per screen (PP-013); status bar transparent default works on dark theme · ref PP-013
+[HD-012] PARTIAL · Bottom nav vertical alignment correct, but RTL-flipped icon set (chevrons) audit pending · effort XS
+[HD-013] PARTIAL · Modal sheet inset top/bottom symmetric via `RivalaSheet` (D1.041 `62ec8a7`); some legacy `showModalBottomSheet` direct usage · effort S
+[HD-014] DONE · Dialog padding consistent via `RivalaDialog` (D1.042 `021ac79`) — 24/16/24/16 inset · ref RivalaDialog
+[HD-015] DONE · FAB position fixed bottom-right floor 16px from edge (`RivalaCoinFab`) · ref rivala_icons.dart:188
+[HD-016] PARTIAL · App bar height standard 56pt; some screens use 64pt for hero collapse · effort XS
+[HD-017] PARTIAL · Bottom-sheet handle 32×4 standard via RivalaSheet; 0 visual regression observed · ref D2.009 RivalaCurves
+[HD-018] PARTIAL · Toast/snackbar position bottom-center 16px above nav · ref RivalaSnackbar
+[HD-019] DONE · Form field height standardized via Material `TextFormField` defaults (56pt iOS-like) · audit OK
+[HD-020] PARTIAL · List separator via `Divider` 0.5px AppColors.divider; some lists rely on padding-only separation · effort XS
+
+## HD-021 to HD-040 — Color, Contrast, Imagery
+
+[HD-021] DONE · Color tokens defined `AppColors.primary/surface*/danger/warn/success/goldBrand/...` no `Color(0xFF...)` outside `app_colors.dart` (D1.001 `5c9ac05`) · ref D1.001
+[HD-022] DONE · Dark-mode primary palette: navy bg + teal accents + gold premium · ref AppColors definitions
+[HD-023] DONE · WCAG AA contrast verified 8 brand pairs (D1.005 `cc0b15e`) · ref test/wcag_contrast_test.dart
+[HD-024] PARTIAL · Disabled state colors use `AppColors.muted` 40% alpha in primitives; ad-hoc `Colors.grey` still in 6 widgets · effort S
+[HD-025] PARTIAL · Selected state visual feedback via teal underline / 8% bg; checkmark icons consistent · ref AnimatedCheck D2.037
+[HD-026] PARTIAL · Hover state on web (`InkWell` overlay) acceptable; not pixel-tuned · effort XS web-only
+[HD-027] DONE · Pressed state via Material InkWell (default 30% white overlay) · audit OK
+[HD-028] DONE · Focus ring on form fields via Material focus highlight 2px primary · audit OK
+[HD-029] PARTIAL · Error state color (`AppColors.danger`) consistent on form/snackbar/dialog; banner ad-hoc · effort XS
+[HD-030] DONE · Success state color (`AppColors.success`) green-teal hybrid · ref AppColors token
+[HD-031] PARTIAL · Image fade-in 220ms easeOut on cached_network_image; not configured per-call (default fade) · ref D2.023 not_started, default acceptable
+[HD-032] DONE · Image placeholder via `ShimmerCard` teal-tinted (D2.036 `1746eb3`) · ref D2.036
+[HD-033] PARTIAL · Image error state via `cached_network_image errorWidget` in 4 sites; not all 7 call sites have errorWidget · effort XS
+[HD-034] PARTIAL · Image aspect-ratio enforcement via `AspectRatio` widget in 5 sites; some rely on layout · effort S
+[HD-035] PARTIAL · Avatar fallback: `RivalaAvatar` teal/navy gradient + initial (D1.038 `addea04`) · ref D1.038
+[HD-036] PARTIAL · Hero image overlay gradient (top→transparent, bottom→opacity 0.6 black) for legibility — used in 3 screens · effort XS
+[HD-037] PARTIAL · Image cropping via `BoxFit.cover` standard; rare `BoxFit.contain` for logos · audit OK
+[HD-038] PARTIAL · DPR-aware memCacheWidth/Height (D1.046 `00219d9`) on 7 sites; new image call-sites must follow pattern · ref D1.046
+[HD-039] PARTIAL · Color banding mitigation on dark gradients — flutter dithering default; no explicit grain texture · ref VFX-018 TODO
+[HD-040] DONE · Gold premium color `AppColors.goldBrand` 35% alpha glow on premium avatar (D1.038 `addea04`) · ref D1.038 + D4.046
+
+## HD-041 to HD-060 — Typography & Glyph Precision
+
+[HD-041] DONE · `BrandTypography.display/body/mono` factories shipped (b22fa76); 20+ files migrated (D1.002 `bae19e4`+`7added9`) · ref D1.002
+[HD-042] PARTIAL · ~30 raw `fontFamily: 'SpaceGrotesk'` references remain in tipsters/store/avatar/snackbar/banner widgets · ref PP-009
+[HD-043] PARTIAL · FontWeight scale w400/w500/w700/w900 standard via factories; ad-hoc w800 still in `tipster_card` and `totw_vote` · ref PP-008
+[HD-044] DONE · IBM Plex Sans Arabic fallback chain (D1.003 `44b129a`) · ref D1.003
+[HD-045] PARTIAL · Letter-spacing tuned per scale (`-0.5` display, `0.0` body, `0.4` mono) in primitives; legacy ad-hoc · effort XS
+[HD-046] PARTIAL · Line-height (`height: 1.2` display, `1.4` body) consistent in primitives; outliers in 6 widgets · effort XS
+[HD-047] PARTIAL · Max body width 720px on web; flutter mobile no constraint (full width) · effort N/A mobile
+[HD-048] PARTIAL · Text overflow `TextOverflow.ellipsis` + `maxLines: 1` standard on cards; some long-locale (AR/FR) overflow not tested · effort S
+[HD-049] PARTIAL · Tab figure usage (`FontFeature.tabularFigures`) absent — scores/coins use proportional digits (PP-028) · ref PP-028 TODO
+[HD-050] PARTIAL · Number compaction via `NumberFormatRivala` (D1.031 `b682929`) used in 3 sites; coverage not 100% · ref D1.031
+[HD-051] PARTIAL · Time formatting locale-aware via `TimeFormat` (D1.032 `149cc7a`); coverage on match cards 100%, not on chat timestamps · ref D1.032
+[HD-052] DONE · Currency formatting via `NumberFormatRivala.currency` with locale + ISO code · ref D1.031
+[HD-053] PARTIAL · Heading hierarchy (h1/h2/h3 conceptual) inconsistent — `BrandTypography.display(28/24/20)` but no docs · effort XS
+[HD-054] PARTIAL · Label text contrast for muted/secondary uses `AppColors.muted` (alpha 0.6) — passes AA on dark · ref D1.005
+[HD-055] PARTIAL · Caption text 12sp lower bound enforced; some 11sp slip in chat metadata · effort XS
+[HD-056] PARTIAL · Button text uppercase pattern (`CONTINUER`, `RESTAURER`) per existing fr.json; sentence-case migration deferred (BC-009) · ref BC-009
+[HD-057] DONE · Glyph Material/Lucide icon size 16/20/24/28 standard · audit OK
+[HD-058] PARTIAL · Custom `RivalaIcons` SVG + Lucide mix; 24 icons listed in v14 matrix not all migrated · effort M
+[HD-059] PARTIAL · Icon stroke width 1.5px lucide vs 2px material — slight visual mismatch on some screens · effort S
+[HD-060] DONE · Logo wordmark italic white + ball positioned consistently in launch + favicon · ref D1.021 P0/S still owner-pending design but assets shipped
+
+---

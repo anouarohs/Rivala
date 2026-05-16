@@ -1129,9 +1129,11 @@ class _CountryWarSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final warAsync = ref.watch(countryWarProvider);
-    final userCountry = (ref
-            .watch(currentUserProfileProvider)
-            .valueOrNull?['country_code'] as String?)
+    // D5.023: narrow rebuild scope — only re-render when country_code changes.
+    final userCountry = ref
+        .watch(currentUserProfileProvider.select(
+          (async) => async.valueOrNull?['country_code'] as String?,
+        ))
         ?.toUpperCase();
 
     return warAsync.when(

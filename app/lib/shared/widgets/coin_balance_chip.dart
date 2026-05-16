@@ -14,8 +14,8 @@ class CoinBalanceChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // D1.030: always-visible balance with cache fallback to prevent flicker
-    // during cold start, background-resume, or transient stream errors.
+    // D5.023: resolvedCoinBalanceProvider is already a derived Provider<int>
+    // — no .select needed, it's already minimal (single int value).
     final balance = ref.watch(resolvedCoinBalanceProvider);
 
     return GestureDetector(

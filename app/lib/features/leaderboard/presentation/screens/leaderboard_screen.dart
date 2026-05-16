@@ -121,7 +121,8 @@ class _LeaderboardList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncEntries = ref.watch(leaderboardProvider(scope));
-    final currentUser = ref.watch(currentUserProvider);
+    // D5.023: only rebuild when user id changes, not on every auth state update.
+    final currentUserId = ref.watch(currentUserProvider.select((u) => u?.id));
     final tournamentEndDate =
         isTournament ? ref.watch(tournamentEndDateProvider).valueOrNull : null;
 
@@ -138,7 +139,7 @@ class _LeaderboardList extends ConsumerWidget {
         }
 
         final myEntry = entries.firstWhere(
-          (e) => e.userId == currentUser?.id,
+          (e) => e.userId == currentUserId,
           orElse: () => const LeaderboardEntry(
             rank: 999,
             userId: '',
@@ -189,7 +190,7 @@ class _LeaderboardList extends ConsumerWidget {
                           return _LeaderboardTile(
                             entry: entry,
                             index: index,
-                            isMe: entry.userId == currentUser?.id,
+                            isMe: entry.userId == currentUserId,
                           );
                         },
                         childCount: entries.length > 3

@@ -87,6 +87,18 @@
     "cap_continue": "Continuer 30 min",
     "cap_stop": "Stop pour aujourd'hui"
   },
+  "age_gate": {
+    "tagline": "Le foot, en live, entre rivaux",
+    "title": "Confirme que tu as 18 ans ou plus pour continuer",
+    "subtitle": "Rivala est reserve aux personnes majeures. Cette confirmation est requise par les regles de l'App Store.",
+    "confirm_cta": "J'AI 18 ANS OU PLUS",
+    "refuse_cta": "Pas encore",
+    "refuse_title": "On se retrouve plus tard",
+    "refuse_message": "Rivala est reserve aux 18 ans et plus. Reviens des que possible !",
+    "exit_app": "FERMER L'APP",
+    "refuse_ios_close": "Ferme l'app via le geste d'accueil pour continuer.",
+    "disclaimer": "En continuant, tu confirmes etre majeur dans ton pays de residence. Cette information n'est pas verifiee mais ton attestation est journalisee."
+  },
   "home": {
     "live_section": "EN DIRECT",
     "today": "Aujourd'hui",

@@ -87,6 +87,18 @@
     "cap_continue": "Continue 30 min",
     "cap_stop": "Stop for today"
   },
+  "age_gate": {
+    "tagline": "Football, live, among rivals",
+    "title": "Confirm you are 18 or older to continue",
+    "subtitle": "Rivala is restricted to adults. This confirmation is required by App Store policy.",
+    "confirm_cta": "I AM 18 OR OLDER",
+    "refuse_cta": "Not yet",
+    "refuse_title": "Catch you later",
+    "refuse_message": "Rivala is for adults 18 and older. Come back as soon as you can.",
+    "exit_app": "CLOSE APP",
+    "refuse_ios_close": "Close the app using the home gesture to continue.",
+    "disclaimer": "By continuing you confirm you are of legal age in your country of residence. This is self-attested but logged for compliance."
+  },
   "home": {
     "live_section": "LIVE NOW",
     "upcoming_section": "COMING UP",

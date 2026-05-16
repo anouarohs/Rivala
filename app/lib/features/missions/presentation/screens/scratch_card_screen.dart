@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:confetti/confetti.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -5,11 +7,35 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/constants/app_constants.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/scratch_repository.dart';
 import 'package:rivala/features/missions/presentation/widgets/holographic_scratch_canvas.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+
+// D3.024: scratch cooldown provider — reads last_free_scratch_at from
+// scratch_stats and exposes remaining cooldown duration (24h window).
+final scratchCooldownProvider = StreamProvider<Duration>((ref) {
+  final userId = ref.watch(currentUserIdProvider);
+  if (userId == null) return Stream.value(Duration.zero);
+
+  return ref
+      .watch(supabaseClientProvider)
+      .from('scratch_stats')
+      .stream(primaryKey: ['user_id'])
+      .eq('user_id', userId)
+      .map((rows) {
+        if (rows.isEmpty) return Duration.zero;
+        final lastFree = rows.first['last_free_scratch_at'] as String?;
+        if (lastFree == null) return Duration.zero;
+        final dt = DateTime.tryParse(lastFree);
+        if (dt == null) return Duration.zero;
+        final remaining =
+            dt.add(const Duration(hours: 24)).difference(DateTime.now());
+        return remaining.isNegative ? Duration.zero : remaining;
+      });
+});
 
 /// S75.6 — Scratch Card Screen.
 ///
@@ -28,6 +54,8 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
   ScratchResult? _result;
   String? _error;
   late ConfettiController _confettiController;
+  Timer? _cooldownTimer;
+  Duration _cooldownRemaining = Duration.zero;
 
   @override
   void initState() {
@@ -36,11 +64,22 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
       // D3.027: cap win celebrations at 2s.
       duration: AppConstants.winCelebrationCap,
     );
+    // D3.024: tick every second to update cooldown display.
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final asyncCooldown = ref.read(scratchCooldownProvider).valueOrNull;
+      if (asyncCooldown != null && asyncCooldown > Duration.zero) {
+        setState(() => _cooldownRemaining = asyncCooldown);
+      } else {
+        setState(() => _cooldownRemaining = Duration.zero);
+      }
+    });
   }
 
   @override
   void dispose() {
     _confettiController.dispose();
+    _cooldownTimer?.cancel();
     super.dispose();
   }
 
@@ -191,6 +230,14 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
   }
 
   Widget _buildStartCard() {
+    // D3.024: read cooldown from provider for initial sync.
+    final cooldown =
+        ref.watch(scratchCooldownProvider).valueOrNull ?? Duration.zero;
+    final isOnCooldown =
+        cooldown > Duration.zero || _cooldownRemaining > Duration.zero;
+    final displayCooldown =
+        _cooldownRemaining > Duration.zero ? _cooldownRemaining : cooldown;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(32),
@@ -271,10 +318,12 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
             children: [
               Expanded(
                 child: ElevatedButton(
-                  onPressed:
-                      _isLoading ? null : () => _startScratch(isFree: true),
+                  onPressed: (_isLoading || isOnCooldown)
+                      ? null
+                      : () => _startScratch(isFree: true),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor:
+                        isOnCooldown ? AppColors.surface3 : AppColors.primary,
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -290,14 +339,24 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                             color: Colors.black,
                           ),
                         )
-                      : const Text(
-                          'GRATUIT',
-                          style: TextStyle(
-                            fontFamily: 'SpaceGrotesk',
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
+                      : isOnCooldown
+                          ? Text(
+                              _formatCooldown(displayCooldown),
+                              style: const TextStyle(
+                                fontFamily: 'JetBrainsMono',
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                                color: AppColors.mutedForeground,
+                              ),
+                            )
+                          : const Text(
+                              'GRATUIT',
+                              style: TextStyle(
+                                fontFamily: 'SpaceGrotesk',
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -328,6 +387,18 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
         ],
       ),
     );
+  }
+
+  // D3.024: format remaining cooldown as "Xh Ym" or "Xm".
+  String _formatCooldown(Duration d) {
+    if (d.inHours > 0) {
+      final h = d.inHours;
+      final m = d.inMinutes.remainder(60);
+      return 'Dispo dans ${h}h${m > 0 ? ' ${m}m' : ''}';
+    }
+    final m = d.inMinutes;
+    if (m > 0) return 'Dispo dans ${m}m';
+    return 'Dispo dans <1m';
   }
 
   Widget _buildScratchCard() {

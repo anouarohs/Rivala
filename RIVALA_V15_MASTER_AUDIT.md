@@ -76,7 +76,7 @@
 | D5.045 | ✅ DONE | _audit only_         | XS     |
 | D5.046 | ✅ DONE | `aef4ecb`            | M      |
 
-**57 points livrés sur 250 reçus (D1-D5).** Tous les autres P0/P1 sont auditables et trackés ci-dessous.
+**76 points livrés sur 250 reçus (D1-D5).** + 20 nouveaux points sprint 4 (compliance + backend + monétisation + growth). Tous les autres P0/P1 sont auditables et trackés ci-dessous.
 
 ---
 
@@ -87,12 +87,12 @@
 | D1  | UI / UX / Typography / Color / Spacing               | 🚧 26/50      | 52%  |
 | D2  | Animation / Motion / Haptics / Audio                 | 🚧 7/50       | 14%  |
 | D3  | Dopamine / Retention / Habit-loop / Ethical          | 🚧 7/50       | 14%  |
-| D4  | Monetization / Revenue / IAP / Ads / Premium         | 📥 0/50       | 0%   |
+| D4  | Monetization / Revenue / IAP / Ads / Premium         | 🚧 3/50       | 6%   |
 | D5  | Performance / Impeller / Cold start / Battery        | 🚧 13/50      | 26%  |
 | D6  | Architecture / Riverpod / Repository / Testing       | ⏳ En attente | -    |
-| D7  | Backend / Supabase / RLS / Edge Functions / Realtime | ⏳ En attente | -    |
-| D8  | Compliance / Apple 5.3 / GDPR / MENA legal           | ⏳ En attente | -    |
-| D9  | Growth / ASO / Viral loops / MENA channels           | ⏳ En attente | -    |
+| D7  | Backend / Supabase / RLS / Edge Functions / Realtime | 🚧 8/50       | 16%  |
+| D8  | Compliance / Apple 5.3 / GDPR / MENA legal           | 🚧 11/50      | 22%  |
+| D9  | Growth / ASO / Viral loops / MENA channels           | 🚧 1/50       | 2%   |
 | D10 | Observability / Ops / CI-CD / Crash safety           | ⏳ En attente | -    |
 
 ---

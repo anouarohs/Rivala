@@ -30,131 +30,163 @@
  * "credit", "receipt" — never "wager", "bet", or "stake".
  */
 
-import { handleCors, jsonResponse, errorCodeResponse } from '../_shared/cors.ts'
-import { requireAuth, createAdminClient } from '../_shared/auth.ts'
-import { verifyAppleTransaction, AppleVerifyError } from '../_shared/apple-verify.ts'
-import { verifyGooglePurchase, GoogleVerifyError } from '../_shared/google-verify.ts'
+import {
+  handleCors,
+  jsonResponse,
+  errorCodeResponse,
+} from "../_shared/cors.ts";
+import { requireAuth, createAdminClient } from "../_shared/auth.ts";
+import {
+  verifyAppleTransaction,
+  AppleVerifyError,
+} from "../_shared/apple-verify.ts";
+import {
+  verifyGooglePurchase,
+  GoogleVerifyError,
+} from "../_shared/google-verify.ts";
 
-type Platform = 'apple' | 'google'
+type Platform = "apple" | "google";
 
 interface RequestBody {
-  platform?: string
-  product_id?: string
-  transaction_id?: string
-  purchase_token?: string // Google only
-  receipt_data?: string // opaque, stored hashed for audit
+  platform?: string;
+  product_id?: string;
+  transaction_id?: string;
+  purchase_token?: string; // Google only
+  receipt_data?: string; // opaque, stored hashed for audit
 }
 
-const VALID_PLATFORMS: ReadonlyArray<Platform> = ['apple', 'google']
+const VALID_PLATFORMS: ReadonlyArray<Platform> = ["apple", "google"];
 
 // SHA-256 hex digest — receipts can be multi-KB strings. We store only the
 // hash in purchases.receipt_data so we can prove "we saw this receipt" on
 // audit without keeping large opaque blobs in Postgres.
 async function sha256Hex(input: string): Promise<string> {
-  const bytes = new TextEncoder().encode(input)
-  const hashBuf = await crypto.subtle.digest('SHA-256', bytes)
-  const hex: string[] = []
-  const view = new Uint8Array(hashBuf)
+  const bytes = new TextEncoder().encode(input);
+  const hashBuf = await crypto.subtle.digest("SHA-256", bytes);
+  const hex: string[] = [];
+  const view = new Uint8Array(hashBuf);
   for (let i = 0; i < view.length; i++) {
-    hex.push(view[i].toString(16).padStart(2, '0'))
+    hex.push(view[i].toString(16).padStart(2, "0"));
   }
-  return hex.join('')
+  return hex.join("");
 }
 
 Deno.serve(async (req: Request) => {
-  const cors = handleCors(req)
-  if (cors) return cors
+  const cors = handleCors(req);
+  if (cors) return cors;
 
-  if (req.method !== 'POST') {
-    return errorCodeResponse('METHOD_NOT_ALLOWED', 405)
+  if (req.method !== "POST") {
+    return errorCodeResponse("METHOD_NOT_ALLOWED", 405);
   }
 
   // 1. Auth — user identity is ALWAYS from the JWT, never from the body.
-  let user: { id: string }
+  let user: { id: string };
   try {
-    user = await requireAuth(req)
+    user = await requireAuth(req);
   } catch (e) {
     if (e instanceof Response) {
-      return errorCodeResponse('UNAUTHORIZED', 401)
+      return errorCodeResponse("UNAUTHORIZED", 401);
     }
-    throw e
+    throw e;
   }
 
   // 2. Parse + validate body.
-  let body: RequestBody
+  let body: RequestBody;
   try {
-    body = await req.json()
+    body = await req.json();
   } catch (_e) {
-    return errorCodeResponse('INVALID_JSON', 400)
+    return errorCodeResponse("INVALID_JSON", 400);
   }
 
-  const platform = (body.platform ?? '').toLowerCase() as Platform
-  const productId = (body.product_id ?? '').trim()
-  const transactionId = (body.transaction_id ?? '').trim()
-  const purchaseToken = (body.purchase_token ?? '').trim()
-  const receiptData = (body.receipt_data ?? '').trim()
+  const platform = (body.platform ?? "").toLowerCase() as Platform;
+  const productId = (body.product_id ?? "").trim();
+  const transactionId = (body.transaction_id ?? "").trim();
+  const purchaseToken = (body.purchase_token ?? "").trim();
+  const receiptData = (body.receipt_data ?? "").trim();
 
-  if (!platform) return errorCodeResponse('PLATFORM_REQUIRED', 400)
+  if (!platform) return errorCodeResponse("PLATFORM_REQUIRED", 400);
   if (!VALID_PLATFORMS.includes(platform)) {
-    return errorCodeResponse('PLATFORM_UNSUPPORTED', 400, { platform })
+    return errorCodeResponse("PLATFORM_UNSUPPORTED", 400, { platform });
   }
-  if (!productId) return errorCodeResponse('PRODUCT_ID_REQUIRED', 400)
-  if (!transactionId) return errorCodeResponse('TRANSACTION_ID_REQUIRED', 400)
-  if (platform === 'google' && !purchaseToken) {
-    return errorCodeResponse('PURCHASE_TOKEN_REQUIRED', 400)
+  if (!productId) return errorCodeResponse("PRODUCT_ID_REQUIRED", 400);
+  if (!transactionId) return errorCodeResponse("TRANSACTION_ID_REQUIRED", 400);
+  if (platform === "google" && !purchaseToken) {
+    return errorCodeResponse("PURCHASE_TOKEN_REQUIRED", 400);
   }
 
-  // 3. Verify coin_packs row exists & active before we burn a round-trip to
-  //    the store. Catches dev typos like a bad SKU landing in a client build
-  //    without paying the store latency cost.
-  const admin = createAdminClient()
-  const { data: pack, error: packErr } = await admin
-    .from('coin_packs')
-    .select('id, sku, coins, bonus_coins, price_usd, is_active')
-    .eq('sku', productId)
-    .eq('is_active', true)
-    .maybeSingle()
+  // 3. Verify SKU exists. Premium subscriptions and coin packs follow
+  // different ledger paths but share the same store-verification gate.
+  const admin = createAdminClient();
 
-  if (packErr) {
-    console.error('[verify-receipt] coin_packs lookup error:', packErr.message)
-    return errorCodeResponse('INTERNAL_ERROR', 500)
-  }
-  if (!pack) {
-    return errorCodeResponse('PRODUCT_NOT_FOUND', 404, { product_id: productId })
+  const isPremiumSku =
+    productId === "rivala.pro.monthly" || productId === "rivala.pro.yearly";
+
+  let pack: {
+    id: string;
+    sku: string;
+    coins: number;
+    bonus_coins: number;
+    price_usd: number;
+  } | null = null;
+
+  if (!isPremiumSku) {
+    const { data, error: packErr } = await admin
+      .from("coin_packs")
+      .select("id, sku, coins, bonus_coins, price_usd, is_active")
+      .eq("sku", productId)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (packErr) {
+      console.error(
+        "[verify-receipt] coin_packs lookup error:",
+        packErr.message,
+      );
+      return errorCodeResponse("INTERNAL_ERROR", 500);
+    }
+    if (!data) {
+      return errorCodeResponse("PRODUCT_NOT_FOUND", 404, {
+        product_id: productId,
+      });
+    }
+    pack = data as typeof pack;
   }
 
   // 4. Platform-specific verification with the store.
-  let verifiedProductId = ''
-  let verifiedTransactionId = ''
+  let verifiedProductId = "";
+  let verifiedTransactionId = "";
 
   try {
-    if (platform === 'apple') {
-      const info = await verifyAppleTransaction(transactionId)
-      verifiedProductId = info.productId
-      verifiedTransactionId = info.originalTransactionId
+    if (platform === "apple") {
+      const info = await verifyAppleTransaction(transactionId);
+      verifiedProductId = info.productId;
+      verifiedTransactionId = info.originalTransactionId;
     } else {
-      const info = await verifyGooglePurchase(productId, purchaseToken)
-      verifiedProductId = info.productId
-      verifiedTransactionId = info.orderId // Google's canonical per-purchase id
+      const info = await verifyGooglePurchase(productId, purchaseToken);
+      verifiedProductId = info.productId;
+      verifiedTransactionId = info.orderId; // Google's canonical per-purchase id
     }
   } catch (e) {
     if (e instanceof AppleVerifyError || e instanceof GoogleVerifyError) {
-      const status = mapVerifyErrorStatus(e.code)
-      console.error(`[verify-receipt] ${platform} verify failed: ${e.code}`, e.details)
-      return errorCodeResponse(e.code, status, e.details)
+      const status = mapVerifyErrorStatus(e.code);
+      console.error(
+        `[verify-receipt] ${platform} verify failed: ${e.code}`,
+        e.details,
+      );
+      return errorCodeResponse(e.code, status, e.details);
     }
-    console.error('[verify-receipt] unexpected verify error:', e)
-    return errorCodeResponse('INTERNAL_ERROR', 500)
+    console.error("[verify-receipt] unexpected verify error:", e);
+    return errorCodeResponse("INTERNAL_ERROR", 500);
   }
 
   // 5. Product_id match gate: what the store says MUST match what the client
   //    claimed AND what we looked up in coin_packs. This defeats "buy starter,
   //    tell server it was legend" client-side attacks.
   if (verifiedProductId !== productId) {
-    return errorCodeResponse('PRODUCT_MISMATCH', 400, {
+    return errorCodeResponse("PRODUCT_MISMATCH", 400, {
       claimed: productId,
       verified: verifiedProductId,
-    })
+    });
   }
 
   // 6. Compute a stable idempotency key. We prefer the transaction_id the
@@ -162,39 +194,81 @@ Deno.serve(async (req: Request) => {
   //    Google, where the client sends purchaseToken + we resolve orderId).
   //    Fall back to the client-reported value if the store didn't surface one
   //    (shouldn't happen — defensive).
-  const idempotencyTxId = verifiedTransactionId || transactionId
+  const idempotencyTxId = verifiedTransactionId || transactionId;
 
-  const receiptHash = receiptData ? await sha256Hex(receiptData) : null
+  const receiptHash = receiptData ? await sha256Hex(receiptData) : null;
 
   // 7. Credit atomically via SECURITY DEFINER RPC.
-  const { data: creditData, error: creditErr } = await admin.rpc('credit_iap_purchase_v1', {
-    p_user_id: user.id,
-    p_product_sku: productId,
-    p_platform: platform,
-    p_transaction_id: idempotencyTxId,
-    p_receipt_hash: receiptHash,
-  })
+  // Premium subscriptions dispatch to a dedicated RPC that updates
+  // profiles.premium_until + writes a user_subscriptions audit row.
+  if (isPremiumSku) {
+    const { data: premiumData, error: premiumErr } = await admin.rpc(
+      "credit_premium_iap_v1",
+      {
+        p_user_id: user.id,
+        p_product_sku: productId,
+        p_platform: platform,
+        p_transaction_id: idempotencyTxId,
+      },
+    );
+
+    if (premiumErr) {
+      const msg = premiumErr.message ?? "";
+      if (msg.includes("PRODUCT_SKU_NOT_PREMIUM")) {
+        return errorCodeResponse("PRODUCT_NOT_FOUND", 404, {
+          product_id: productId,
+        });
+      }
+      if (msg.includes("PROFILE_NOT_FOUND")) {
+        return errorCodeResponse("PROFILE_NOT_FOUND", 404);
+      }
+      console.error("[verify-receipt] premium RPC error:", premiumErr);
+      return errorCodeResponse("LEDGER_WRITE_FAILED", 500);
+    }
+
+    return jsonResponse({
+      success: true,
+      ...(premiumData as Record<string, unknown>),
+      platform,
+      verified_transaction_id: idempotencyTxId,
+      product_id: productId,
+      kind: "premium",
+    });
+  }
+
+  const { data: creditData, error: creditErr } = await admin.rpc(
+    "credit_iap_purchase_v1",
+    {
+      p_user_id: user.id,
+      p_product_sku: productId,
+      p_platform: platform,
+      p_transaction_id: idempotencyTxId,
+      p_receipt_hash: receiptHash,
+    },
+  );
 
   if (creditErr) {
-    const msg = creditErr.message ?? ''
+    const msg = creditErr.message ?? "";
     // The RPC raises `EXCEPTION '<CODE>'`. Postgres surfaces that as the
     // error message — pull known codes back to their canonical wire codes.
-    if (msg.includes('PLATFORM_UNSUPPORTED')) {
-      return errorCodeResponse('PLATFORM_UNSUPPORTED', 400, { platform })
+    if (msg.includes("PLATFORM_UNSUPPORTED")) {
+      return errorCodeResponse("PLATFORM_UNSUPPORTED", 400, { platform });
     }
-    if (msg.includes('PRODUCT_NOT_FOUND')) {
-      return errorCodeResponse('PRODUCT_NOT_FOUND', 404, { product_id: productId })
+    if (msg.includes("PRODUCT_NOT_FOUND")) {
+      return errorCodeResponse("PRODUCT_NOT_FOUND", 404, {
+        product_id: productId,
+      });
     }
-    if (msg.includes('PROFILE_NOT_FOUND')) {
-      return errorCodeResponse('PROFILE_NOT_FOUND', 404)
+    if (msg.includes("PROFILE_NOT_FOUND")) {
+      return errorCodeResponse("PROFILE_NOT_FOUND", 404);
     }
-    if (msg.includes('TRANSACTION_ID_COLLISION')) {
+    if (msg.includes("TRANSACTION_ID_COLLISION")) {
       // Defensive — in practice Apple and Google transaction IDs don't
       // overlap, but we'd rather fail loud than silently double-credit.
-      return errorCodeResponse('TRANSACTION_ID_COLLISION', 409)
+      return errorCodeResponse("TRANSACTION_ID_COLLISION", 409);
     }
-    console.error('[verify-receipt] credit RPC error:', creditErr)
-    return errorCodeResponse('LEDGER_WRITE_FAILED', 500)
+    console.error("[verify-receipt] credit RPC error:", creditErr);
+    return errorCodeResponse("LEDGER_WRITE_FAILED", 500);
   }
 
   // 8. Return the credit result. Client uses `already_processed=true` to skip
@@ -204,9 +278,10 @@ Deno.serve(async (req: Request) => {
     ...(creditData as Record<string, unknown>),
     platform,
     verified_transaction_id: idempotencyTxId,
-    pack_id: pack.id,
-  })
-})
+    pack_id: pack!.id,
+    kind: "coins",
+  });
+});
 
 // Map store-verify error codes to HTTP status. Keep the wire code but attach
 // sensible status so the client can still use status-tier retry logic
@@ -214,33 +289,33 @@ Deno.serve(async (req: Request) => {
 // processed" celebration in a non-duplicating way).
 function mapVerifyErrorStatus(code: string): number {
   switch (code) {
-    case 'APPLE_CONFIG_MISSING':
-    case 'GOOGLE_CONFIG_MISSING':
-    case 'GOOGLE_CONFIG_MALFORMED':
-      return 500
-    case 'APPLE_AUTH_FAILED':
-    case 'GOOGLE_AUTH_FAILED':
-    case 'GOOGLE_TOKEN_FAILED':
-      return 502
-    case 'APPLE_STORE_UNREACHABLE':
-    case 'GOOGLE_STORE_UNREACHABLE':
-    case 'GOOGLE_TOKEN_UNREACHABLE':
-    case 'APPLE_STORE_ERROR':
-    case 'GOOGLE_STORE_ERROR':
-      return 502
-    case 'APPLE_TRANSACTION_NOT_FOUND':
-    case 'GOOGLE_PURCHASE_NOT_FOUND':
-      return 404
-    case 'APPLE_BUNDLE_ID_MISMATCH':
-    case 'APPLE_SANDBOX_RECEIPT_IN_PROD':
-    case 'APPLE_ENVIRONMENT_MISMATCH':
-    case 'APPLE_OWNERSHIP_INVALID':
-    case 'GOOGLE_PURCHASE_STATE_INVALID':
-      return 400
-    case 'APPLE_RESPONSE_MALFORMED':
-    case 'GOOGLE_RESPONSE_MALFORMED':
-      return 502
+    case "APPLE_CONFIG_MISSING":
+    case "GOOGLE_CONFIG_MISSING":
+    case "GOOGLE_CONFIG_MALFORMED":
+      return 500;
+    case "APPLE_AUTH_FAILED":
+    case "GOOGLE_AUTH_FAILED":
+    case "GOOGLE_TOKEN_FAILED":
+      return 502;
+    case "APPLE_STORE_UNREACHABLE":
+    case "GOOGLE_STORE_UNREACHABLE":
+    case "GOOGLE_TOKEN_UNREACHABLE":
+    case "APPLE_STORE_ERROR":
+    case "GOOGLE_STORE_ERROR":
+      return 502;
+    case "APPLE_TRANSACTION_NOT_FOUND":
+    case "GOOGLE_PURCHASE_NOT_FOUND":
+      return 404;
+    case "APPLE_BUNDLE_ID_MISMATCH":
+    case "APPLE_SANDBOX_RECEIPT_IN_PROD":
+    case "APPLE_ENVIRONMENT_MISMATCH":
+    case "APPLE_OWNERSHIP_INVALID":
+    case "GOOGLE_PURCHASE_STATE_INVALID":
+      return 400;
+    case "APPLE_RESPONSE_MALFORMED":
+    case "GOOGLE_RESPONSE_MALFORMED":
+      return 502;
     default:
-      return 400
+      return 400;
   }
 }

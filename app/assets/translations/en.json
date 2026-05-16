@@ -44,6 +44,10 @@
     "notifications_subtitle": "Granular controls land in the next update.",
     "goal_overlay": "Goal celebrations",
     "goal_overlay_subtitle": "Show the full-screen goal cam during live matches.",
+    "sound_effects": "Sound effects",
+    "sound_effects_subtitle": "Coin, goal, wheel and scratch SFX.",
+    "haptics": "Haptics",
+    "haptics_subtitle": "Vibration feedback on key actions.",
     "about": "About Rivala",
     "terms": "Terms and privacy",
     "available_next_update": "Available in next update"

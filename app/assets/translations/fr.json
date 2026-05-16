@@ -44,6 +44,10 @@
     "notifications_subtitle": "Les controles detailles arrivent dans la prochaine mise a jour.",
     "goal_overlay": "Celebrations de but",
     "goal_overlay_subtitle": "Afficher la goal-cam plein ecran pendant les matchs live.",
+    "sound_effects": "Effets sonores",
+    "sound_effects_subtitle": "Sons des coins, buts, roue et grattage.",
+    "haptics": "Vibrations",
+    "haptics_subtitle": "Retours haptiques pour les actions cles.",
     "about": "A propos de Rivala",
     "terms": "Conditions et confidentialite",
     "available_next_update": "Disponible dans la prochaine mise a jour"

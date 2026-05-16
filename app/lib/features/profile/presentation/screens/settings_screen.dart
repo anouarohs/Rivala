@@ -35,7 +35,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         elevation: 0,
         leading: IconButton(
           alignment: AlignmentDirectional.centerStart,
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new,
+              color: AppColors.foreground, size: 20),
           onPressed: () => context.pop(),
         ),
         title: Text(
@@ -57,7 +58,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             label: 'settings.language'.tr(),
             trailing: Text(
               _getLanguageName(context.locale.languageCode),
-              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  color: AppColors.primary, fontWeight: FontWeight.bold),
             ),
             onTap: () => _showLanguagePicker(context),
           ),
@@ -83,6 +85,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               activeThumbColor: AppColors.primary,
             ),
           ),
+          _SettingTile(
+            icon: Icons.volume_up_outlined,
+            label: 'settings.sound_effects'.tr(),
+            subtitle: 'settings.sound_effects_subtitle'.tr(),
+            trailing: Switch(
+              value: ref.watch(soundEffectsEnabledProvider),
+              onChanged: (v) => ref
+                  .read(soundEffectsEnabledProvider.notifier)
+                  .setEnabled(enabled: v),
+              activeThumbColor: AppColors.primary,
+            ),
+          ),
+          _SettingTile(
+            icon: Icons.vibration,
+            label: 'settings.haptics'.tr(),
+            subtitle: 'settings.haptics_subtitle'.tr(),
+            trailing: Switch(
+              value: ref.watch(hapticsEnabledProvider),
+              onChanged: (v) => ref
+                  .read(hapticsEnabledProvider.notifier)
+                  .setEnabled(enabled: v),
+              activeThumbColor: AppColors.primary,
+            ),
+          ),
           const SizedBox(height: 32),
           _SectionHeader(title: 'settings.section_about'.tr()),
           _SettingTile(
@@ -99,7 +125,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Center(
             child: Text(
               'Version 1.0.0 (MVP)',
-              style: TextStyle(color: AppColors.mutedForeground.withValues(alpha: 0.5), fontSize: 12),
+              style: TextStyle(
+                  color: AppColors.mutedForeground.withValues(alpha: 0.5),
+                  fontSize: 12),
             ),
           ),
         ],
@@ -109,10 +137,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   String _getLanguageName(String code) {
     switch (code) {
-      case 'fr': return 'Français';
-      case 'ar': return 'العربية';
-      case 'en': return 'English';
-      default: return 'Français';
+      case 'fr':
+        return 'Français';
+      case 'ar':
+        return 'العربية';
+      case 'en':
+        return 'English';
+      default:
+        return 'Français';
     }
   }
 
@@ -128,7 +160,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 12),
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.surface3, borderRadius: BorderRadius.circular(2))),
+            Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                    color: AppColors.surface3,
+                    borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 24),
             _LanguageOption(
               label: 'Français',
@@ -212,10 +249,12 @@ class _SettingTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: Container(
         padding: const EdgeInsets.all(8),
-        decoration: const BoxDecoration(color: AppColors.surface2, shape: BoxShape.circle),
+        decoration: const BoxDecoration(
+            color: AppColors.surface2, shape: BoxShape.circle),
         child: Icon(icon, color: AppColors.foreground, size: 20),
       ),
-      title: Text(label, style: const TextStyle(color: AppColors.foreground, fontSize: 15)),
+      title: Text(label,
+          style: const TextStyle(color: AppColors.foreground, fontSize: 15)),
       subtitle: subtitle == null
           ? null
           : Text(
@@ -225,14 +264,16 @@ class _SettingTile extends StatelessWidget {
                 fontSize: 12,
               ),
             ),
-      trailing: trailing ?? const Icon(Icons.chevron_right, color: AppColors.surface3),
+      trailing: trailing ??
+          const Icon(Icons.chevron_right, color: AppColors.surface3),
       onTap: onTap,
     );
   }
 }
 
 class _LanguageOption extends StatelessWidget {
-  const _LanguageOption({required this.label, required this.isSelected, required this.onTap});
+  const _LanguageOption(
+      {required this.label, required this.isSelected, required this.onTap});
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
@@ -240,8 +281,12 @@ class _LanguageOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      title: Text(label, style: TextStyle(color: isSelected ? AppColors.primary : AppColors.foreground, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
-      trailing: isSelected ? const Icon(Icons.check, color: AppColors.primary) : null,
+      title: Text(label,
+          style: TextStyle(
+              color: isSelected ? AppColors.primary : AppColors.foreground,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+      trailing:
+          isSelected ? const Icon(Icons.check, color: AppColors.primary) : null,
       onTap: onTap,
     );
   }

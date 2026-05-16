@@ -77,3 +77,43 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [MC-030] TODO · No 3-30Hz seizure check; `reduceMotionProvider` gates animations but no per-effect Hz audit · effort S
 
 ---
+
+## PROFIL 20 — Brand Copy Director
+
+[BC-001] PARTIAL · `docs/BRAND.md` ships taglines FR=`Le foot, en live, entre rivaux`, AR=`الكرة. لايف. بين المنافسين`, EN=`Football. Live. Between rivals.` — NOT the rivalry trinôme `Join the rivalry/Entre dans la rivalité/ادخل المنافسة` · ref BRAND.md:9
+[BC-002] TODO · No 12-15 word sub-tagline locked in 3 locales; tagline only in BRAND.md/age*gate · effort XS
+[BC-003] DONE · `docs/ASO_METADATA.md` Apple subtitle EN=26ch / FR=24ch / AR=23ch — all under 30 char limit · ref ASO_METADATA.md:41/135/229
+[BC-004] TODO · No documented 4-tone push voice taxonomy (hype/insight/FOMO/reward); push templates exist (push_template.dart) · effort S
+[BC-005] PARTIAL · `docs/BRAND.md:163-166` lists banned gambling words (bet/wager/jackpot/etc.); enforcement test not in CI · effort S to test-enforce
+[BC-006] PARTIAL · Errors localized via `errorCodeResponse` pattern (S70 Pass B.3) for prediction/wheel/shootout but tone humanization uneven · ref docs/TODO.md
+[BC-007] DONE · 16 EmptyStateWidget call sites covered with localized title via `tr()` keys (`*.empty_title`) · ref grep above (exceeds 12 target)
+[BC-008] PARTIAL · Onboarding screens (welcome/club/national_team/username) have copy via `onboarding.*` keys; full 4-screen polish unverified · ref fr.json:200-253
+[BC-009] TODO · `common.continue: "CONTINUER"` (fr.json:24); not migrated to `Allons-y` · effort XS
+[BC-010] DONE · `paywall.eyebrow=RIVALA PRO`, `paywall.title=Passe au niveau Pro`, 3 bullets (experts/badges/+1) at fr.json:127-138 · ref paywall block
+[BC-011] DONE · `paywall.plan_monthly_price="9,99 €"` + `plan_yearly` bullet — pricing copy in catalog · ref fr.json:144 + docs/PRICING_MATRIX.md
+[BC-012] PARTIAL · `paywall.cta_trial="ESSAI GRATUIT 7 JOURS"` shipped (uppercase). Spec asked sentence-case "Tester gratuit 7j" · ref fr.json:146
+[BC-013] DONE · `paywall.restore="Restaurer mes achats"` + secondary `wallet.restore.cta="Restaurer les achats"` (parity drift but coherent) · ref fr.json:148/790
+[BC-014] DONE · `delete_account_warning` ships warning + `delete_account_confirm_cta="Supprimer"` + success copy · ref fr.json:65-69
+[BC-015] DONE · `age_gate.title/subtitle/confirm_cta/refuse_message/exit_app/disclaimer` complete (fr.json:109-119) · ref age_gate block
+[BC-016] PARTIAL · `responsible_play.cap_title/cap_message/cap_continue/cap_stop` informative tone (fr.json:104-107); full responsible-play screen copy review pending · ref D3.050
+[BC-017] DONE · `TimeFormat` helpers (D1.032 149cc7a) provide locale-aware fr/en/ar match time + timeAgo for cards · ref D1.032
+[BC-018] PARTIAL · `predict.locked="Match Verrouillé"` + `submit_disabled="Match Verrouillé"` shipped, but no "+50 R-Coins" sub-copy · ref fr.json:268-270
+[BC-019] PARTIAL · `wheel.title="THE RIVAL WHEEL"`, `wheel.tagline="TENTE TA CHANCE, RÉCLAME TA GLOIRE"` — not "Roue de la rivalité" · ref fr.json:602-603
+[BC-020] PARTIAL · No `scratch_card.title="Carte mystère"` key found; scratch UI uses raw labels · effort XS
+[BC-021] DONE · Mission cards translated (`onboarding.first_wheel`, `missions.empty_title`, etc.); first-day mission queue 5 missions seeded · ref 516e537
+[BC-022] PARTIAL · Leaderboard scopes localized but `Arène mondiale/Maroc/Mes rivaux` exact wording not verified · effort XS
+[BC-023] PARTIAL · `verification.label_verified="Tipster vérifié"`, `verification.tooltip_verified` shipped; "Tier Gold" not in copy · ref fr.json:1005-1008
+[BC-024] PARTIAL · `stand_visibility` block exists (fr.json:1049+) but vitrine premium 7j 500 R-Coins copy not verified · effort XS
+[BC-025] PARTIAL · Referral system shipped (D9.024 2b377df + 1d4f398); copy "+200 R-Coins chacun" wording not located in fr.json · effort XS
+[BC-026] DONE · `PushTiming` helper enforces quiet hours 23-7 + match windows (D3.010 3dd6065 + tests) — copy timing respected · ref D3.010
+[BC-027] PARTIAL · `notifications.streak_milestone*_`, `mission*complete*_`shipped; no per-achievement unlock copy bank · effort S
+[BC-028] PARTIAL · Streak freeze migration shipped (D3.008 ada5f58) but break-warning copy + freeze hint copy not in fr.json · effort XS
+[BC-029] PARTIAL ·`wallet.empty_title`via EmptyStateWidget; no specific "Empty wallet" CTA copy ("Charge tes coins") · effort XS
+[BC-030] TODO · Chat moderation copy (kick/mute/report) absent from fr.json;`report`block exists but no moderator-action strings · effort S
+[BC-031] PARTIAL · S70 Pass C re-encoded ar.json (246 leaves); FR audit for anglicisms partial (still has`LIVE`, `PRO`, `FAB`, `OTP`etc.) · effort S
+[BC-032] DONE · S70 Pass C: 0 residual mojibake markers, 322 keys preserved across ar.json · ref docs/TODO.md:52
+[BC-033] TODO · No`docs/BRAND_VOICE.md`standalone; voice principles embedded in`docs/BRAND.md:122-180` only · effort S
+[BC-034] TODO · No WC2026 themed copy bank (30+ strings) consolidated; some keys exist (matches/teams) but not branded copy bank · effort M
+[BC-035] TODO · No Easter egg copy bank (5 strings); MC-028 not started · effort XS
+
+---

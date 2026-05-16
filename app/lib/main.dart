@@ -7,6 +7,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/router/app_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/theme/app_theme.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -17,7 +18,16 @@ const _configuredSupabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 const _localSupabaseAnonKey =
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0';
 
-void main() async {
+// D5.025 - Sentry config. Configure via dart-define on release builds.
+// Empty SENTRY_DSN disables Sentry entirely (preferred for local dev to
+// avoid noise + spurious breadcrumb captures during hot reload).
+const _sentryDsn = String.fromEnvironment('SENTRY_DSN');
+const _sentryEnv = String.fromEnvironment(
+  'SENTRY_ENV',
+  defaultValue: 'development',
+);
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
@@ -41,25 +51,46 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
 
-  runApp(
-    EasyLocalization(
-      supportedLocales: const [
-        Locale('en'),
-        Locale('fr'),
-        Locale('ar'),
-      ],
-      path: 'assets/translations',
-      startLocale: const Locale('en'),
-      fallbackLocale: const Locale('en'),
-      useOnlyLangCode: true,
-      child: ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
+  Future<void> runRivala() async {
+    runApp(
+      EasyLocalization(
+        supportedLocales: const [
+          Locale('en'),
+          Locale('fr'),
+          Locale('ar'),
         ],
-        child: const RivalaApp(),
+        path: 'assets/translations',
+        startLocale: const Locale('en'),
+        fallbackLocale: const Locale('en'),
+        useOnlyLangCode: true,
+        child: ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+          ],
+          child: const RivalaApp(),
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  // D5.025 - Sentry init guarded by DSN. tracesSampleRate at 0.2
+  // (~20% of transactions captured) keeps overhead minimal while still
+  // giving us a representative perf sample.
+  if (_sentryDsn.isNotEmpty && kReleaseMode) {
+    await SentryFlutter.init(
+      (options) {
+        options
+          ..dsn = _sentryDsn
+          ..environment = _sentryEnv
+          ..tracesSampleRate = 0.2
+          ..attachScreenshot = false
+          ..sendDefaultPii = false;
+      },
+      appRunner: runRivala,
+    );
+  } else {
+    await runRivala();
+  }
 }
 
 String get _supabaseUrl {

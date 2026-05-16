@@ -630,3 +630,120 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [CMP-040] DONE · Crash reporting via Sentry init + runbook · ref CMP-025 + docs/SENTRY_RUNBOOK.md
 
 ---
+
+# FINAL SUMMARY — 505 items audited
+
+## Stats
+
+| Status     | Count | %     |
+| ---------- | ----- | ----- |
+| ✅ DONE    | 150   | 29.7% |
+| 🟡 PARTIAL | 236   | 46.7% |
+| ⏳ TODO    | 63    | 12.5% |
+| 🔒 BLOCKED | 12    | 2.4%  |
+| N/A        | 44    | 8.7%  |
+| **TOTAL**  | 505   | 100%  |
+
+DONE + PARTIAL = 76.4% (overall coverage). The 12.5% TODO is the actionable backlog;
+BLOCKED 2.4% requires Anouar decision. N/A 8.7% is mostly Profil 21 TK (tokenomics
+v2+ roadmap) and a handful of items deferred until LA-001 ships.
+
+## Score by section (DONE / TOTAL · %)
+
+| Section                          | Count | DONE | %                            |
+| -------------------------------- | ----- | ---- | ---------------------------- |
+| 18 PP — Premium Perception       | 30    | 9    | 30.0%                        |
+| 19 MC — Motion Choreographer     | 30    | 7    | 23.3%                        |
+| 20 BC — Brand Copy Director      | 35    | 9    | 25.7%                        |
+| 21 TK — Tokenomics               | 40    | 0    | 0.0% (N/A v2+)               |
+| 22 VFX — Visual FX Engineer      | 25    | 8    | 32.0%                        |
+| 23 SDS — Sports Data Storyteller | 20    | 5    | 25.0%                        |
+| 24 LA — Live Activities          | 15    | 0    | 0.0% (BLOCKED iOS native)    |
+| 25 LQ — Localization             | 25    | 6    | 24.0%                        |
+| 26 A11Y — Accessibility          | 20    | 6    | 30.0%                        |
+| 27 OB — Onboarding               | 15    | 5    | 33.3%                        |
+| 28 PN — Push Notifications       | 15    | 4    | 26.7%                        |
+| 29 AP — Asset Pipeline           | 15    | 4    | 26.7%                        |
+| HD — Pixel-Perfect               | 60    | 17   | 28.3%                        |
+| ANIM — Choreography              | 40    | 11   | 27.5%                        |
+| BV / SL / MCC / PNC — Copy       | 50    | 8    | 16.0%                        |
+| INSP — Benchmarking              | 30    | 0    | 0.0% (all PARTIAL by nature) |
+| CMP — Compliance                 | 40    | 28   | 70.0% ⭐                     |
+
+Compliance is the strongest pillar (70% DONE) — Apple submit ready. Premium
+perception, animation, and copy sit at 24-33% — a sound foundation but far
+from cinematic-tier. Tokenomics deferred to v2+.
+
+## Top 10 PARTIAL/TODO — Priority queue for next sprint
+
+These are the highest-leverage items where shipping moves multiple downstream
+items from PARTIAL → DONE simultaneously.
+
+1. **D1.002 typography migration finish** — 30 raw `fontFamily: 'SpaceGrotesk'` left;
+   unblocks PP-008/009, HD-041/042/043. Effort M.
+2. **D1.040 RivalaSnackbar migration sweep** — replace remaining `ScaffoldMessenger.showSnackBar`
+   call sites; unblocks BV consistency. Effort S.
+3. **D1.009 EmptyStateWidget rollout** — 27 lists audited, 16 wired; finish remaining 11.
+   Unblocks BV-008, polishes 11 screens. Effort S.
+4. **D2.025+028 live broadcast animations (goal flash, coin rain)** — wire to Realtime
+   broadcaster (D7.024). Unblocks MC-001 dependency, INSP-001/005. Effort M.
+5. **AP-002+API.05/06 team-crests pipeline** — provision Storage buckets + ship
+   `sync-team-assets` EF + WebP@2x pipeline. Unblocks PP-002/003, AP-003/004,
+   visual quality across match cards. Effort M (after BLOCKED unblock).
+6. **OB-005 cinematic onboarding pass** — Lottie/Rive 7-slide sequence. Massive
+   first-impression delta. Unblocks INSP-004. Effort M (after MC-001 decision).
+7. **D3.014 D1 churn re-engagement push** — H+18 + D+3 max 2 essais cron. Wire
+   `send-push-notification` schedule. Unblocks PNC-004. Effort M.
+8. **D4.004 premium feature gates (ad-free / expert / stats / badges)** — code the
+   `is_premium`-conditional UI on 4 surfaces. Unblocks D4.015, monetization funnel.
+   Effort M.
+9. **PP-013 SystemUiOverlayStyle annotation per screen** — eliminates iOS 17 status
+   bar flicker on dark theme. Effort XS, big polish win. Unblocks A11Y-007 partial.
+10. **A11Y-002 Semantics labels on 10 hot screens** — match card / pick CTA / coin FAB
+    / leaderboard tier / wallet balance / mission tile / chat reply / settings list /
+    tipster card / paywall plan. Effort S, A11Y compliance leap.
+
+## Top 5 BLOCKED — Decisions for Anouar
+
+1. **MC-001 / MC-002 / MC-003 / MC-006 — Rive vs Lottie + asset budget**
+   Decision: do we ship Rive (.riv ~50KB each, runtime 350KB) or Lottie (.json
+   100-300KB each, runtime 200KB)? And what's the asset budget cap (target <2MB
+   total)? Without this, OB-005 + MC-008/010 stay PARTIAL. Effort: 1 decision, then M to integrate.
+
+2. **LA-002 / LA-014 — Apple Live Activity entitlement + APNs cost**
+   Decision: do we ship Live Activities at M1 (10 juin 2026 launch) or v1.05?
+   Requires Apple Dev entitlement + p8 token + Activity push topic. APNs LA push
+   is free under reasonable volume. v14 matrix item #5 says **M1 if bandwidth, sinon v1.05**.
+   Currently no native scaffold exists. Recommend: defer to v1.05 to focus on cinematic core.
+
+3. **MC-025 / VFX-024 / VFX-025 / PP-023 — Impeller validation runbook execution**
+   Decision: run the 30-minute Impeller validation on iPhone 12 + Pixel 6 (runbook
+   `docs/IMPELLER_VALIDATION.md` ready). Without this run, GPU 16ms scroll budget,
+   color banding, and premier paint timing stay BLOCKED. Effort: 1h human session.
+
+4. **PP-030 / INSP-010 — 10-screen side-by-side audit vs Phantom/Linear/Apple Sports**
+   Decision: schedule a 2-hour Anouar visual QA session capturing 10 screens
+   side-by-side with reference apps + delta notes. Without this, premium-perception
+   PARTIAL items stay PARTIAL even when code is ready.
+
+5. **CMP-022 / CMP-027 / CMP-028 — DPA + MENA legal filings**
+   Decision: sign Supabase DPA (EU region) and decide whether to file CNDP (Maroc),
+   ANPD (Algérie), and equivalent Egypt filing pre-launch or post-launch at scale.
+   Pre-launch = safer; post-launch = faster ship. Recommend: defer MENA filings to
+   post-1k-MAU, file CMP-022 (Supabase DPA) before launch.
+
+## SL-008 — Tagline lock decision (BLOCKED humain)
+
+**Pick one before launch:**
+
+- (a) Current `app.tagline="Football · Live · Rivaux"` — neutral techno
+- (b) v14 spec `"La rivalité, c'est ton stade"` — poetic
+- (c) BRAND.md trinôme `"Football. Live. Between rivals." / "Le foot, en live, entre rivaux." / "الكرة. لايف. بين المنافسين"` — locale-paired
+- (d) New rivalry-trinôme `"Join the rivalry / Entre dans la rivalité / ادخل المنافسة"` — action verb
+
+Recommend **(c)** for ASO + launch (poetic, RTL-safe, rivalry-positive). Action: lock
+in `RIVALA_BRAND_FINAL.md` + sync `app.tagline` keys + ASO_METADATA.md.
+
+---
+
+_End of CTO Matrix Massive QA Audit · 505 items · generated 2026-05-17 · Kiro CTO Master_

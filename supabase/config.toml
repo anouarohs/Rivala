@@ -124,3 +124,6 @@ verify_jwt = true
 
 [functions.expire-follow-tiers]
 verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true

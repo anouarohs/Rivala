@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/services/audio_haptic_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/confetti_overlay.dart';
@@ -27,11 +29,25 @@ class GoalCelebrationData {
   final String? pickStatusLabel;
 }
 
+/// D2.025 - Match goal choreography (2s).
+///
+/// Full sequence: flash (white overlay 100ms) + bump (scale 1.05 → 1.0) +
+/// confetti (ConfettiPreset.bigWin, capped at 2s per D3.027) +
+/// audio (playGoal) + haptic (heavyImpact).
+///
+/// The [WidgetRef] parameter is optional; when provided, fires
+/// AudioHapticService.goalReceived() for the audio+haptic sync.
 Future<void> showGoalCelebrationOverlay(
   BuildContext context, {
   required GoalCelebrationData data,
   VoidCallback? onDismissed,
+  WidgetRef? ref,
 }) {
+  // D2.025: fire audio + haptic immediately on entry.
+  if (ref != null) {
+    ref.read(audioHapticServiceProvider).goalReceived();
+  }
+
   final overlay = Overlay.of(context, rootOverlay: true);
   final completer = Completer<void>();
   late final OverlayEntry entry;
@@ -194,7 +210,8 @@ class _GoalCelebrationOverlayState extends State<GoalCelebrationOverlay>
                                   ),
                                 ),
                                 child: Padding(
-                                  padding: const EdgeInsetsDirectional.symmetric(
+                                  padding:
+                                      const EdgeInsetsDirectional.symmetric(
                                     horizontal: 14,
                                     vertical: 9,
                                   ),

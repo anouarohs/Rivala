@@ -909,7 +909,9 @@
     "section_users": "Users",
     "empty_recent": "Type a search to get started",
     "no_results": "No results",
-    "no_results_subtitle": "Try a different term or keywords."
+    "no_results_subtitle": "Try a different term or keywords.",
+    "voice_tooltip": "Voice search",
+    "voice_coming_soon": "Voice search is coming soon"
   },
   "ads": {
     "watch_for_coins": "Watch to earn +{coins}",

@@ -909,7 +909,9 @@
     "section_users": "المستخدمون",
     "empty_recent": "اكتب للبحث",
     "no_results": "لا نتائج",
-    "no_results_subtitle": "جرب مصطلحاً آخر أو كلمات مفتاحية مختلفة."
+    "no_results_subtitle": "جرب مصطلحاً آخر أو كلمات مفتاحية مختلفة.",
+    "voice_tooltip": "البحث الصوتي",
+    "voice_coming_soon": "البحث الصوتي قادم قريباً"
   },
   "ads": {
     "watch_for_coins": "شاهد لتربح +{coins}",

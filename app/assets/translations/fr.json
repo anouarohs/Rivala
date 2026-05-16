@@ -909,7 +909,9 @@
     "section_users": "Utilisateurs",
     "empty_recent": "Tape une recherche pour commencer",
     "no_results": "Aucun résultat",
-    "no_results_subtitle": "Essaie un autre terme ou des mots-clés différents."
+    "no_results_subtitle": "Essaie un autre terme ou des mots-clés différents.",
+    "voice_tooltip": "Recherche vocale",
+    "voice_coming_soon": "Recherche vocale bientôt disponible"
   },
   "ads": {
     "watch_for_coins": "Regarde pour gagner +{coins}",

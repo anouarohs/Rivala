@@ -151,7 +151,27 @@ class _SearchBar extends StatelessWidget {
                 prefixIcon: const Icon(Icons.search_rounded,
                     color: AppColors.mutedForeground, size: 20),
                 suffixIcon: controller.text.isEmpty
-                    ? null
+                    ? IconButton(
+                        // D1.034: voice search teaser. Shown when input is
+                        // empty, snackbar tells user the feature is on the
+                        // roadmap. Keeps the affordance discoverable now
+                        // and primes the muscle memory for v16.
+                        icon: const Icon(
+                          Icons.mic_none_rounded,
+                          color: AppColors.mutedForeground,
+                          size: 20,
+                        ),
+                        tooltip: 'search.voice_tooltip'.tr(),
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('search.voice_coming_soon'.tr()),
+                              behavior: SnackBarBehavior.floating,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                        },
+                      )
                     : IconButton(
                         icon: const Icon(Icons.close_rounded,
                             color: AppColors.mutedForeground, size: 18),

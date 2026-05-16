@@ -150,6 +150,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 32),
           _SectionHeader(title: 'settings.section_account'.tr()),
           _SettingTile(
+            icon: Icons.download_rounded,
+            label: 'settings.export_data'.tr(),
+            subtitle: 'settings.export_data_subtitle'.tr(),
+            onTap: _onExportDataTap,
+          ),
+          _SettingTile(
             icon: Icons.delete_outline_rounded,
             label: 'settings.delete_account'.tr(),
             subtitle: 'settings.delete_account_subtitle'.tr(),
@@ -256,6 +262,55 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         context,
         'common.error_generic'.tr(),
         detail: url,
+      );
+    }
+  }
+
+  /// D8.019 - Trigger a GDPR Article 15 + 20 data export.
+  ///
+  /// 1. Confirm intent via RivalaDialog.
+  /// 2. POST to export-user-data EF.
+  /// 3. On 409 PENDING_REQUEST_EXISTS, show info snackbar pointing to status.
+  /// 4. On 200, show success snackbar with the signed URL note.
+  Future<void> _onExportDataTap() async {
+    final ok = await RivalaDialog.confirm(
+      context,
+      title: 'settings.export_data_confirm_title'.tr(),
+      message: 'settings.export_data_confirm_message'.tr(),
+      confirmLabel: 'settings.export_data_confirm_cta'.tr(),
+      cancelLabel: 'common.cancel'.tr(),
+    );
+    if (ok != true) return;
+    if (!mounted) return;
+
+    final supabase = ref.read(supabaseClientProvider);
+    try {
+      final response = await supabase.functions.invoke(
+        'export-user-data',
+        method: HttpMethod.post,
+      );
+      if (response.status == 409) {
+        if (!mounted) return;
+        RivalaSnackbar.info(
+          context,
+          'settings.export_data_pending'.tr(),
+        );
+        return;
+      }
+      if (response.status >= 400) {
+        throw Exception('EF returned ${response.status}: ${response.data}');
+      }
+      if (!mounted) return;
+      RivalaSnackbar.success(
+        context,
+        'settings.export_data_success'.tr(),
+      );
+    } on Object catch (e) {
+      if (!mounted) return;
+      RivalaSnackbar.error(
+        context,
+        'settings.export_data_error'.tr(),
+        detail: e.toString(),
       );
     }
   }

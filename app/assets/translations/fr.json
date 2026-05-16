@@ -67,6 +67,14 @@
     "delete_account_confirm_cta": "Supprimer",
     "delete_account_success": "Compte supprime. A bientot peut-etre.",
     "delete_account_error": "Suppression echouee. Reessaie ou contacte le support.",
+    "export_data": "Exporter mes donnees",
+    "export_data_subtitle": "Telecharge un JSON complet de tes donnees (RGPD)",
+    "export_data_confirm_title": "Exporter mes donnees ?",
+    "export_data_confirm_message": "Tu recevras un lien de telechargement valable 24h. Le fichier contient ton profil, tes predictions, follows, badges et historique.",
+    "export_data_confirm_cta": "Demander",
+    "export_data_success": "Export pret. Verifie ton compte.",
+    "export_data_pending": "Une demande est deja en cours. Patiente quelques minutes.",
+    "export_data_error": "Export echoue. Reessaie plus tard.",
     "available_next_update": "Disponible dans la prochaine mise a jour"
   },
   "responsible_play": {

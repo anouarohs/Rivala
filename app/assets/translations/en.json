@@ -67,6 +67,14 @@
     "delete_account_confirm_cta": "Delete",
     "delete_account_success": "Account deleted. See you maybe.",
     "delete_account_error": "Deletion failed. Try again or contact support.",
+    "export_data": "Export my data",
+    "export_data_subtitle": "Download a full JSON of your data (GDPR)",
+    "export_data_confirm_title": "Export my data?",
+    "export_data_confirm_message": "You will receive a download link valid for 24 hours. The file contains your profile, predictions, follows, badges, and history.",
+    "export_data_confirm_cta": "Request",
+    "export_data_success": "Export ready. Check your account.",
+    "export_data_pending": "A request is already in progress. Wait a few minutes.",
+    "export_data_error": "Export failed. Try again later.",
     "available_next_update": "Available in next update"
   },
   "responsible_play": {

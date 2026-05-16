@@ -67,6 +67,14 @@
     "delete_account_confirm_cta": "حذف",
     "delete_account_success": "تم حذف الحساب. ربما نراك قريبًا.",
     "delete_account_error": "فشل الحذف. حاول مجددًا أو تواصل مع الدعم.",
+    "export_data": "تصدير بياناتي",
+    "export_data_subtitle": "تنزيل نسخة JSON كاملة من بياناتك (GDPR)",
+    "export_data_confirm_title": "تصدير بياناتي؟",
+    "export_data_confirm_message": "ستتلقى رابط تنزيل صالحًا لمدة 24 ساعة. يحتوي الملف على ملفك الشخصي وتوقعاتك ومتابعاتك وشاراتك وسجلك.",
+    "export_data_confirm_cta": "طلب",
+    "export_data_success": "التصدير جاهز. تحقق من حسابك.",
+    "export_data_pending": "هناك طلب قيد التنفيذ. انتظر بضع دقائق.",
+    "export_data_error": "فشل التصدير. حاول لاحقًا.",
     "available_next_update": "متاح في التحديث القادم"
   },
   "responsible_play": {

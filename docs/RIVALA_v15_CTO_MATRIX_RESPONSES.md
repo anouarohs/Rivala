@@ -192,3 +192,28 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [VFX-025] BLOCKED · Color banding test on dark gradients not run; needs DevTools timeline + display capture on real device · BLOCKED humain
 
 ---
+
+## PROFIL 23 — Sports Data Storyteller
+
+[SDS-001] DONE · `MatchH2HWidget` ships H2H comparison bars (wins/avg goals) + last-5 history bubbles via `matchH2HProvider` · ref match_h2h_widget.dart + matches_repository.dart:14
+[SDS-002] DONE · `IaAnalystCard` ships win probability `${(win_probability_home * 100)}%` from `ia_service` · ref ia_analyst_card.dart:62
+[SDS-003] DONE · `PredictionVizRail` ships 3-bar community split (Home/Draw/Away) + MY PICK overlay pill — social proof viz · ref prediction_viz_rail.dart:15
+[SDS-004] DONE · `ArenaStatsViz` ships possession + shots viz used in match detail · ref arena_stats_viz.dart
+[SDS-005] DONE · `MatchTimelineWidget` ships event timeline (goals/cards/subs) · ref match_timeline_widget.dart
+[SDS-006] PARTIAL · `TipsterStatCard` ships shareable 9:16 PNG via RepaintBoundary→ui.Image; sparkline of ROI 30d not yet drawn inline · ref S76.7.1 tipster_stat_card.dart
+[SDS-007] TODO · No per-tipster ROI sparkline trendline component · effort M, post-launch v1.1
+[SDS-008] TODO · No team form `WWLDW` chip beyond H2H last 5 generic bubble · effort S
+[SDS-009] TODO · No xG (expected goals) data ingest from API-Football; ApiFootballClient (371d8ec) caches fixtures only · effort L, depends API budget
+[SDS-010] TODO · No live momentum gauge (per-minute pressure) widget · effort L, post-launch v1.1
+[SDS-011] PARTIAL · IA Analyst card ships momentum string (`home/away/balanced`) but no animated gauge · ref ia_service.dart:78
+[SDS-012] TODO · No country-war heatmap viz; data shipped (country_war_entry model) but no narrative widget · effort M
+[SDS-013] TODO · No tipster ELO/rating drift chart; tipster XP/level shipped but no time-series viz · effort M
+[SDS-014] TODO · No leaderboard delta arrow (rank up/down vs yesterday); leaderboard ships flat positions · effort S
+[SDS-015] TODO · No "win-streak heat map" calendar viz · effort M, post-launch v1.1
+[SDS-016] TODO · No match preview hero infographic (form, H2H, key absences) consolidated card · effort M
+[SDS-017] TODO · No post-match "story" recap card auto-generated · effort L, post-launch v1.1
+[SDS-018] TODO · No shareable social cards beyond TipsterStatCard (no match-result, no streak, no badge) · effort M
+[SDS-019] TODO · No data-driven push narratives ("Top 1% picker on this match") · effort L, depends D3.042 cohort infra
+[SDS-020] TODO · No editorial digest screen (weekly recap with picks/winners/losers) · effort L, post-launch v1.1
+
+---

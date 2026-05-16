@@ -27,11 +27,14 @@
 | D1.024 | ✅ DONE | `386e1e8`            | S      |
 | D1.025 | ✅ DONE | `1b22905`            | S      |
 | D1.027 | ✅ DONE | `3c93185`            | XS     |
+| D1.029 | ✅ DONE | `53a8e61`            | XS     |
 | D1.030 | ✅ DONE | `6d37613`            | S      |
+| D1.038 | ✅ DONE | `addea04`            | XS     |
+| D1.040 | ✅ DONE | `f810a5a`            | S      |
 | D2.014 | ✅ DONE | _empty audio bundle_ | XS     |
 | D2.015 | ✅ DONE | `2e857df`            | S      |
 
-**14 points livrés sur 250 reçus (D1-D5).** Tous les autres P0/P1 sont auditables et trackés ci-dessous.
+**17 points livrés sur 250 reçus (D1-D5).** Tous les autres P0/P1 sont auditables et trackés ci-dessous.
 
 ---
 
@@ -90,7 +93,7 @@
 - **D1.026** [P1/M] Bottom nav 4-5 onglets RTL-safe.
 - **D1.027** ✅ DONE (`3c93185`) — Tab bar haptic on switch (selectionClick, only on actual change).
 - **D1.028** [P1/M] Match card density — testé 320pt width.
-- **D1.029** [P2/S] Star tipster badges — 16pt min cards / 24pt profile.
+- **D1.029** ✅ DONE (`53a8e61`) — Named size constants on VerificationBadge: sizeInline/Card/Row/Profile (12/16/20/24).
 - **D1.030** ✅ DONE (`6d37613`) — Coin balance always visible (resolved provider with cache fallback).
 
 ### Formatting & i18n
@@ -102,9 +105,9 @@
 - **D1.035** [P1/M] Pull-to-refresh teal partout.
 - **D1.036** [P2/S] Swipe gestures (Slidable iOS-style).
 - **D1.037** [P1/M] Profile screen hierarchy.
-- **D1.038** [P2/S] Avatar default fallback teal/navy gradient.
+- **D1.038** ✅ DONE (`addea04`) — Avatar default fallback teal/navy gradient (RivalaAvatar.\_buildPlaceholder).
 - **D1.039** [P2/M] Tipster stand UI premium.
-- **D1.040** [P2/S] Toast/Snackbar custom glass.
+- **D1.040** ✅ DONE (`f810a5a`) — RivalaSnackbar custom glass (info/success/warning/error). Migration of existing call sites pending.
 
 ### Modals & Polish
 

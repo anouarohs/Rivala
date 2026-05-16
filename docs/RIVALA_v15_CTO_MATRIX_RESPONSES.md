@@ -237,3 +237,33 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [LA-015] N/A · Performance budget (LA update <100ms) deferred until LA-001 lands; no measurement infra needed pre-implementation
 
 ---
+
+## PROFIL 25 — Localization Quality (25)
+
+[LQ-001] DONE · 948 keys parity verified across `fr.json`/`en.json`/`ar.json` (Select-String count identical) · ref translations_parity_test.dart
+[LQ-002] DONE · `easy_localization` v3.x wired in `main.dart`; supportedLocales = `en/fr/ar`; fallbackLocale=`en` · ref main.dart EasyLocalization initialization
+[LQ-003] PARTIAL · Arabic IBM Plex Sans Arabic fallback chain (`.SF Arabic→Geeza Pro→Noto Naskh`) shipped (`44b129a`); .ttf NOT bundled (system fonts) · ref D1.003 BrandTypography.\_arabicFallback
+[LQ-004] DONE · S70 Pass C re-encoded `ar.json` UTF-8 (322 keys); 0 mojibake `Ø`/`Ã`/`Ù` markers verified · ref docs/TODO.md S70 Pass C completion
+[LQ-005] PARTIAL · `EdgeInsetsDirectional` sweep landed (commit 56fe7e7); 10-screen AR device walkthrough not recorded · ref D1.004 PARTIAL
+[LQ-006] DONE · `Directionality` automatic from `easy_localization` locale; AR triggers RTL globally via Flutter framework · ref easy_localization framework default
+[LQ-007] PARTIAL · `TimeFormat` helpers locale-aware (D1.032 `149cc7a`) for fr/en/ar; relative time tested in `tipster_xp_level_test`-adjacent tests · ref D1.032
+[LQ-008] DONE · `NumberFormatRivala.compactCoins/thousands/currency` (D1.031 `b682929`) — uses `intl` LocaleName injection · ref D1.031
+[LQ-009] PARTIAL · French copy review — anglicisms still present: `LIVE`, `PRO`, `FAB`, `OTP`, `MISSIONS`. No formal lint, drift acceptable for techno-football · effort S
+[LQ-010] PARTIAL · Arabic copy review — keys re-encoded but tone audit by AR-native speaker not yet performed · BLOCKED humain (native AR review)
+[LQ-011] PARTIAL · English copy uses US-English defaults (`color`, not `colour`); no UK locale split shipped (intentional) · effort N/A
+[LQ-012] DONE · No locale-conditional images (logos/CTAs are language-agnostic glyphs); `tr()` keys cover all string surfaces · audit OK
+[LQ-013] PARTIAL · Plural forms used in `streak_milestone`/`tipster.followers`-style keys, but full plural audit (zero/one/two/few/many/other Arabic forms) incomplete · effort S
+[LQ-014] PARTIAL · `LocaleSwitcher` placed at top of Settings → App section (D1.048); no locale picker on welcome/splash · ref D1.048
+[LQ-015] DONE · No hard-coded user-facing strings outside `tr()` in audited screens; tests guard against regression · ref translations_parity_test.dart
+[LQ-016] PARTIAL · Currency localization MAD/DZD/EGP described in pricing matrix but `iap_catalog.dart` ships EUR/USD only · ref D4.028 + docs/PRICING_MATRIX.md
+[LQ-017] DONE · `pubspec.yaml` declares `easy_localization` + `intl`; `assets/translations` registered · ref pubspec.yaml:88-92
+[LQ-018] PARTIAL · ASO listings translated (FR=full, EN=full, AR=full at docs/ASO_METADATA.md); MENA dialect (Maghrebi vs Levantine) not differentiated · effort S
+[LQ-019] TODO · No `flutter intl` codegen pipeline; `tr()` keys are JSON-driven, no dart classes · effort L (alternative is fine)
+[LQ-020] TODO · No screenshot string-extract for App Store / Play Store automated; ASO copy lives in markdown only · effort M, post-launch
+[LQ-021] PARTIAL · Quiet-hours respect locale time zone via `DateTime.now().toLocal()` in PushTiming; no per-user TZ override · ref D3.010
+[LQ-022] PARTIAL · Onboarding language picker exists (`onboarding_language_screen.dart`) but doesn't show native locale name (`English`/`Français`/`العربية`) — uses key labels · ref onboarding_language_screen.dart
+[LQ-023] PARTIAL · Edge Function error responses translated client-side via `errorCodeResponse` map; some EFs return raw English error keys · ref docs/TODO.md S70 Pass B
+[LQ-024] TODO · No bidi marker injection (LRM/RLM) for embedded Latin glyphs in Arabic strings; minor visual issue when mixing FC Barcelona + AR text · effort S
+[LQ-025] PARTIAL · Translation drift CI guard via `translations_parity_test.dart` (key count + structure); no automated copy-quality lint (no missing-context heuristic) · ref test/translations_parity_test.dart
+
+---

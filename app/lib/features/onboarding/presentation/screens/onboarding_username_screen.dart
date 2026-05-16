@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/constants/app_constants.dart';
+import 'package:rivala/core/constants/legal_versions.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_repository.dart';
 import 'package:rivala/features/onboarding/presentation/providers/onboarding_state.dart';
 import 'package:rivala/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 final _usernameCheckProvider =
     StateProvider<_UsernameCheckState>((_) => const _UsernameCheckState());
@@ -46,6 +49,8 @@ class _OnboardingUsernameScreenState
 
   bool _isSubmitting = false;
   String? _submitError;
+  // D8.016 - explicit, NON-pre-checked consent flag.
+  bool _consentAccepted = false;
 
   @override
   void initState() {
@@ -138,6 +143,20 @@ class _OnboardingUsernameScreenState
             favoriteLeagueId: onboarding.favoriteLeagueId,
           );
 
+      // D8.016 - persist EULA acceptance after profile creation. Failure
+      // is logged but does not block the flow; a missing row is detected
+      // at next login by the version-diff check (D8.032 next commit).
+      try {
+        await ref.read(supabaseClientProvider).from('eula_acceptances').upsert({
+          'user_id': user.id,
+          'privacy_version': LegalVersions.privacy,
+          'terms_version': LegalVersions.terms,
+          'accepted_at': DateTime.now().toUtc().toIso8601String(),
+        });
+      } on Object catch (e) {
+        debugPrint('[onboarding] eula upsert failed: $e');
+      }
+
       if (!mounted) {
         return;
       }
@@ -157,6 +176,7 @@ class _OnboardingUsernameScreenState
     final usernameState = ref.watch(_usernameCheckProvider);
     final usernameValue = _usernameController.text.trim();
     final isFormReady = !_isSubmitting &&
+        _consentAccepted &&
         (usernameState.isAvailable ?? false) &&
         usernameValue.length >= AppConstants.minUsernameLength;
 
@@ -342,6 +362,20 @@ class _OnboardingUsernameScreenState
                 fontFamily: 'Inter',
               ),
             ),
+            const SizedBox(height: 24),
+            // D8.016 - mandatory NON-pre-checked consent checkbox.
+            _ConsentRow(
+              accepted: _consentAccepted,
+              onChanged: (v) => setState(() => _consentAccepted = v ?? false),
+              onTapPrivacy: () => launchUrl(
+                Uri.parse(LegalVersions.privacyUrl),
+                mode: LaunchMode.externalApplication,
+              ),
+              onTapTerms: () => launchUrl(
+                Uri.parse(LegalVersions.termsUrl),
+                mode: LaunchMode.externalApplication,
+              ),
+            ),
             if (_submitError != null) ...[
               const SizedBox(height: 16),
               Container(
@@ -457,3 +491,95 @@ class _UsernameStatusText extends StatelessWidget {
   }
 }
 
+/// D8.016 - Consent checkbox row with inline tappable Privacy + Terms
+/// links. The checkbox is rendered NON-pre-checked at first paint and
+/// the parent gates the submit button on [accepted].
+class _ConsentRow extends StatelessWidget {
+  const _ConsentRow({
+    required this.accepted,
+    required this.onChanged,
+    required this.onTapPrivacy,
+    required this.onTapTerms,
+  });
+
+  final bool accepted;
+  final ValueChanged<bool?> onChanged;
+  final VoidCallback onTapPrivacy;
+  final VoidCallback onTapTerms;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = const TextStyle(
+      color: AppColors.foreground,
+      fontSize: 13,
+      fontFamily: 'Inter',
+      height: 1.5,
+    );
+    final link = TextStyle(
+      color: AppColors.primary,
+      fontSize: 13,
+      fontFamily: 'Inter',
+      height: 1.5,
+      fontWeight: FontWeight.w700,
+      decoration: TextDecoration.underline,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: Checkbox(
+              value: accepted,
+              onChanged: onChanged,
+              activeColor: AppColors.primary,
+              checkColor: AppColors.background,
+              side: const BorderSide(
+                color: AppColors.mutedForeground,
+                width: 1.5,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(6),
+              ),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: RichText(
+              text: TextSpan(
+                style: base,
+                children: [
+                  TextSpan(text: 'onboarding.consent.prefix'.tr()),
+                  TextSpan(
+                    text: 'onboarding.consent.privacy'.tr(),
+                    style: link,
+                    recognizer: _Tap(onTapPrivacy),
+                  ),
+                  TextSpan(text: 'onboarding.consent.and'.tr()),
+                  TextSpan(
+                    text: 'onboarding.consent.terms'.tr(),
+                    style: link,
+                    recognizer: _Tap(onTapTerms),
+                  ),
+                  TextSpan(text: 'onboarding.consent.suffix'.tr()),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Tap extends TapGestureRecognizer {
+  _Tap(VoidCallback handler) {
+    onTap = handler;
+  }
+}

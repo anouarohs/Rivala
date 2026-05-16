@@ -190,6 +190,13 @@
       "hint": "Optional name shown on your profile card",
       "subtitle": "Leave this empty if you want Rivala to use your username everywhere."
     },
+    "consent": {
+      "prefix": "I am 18 or older and I accept the ",
+      "privacy": "Privacy Policy",
+      "and": " and the ",
+      "terms": "Terms of Service",
+      "suffix": "."
+    },
     "create_account": "ENTER THE ARENA",
     "welcome_title": "Welcome to the Arena, {0}!",
     "welcome_subtitle": "Your football prediction journey starts now. Make your first pick and prove your instinct.",

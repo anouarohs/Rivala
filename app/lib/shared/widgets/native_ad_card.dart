@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class NativeAdCard extends StatefulWidget {
@@ -73,11 +74,10 @@ class _NativeAdCardState extends State<NativeAdCard> {
                             widget.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.foreground,
-                              fontFamily: 'SpaceGrotesk',
-                              fontWeight: FontWeight.w600,
+                            style: BrandTypography.display(
                               fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.foreground,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -85,10 +85,9 @@ class _NativeAdCardState extends State<NativeAdCard> {
                             widget.description,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.mutedForeground,
+                            style: BrandTypography.body(
                               fontSize: 12,
-                              fontFamily: 'Inter',
+                              color: AppColors.mutedForeground,
                             ),
                           ),
                         ],
@@ -109,11 +108,9 @@ class _NativeAdCardState extends State<NativeAdCard> {
                       ),
                       child: Text(
                         widget.ctaLabel.toUpperCase(),
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontFamily: 'SpaceGrotesk',
-                          fontWeight: FontWeight.w700,
+                        style: BrandTypography.display(
                           fontSize: 12,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -124,12 +121,10 @@ class _NativeAdCardState extends State<NativeAdCard> {
                   right: 0,
                   child: Text(
                     widget.badgeLabel,
-                    style: TextStyle(
-                      color: AppColors.mutedForeground.withValues(alpha: 0.7),
+                    style: BrandTypography.body(
                       fontSize: 8,
                       fontWeight: FontWeight.w700,
-                      fontFamily: 'Inter',
-                      letterSpacing: 0.5,
+                      color: AppColors.mutedForeground.withValues(alpha: 0.7),
                     ),
                   ),
                 ),
@@ -176,11 +171,10 @@ class _PartnerAvatar extends StatelessWidget {
               errorWidget: (_, __, ___) => Center(
                 child: Text(
                   initial,
-                  style: const TextStyle(
-                    color: AppColors.foreground,
-                    fontFamily: 'JetBrainsMono',
-                    fontWeight: FontWeight.w700,
+                  style: BrandTypography.mono(
                     fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.foreground,
                   ),
                 ),
               ),
@@ -188,15 +182,13 @@ class _PartnerAvatar extends StatelessWidget {
           : Center(
               child: Text(
                 initial,
-                style: const TextStyle(
-                  color: AppColors.foreground,
-                  fontFamily: 'JetBrainsMono',
-                  fontWeight: FontWeight.w700,
+                style: BrandTypography.mono(
                   fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.foreground,
                 ),
               ),
             ),
     );
   }
 }
-

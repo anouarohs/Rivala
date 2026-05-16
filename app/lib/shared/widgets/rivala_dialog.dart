@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_glass.dart';
 
 /// D1.042 - Unified modal dialog.
@@ -62,19 +63,13 @@ class RivalaDialog {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontFamily: 'SpaceGrotesk',
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppColors.foreground,
-            ),
+            style: BrandTypography.display(fontSize: 18),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             message,
-            style: const TextStyle(
-              fontFamily: 'Inter',
+            style: BrandTypography.body(
               fontSize: 14,
               color: AppColors.mutedForeground,
               height: 1.4,
@@ -100,10 +95,7 @@ class RivalaDialog {
                   ),
                   child: Text(
                     cancelLabel,
-                    style: const TextStyle(
-                      fontFamily: 'SpaceGrotesk',
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: BrandTypography.display(),
                   ),
                 ),
               ),
@@ -122,9 +114,7 @@ class RivalaDialog {
                   ),
                   child: Text(
                     confirmLabel,
-                    style: const TextStyle(
-                      fontFamily: 'SpaceGrotesk',
-                      fontWeight: FontWeight.w700,
+                    style: BrandTypography.display(
                       letterSpacing: 0.5,
                     ),
                   ),

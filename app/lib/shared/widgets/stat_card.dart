@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 class StatCard extends StatelessWidget {
@@ -43,12 +44,10 @@ class StatCard extends StatelessWidget {
             children: [
               Text(
                 label.toUpperCase(),
-                style: const TextStyle(
-                  fontFamily: 'Inter',
+                style: BrandTypography.body(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: AppColors.mutedForeground,
-                  letterSpacing: 1.5,
                 ),
               ),
               if (icon != null)
@@ -63,12 +62,10 @@ class StatCard extends StatelessWidget {
               builder: (context, val, child) {
                 return Text(
                   valueParts.format(val),
-                  style: TextStyle(
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 36,
                     fontWeight: FontWeight.w700,
                     color: color,
-                    height: 1,
                   ),
                 );
               },
@@ -76,21 +73,19 @@ class StatCard extends StatelessWidget {
           else
             Text(
               value,
-              style: TextStyle(
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 36,
                 fontWeight: FontWeight.w700,
                 color: color,
-                height: 1,
               ),
             ),
           if (subLabel != null) ...[
             const SizedBox(height: 8),
             Text(
               subLabel!,
-              style: const TextStyle(
-                fontFamily: 'Inter',
+              style: BrandTypography.body(
                 fontSize: 12,
+                fontWeight: FontWeight.w500,
                 color: AppColors.mutedForeground,
               ),
             ),
@@ -108,12 +103,10 @@ class StatCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   trend!,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
+                  style: BrandTypography.body(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: trendColor,
-                    letterSpacing: 0.4,
                   ),
                 ),
               ],
@@ -202,4 +195,3 @@ class _StatValueParts {
     return '$prefix$sign$number$suffix';
   }
 }
-

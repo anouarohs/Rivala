@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/constants/legal_versions.dart';
 import 'package:rivala/core/services/eula_check.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_dialog.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -63,21 +64,15 @@ class _EulaReacceptanceListenerState
           Text(
             'eula.reaccept_title'.tr(),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.foreground,
-              fontFamily: 'SpaceGrotesk',
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
+            style: BrandTypography.display(fontSize: 18),
           ),
           const SizedBox(height: 12),
           Text(
             'eula.reaccept_message'.tr(),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
-              fontFamily: 'Inter',
+            style: BrandTypography.body(
               fontSize: 14,
+              color: AppColors.mutedForeground,
               height: 1.4,
             ),
           ),
@@ -118,10 +113,7 @@ class _EulaReacceptanceListenerState
             ),
             child: Text(
               'eula.accept_cta'.tr(),
-              style: const TextStyle(
-                fontFamily: 'SpaceGrotesk',
-                fontWeight: FontWeight.w700,
-              ),
+              style: BrandTypography.display(),
             ),
           ),
         ],

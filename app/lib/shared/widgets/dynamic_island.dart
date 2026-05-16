@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// S75.v11 — Dynamic Island (iOS 26 morphing notch).
 ///
@@ -87,8 +88,7 @@ class DynamicIsland extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               'LIVE',
-              style: TextStyle(
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 9,
                 fontWeight: FontWeight.bold,
                 color: AppColors.loss,
@@ -98,8 +98,7 @@ class DynamicIsland extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               '${data!.homeTeam ?? ''} ${data!.homeScore ?? 0}-${data!.awayScore ?? 0} ${data!.awayTeam ?? ''}',
-              style: const TextStyle(
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -109,8 +108,7 @@ class DynamicIsland extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               "${data!.minute ?? 0}'",
-              style: const TextStyle(
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 10,
                 color: AppColors.mutedForeground,
               ),
@@ -127,8 +125,7 @@ class DynamicIsland extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               '+1 STREAK',
-              style: TextStyle(
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: AppColors.warning,
@@ -137,8 +134,7 @@ class DynamicIsland extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               '· ${data?.streakDays ?? 0}',
-              style: const TextStyle(
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -175,8 +171,7 @@ class DynamicIsland extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               '+${data?.coinAmount ?? 0}',
-              style: TextStyle(
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: AppColors.warning,

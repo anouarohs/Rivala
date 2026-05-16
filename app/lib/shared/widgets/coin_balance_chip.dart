@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/number_format.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
 
 class CoinBalanceChip extends ConsumerWidget {
@@ -43,11 +44,10 @@ class CoinBalanceChip extends ConsumerWidget {
                   builder: (context, animatedBalance, _) {
                     return Text(
                       NumberFormatRivala.compactCoins(animatedBalance),
-                      style: const TextStyle(
-                        color: AppColors.warning,
-                        fontWeight: FontWeight.w700,
+                      style: BrandTypography.mono(
                         fontSize: 13,
-                        fontFamily: 'JetBrainsMono',
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.warning,
                       ),
                     );
                   },

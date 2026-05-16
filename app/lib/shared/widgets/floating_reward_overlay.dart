@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 enum RewardType { coins, xp }
 
@@ -50,7 +51,8 @@ class _FloatingRewardWidget extends StatefulWidget {
   State<_FloatingRewardWidget> createState() => _FloatingRewardWidgetState();
 }
 
-class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with SingleTickerProviderStateMixin {
+class _FloatingRewardWidgetState extends State<_FloatingRewardWidget>
+    with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
@@ -62,11 +64,14 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with Singl
     final size = MediaQuery.of(context).size;
     final startPos = widget.origin ?? Offset(size.width / 2, size.height * 0.7);
 
-    final color = widget.type == RewardType.coins ? AppColors.warning : AppColors.primary;
+    final color =
+        widget.type == RewardType.coins ? AppColors.warning : AppColors.primary;
     final icon = widget.type == RewardType.coins ? '💰' : '⭐';
     final label = widget.type == RewardType.coins
-        ? 'reward.coins_earned'.tr(namedArgs: {'amount': widget.amount.toString()})
-        : 'reward.xp_earned'.tr(namedArgs: {'amount': widget.amount.toString()});
+        ? 'reward.coins_earned'
+            .tr(namedArgs: {'amount': widget.amount.toString()})
+        : 'reward.xp_earned'
+            .tr(namedArgs: {'amount': widget.amount.toString()});
 
     return Positioned(
       left: startPos.dx - 100,
@@ -81,7 +86,8 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with Singl
               decoration: BoxDecoration(
                 color: AppColors.background.withValues(alpha: 0.9),
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: color.withValues(alpha: 0.5), width: 1.5),
+                border:
+                    Border.all(color: color.withValues(alpha: 0.5), width: 1.5),
                 boxShadow: [
                   BoxShadow(
                     color: color.withValues(alpha: 0.2),
@@ -97,8 +103,7 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with Singl
                   const SizedBox(width: 8),
                   Text(
                     label,
-                    style: TextStyle(
-                      fontFamily: 'JetBrainsMono',
+                    style: BrandTypography.mono(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       color: color,
@@ -116,11 +121,11 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget> with Singl
                 begin: Offset.zero,
                 end: const Offset(1, 1),
               )
-              .moveY(begin: 0, end: -80, duration: 800.ms, curve: Curves.easeOut)
+              .moveY(
+                  begin: 0, end: -80, duration: 800.ms, curve: Curves.easeOut)
               .fadeOut(delay: 500.ms, duration: 300.ms),
         ),
       ),
     );
   }
 }
-

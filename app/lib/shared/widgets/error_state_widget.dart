@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// D1.010 — Brand error state.
 ///
@@ -129,19 +130,13 @@ class ErrorStateWidget extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'SpaceGrotesk',
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.foreground,
-              ),
+              style: BrandTypography.display(fontSize: 18),
             ),
             const SizedBox(height: 8),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
+              style: BrandTypography.body(
                 fontSize: 14,
                 color: AppColors.mutedForeground,
                 height: 1.4,
@@ -161,8 +156,7 @@ class ErrorStateWidget extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 11,
                     color: AppColors.mutedForeground,
                   ),
@@ -186,9 +180,7 @@ class ErrorStateWidget extends StatelessWidget {
                 onPressed: onCta,
                 child: Text(
                   ctaLabel!,
-                  style: const TextStyle(
-                    fontFamily: 'SpaceGrotesk',
-                    fontWeight: FontWeight.w700,
+                  style: BrandTypography.display(
                     letterSpacing: 1,
                   ),
                 ),

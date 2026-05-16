@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/services/notification_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Shown above the home content when notification authorization is
 /// `denied` or `provisional` (iOS quiet-mode). App Review encourages
@@ -39,8 +40,7 @@ class NotificationPermissionBanner extends ConsumerWidget {
     }
 
     final isProvisional = status == AuthorizationStatus.provisional;
-    final color =
-        isProvisional ? AppColors.warning : AppColors.loss;
+    final color = isProvisional ? AppColors.warning : AppColors.loss;
     final titleKey = isProvisional
         ? 'notifications.banner.provisional_title'
         : 'notifications.banner.denied_title';
@@ -54,8 +54,7 @@ class NotificationPermissionBanner extends ConsumerWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          margin:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.08),
@@ -78,22 +77,19 @@ class NotificationPermissionBanner extends ConsumerWidget {
                   children: [
                     Text(
                       titleKey.tr(),
-                      style: TextStyle(
-                        color: color,
+                      style: BrandTypography.body(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                        fontFamily: 'Inter',
-                        letterSpacing: 0.4,
+                        color: color,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       bodyKey.tr(),
-                      style: const TextStyle(
-                        color: AppColors.foreground,
+                      style: BrandTypography.body(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        fontFamily: 'Inter',
+                        color: AppColors.foreground,
                         height: 1.35,
                       ),
                     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class EmptyStateWidget extends StatelessWidget {
   const EmptyStateWidget({
@@ -35,19 +36,13 @@ class EmptyStateWidget extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'SpaceGrotesk',
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.foreground,
-              ),
+              style: BrandTypography.display(fontSize: 18),
             ),
             const SizedBox(height: 8),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Inter',
+              style: BrandTypography.body(
                 fontSize: 14,
                 color: AppColors.mutedForeground,
               ),
@@ -65,9 +60,7 @@ class EmptyStateWidget extends StatelessWidget {
                 onPressed: onCta,
                 child: Text(
                   ctaLabel!,
-                  style: const TextStyle(
-                    fontFamily: 'SpaceGrotesk',
-                    fontWeight: FontWeight.w700,
+                  style: BrandTypography.display(
                     letterSpacing: 1,
                   ),
                 ),
@@ -79,4 +72,3 @@ class EmptyStateWidget extends StatelessWidget {
     ).animate().fadeIn(duration: 500.ms);
   }
 }
-

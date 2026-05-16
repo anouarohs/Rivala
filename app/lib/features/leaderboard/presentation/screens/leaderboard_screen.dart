@@ -217,6 +217,8 @@ class _LeaderboardList extends ConsumerWidget {
       loading: () => ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
         itemCount: 7,
+        itemExtent:
+            84, // D2.006: fixed height (72 + 12 margin) skips per-child layout
         itemBuilder: (context, index) => Container(
           margin: const EdgeInsets.only(bottom: 12),
           height: 72,

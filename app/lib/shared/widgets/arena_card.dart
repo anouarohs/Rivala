@@ -74,34 +74,70 @@ class ArenaCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: AppColors.surface2.withValues(alpha: bgOpacity),
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: effectiveBorder,
-              width: borderWidth,
+        child: Stack(
+          children: [
+            Container(
+              padding: padding,
+              decoration: BoxDecoration(
+                color: AppColors.surface2.withValues(alpha: bgOpacity),
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(
+                  color: effectiveBorder,
+                  width: borderWidth,
+                ),
+                // Liquid glass effect — multi-stop gradient simulating
+                // light refraction through frosted glass (v1/v2 aesthetic).
+                // Subtle enough to not distract, premium enough to feel iOS 26.
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(
+                        alpha: level == ArenaCardLevel.heavy ? 0.06 : 0.04),
+                    Colors.white.withValues(alpha: 0.02),
+                    Colors.transparent,
+                    Colors.transparent,
+                    AppColors.primary.withValues(
+                        alpha: level == ArenaCardLevel.heavy ? 0.03 : 0.01),
+                  ],
+                  stops: const [0.0, 0.15, 0.4, 0.8, 1.0],
+                ),
+              ),
+              child: child,
             ),
-            // Liquid glass effect — multi-stop gradient simulating
-            // light refraction through frosted glass (v1/v2 aesthetic).
-            // Subtle enough to not distract, premium enough to feel iOS 26.
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(
-                    alpha: level == ArenaCardLevel.heavy ? 0.06 : 0.04),
-                Colors.white.withValues(alpha: 0.02),
-                Colors.transparent,
-                Colors.transparent,
-                AppColors.primary.withValues(
-                    alpha: level == ArenaCardLevel.heavy ? 0.03 : 0.01),
-              ],
-              stops: const [0.0, 0.15, 0.4, 0.8, 1.0],
+            // D1.014 — Specular top-edge highlight. A soft diagonal
+            // streak that catches the eye like a real glass card under
+            // overhead light. Pure decoration  IgnorePointer + 16px
+            // tall  no layout cost beyond the additional Stack child.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 16,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(radius),
+                      topRight: Radius.circular(radius),
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: <Color>[
+                        Colors.white.withValues(
+                          alpha: level == ArenaCardLevel.heavy ? 0.16 : 0.10,
+                        ),
+                        Colors.white.withValues(alpha: 0.04),
+                        Colors.transparent,
+                      ],
+                      stops: const <double>[0.0, 0.45, 1.0],
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
-          child: child,
+          ],
         ),
       ),
     );

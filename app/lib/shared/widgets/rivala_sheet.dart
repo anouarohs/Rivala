@@ -49,7 +49,7 @@ class RivalaSheet {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _GrabHandle(),
+                const _GrabHandle(),
                 const SizedBox(height: 16),
                 Flexible(child: builder(ctx)),
               ],
@@ -62,6 +62,8 @@ class RivalaSheet {
 }
 
 class _GrabHandle extends StatelessWidget {
+  const _GrabHandle();
+
   @override
   Widget build(BuildContext context) {
     return Container(

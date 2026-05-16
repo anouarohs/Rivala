@@ -40,28 +40,40 @@ enum _PickType {
 extension _PickTypeExt on _PickType {
   String get id {
     switch (this) {
-      case _PickType.type1x2: return '1x2';
-      case _PickType.exactScore: return 'exact_score';
-      case _PickType.overUnder25: return 'over_under_25';
-      case _PickType.btts: return 'btts';
+      case _PickType.type1x2:
+        return '1x2';
+      case _PickType.exactScore:
+        return 'exact_score';
+      case _PickType.overUnder25:
+        return 'over_under_25';
+      case _PickType.btts:
+        return 'btts';
     }
   }
 
   String get shortLabel {
     switch (this) {
-      case _PickType.type1x2: return '1X2';
-      case _PickType.exactScore: return 'Score';
-      case _PickType.overUnder25: return '+/- 2.5';
-      case _PickType.btts: return 'BTTS';
+      case _PickType.type1x2:
+        return '1X2';
+      case _PickType.exactScore:
+        return 'Score';
+      case _PickType.overUnder25:
+        return '+/- 2.5';
+      case _PickType.btts:
+        return 'BTTS';
     }
   }
 
   IconData get icon {
     switch (this) {
-      case _PickType.type1x2: return Icons.sports_soccer;
-      case _PickType.exactScore: return Icons.scoreboard_outlined;
-      case _PickType.overUnder25: return Icons.show_chart;
-      case _PickType.btts: return Icons.people_outline;
+      case _PickType.type1x2:
+        return Icons.sports_soccer;
+      case _PickType.exactScore:
+        return Icons.scoreboard_outlined;
+      case _PickType.overUnder25:
+        return Icons.show_chart;
+      case _PickType.btts:
+        return Icons.people_outline;
     }
   }
 }
@@ -121,8 +133,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
     }
   }
 
-  double get _oddsMultiplier =>
-      _kBaseMultipliers[_pickType.id] ?? 2.0;
+  double get _oddsMultiplier => _kBaseMultipliers[_pickType.id] ?? 2.0;
 
   int get _boosterCost => 0; // Simplified for now since we use inventory items
 
@@ -165,7 +176,8 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
         backgroundColor: AppColors.surface2,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Center(
-          child: Icon(Icons.check_circle_outline, color: AppColors.primary, size: 64),
+          child: Icon(Icons.check_circle_outline,
+              color: AppColors.primary, size: 64),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -188,10 +200,12 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
             ElevatedButton.icon(
               onPressed: () async {
                 // 1. Trigger backend mission
-                await ref.read(predictionRepositoryProvider).trackShareActivity();
+                await ref
+                    .read(predictionRepositoryProvider)
+                    .trackShareActivity();
                 // 2. We skip native share logic for now or use a mock
                 if (context.mounted) {
-                   ScaffoldMessenger.of(context).showSnackBar(
+                  ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('predict.success.shared'.tr())),
                   );
                   context.pop(); // pop dialog
@@ -204,7 +218,8 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.background,
                 minimumSize: const Size(double.infinity, 44),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
             ),
             TextButton(
@@ -212,7 +227,8 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                 context.pop();
                 context.pop(prediction);
               },
-              child: Text('common.close'.tr(), style: const TextStyle(color: AppColors.mutedForeground)),
+              child: Text('common.close'.tr(),
+                  style: const TextStyle(color: AppColors.mutedForeground)),
             ),
           ],
         ),
@@ -235,7 +251,7 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           // Handle
-          _SheetHandle(),
+          const _SheetHandle(),
 
           // Header
           _SheetHeader(match: widget.match),
@@ -337,6 +353,8 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
 // ─── Sheet Handle ─────────────────────────────────────────────────────────────
 
 class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -505,9 +523,8 @@ class _PickTypeSelector extends StatelessWidget {
                       : AppColors.surface3,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: isSelected
-                        ? AppColors.primary
-                        : AppColors.surfaceHover,
+                    color:
+                        isSelected ? AppColors.primary : AppColors.surfaceHover,
                     width: isSelected ? 1.5 : 1,
                   ),
                 ),
@@ -528,9 +545,8 @@ class _PickTypeSelector extends StatelessWidget {
                             ? AppColors.primary
                             : AppColors.mutedForeground,
                         fontSize: 10,
-                        fontWeight: isSelected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -908,12 +924,10 @@ class _PickOption extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.foreground,
+                color: isSelected ? AppColors.primary : AppColors.foreground,
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                ),
+              ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -958,8 +972,11 @@ class _StakeSlider extends StatelessWidget {
             ),
             Row(
               children: [
-                const Icon(Icons.toll_outlined,
-                    color: AppColors.primary, size: 14,),
+                const Icon(
+                  Icons.toll_outlined,
+                  color: AppColors.primary,
+                  size: 14,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   '$value',
@@ -967,7 +984,7 @@ class _StakeSlider extends StatelessWidget {
                     color: AppColors.primary,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                        ),
+                  ),
                 ),
               ],
             ),
@@ -1011,16 +1028,16 @@ class _StakeSlider extends StatelessWidget {
                 onChange(amt);
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? AppColors.primary.withValues(alpha: 0.15)
                       : AppColors.surface3,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected
-                        ? AppColors.primary
-                        : AppColors.surfaceHover,
+                    color:
+                        isSelected ? AppColors.primary : AppColors.surfaceHover,
                   ),
                 ),
                 child: Text(
@@ -1041,7 +1058,6 @@ class _StakeSlider extends StatelessWidget {
     );
   }
 }
-
 
 // ─── Reward Preview ───────────────────────────────────────────────────────────
 
@@ -1071,13 +1087,20 @@ class _RewardPreview extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _PreviewRow('predict.stake_title'.tr(), '$stake ${'common.coins_unit'.tr()}'),
+          _PreviewRow(
+              'predict.stake_title'.tr(), '$stake ${'common.coins_unit'.tr()}'),
           if (boosterCost > 0)
-            _PreviewRow('${'predict.booster_title'.tr()} ×$booster', '−$boosterCost ${'common.coins_unit'.tr()}',
-                valueColor: AppColors.mutedForeground,),
+            _PreviewRow(
+              '${'predict.booster_title'.tr()} ×$booster',
+              '−$boosterCost ${'common.coins_unit'.tr()}',
+              valueColor: AppColors.mutedForeground,
+            ),
           const Divider(color: AppColors.surfaceHover, height: 16),
-          _PreviewRow('predict.cost_label'.tr(), '$totalCost ${'common.coins_unit'.tr()}',
-              valueColor: AppColors.foreground,),
+          _PreviewRow(
+            'predict.cost_label'.tr(),
+            '$totalCost ${'common.coins_unit'.tr()}',
+            valueColor: AppColors.foreground,
+          ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1092,8 +1115,11 @@ class _RewardPreview extends StatelessWidget {
               ),
               Row(
                 children: [
-                  const Icon(Icons.toll_outlined,
-                      color: AppColors.primary, size: 16,),
+                  const Icon(
+                    Icons.toll_outlined,
+                    color: AppColors.primary,
+                    size: 16,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     '$potentialReward',
@@ -1101,7 +1127,7 @@ class _RewardPreview extends StatelessWidget {
                       color: AppColors.primary,
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                            ),
+                    ),
                   ),
                 ],
               ),
@@ -1113,7 +1139,8 @@ class _RewardPreview extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+              border:
+                  Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
             ),
             child: Row(
               children: [
@@ -1224,17 +1251,17 @@ class _ConfirmButton extends StatelessWidget {
       width: double.infinity,
       height: 52,
       child: ElevatedButton(
-        onPressed: disabled ? null : () {
-          HapticFeedback.mediumImpact();
-          onConfirm();
-        },
+        onPressed: disabled
+            ? null
+            : () {
+                HapticFeedback.mediumImpact();
+                onConfirm();
+              },
         style: ElevatedButton.styleFrom(
-          backgroundColor: isLocked
-              ? AppColors.surfaceHover
-              : AppColors.primary,
-          foregroundColor: isLocked
-              ? AppColors.mutedForeground
-              : AppColors.background,
+          backgroundColor:
+              isLocked ? AppColors.surfaceHover : AppColors.primary,
+          foregroundColor:
+              isLocked ? AppColors.mutedForeground : AppColors.background,
           disabledBackgroundColor: isLocked
               ? AppColors.surfaceHover
               : AppColors.primary.withValues(alpha: 0.5),

@@ -38,8 +38,7 @@ class ProfilePinEditorSheet extends ConsumerStatefulWidget {
       _ProfilePinEditorSheetState();
 }
 
-class _ProfilePinEditorSheetState
-    extends ConsumerState<ProfilePinEditorSheet>
+class _ProfilePinEditorSheetState extends ConsumerState<ProfilePinEditorSheet>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late TextEditingController _quoteController;
@@ -73,8 +72,7 @@ class _ProfilePinEditorSheetState
       _selectedPickId = widget.existing!.contentId;
       _selectedPickLabel =
           widget.existing!.contentData['match_label'] as String?;
-      _selectedPickText =
-          widget.existing!.contentData['pick_text'] as String?;
+      _selectedPickText = widget.existing!.contentData['pick_text'] as String?;
     }
   }
 
@@ -103,7 +101,7 @@ class _ProfilePinEditorSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _DragHandle(),
+                const _DragHandle(),
                 const SizedBox(height: 12),
                 _TabBar(controller: _tabController),
                 const SizedBox(height: 16),
@@ -170,8 +168,7 @@ class _ProfilePinEditorSheetState
             contentType: ProfilePinContentType.pick,
             contentId: _selectedPickId,
             contentData: {
-              if (_selectedPickLabel != null)
-                'match_label': _selectedPickLabel,
+              if (_selectedPickLabel != null) 'match_label': _selectedPickLabel,
               if (_selectedPickText != null) 'pick_text': _selectedPickText,
             },
           );
@@ -208,8 +205,7 @@ class _ProfilePinEditorSheetState
           props: {
             'slot_index': widget.slotIndex,
             'content_type': result.contentType?.wire ?? 'unknown',
-            'moderation_status':
-                result.moderationStatus?.name ?? 'unknown',
+            'moderation_status': result.moderationStatus?.name ?? 'unknown',
           },
         );
         Navigator.of(context).pop(
@@ -288,6 +284,8 @@ class ProfilePinEditorResult {
 }
 
 class _DragHandle extends StatelessWidget {
+  const _DragHandle();
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -675,8 +673,7 @@ class _SaveButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.35),
-          disabledForegroundColor:
-              AppColors.background.withValues(alpha: 0.7),
+          disabledForegroundColor: AppColors.background.withValues(alpha: 0.7),
         ),
         child: busy
             ? const SizedBox(

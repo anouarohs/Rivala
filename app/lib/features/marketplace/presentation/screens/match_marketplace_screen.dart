@@ -45,11 +45,20 @@ class _MatchMarketplaceScreenState
           children: [
             Text(
               'MATCH MARKETPLACE',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, fontFamily: 'SpaceGrotesk', letterSpacing: 1),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                  fontFamily: 'SpaceGrotesk',
+                  letterSpacing: 1),
             ),
             Text(
               'GLOBAL TRADING HUB • LIVE',
-              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 10, fontFamily: 'JetBrainsMono'),
+              style: TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                  fontFamily: 'JetBrainsMono'),
             ),
           ],
         ),
@@ -71,7 +80,7 @@ class _MatchMarketplaceScreenState
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: _MarketStatsBanner(),
+                  child: const _MarketStatsBanner(),
                 ),
               ),
 
@@ -81,7 +90,11 @@ class _MatchMarketplaceScreenState
                   padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                   child: Text(
                     'HOT MARKETS',
-                    style: TextStyle(color: AppColors.mutedForeground, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 2),
+                    style: TextStyle(
+                        color: AppColors.mutedForeground,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 2),
                   ),
                 ),
               ),
@@ -106,14 +119,19 @@ class _MatchMarketplaceScreenState
             ],
           ),
         ),
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (err, _) => Center(child: Text('Error: $err', style: const TextStyle(color: Colors.white))),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: AppColors.primary)),
+        error: (err, _) => Center(
+            child: Text('Error: $err',
+                style: const TextStyle(color: Colors.white))),
       ),
     );
   }
 }
 
 class _MarketStatsBanner extends StatelessWidget {
+  const _MarketStatsBanner();
+
   @override
   Widget build(BuildContext context) {
     return ArenaCard(
@@ -122,9 +140,15 @@ class _MarketStatsBanner extends StatelessWidget {
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _StatColumn(label: '24H VOLUME', value: '1.2M Ҝ', color: AppColors.primary),
-          _StatColumn(label: 'ACTIVE TRADES', value: '4,892', color: Colors.white),
-          _StatColumn(label: 'INDEX', value: '1.04', color: AppColors.primary, isUp: true),
+          _StatColumn(
+              label: '24H VOLUME', value: '1.2M Ҝ', color: AppColors.primary),
+          _StatColumn(
+              label: 'ACTIVE TRADES', value: '4,892', color: Colors.white),
+          _StatColumn(
+              label: 'INDEX',
+              value: '1.04',
+              color: AppColors.primary,
+              isUp: true),
         ],
       ),
     );
@@ -132,7 +156,11 @@ class _MarketStatsBanner extends StatelessWidget {
 }
 
 class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.label, required this.value, required this.color, this.isUp});
+  const _StatColumn(
+      {required this.label,
+      required this.value,
+      required this.color,
+      this.isUp});
   final String label;
   final String value;
   final Color color;
@@ -143,14 +171,24 @@ class _StatColumn extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold)),
+        Text(label,
+            style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 8,
+                fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
         Row(
           children: [
-            Text(value, style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+            Text(value,
+                style: TextStyle(
+                    color: color,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'JetBrainsMono')),
             if (isUp != null) ...[
               const SizedBox(width: 4),
-              Icon(isUp! ? Icons.trending_up : Icons.trending_down, color: isUp! ? AppColors.primary : Colors.red, size: 14),
+              Icon(isUp! ? Icons.trending_up : Icons.trending_down,
+                  color: isUp! ? AppColors.primary : Colors.red, size: 14),
             ],
           ],
         ),
@@ -171,7 +209,8 @@ class _MatchMarketCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       child: ArenaCard(
-        onTap: () => context.push('/marketplace/match/${match.id}', extra: match),
+        onTap: () =>
+            context.push('/marketplace/match/${match.id}', extra: match),
         child: Row(
           children: [
             Expanded(
@@ -180,19 +219,30 @@ class _MatchMarketCard extends StatelessWidget {
                 children: [
                   Text(
                     match.leagueName.toUpperCase(),
-                    style: const TextStyle(color: AppColors.primary, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1),
+                    style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 8,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '${match.homeTeamName} vs ${match.awayTeamName}',
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk'),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'SpaceGrotesk'),
                   ),
                   const SizedBox(height: 4),
                   const Row(
                     children: [
-                      Icon(Icons.history, color: AppColors.mutedForeground, size: 10),
+                      Icon(Icons.history,
+                          color: AppColors.mutedForeground, size: 10),
                       SizedBox(width: 4),
-                      Text('TRADING ENDS IN 2H 45M', style: TextStyle(color: AppColors.mutedForeground, fontSize: 9)),
+                      Text('TRADING ENDS IN 2H 45M',
+                          style: TextStyle(
+                              color: AppColors.mutedForeground, fontSize: 9)),
                     ],
                   ),
                 ],
@@ -203,14 +253,23 @@ class _MatchMarketCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surface3.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                border:
+                    Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
               ),
               child: Column(
                 children: [
-                  const Text('INDEX', style: TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold)),
+                  const Text('INDEX',
+                      style: TextStyle(
+                          color: AppColors.mutedForeground,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold)),
                   Text(
                     homePrice.toStringAsFixed(2),
-                    style: const TextStyle(color: AppColors.primary, fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+                    style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'JetBrainsMono'),
                   ),
                 ],
               ),
@@ -228,4 +287,3 @@ class _MatchMarketCard extends StatelessWidget {
     return 100 / val;
   }
 }
-

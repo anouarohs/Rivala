@@ -508,7 +508,7 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (match.isLive) return _LiveStatusBadge(minute: match.minute);
-    if (match.isFinished) return _FinishedBadge();
+    if (match.isFinished) return const _FinishedBadge();
     return _ScheduledBadge(
         label:
             DateFormat('EEE d MMM · HH:mm').format(match.kickoffAt.toLocal()));
@@ -570,6 +570,8 @@ class _LiveStatusBadgeState extends State<_LiveStatusBadge>
 }
 
 class _FinishedBadge extends StatelessWidget {
+  const _FinishedBadge();
+
   @override
   Widget build(BuildContext context) {
     return Container(

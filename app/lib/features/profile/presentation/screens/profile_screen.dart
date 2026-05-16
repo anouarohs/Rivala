@@ -107,7 +107,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           isOwnProfile: isOwnProfile,
                         ),
                         const SizedBox(height: 30),
-                        if (isOwnProfile) _ActionListUHD(),
+                        if (isOwnProfile) const _ActionListUHD(),
                         const SizedBox(height: 150),
                       ]),
                     ),
@@ -592,6 +592,8 @@ class _DivisionMilestone {
 }
 
 class _ActionListUHD extends ConsumerWidget {
+  const _ActionListUHD();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(

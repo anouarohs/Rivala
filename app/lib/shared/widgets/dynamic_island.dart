@@ -84,7 +84,7 @@ class DynamicIsland extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Live dot with ring
-            _LiveDot(),
+            const _LiveDot(),
             const SizedBox(width: 6),
             Text(
               'LIVE',
@@ -184,6 +184,8 @@ class DynamicIsland extends StatelessWidget {
 }
 
 class _LiveDot extends StatelessWidget {
+  const _LiveDot();
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(

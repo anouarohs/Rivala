@@ -149,11 +149,11 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                             _HubTimerSegment(
                                 value: days.toString().padLeft(2, '0'),
                                 label: 'JOURS'),
-                            _HubTimerSeparator(),
+                            const _HubTimerSeparator(),
                             _HubTimerSegment(
                                 value: hours.toString().padLeft(2, '0'),
                                 label: 'HEURES'),
-                            _HubTimerSeparator(),
+                            const _HubTimerSeparator(),
                             _HubTimerSegment(
                                 value: minutes.toString().padLeft(2, '0'),
                                 label: 'MINUTES'),
@@ -361,6 +361,8 @@ class _HubTimerSegment extends StatelessWidget {
 }
 
 class _HubTimerSeparator extends StatelessWidget {
+  const _HubTimerSeparator();
+
   @override
   Widget build(BuildContext context) {
     return const Padding(

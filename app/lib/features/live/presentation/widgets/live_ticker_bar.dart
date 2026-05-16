@@ -145,7 +145,7 @@ class _LiveTickerBarState extends ConsumerState<LiveTickerBar> {
     if (_events.isEmpty) {
       // Empty state — render a low-contrast placeholder so the section
       // doesn't pop in/out as the first event lands.
-      return _EmptyTicker();
+      return const _EmptyTicker();
     }
 
     return SizedBox(
@@ -170,6 +170,8 @@ class _LiveTickerBarState extends ConsumerState<LiveTickerBar> {
 }
 
 class _EmptyTicker extends StatelessWidget {
+  const _EmptyTicker();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -279,10 +281,7 @@ class _TickerPill extends StatelessWidget {
     if (!isNewest) return pill;
 
     // Pulse + scale-in on the newest pill so the eye lands on it.
-    return pill
-        .animate()
-        .fadeIn(duration: 280.ms)
-        .scale(
+    return pill.animate().fadeIn(duration: 280.ms).scale(
           begin: const Offset(0.92, 0.92),
           end: const Offset(1, 1),
           duration: 360.ms,

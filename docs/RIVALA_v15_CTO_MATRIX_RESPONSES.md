@@ -217,3 +217,23 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [SDS-020] TODO · No editorial digest screen (weekly recap with picks/winners/losers) · effort L, post-launch v1.1
 
 ---
+
+## PROFIL 24 — Live Activities Engineer (15)
+
+[LA-001] TODO · No iOS Widget Extension scaffolded; `app/ios/` ships only `Runner` + `RunnerTests` targets. ActivityKit `MatchActivity` + `PickActivity` not started · effort L, depends API.08
+[LA-002] BLOCKED · APNs Live Activity routing not configured in `send-push-notification` EF; needs Apple Developer entitlement + p8 token + topic suffix `.push-type.liveactivity` · BLOCKED humain (Apple Dev signing)
+[LA-003] TODO · 0 references to `MediaStyle` / `Notification.Builder` ongoing notification in `app/android/`; no kotlin Service for persistent match notif · effort M
+[LA-004] N/A · `dynamic_island.dart` widget kept as Flutter shim until LA-001 ships; deletion deferred to v15.LA.001 sprint per matrix item LA-007
+[LA-005] TODO · No `match_live_activity_provider` or LA event broadcaster in `app/lib/core/services/`; LA state will need Riverpod bridge via MethodChannel · effort M
+[LA-006] TODO · No iOS push-to-start LA token capture (iOS 17.2+); requires `Activity.PushToStartToken.update()` listener in Swift · effort S, depends LA-001
+[LA-007] PARTIAL · `dynamic_island.dart` AnimatedContainer shim still in repo; not removed (kept until real LA ships) · ref shared/widgets/dynamic_island.dart
+[LA-008] TODO · No `live_activities` Flutter plugin in pubspec.yaml deps; choice between native FFI vs `live_activities: ^2.0` package pending · effort XS decision
+[LA-009] TODO · No goal-event LA update payload schema documented; `send-push-notification` EF currently sends standard FCM payloads only · effort S
+[LA-010] BLOCKED · Dynamic Island compact/expanded/minimal views design not specced; need Figma + ActivityViewConfiguration sketches · BLOCKED humain (design deliverable)
+[LA-011] TODO · No LA dismissal policy coded (`.after(date)` vs `.immediate`); spec calls for kill at 90'+stoppage · effort XS, depends LA-001
+[LA-012] TODO · No Android equivalent scaffold (Glance widget for match) · effort L, post-launch v1.1
+[LA-013] TODO · No Live Activity localization plan (FR/AR/EN strings via Loc.strings or shared bundle) · effort S, depends LA-001
+[LA-014] BLOCKED · LA push budget unknown; need APNs cost analysis vs current FCM budget (free under 1M) · BLOCKED humain (Apple Dev pricing)
+[LA-015] N/A · Performance budget (LA update <100ms) deferred until LA-001 lands; no measurement infra needed pre-implementation
+
+---

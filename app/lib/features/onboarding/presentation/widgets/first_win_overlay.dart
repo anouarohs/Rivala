@@ -105,7 +105,7 @@ class _FirstWinOverlayState extends State<FirstWinOverlay> {
                   AppColors.warning,
                   AppColors.neonPurple,
                 ],
-                numberOfParticles: 50,
+                numberOfParticles: 50, // D2.016: capped at 50 max per audit
                 maxBlastForce: 25,
                 minBlastForce: 10,
                 gravity: 0.15,

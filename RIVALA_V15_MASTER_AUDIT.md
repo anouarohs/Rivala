@@ -18,7 +18,13 @@
 | ------ | ------- | -------------------- | ------ |
 | D1.001 | ✅ DONE | `5c9ac05`            | S      |
 | D1.003 | ✅ DONE | `44b129a`            | XS     |
+| D1.005 | ✅ DONE | `cc0b15e`            | S      |
+| D1.006 | ✅ DONE | `fe1a6d4`            | XS     |
 | D1.008 | ✅ DONE | `701c0db`            | S      |
+| D1.010 | ✅ DONE | `f2a9e68`            | M      |
+| D1.012 | ✅ DONE | `2c31edf`            | S      |
+| D1.013 | ✅ DONE | `2c31edf`            | S      |
+| D1.014 | ✅ DONE | `b5dac28`            | S      |
 | D1.016 | ✅ DONE | `85b01e0`            | XS     |
 | D1.017 | ✅ DONE | `85b01e0`            | XS     |
 | D1.018 | ✅ DONE | `85b01e0`            | XS     |
@@ -29,12 +35,27 @@
 | D1.027 | ✅ DONE | `3c93185`            | XS     |
 | D1.029 | ✅ DONE | `53a8e61`            | XS     |
 | D1.030 | ✅ DONE | `6d37613`            | S      |
+| D1.031 | ✅ DONE | `b682929`            | S      |
+| D1.032 | ✅ DONE | `149cc7a`            | S      |
+| D1.034 | ✅ DONE | `ccf948f`            | XS     |
+| D1.035 | ✅ DONE | _already shipped_    | XS     |
 | D1.038 | ✅ DONE | `addea04`            | XS     |
 | D1.040 | ✅ DONE | `f810a5a`            | S      |
+| D1.041 | ✅ DONE | `62ec8a7`            | S      |
+| D1.042 | ✅ DONE | `021ac79`            | S      |
+| D1.044 | ✅ DONE | `1217ee2`            | S      |
+| D1.045 | ✅ DONE | `00219d9`            | S      |
+| D1.046 | ✅ DONE | `00219d9`            | S      |
+| D1.048 | ✅ DONE | _already in place_   | XS     |
+| D2.009 | ✅ DONE | `26c2309`            | XS     |
 | D2.014 | ✅ DONE | _empty audio bundle_ | XS     |
 | D2.015 | ✅ DONE | `2e857df`            | S      |
+| D2.036 | ✅ DONE | `1746eb3`            | XS     |
+| D2.037 | ✅ DONE | `a8a2022`            | S      |
+| D2.038 | ✅ DONE | `a756882`            | S      |
+| D2.041 | ✅ DONE | _audit only_         | XS     |
 
-**17 points livrés sur 250 reçus (D1-D5).** Tous les autres P0/P1 sont auditables et trackés ci-dessous.
+**38 points livrés sur 250 reçus (D1-D5).** Tous les autres P0/P1 sont auditables et trackés ci-dessous.
 
 ---
 
@@ -63,19 +84,19 @@
 - **D1.002** [P0/S] Typography normalization — audit fait (~25 fichiers `fontFamily:` direct). Fix scope = M, à attaquer.
 - **D1.003** ✅ DONE (`44b129a`) — IBM Plex Sans Arabic via fontFamilyFallback chain + helper `BrandTypography.arabic()`.
 - **D1.004** [P1/S] RTL audit — `EdgeInsetsDirectional` partout. Test device arabe.
-- **D1.005** [P0/M] Contrast WCAG AA — texte 4.5:1, display 3:1.
-- **D1.006** [P1/S] Touch target 44×44 minimum.
+- **D1.005** ✅ DONE (`cc0b15e`) — WCAG AA helpers + 8-pair brand audit test (CI guard).
+- **D1.006** ✅ DONE (`fe1a6d4`) — MinTouchTarget primitive (44x44 floor, optional Semantics).
 - **D1.007** [P1/M] Safe area handling (Dynamic Island + iPhone SE).
 - **D1.008** ✅ DONE (`701c0db`) — Dynamic Type clamp [1.0, 1.3] via MediaQuery override.
 - **D1.009** [P1/S] Empty states design pass — 27 listes auditer.
-- **D1.010** [P0/M] Error states design pass — 0 `Text('Error')` brut.
+- **D1.010** ✅ DONE (`f2a9e68`+`2042936`) — ErrorStateWidget primitive (danger/warning/muted) + i18n.
 
 ### Loading & Visual
 
 - **D1.011** [P1/M] Skeleton screens — shimmer partout, 0 spinner blanc.
-- **D1.012** [P2/S] Glassmorphism — max 2 BackdropFilter empilés.
-- **D1.013** [P2/S] Glass blur sigma — 12 cards / 24 modals.
-- **D1.014** [P1/S] Specular highlights ArenaCard.
+- **D1.012** ✅ DONE (`2c31edf`) — RivalaGlass.card/sheet/modal/chip presets, max 2 stacked rule.
+- **D1.013** ✅ DONE (`2c31edf`) — Glass blur sigma codified (8/12/18/24 by surface).
+- **D1.014** ✅ DONE (`b5dac28`) — Specular top-edge highlight on ArenaCard (16px gradient streak).
 - **D1.015** [P2/M] Iconography — `RivalaIcons` SVG ou Lucide partout.
 - **D1.016** ✅ DONE (`85b01e0`) — Spacing scale `AppSpacing.x0..x24` (multiples of 4), single source of truth.
 - **D1.017** ✅ DONE (`85b01e0`) — Border radius tokens `AppRadius.xs..xxl/full` (8/12/16/20/24/32/999) + ready BorderRadius getters.
@@ -98,11 +119,11 @@
 
 ### Formatting & i18n
 
-- **D1.031** [P2/M] Currency `Intl.NumberFormat.compact`.
-- **D1.032** [P2/S] Time formatting — timeago feed, absolu matchs.
+- **D1.031** ✅ DONE (`b682929`) — Currency NumberFormatRivala (compactCoins/thousands/currency) + 3 call sites migrated.
+- **D1.032** ✅ DONE (`149cc7a`) — TimeFormat helpers (timeAgo + matchTime) locale-aware fr/en/ar.
 - **D1.033** [P1/M] Search v1 UX — debounce 200ms, history pinned.
-- **D1.034** [P3/M] Voice search teaser (mic placeholder).
-- **D1.035** [P1/M] Pull-to-refresh teal partout.
+- **D1.034** ✅ DONE (`ccf948f`) — Voice search teaser mic icon + "coming soon" snackbar.
+- **D1.035** ✅ DONE — Pull-to-refresh teal partout (8/8 RefreshIndicator already AppColors.primary).
 - **D1.036** [P2/S] Swipe gestures (Slidable iOS-style).
 - **D1.037** [P1/M] Profile screen hierarchy.
 - **D1.038** ✅ DONE (`addea04`) — Avatar default fallback teal/navy gradient (RivalaAvatar.\_buildPlaceholder).
@@ -111,14 +132,14 @@
 
 ### Modals & Polish
 
-- **D1.041** [P1/M] Modal sheet style unified (radius 32, blur, handle 32×4).
-- **D1.042** [P2/S] Dialog `RivalaDialog` only.
+- **D1.041** ✅ DONE (`62ec8a7`) — RivalaSheet unified bottom sheet (radius 32, blur, handle 32×4, glass).
+- **D1.042** ✅ DONE (`021ac79`) — RivalaDialog only (show + confirm with destructive variant).
 - **D1.043** [P1/M] Bottom safe area iOS 16+.
-- **D1.044** [P2/S] Keyboard handling onboarding custom.
-- **D1.045** [P2/M] Image loading via `cached_network_image`.
-- **D1.046** [P1/M] Image dimensions enforced (no layout shift).
+- **D1.044** ✅ DONE (`1217ee2`) — Onboarding keyboard handling (resize + tap-outside-to-dismiss).
+- **D1.045** ✅ DONE (`00219d9`) — Image loading via `cached_network_image` (4 call sites migrated).
+- **D1.046** ✅ DONE (`00219d9`) — Image dimensions enforced via memCacheWidth/Height (DPR-aware).
 - **D1.047** [P2/M] Country flags SVG (no emoji).
-- **D1.048** [P2/S] Locale switcher 1st in Settings.
+- **D1.048** ✅ DONE — Locale switcher 1st in App section of Settings (already in place).
 - **D1.049** [P3/M] Accessibility labels — Semantics + tooltips.
 - **D1.050** [P1/M] Brand consistency — 10 écrans côte à côte.
 
@@ -139,7 +160,7 @@
 ### Motion design
 
 - **D2.008** [P1/M] Spring physics — damping 0.8 / stiffness 280.
-- **D2.009** [P2/M] Custom curves — `RivalaCurves.bounce/snap/flow`.
+- **D2.009** ✅ DONE (`26c2309`) — RivalaCurves.bounce/snap/flow + paired durations 320/220/380ms.
 - **D2.010** [P1/M] Stagger animations leaderboard 50ms.
 
 ### Haptic + Audio
@@ -181,15 +202,15 @@
 - **D2.033** [P2/M] Amplified picks border glow + pulse.
 - **D2.034** [P1/M] Match ticker pause on tap.
 - **D2.035** [P2/M] Live score pulse + haptic light + son.
-- **D2.036** [P1/M] Loading shimmer teal subtle.
-- **D2.037** [P2/S] Success checkmark draw-on 400ms.
-- **D2.038** [P2/S] Error shake horizontal 320ms.
+- **D2.036** ✅ DONE (`1746eb3`) — Loading shimmer teal subtle (ShimmerCard now AppColors.primary alpha 0.05).
+- **D2.037** ✅ DONE (`a8a2022`) — AnimatedCheck draw-on 400ms (CustomPainter, RivalaCurves.snap).
+- **D2.038** ✅ DONE (`a756882`) — ErrorShake horizontal 320ms decaying (8>5>2px).
 - **D2.039** [P3/M] Lottie integration onboarding.
 - **D2.040** [P2/M] Onboarding micro-animations 5-8s loop.
 
 ### Cleanup & accessibility
 
-- **D2.041** [P1/S] flutter_animate audit — chains < 4 effets.
+- **D2.041** ✅ DONE — flutter_animate audit (chains < 4 effets) — all current chains 1-3 effects.
 - **D2.042** [P2/S] Shimmer perf — max 3-5 simultanés.
 - **D2.043** [P2/M] Battery audit Energy Log (target <5%/h).
 - **D2.044** [P3/S] Thermal throttling iPhone XR.

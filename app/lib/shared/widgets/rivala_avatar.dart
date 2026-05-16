@@ -17,6 +17,7 @@ class RivalaAvatar extends StatelessWidget {
     this.division = 'rookie',
     this.showFrame = true,
     this.isActive = false,
+    this.isPremium = false,
     super.key,
   });
 
@@ -26,6 +27,7 @@ class RivalaAvatar extends StatelessWidget {
   final String division;
   final bool showFrame;
   final bool isActive;
+  final bool isPremium;
 
   @override
   Widget build(BuildContext context) {
@@ -68,9 +70,18 @@ class RivalaAvatar extends StatelessWidget {
         color: AppColors.surface2,
         shape: BoxShape.circle,
         border: Border.all(
-          color: AppColors.background,
-          width: size * 0.05,
+          color: isPremium ? AppColors.goldBrand : AppColors.background,
+          width: isPremium ? size * 0.08 : size * 0.05,
         ),
+        boxShadow: isPremium
+            ? [
+                BoxShadow(
+                  color: AppColors.goldBrand.withValues(alpha: 0.35),
+                  blurRadius: size * 0.25,
+                  spreadRadius: size * 0.02,
+                ),
+              ]
+            : null,
       ),
       clipBehavior: Clip.antiAlias,
       child: _buildAvatarImage(),

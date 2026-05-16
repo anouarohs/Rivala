@@ -63,6 +63,57 @@ final coinBalanceProvider = StreamProvider<int>((ref) {
 
 final watchCoinBalanceProvider = coinBalanceProvider;
 
+/// Cached last-known coin balance.
+///
+/// Why: when the user backgrounds the app, kills it, or briefly loses
+/// connectivity, [coinBalanceProvider] returns AsyncLoading. UI surfaces that
+/// always show the chip (HUD, FAB, predict sheet) would flicker to 0 or hide.
+///
+/// Strategy: every time the stream emits a value, it is persisted to
+/// SharedPreferences under [_kCachedBalanceKey] and exposed through
+/// [cachedCoinBalanceProvider]. The chip widget reads cached as fallback
+/// while [coinBalanceProvider] is in loading state. On first cold start
+/// without a session, returns 0.
+const String _kCachedBalanceKey = 'rivala.cached_coin_balance';
+const String _kCachedBalanceUserKey = 'rivala.cached_coin_balance.user';
+
+/// Reads the last persisted balance synchronously (UI-friendly, no flicker).
+/// Returns 0 when no cache exists or the cache belongs to a different user.
+final cachedCoinBalanceProvider = Provider<int>((ref) {
+  final prefs = ref.watch(sharedPreferencesProvider);
+  final userId = ref.watch(currentUserIdProvider);
+  final cachedUser = prefs.getString(_kCachedBalanceUserKey);
+  if (userId == null || cachedUser != userId) return 0;
+  return prefs.getInt(_kCachedBalanceKey) ?? 0;
+});
+
+/// Resolved coin balance with cache fallback. Always returns a non-null int.
+///
+/// - During AsyncLoading : returns last cached value
+/// - During AsyncError   : returns last cached value
+/// - During AsyncData    : returns fresh stream value AND persists it
+final resolvedCoinBalanceProvider = Provider<int>((ref) {
+  final asyncBalance = ref.watch(coinBalanceProvider);
+  final cached = ref.watch(cachedCoinBalanceProvider);
+
+  return asyncBalance.when(
+    data: (value) {
+      // Persist on every fresh emission, fire-and-forget.
+      final prefs = ref.read(sharedPreferencesProvider);
+      final userId = ref.read(currentUserIdProvider);
+      if (userId != null) {
+        // ignore: discarded_futures
+        prefs.setInt(_kCachedBalanceKey, value);
+        // ignore: discarded_futures
+        prefs.setString(_kCachedBalanceUserKey, userId);
+      }
+      return value;
+    },
+    loading: () => cached,
+    error: (_, __) => cached,
+  );
+});
+
 final notificationsStreamProvider =
     StreamProvider<List<Map<String, dynamic>>>((ref) {
   final userId = ref.watch(currentUserIdProvider);
@@ -94,9 +145,8 @@ final unreadNotificationsCountProvider = Provider<int>((ref) {
 
 final livePicksCountProvider = FutureProvider<int>((ref) async {
   final supabase = ref.watch(supabaseClientProvider);
-  final since = DateTime.now()
-      .subtract(const Duration(hours: 24))
-      .toIso8601String();
+  final since =
+      DateTime.now().subtract(const Duration(hours: 24)).toIso8601String();
 
   try {
     final response = await supabase
@@ -149,8 +199,8 @@ final currentProfileStreamProvider =
 
 DateTime _parseSupabaseDate(Object? rawValue) {
   if (rawValue is String) {
-    return DateTime.tryParse(rawValue) ?? DateTime.fromMillisecondsSinceEpoch(0);
+    return DateTime.tryParse(rawValue) ??
+        DateTime.fromMillisecondsSinceEpoch(0);
   }
   return DateTime.fromMillisecondsSinceEpoch(0);
 }
-

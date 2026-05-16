@@ -12,7 +12,9 @@ class CoinBalanceChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final balance = ref.watch(watchCoinBalanceProvider).valueOrNull ?? 0;
+    // D1.030: always-visible balance with cache fallback to prevent flicker
+    // during cold start, background-resume, or transient stream errors.
+    final balance = ref.watch(resolvedCoinBalanceProvider);
 
     return GestureDetector(
       onTap: () => context.push('/profile/store'),

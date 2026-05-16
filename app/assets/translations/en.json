@@ -109,6 +109,13 @@
     "refuse_ios_close": "Close the app using the home gesture to continue.",
     "disclaimer": "By continuing you confirm you are of legal age in your country of residence. This is self-attested but logged for compliance."
   },
+  "eula": {
+    "reaccept_title": "Terms updated",
+    "reaccept_message": "Our Privacy Policy and Terms of Service have been updated. Review them then accept to continue.",
+    "read_privacy": "Privacy",
+    "read_terms": "Terms",
+    "accept_cta": "ACCEPT AND CONTINUE"
+  },
   "home": {
     "live_section": "LIVE NOW",
     "upcoming_section": "COMING UP",

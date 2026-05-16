@@ -58,6 +58,7 @@ import 'package:rivala/features/wallet/presentation/screens/wallet_screen.dart';
 import 'package:rivala/shared/widgets/arena_bottom_nav.dart';
 import 'package:rivala/shared/widgets/arena_ticker.dart';
 import 'package:rivala/shared/widgets/dynamic_island.dart';
+import 'package:rivala/shared/widgets/eula_reacceptance_listener.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/in_app_banner.dart';
 import 'package:rivala/shared/widgets/offline_banner.dart';
@@ -564,39 +565,41 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
           )
         : null;
 
-    return SessionCapListener(
-      child: Scaffold(
-        extendBody: true,
-        body: Stack(
-          children: [
-            widget.navigationShell,
-            // S75.v11: Dynamic Island wired into shell
-            SafeArea(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: DynamicIsland(state: diState, data: diData),
+    return EulaReacceptanceListener(
+      child: SessionCapListener(
+        child: Scaffold(
+          extendBody: true,
+          body: Stack(
+            children: [
+              widget.navigationShell,
+              // S75.v11: Dynamic Island wired into shell
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: DynamicIsland(state: diState, data: diData),
+                  ),
                 ),
               ),
-            ),
-            // D5.030: persistent offline banner above content. Slim,
-            // animated AnimatedSize collapses to 0 when online.
-            const Align(
-              alignment: Alignment.topCenter,
-              child: OfflineBanner(),
-            ),
-          ],
-        ),
-        bottomNavigationBar: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ArenaTickerWidget(),
-            ArenaBottomNav(
-              currentIndex: widget.navigationShell.currentIndex,
-              onTap: (index) => widget.navigationShell.goBranch(index),
-            ),
-          ],
+              // D5.030: persistent offline banner above content. Slim,
+              // animated AnimatedSize collapses to 0 when online.
+              const Align(
+                alignment: Alignment.topCenter,
+                child: OfflineBanner(),
+              ),
+            ],
+          ),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ArenaTickerWidget(),
+              ArenaBottomNav(
+                currentIndex: widget.navigationShell.currentIndex,
+                onTap: (index) => widget.navigationShell.goBranch(index),
+              ),
+            ],
+          ),
         ),
       ),
     );

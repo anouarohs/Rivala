@@ -109,6 +109,13 @@
     "refuse_ios_close": "Ferme l'app via le geste d'accueil pour continuer.",
     "disclaimer": "En continuant, tu confirmes etre majeur dans ton pays de residence. Cette information n'est pas verifiee mais ton attestation est journalisee."
   },
+  "eula": {
+    "reaccept_title": "Conditions mises a jour",
+    "reaccept_message": "Nos Politique de confidentialite et Conditions d'utilisation ont ete mises a jour. Lis-les puis accepte pour continuer.",
+    "read_privacy": "Confidentialite",
+    "read_terms": "Conditions",
+    "accept_cta": "ACCEPTER ET CONTINUER"
+  },
   "home": {
     "live_section": "EN DIRECT",
     "today": "Aujourd'hui",

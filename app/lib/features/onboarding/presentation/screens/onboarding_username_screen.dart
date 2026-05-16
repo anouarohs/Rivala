@@ -45,6 +45,8 @@ class _OnboardingUsernameScreenState
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _displayNameController = TextEditingController();
+  final TextEditingController _referralCodeController =
+      TextEditingController(); // D9.021
   Timer? _debounce;
 
   bool _isSubmitting = false;
@@ -65,6 +67,7 @@ class _OnboardingUsernameScreenState
       ..removeListener(_onUsernameChanged)
       ..dispose();
     _displayNameController.dispose();
+    _referralCodeController.dispose(); // D9.021
     super.dispose();
   }
 
@@ -155,6 +158,20 @@ class _OnboardingUsernameScreenState
         });
       } on Object catch (e) {
         debugPrint('[onboarding] eula upsert failed: $e');
+      }
+
+      // D9.021 - apply referral code if provided. Fire-and-forget;
+      // failure does not block onboarding completion.
+      final referralCode = _referralCodeController.text.trim();
+      if (referralCode.isNotEmpty) {
+        try {
+          await ref
+              .read(supabaseClientProvider)
+              .functions
+              .invoke('apply-referral', body: {'code': referralCode});
+        } on Object catch (e) {
+          debugPrint('[onboarding] apply-referral failed: $e');
+        }
       }
 
       if (!mounted) {
@@ -374,6 +391,43 @@ class _OnboardingUsernameScreenState
               onTapTerms: () => launchUrl(
                 Uri.parse(LegalVersions.termsUrl),
                 mode: LaunchMode.externalApplication,
+              ),
+            ),
+            // D9.021: referral code optional field
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _referralCodeController,
+              style: const TextStyle(
+                color: AppColors.foreground,
+                fontSize: 15,
+                fontFamily: 'Inter',
+              ),
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                hintText: 'Code parrainage (optionnel)',
+                hintStyle: const TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 14,
+                  fontFamily: 'Inter',
+                ),
+                filled: true,
+                fillColor: AppColors.surface2,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide(
+                    color: AppColors.primary.withValues(alpha: 0.5),
+                    width: 1.5,
+                  ),
+                ),
+                prefixIcon: const Icon(
+                  Icons.card_giftcard_rounded,
+                  color: AppColors.mutedForeground,
+                  size: 20,
+                ),
               ),
             ),
             if (_submitError != null) ...[

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
@@ -88,10 +89,26 @@ class RivalaAvatar extends StatelessWidget {
         ),
       );
     } else if (avatarUrl != null) {
-      return Image.network(
-        avatarUrl!,
-        fit: BoxFit.cover,
-        errorBuilder: (context, _, __) => _buildPlaceholder(),
+      // D1.045+046 - cached + dimensioned to prevent layout shift and
+      // duplicate downloads. Memory cache is sized to the avatar's
+      // logical px times DPR so we don't hold 2048x2048 bytes for a
+      // 24x24 chip.
+      return Builder(
+        builder: (context) {
+          final dpr = MediaQuery.devicePixelRatioOf(context);
+          final cachePx = (size * dpr).clamp(64, 512).toInt();
+          return CachedNetworkImage(
+            imageUrl: avatarUrl!,
+            fit: BoxFit.cover,
+            memCacheWidth: cachePx,
+            memCacheHeight: cachePx,
+            fadeInDuration: const Duration(milliseconds: 220),
+            errorWidget: (context, _, __) => _buildPlaceholder(),
+            placeholder: (context, _) => Container(
+              color: AppColors.surface3,
+            ),
+          );
+        },
       );
     }
     return _buildPlaceholder();

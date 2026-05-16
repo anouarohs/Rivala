@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
@@ -274,10 +275,18 @@ class _TeamSide extends StatelessWidget {
           ),
           child: ClipOval(
             child: logo != null
-                ? Image.network(logo!,
+                ? CachedNetworkImage(
+                    imageUrl: logo!,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) =>
-                        const Icon(Icons.sports_soccer, color: Colors.white24))
+                    memCacheWidth: 96,
+                    memCacheHeight: 96,
+                    fadeInDuration: const Duration(milliseconds: 220),
+                    errorWidget: (_, __, ___) => const Icon(
+                      Icons.sports_soccer,
+                      color: Colors.white24,
+                    ),
+                    placeholder: (_, __) => const SizedBox.shrink(),
+                  )
                 : const Icon(Icons.sports_soccer, color: Colors.white24),
           ),
         ),

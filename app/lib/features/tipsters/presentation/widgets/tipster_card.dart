@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +11,8 @@ import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 
 class TipsterCard extends StatelessWidget {
   const TipsterCard({
-    required this.tipster, super.key,
+    required this.tipster,
+    super.key,
     this.onTap,
   });
 
@@ -26,7 +28,8 @@ class TipsterCard extends StatelessWidget {
     final borderColor = isElite
         ? AppColors.divElite.withValues(alpha: 0.6)
         : Colors.white.withValues(alpha: 0.07);
-    final glowColor = isElite ? AppColors.divElite.withValues(alpha: 0.12) : null;
+    final glowColor =
+        isElite ? AppColors.divElite.withValues(alpha: 0.12) : null;
 
     return GestureDetector(
       onTap: onTap ??
@@ -84,10 +87,7 @@ class TipsterCard extends StatelessWidget {
           ),
         ),
       ),
-    )
-        .animate()
-        .fadeIn(duration: 350.ms)
-        .slideY(
+    ).animate().fadeIn(duration: 350.ms).slideY(
           begin: 0.04,
           end: 0,
           duration: 350.ms,
@@ -137,7 +137,8 @@ class _Header extends StatelessWidget {
                   if (tipster.isVerified)
                     Container(
                       margin: const EdgeInsets.only(left: 6),
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: AppColors.divElite.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
@@ -322,10 +323,15 @@ class _Avatar extends StatelessWidget {
       ),
       child: ClipOval(
         child: tipster.avatarUrl != null
-            ? Image.network(
-                tipster.avatarUrl!,
+            ? CachedNetworkImage(
+                imageUrl: tipster.avatarUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _FallbackAvatar(name: tipster.displayName),
+                memCacheWidth: 156, // 52 * 3 DPR cap
+                memCacheHeight: 156,
+                fadeInDuration: const Duration(milliseconds: 220),
+                errorWidget: (_, __, ___) =>
+                    _FallbackAvatar(name: tipster.displayName),
+                placeholder: (_, __) => Container(color: AppColors.surface3),
               )
             : _FallbackAvatar(name: tipster.displayName),
       ),

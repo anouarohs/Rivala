@@ -106,7 +106,7 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [BC-024] PARTIAL ·`stand_visibility`block exists (fr.json:1049+) but vitrine premium 7j 500 R-Coins copy not verified · effort XS
 [BC-025] PARTIAL · Referral system shipped (D9.024 2b377df + 1d4f398); copy "+200 R-Coins chacun" wording not located in fr.json · effort XS
 [BC-026] DONE ·`PushTiming`helper enforces quiet hours 23-7 + match windows (D3.010 3dd6065 + tests) — copy timing respected · ref D3.010
-[BC-027] PARTIAL ·`notifications.streak_milestone**`, `mission*complete*\_`shipped; no per-achievement unlock copy bank · effort S
+[BC-027] PARTIAL ·`notifications.streak_milestone\**`, `mission*complete\*\_`shipped; no per-achievement unlock copy bank · effort S
 [BC-028] PARTIAL · Streak freeze migration shipped (D3.008 ada5f58) but break-warning copy + freeze hint copy not in fr.json · effort XS
 [BC-029] PARTIAL ·`wallet.empty_title`via EmptyStateWidget; no specific "Empty wallet" CTA copy ("Charge tes coins") · effort XS
 [BC-030] TODO · Chat moderation copy (kick/mute/report) absent from fr.json;`report`block exists but no moderator-action strings · effort S
@@ -160,5 +160,35 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [TK-038] N/A · v2+ roadmap, out of v15 scope. See PART 5 tokenomics roadmap doc reference.
 [TK-039] N/A · v2+ roadmap, out of v15 scope. See PART 5 tokenomics roadmap doc reference.
 [TK-040] N/A · v2+ roadmap, out of v15 scope. See PART 5 tokenomics roadmap doc reference.
+
+---
+
+## PROFIL 22 — Visual Effects Engineer
+
+[VFX-001] DONE · `RivalaGlass` doc enforces "never stack more than 2 BackdropFilters"; primitives discourage inline BackdropFilter use · ref D1.012 commit 2c31edf
+[VFX-002] DONE · Sigma scale codified in `RivalaGlass`: chip=8, card=12, sheet=18, modal=24 — exactly the unified 8/12/18/24 spec · ref D1.013 2c31edf
+[VFX-003] DONE · ArenaCard ships specular top-edge highlight (16px diagonal gradient streak, IgnorePointer) · ref D1.014 commit b5dac28 (arena_card.dart:108-112)
+[VFX-004] TODO · No `goal_flash.frag` shipped; pubspec has no `shaders:` block; `flutter_shaders` not in deps · effort M, depends on Impeller maturity
+[VFX-005] TODO · No `gold_shimmer.frag` shipped; gold effects use LinearGradient + flutter_animate.shimmer instead · effort M
+[VFX-006] DONE · Confetti caps verified: first_win=50, totw=30, store=18, scratch=30, wheel=40, purchase=28 — all <80 · ref D2.016 fdd87ba
+[VFX-007] PARTIAL · `first_win_overlay` uses confetti (50 particles + neonPurple/primary palette), but no dedicated coin-rain particle system · ref first_win_overlay.dart:108
+[VFX-008] TODO · No `palette_generator` integration; team color ambient gradients not generated dynamically · effort M
+[VFX-009] PARTIAL · `RivalaAvatar` ships gold border + 35% glow when isPremium; no rotating gradient (static color only) · ref rivala_avatar.dart:73-87
+[VFX-010] DONE · `HolographicScratchCanvas` ships ValueListenable foil + RepaintBoundary for 60fps target · ref D2.018 commit 676f389
+[VFX-011] DONE · `rival_wheel_screen` uses `Matrix4..setEntry(3, 2, 0.001)..rotateX(0.18)` 10° 3D tilt · ref rival_wheel_screen.dart:435-438
+[VFX-012] PARTIAL · `shootout_screen` ships net pattern + goal post draw, no dedicated POV stadium isolation pass · effort S
+[VFX-013] PARTIAL · Live dot uses `PulseRipple` (Container + ripple) — no custom radial gradient shader · ref pulse_ripple.dart
+[VFX-014] PARTIAL · `premium_paywall_screen:79` ships RadialGradient + crown via Material Icons (not inline SVG gradient) · ref premium_paywall_screen.dart
+[VFX-015] TODO · League badges shipped (division_badge_widget) but no hover 3D rotate on web · effort S, web-only
+[VFX-016] DONE · `ShimmerCard` uses `AppColors.primary alpha 0.05` teal-tinted shimmer · ref D2.036 commit 1746eb3
+[VFX-017] DONE · `FootballFieldPattern` ships hexagonal grid CustomPainter at opacity 0.03-0.05, used in 6 screens · ref football_field_pattern.dart + arena_scaffold.dart
+[VFX-018] TODO · No global noise texture overlay; banding mitigation relies on dithering only · effort S
+[VFX-019] PARTIAL · Hero screens (paywall, age_gate, login) use radial gradient at low opacity but no formal vignette layer · ref multiple
+[VFX-020] TODO · No matrix code rain Easter egg (10× store tap); BC-035/MC-028 not started · effort S
+[VFX-021] DONE · 7 cached_network_image call sites ship DPR-aware memCacheWidth/Height (avatar 64-512 clamp, tipster 156, match logo 96-168, chat 80) · ref D1.045/046 00219d9
+[VFX-022] PARTIAL · Hardware textures non-mipmap audit not formalized; cached_network_image defaults preserved · effort S
+[VFX-023] DONE · 14 RepaintBoundary call sites (Glass shimmer, confetti, Rive N/A, AnimatedBuilder GlowPulse, scratch foil, wheel transform) · ref D2.004 d7061c1
+[VFX-024] BLOCKED · Impeller validation runbook (docs/IMPELLER_VALIDATION.md b996098) ready; needs human run on iPhone 12 + Pixel 6 · BLOCKED humain (D5.001)
+[VFX-025] BLOCKED · Color banding test on dark gradients not run; needs DevTools timeline + display capture on real device · BLOCKED humain
 
 ---

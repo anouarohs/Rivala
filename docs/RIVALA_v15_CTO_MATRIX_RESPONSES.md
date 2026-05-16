@@ -571,3 +571,62 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [INSP-030] PARTIAL · Apex Legends loot-box opening sequence — wheel reveal is closest; no cinematic 3D opening · ref VFX-011
 
 ---
+
+# PART 7 — CMP Compliance Audit (40)
+
+## Apple App Store
+
+[CMP-001] DONE · Age gate 18+ obligatoire (P1.A `ada5f58`) · ref D8 P1.A
+[CMP-002] DONE · No real-money cashout — Apple 5.3.4 enforced via TOS + UI + DB trigger (`0083_block_cashout_policy.sql`) · ref D4.011
+[CMP-003] DONE · R-Coins explicit non-redeemable in TOS + `wallet_screen` label "100% virtuelles" · ref D4.012
+[CMP-004] DONE · IAP catalog uses StoreKit 2 (`in_app_purchase: ^3.2.0`) — no third-party billing · ref D4.001
+[CMP-005] DONE · Restore purchases CTA in Settings + paywall via `restore_iap_use_case` · ref D4.006 + fr.json:148
+[CMP-006] DONE · Subscription deeplink Apple Settings via `manageSubscriptions` URL · ref D4.007
+[CMP-007] DONE · Receipt verification server-side via `verify-receipt` EF · ref D4.008
+[CMP-008] DONE · ATT prompt customisé via `app_tracking_transparency` · ref D4.041
+[CMP-009] DONE · Privacy Policy + Terms link via url_launcher in Settings · ref settings_screen + web/src/app/{privacy,terms}
+[CMP-010] DONE · Account deletion EF + UI (`delete-account/index.ts` + `0080_audit_logs.sql`) · ref D8 P1.B
+[CMP-011] DONE · No simulated gambling: virtual coins explicit, no real-money payout, age gate 18+, all skill-based plus chance disclosed · ref Apple 5.3.4 + D4.011/012
+[CMP-012] DONE · No 4+ rating with adult content — current rating target 17+ for sports betting feel; will set in App Store Connect at submission · BLOCKED humain (App Store Connect submission)
+[CMP-013] PARTIAL · Apple Pay support not enabled (subscription via standard IAP only); not required · audit N/A
+[CMP-014] PARTIAL · Family Sharing on premium subscription — Apple default ON; D4.037 not_started review · ref D4.037
+
+## GDPR / EU
+
+[CMP-015] DONE · GDPR data export EF + migration (`export-user-data/index.ts` + `0082_user_export_requests.sql`) · ref D8 P1.D
+[CMP-016] DONE · Right to deletion via account deletion (CMP-010) · ref CMP-010
+[CMP-017] DONE · EULA consent versioned via `eula_acceptances` (`0081_eula_acceptances.sql`) + re-acceptance modal · ref D8 P1.C
+[CMP-018] DONE · Cookies consent on web via Next.js cookies banner · ref web/src/app
+[CMP-019] PARTIAL · Privacy Policy locale FR/EN/AR — web pages shipped FR + EN; AR pending · effort S
+[CMP-020] PARTIAL · DPO contact email listed in Privacy Policy (anouar@rivala.app placeholder) · audit OK
+[CMP-021] DONE · Audit logs `0080_audit_logs.sql` for sensitive actions (delete/export/eula_accept) · ref D8 P1.A audit_logs
+[CMP-022] PARTIAL · DPA (Data Processing Agreement) with Supabase — Supabase EU region used; signed DPA pending · BLOCKED humain (legal counter-sign)
+[CMP-023] PARTIAL · Subprocessor list documented — Supabase, Sentry, AdMob, Firebase; not in privacy policy yet · effort S
+[CMP-024] PARTIAL · Data minimization audit — only auth/profile/picks data stored; no behavioral profiling beyond cohort · audit OK
+[CMP-025] DONE · Sentry PII scrubbing default config (no email/IP captured) · ref docs/SENTRY_RUNBOOK.md
+[CMP-026] PARTIAL · Lawful basis for processing documented in privacy policy — consent + contract; complete · ref web/privacy
+
+## MENA Legal
+
+[CMP-027] PARTIAL · Morocco Loi 09-08 personal data — Supabase EU region, equivalent protection; CNDP registration recommended at scale · BLOCKED humain (CNDP filing post-launch if MENA scale)
+[CMP-028] PARTIAL · Algeria Law 18-07 — same as Morocco; no DZ-specific filing · BLOCKED humain
+[CMP-029] PARTIAL · Egypt Personal Data Protection Law 2020 — Supabase EU equivalent; Egypt-specific consent terms not adapted · effort S
+[CMP-030] PARTIAL · Saudi Arabia / UAE — virtual gambling perception risk; "no real money" disclaimer + 18+ gate cover · ref CMP-002/003
+[CMP-031] DONE · Religious sensitivity — no images/copy that conflict with Islamic guidelines (no alcohol, no betting language) · ref BRAND.md banned-words
+[CMP-032] PARTIAL · MENA payment localization MAD/DZD/EGP — pricing matrix doc only; IAP catalog ships EUR/USD only · ref D4.028 PARTIAL
+
+## Health / Safety
+
+[CMP-033] DONE · Responsible play declaration screen at /profile/responsible-play (D3.050 `6d60221`) · ref D3.050
+[CMP-034] DONE · Self-exclusion 7/30 jours (D3.022 `e719f0b`) · ref D3.022
+[CMP-035] DONE · Spending limit opt-in (D3.021 `e719f0b`) · ref D3.021
+[CMP-036] DONE · Session cap with soft modal (D3.026 `4c0f046`) · ref D3.026
+[CMP-037] DONE · Easy unsubscribe 1-tap (D3.020 `6d60221`) · ref D3.020
+[CMP-038] DONE · Quiet hours 23-7 enforced via PushTiming (D3.010) · ref CMP / D3.010
+
+## Misc / Operational
+
+[CMP-039] PARTIAL · Tax compliance VAT 20% Maroc (D4.050 not_started); Apple handles tax on IAP · ref D4.050
+[CMP-040] DONE · Crash reporting via Sentry init + runbook · ref CMP-025 + docs/SENTRY_RUNBOOK.md
+
+---

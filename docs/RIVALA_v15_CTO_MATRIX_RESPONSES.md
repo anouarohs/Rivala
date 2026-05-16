@@ -267,3 +267,28 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [LQ-025] PARTIAL · Translation drift CI guard via `translations_parity_test.dart` (key count + structure); no automated copy-quality lint (no missing-context heuristic) · ref test/translations_parity_test.dart
 
 ---
+
+## PROFIL 26 — Accessibility Auditor (20)
+
+[A11Y-001] DONE · `MinTouchTarget` primitive enforces 44×44 floor (D1.006 `fe1a6d4`) with optional `Semantics` label · ref app/lib/shared/widgets/min_touch_target.dart
+[A11Y-002] PARTIAL · Semantics labels present on `VerificationBadge` (×2), `MinTouchTarget`, `TipsterLevelBadge`; full screen-reader pass on 10 hot screens not recorded · ref grep results above
+[A11Y-003] DONE · `WcagContrast` helper with AA/AAA classification + 8-pair brand contrast CI test (D1.005 `cc0b15e`) · ref test/wcag_contrast_test.dart
+[A11Y-004] DONE · `MediaQuery.disableAnimations` respected via `reduceMotionProvider` + `ReduceMotionListener` (D1.025 `1b22905`); `GlowPulse`/`GoalCelebrationOverlay` short-circuit when disabled · ref grep results
+[A11Y-005] DONE · Dynamic Type clamp [1.0, 1.3] enforced via MediaQuery override at app root (D1.008 `701c0db`) · ref D1.008
+[A11Y-006] PARTIAL · Tooltip used on `StreakMultiplierBadge`, `VerificationBadge` (tooltip_verified key); systematic Tooltip pass on icon-only buttons not done · effort S
+[A11Y-007] DONE · `themeMode: ThemeMode.dark` hard-locked (D1.023 `701c0db`); high-contrast OS toggle inherits dark palette (no light-mode flicker) · ref main.dart:144
+[A11Y-008] PARTIAL · Color is not the only differentiator on most signals (icons + text + position), but live dot uses red color only without `Live` text label in compact contexts · effort XS
+[A11Y-009] PARTIAL · Form fields in onboarding/settings use `TextFormField` with labelText; explicit `helperText` for errors localized but no `errorText`-only-for-screenreader audit · effort S
+[A11Y-010] PARTIAL · `Hero` tags absent (PP-025) — no semantic continuity issue but no excitement transition either · ref PP-025
+[A11Y-011] DONE · `Semantics(button: true)` on tappable badges; `MergeSemantics` not needed (composite widgets don't fragment focus) · ref grep
+[A11Y-012] PARTIAL · Splash screen text not announced (decorative `Rivala` wordmark); `Semantics(label:'Rivala')` could be added on splash · effort XS
+[A11Y-013] TODO · No tested screen-reader workflow for chat (read picks aloud, mute kicked-user announcement) · effort M, post-launch
+[A11Y-014] PARTIAL · Bottom-nav icons have visible labels (text under icon); `Semantics(label:)` redundant but not harmful · audit OK
+[A11Y-015] DONE · Confetti caps respect motion preference (overlays short-circuit when `reduceMotionProvider=true`) · ref D1.025 + D2.016
+[A11Y-016] TODO · No keyboard shortcuts on web (`Cmd+K` search, `Esc` close modal) · effort M, web-only
+[A11Y-017] PARTIAL · Focus traversal order via Flutter default; manual override on critical forms (login/onboarding) not done · effort S
+[A11Y-018] TODO · No skip-to-content link on web hero pages (`web/src/app`) · effort XS, web-only
+[A11Y-019] PARTIAL · Color contrast verified via `WcagContrast` test for brand pairs; per-screen audit on 50+ surfaces not automated · ref D1.005
+[A11Y-020] TODO · No accessibility statement (`/legal/accessibility` web page) · effort S, post-launch
+
+---

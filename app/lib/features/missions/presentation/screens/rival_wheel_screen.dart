@@ -325,19 +325,21 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
             // Confetti
             Align(
               alignment: Alignment.topCenter,
-              child: ConfettiWidget(
-                confettiController: _confettiController,
-                blastDirectionality: BlastDirectionality.explosive,
-                maxBlastForce: 30,
-                minBlastForce: 10,
-                numberOfParticles: 40,
-                colors: const [
-                  AppColors.primary,
-                  AppColors.accent,
-                  AppColors.warning,
-                  AppColors.profit,
-                  Colors.white,
-                ],
+              child: RepaintBoundary(
+                child: ConfettiWidget(
+                  confettiController: _confettiController,
+                  blastDirectionality: BlastDirectionality.explosive,
+                  maxBlastForce: 30,
+                  minBlastForce: 10,
+                  numberOfParticles: 40,
+                  colors: const [
+                    AppColors.primary,
+                    AppColors.accent,
+                    AppColors.warning,
+                    AppColors.profit,
+                    Colors.white,
+                  ],
+                ),
               ),
             ),
           ],

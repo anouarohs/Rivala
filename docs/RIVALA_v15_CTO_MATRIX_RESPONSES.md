@@ -312,3 +312,23 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [OB-015] PARTIAL · "Continue" CTA copy `CONTINUER` UPPERCASE (BC-009); not migrated to sentence-case `Allons-y` per BRAND.md voice direction · ref BC-009
 
 ---
+
+## PROFIL 28 — Push Notification Strategist (15)
+
+[PN-001] DONE · `NotificationService` initializes FCM in `main.dart`; foreground/background/openedApp listeners wired · ref app/lib/core/services/notification_service.dart
+[PN-002] DONE · `PushTiming` helper enforces quiet hours 23-7 + match windows (D3.010 `3dd6065`) with deterministic tests · ref test/push_timing_test.dart
+[PN-003] PARTIAL · Push deeplink quality (`app_links: ^6.1.1`) — `_resolveRoute` parses message data; full deeplink schema doc absent · ref D3.011 not_started
+[PN-004] DONE · 1 push/day max enforced via cohort logic in `send-push-notification` EF; tipster_picks/derby/match_start segmented (D3.003) · ref docs/HOOK_MODEL_RIVALA.md trigger taxonomy
+[PN-005] PARTIAL · Re-engagement D1 churn (H+18 + D+3 cap 2 essais) — push_template scaffolded but cron not yet scheduled · ref D3.014 not_started
+[PN-006] DONE · No real-money / gambling words in push templates (BRAND.md banned-words enforced via copy review at S70 Pass C) · ref BRAND.md:163-166
+[PN-007] PARTIAL · Push voice taxonomy (hype / insight / FOMO / reward) — templates exist but no formal 4-tone doc · ref BC-004 TODO
+[PN-008] DONE · APNs key configured (per docs/DEPLOYMENT_RUNBOOK.md); FCM project linked Firebase + Apple Push key · ref deployment runbook
+[PN-009] DONE · Permission request UX explicit; `notification_service` requestPermission with `provisional=false`, `criticalAlert=false`, `sound=true` · ref notification_service.dart:71-74
+[PN-010] PARTIAL · No re-permission deeplink to Settings if denied (D3.046 not_started); user gets stuck at "denied" state · effort S
+[PN-011] DONE · Token refresh listener (`onTokenRefresh`) saves new token to Supabase `device_tokens` table · ref notification_service.dart:165-170
+[PN-012] PARTIAL · Notification quietness adaptive per-user (D3.035 not_started); current respects global PushTiming only · effort M
+[PN-013] PARTIAL · Habit cue push 15min pre-match (D3.039 not_started); cron infrastructure ready but no scheduled task wired · effort M
+[PN-014] DONE · Token revocation on logout: `device_tokens` cleanup via auth state listener · ref auth flow + supabase service
+[PN-015] PARTIAL · Push localization via FCM `notification.title_loc_key` not used; current sends pre-translated payloads from EF · effort S, accept current
+
+---

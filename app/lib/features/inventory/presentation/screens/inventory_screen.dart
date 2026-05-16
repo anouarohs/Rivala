@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/store/data/store_repository.dart';
+import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
 class InventoryScreen extends ConsumerWidget {
   const InventoryScreen({super.key});
@@ -20,7 +21,8 @@ class InventoryScreen extends ConsumerWidget {
         elevation: 0,
         title: Text(
           'inventory.title'.tr(),
-          style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+              color: AppColors.foreground, fontWeight: FontWeight.bold),
         ),
       ),
       body: asyncInventory.when(
@@ -30,16 +32,20 @@ class InventoryScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.inventory_2_outlined, color: AppColors.mutedForeground, size: 64),
+                  const Icon(Icons.inventory_2_outlined,
+                      color: AppColors.mutedForeground, size: 64),
                   const SizedBox(height: 16),
                   Text(
                     'inventory.empty'.tr(),
-                    style: const TextStyle(color: AppColors.mutedForeground, fontSize: 16),
+                    style: const TextStyle(
+                        color: AppColors.mutedForeground, fontSize: 16),
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
-                    onPressed: () => context.pushReplacement('/profile/store'), 
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black),
+                    onPressed: () => context.pushReplacement('/profile/store'),
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black),
                     child: Text('inventory.go_to_store'.tr()),
                   ),
                 ],
@@ -54,7 +60,7 @@ class InventoryScreen extends ConsumerWidget {
               final inv = items[index];
               final item = inv['store_items'] as Map<String, dynamic>;
               final type = item['item_type'] as String;
-              
+
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
@@ -68,7 +74,8 @@ class InventoryScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: (type == 'booster' ? Colors.blue : Colors.amber).withValues(alpha: 0.1),
+                        color: (type == 'booster' ? Colors.blue : Colors.amber)
+                            .withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -84,24 +91,31 @@ class InventoryScreen extends ConsumerWidget {
                         children: [
                           Text(
                             context.getLocalizedName(item, 'name'),
-                            style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                color: AppColors.foreground,
+                                fontWeight: FontWeight.bold),
                           ),
                           Text(
                             context.getLocalizedName(item, 'description'),
-                            style: const TextStyle(color: AppColors.mutedForeground, fontSize: 12),
+                            style: const TextStyle(
+                                color: AppColors.mutedForeground, fontSize: 12),
                           ),
                         ],
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
                         color: AppColors.surface3,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         'x${inv['quantity']}',
-                        style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 13),
+                        style: const TextStyle(
+                            color: AppColors.foreground,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13),
                       ),
                     ),
                   ],
@@ -110,10 +124,13 @@ class InventoryScreen extends ConsumerWidget {
             },
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (err, _) => Center(child: Text('Erreur: $err')),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: AppColors.primary)),
+        error: (err, _) => const EmptyStateWidget(
+            icon: Icons.inventory_2_outlined,
+            title: 'Oops!',
+            subtitle: 'Unable to load inventory. Pull to retry.'),
       ),
     );
   }
 }
-

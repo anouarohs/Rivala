@@ -10,6 +10,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
 import 'package:rivala/shared/widgets/arena_badge_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
 class BadgesScreen extends ConsumerWidget {
   const BadgesScreen({super.key});
@@ -28,11 +29,13 @@ class BadgesScreen extends ConsumerWidget {
         flexibleSpace: ClipRect(
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(color: AppColors.background.withValues(alpha: 0.5)),
+            child:
+                Container(color: AppColors.background.withValues(alpha: 0.5)),
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new,
+              color: AppColors.foreground, size: 20),
           onPressed: () => context.pop(),
         ),
         title: Text(
@@ -61,14 +64,16 @@ class BadgesScreen extends ConsumerWidget {
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverGrid(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
                       childAspectRatio: 0.75,
                     ),
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) => _BadgeItem(badge: earned[index], index: index),
+                      (context, index) =>
+                          _BadgeItem(badge: earned[index], index: index),
                       childCount: earned.length,
                     ),
                   ),
@@ -81,14 +86,16 @@ class BadgesScreen extends ConsumerWidget {
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverGrid(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
                       childAspectRatio: 0.75,
                     ),
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) => _BadgeItem(badge: locked[index], index: index + 10),
+                      (context, index) =>
+                          _BadgeItem(badge: locked[index], index: index + 10),
                       childCount: locked.length,
                     ),
                   ),
@@ -98,8 +105,12 @@ class BadgesScreen extends ConsumerWidget {
             ],
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (err, _) => Center(child: Text('Erreur: $err', style: const TextStyle(color: Colors.white))),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: AppColors.primary)),
+        error: (err, _) => const EmptyStateWidget(
+            icon: Icons.error_outline,
+            title: 'Oops!',
+            subtitle: 'Unable to load badges. Pull to retry.'),
       ),
     );
   }
@@ -146,7 +157,10 @@ class _BadgeItem extends StatelessWidget {
       isEarned: badge.isEarned,
       onTap: () => _showRivalaBadgeDetail(context),
       icon: _buildIcon(badge),
-    ).animate().fadeIn(delay: (50 * index).ms).scale(begin: const Offset(0.8, 0.8), curve: Curves.easeOutBack);
+    )
+        .animate()
+        .fadeIn(delay: (50 * index).ms)
+        .scale(begin: const Offset(0.8, 0.8), curve: Curves.easeOutBack);
   }
 
   Widget _buildIcon(RivalaBadge badge) {
@@ -157,18 +171,24 @@ class _BadgeItem extends StatelessWidget {
     if (badge.code.contains('div')) iconData = Icons.workspace_premium;
 
     final color = _rarityColor(badge.rarity);
-    
+
     return Icon(iconData, color: color, size: 28);
   }
 
   Color _rarityColor(String rarity) {
     switch (rarity.toLowerCase()) {
-      case 'common': return Colors.blueGrey.shade400;
-      case 'rare': return AppColors.primary;
-      case 'epic': return Colors.purpleAccent;
-      case 'legendary': return Colors.amber;
-      case 'seasonal': return Colors.cyanAccent;
-      default: return Colors.grey;
+      case 'common':
+        return Colors.blueGrey.shade400;
+      case 'rare':
+        return AppColors.primary;
+      case 'epic':
+        return Colors.purpleAccent;
+      case 'legendary':
+        return Colors.amber;
+      case 'seasonal':
+        return Colors.cyanAccent;
+      default:
+        return Colors.grey;
     }
   }
 
@@ -202,7 +222,12 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+            Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 32),
             // Ultra-Premium Badge Focus
             Container(
@@ -212,17 +237,28 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: color.withValues(alpha: 0.1),
                 boxShadow: [
-                  BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 40, spreadRadius: 10),
+                  BoxShadow(
+                      color: color.withValues(alpha: 0.2),
+                      blurRadius: 40,
+                      spreadRadius: 10),
                 ],
               ),
               child: Center(
-                child: _BadgeItem(badge: badge, index: 0)._buildIcon(badge).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds, color: Colors.white),
+                child: _BadgeItem(badge: badge, index: 0)
+                    ._buildIcon(badge)
+                    .animate(onPlay: (c) => c.repeat())
+                    .shimmer(duration: 2.seconds, color: Colors.white),
               ),
             ),
             const SizedBox(height: 24),
             Text(
               badge.name.toUpperCase(),
-              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk', letterSpacing: 1),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: 'SpaceGrotesk',
+                  letterSpacing: 1),
             ),
             const SizedBox(height: 8),
             Container(
@@ -234,27 +270,48 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
               ),
               child: Text(
                 badge.rarity.toUpperCase(),
-                style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono', letterSpacing: 2),
+                style: TextStyle(
+                    color: color,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'JetBrainsMono',
+                    letterSpacing: 2),
               ),
             ),
             const SizedBox(height: 32),
             Text(
-              badge.description ?? 'Un trophée de mérite pour un citoyen de l''Arène.',
+              badge.description ??
+                  'Un trophée de mérite pour un citoyen de l' 'Arène.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.mutedForeground, fontSize: 15, height: 1.6, fontFamily: 'Inter'),
+              style: const TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 15,
+                  height: 1.6,
+                  fontFamily: 'Inter'),
             ),
             const SizedBox(height: 40),
             if (badge.isEarned) ...[
-              const Icon(Icons.check_circle, color: AppColors.primary, size: 32),
+              const Icon(Icons.check_circle,
+                  color: AppColors.primary, size: 32),
               const SizedBox(height: 8),
               Text(
-                'Obtenu le ${badge.earnedAt?.day}/${badge.earnedAt?.month}/${badge.earnedAt?.year}'.toUpperCase(),
-                style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+                'Obtenu le ${badge.earnedAt?.day}/${badge.earnedAt?.month}/${badge.earnedAt?.year}'
+                    .toUpperCase(),
+                style: const TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'JetBrainsMono'),
               ),
             ] else
               Text(
                 'CONTINUEZ À JOUER POUR DÉBLOQUER'.toUpperCase(),
-                style: const TextStyle(color: AppColors.mutedForeground, fontSize: 12, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono', letterSpacing: 1),
+                style: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'JetBrainsMono',
+                    letterSpacing: 1),
               ),
             const SizedBox(height: 48),
           ],
@@ -263,4 +320,3 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
     );
   }
 }
-

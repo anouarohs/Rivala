@@ -7,6 +7,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class AvatarShopScreen extends ConsumerWidget {
@@ -50,7 +51,10 @@ class AvatarShopScreen extends ConsumerWidget {
         data: (owned) => _buildGrid(context, ref, avatars, owned, user.id),
         loading: () => const Center(
             child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (e, _) => Center(child: Text('Erreur: $e')),
+        error: (e, _) => const EmptyStateWidget(
+            icon: Icons.error_outline,
+            title: 'Oops!',
+            subtitle: 'Unable to load avatars. Try again later.'),
       ),
     );
   }

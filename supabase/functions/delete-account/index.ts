@@ -30,6 +30,9 @@ import {
   errorCodeResponse,
 } from "../_shared/cors.ts";
 import { requireAuth, createAdminClient } from "../_shared/auth.ts";
+import { makeLogger } from "../_shared/logger.ts";
+
+const log = makeLogger("delete-account");
 
 // Tables that carry a user_id (or equivalent FK) and may not all have
 // ON DELETE CASCADE. Listed in dependency order so a server-side audit
@@ -93,16 +96,19 @@ Deno.serve(async (req: Request) => {
 
   const admin = createAdminClient();
 
-  console.log(`[delete-account] starting cascade for user_id=${userId}`);
+  log.info("cascade_started", { user_id: userId });
 
   // 1. Defence-in-depth deletes (some tables may be missing CASCADE).
   for (const { table, column } of USER_OWNED_TABLES) {
     const { error } = await admin.from(table).delete().eq(column, userId);
     if (error) {
       // Log + continue - missing tables (e.g. dropped) shouldn't abort.
-      console.warn(
-        `[delete-account] non-fatal delete ${table}.${column}=${userId}: ${error.message}`,
-      );
+      log.warn("delete_table_failed", {
+        user_id: userId,
+        table,
+        column,
+        reason: error.message,
+      });
     }
   }
 
@@ -113,10 +119,10 @@ Deno.serve(async (req: Request) => {
     meta: { email: userEmail ?? null, source: "delete-account-ef" },
   });
   if (auditErr) {
-    console.error(
-      "[delete-account] audit_log insert failed:",
-      auditErr.message,
-    );
+    log.error("audit_log_insert_failed", {
+      user_id: userId,
+      reason: auditErr.message,
+    });
     // Still proceed - we cannot block deletion on audit failure.
   }
 
@@ -126,10 +132,10 @@ Deno.serve(async (req: Request) => {
     .delete()
     .eq("id", userId);
   if (profileErr) {
-    console.error(
-      "[delete-account] profile delete failed:",
-      profileErr.message,
-    );
+    log.error("profile_delete_failed", {
+      user_id: userId,
+      reason: profileErr.message,
+    });
     return errorCodeResponse("PROFILE_DELETE_FAILED", 500, {
       reason: profileErr.message,
     });
@@ -138,15 +144,15 @@ Deno.serve(async (req: Request) => {
   // 4. auth.users row - final step, invalidates the JWT.
   const { error: authErr } = await admin.auth.admin.deleteUser(userId);
   if (authErr) {
-    console.error(
-      "[delete-account] auth.users delete failed:",
-      authErr.message,
-    );
+    log.error("auth_user_delete_failed", {
+      user_id: userId,
+      reason: authErr.message,
+    });
     return errorCodeResponse("AUTH_DELETE_FAILED", 500, {
       reason: authErr.message,
     });
   }
 
-  console.log(`[delete-account] success user_id=${userId}`);
+  log.info("cascade_completed", { user_id: userId });
   return jsonResponse({ success: true });
 });

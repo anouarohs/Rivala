@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
@@ -20,13 +21,13 @@ class TradingHistoryScreen extends ConsumerWidget {
       showBackButton: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: const Text(
+        title: Text(
           'TRADING HISTORY',
-          style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 16,
-              fontFamily: 'SpaceGrotesk',
-              letterSpacing: 2),
+          style: BrandTypography.display(
+            fontWeight: FontWeight.w900,
+            fontSize: 16,
+            letterSpacing: 2,
+          ),
         ),
       ),
       body: historyAsync.when(
@@ -117,11 +118,11 @@ class _TradeHistoryItem extends StatelessWidget {
                   ),
                   child: Text(
                     '${isProfit ? "+" : ""}${pnl.toStringAsFixed(0)} Ҝ',
-                    style: TextStyle(
-                        color: isProfit ? Colors.green : Colors.red,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 12,
-                        fontFamily: 'JetBrainsMono'),
+                    style: BrandTypography.mono(
+                      color: isProfit ? Colors.green : Colors.red,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -155,11 +156,11 @@ class _HistoryStat extends StatelessWidget {
             style:
                 const TextStyle(color: AppColors.mutedForeground, fontSize: 8)),
         Text(value,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'JetBrainsMono')),
+            style: BrandTypography.mono(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            )),
       ],
     );
   }

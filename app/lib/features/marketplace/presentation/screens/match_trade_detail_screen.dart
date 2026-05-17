@@ -11,6 +11,7 @@ import 'package:rivala/core/services/sound_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
@@ -58,11 +59,11 @@ class _MatchTradeDetailScreenState
           'TRADER: ${widget.match.homeTeamName.toUpperCase()}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 13,
-              fontFamily: 'SpaceGrotesk',
-              letterSpacing: 1),
+          style: BrandTypography.display(
+            fontWeight: FontWeight.w900,
+            fontSize: 13,
+            letterSpacing: 1,
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -250,10 +251,10 @@ class _BuyActionBox extends StatelessWidget {
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1)),
               Text('$coinsToInvest Ҝ',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'JetBrainsMono')),
+                  style: BrandTypography.mono(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                  )),
             ],
           ),
           Slider(
@@ -443,10 +444,10 @@ class _ActivePositionCard extends StatelessWidget {
                           fontWeight: FontWeight.w900, fontSize: 10)),
                   Text(
                     '${isProfit ? "+" : ""}${pnl.toStringAsFixed(0)} Ҝ',
-                    style: TextStyle(
-                        color: isProfit ? Colors.green : Colors.red,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'JetBrainsMono'),
+                    style: BrandTypography.mono(
+                      color: isProfit ? Colors.green : Colors.red,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ],
               ),
@@ -495,11 +496,11 @@ class _MiniStat extends StatelessWidget {
             style:
                 const TextStyle(color: AppColors.mutedForeground, fontSize: 8)),
         Text(value,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'JetBrainsMono')),
+            style: BrandTypography.mono(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            )),
       ],
     );
   }
@@ -585,12 +586,12 @@ class _TradingChart extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   price.toStringAsFixed(2),
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 48,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'JetBrainsMono',
-                      letterSpacing: -2),
+                  style: BrandTypography.mono(
+                    color: Colors.white,
+                    fontSize: 48,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -2,
+                  ),
                 ).animate(target: price).scale(
                     begin: const Offset(0.95, 0.95),
                     end: const Offset(1, 1),

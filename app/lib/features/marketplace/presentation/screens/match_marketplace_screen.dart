@@ -7,6 +7,7 @@ import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
@@ -40,25 +41,25 @@ class _MatchMarketplaceScreenState
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'MATCH MARKETPLACE',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18,
-                  fontFamily: 'SpaceGrotesk',
-                  letterSpacing: 1),
+              style: BrandTypography.display(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 18,
+                letterSpacing: 1,
+              ),
             ),
             Text(
               'GLOBAL TRADING HUB • LIVE',
-              style: TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 10,
-                  fontFamily: 'JetBrainsMono'),
+              style: BrandTypography.mono(
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+                fontSize: 10,
+              ),
             ),
           ],
         ),
@@ -180,11 +181,11 @@ class _StatColumn extends StatelessWidget {
         Row(
           children: [
             Text(value,
-                style: TextStyle(
-                    color: color,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'JetBrainsMono')),
+                style: BrandTypography.mono(
+                  color: color,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                )),
             if (isUp != null) ...[
               const SizedBox(width: 4),
               Icon(isUp! ? Icons.trending_up : Icons.trending_down,
@@ -228,11 +229,11 @@ class _MatchMarketCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     '${match.homeTeamName} vs ${match.awayTeamName}',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'SpaceGrotesk'),
+                    style: BrandTypography.display(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   const Row(
@@ -265,11 +266,11 @@ class _MatchMarketCard extends StatelessWidget {
                           fontWeight: FontWeight.bold)),
                   Text(
                     homePrice.toStringAsFixed(2),
-                    style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'JetBrainsMono'),
+                    style: BrandTypography.mono(
+                      color: AppColors.primary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ],
               ),

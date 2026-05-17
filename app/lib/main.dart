@@ -140,6 +140,8 @@ class RivalaApp extends ConsumerWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.dark, // v15 D1.023 — Rivala is dark-first only
       debugShowCheckedModeBanner: false,
+      // v15 PP-024 — iOS-style BouncingScrollPhysics on all platforms.
+      scrollBehavior: const _RivalaScrollBehavior(),
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
       locale: context.locale,
@@ -231,5 +233,19 @@ class _ArenaErrorWidget extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// v15 PP-024 — Global scroll behavior override.
+///
+/// Forces [BouncingScrollPhysics] on all platforms so lists feel
+/// premium (iOS-style overscroll bounce) instead of Android's default
+/// clamping glow. This matches Apple Sports / Phantom Wallet UX.
+class _RivalaScrollBehavior extends ScrollBehavior {
+  const _RivalaScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const BouncingScrollPhysics();
   }
 }

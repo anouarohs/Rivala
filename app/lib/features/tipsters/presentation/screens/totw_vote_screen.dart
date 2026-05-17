@@ -17,6 +17,7 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 /// Tipster of the Week voting screen.
@@ -115,29 +116,19 @@ class _TotwVoteScreenState extends ConsumerState<TotwVoteScreen> {
           'position': nominee.position,
         },
       );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'tipsters.totw.vote_success'.tr(
-              namedArgs: {
-                'name': nominee.visibleName,
-                'weight': '${result.weight ?? 0}',
-              },
-            ),
-          ),
-          backgroundColor: AppColors.profit,
-          duration: const Duration(seconds: 2),
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      RivalaSnackbar.success(
+        context,
+        'tipsters.totw.vote_success'.tr(
+          namedArgs: {
+            'name': nominee.visibleName,
+            'weight': '${result.weight ?? 0}',
+          },
         ),
       );
     } else {
       final errorKey = _localizeError(result.errorCode);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorKey.tr()),
-          backgroundColor: AppColors.loss,
-          duration: const Duration(seconds: 3),
-        ),
-      );
+      RivalaSnackbar.error(context, errorKey.tr());
     }
   }
 

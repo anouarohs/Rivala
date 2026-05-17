@@ -14,16 +14,19 @@ import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class MatchTradeDetailScreen extends ConsumerStatefulWidget {
   const MatchTradeDetailScreen({required this.match, super.key});
   final RivalaMatch match;
 
   @override
-  ConsumerState<MatchTradeDetailScreen> createState() => _MatchTradeDetailScreenState();
+  ConsumerState<MatchTradeDetailScreen> createState() =>
+      _MatchTradeDetailScreenState();
 }
 
-class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen> {
+class _MatchTradeDetailScreenState
+    extends ConsumerState<MatchTradeDetailScreen> {
   int _coinsToInvest = 100;
   String _targetOutcome = 'home';
   bool _isTrading = false;
@@ -55,7 +58,11 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
           'TRADER: ${widget.match.homeTeamName.toUpperCase()}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, fontFamily: 'SpaceGrotesk', letterSpacing: 1),
+          style: const TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+              fontFamily: 'SpaceGrotesk',
+              letterSpacing: 1),
         ),
       ),
       body: SingleChildScrollView(
@@ -64,24 +71,41 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
           children: [
             // 1. Position Card (if exists)
             positionAsync.when(
-              data: (pos) => pos != null ? _ActivePositionCard(position: pos, currentPrice: currentPrice) : const SizedBox.shrink(),
-              loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+              data: (pos) => pos != null
+                  ? _ActivePositionCard(
+                      position: pos, currentPrice: currentPrice)
+                  : const SizedBox.shrink(),
+              loading: () => const SizedBox(
+                  height: 100,
+                  child: Center(child: CircularProgressIndicator())),
               error: (_, __) => const SizedBox.shrink(),
             ),
-            
+
             const SizedBox(height: 16),
 
             // 2. Chart / Price Visual
             _TradingChart(price: currentPrice, outcome: _targetOutcome),
-            
+
             const SizedBox(height: 24),
 
             // 3. Selection
             Row(
               children: [
-                _OutcomeTab(label: 'HOME', outcome: 'home', active: _targetOutcome == 'home', onTap: () => setState(() => _targetOutcome = 'home')),
-                _OutcomeTab(label: 'DRAW', outcome: 'draw', active: _targetOutcome == 'draw', onTap: () => setState(() => _targetOutcome = 'draw')),
-                _OutcomeTab(label: 'AWAY', outcome: 'away', active: _targetOutcome == 'away', onTap: () => setState(() => _targetOutcome = 'away')),
+                _OutcomeTab(
+                    label: 'HOME',
+                    outcome: 'home',
+                    active: _targetOutcome == 'home',
+                    onTap: () => setState(() => _targetOutcome = 'home')),
+                _OutcomeTab(
+                    label: 'DRAW',
+                    outcome: 'draw',
+                    active: _targetOutcome == 'draw',
+                    onTap: () => setState(() => _targetOutcome = 'draw')),
+                _OutcomeTab(
+                    label: 'AWAY',
+                    outcome: 'away',
+                    active: _targetOutcome == 'away',
+                    onTap: () => setState(() => _targetOutcome = 'away')),
               ],
             ),
 
@@ -94,13 +118,16 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
 
             // 5. Order Form / Actions
             positionAsync.when(
-              data: (pos) => pos != null ? _SellActionBox(position: pos, onSell: _executeSell) : _BuyActionBox(
-                balance: balance, 
-                isTrading: _isTrading, 
-                coinsToInvest: _coinsToInvest,
-                onInvestChanged: (v) => setState(() => _coinsToInvest = v),
-                onExecute: _executeTrade,
-              ),
+              data: (pos) => pos != null
+                  ? _SellActionBox(position: pos, onSell: _executeSell)
+                  : _BuyActionBox(
+                      balance: balance,
+                      isTrading: _isTrading,
+                      coinsToInvest: _coinsToInvest,
+                      onInvestChanged: (v) =>
+                          setState(() => _coinsToInvest = v),
+                      onExecute: _executeTrade,
+                    ),
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (_, __) => const SizedBox.shrink(),
             ),
@@ -120,20 +147,21 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
     setState(() => _isTrading = true);
     try {
       final result = await ref.read(marketplaceRepositoryProvider).buyShares(
-        matchId: widget.match.id,
-        outcome: _targetOutcome,
-        coins: _coinsToInvest,
-      );
+            matchId: widget.match.id,
+            outcome: _targetOutcome,
+            coins: _coinsToInvest,
+          );
 
       if (mounted && result['success'] == true) {
         unawaited(ref.read(soundServiceProvider).playSuccess());
-        FloatingRewardOverlay.show(context, amount: _coinsToInvest, type: RewardType.xp);
+        FloatingRewardOverlay.show(context,
+            amount: _coinsToInvest, type: RewardType.xp);
         ref.invalidate(userPositionProvider(widget.match.id));
         ref.invalidate(marketDepthProvider(widget.match.id));
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('POSITION OPENED SUCCESSFULLY')));
+        RivalaSnackbar.success(context, 'POSITION OPENED SUCCESSFULLY');
       }
     } on Exception catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) RivalaSnackbar.error(context, 'Error: $e');
     } finally {
       if (mounted) setState(() => _isTrading = false);
     }
@@ -142,16 +170,18 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
   Future<void> _executeSell(String positionId) async {
     setState(() => _isTrading = true);
     try {
-      final result = await ref.read(marketplaceRepositoryProvider).sellShares(positionId: positionId);
+      final result = await ref
+          .read(marketplaceRepositoryProvider)
+          .sellShares(positionId: positionId);
       if (mounted && result['success'] == true) {
         unawaited(ref.read(soundServiceProvider).playSuccess());
         ref.invalidate(userPositionProvider(widget.match.id));
         ref.invalidate(marketDepthProvider(widget.match.id));
         ref.invalidate(tradeHistoryProvider);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('POSITION CLOSED • PROFIT BOOKED')));
+        RivalaSnackbar.success(context, 'POSITION CLOSED • PROFIT BOOKED');
       }
     } on Exception catch (e) {
-       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) RivalaSnackbar.error(context, 'Error: $e');
     } finally {
       if (mounted) setState(() => _isTrading = false);
     }
@@ -163,7 +193,7 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
       // Try to find match chat room, fallback to general
       var room = await repo.getRoomByScope('match:${widget.match.id}');
       room ??= await repo.getRoomByScope('general_fr');
-      
+
       if (room == null) return;
 
       await ref.read(chatRoomNotifierProvider(room.id).notifier).sendMessage(
@@ -171,7 +201,8 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
         type: 'shared_trade',
         metadata: {
           'match_id': widget.match.id,
-          'match_title': '${widget.match.homeTeamName} vs ${widget.match.awayTeamName}',
+          'match_title':
+              '${widget.match.homeTeamName} vs ${widget.match.awayTeamName}',
           'outcome': position['outcome'],
           'shares': position['shares_count'],
           'avg_price': position['avg_buy_price'],
@@ -179,21 +210,24 @@ class _MatchTradeDetailScreenState extends ConsumerState<MatchTradeDetailScreen>
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('POSITION SHARED TO ${(room.nameFr ?? "ROOM").toUpperCase()}'),
-            backgroundColor: AppColors.primary,
-          ),
+        RivalaSnackbar.success(
+          context,
+          'POSITION SHARED TO ${(room.nameFr ?? "ROOM").toUpperCase()}',
         );
       }
     } on Exception catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Share failed: $e')));
+      if (mounted) RivalaSnackbar.error(context, 'Share failed: $e');
     }
   }
 }
 
 class _BuyActionBox extends StatelessWidget {
-  const _BuyActionBox({required this.balance, required this.isTrading, required this.coinsToInvest, required this.onInvestChanged, required this.onExecute});
+  const _BuyActionBox(
+      {required this.balance,
+      required this.isTrading,
+      required this.coinsToInvest,
+      required this.onInvestChanged,
+      required this.onExecute});
   final int balance;
   final bool isTrading;
   final int coinsToInvest;
@@ -206,11 +240,20 @@ class _BuyActionBox extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-            Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('INVESTISSEMENT', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
-              Text('$coinsToInvest Ҝ', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+              const Text('INVESTISSEMENT',
+                  style: TextStyle(
+                      color: AppColors.mutedForeground,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1)),
+              Text('$coinsToInvest Ҝ',
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontFamily: 'JetBrainsMono')),
             ],
           ),
           Slider(
@@ -226,15 +269,19 @@ class _BuyActionBox extends StatelessWidget {
             width: double.infinity,
             height: 56,
             child: ElevatedButton(
-              onPressed: isTrading || balance < coinsToInvest ? null : onExecute,
+              onPressed:
+                  isTrading || balance < coinsToInvest ? null : onExecute,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
-              child: isTrading 
-                ? const CircularProgressIndicator(color: Colors.black)
-                : const Text('OPEN LONG POSITION', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+              child: isTrading
+                  ? const CircularProgressIndicator(color: Colors.black)
+                  : const Text('OPEN LONG POSITION',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w900, letterSpacing: 1)),
             ),
           ),
         ],
@@ -255,7 +302,12 @@ class _SellActionBox extends StatelessWidget {
       borderColor: Colors.red.withValues(alpha: 0.3),
       child: Column(
         children: [
-          const Text('CLOSE POSITION TO REALIZE PnL', style: TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+          const Text('CLOSE POSITION TO REALIZE PnL',
+              style: TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1)),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -265,9 +317,12 @@ class _SellActionBox extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
-              child: const Text('SELL & CLOSE POSITION', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+              child: const Text('SELL & CLOSE POSITION',
+                  style:
+                      TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
             ),
           ),
         ],
@@ -288,7 +343,12 @@ class _OrderBook extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('ARENA MARKET DEPTH (SOCIAL)', style: TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1)),
+          const Text('ARENA MARKET DEPTH (SOCIAL)',
+              style: TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1)),
           const SizedBox(height: 16),
           depthAsync.when(
             data: _depthBars,
@@ -306,7 +366,9 @@ class _OrderBook extends ConsumerWidget {
       totalShares += double.tryParse(d['total_shares'].toString()) ?? 0;
     }
 
-    if (totalShares == 0) return const Text('NO ACTIVE TRADES ON THIS MARKET', style: TextStyle(fontSize: 10, color: Colors.white24));
+    if (totalShares == 0)
+      return const Text('NO ACTIVE TRADES ON THIS MARKET',
+          style: TextStyle(fontSize: 10, color: Colors.white24));
 
     return Column(
       children: depth.map((d) {
@@ -321,8 +383,16 @@ class _OrderBook extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(outcome, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                  Text('${(pct * 100).toStringAsFixed(0)}%', style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.bold)),
+                  Text(outcome,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold)),
+                  Text('${(pct * 100).toStringAsFixed(0)}%',
+                      style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold)),
                 ],
               ),
               const SizedBox(height: 4),
@@ -341,13 +411,15 @@ class _OrderBook extends ConsumerWidget {
 }
 
 class _ActivePositionCard extends StatelessWidget {
-  const _ActivePositionCard({required this.position, required this.currentPrice});
+  const _ActivePositionCard(
+      {required this.position, required this.currentPrice});
   final Map<String, dynamic> position;
   final double currentPrice;
 
   @override
   Widget build(BuildContext context) {
-    final avgPrice = double.tryParse(position['avg_buy_price'].toString()) ?? 1.0;
+    final avgPrice =
+        double.tryParse(position['avg_buy_price'].toString()) ?? 1.0;
     final shares = double.tryParse(position['shares_count'].toString()) ?? 0.0;
     final currentValue = shares * currentPrice;
     final buyValue = shares * avgPrice;
@@ -357,16 +429,24 @@ class _ActivePositionCard extends StatelessWidget {
     return Column(
       children: [
         ArenaCard(
-          borderColor: isProfit ? Colors.green.withValues(alpha: 0.5) : Colors.red.withValues(alpha: 0.5),
+          borderColor: isProfit
+              ? Colors.green.withValues(alpha: 0.5)
+              : Colors.red.withValues(alpha: 0.5),
           child: Column(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('${position['outcome'].toString().toUpperCase()} POSITION', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10)),
+                  Text(
+                      '${position['outcome'].toString().toUpperCase()} POSITION',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w900, fontSize: 10)),
                   Text(
                     '${isProfit ? "+" : ""}${pnl.toStringAsFixed(0)} Ҝ',
-                    style: TextStyle(color: isProfit ? Colors.green : Colors.red, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+                    style: TextStyle(
+                        color: isProfit ? Colors.green : Colors.red,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'JetBrainsMono'),
                   ),
                 ],
               ),
@@ -375,8 +455,10 @@ class _ActivePositionCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _MiniStat(label: 'SHARES', value: shares.toStringAsFixed(2)),
-                  _MiniStat(label: 'BUY PRICE', value: avgPrice.toStringAsFixed(2)),
-                  _MiniStat(label: 'MARKET', value: currentPrice.toStringAsFixed(2)),
+                  _MiniStat(
+                      label: 'BUY PRICE', value: avgPrice.toStringAsFixed(2)),
+                  _MiniStat(
+                      label: 'MARKET', value: currentPrice.toStringAsFixed(2)),
                 ],
               ),
             ],
@@ -384,9 +466,16 @@ class _ActivePositionCard extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         TextButton.icon(
-          onPressed: () => context.findAncestorStateOfType<_MatchTradeDetailScreenState>()?._shareToChat(position),
+          onPressed: () => context
+              .findAncestorStateOfType<_MatchTradeDetailScreenState>()
+              ?._shareToChat(position),
           icon: const Icon(Icons.share, size: 14, color: AppColors.primary),
-          label: const Text('SHARE TO ARENA CHAT', style: TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+          label: const Text('SHARE TO ARENA CHAT',
+              style: TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1)),
         ),
       ],
     );
@@ -402,15 +491,26 @@ class _MiniStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8)),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'JetBrainsMono')),
+        Text(label,
+            style:
+                const TextStyle(color: AppColors.mutedForeground, fontSize: 8)),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'JetBrainsMono')),
       ],
     );
   }
 }
 
 class _OutcomeTab extends StatelessWidget {
-  const _OutcomeTab({required this.label, required this.outcome, required this.active, required this.onTap});
+  const _OutcomeTab(
+      {required this.label,
+      required this.outcome,
+      required this.active,
+      required this.onTap});
   final String label;
   final String outcome;
   final bool active;
@@ -424,12 +524,18 @@ class _OutcomeTab extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: active ? AppColors.primary : Colors.transparent, width: 2)),
+            border: Border(
+                bottom: BorderSide(
+                    color: active ? AppColors.primary : Colors.transparent,
+                    width: 2)),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(color: active ? Colors.white : Colors.white24, fontWeight: FontWeight.w900, fontSize: 11),
+            style: TextStyle(
+                color: active ? Colors.white : Colors.white24,
+                fontWeight: FontWeight.w900,
+                fontSize: 11),
           ),
         ),
       ),
@@ -455,10 +561,11 @@ class _TradingChart extends StatelessWidget {
       child: Stack(
         children: [
           // Simulated Wave using Animate (cinematic feel)
-           Positioned.fill(
+          Positioned.fill(
             child: Opacity(
               opacity: 0.1,
-              child: const Icon(Icons.show_chart, size: 200, color: AppColors.primary)
+              child: const Icon(Icons.show_chart,
+                      size: 200, color: AppColors.primary)
                   .animate(onPlay: (c) => c.repeat())
                   .shimmer(duration: 3.seconds),
             ),
@@ -469,13 +576,25 @@ class _TradingChart extends StatelessWidget {
               children: [
                 Text(
                   'MARKET PRICE ($outcome)',
-                  style: const TextStyle(color: AppColors.mutedForeground, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2),
+                  style: const TextStyle(
+                      color: AppColors.mutedForeground,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   price.toStringAsFixed(2),
-                  style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono', letterSpacing: -2),
-                ).animate(target: price).scale(begin: const Offset(0.95, 0.95), end: const Offset(1, 1), duration: 200.ms),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 48,
+                      fontWeight: FontWeight.w900,
+                      fontFamily: 'JetBrainsMono',
+                      letterSpacing: -2),
+                ).animate(target: price).scale(
+                    begin: const Offset(0.95, 0.95),
+                    end: const Offset(1, 1),
+                    duration: 200.ms),
               ],
             ),
           ),

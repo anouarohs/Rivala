@@ -16,6 +16,7 @@ import 'package:rivala/shared/widgets/arena_streak_banner.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class MissionsScreen extends ConsumerWidget {
   const MissionsScreen({super.key});
@@ -403,9 +404,7 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
       ref.invalidate(missionsWithProgressProvider);
     } on Exception catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
+        RivalaSnackbar.error(context, 'Error: $e');
       }
     } finally {
       if (mounted) setState(() => _isClaiming = false);

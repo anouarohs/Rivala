@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class QuizPlayScreen extends ConsumerStatefulWidget {
   const QuizPlayScreen({required this.quiz, super.key});
@@ -51,12 +52,19 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                 children: [
                   Text(
                     'QUESTION ${_currentIdx + 1} / $total',
-                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    context.getLocalizedName(currentQ as Map<String, dynamic>, 'text'),
-                    style: const TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 20),
+                    context.getLocalizedName(
+                        currentQ as Map<String, dynamic>, 'text'),
+                    style: const TextStyle(
+                        color: AppColors.foreground,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20),
                   ),
                   const SizedBox(height: 32),
                   ...List.generate(
@@ -81,20 +89,23 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: _selectedAnswers.containsKey(_currentIdx) && !_isSubmitting
-                    ? _handleContinue
-                    : null,
+                onPressed:
+                    _selectedAnswers.containsKey(_currentIdx) && !_isSubmitting
+                        ? _handleContinue
+                        : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.black,
                   disabledBackgroundColor: AppColors.surface3,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
                 ),
                 child: _isSubmitting
                     ? const CircularProgressIndicator(color: Colors.black)
                     : Text(
                         _currentIdx == total - 1 ? 'TERMINER' : 'CONTINUER',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16),
                       ),
               ),
             ),
@@ -119,13 +130,13 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
               widget.quiz['id'] as String,
               _selectedAnswers,
             );
-        
+
         if (mounted) {
           _showResultDialog(result);
         }
       } on Exception catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e')));
+          RivalaSnackbar.error(context, 'Erreur: $e');
           setState(() {
             _isSubmitting = false;
           });
@@ -148,20 +159,30 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
             const SizedBox(height: 16),
             const Text(
               'Quiz Terminé !',
-              style: TextStyle(color: AppColors.foreground, fontWeight: FontWeight.bold, fontSize: 20),
+              style: TextStyle(
+                  color: AppColors.foreground,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20),
             ),
             const SizedBox(height: 8),
             Text(
               'Score : ${result['score']} / ${result['total']}',
-              style: const TextStyle(color: AppColors.mutedForeground, fontSize: 16),
+              style: const TextStyle(
+                  color: AppColors.mutedForeground, fontSize: 16),
             ),
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _RewardIcon(icon: Icons.monetization_on_outlined, value: result['coins_rewarded'] as int, color: Colors.amber),
+                _RewardIcon(
+                    icon: Icons.monetization_on_outlined,
+                    value: result['coins_rewarded'] as int,
+                    color: Colors.amber),
                 const SizedBox(width: 16),
-                _RewardIcon(icon: Icons.bolt, value: result['xp_rewarded'] as int, color: Colors.blue),
+                _RewardIcon(
+                    icon: Icons.bolt,
+                    value: result['xp_rewarded'] as int,
+                    color: Colors.blue),
               ],
             ),
             const SizedBox(height: 32),
@@ -176,7 +197,8 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Text('GÉNIAL !'),
               ),
@@ -189,7 +211,8 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
 }
 
 class _OptionCard extends StatelessWidget {
-  const _OptionCard({required this.label, required this.isSelected, required this.onTap});
+  const _OptionCard(
+      {required this.label, required this.isSelected, required this.onTap});
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
@@ -202,7 +225,9 @@ class _OptionCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface3,
+          color: isSelected
+              ? AppColors.primary.withValues(alpha: 0.1)
+              : AppColors.surface3,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? AppColors.primary : Colors.transparent,
@@ -211,18 +236,19 @@ class _OptionCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-             Expanded(
-               child: Text(
-                 label,
-                 style: TextStyle(
-                   color: isSelected ? AppColors.primary : AppColors.foreground,
-                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                   fontSize: 16,
-                 ),
-               ),
-             ),
-             if (isSelected) 
-               const Icon(Icons.check_circle, color: AppColors.primary, size: 20),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: isSelected ? AppColors.primary : AppColors.foreground,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+            if (isSelected)
+              const Icon(Icons.check_circle,
+                  color: AppColors.primary, size: 20),
           ],
         ),
       ),
@@ -231,7 +257,8 @@ class _OptionCard extends StatelessWidget {
 }
 
 class _RewardIcon extends StatelessWidget {
-  const _RewardIcon({required this.icon, required this.value, required this.color});
+  const _RewardIcon(
+      {required this.icon, required this.value, required this.color});
   final IconData icon;
   final int value;
   final Color color;
@@ -243,10 +270,10 @@ class _RewardIcon extends StatelessWidget {
         Icon(icon, color: color, size: 24),
         Text(
           '+$value',
-          style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 14),
+          style: TextStyle(
+              color: color, fontWeight: FontWeight.bold, fontSize: 14),
         ),
       ],
     );
   }
 }
-

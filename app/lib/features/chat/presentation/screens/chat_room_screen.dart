@@ -27,6 +27,7 @@ import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -333,12 +334,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       ref.invalidate(activePinsProvider(pin.roomId));
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('chat.action_failed'.tr()),
-            backgroundColor: AppColors.surface3,
-          ),
-        );
+        RivalaSnackbar.error(context, 'chat.action_failed'.tr());
       }
     }
   }
@@ -727,20 +723,16 @@ class _MessageBubble extends ConsumerWidget {
                       .read(chatRoomNotifierProvider(roomId).notifier)
                       .blockUser(message.userId);
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('chat.blocked_success'.tr()),
-                        backgroundColor: AppColors.surface3,
-                      ),
+                    RivalaSnackbar.success(
+                      context,
+                      'chat.blocked_success'.tr(),
                     );
                   }
                 } on Object {
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('chat.action_failed'.tr()),
-                        backgroundColor: AppColors.surface3,
-                      ),
+                    RivalaSnackbar.error(
+                      context,
+                      'chat.action_failed'.tr(),
                     );
                   }
                 }
@@ -756,21 +748,14 @@ class _MessageBubble extends ConsumerWidget {
                   reason: reason,
                 );
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('chat.reported_success'.tr()),
-                  backgroundColor: AppColors.surface3,
-                ),
+              RivalaSnackbar.success(
+                context,
+                'chat.reported_success'.tr(),
               );
             }
           } on Object {
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('chat.action_failed'.tr()),
-                  backgroundColor: AppColors.surface3,
-                ),
-              );
+              RivalaSnackbar.error(context, 'chat.action_failed'.tr());
             }
           }
         },
@@ -830,14 +815,10 @@ class _MessageBubble extends ConsumerWidget {
           amount: result.coinsAwarded,
           type: RewardType.coins,
         );
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'chat.coin_drop.toast_claimed'.tr(
-                namedArgs: {'coins': result.coinsAwarded.toString()},
-              ),
-            ),
-            backgroundColor: AppColors.surface3,
+        RivalaSnackbar.success(
+          context,
+          'chat.coin_drop.toast_claimed'.tr(
+            namedArgs: {'coins': result.coinsAwarded.toString()},
           ),
         );
       } else if (result.reason == 'drop_full') {
@@ -848,12 +829,7 @@ class _MessageBubble extends ConsumerWidget {
             'message_id': message.id,
           },
         );
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('chat.coin_drop.toast_full'.tr()),
-            backgroundColor: AppColors.surface3,
-          ),
-        );
+        RivalaSnackbar.warning(context, 'chat.coin_drop.toast_full'.tr());
       }
     } on Object {
       // Coin drops are opportunistic; the reaction itself should still land.
@@ -895,18 +871,12 @@ class _MessageBubble extends ConsumerWidget {
         amount: result.coinsAwarded,
         type: RewardType.coins,
       );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            (result.position == 1
-                    ? 'chat.boost.toast_first'
-                    : 'chat.boost.toast_awarded')
-                .tr(
-              namedArgs: {'coins': result.coinsAwarded.toString()},
-            ),
-          ),
-          backgroundColor: AppColors.surface3,
-        ),
+      RivalaSnackbar.success(
+        context,
+        (result.position == 1
+                ? 'chat.boost.toast_first'
+                : 'chat.boost.toast_awarded')
+            .tr(namedArgs: {'coins': result.coinsAwarded.toString()}),
       );
     } on Object {
       // Boosts are opportunistic. If the function is down or the race is lost,
@@ -979,14 +949,10 @@ class _MessageBubble extends ConsumerWidget {
                 Navigator.of(sheetContext).pop();
               }
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'chat.pin.success'.tr(
-                        namedArgs: {'time': _formatPinTime(result.expiresAt)},
-                      ),
-                    ),
-                    backgroundColor: AppColors.surface3,
+                RivalaSnackbar.success(
+                  context,
+                  'chat.pin.success'.tr(
+                    namedArgs: {'time': _formatPinTime(result.expiresAt)},
                   ),
                 );
               }
@@ -1001,12 +967,7 @@ class _MessageBubble extends ConsumerWidget {
                 },
               );
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(_pinFailureMessage(e).tr()),
-                    backgroundColor: AppColors.surface3,
-                  ),
-                );
+                RivalaSnackbar.error(context, _pinFailureMessage(e).tr());
               }
             }
           },

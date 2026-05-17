@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class StorePackOpeningDialog extends StatefulWidget {
   const StorePackOpeningDialog({
@@ -156,7 +157,8 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: widget.accentColor.withValues(alpha: 0.18),
+                                color:
+                                    widget.accentColor.withValues(alpha: 0.18),
                                 blurRadius: 28,
                                 spreadRadius: -6,
                               ),
@@ -170,7 +172,8 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
                                 height: 72,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: widget.accentColor.withValues(alpha: 0.12),
+                                  color: widget.accentColor
+                                      .withValues(alpha: 0.12),
                                   border: Border.all(
                                     color: widget.accentColor
                                         .withValues(alpha: 0.26),
@@ -319,12 +322,6 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
     await Clipboard.setData(ClipboardData(text: summary));
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('store.pack_copied'.tr()),
-        backgroundColor: AppColors.primary,
-      ),
-    );
+    RivalaSnackbar.info(context, 'store.pack_copied'.tr());
   }
 }
-

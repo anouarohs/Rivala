@@ -9,6 +9,7 @@ import 'package:rivala/core/models/streak_multiplier.dart';
 import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class StreakMultiplierBadge extends ConsumerWidget {
   const StreakMultiplierBadge({
@@ -53,12 +54,8 @@ class StreakMultiplierBadge extends ConsumerWidget {
                 'sources': snapshot.modifiers.map((m) => m.code).toList(),
               },
             );
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(message),
-                backgroundColor: AppColors.surface3,
-              ),
-            );
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            RivalaSnackbar.info(context, message);
           },
           child: Container(
             padding: EdgeInsetsDirectional.symmetric(
@@ -102,8 +99,8 @@ class StreakMultiplierBadge extends ConsumerWidget {
   }
 
   bool get _matchHasMorocco {
-    final joined = '${matchHomeTeamName ?? ''} ${matchAwayTeamName ?? ''}'
-        .toLowerCase();
+    final joined =
+        '${matchHomeTeamName ?? ''} ${matchAwayTeamName ?? ''}'.toLowerCase();
     return joined.contains('morocco') || joined.contains('maroc');
   }
 

@@ -11,6 +11,7 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/store/presentation/widgets/booster_selector.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
 
@@ -205,9 +206,8 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                     .trackShareActivity();
                 // 2. We skip native share logic for now or use a mock
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('predict.success.shared'.tr())),
-                  );
+                  RivalaSnackbar.success(
+                      context, 'predict.success.shared'.tr());
                   context.pop(); // pop dialog
                   context.pop(prediction); // pop sheet
                 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/admin/data/moderation_repository.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
@@ -17,10 +18,11 @@ class AdminDashboardScreen extends ConsumerWidget {
         title: const Text(
           'ARENA CONTROL CENTER',
           style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 16,
-              fontFamily: 'SpaceGrotesk',
-              letterSpacing: 1,),
+            fontWeight: FontWeight.w900,
+            fontSize: 16,
+            fontFamily: 'SpaceGrotesk',
+            letterSpacing: 1,
+          ),
         ),
         actions: [
           IconButton(
@@ -33,16 +35,20 @@ class AdminDashboardScreen extends ConsumerWidget {
       body: reportsAsync.when(
         data: (reports) => _buildBody(context, ref, reports),
         loading: () => const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),),
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
         error: (e, __) => Center(
-            child:
-                Text('Error: $e', style: const TextStyle(color: Colors.red)),),
+          child: Text('Error: $e', style: const TextStyle(color: Colors.red)),
+        ),
       ),
     );
   }
 
   Widget _buildBody(
-      BuildContext context, WidgetRef ref, List<Map<String, dynamic>> reports,) {
+    BuildContext context,
+    WidgetRef ref,
+    List<Map<String, dynamic>> reports,
+  ) {
     if (reports.isEmpty) {
       return const Center(
         child: Column(
@@ -50,12 +56,15 @@ class AdminDashboardScreen extends ConsumerWidget {
           children: [
             Icon(Icons.shield_outlined, size: 64, color: Colors.white10),
             SizedBox(height: 16),
-            Text('ARENA IS CLEAN • NO PENDING ALERTS',
-                style: TextStyle(
-                    color: AppColors.mutedForeground,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,),),
+            Text(
+              'ARENA IS CLEAN • NO PENDING ALERTS',
+              style: TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
+              ),
+            ),
           ],
         ),
       );
@@ -69,12 +78,16 @@ class AdminDashboardScreen extends ConsumerWidget {
           child: Row(
             children: [
               _StatMiniBox(
-                  label: 'THREATS',
-                  value: '${reports.length}',
-                  color: Colors.orange,),
+                label: 'THREATS',
+                value: '${reports.length}',
+                color: Colors.orange,
+              ),
               const SizedBox(width: 12),
               const _StatMiniBox(
-                  label: 'SYSTEM', value: 'NOMINAL', color: Colors.green,),
+                label: 'SYSTEM',
+                value: 'NOMINAL',
+                color: Colors.green,
+              ),
             ],
           ),
         ),
@@ -118,18 +131,24 @@ class _ReportCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                    color: Colors.red.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(4),),
-                child: Text(reason,
-                    style: const TextStyle(
-                        color: Colors.red,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,),),
+                  color: Colors.red.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  reason,
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
               ),
               Text(
                 'FROM: ${report['reporter']?['username'] ?? 'ANON'}',
                 style: const TextStyle(
-                    color: AppColors.mutedForeground, fontSize: 9,),
+                  color: AppColors.mutedForeground,
+                  fontSize: 9,
+                ),
               ),
             ],
           ),
@@ -137,7 +156,10 @@ class _ReportCard extends ConsumerWidget {
           Text(
             'TARGET: $targetType • $targetId',
             style: const TextStyle(
-                color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold,),
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -145,36 +167,49 @@ class _ReportCard extends ConsumerWidget {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => _handleAction(
-                      context, ref, 'delete_message', 'Confirmed violation',),
+                    context,
+                    ref,
+                    'delete_message',
+                    'Confirmed violation',
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     foregroundColor: Colors.white,
                     visualDensity: VisualDensity.compact,
                   ),
-                  child: const Text('DELETE',
-                      style:
-                          TextStyle(fontSize: 10, fontWeight: FontWeight.w900),),
+                  child: const Text(
+                    'DELETE',
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => _handleAction(
-                      context, ref, 'mute_user', 'Spamming/Toxicity',),
+                    context,
+                    ref,
+                    'mute_user',
+                    'Spamming/Toxicity',
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.orange,
                     foregroundColor: Colors.white,
                     visualDensity: VisualDensity.compact,
                   ),
-                  child: const Text('MUTE',
-                      style:
-                          TextStyle(fontSize: 10, fontWeight: FontWeight.w900),),
+                  child: const Text(
+                    'MUTE',
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(Icons.close,
-                    color: AppColors.mutedForeground, size: 20,),
+                icon: const Icon(
+                  Icons.close,
+                  color: AppColors.mutedForeground,
+                  size: 20,
+                ),
                 onPressed: () =>
                     _handleAction(context, ref, 'dismiss', 'False report'),
               ),
@@ -186,7 +221,11 @@ class _ReportCard extends ConsumerWidget {
   }
 
   Future<void> _handleAction(
-      BuildContext context, WidgetRef ref, String action, String reason,) async {
+    BuildContext context,
+    WidgetRef ref,
+    String action,
+    String reason,
+  ) async {
     try {
       await ref.read(moderationRepositoryProvider).executeAction(
             targetType: report['target_type'] as String? ?? 'unknown',
@@ -196,21 +235,25 @@ class _ReportCard extends ConsumerWidget {
           );
       ref.invalidate(pendingReportsProvider);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('ACTION EXECUTED: $action'.toUpperCase())),);
+        RivalaSnackbar.success(
+          context,
+          'ACTION EXECUTED: $action'.toUpperCase(),
+        );
       }
     } on Exception catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error: $e')));
+        RivalaSnackbar.error(context, 'Error: $e');
       }
     }
   }
 }
 
 class _StatMiniBox extends StatelessWidget {
-  const _StatMiniBox(
-      {required this.label, required this.value, required this.color,});
+  const _StatMiniBox({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
   final String label;
   final String value;
   final Color color;
@@ -227,15 +270,23 @@ class _StatMiniBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: TextStyle(
-                  color: color, fontSize: 8, fontWeight: FontWeight.w900,),),
-          Text(value,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono',),),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 8,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+              fontFamily: 'JetBrainsMono',
+            ),
+          ),
         ],
       ),
     );

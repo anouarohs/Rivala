@@ -911,11 +911,9 @@ class _BadgePackCard extends ConsumerWidget {
       if (!context.mounted) return;
 
       final itemName = result['item_name'] as String? ?? localizedName;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${'store.purchase_success'.tr()}: $itemName'),
-          backgroundColor: AppColors.primary,
-        ),
+      RivalaSnackbar.success(
+        context,
+        '${'store.purchase_success'.tr()}: $itemName',
       );
     } on Object catch (error) {
       if (!context.mounted) return;
@@ -923,12 +921,7 @@ class _BadgePackCard extends ConsumerWidget {
       final message = error.toString().contains('Insufficient coins')
           ? 'store.error_insufficient'.tr()
           : 'store.error_generic'.tr();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.loss,
-        ),
-      );
+      RivalaSnackbar.error(context, message);
     }
   }
 }
@@ -1180,23 +1173,13 @@ class _BoosterCard extends ConsumerWidget {
         ..invalidate(coinBalanceProvider);
 
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('store.purchase_success'.tr()),
-          backgroundColor: AppColors.primary,
-        ),
-      );
+      RivalaSnackbar.success(context, 'store.purchase_success'.tr());
     } on Object catch (error) {
       if (!context.mounted) return;
       final message = error.toString().contains('Insufficient coins')
           ? 'store.error_insufficient'.tr()
           : 'store.error_generic'.tr();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.loss,
-        ),
-      );
+      RivalaSnackbar.error(context, message);
     }
   }
 }

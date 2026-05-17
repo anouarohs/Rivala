@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 /// S76.4 — Anti-scam report bottom sheet.
 ///
@@ -239,36 +240,16 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
       final code = response?['code'] as String?;
 
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('report.submitted'.tr()),
-            backgroundColor: AppColors.profit,
-          ),
-        );
+        RivalaSnackbar.success(context, 'report.submitted'.tr());
         Navigator.of(context).pop();
       } else if (code == 'COOLDOWN_ACTIVE') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('report.cooldown'.tr()),
-            backgroundColor: AppColors.warning,
-          ),
-        );
+        RivalaSnackbar.warning(context, 'report.cooldown'.tr());
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('report.error'.tr()),
-            backgroundColor: AppColors.loss,
-          ),
-        );
+        RivalaSnackbar.error(context, 'report.error'.tr());
       }
     } on Object {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('report.error'.tr()),
-            backgroundColor: AppColors.loss,
-          ),
-        );
+        RivalaSnackbar.error(context, 'report.error'.tr());
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);

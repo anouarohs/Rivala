@@ -7,10 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class FollowButton extends ConsumerStatefulWidget {
   const FollowButton({
-    required this.tipster, super.key,
+    required this.tipster,
+    super.key,
     this.isFullWidth = false,
   });
 
@@ -41,7 +43,8 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(widget.isFullWidth ? 12 : 16),
           ),
-          padding: EdgeInsets.symmetric(horizontal: widget.isFullWidth ? 0 : 16),
+          padding:
+              EdgeInsets.symmetric(horizontal: widget.isFullWidth ? 0 : 16),
         ),
         child: _isPending
             ? const SizedBox(
@@ -88,9 +91,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
         _isFollowedOverride = isFollowing;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${e.toString()}')),
-        );
+        RivalaSnackbar.error(context, e.toString());
       }
     } finally {
       if (mounted) {

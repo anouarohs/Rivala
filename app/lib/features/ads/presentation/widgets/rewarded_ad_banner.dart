@@ -5,6 +5,7 @@ import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 /// S75.7 — Rewarded Ad Banner (scaffold/mock).
 ///
@@ -166,13 +167,9 @@ class RewardedAdBanner extends ConsumerWidget {
       );
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('ads.reward_received'.tr(
-              namedArgs: {'coins': '$coinsReward'},
-            )),
-            backgroundColor: AppColors.profit,
-          ),
+        RivalaSnackbar.success(
+          context,
+          'ads.reward_received'.tr(namedArgs: {'coins': '$coinsReward'}),
         );
       }
 

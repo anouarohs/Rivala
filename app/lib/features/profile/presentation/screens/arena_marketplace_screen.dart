@@ -7,6 +7,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/pack_opening_dialog.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
@@ -26,14 +27,14 @@ class ArenaMarketplaceScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'ARENA MARKETPLACE',
-          style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
-              fontFamily: 'SpaceGrotesk',
-              letterSpacing: 2),
+          style: BrandTypography.display(
+            color: Colors.white,
+            fontWeight: FontWeight.w900,
+            fontSize: 18,
+            letterSpacing: 2,
+          ),
         ),
         actions: [
           _MarketCoinChip(balance: balance),
@@ -144,21 +145,21 @@ class _BoosterPackCard extends ConsumerWidget {
                   children: [
                     Text(
                       pack.rarity.toUpperCase(),
-                      style: TextStyle(
-                          color: color,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1,
-                          fontFamily: 'JetBrainsMono'),
+                      style: BrandTypography.mono(
+                        color: color,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       pack.name,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'SpaceGrotesk'),
+                      style: BrandTypography.display(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -176,11 +177,11 @@ class _BoosterPackCard extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Text(
                           '${pack.price}',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                              fontFamily: 'JetBrainsMono'),
+                          style: BrandTypography.mono(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                          ),
                         ),
                       ],
                     ),
@@ -284,12 +285,11 @@ class _MarketTabItem extends ConsumerWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
+            style: BrandTypography.display(
               color: isActive ? Colors.white : Colors.white24,
               fontWeight: FontWeight.w900,
               fontSize: 12,
               letterSpacing: 2,
-              fontFamily: 'SpaceGrotesk',
             ),
           ),
           const SizedBox(height: 8),
@@ -334,11 +334,11 @@ class _MarketCoinChip extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             '$balance',
-            style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-                fontSize: 13,
-                fontFamily: 'JetBrainsMono'),
+            style: BrandTypography.mono(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+            ),
           ),
         ],
       ),

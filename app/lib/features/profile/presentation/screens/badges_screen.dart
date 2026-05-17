@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_badge_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
@@ -40,11 +41,10 @@ class BadgesScreen extends ConsumerWidget {
         ),
         title: Text(
           'badges.title'.tr().toUpperCase(),
-          style: const TextStyle(
+          style: BrandTypography.display(
             color: AppColors.foreground,
             fontSize: 18,
             fontWeight: FontWeight.w900,
-            fontFamily: 'SpaceGrotesk',
             letterSpacing: 2,
           ),
         ),
@@ -130,11 +130,10 @@ class _SectionHeader extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             title.toUpperCase(),
-            style: const TextStyle(
+            style: BrandTypography.mono(
               color: AppColors.mutedForeground,
               fontSize: 10,
               fontWeight: FontWeight.w900,
-              fontFamily: 'JetBrainsMono',
               letterSpacing: 2,
             ),
           ),
@@ -253,12 +252,12 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               badge.name.toUpperCase(),
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  fontFamily: 'SpaceGrotesk',
-                  letterSpacing: 1),
+              style: BrandTypography.display(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1,
+              ),
             ),
             const SizedBox(height: 8),
             Container(
@@ -270,12 +269,12 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
               ),
               child: Text(
                 badge.rarity.toUpperCase(),
-                style: TextStyle(
-                    color: color,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'JetBrainsMono',
-                    letterSpacing: 2),
+                style: BrandTypography.mono(
+                  color: color,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2,
+                ),
               ),
             ),
             const SizedBox(height: 32),
@@ -297,21 +296,21 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
               Text(
                 'Obtenu le ${badge.earnedAt?.day}/${badge.earnedAt?.month}/${badge.earnedAt?.year}'
                     .toUpperCase(),
-                style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'JetBrainsMono'),
+                style: BrandTypography.mono(
+                  color: AppColors.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ] else
               Text(
                 'CONTINUEZ À JOUER POUR DÉBLOQUER'.toUpperCase(),
-                style: const TextStyle(
-                    color: AppColors.mutedForeground,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'JetBrainsMono',
-                    letterSpacing: 1),
+                style: BrandTypography.mono(
+                  color: AppColors.mutedForeground,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1,
+                ),
               ),
             const SizedBox(height: 48),
           ],

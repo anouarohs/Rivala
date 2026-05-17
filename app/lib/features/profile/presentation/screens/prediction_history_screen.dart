@@ -6,6 +6,7 @@ import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/predict/presentation/widgets/amplify_action_button.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
@@ -97,8 +98,7 @@ class _PredictionHistoryCard extends ConsumerWidget {
     final isPublic = item['is_public'] != false; // default true
     final kickoffAt = _parseDate(match?['kickoff_at']);
     final viewerProfile = ref.watch(currentUserProfileProvider).valueOrNull;
-    final viewerRole =
-        (viewerProfile?['role'] as String?) ?? '';
+    final viewerRole = (viewerProfile?['role'] as String?) ?? '';
     final isTipsterRole = const {
       'tipster',
       'verified_tipster',
@@ -136,21 +136,19 @@ class _PredictionHistoryCard extends ConsumerWidget {
                         '${_teamName(match, locale, true)} vs ${_teamName(match, locale, false)}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: BrandTypography.display(
                           color: AppColors.foreground,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          fontFamily: 'SpaceGrotesk',
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         DateFormat('d MMM - HH:mm', locale)
                             .format(kickoffAt.toLocal()),
-                        style: const TextStyle(
+                        style: BrandTypography.mono(
                           color: AppColors.mutedForeground,
                           fontSize: 11,
-                          fontFamily: 'JetBrainsMono',
                         ),
                       ),
                     ],
@@ -197,8 +195,7 @@ class _PredictionHistoryCard extends ConsumerWidget {
                 Expanded(
                   child: _InfoBlock(
                     label: 'profile.history_reward_label'.tr(),
-                    value:
-                        '${(item['potential_reward'] as num? ?? 0).toInt()}',
+                    value: '${(item['potential_reward'] as num? ?? 0).toInt()}',
                     valueColor: AppColors.profit,
                   ),
                 ),
@@ -229,11 +226,10 @@ class _PredictionHistoryCard extends ConsumerWidget {
                     ),
                     Text(
                       '${homeScore.toInt()} - ${awayScore.toInt()}',
-                      style: const TextStyle(
+                      style: BrandTypography.mono(
                         color: AppColors.foreground,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
-                        fontFamily: 'JetBrainsMono',
                       ),
                     ),
                     Expanded(
@@ -256,10 +252,9 @@ class _PredictionHistoryCard extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(
               '${'profile.history_locked_label'.tr()} ${DateFormat('d MMM - HH:mm', locale).format(createdAt.toLocal())}',
-              style: const TextStyle(
+              style: BrandTypography.mono(
                 color: AppColors.mutedForeground,
                 fontSize: 11,
-                fontFamily: 'JetBrainsMono',
               ),
             ),
           ],
@@ -290,24 +285,21 @@ class _PredictionHistoryCard extends ConsumerWidget {
 
     final prefix = home ? 'home' : 'away';
     return switch (locale) {
-      'ar' =>
-        match['${prefix}_team_name_ar'] as String? ??
-            match['${prefix}_team_name'] as String? ??
-            (home
-                ? 'profile.history_home_fallback'.tr()
-                : 'profile.history_away_fallback'.tr()),
-      'fr' =>
-        match['${prefix}_team_name_fr'] as String? ??
-            match['${prefix}_team_name'] as String? ??
-            (home
-                ? 'profile.history_home_fallback'.tr()
-                : 'profile.history_away_fallback'.tr()),
-      _ =>
-        match['${prefix}_team_name_en'] as String? ??
-            match['${prefix}_team_name'] as String? ??
-            (home
-                ? 'profile.history_home_fallback'.tr()
-                : 'profile.history_away_fallback'.tr()),
+      'ar' => match['${prefix}_team_name_ar'] as String? ??
+          match['${prefix}_team_name'] as String? ??
+          (home
+              ? 'profile.history_home_fallback'.tr()
+              : 'profile.history_away_fallback'.tr()),
+      'fr' => match['${prefix}_team_name_fr'] as String? ??
+          match['${prefix}_team_name'] as String? ??
+          (home
+              ? 'profile.history_home_fallback'.tr()
+              : 'profile.history_away_fallback'.tr()),
+      _ => match['${prefix}_team_name_en'] as String? ??
+          match['${prefix}_team_name'] as String? ??
+          (home
+              ? 'profile.history_home_fallback'.tr()
+              : 'profile.history_away_fallback'.tr()),
     };
   }
 
@@ -376,11 +368,10 @@ class _StatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
+        style: BrandTypography.mono(
           color: color,
           fontSize: 10,
           fontWeight: FontWeight.w800,
-          fontFamily: 'JetBrainsMono',
           letterSpacing: 0.8,
         ),
       ),
@@ -412,11 +403,10 @@ class _InfoBlock extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: BrandTypography.mono(
               color: AppColors.mutedForeground,
               fontSize: 9,
               fontWeight: FontWeight.w700,
-              fontFamily: 'JetBrainsMono',
               letterSpacing: 0.8,
             ),
           ),
@@ -425,11 +415,10 @@ class _InfoBlock extends StatelessWidget {
             value,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: BrandTypography.mono(
               color: valueColor,
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              fontFamily: 'JetBrainsMono',
             ),
           ),
         ],

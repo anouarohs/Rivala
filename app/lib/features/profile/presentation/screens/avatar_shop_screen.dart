@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
@@ -35,12 +36,12 @@ class AvatarShopScreen extends ConsumerWidget {
         ),
         title: Text(
           'ARENA SHOP — AVATARS'.toUpperCase(),
-          style: const TextStyle(
-              color: AppColors.foreground,
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
-              fontFamily: 'SpaceGrotesk',
-              letterSpacing: 2),
+          style: BrandTypography.display(
+            color: AppColors.foreground,
+            fontWeight: FontWeight.w900,
+            fontSize: 18,
+            letterSpacing: 2,
+          ),
         ),
         centerTitle: true,
         actions: [
@@ -75,11 +76,11 @@ class AvatarShopScreen extends ConsumerWidget {
           const SizedBox(width: 8),
           Text(
             '$balance',
-            style: const TextStyle(
-                color: AppColors.foreground,
-                fontWeight: FontWeight.w900,
-                fontSize: 13,
-                fontFamily: 'JetBrainsMono'),
+            style: BrandTypography.mono(
+              color: AppColors.foreground,
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+            ),
           ),
         ],
       ),
@@ -155,11 +156,11 @@ class AvatarShopScreen extends ConsumerWidget {
                     letterSpacing: 2)),
             const SizedBox(height: 16),
             Text(avatar.name.toUpperCase(),
-                style: const TextStyle(
-                    color: AppColors.foreground,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'SpaceGrotesk')),
+                style: BrandTypography.display(
+                  color: AppColors.foreground,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                )),
             const SizedBox(height: 32),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -167,11 +168,11 @@ class AvatarShopScreen extends ConsumerWidget {
                 const Icon(Icons.toll, color: AppColors.primary, size: 24),
                 const SizedBox(width: 12),
                 Text('${avatar.price}',
-                    style: const TextStyle(
-                        color: AppColors.foreground,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'JetBrainsMono')),
+                    style: BrandTypography.mono(
+                      color: AppColors.foreground,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w900,
+                    )),
               ],
             ),
             const SizedBox(height: 48),
@@ -352,11 +353,11 @@ class _AvatarCardUHD extends StatelessWidget {
                 children: [
                   Text(avatar.name.toUpperCase(),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1,
-                          fontFamily: 'SpaceGrotesk')),
+                      style: BrandTypography.display(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1,
+                      )),
                   const SizedBox(height: 8),
                   if (!isOwned)
                     _PriceDisplay(price: avatar.price)
@@ -397,11 +398,11 @@ class _PriceDisplay extends StatelessWidget {
         const Icon(Icons.toll, color: AppColors.primary, size: 14),
         const SizedBox(width: 6),
         Text('$price',
-            style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'JetBrainsMono',
-                color: AppColors.foreground)),
+            style: BrandTypography.mono(
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: AppColors.foreground,
+            )),
       ],
     );
   }

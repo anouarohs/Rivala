@@ -14,6 +14,7 @@ import 'package:rivala/features/auth/data/auth_repository.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
 import 'package:rivala/features/profile/presentation/widgets/referral_card.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -226,11 +227,10 @@ class _DivisionBadgeUHD extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             'profile.division_names.${division ?? 'rookie'}'.tr(),
-            style: const TextStyle(
+            style: BrandTypography.mono(
               color: AppColors.foreground,
               fontSize: 10,
               fontWeight: FontWeight.w900,
-              fontFamily: 'JetBrainsMono',
               letterSpacing: 1.5,
             ),
           ),
@@ -318,21 +318,19 @@ class _StatBox extends StatelessWidget {
               const SizedBox(height: 7),
               Text(
                 value,
-                style: TextStyle(
+                style: BrandTypography.mono(
                   color: color,
                   fontWeight: FontWeight.w700,
                   fontSize: 17,
-                  fontFamily: 'JetBrainsMono',
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 label,
-                style: const TextStyle(
+                style: BrandTypography.mono(
                   color: AppColors.mutedForeground,
                   fontSize: 8,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'JetBrainsMono',
                   letterSpacing: 1,
                 ),
               ),
@@ -386,22 +384,20 @@ class _DivisionProgressPanel extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'profile.division_panel.icon_reached'.tr(),
-              style: const TextStyle(
+              style: BrandTypography.display(
                 color: AppColors.foreground,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                fontFamily: 'SpaceGrotesk',
               ),
             ),
             const SizedBox(height: 4),
             Text(
               'profile.division_panel.wins_prestige'
                   .tr(namedArgs: {'count': '$wins'}),
-              style: const TextStyle(
+              style: BrandTypography.mono(
                 color: AppColors.divElite,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                fontFamily: 'JetBrainsMono',
                 letterSpacing: 0.6,
               ),
             ),
@@ -448,11 +444,10 @@ class _DivisionProgressPanel extends StatelessWidget {
                 'label': 'profile.division_names.$nextDivisionKey'.tr(),
               },
             ),
-            style: const TextStyle(
+            style: BrandTypography.mono(
               color: AppColors.foreground,
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              fontFamily: 'JetBrainsMono',
             ),
           ),
           const SizedBox(height: 4),
@@ -463,11 +458,10 @@ class _DivisionProgressPanel extends StatelessWidget {
                 'target': '${nextMilestone.winsRequired}',
               },
             ),
-            style: const TextStyle(
+            style: BrandTypography.mono(
               color: AppColors.primary,
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              fontFamily: 'JetBrainsMono',
               letterSpacing: 0.5,
             ),
           ),
@@ -489,10 +483,9 @@ class _DivisionProgressPanel extends StatelessWidget {
                 'label': 'profile.division_names.$nextDivisionKey'.tr(),
               },
             ),
-            style: const TextStyle(
+            style: BrandTypography.mono(
               color: AppColors.mutedForeground,
               fontSize: 11,
-              fontFamily: 'JetBrainsMono',
               fontWeight: FontWeight.w600,
               letterSpacing: 0.5,
             ),
@@ -533,11 +526,10 @@ class _RecentFormPanel extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'profile.recent_form.subtitle'.tr(),
-            style: const TextStyle(
+            style: BrandTypography.display(
               color: AppColors.foreground,
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              fontFamily: 'SpaceGrotesk',
             ),
           ),
           const SizedBox(height: 12),
@@ -563,11 +555,10 @@ class _RecentFormPanel extends StatelessWidget {
                 ),
                 child: Text(
                   result,
-                  style: TextStyle(
+                  style: BrandTypography.mono(
                     color: color,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
               );
@@ -678,12 +669,11 @@ class _ActionTileUHD extends StatelessWidget {
           ),
           title: Text(
             label,
-            style: TextStyle(
+            style: BrandTypography.display(
               color: c.withValues(alpha: 0.9),
               fontSize: 13,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.5,
-              fontFamily: 'SpaceGrotesk',
             ),
           ),
           trailing: const Icon(

@@ -14,6 +14,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/wheel_exception.dart';
 import 'package:rivala/features/missions/data/wheel_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
@@ -210,8 +211,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
           children: [
             Text(
               _getPrizeTitle(result),
-              style: const TextStyle(
-                fontFamily: 'SpaceGrotesk',
+              style: BrandTypography.display(
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
                 color: Colors.white,
@@ -220,8 +220,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
             const SizedBox(height: 12),
             Text(
               _getPrizeValueText(result),
-              style: TextStyle(
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontWeight: FontWeight.bold,
                 fontSize: 36,
                 color: prizeColor,
@@ -313,10 +312,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                     child: Text(
                       _error!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: BrandTypography.display(
                         color: AppColors.loss,
                         fontSize: 13,
-                        fontFamily: 'SpaceGrotesk',
                       ),
                     ),
                   ),
@@ -366,8 +364,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
         const SizedBox(height: 8),
         Text(
           '1 spin gratuit / 72h · Relance : 100 coins',
-          style: TextStyle(
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 11,
             color: Colors.white.withValues(alpha: 0.5),
           ),
@@ -390,12 +387,11 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
           ),
           child: Text(
             isFree ? 'GRATUIT' : '100 COINS',
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 11,
               fontWeight: FontWeight.w900,
-              letterSpacing: 1,
               color: isFree ? AppColors.primary : AppColors.warning,
+              letterSpacing: 1,
             ),
           ),
         ),
@@ -460,11 +456,10 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                 ),
               ],
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'R',
-                style: TextStyle(
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontWeight: FontWeight.bold,
                   fontSize: 24,
                   color: AppColors.primary,
@@ -516,10 +511,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                         ),
                         elevation: 0,
                       ),
-                      child: const Text(
+                      child: Text(
                         'LANCER LA ROUE',
-                        style: TextStyle(
-                          fontFamily: 'SpaceGrotesk',
+                        style: BrandTypography.display(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                           letterSpacing: 0.5,
@@ -538,10 +532,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                           borderRadius: BorderRadius.circular(26),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'RELANCER · 100 COINS',
-                        style: TextStyle(
-                          fontFamily: 'SpaceGrotesk',
+                        style: BrandTypography.display(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                           letterSpacing: 0.5,
@@ -647,11 +640,10 @@ class _RivalWheelPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: seg.label,
-        style: TextStyle(
+        style: BrandTypography.mono(
           color: seg.textColor,
           fontSize: seg.label.length > 4 ? 13 : 15,
           fontWeight: FontWeight.bold,
-          fontFamily: 'JetBrainsMono',
         ),
       ),
       textDirection: ui.TextDirection.ltr,

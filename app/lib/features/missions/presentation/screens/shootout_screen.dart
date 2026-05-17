@@ -11,6 +11,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/shootout_exception.dart';
 import 'package:rivala/features/missions/data/shootout_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
@@ -231,8 +232,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
           children: [
             Text(
               outcomeText,
-              style: TextStyle(
-                fontFamily: 'SpaceGrotesk',
+              style: BrandTypography.display(
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
                 color: outcomeColor,
@@ -242,8 +242,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
             if (result.remainingFree > 0)
               Text(
                 'Tirs restants : ${result.remainingFree}/5',
-                style: const TextStyle(
-                  fontFamily: 'JetBrainsMono',
+                style: BrandTypography.mono(
                   fontSize: 14,
                   color: AppColors.mutedForeground,
                 ),
@@ -318,10 +317,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
                 child: Text(
                   _error!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: BrandTypography.display(
                     color: AppColors.loss,
                     fontSize: 13,
-                    fontFamily: 'SpaceGrotesk',
                   ),
                 ),
               ),
@@ -351,8 +349,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
         const SizedBox(height: 6),
         Text(
           '$freeShots tirs gratuits restants',
-          style: TextStyle(
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 11,
             color: Colors.white.withValues(alpha: 0.5),
           ),
@@ -566,10 +563,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
+            Text(
               'TIR SUPPLÉMENTAIRE — 50 coins',
-              style: TextStyle(
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
                 color: AppColors.warning,
@@ -585,10 +581,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
                   color: AppColors.warning,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
+                child: Text(
                   'TIRER',
-                  style: TextStyle(
-                    fontFamily: 'SpaceGrotesk',
+                  style: BrandTypography.display(
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                     color: Colors.black,
@@ -626,8 +621,7 @@ class _StatChip extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontWeight: FontWeight.bold,
               fontSize: 16,
               color: Colors.white,
@@ -635,8 +629,7 @@ class _StatChip extends StatelessWidget {
           ),
           Text(
             label,
-            style: const TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 10,
               color: AppColors.mutedForeground,
             ),

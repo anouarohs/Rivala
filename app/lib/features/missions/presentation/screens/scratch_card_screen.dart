@@ -11,6 +11,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/scratch_repository.dart';
 import 'package:rivala/features/missions/presentation/widgets/holographic_scratch_canvas.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
@@ -157,10 +158,9 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                 children: [
                   const SizedBox(height: 24),
                   // Header
-                  const Text(
+                  Text(
                     'SCRATCH CARD',
-                    style: TextStyle(
-                      fontFamily: 'SpaceGrotesk',
+                    style: BrandTypography.display(
                       fontWeight: FontWeight.bold,
                       fontSize: 26,
                       color: Colors.white,
@@ -305,8 +305,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
           const SizedBox(height: 8),
           Text(
             'Jusqu\'a 5000 coins !',
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 12,
               color: AppColors.warning.withValues(alpha: 0.8),
               letterSpacing: 1,
@@ -342,17 +341,15 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                       : isOnCooldown
                           ? Text(
                               _formatCooldown(displayCooldown),
-                              style: const TextStyle(
-                                fontFamily: 'JetBrainsMono',
+                              style: BrandTypography.mono(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                                 color: AppColors.mutedForeground,
                               ),
                             )
-                          : const Text(
+                          : Text(
                               'GRATUIT',
-                              style: TextStyle(
-                                fontFamily: 'SpaceGrotesk',
+                              style: BrandTypography.display(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
@@ -372,10 +369,9 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     '200 coins',
-                    style: TextStyle(
-                      fontFamily: 'JetBrainsMono',
+                    style: BrandTypography.mono(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -407,10 +403,9 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
 
     return Column(
       children: [
-        const Text(
+        Text(
           'SWIPE POUR REVELER',
-          style: TextStyle(
-            fontFamily: 'SpaceGrotesk',
+          style: BrandTypography.display(
             fontWeight: FontWeight.bold,
             fontSize: 13,
             color: AppColors.warning,
@@ -463,11 +458,10 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                     // Tier label
                     Text(
                       _getTierSymbol(result.tier),
-                      style: TextStyle(
+                      style: BrandTypography.mono(
                         color: tierColor,
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'JetBrainsMono',
                         letterSpacing: 3,
                       ),
                     ),
@@ -486,10 +480,9 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                     const SizedBox(height: 4),
                     Text(
                       'COINS',
-                      style: TextStyle(
+                      style: BrandTypography.mono(
                         color: Colors.white.withValues(alpha: 0.5),
                         fontSize: 11,
-                        fontFamily: 'JetBrainsMono',
                         letterSpacing: 4,
                       ),
                     ),
@@ -521,8 +514,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
             result.coinsWon > 0
                 ? '+${result.coinsWon} COINS !'
                 : 'Pas de chance...',
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontWeight: FontWeight.bold,
               fontSize: 20,
               color: color,

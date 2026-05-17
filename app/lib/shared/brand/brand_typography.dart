@@ -75,6 +75,7 @@ class BrandTypography {
     fontSize: 24,
     letterSpacing: 0.5,
     color: AppColors.foreground,
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 
   /// Stat box value, leaderboard rank. 14sp.
@@ -84,6 +85,7 @@ class BrandTypography {
     fontSize: 14,
     letterSpacing: 0.5,
     color: AppColors.foreground,
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 
   /// Tag, badge label, timestamp. 10sp.
@@ -93,6 +95,7 @@ class BrandTypography {
     fontSize: 10,
     letterSpacing: 1,
     color: AppColors.mutedForeground,
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 
   // ── v15 D1.003 — Arabic-aware helper ──────────────────────────────────
@@ -163,6 +166,7 @@ class BrandTypography {
       );
 
   /// Mono family (JetBrainsMono). Use for KPIs, scores, timestamps, badges.
+  /// Includes tabular figures for aligned numeric columns.
   static TextStyle mono({
     double fontSize = 14,
     FontWeight fontWeight = FontWeight.w600,
@@ -175,5 +179,6 @@ class BrandTypography {
         fontWeight: fontWeight,
         color: color ?? AppColors.foreground,
         letterSpacing: letterSpacing,
+        fontFeatures: const [FontFeature.tabularFigures()],
       );
 }

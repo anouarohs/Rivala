@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_notifier.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
@@ -141,13 +142,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 32),
 
                     // Headline
-                    const Text(
+                    Text(
                       'The Rivalry\nStarts Here',
-                      style: TextStyle(
-                        color: AppColors.foreground,
-                        fontFamily: 'SpaceGrotesk',
+                      style: BrandTypography.display(
                         fontSize: 34,
                         fontWeight: FontWeight.w700,
+                        color: AppColors.foreground,
                         height: 1.05,
                       ),
                     )
@@ -288,13 +288,12 @@ class _SignInCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Sign In',
-                  style: TextStyle(
-                    color: AppColors.foreground,
+                  style: BrandTypography.display(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'SpaceGrotesk',
+                    color: AppColors.foreground,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -403,20 +402,19 @@ class _SignInCard extends StatelessWidget {
                               color: AppColors.background,
                             ),
                           )
-                        : const Row(
+                        : Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 'ENTER THE ARENA',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w900,
+                                style: BrandTypography.display(
                                   fontSize: 14,
+                                  fontWeight: FontWeight.w900,
                                   letterSpacing: 1.8,
-                                  fontFamily: 'SpaceGrotesk',
                                 ),
                               ),
-                              SizedBox(width: 8),
-                              Icon(Icons.arrow_forward_rounded, size: 18),
+                              const SizedBox(width: 8),
+                              const Icon(Icons.arrow_forward_rounded, size: 18),
                             ],
                           ),
                   ),
@@ -580,11 +578,10 @@ class _HeroStatCard extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 leading,
-                style: TextStyle(
-                  color: color,
-                  fontFamily: 'JetBrainsMono',
+                style: BrandTypography.mono(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
+                  color: color,
                   letterSpacing: 1.2,
                 ),
               ),
@@ -594,11 +591,10 @@ class _HeroStatCard extends StatelessWidget {
                   content,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.foreground,
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
+                    color: AppColors.foreground,
                   ),
                 ),
               ),
@@ -641,10 +637,9 @@ class _SocialAuthButton extends StatelessWidget {
         icon: Icon(icon, color: AppColors.foreground, size: 20),
         label: Text(
           label,
-          style: const TextStyle(
-            color: AppColors.foreground,
+          style: BrandTypography.display(
             fontWeight: FontWeight.w700,
-            fontFamily: 'SpaceGrotesk',
+            color: AppColors.foreground,
           ),
         ),
         style: OutlinedButton.styleFrom(

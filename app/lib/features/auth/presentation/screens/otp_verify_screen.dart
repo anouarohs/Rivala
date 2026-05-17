@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_notifier.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
@@ -164,11 +165,10 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                     Text(
                       'auth.otp_title'.tr(),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.foreground,
+                      style: BrandTypography.display(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
-                        fontFamily: 'SpaceGrotesk',
+                        color: AppColors.foreground,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -246,8 +246,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                               )
                             : Text(
                                 'auth.verify_otp'.tr(),
-                                style: const TextStyle(
-                                  fontFamily: 'SpaceGrotesk',
+                                style: BrandTypography.display(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 15,
                                   letterSpacing: 0.8,
@@ -314,11 +313,10 @@ class _OtpHero extends StatelessWidget {
         Text(
           'auth.tagline'.tr(),
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.foreground,
+          style: BrandTypography.display(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            fontFamily: 'SpaceGrotesk',
+            color: AppColors.foreground,
             letterSpacing: 0.2,
           ),
         ),
@@ -368,11 +366,10 @@ class _TrustStrip extends StatelessWidget {
               const SizedBox(width: 5),
               Text(
                 item.label,
-                style: const TextStyle(
-                  color: AppColors.primary,
+                style: BrandTypography.mono(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'JetBrainsMono',
+                  color: AppColors.primary,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -435,11 +432,10 @@ class _DigitField extends StatelessWidget {
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(1),
             ],
-            style: const TextStyle(
-              color: AppColors.foreground,
+            style: BrandTypography.mono(
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              fontFamily: 'JetBrainsMono',
+              color: AppColors.foreground,
             ),
             decoration: InputDecoration(
               counterText: '',

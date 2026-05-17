@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class GlobalActivityScreen extends StatelessWidget {
@@ -17,11 +18,10 @@ class GlobalActivityScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 60, 24, 24),
             child: Text(
               'ACTIVITÉ GLOBALE'.toUpperCase(),
-              style: const TextStyle(
-                color: AppColors.foreground,
+              style: BrandTypography.display(
                 fontSize: 24,
                 fontWeight: FontWeight.w900,
-                fontFamily: 'SpaceGrotesk',
+                color: AppColors.foreground,
                 letterSpacing: 2,
               ),
             ),
@@ -34,4 +34,3 @@ class GlobalActivityScreen extends StatelessWidget {
     );
   }
 }
-

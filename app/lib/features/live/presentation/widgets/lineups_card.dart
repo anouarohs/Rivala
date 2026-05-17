@@ -9,6 +9,7 @@ import 'package:rivala/core/models/match_lineup.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/live/data/match_lineups_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
@@ -75,11 +76,10 @@ class _LineupsCardState extends ConsumerState<LineupsCard> {
                   Expanded(
                     child: Text(
                       'match.lineup.empty_subtitle'.tr(),
-                      style: const TextStyle(
-                        color: AppColors.mutedForeground,
-                        fontFamily: 'JetBrainsMono',
+                      style: BrandTypography.mono(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
+                        color: AppColors.mutedForeground,
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -191,11 +191,10 @@ class _Header extends StatelessWidget {
           ),
           child: Text(
             'match.lineup.title'.tr().toUpperCase(),
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 9,
               fontWeight: FontWeight.w900,
+              color: AppColors.mutedForeground,
               letterSpacing: 1.2,
             ),
           ),
@@ -240,11 +239,10 @@ class _TeamHeader extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: textAlign,
-          style: const TextStyle(
-            color: AppColors.foreground,
-            fontFamily: 'SpaceGrotesk',
+          style: BrandTypography.display(
             fontSize: 13,
             fontWeight: FontWeight.w900,
+            color: AppColors.foreground,
             letterSpacing: 0.4,
           ),
         ),
@@ -258,11 +256,10 @@ class _TeamHeader extends StatelessWidget {
             ),
             child: Text(
               formation!,
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 10,
                 fontWeight: FontWeight.w900,
+                color: AppColors.primary,
                 letterSpacing: 0.4,
               ),
             ),
@@ -274,11 +271,10 @@ class _TeamHeader extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: textAlign,
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
-              fontFamily: 'SpaceGrotesk',
+            style: BrandTypography.display(
               fontSize: 9,
               fontWeight: FontWeight.w600,
+              color: AppColors.mutedForeground,
             ),
           ),
         ],
@@ -372,11 +368,10 @@ class _PlayerToken extends StatelessWidget {
           ),
           child: Text(
             player.playerNumber == null ? '?' : '${player.playerNumber}',
-            style: const TextStyle(
-              color: Colors.black,
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 11,
               fontWeight: FontWeight.w900,
+              color: Colors.black,
             ),
           ),
         ),
@@ -391,11 +386,10 @@ class _PlayerToken extends StatelessWidget {
             lastName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontFamily: 'SpaceGrotesk',
+            style: BrandTypography.display(
               fontSize: 8,
               fontWeight: FontWeight.w700,
+              color: Colors.white,
             ),
           ),
         ),
@@ -517,11 +511,10 @@ class _BenchRow extends StatelessWidget {
       children: [
         Text(
           'match.lineup.bench'.tr().toUpperCase(),
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 10,
             fontWeight: FontWeight.w900,
+            color: AppColors.mutedForeground,
             letterSpacing: 0.4,
           ),
         ),
@@ -570,11 +563,10 @@ class _BenchSide extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
-                    style: const TextStyle(
-                      color: AppColors.mutedForeground,
-                      fontFamily: 'SpaceGrotesk',
+                    style: BrandTypography.display(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
+                      color: AppColors.mutedForeground,
                     ),
                   ),
                 ),
@@ -582,11 +574,10 @@ class _BenchSide extends StatelessWidget {
               ],
               Text(
                 p.jerseyLabel,
-                style: TextStyle(
-                  color: color,
-                  fontFamily: 'JetBrainsMono',
+                style: BrandTypography.mono(
                   fontSize: 9,
                   fontWeight: FontWeight.w900,
+                  color: color,
                 ),
               ),
               if (isHome) ...[
@@ -596,11 +587,10 @@ class _BenchSide extends StatelessWidget {
                     p.playerName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.mutedForeground,
-                      fontFamily: 'SpaceGrotesk',
+                    style: BrandTypography.display(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
+                      color: AppColors.mutedForeground,
                     ),
                   ),
                 ),

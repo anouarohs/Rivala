@@ -9,6 +9,7 @@ import 'package:rivala/core/models/match_picks_split.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/predict/data/match_picks_split_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
@@ -32,8 +33,7 @@ class PredictionVizRail extends ConsumerStatefulWidget {
   final RivalaMatch match;
 
   @override
-  ConsumerState<PredictionVizRail> createState() =>
-      _PredictionVizRailState();
+  ConsumerState<PredictionVizRail> createState() => _PredictionVizRailState();
 }
 
 class _PredictionVizRailState extends ConsumerState<PredictionVizRail> {
@@ -113,22 +113,20 @@ class _EmptyRail extends StatelessWidget {
             children: [
               Text(
                 'match.pickviz.empty_title'.tr(),
-                style: const TextStyle(
-                  color: AppColors.foreground,
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
+                  color: AppColors.foreground,
                   letterSpacing: 0.4,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 'match.pickviz.empty_subtitle'.tr(),
-                style: const TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontFamily: 'JetBrainsMono',
+                style: BrandTypography.mono(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
+                  color: AppColors.mutedForeground,
                 ),
               ),
             ],
@@ -231,11 +229,10 @@ class _Header extends StatelessWidget {
             'match.pickviz.title'.tr(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.foreground,
-              fontFamily: 'SpaceGrotesk',
+            style: BrandTypography.display(
               fontSize: 13,
               fontWeight: FontWeight.w900,
+              color: AppColors.foreground,
               letterSpacing: 0.4,
             ),
           ),
@@ -251,11 +248,10 @@ class _Header extends StatelessWidget {
             'match.pickviz.total_picks'.tr(
               namedArgs: {'count': '${split.totalPicks}'},
             ),
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 9,
               fontWeight: FontWeight.w900,
+              color: AppColors.mutedForeground,
               letterSpacing: 0.4,
             ),
           ),
@@ -301,22 +297,20 @@ class _Bar extends StatelessWidget {
             ),
             child: Text(
               'match.pickviz.my_pick'.tr().toUpperCase(),
-              style: const TextStyle(
-                color: Colors.black,
-                fontFamily: 'SpaceGrotesk',
+              style: BrandTypography.display(
                 fontSize: 8,
                 fontWeight: FontWeight.w900,
+                color: Colors.black,
                 letterSpacing: 0.6,
               ),
             ),
           ),
         Text(
           '${pct.toStringAsFixed(0)}%',
-          style: TextStyle(
-            color: isMine ? AppColors.warning : color,
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 11,
             fontWeight: FontWeight.w900,
+            color: isMine ? AppColors.warning : color,
           ),
         ),
         const SizedBox(height: 4),
@@ -351,11 +345,10 @@ class _Bar extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 10,
             fontWeight: FontWeight.w900,
+            color: AppColors.mutedForeground,
             letterSpacing: 0.6,
           ),
         ),
@@ -396,9 +389,7 @@ class _ViewerHint extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            isContrarian
-                ? Icons.flash_on_rounded
-                : Icons.thumb_up_alt_rounded,
+            isContrarian ? Icons.flash_on_rounded : Icons.thumb_up_alt_rounded,
             color: color,
             size: 14,
           ),
@@ -408,27 +399,23 @@ class _ViewerHint extends StatelessWidget {
               isContrarian
                   ? 'match.pickviz.viewer_contrarian'.tr(
                       namedArgs: {
-                        'pct': split
-                            .pctFor(split.viewerSide!)
-                            .toStringAsFixed(0),
+                        'pct':
+                            split.pctFor(split.viewerSide!).toStringAsFixed(0),
                       },
                     )
                   : 'match.pickviz.viewer_majority'.tr(
                       namedArgs: {
-                        'pct': split
-                            .pctFor(split.viewerSide!)
-                            .toStringAsFixed(0),
+                        'pct':
+                            split.pctFor(split.viewerSide!).toStringAsFixed(0),
                       },
                     ),
               maxLines: 2,
-              style: TextStyle(
-                color: color,
-                fontFamily: 'SpaceGrotesk',
+              style: BrandTypography.display(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 0.2,
+                color: color,
                 height: 1.3,
-              ),
+              ).copyWith(letterSpacing: 0.2),
             ),
           ),
         ],

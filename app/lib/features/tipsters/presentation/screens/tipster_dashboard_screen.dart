@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
@@ -52,12 +53,11 @@ class TipsterDashboardScreen extends ConsumerWidget {
         children: [
           const SizedBox(height: 8),
           // Header
-          const Text(
+          Text(
             'TIPSTER DASHBOARD',
-            style: TextStyle(
-              fontFamily: 'SpaceGrotesk',
-              fontWeight: FontWeight.bold,
+            style: BrandTypography.display(
               fontSize: 22,
+              fontWeight: FontWeight.bold,
               color: Colors.white,
               letterSpacing: 0.5,
             ),
@@ -79,10 +79,9 @@ class TipsterDashboardScreen extends ConsumerWidget {
             borderColor: netColor.withValues(alpha: 0.3),
             child: Column(
               children: [
-                const Text(
+                Text(
                   'NET MENSUEL',
-                  style: TextStyle(
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: AppColors.mutedForeground,
@@ -92,18 +91,16 @@ class TipsterDashboardScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(
                   '${netMonthly >= 0 ? '+' : ''}$netMonthly',
-                  style: TextStyle(
-                    fontFamily: 'JetBrainsMono',
-                    fontWeight: FontWeight.bold,
+                  style: BrandTypography.mono(
                     fontSize: 36,
+                    fontWeight: FontWeight.bold,
                     color: netColor,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'coins (~\$${(netMonthly.abs() / 500).toStringAsFixed(1)} valeur)',
-                  style: const TextStyle(
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 11,
                     color: AppColors.mutedForeground,
                   ),
@@ -114,10 +111,9 @@ class TipsterDashboardScreen extends ConsumerWidget {
           const SizedBox(height: 20),
 
           // EARN section
-          const Text(
+          Text(
             'REVENUS',
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 11,
               fontWeight: FontWeight.bold,
               color: AppColors.profit,
@@ -150,10 +146,9 @@ class TipsterDashboardScreen extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // SPEND section
-          const Text(
+          Text(
             'DÉPENSES',
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 11,
               fontWeight: FontWeight.bold,
               color: AppColors.loss,
@@ -239,8 +234,7 @@ class _EarnRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
-                    fontFamily: 'SpaceGrotesk',
+                  style: BrandTypography.display(
                     fontSize: 13,
                     fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
                     color: Colors.white,
@@ -259,8 +253,7 @@ class _EarnRow extends StatelessWidget {
           ),
           Text(
             '+$amount',
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: isBold ? 16 : 14,
               fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
               color: AppColors.profit,
@@ -296,8 +289,7 @@ class _SpendRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
-                    fontFamily: 'SpaceGrotesk',
+                  style: BrandTypography.display(
                     fontSize: 13,
                     fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
                     color: Colors.white,
@@ -316,8 +308,7 @@ class _SpendRow extends StatelessWidget {
           ),
           Text(
             '-$amount',
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: isBold ? 16 : 14,
               fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
               color: AppColors.loss,
@@ -346,18 +337,16 @@ class _StatBlock extends StatelessWidget {
       children: [
         Text(
           value,
-          style: TextStyle(
-            fontFamily: 'JetBrainsMono',
-            fontWeight: FontWeight.bold,
+          style: BrandTypography.mono(
             fontSize: 20,
+            fontWeight: FontWeight.bold,
             color: color,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 9,
             color: AppColors.mutedForeground,
             letterSpacing: 0.5,

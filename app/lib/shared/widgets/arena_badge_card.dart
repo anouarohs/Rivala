@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 /// A specialized card for displaying achievement badges with FUT-style prestige.
 class ArenaBadgeCard extends StatelessWidget {
   const ArenaBadgeCard({
-    required this.name, required this.icon, required this.rarity, super.key,
+    required this.name,
+    required this.icon,
+    required this.rarity,
+    super.key,
     this.isEarned = true,
     this.onTap,
   });
@@ -18,12 +22,18 @@ class ArenaBadgeCard extends StatelessWidget {
 
   Color _getRarityColor() {
     switch (rarity.toLowerCase()) {
-      case 'common': return Colors.blueGrey.shade400;
-      case 'rare': return AppColors.primary;
-      case 'epic': return Colors.purpleAccent;
-      case 'legendary': return Colors.amber;
-      case 'seasonal': return Colors.cyanAccent;
-      default: return Colors.grey;
+      case 'common':
+        return Colors.blueGrey.shade400;
+      case 'rare':
+        return AppColors.primary;
+      case 'epic':
+        return Colors.purpleAccent;
+      case 'legendary':
+        return Colors.amber;
+      case 'seasonal':
+        return Colors.cyanAccent;
+      default:
+        return Colors.grey;
     }
   }
 
@@ -39,7 +49,8 @@ class ArenaBadgeCard extends StatelessWidget {
         child: ArenaCard(
           padding: const EdgeInsets.all(8),
           borderColor: color.withValues(alpha: 0.5),
-          glowColor: isEarned ? color.withValues(alpha: 0.1) : Colors.transparent,
+          glowColor:
+              isEarned ? color.withValues(alpha: 0.1) : Colors.transparent,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -70,11 +81,12 @@ class ArenaBadgeCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: isEarned ? AppColors.foreground : AppColors.mutedForeground,
+                style: BrandTypography.display(
                   fontSize: 10,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'SpaceGrotesk',
+                  color: isEarned
+                      ? AppColors.foreground
+                      : AppColors.mutedForeground,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -88,11 +100,10 @@ class ArenaBadgeCard extends StatelessWidget {
                 ),
                 child: Text(
                   rarity.toUpperCase(),
-                  style: TextStyle(
-                    color: color,
+                  style: BrandTypography.mono(
                     fontSize: 7,
                     fontWeight: FontWeight.w900,
-                    fontFamily: 'JetBrainsMono',
+                    color: color,
                   ),
                 ),
               ),
@@ -103,4 +114,3 @@ class ArenaBadgeCard extends StatelessWidget {
     );
   }
 }
-

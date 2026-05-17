@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/services/audio_haptic_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
 import 'package:rivala/shared/widgets/pulse_ripple.dart';
 
@@ -117,13 +118,12 @@ class ArenaBottomNav extends ConsumerWidget {
                   children: [
                     Text(
                       'arena.nav_label'.tr(),
-                      style: TextStyle(
+                      style: BrandTypography.display(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w900,
                         color: hasLiveMatches
                             ? Colors.redAccent
                             : AppColors.primary.withValues(alpha: 0.9),
-                        fontFamily: 'SpaceGrotesk',
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
                         letterSpacing: 2,
                       ),
                     ),
@@ -193,11 +193,10 @@ class ArenaBottomNav extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(
                 label.toUpperCase(),
-                style: TextStyle(
-                  color: color,
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontSize: 8,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                  color: color,
                   letterSpacing: 0.5,
                 ),
               ),

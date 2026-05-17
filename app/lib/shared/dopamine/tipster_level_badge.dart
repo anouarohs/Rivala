@@ -7,6 +7,7 @@ import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/tipster_xp_level.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Compact tipster prestige badge. Renders the localized level title and
 /// number ("Lv 7 · Sharper") plus a thin XP-to-next-level progress bar.
@@ -89,11 +90,10 @@ class TipsterLevelBadge extends ConsumerWidget {
                     textDirection: ui.TextDirection.ltr,
                     child: Text(
                       label,
-                      style: TextStyle(
-                        color: _bgFor(lvl),
+                      style: BrandTypography.mono(
                         fontSize: compact ? 9 : 10,
                         fontWeight: FontWeight.w800,
-                        fontFamily: 'JetBrainsMono',
+                        color: _bgFor(lvl),
                         letterSpacing: 0.6,
                       ),
                     ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/match_hotspot.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class ArenaMapWidget extends StatefulWidget {
   const ArenaMapWidget({
@@ -21,13 +22,16 @@ class ArenaMapWidget extends StatefulWidget {
   State<ArenaMapWidget> createState() => _ArenaMapWidgetState();
 }
 
-class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProviderStateMixin {
+class _ArenaMapWidgetState extends State<ArenaMapWidget>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
 
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+    _pulseController =
+        AnimationController(vsync: this, duration: const Duration(seconds: 4))
+          ..repeat();
   }
 
   @override
@@ -43,10 +47,11 @@ class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProvid
         if (widget.hotspots == null || widget.onHotspotTap == null) return;
         final box = context.findRenderObject() as RenderBox;
         final localPos = box.globalToLocal(details.globalPosition);
-        
+
         // Find if a hotspot was tapped (Rough proximity)
         for (final hs in widget.hotspots!) {
-          final hsPos = Offset(hs.relativePosition.dx * box.size.width, hs.relativePosition.dy * box.size.height);
+          final hsPos = Offset(hs.relativePosition.dx * box.size.width,
+              hs.relativePosition.dy * box.size.height);
           if ((localPos - hsPos).distance < 20) {
             widget.onHotspotTap!(hs);
             break;
@@ -59,7 +64,8 @@ class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProvid
         decoration: BoxDecoration(
           color: AppColors.surface.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.surfaceHover.withValues(alpha: 0.5)),
+          border:
+              Border.all(color: AppColors.surfaceHover.withValues(alpha: 0.5)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -75,7 +81,7 @@ class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProvid
                 ),
               ),
             ),
-  
+
             // 2. HUD Overlays
             Positioned(
               top: 16,
@@ -85,33 +91,34 @@ class _ArenaMapWidgetState extends State<ArenaMapWidget> with SingleTickerProvid
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                  ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
+                    decoration: const BoxDecoration(
+                        color: AppColors.primary, shape: BoxShape.circle),
+                  )
+                      .animate(onPlay: (c) => c.repeat())
+                      .shimmer(duration: 2.seconds),
                   const SizedBox(width: 8),
                   Text(
                     'GLOBAL ARENA MONITORING'.toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.primary,
+                    style: BrandTypography.mono(
                       fontSize: 8,
                       fontWeight: FontWeight.w900,
+                      color: AppColors.primary,
                       letterSpacing: 2,
-                      fontFamily: 'JetBrainsMono',
                     ),
                   ),
                 ],
               ),
             ),
-            
+
             Positioned(
               bottom: 16,
               right: 16,
               child: Text(
                 'LIVE SECTOR SCAN...'.toUpperCase(),
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.3),
+                style: BrandTypography.mono(
                   fontSize: 7,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono',
+                  color: Colors.white.withValues(alpha: 0.3),
                 ),
               ),
             ),
@@ -142,7 +149,11 @@ class _ArenaMapPainter extends CustomPainter {
     // 3. Draw Hotspots
     if (hotspots != null) {
       for (final hs in hotspots!) {
-        _drawPing(canvas, Offset(hs.relativePosition.dx * size.width, hs.relativePosition.dy * size.height), hs.heatLevel);
+        _drawPing(
+            canvas,
+            Offset(hs.relativePosition.dx * size.width,
+                hs.relativePosition.dy * size.height),
+            hs.heatLevel);
       }
     } else {
       // Default mock pings if no data provided
@@ -174,7 +185,8 @@ class _ArenaMapPainter extends CustomPainter {
 
   void _drawRadarSweep(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.sqrt(size.width * size.width + size.height * size.height) / 2;
+    final radius =
+        math.sqrt(size.width * size.width + size.height * size.height) / 2;
     final angle = pulseValue * 2 * math.pi;
 
     final sweepPaint = Paint()
@@ -186,10 +198,16 @@ class _ArenaMapPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(center, radius, sweepPaint);
-    
+
     // Sweep line
-    final lineEnd = Offset(center.dx + radius * math.cos(angle), center.dy + radius * math.sin(angle));
-    canvas.drawLine(center, lineEnd, Paint()..color = AppColors.primary.withValues(alpha: 0.2)..strokeWidth = 1.5);
+    final lineEnd = Offset(center.dx + radius * math.cos(angle),
+        center.dy + radius * math.sin(angle));
+    canvas.drawLine(
+        center,
+        lineEnd,
+        Paint()
+          ..color = AppColors.primary.withValues(alpha: 0.2)
+          ..strokeWidth = 1.5);
   }
 
   void _drawPing(Canvas canvas, Offset pos, double heat) {
@@ -202,7 +220,8 @@ class _ArenaMapPainter extends CustomPainter {
       ..strokeWidth = 1;
 
     canvas.drawCircle(pos, pingRadius, pingPaint);
-    canvas.drawCircle(pos, 3, Paint()..color = AppColors.primary.withValues(alpha: 0.8 * heat));
+    canvas.drawCircle(pos, 3,
+        Paint()..color = AppColors.primary.withValues(alpha: 0.8 * heat));
   }
 
   @override

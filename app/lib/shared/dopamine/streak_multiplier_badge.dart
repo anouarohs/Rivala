@@ -9,6 +9,7 @@ import 'package:rivala/core/models/streak_multiplier.dart';
 import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class StreakMultiplierBadge extends ConsumerWidget {
@@ -82,11 +83,10 @@ class StreakMultiplierBadge extends ConsumerWidget {
                   textDirection: ui.TextDirection.ltr,
                   child: Text(
                     label,
-                    style: TextStyle(
-                      color: AppColors.warning,
-                      fontFamily: 'JetBrainsMono',
+                    style: BrandTypography.mono(
                       fontSize: dense ? 11 : 12,
                       fontWeight: FontWeight.w800,
+                      color: AppColors.warning,
                     ),
                   ),
                 ),

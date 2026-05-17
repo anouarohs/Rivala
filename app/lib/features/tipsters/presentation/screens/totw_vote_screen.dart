@@ -13,6 +13,7 @@ import 'package:rivala/core/models/totw_week.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
@@ -182,10 +183,9 @@ class _Loaded extends ConsumerWidget {
           ),
           title: Text(
             'tipsters.totw.screen_title'.tr(),
-            style: const TextStyle(
-              color: AppColors.foreground,
-              fontFamily: 'SpaceGrotesk',
+            style: BrandTypography.display(
               fontWeight: FontWeight.w900,
+              color: AppColors.foreground,
             ),
           ),
         ),
@@ -294,11 +294,10 @@ class _Header extends StatelessWidget {
                     'tipsters.totw.header.title'.tr(
                       namedArgs: {'week': '${week.weekIso}'},
                     ),
-                    style: const TextStyle(
-                      color: AppColors.foreground,
-                      fontFamily: 'SpaceGrotesk',
+                    style: BrandTypography.display(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
+                      color: AppColors.foreground,
                       letterSpacing: 0.4,
                     ),
                   ),
@@ -386,11 +385,10 @@ class _CountdownState extends State<_Countdown> {
           const SizedBox(width: 6),
           Text(
             'tipsters.totw.banner.closes_in'.tr(),
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 11,
               fontWeight: FontWeight.w800,
+              color: AppColors.mutedForeground,
               letterSpacing: 0.4,
             ),
           ),
@@ -400,11 +398,10 @@ class _CountdownState extends State<_Countdown> {
             textDirection: ui.TextDirection.ltr,
             child: Text(
               '$h:$m:$s',
-              style: TextStyle(
-                color: widget.accent,
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
+                color: widget.accent,
                 letterSpacing: 0.4,
               ),
             ),
@@ -456,11 +453,10 @@ class _NomineeCard extends StatelessWidget {
             ),
             child: Text(
               '#${nominee.position}',
-              style: const TextStyle(
-                color: AppColors.mutedForeground,
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 11,
                 fontWeight: FontWeight.w900,
+                color: AppColors.mutedForeground,
               ),
             ),
           ),
@@ -478,11 +474,10 @@ class _NomineeCard extends StatelessWidget {
                         nominee.visibleName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.foreground,
-                          fontFamily: 'SpaceGrotesk',
+                        style: BrandTypography.display(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
+                          color: AppColors.foreground,
                         ),
                       ),
                     ),
@@ -504,11 +499,10 @@ class _NomineeCard extends StatelessWidget {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.mutedForeground,
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
+                    color: AppColors.mutedForeground,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -545,11 +539,10 @@ class _LevelChip extends StatelessWidget {
       ),
       child: Text(
         'L$level',
-        style: const TextStyle(
-          color: AppColors.divElite,
-          fontFamily: 'JetBrainsMono',
+        style: BrandTypography.mono(
           fontSize: 9,
           fontWeight: FontWeight.w900,
+          color: AppColors.divElite,
           letterSpacing: 0.4,
         ),
       ),
@@ -570,11 +563,10 @@ class _AggregatesRow extends StatelessWidget {
         const SizedBox(width: 3),
         Text(
           '${nominee.totalWeight}',
-          style: const TextStyle(
-            color: AppColors.warning,
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 10,
             fontWeight: FontWeight.w900,
+            color: AppColors.warning,
           ),
         ),
         const SizedBox(width: 10),
@@ -586,11 +578,10 @@ class _AggregatesRow extends StatelessWidget {
         const SizedBox(width: 3),
         Text(
           '${nominee.votesCount}',
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 10,
             fontWeight: FontWeight.w800,
+            color: AppColors.mutedForeground,
           ),
         ),
       ],
@@ -642,11 +633,10 @@ class _VoteCta extends StatelessWidget {
         ),
         child: Text(
           'tipsters.totw.cta.closed'.tr(),
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 10,
             fontWeight: FontWeight.w800,
+            color: AppColors.mutedForeground,
           ),
         ),
       );
@@ -662,11 +652,10 @@ class _VoteCta extends StatelessWidget {
         ),
         child: Text(
           'tipsters.totw.cta.you'.tr(),
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 10,
             fontWeight: FontWeight.w800,
+            color: AppColors.mutedForeground,
           ),
         ),
       );
@@ -687,11 +676,10 @@ class _VoteCta extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               'tipsters.totw.cta.voted'.tr().toUpperCase(),
-              style: const TextStyle(
-                color: AppColors.warning,
-                fontFamily: 'SpaceGrotesk',
+              style: BrandTypography.display(
                 fontSize: 10,
                 fontWeight: FontWeight.w900,
+                color: AppColors.warning,
                 letterSpacing: 0.4,
               ),
             ),
@@ -714,10 +702,10 @@ class _VoteCta extends StatelessWidget {
       ),
       child: Text(
         'tipsters.totw.cta.vote'.tr().toUpperCase(),
-        style: const TextStyle(
-          fontFamily: 'SpaceGrotesk',
+        style: BrandTypography.display(
           fontSize: 11,
           fontWeight: FontWeight.w900,
+          color: Colors.black,
           letterSpacing: 0.6,
         ),
       ),

@@ -13,6 +13,7 @@ import 'package:rivala/features/tipsters/presentation/widgets/profile_pins_secti
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_activity_heatmap.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_follow_tiers_card.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_profit_chart.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -70,12 +71,12 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
         ),
         title: Text(
           'ANALYTICS HUB'.toUpperCase(),
-          style: const TextStyle(
-              color: AppColors.foreground,
-              fontWeight: FontWeight.w900,
-              fontSize: 16,
-              fontFamily: 'SpaceGrotesk',
-              letterSpacing: 2),
+          style: BrandTypography.display(
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            color: AppColors.foreground,
+            letterSpacing: 2,
+          ),
         ),
         centerTitle: true,
         actions: [
@@ -182,12 +183,12 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
             children: [
               Text(
                 tipster.displayName.toUpperCase(),
-                style: const TextStyle(
-                    color: AppColors.foreground,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'SpaceGrotesk',
-                    letterSpacing: 1),
+                style: BrandTypography.display(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.foreground,
+                  letterSpacing: 1,
+                ),
               ),
               const SizedBox(width: 6),
               Text(tipster.flag, style: const TextStyle(fontSize: 18)),
@@ -214,12 +215,12 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
             ),
             child: Text(
               tipster.divisionLabel.toUpperCase(),
-              style: TextStyle(
-                  color: _getDivisionColor(tipster.division ?? 'rookie'),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
-                  fontFamily: 'JetBrainsMono'),
+              style: BrandTypography.mono(
+                fontSize: 10,
+                fontWeight: FontWeight.w900,
+                color: _getDivisionColor(tipster.division ?? 'rookie'),
+                letterSpacing: 2,
+              ),
             ),
           ),
           if (tipster.tipsterXp != null) ...[
@@ -288,19 +289,23 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('PROFIT EVOLUTION (30D)',
-                        style: TextStyle(
-                            color: AppColors.mutedForeground,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.5,
-                            fontFamily: 'JetBrainsMono')),
-                    Text(tipster.roiDisplay,
-                        style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 12,
-                            fontFamily: 'JetBrainsMono')),
+                    Text(
+                      'PROFIT EVOLUTION (30D)',
+                      style: BrandTypography.mono(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.mutedForeground,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                    Text(
+                      tipster.roiDisplay,
+                      style: BrandTypography.mono(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -322,20 +327,22 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
           // 2. Consistency & Activity
           ArenaCard(
             borderColor: Colors.blueAccent.withValues(alpha: 0.1),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('CONSISTENCY HEATMAP',
-                    style: TextStyle(
-                        color: AppColors.mutedForeground,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.5,
-                        fontFamily: 'JetBrainsMono')),
-                SizedBox(height: 20),
-                Center(child: TipsterActivityHeatmap()),
-                SizedBox(height: 16),
-                Row(
+                Text(
+                  'CONSISTENCY HEATMAP',
+                  style: BrandTypography.mono(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.mutedForeground,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Center(child: TipsterActivityHeatmap()),
+                const SizedBox(height: 16),
+                const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Last activity: 2h ago',
@@ -404,18 +411,18 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
   }
 
   Widget _buildRecentPicksHeader() {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(24, 40, 24, 16),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
           'COMBAT HISTORY',
-          style: TextStyle(
-              color: AppColors.mutedForeground,
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 2,
-              fontFamily: 'JetBrainsMono'),
+          style: BrandTypography.mono(
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+            color: AppColors.mutedForeground,
+            letterSpacing: 2,
+          ),
         ),
       ),
     );
@@ -493,11 +500,11 @@ class _StatisticTile extends StatelessWidget {
     return Column(
       children: [
         Text(value,
-            style: TextStyle(
-                color: color,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'JetBrainsMono')),
+            style: BrandTypography.mono(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: color,
+            )),
         const SizedBox(height: 4),
         Text(label,
             style: const TextStyle(
@@ -546,11 +553,11 @@ class _WLDRow extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             char.toUpperCase(),
-            style: TextStyle(
-                fontFamily: 'JetBrainsMono',
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-                color: color),
+            style: BrandTypography.mono(
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              color: color,
+            ),
           ),
         );
       }).toList(),

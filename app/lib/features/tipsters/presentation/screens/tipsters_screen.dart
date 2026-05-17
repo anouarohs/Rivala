@@ -8,6 +8,7 @@ import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
@@ -97,11 +98,10 @@ class _TipstersHeader extends StatelessWidget {
                   children: [
                     Text(
                       'home.tipsters_section'.tr().toUpperCase(),
-                      style: const TextStyle(
-                        color: AppColors.foreground,
+                      style: BrandTypography.display(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
-                        fontFamily: 'SpaceGrotesk',
+                        color: AppColors.foreground,
                         letterSpacing: 0.8,
                       ),
                     ),
@@ -167,11 +167,10 @@ class _LiveExpertsBadge extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             'tipsters.live_badge'.tr().toUpperCase(),
-            style: const TextStyle(
-              color: AppColors.primary,
+            style: BrandTypography.mono(
               fontSize: 9,
               fontWeight: FontWeight.w800,
-              fontFamily: 'JetBrainsMono',
+              color: AppColors.primary,
               letterSpacing: 0.8,
             ),
           ),
@@ -353,4 +352,3 @@ class _TipstersErrorState extends StatelessWidget {
     );
   }
 }
-

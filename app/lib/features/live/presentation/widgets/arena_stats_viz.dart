@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/live/data/match_stats_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class ArenaStatsViz extends StatelessWidget {
   const ArenaStatsViz({required this.stats, super.key});
@@ -32,11 +33,10 @@ class ArenaStatsViz extends StatelessWidget {
               ),
               child: Text(
                 'match.stats.empty_hint'.tr(),
-                style: const TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontFamily: 'JetBrainsMono',
+                style: BrandTypography.mono(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
+                  color: AppColors.mutedForeground,
                   letterSpacing: 0.4,
                 ),
               ),
@@ -85,7 +85,10 @@ class ArenaStatsViz extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        _PossessionSide(label: 'HOME', value: stats.homePossession, color: AppColors.primary),
+        _PossessionSide(
+            label: 'HOME',
+            value: stats.homePossession,
+            color: AppColors.primary),
         RepaintBoundary(
           child: SizedBox(
             width: 120,
@@ -113,7 +116,10 @@ class ArenaStatsViz extends StatelessWidget {
             ),
           ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
         ),
-        _PossessionSide(label: 'AWAY', value: stats.awayPossession, color: AppColors.mutedForeground),
+        _PossessionSide(
+            label: 'AWAY',
+            value: stats.awayPossession,
+            color: AppColors.mutedForeground),
       ],
     );
   }
@@ -126,7 +132,11 @@ class ArenaStatsViz extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
       ),
-      child: Text(text, style: const TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.bold)),
+      child: Text(text,
+          style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 10,
+              fontWeight: FontWeight.bold)),
     );
   }
 }
@@ -161,20 +171,18 @@ class _XgRow extends StatelessWidget {
               children: [
                 Text(
                   homeXg.toStringAsFixed(2),
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
+                    color: AppColors.primary,
                   ),
                 ),
                 Text(
                   'match.stats.xg_home'.tr(),
-                  style: const TextStyle(
-                    color: AppColors.mutedForeground,
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
+                    color: AppColors.mutedForeground,
                     letterSpacing: 0.6,
                   ),
                 ),
@@ -189,13 +197,12 @@ class _XgRow extends StatelessWidget {
               border:
                   Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
             ),
-            child: const Text(
+            child: Text(
               'xG',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 11,
                 fontWeight: FontWeight.w900,
+                color: AppColors.primary,
                 letterSpacing: 1.2,
               ),
             ),
@@ -206,20 +213,18 @@ class _XgRow extends StatelessWidget {
               children: [
                 Text(
                   awayXg.toStringAsFixed(2),
-                  style: const TextStyle(
-                    color: AppColors.accent,
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
+                    color: AppColors.accent,
                   ),
                 ),
                 Text(
                   'match.stats.xg_away'.tr(),
-                  style: const TextStyle(
-                    color: AppColors.mutedForeground,
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
+                    color: AppColors.mutedForeground,
                     letterSpacing: 0.6,
                   ),
                 ),
@@ -233,7 +238,8 @@ class _XgRow extends StatelessWidget {
 }
 
 class _PossessionSide extends StatelessWidget {
-  const _PossessionSide({required this.label, required this.value, required this.color});
+  const _PossessionSide(
+      {required this.label, required this.value, required this.color});
   final String label;
   final int value;
   final Color color;
@@ -242,15 +248,26 @@ class _PossessionSide extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text('$value%', style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
-        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1)),
+        Text('$value%',
+            style: BrandTypography.mono(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: color,
+            )),
+        Text(label,
+            style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1)),
       ],
     );
   }
 }
 
 class _ComparisonBar extends StatelessWidget {
-  const _ComparisonBar({required this.label, required this.homeValue, required this.awayValue});
+  const _ComparisonBar(
+      {required this.label, required this.homeValue, required this.awayValue});
   final String label;
   final int homeValue;
   final int awayValue;
@@ -269,21 +286,25 @@ class _ComparisonBar extends StatelessWidget {
             children: [
               Text(
                 '$homeValue',
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w900,
+                style: BrandTypography.mono(
                   fontSize: 13,
-                  fontFamily: 'JetBrainsMono',
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.primary,
                 ),
               ),
-              Text(label.toUpperCase(), style: const TextStyle(color: AppColors.mutedForeground, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1, fontFamily: 'SpaceGrotesk')),
+              Text(label.toUpperCase(),
+                  style: BrandTypography.display(
+                    fontSize: 9,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.mutedForeground,
+                    letterSpacing: 1,
+                  )),
               Text(
                 '$awayValue',
-                style: const TextStyle(
-                  color: AppColors.accent,
-                  fontWeight: FontWeight.w900,
+                style: BrandTypography.mono(
                   fontSize: 13,
-                  fontFamily: 'JetBrainsMono',
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.accent,
                 ),
               ),
             ],
@@ -307,8 +328,12 @@ class _ComparisonBar extends StatelessWidget {
                         height: 6,
                         width: constraints.maxWidth * homePercent,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [AppColors.primary, AppColors.accent]),
-                          borderRadius: BorderRadius.horizontal(left: const Radius.circular(3), right: Radius.circular(homePercent >= 0.95 ? 3 : 0)),
+                          gradient: const LinearGradient(
+                              colors: [AppColors.primary, AppColors.accent]),
+                          borderRadius: BorderRadius.horizontal(
+                              left: const Radius.circular(3),
+                              right:
+                                  Radius.circular(homePercent >= 0.95 ? 3 : 0)),
                           boxShadow: [
                             BoxShadow(
                               color: AppColors.primary.withValues(alpha: 0.3),
@@ -316,7 +341,10 @@ class _ComparisonBar extends StatelessWidget {
                             ),
                           ],
                         ),
-                      ).animate().scaleX(begin: 0, duration: 800.ms, curve: Curves.easeOutCubic),
+                      ).animate().scaleX(
+                          begin: 0,
+                          duration: 800.ms,
+                          curve: Curves.easeOutCubic),
                     ],
                   );
                 },

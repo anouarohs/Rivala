@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/live/data/ia_analyst_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class IAAnalystCard extends ConsumerWidget {
   const IAAnalystCard({required this.match, super.key});
@@ -20,22 +21,25 @@ class IAAnalystCard extends ConsumerWidget {
         color: AppColors.surface2.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.05), blurRadius: 20)],
+        boxShadow: [
+          BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.05), blurRadius: 20)
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.psychology_outlined, color: AppColors.primary, size: 22),
+              const Icon(Icons.psychology_outlined,
+                  color: AppColors.primary, size: 22),
               const SizedBox(width: 12),
               Text(
                 'ia_analyst.title'.tr(),
-                style: const TextStyle(
-                  color: AppColors.foreground,
-                  fontWeight: FontWeight.w900,
+                style: BrandTypography.display(
                   fontSize: 14,
-                  fontFamily: 'SpaceGrotesk',
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.foreground,
                   letterSpacing: 1.5,
                 ),
               ),
@@ -59,7 +63,8 @@ class IAAnalystCard extends ConsumerWidget {
                 child: _MetricItem(
                   label: 'ia_analyst.win_prob'.tr(),
                   value: analysisAsync.when(
-                    data: (data) => '${((data['win_probability_home'] as num? ?? 0.5) * 100).toStringAsFixed(0)}%',
+                    data: (data) =>
+                        '${((data['win_probability_home'] as num? ?? 0.5) * 100).toStringAsFixed(0)}%',
                     loading: () => '--%',
                     error: (_, __) => 'N/A',
                   ),
@@ -71,7 +76,8 @@ class IAAnalystCard extends ConsumerWidget {
                 child: _MetricItem(
                   label: 'MOMENTUM',
                   value: analysisAsync.when(
-                    data: (data) => (data['momentum'] as String? ?? 'BALANCED').toUpperCase(),
+                    data: (data) => (data['momentum'] as String? ?? 'BALANCED')
+                        .toUpperCase(),
                     loading: () => '...',
                     error: (_, __) => '...',
                   ),
@@ -97,7 +103,9 @@ class _GeneratingBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.primary.withValues(alpha: isGenerating ? 0.6 : 0.2)),
+        border: Border.all(
+            color:
+                AppColors.primary.withValues(alpha: isGenerating ? 0.6 : 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -106,13 +114,15 @@ class _GeneratingBadge extends StatelessWidget {
             const SizedBox(
               width: 8,
               height: 8,
-              child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.primary),
+              child: CircularProgressIndicator(
+                  strokeWidth: 1.5, color: AppColors.primary),
             )
           else
             const Icon(Icons.check_circle, color: AppColors.primary, size: 10),
           const SizedBox(width: 10),
           Text(
-            (isGenerating ? 'ia_analyst.generating'.tr() : 'SMART SCAN').toUpperCase(),
+            (isGenerating ? 'ia_analyst.generating'.tr() : 'SMART SCAN')
+                .toUpperCase(),
             style: const TextStyle(
               color: AppColors.primary,
               fontSize: 8,
@@ -122,7 +132,9 @@ class _GeneratingBadge extends StatelessWidget {
           ),
         ],
       ),
-    ).animate(onPlay: (c) => isGenerating ? c.repeat() : null).shimmer(duration: 2.seconds);
+    )
+        .animate(onPlay: (c) => isGenerating ? c.repeat() : null)
+        .shimmer(duration: 2.seconds);
   }
 }
 
@@ -138,12 +150,11 @@ class _InsightSection extends StatelessWidget {
       children: [
         Text(
           label.toUpperCase(),
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
+          style: BrandTypography.mono(
             fontSize: 9,
             fontWeight: FontWeight.w900,
+            color: AppColors.mutedForeground,
             letterSpacing: 2,
-            fontFamily: 'JetBrainsMono',
           ),
         ),
         const SizedBox(height: 12),
@@ -166,7 +177,8 @@ class _InsightSection extends StatelessWidget {
 }
 
 class _MetricItem extends StatelessWidget {
-  const _MetricItem({required this.label, required this.value, required this.color});
+  const _MetricItem(
+      {required this.label, required this.value, required this.color});
   final String label;
   final String value;
   final Color color;
@@ -195,11 +207,10 @@ class _MetricItem extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.foreground,
+            style: BrandTypography.mono(
               fontSize: 20,
               fontWeight: FontWeight.w900,
-              fontFamily: 'JetBrainsMono',
+              color: AppColors.foreground,
             ),
           ),
         ],
@@ -207,4 +218,3 @@ class _MetricItem extends StatelessWidget {
     );
   }
 }
-

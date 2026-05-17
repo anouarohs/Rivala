@@ -13,6 +13,7 @@ import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
@@ -42,8 +43,7 @@ class MatchChatPreview extends ConsumerStatefulWidget {
   final RivalaMatch match;
 
   @override
-  ConsumerState<MatchChatPreview> createState() =>
-      _MatchChatPreviewState();
+  ConsumerState<MatchChatPreview> createState() => _MatchChatPreviewState();
 }
 
 class _MatchChatPreviewState extends ConsumerState<MatchChatPreview> {
@@ -203,11 +203,10 @@ class _Header extends StatelessWidget {
                 'match.chat_preview.title'.tr(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.foreground,
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
+                  color: AppColors.foreground,
                   letterSpacing: 0.4,
                 ),
               ),
@@ -216,11 +215,10 @@ class _Header extends StatelessWidget {
                 room.displayName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontFamily: 'JetBrainsMono',
+                style: BrandTypography.mono(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
+                  color: AppColors.mutedForeground,
                 ),
               ),
             ],
@@ -243,11 +241,10 @@ class _Header extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 'match.chat_preview.live'.tr().toUpperCase(),
-                style: const TextStyle(
-                  color: AppColors.profit,
-                  fontFamily: 'JetBrainsMono',
+                style: BrandTypography.mono(
                   fontSize: 9,
                   fontWeight: FontWeight.w900,
+                  color: AppColors.profit,
                   letterSpacing: 0.6,
                 ),
               ),
@@ -283,13 +280,11 @@ class _MessageRow extends StatelessWidget {
                 message.authorUsername ?? '—',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: isFirst
-                      ? AppColors.primary
-                      : AppColors.mutedForeground,
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
+                  color:
+                      isFirst ? AppColors.primary : AppColors.mutedForeground,
                   letterSpacing: 0.3,
                 ),
               ),
@@ -298,11 +293,10 @@ class _MessageRow extends StatelessWidget {
                 _truncate(message.content, 60),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.foreground,
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
+                  color: AppColors.foreground,
                   height: 1.32,
                 ),
               ),
@@ -349,11 +343,10 @@ class _CtaPill extends StatelessWidget {
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontFamily: 'SpaceGrotesk',
+              style: BrandTypography.display(
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
+                color: AppColors.primary,
                 letterSpacing: 0.4,
               ),
             ),
@@ -401,11 +394,10 @@ class _EmptyMessages extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: AppColors.mutedForeground,
-          fontFamily: 'JetBrainsMono',
+        style: BrandTypography.mono(
           fontSize: 11,
           fontWeight: FontWeight.w700,
+          color: AppColors.mutedForeground,
         ),
       ),
     );

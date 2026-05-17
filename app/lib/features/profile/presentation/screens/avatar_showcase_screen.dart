@@ -77,6 +77,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                     child: Image.asset(
                       'images/avatars/${current.id}.png',
                       height: 180,
+                      filterQuality: FilterQuality.high,
                       errorBuilder: (context, _, __) => Icon(
                           Icons.account_circle,
                           size: 180,
@@ -211,6 +212,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                       child: Image.asset(
                         'images/avatars/${avatar.id}.png',
                         width: 50,
+                        filterQuality: FilterQuality.high,
                         errorBuilder: (context, _, __) => Icon(
                             Icons.account_circle,
                             color:

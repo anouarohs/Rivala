@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 /// S80.1 — Stand Visibility Display.
@@ -94,11 +95,10 @@ class StandVisibilityCard extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Text(
                       'stand_visibility.title'.tr(),
-                      style: const TextStyle(
+                      style: BrandTypography.display(
                         color: AppColors.foreground,
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        fontFamily: 'SpaceGrotesk',
                       ),
                     ),
                   ],
@@ -168,11 +168,10 @@ class _MetricTile extends StatelessWidget {
           children: [
             Text(
               value,
-              style: TextStyle(
+              style: BrandTypography.mono(
                 color: color,
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
-                fontFamily: 'JetBrainsMono',
               ),
             ),
             const SizedBox(height: 2),

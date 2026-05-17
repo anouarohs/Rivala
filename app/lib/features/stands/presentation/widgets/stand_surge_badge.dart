@@ -7,6 +7,7 @@ import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/stand_pricing.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Compact surge badge that explains why a stand price is higher than
 /// the catalog price. Used inline next to the price chip on the stand
@@ -60,9 +61,8 @@ class _StandSurgeBadgeState extends ConsumerState<StandSurgeBadge> {
       });
     }
 
-    final accent = widget.pricing.hasEventSurge
-        ? AppColors.warning
-        : AppColors.divElite;
+    final accent =
+        widget.pricing.hasEventSurge ? AppColors.warning : AppColors.divElite;
     final reasonKey = widget.pricing.hasEventSurge
         ? 'stand.surge.reason_event'
         : 'stand.surge.reason_season';
@@ -102,11 +102,10 @@ class _StandSurgeBadgeState extends ConsumerState<StandSurgeBadge> {
                 textDirection: ui.TextDirection.ltr,
                 child: Text(
                   widget.pricing.multiplierLabel,
-                  style: TextStyle(
+                  style: BrandTypography.mono(
                     color: accent,
                     fontWeight: FontWeight.w900,
                     fontSize: widget.dense ? 10 : 11,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
               ),

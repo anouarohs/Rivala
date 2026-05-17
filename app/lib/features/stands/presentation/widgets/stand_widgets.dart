@@ -5,6 +5,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
 import 'package:rivala/features/stands/presentation/widgets/social_links_bottom_sheet.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -73,14 +74,13 @@ class _StandHeroBannerState extends ConsumerState<StandHeroBanner> {
                                 color: AppColors.warning.withValues(alpha: 0.4),
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'SPONSORED',
-                              style: TextStyle(
+                              style: BrandTypography.mono(
                                 color: AppColors.warning,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1,
-                                fontFamily: 'JetBrainsMono',
                               ),
                             ),
                           ),
@@ -313,13 +313,12 @@ class _StandFeedCardState extends State<StandFeedCard> {
                       color: AppColors.warning.withValues(alpha: 0.38),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'SPONSORED',
-                    style: TextStyle(
+                    style: BrandTypography.mono(
                       color: AppColors.warning,
                       fontSize: 8,
                       fontWeight: FontWeight.w800,
-                      fontFamily: 'JetBrainsMono',
                       letterSpacing: 0.8,
                     ),
                   ),
@@ -358,11 +357,10 @@ class _StandFeedCardState extends State<StandFeedCard> {
                             : widget.stand.tipsterName,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: BrandTypography.display(
                           color: AppColors.foreground,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          fontFamily: 'SpaceGrotesk',
                           height: 1.1,
                         ),
                       ),
@@ -427,4 +425,3 @@ Future<void> showStandLinksSheet(
     ),
   );
 }
-

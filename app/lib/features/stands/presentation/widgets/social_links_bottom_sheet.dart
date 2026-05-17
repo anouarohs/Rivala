@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -52,11 +53,10 @@ class SocialLinksBottomSheet extends StatelessWidget {
                 const SizedBox(height: 18),
                 Text(
                   tipster.displayName.toUpperCase(),
-                  style: const TextStyle(
+                  style: BrandTypography.display(
                     color: AppColors.foreground,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'SpaceGrotesk',
                     letterSpacing: 0.4,
                   ),
                 ),
@@ -113,10 +113,9 @@ class SocialLinksBottomSheet extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'VIEW PROFILE',
-                      style: TextStyle(
-                        fontFamily: 'SpaceGrotesk',
+                      style: BrandTypography.display(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                         letterSpacing: 0.8,
@@ -245,11 +244,10 @@ class _SocialLinkTile extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Text(
                   label.characters.first,
-                  style: TextStyle(
+                  style: BrandTypography.mono(
                     color: accentColor,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
               ),
@@ -260,11 +258,10 @@ class _SocialLinkTile extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
+                      style: BrandTypography.display(
                         color: AppColors.foreground,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        fontFamily: 'SpaceGrotesk',
                         letterSpacing: 0.6,
                       ),
                     ),
@@ -281,13 +278,12 @@ class _SocialLinkTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Text(
+              Text(
                 'OPEN',
-                style: TextStyle(
+                style: BrandTypography.mono(
                   color: AppColors.primary,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'JetBrainsMono',
                   letterSpacing: 0.7,
                 ),
               ),

@@ -9,6 +9,7 @@ import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/amplified_pick.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Bottom sheet that lets a tipster pay coins to amplify a public pending
 /// pick. Three tiers (1h / 6h / 24h) → server-side debit + ledger row.
@@ -83,11 +84,10 @@ class _AmplifyPickSheetState extends ConsumerState<AmplifyPickSheet> {
               ),
               Text(
                 'predict.amplify.title'.tr(),
-                style: const TextStyle(
+                style: BrandTypography.display(
                   color: AppColors.foreground,
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'SpaceGrotesk',
                   letterSpacing: 0.6,
                 ),
               ),
@@ -234,23 +234,27 @@ class _AmplifyPickSheetState extends ConsumerState<AmplifyPickSheet> {
         _showSnack('predict.amplify.error_late'.tr(), tone: _Tone.warning);
         break;
       case 'PREDICTION_NOT_PENDING':
-        _showSnack('predict.amplify.error_not_pending'.tr(), tone: _Tone.warning);
+        _showSnack('predict.amplify.error_not_pending'.tr(),
+            tone: _Tone.warning);
         break;
       case 'NOT_OWNER':
         _showSnack('predict.amplify.error_not_owner'.tr(), tone: _Tone.warning);
         break;
       case 'NOT_PUBLIC':
-        _showSnack('predict.amplify.error_not_public'.tr(), tone: _Tone.warning);
+        _showSnack('predict.amplify.error_not_public'.tr(),
+            tone: _Tone.warning);
         break;
       case 'NOT_A_TIPSTER':
-        _showSnack('predict.amplify.error_not_tipster'.tr(), tone: _Tone.warning);
+        _showSnack('predict.amplify.error_not_tipster'.tr(),
+            tone: _Tone.warning);
         break;
       default:
         _showSnack('predict.amplify.error_generic'.tr(), tone: _Tone.error);
     }
   }
 
-  void _showSnack(String message, {required _Tone tone, SnackBarAction? action}) {
+  void _showSnack(String message,
+      {required _Tone tone, SnackBarAction? action}) {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
     messenger.showSnackBar(
@@ -314,11 +318,10 @@ class _TierCard extends StatelessWidget {
                   children: [
                     Text(
                       'predict.amplify.tier_${duration.i18nSuffix}.title'.tr(),
-                      style: TextStyle(
+                      style: BrandTypography.mono(
                         color: accent,
                         fontWeight: FontWeight.w900,
                         fontSize: 12,
-                        fontFamily: 'JetBrainsMono',
                         letterSpacing: 1,
                       ),
                     ),
@@ -342,11 +345,10 @@ class _TierCard extends StatelessWidget {
                   'predict.amplify.tier_${duration.i18nSuffix}.cost'.tr(
                     namedArgs: {'coins': '${duration.costCoins}'},
                   ),
-                  style: const TextStyle(
+                  style: BrandTypography.mono(
                     color: AppColors.foreground,
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
               ),

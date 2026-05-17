@@ -8,77 +8,103 @@
 // Deploy: supabase functions deploy sync-fixtures
 // Invoke manually: supabase functions invoke sync-fixtures
 
-import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-import { createAdminClient, getFeatureFlag, requireInternalOrAdmin } from '../_shared/auth.ts'
+import { handleCors, jsonResponse, errorResponse } from "../_shared/cors.ts";
+import {
+  createAdminClient,
+  getFeatureFlag,
+  requireInternalOrAdmin,
+} from "../_shared/auth.ts";
 import {
   getApiFootballClient,
   mapApiStatusToDb,
   type ApiFixture,
-} from '../_shared/api-football.ts'
+} from "../_shared/api-football.ts";
+import { makeLogger } from "../_shared/logger.ts";
+
+const log = makeLogger("sync-fixtures");
 
 // Leagues we care about (API-Football league ids)
 // Keep in sync with seeded leagues in migration 0013
 const TRACKED_LEAGUES: number[] = [
-  1,    // WC2026
-  2,    // UCL
-  3,    // UEL
-  848,  // UECL
-  6,    // Africa Cup of Nations (CAN)
-  39,   // Premier League
-  140,  // La Liga
-  78,   // Bundesliga
-  135,  // Serie A
-  61,   // Ligue 1
-  200,  // Botola Pro (Morocco)
-  197,  // Algerian L1
-  201,  // Tunisian L1
-  233,  // Egyptian PL
-  307,  // Saudi PL
-  435,  // UAE Pro League
-  20,   // CAF Champions League
-  41,   // FIFA Club World Cup
-]
+  1, // WC2026
+  2, // UCL
+  3, // UEL
+  848, // UECL
+  6, // Africa Cup of Nations (CAN)
+  39, // Premier League
+  140, // La Liga
+  78, // Bundesliga
+  135, // Serie A
+  61, // Ligue 1
+  200, // Botola Pro (Morocco)
+  197, // Algerian L1
+  201, // Tunisian L1
+  233, // Egyptian PL
+  307, // Saudi PL
+  435, // UAE Pro League
+  20, // CAF Champions League
+  41, // FIFA Club World Cup
+];
 
-const LEAGUE_LOCALIZATION: Record<number, { ar: string; fr: string; en: string }> = {
-  1: { ar: 'كأس العالم 2026', fr: 'Coupe du Monde 2026', en: 'World Cup 2026' },
-  2: { ar: 'دوري أبطال أوروبا', fr: 'Ligue des Champions', en: 'Champions League' },
-  3: { ar: 'الدوري الأوروبي', fr: 'Ligue Europa', en: 'Europa League' },
-  848: { ar: 'دوري المؤتمر الأوروبي', fr: 'Ligue Conférence', en: 'Conference League' },
-  6: { ar: 'كأس أمم أفريقيا', fr: 'Coupe d\'Afrique des Nations', en: 'Africa Cup of Nations' },
-  39: { ar: 'الدوري الإنجليزي الممتاز', fr: 'Premier League', en: 'Premier League' },
-  140: { ar: 'الدوري الإسباني', fr: 'La Liga', en: 'La Liga' },
-  78: { ar: 'الدوري الألماني', fr: 'Bundesliga', en: 'Bundesliga' },
-  135: { ar: 'الدوري الإيطالي', fr: 'Serie A', en: 'Serie A' },
-  61: { ar: 'الدوري الفرنسي', fr: 'Ligue 1', en: 'Ligue 1' },
-  200: { ar: 'البطولة الوطنية', fr: 'Botola Pro', en: 'Botola Pro' },
-  197: { ar: 'الدوري الجزائري', fr: 'Ligue 1 (DZ)', en: 'Algerian L1' },
-  201: { ar: 'الدوري التونسي', fr: 'Ligue 1 (TN)', en: 'Tunisian L1' },
-  233: { ar: 'الدوري المصري', fr: 'Premier League (EG)', en: 'Egyptian PL' },
-  307: { ar: 'الدوري السعودي', fr: 'Saudi Pro League', en: 'Saudi Pro League' },
-  435: { ar: 'الدوري الإماراتي', fr: 'UAE Pro League', en: 'UAE Pro League' },
-}
+const LEAGUE_LOCALIZATION: Record<
+  number,
+  { ar: string; fr: string; en: string }
+> = {
+  1: { ar: "كأس العالم 2026", fr: "Coupe du Monde 2026", en: "World Cup 2026" },
+  2: {
+    ar: "دوري أبطال أوروبا",
+    fr: "Ligue des Champions",
+    en: "Champions League",
+  },
+  3: { ar: "الدوري الأوروبي", fr: "Ligue Europa", en: "Europa League" },
+  848: {
+    ar: "دوري المؤتمر الأوروبي",
+    fr: "Ligue Conférence",
+    en: "Conference League",
+  },
+  6: {
+    ar: "كأس أمم أفريقيا",
+    fr: "Coupe d'Afrique des Nations",
+    en: "Africa Cup of Nations",
+  },
+  39: {
+    ar: "الدوري الإنجليزي الممتاز",
+    fr: "Premier League",
+    en: "Premier League",
+  },
+  140: { ar: "الدوري الإسباني", fr: "La Liga", en: "La Liga" },
+  78: { ar: "الدوري الألماني", fr: "Bundesliga", en: "Bundesliga" },
+  135: { ar: "الدوري الإيطالي", fr: "Serie A", en: "Serie A" },
+  61: { ar: "الدوري الفرنسي", fr: "Ligue 1", en: "Ligue 1" },
+  200: { ar: "البطولة الوطنية", fr: "Botola Pro", en: "Botola Pro" },
+  197: { ar: "الدوري الجزائري", fr: "Ligue 1 (DZ)", en: "Algerian L1" },
+  201: { ar: "الدوري التونسي", fr: "Ligue 1 (TN)", en: "Tunisian L1" },
+  233: { ar: "الدوري المصري", fr: "Premier League (EG)", en: "Egyptian PL" },
+  307: { ar: "الدوري السعودي", fr: "Saudi Pro League", en: "Saudi Pro League" },
+  435: { ar: "الدوري الإماراتي", fr: "UAE Pro League", en: "UAE Pro League" },
+};
 
-const CURRENT_SEASON = 2025 // API-Football season year
+const CURRENT_SEASON = 2025; // API-Football season year
 
 // ─── Helper: date range (today + N days) ────────────────────────────────────
 
 function getDateRange(days: number): string[] {
-  const dates: string[] = []
+  const dates: string[] = [];
   for (let i = 0; i < days; i++) {
-    const d = new Date()
-    d.setUTCDate(d.getUTCDate() + i)
-    dates.push(d.toISOString().slice(0, 10))
+    const d = new Date();
+    d.setUTCDate(d.getUTCDate() + i);
+    dates.push(d.toISOString().slice(0, 10));
   }
-  return dates
+  return dates;
 }
 
 // ─── Helper: upsert a single fixture ────────────────────────────────────────
 
 async function upsertFixture(
   adminClient: ReturnType<typeof createAdminClient>,
-  fixture: ApiFixture
+  fixture: ApiFixture,
 ): Promise<void> {
-  const { fixture: f, league, teams, goals, score } = fixture
+  const { fixture: f, league, teams, goals, score } = fixture;
 
   const matchData = {
     external_id: f.id,
@@ -112,14 +138,17 @@ async function upsertFixture(
     league_logo: league.logo,
     home_external_id: teams.home.id,
     away_external_id: teams.away.id,
-  }
+  };
 
   const { error } = await adminClient
-    .from('matches')
-    .upsert(matchData, { onConflict: 'external_id', ignoreDuplicates: false })
+    .from("matches")
+    .upsert(matchData, { onConflict: "external_id", ignoreDuplicates: false });
 
   if (error) {
-    console.error(`[sync-fixtures] upsert error fixture ${f.id}:`, error.message)
+    log.error("fixture_upsert_failed", {
+      external_id: f.id,
+      reason: error.message,
+    });
   }
 }
 
@@ -128,88 +157,112 @@ async function upsertFixture(
 async function recordQuotaUsage(
   adminClient: ReturnType<typeof createAdminClient>,
   used: number,
-  remaining: number
+  remaining: number,
 ): Promise<void> {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = new Date().toISOString().slice(0, 10);
 
-  await adminClient.from('system_metrics').insert({
-    metric_key: 'api_football_quota',
+  await adminClient.from("system_metrics").insert({
+    metric_key: "api_football_quota",
     metric_value: { used, remaining, date: today },
     recorded_at: new Date().toISOString(),
-  })
+  });
 }
 
 // ─── Main handler ─────────────────────────────────────────────────────────
 
 Deno.serve(async (req: Request) => {
   // CORS preflight
-  const corsRes = handleCors(req)
-  if (corsRes) return corsRes
+  const corsRes = handleCors(req);
+  if (corsRes) return corsRes;
 
   // Only POST (cron sends POST) or GET (manual invoke)
-  if (req.method !== 'POST' && req.method !== 'GET') {
-    return errorResponse('Method not allowed', 405)
+  if (req.method !== "POST" && req.method !== "GET") {
+    return errorResponse("Method not allowed", 405);
   }
 
-  const adminClient = createAdminClient()
-  const api = getApiFootballClient()
+  const adminClient = createAdminClient();
+  const api = getApiFootballClient();
 
   try {
-    await requireInternalOrAdmin(req, adminClient)
+    await requireInternalOrAdmin(req, adminClient);
 
     // Check feature flag — allow disabling sync without redeploying
-    const syncEnabled = await getFeatureFlag(adminClient, 'api_football_sync_enabled', true)
+    const syncEnabled = await getFeatureFlag(
+      adminClient,
+      "api_football_sync_enabled",
+      true,
+    );
     if (!syncEnabled) {
-      return jsonResponse({ ok: true, skipped: true, reason: 'sync disabled via feature flag' })
+      return jsonResponse({
+        ok: true,
+        skipped: true,
+        reason: "sync disabled via feature flag",
+      });
     }
 
     // Check daily quota
-    const dailyQuota = await getFeatureFlag<number>(adminClient, 'api_football_daily_quota', 7500)
-    const quotaInfo = await api.getRemainingQuota()
+    const dailyQuota = await getFeatureFlag<number>(
+      adminClient,
+      "api_football_daily_quota",
+      7500,
+    );
+    const quotaInfo = await api.getRemainingQuota();
     if (quotaInfo && quotaInfo.remaining < 50) {
-      console.warn(`[sync-fixtures] Quota critically low: ${quotaInfo.remaining} remaining`)
+      log.warn("api_quota_low", { remaining: quotaInfo.remaining });
       return jsonResponse({
         ok: false,
-        reason: 'quota_low',
+        reason: "quota_low",
         remaining: quotaInfo.remaining,
-      })
+      });
     }
 
     // Determine date range: next 7 days
-    const dates = getDateRange(7)
-    let totalUpserted = 0
-    let totalFetched = 0
-    const errors: string[] = []
+    const dates = getDateRange(7);
+    let totalUpserted = 0;
+    let totalFetched = 0;
+    const errors: string[] = [];
 
     // Fetch by date (less quota than fetching per-league)
     for (const date of dates) {
       try {
-        const fixtures = await api.getFixturesByDate(date, 'UTC')
-        totalFetched += fixtures.length
+        const fixtures = await api.getFixturesByDate(date, "UTC");
+        totalFetched += fixtures.length;
 
         // Filter to only tracked leagues
-        const relevant = fixtures.filter(f => TRACKED_LEAGUES.includes(f.league.id))
+        const relevant = fixtures.filter((f) =>
+          TRACKED_LEAGUES.includes(f.league.id),
+        );
 
         for (const fixture of relevant) {
           try {
-            await upsertFixture(adminClient, fixture)
-            totalUpserted++
+            await upsertFixture(adminClient, fixture);
+            totalUpserted++;
           } catch (err) {
-            errors.push(`fixture ${fixture.fixture.id}: ${(err as Error).message}`)
+            errors.push(
+              `fixture ${fixture.fixture.id}: ${(err as Error).message}`,
+            );
           }
         }
 
-        console.log(`[sync-fixtures] ${date}: fetched ${fixtures.length}, upserted ${relevant.length}`)
+        log.info("date_synced", {
+          date,
+          fetched: fixtures.length,
+          upserted: relevant.length,
+        });
       } catch (err) {
-        const error = err instanceof Error ? err : new Error(String(err))
-        errors.push(`date ${date}: ${error.message}`)
-        console.error(`[sync-fixtures] date ${date} error:`, error.message)
+        const error = err instanceof Error ? err : new Error(String(err));
+        errors.push(`date ${date}: ${error.message}`);
+        log.error("date_sync_failed", { date, reason: error.message });
       }
     }
 
     // Record quota usage
     if (quotaInfo) {
-      await recordQuotaUsage(adminClient, dailyQuota - quotaInfo.remaining, quotaInfo.remaining)
+      await recordQuotaUsage(
+        adminClient,
+        dailyQuota - quotaInfo.remaining,
+        quotaInfo.remaining,
+      );
     }
 
     return jsonResponse({
@@ -219,10 +272,10 @@ Deno.serve(async (req: Request) => {
       total_upserted: totalUpserted,
       errors: errors.length > 0 ? errors : undefined,
       quota_remaining: quotaInfo?.remaining,
-    })
+    });
   } catch (err) {
-    const error = err instanceof Error ? err : new Error(String(err))
-    console.error('[sync-fixtures] fatal error:', error.message)
-    return errorResponse(`Sync failed: ${error.message}`, 500)
+    const error = err instanceof Error ? err : new Error(String(err));
+    log.error("fatal", { reason: error.message });
+    return errorResponse(`Sync failed: ${error.message}`, 500);
   }
-})
+});

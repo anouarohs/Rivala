@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/data/arena_pulse_provider.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class ArenaTickerWidget extends ConsumerStatefulWidget {
   const ArenaTickerWidget({super.key});
@@ -31,7 +32,7 @@ class _ArenaTickerWidgetState extends ConsumerState<ArenaTickerWidget> {
       if (_scrollController.hasClients) {
         final maxScrollExtent = _scrollController.position.maxScrollExtent;
         final currentPosition = _scrollController.position.pixels;
-        
+
         if (currentPosition >= maxScrollExtent) {
           _scrollController.jumpTo(0);
         } else {
@@ -58,8 +59,10 @@ class _ArenaTickerWidgetState extends ConsumerState<ArenaTickerWidget> {
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.05),
         border: Border(
-          top: BorderSide(color: AppColors.primary.withValues(alpha: 0.1), width: 0.5),
-          bottom: BorderSide(color: AppColors.primary.withValues(alpha: 0.1), width: 0.5),
+          top: BorderSide(
+              color: AppColors.primary.withValues(alpha: 0.1), width: 0.5),
+          bottom: BorderSide(
+              color: AppColors.primary.withValues(alpha: 0.1), width: 0.5),
         ),
       ),
       child: ListView.builder(
@@ -97,15 +100,24 @@ class _TickerItem extends StatelessWidget {
           ],
           Text(
             event.text,
-            style: TextStyle(
-              color: isSocial ? AppColors.primary : AppColors.foreground.withValues(alpha: 0.8),
+            style: BrandTypography.mono(
               fontSize: 9,
               fontWeight: FontWeight.w900,
-              fontFamily: 'JetBrainsMono',
+              color: isSocial
+                  ? AppColors.primary
+                  : AppColors.foreground.withValues(alpha: 0.8),
               letterSpacing: 1,
-              shadows: isSocial ? [Shadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 4)] : null,
+            ).copyWith(
+              shadows: isSocial
+                  ? [
+                      Shadow(
+                          color: AppColors.primary.withValues(alpha: 0.5),
+                          blurRadius: 4)
+                    ]
+                  : null,
             ),
-          ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(duration: 3.seconds, delay: isSocial ? 0.ms : 10.seconds),
+          ).animate(onPlay: (c) => c.repeat(reverse: true)).shimmer(
+              duration: 3.seconds, delay: isSocial ? 0.ms : 10.seconds),
         ],
       ),
     );
@@ -113,21 +125,31 @@ class _TickerItem extends StatelessWidget {
 
   IconData _getIcon(String type) {
     switch (type) {
-      case 'win': return Icons.emoji_events;
-      case 'ia': return Icons.psychology;
-      case 'voice': return Icons.graphic_eq;
-      case 'social': return Icons.person_add;
-      default: return Icons.info_outline;
+      case 'win':
+        return Icons.emoji_events;
+      case 'ia':
+        return Icons.psychology;
+      case 'voice':
+        return Icons.graphic_eq;
+      case 'social':
+        return Icons.person_add;
+      default:
+        return Icons.info_outline;
     }
   }
 
   Color _getColor(String type) {
     switch (type) {
-      case 'win': return Colors.amber;
-      case 'ia': return AppColors.primary;
-      case 'voice': return AppColors.accent;
-      case 'social': return AppColors.primary;
-      default: return AppColors.mutedForeground;
+      case 'win':
+        return Colors.amber;
+      case 'ia':
+        return AppColors.primary;
+      case 'voice':
+        return AppColors.accent;
+      case 'social':
+        return AppColors.primary;
+      default:
+        return AppColors.mutedForeground;
     }
   }
 }
@@ -144,15 +166,17 @@ class _AvatarBubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 0.5),
+        border: Border.all(
+            color: AppColors.primary.withValues(alpha: 0.3), width: 0.5),
         image: DecorationImage(
           image: AssetImage('images/avatars/$avatarId.png'),
           fit: BoxFit.cover,
           onError: (_, __) {},
         ),
       ),
-      child: avatarId.isEmpty ? const Icon(Icons.person, size: 10, color: Colors.white24) : null,
+      child: avatarId.isEmpty
+          ? const Icon(Icons.person, size: 10, color: Colors.white24)
+          : null,
     ).animate().fadeIn().scale(duration: 400.ms, curve: Curves.easeOutBack);
   }
 }
-

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 class ArenaShareSheet extends StatelessWidget {
   const ArenaShareSheet({
-    required this.title, required this.subtitle, super.key,
+    required this.title,
+    required this.subtitle,
+    super.key,
     this.child,
   });
 
@@ -33,24 +36,25 @@ class ArenaShareSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 32),
-          
+
           // Share Preview Card
           ArenaCard(
             padding: const EdgeInsets.all(24),
             borderColor: AppColors.primary.withValues(alpha: 0.3),
             child: Column(
               children: [
-                const Icon(Icons.shield_outlined, color: AppColors.primary, size: 48)
-                    .animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
+                const Icon(Icons.shield_outlined,
+                        color: AppColors.primary, size: 48)
+                    .animate()
+                    .scale(duration: 600.ms, curve: Curves.easeOutBack),
                 const SizedBox(height: 16),
                 Text(
                   title.toUpperCase(),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.foreground,
+                  style: BrandTypography.display(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
-                    fontFamily: 'SpaceGrotesk',
+                    color: AppColors.foreground,
                     letterSpacing: 1,
                   ),
                 ),
@@ -67,22 +71,21 @@ class ArenaShareSheet extends StatelessWidget {
                   child!,
                 ],
                 const SizedBox(height: 32),
-                const Text(
+                Text(
                   'JOIN THE ARENA — RIVALA.APP',
-                  style: TextStyle(
-                    color: AppColors.primary,
+                  style: BrandTypography.mono(
                     fontSize: 10,
                     fontWeight: FontWeight.w900,
+                    color: AppColors.primary,
                     letterSpacing: 2,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: 40),
-          
+
           // Share Actions
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -100,7 +103,8 @@ class ArenaShareSheet extends StatelessWidget {
 }
 
 class _ShareAction extends StatelessWidget {
-  const _ShareAction({required this.icon, required this.label, this.isPrimary = false});
+  const _ShareAction(
+      {required this.icon, required this.label, this.isPrimary = false});
   final IconData icon;
   final String label;
   final bool isPrimary;
@@ -117,21 +121,20 @@ class _ShareAction extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
           ),
-          child: Icon(icon, color: isPrimary ? AppColors.background : AppColors.foreground),
+          child: Icon(icon,
+              color: isPrimary ? AppColors.background : AppColors.foreground),
         ),
         const SizedBox(height: 12),
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
+          style: BrandTypography.mono(
             fontSize: 9,
             fontWeight: FontWeight.w900,
+            color: AppColors.mutedForeground,
             letterSpacing: 1,
-            fontFamily: 'JetBrainsMono',
           ),
         ),
       ],
     );
   }
 }
-

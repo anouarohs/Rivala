@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 class ArenaStreakBanner extends ConsumerWidget {
@@ -18,7 +19,8 @@ class ArenaStreakBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(currentUserProfileProvider).valueOrNull;
-    final bonusRaw = ref.watch(featureFlagProvider('streak_daily_bonus')).valueOrNull;
+    final bonusRaw =
+        ref.watch(featureFlagProvider('streak_daily_bonus')).valueOrNull;
     final streak = _resolveStreak(profile);
     final bonus = int.tryParse(bonusRaw ?? '') ?? 50;
     final isActive = streak > 0;
@@ -72,11 +74,10 @@ class ArenaStreakBanner extends ConsumerWidget {
                               },
                             )
                           : 'missions.streak.start'.tr(),
-                      style: const TextStyle(
-                        color: AppColors.foreground,
-                        fontWeight: FontWeight.w900,
+                      style: BrandTypography.display(
                         fontSize: 16,
-                        fontFamily: 'SpaceGrotesk',
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.foreground,
                         height: 1.2,
                       ),
                     ),

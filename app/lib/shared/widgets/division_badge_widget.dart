@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class DivisionBadgeWidget extends StatelessWidget {
   const DivisionBadgeWidget({
-    required this.division, super.key,
+    required this.division,
+    super.key,
     this.size = 20,
     this.showLabel = false,
   });
@@ -47,11 +49,10 @@ class DivisionBadgeWidget extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: TextStyle(
-              color: divisionColor,
+            style: BrandTypography.mono(
               fontSize: 10,
               fontWeight: FontWeight.w700,
-              fontFamily: 'JetBrainsMono',
+              color: divisionColor,
               letterSpacing: 0.6,
             ),
           ),
@@ -79,4 +80,3 @@ class DivisionBadgeWidget extends StatelessWidget {
     }
   }
 }
-

@@ -158,10 +158,9 @@ class DynamicIsland extends StatelessWidget {
                 ),
               ),
               alignment: Alignment.center,
-              child: const Text(
+              child: Text(
                 'R',
-                style: TextStyle(
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontSize: 9,
                   fontWeight: FontWeight.bold,
                   color: Colors.black,

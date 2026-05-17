@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class EliteMemberCardWidget extends StatefulWidget {
   const EliteMemberCardWidget({
-    required this.profile, super.key,
+    required this.profile,
+    super.key,
   });
 
   final dynamic profile;
@@ -14,7 +16,8 @@ class EliteMemberCardWidget extends StatefulWidget {
   State<EliteMemberCardWidget> createState() => _EliteMemberCardWidgetState();
 }
 
-class _EliteMemberCardWidgetState extends State<EliteMemberCardWidget> with SingleTickerProviderStateMixin {
+class _EliteMemberCardWidgetState extends State<EliteMemberCardWidget>
+    with SingleTickerProviderStateMixin {
   Offset _tiltOffset = Offset.zero;
   bool _isTapping = false;
 
@@ -76,10 +79,14 @@ class _EliteMemberCardWidgetState extends State<EliteMemberCardWidget> with Sing
 
   Color _getDivisionColor(String division) {
     switch (division.toLowerCase()) {
-      case 'legend': return Colors.amber;
-      case 'pro': return AppColors.primary;
-      case 'elite': return Colors.purpleAccent;
-      default: return AppColors.mutedForeground;
+      case 'legend':
+        return Colors.amber;
+      case 'pro':
+        return AppColors.primary;
+      case 'elite':
+        return Colors.purpleAccent;
+      default:
+        return AppColors.mutedForeground;
     }
   }
 }
@@ -150,11 +157,10 @@ class _CardMesh extends StatelessWidget {
                       _LogoBadge(color: color),
                       Text(
                         'ARENA PASS v1.0'.toUpperCase(),
-                        style: TextStyle(
+                        style: BrandTypography.mono(
                           color: color.withValues(alpha: 0.6),
                           fontSize: 10,
                           fontWeight: FontWeight.w900,
-                          fontFamily: 'JetBrainsMono',
                           letterSpacing: 2,
                         ),
                       ),
@@ -175,21 +181,19 @@ class _CardMesh extends StatelessWidget {
                           children: [
                             Text(
                               displayName.toUpperCase(),
-                              style: const TextStyle(
+                              style: BrandTypography.display(
                                 color: Colors.white,
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
-                                fontFamily: 'SpaceGrotesk',
                                 letterSpacing: 1,
                               ),
                             ),
                             Text(
                               'RANK #${profile?.globalRank ?? '—'}',
-                              style: TextStyle(
+                              style: BrandTypography.mono(
                                 color: color,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w900,
-                                fontFamily: 'JetBrainsMono',
                               ),
                             ),
                           ],
@@ -228,7 +232,9 @@ class _HolographicOverlay extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
       ),
-    ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 3.seconds, color: Colors.white12);
+    )
+        .animate(onPlay: (c) => c.repeat())
+        .shimmer(duration: 3.seconds, color: Colors.white12);
   }
 }
 

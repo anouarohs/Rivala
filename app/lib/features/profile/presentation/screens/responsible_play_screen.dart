@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/services/responsible_play_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_dialog.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -327,8 +328,7 @@ class _OutlineButton extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(
-            fontFamily: 'SpaceGrotesk',
+          style: BrandTypography.display(
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -364,10 +364,9 @@ class _ExclusionActiveCard extends StatelessWidget {
               children: [
                 Text(
                   'responsible_play.exclusion_active_title'.tr(),
-                  style: const TextStyle(
+                  style: BrandTypography.display(
                     color: AppColors.foreground,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'SpaceGrotesk',
                   ),
                 ),
                 const SizedBox(height: 4),

@@ -156,7 +156,7 @@ class RewardedAdBanner extends ConsumerWidget {
 
     // Credit coins via RPC
     try {
-      await ref.read(supabaseClientProvider).rpc(
+      await ref.read(supabaseClientProvider).rpc<void>(
         'credit_coins',
         params: {
           'p_user_id': ref.read(supabaseClientProvider).auth.currentUser?.id,

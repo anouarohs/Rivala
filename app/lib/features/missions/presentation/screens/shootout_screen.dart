@@ -30,7 +30,6 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
     with TickerProviderStateMixin {
   bool _isShooting = false;
   bool _isLoading = false;
-  ShootoutResult? _lastResult;
   int? _selectedZone;
   String? _error;
 
@@ -85,7 +84,6 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
       _isShooting = true;
       _selectedZone = zone;
       _error = null;
-      _lastResult = null;
     });
 
     // Track shot
@@ -99,7 +97,6 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
       if (!mounted) return;
 
       setState(() {
-        _lastResult = result;
         _isLoading = false;
       });
 
@@ -215,7 +212,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
       _ => AppColors.warning,
     };
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isDismissible: true,
@@ -283,7 +280,6 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
     setState(() {
       _isShooting = false;
       _selectedZone = null;
-      _lastResult = null;
     });
     _gkController.reset();
     _ballController.reset();

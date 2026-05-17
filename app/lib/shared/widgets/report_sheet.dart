@@ -222,7 +222,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
 
     try {
       final client = ref.read(supabaseClientProvider);
-      final result = await client.rpc(
+      final result = await client.rpc<dynamic>(
         'submit_user_report_v1',
         params: {
           'p_reported_user_id': widget.reportedUserId,

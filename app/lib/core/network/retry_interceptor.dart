@@ -60,7 +60,7 @@ class RetryInterceptor extends Interceptor {
     options.extra['_retryCount'] = retryCount + 1;
 
     try {
-      final response = await dio.fetch(options);
+      final response = await dio.fetch<dynamic>(options);
       return handler.resolve(response);
     } on DioException catch (e) {
       return handler.next(e);

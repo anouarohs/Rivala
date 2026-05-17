@@ -194,7 +194,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
       _ => AppColors.accent,
     };
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isDismissible: true,

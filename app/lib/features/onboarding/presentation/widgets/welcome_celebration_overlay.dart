@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// S76.1 — Welcome celebration overlay.
 ///
@@ -132,11 +133,10 @@ class _WelcomeCelebrationOverlayState extends State<WelcomeCelebrationOverlay> {
                   Text(
                     'onboarding.welcome_title'.tr(args: [widget.username]),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: BrandTypography.display(
                       color: AppColors.foreground,
                       fontSize: 26,
                       fontWeight: FontWeight.w900,
-                      fontFamily: 'SpaceGrotesk',
                       height: 1.2,
                     ),
                   ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.3),
@@ -183,11 +183,10 @@ class _WelcomeCelebrationOverlayState extends State<WelcomeCelebrationOverlay> {
                           children: [
                             Text(
                               '+${widget.coinsAwarded}',
-                              style: const TextStyle(
+                              style: BrandTypography.mono(
                                 color: AppColors.warning,
                                 fontSize: 24,
                                 fontWeight: FontWeight.w900,
-                                fontFamily: 'JetBrainsMono',
                               ),
                             ),
                             Text(

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/onboarding/presentation/providers/onboarding_state.dart';
 import 'package:rivala/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class OnboardingCountryScreen extends ConsumerStatefulWidget {
   const OnboardingCountryScreen({super.key});
@@ -181,11 +182,10 @@ class _CountryCard extends StatelessWidget {
                 ),
                 child: Text(
                   country.code,
-                  style: TextStyle(
+                  style: BrandTypography.mono(
                     color: isSelected
                         ? AppColors.primary
                         : AppColors.secondaryForeground,
-                    fontFamily: 'JetBrainsMono',
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
@@ -241,4 +241,3 @@ class _CountryOption {
   final String englishName;
   final String arabicName;
 }
-

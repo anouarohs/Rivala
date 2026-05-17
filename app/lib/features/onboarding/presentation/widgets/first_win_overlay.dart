@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// S76.4 — First-win choreography overlay.
 ///
@@ -133,11 +134,10 @@ class _FirstWinOverlayState extends State<FirstWinOverlay> {
                   Text(
                     'onboarding.first_win_title'.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: BrandTypography.display(
                       color: AppColors.profit,
                       fontSize: 32,
                       fontWeight: FontWeight.w900,
-                      fontFamily: 'SpaceGrotesk',
                       letterSpacing: 1,
                     ),
                   ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.3),
@@ -176,11 +176,10 @@ class _FirstWinOverlayState extends State<FirstWinOverlay> {
                       children: [
                         Text(
                           '+${widget.coinsWon}',
-                          style: const TextStyle(
+                          style: BrandTypography.mono(
                             color: AppColors.profit,
                             fontSize: 48,
                             fontWeight: FontWeight.w900,
-                            fontFamily: 'JetBrainsMono',
                           ),
                         ),
                         const SizedBox(height: 4),

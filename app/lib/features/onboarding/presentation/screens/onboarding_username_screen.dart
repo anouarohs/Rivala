@@ -13,6 +13,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_repository.dart';
 import 'package:rivala/features/onboarding/presentation/providers/onboarding_state.dart';
 import 'package:rivala/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 final _usernameCheckProvider =
@@ -213,10 +214,9 @@ class _OnboardingUsernameScreenState
           children: [
             TextFormField(
               controller: _usernameController,
-              style: const TextStyle(
+              style: BrandTypography.display(
                 color: AppColors.foreground,
                 fontSize: 18,
-                fontFamily: 'SpaceGrotesk',
                 fontWeight: FontWeight.w500,
               ),
               autocorrect: false,
@@ -232,16 +232,14 @@ class _OnboardingUsernameScreenState
                   fontFamily: 'Inter',
                 ),
                 hintText: 'rivala_98',
-                hintStyle: const TextStyle(
+                hintStyle: BrandTypography.display(
                   color: AppColors.mutedForeground,
                   fontSize: 18,
-                  fontFamily: 'SpaceGrotesk',
                 ),
                 prefixText: '@ ',
-                prefixStyle: const TextStyle(
+                prefixStyle: BrandTypography.mono(
                   color: AppColors.primary,
                   fontSize: 18,
-                  fontFamily: 'JetBrainsMono',
                   fontWeight: FontWeight.w700,
                 ),
                 suffixIcon: _UsernameStatusIcon(state: usernameState),
@@ -300,11 +298,10 @@ class _OnboardingUsernameScreenState
                 children: [
                   Text(
                     'onboarding.username.preview_label'.tr(),
-                    style: const TextStyle(
+                    style: BrandTypography.mono(
                       color: AppColors.mutedForeground,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      fontFamily: 'JetBrainsMono',
                       letterSpacing: 0.8,
                     ),
                   ),
@@ -313,11 +310,10 @@ class _OnboardingUsernameScreenState
                     usernameValue.isEmpty
                         ? '@rivala'
                         : '@${usernameValue.toLowerCase()}',
-                    style: const TextStyle(
+                    style: BrandTypography.display(
                       color: AppColors.foreground,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      fontFamily: 'SpaceGrotesk',
                     ),
                   ),
                   const SizedBox(height: 4),

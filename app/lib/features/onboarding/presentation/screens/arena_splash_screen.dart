@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/services/app_health_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 
 class ArenaSplashScreen extends ConsumerStatefulWidget {
@@ -145,10 +146,9 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                   const SizedBox(height: 24),
 
                   // Tagline
-                  const Text(
+                  Text(
                     'FOOTBALL · LIVE · RIVALS',
-                    style: TextStyle(
-                      fontFamily: 'JetBrainsMono',
+                    style: BrandTypography.mono(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: AppColors.mutedForeground,
@@ -251,11 +251,10 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                       health.status == AppHealthStatus.maintenance
                           ? 'MAINTENANCE'
                           : 'UPDATE REQUIRED',
-                      style: const TextStyle(
+                      style: BrandTypography.display(
                         color: AppColors.foreground,
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'SpaceGrotesk',
                         letterSpacing: 1.5,
                       ),
                     ),

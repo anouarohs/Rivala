@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/onboarding/presentation/providers/onboarding_state.dart';
 import 'package:rivala/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class OnboardingLanguageScreen extends ConsumerWidget {
   const OnboardingLanguageScreen({super.key});
@@ -184,13 +185,12 @@ class _LanguageCard extends StatelessWidget {
                 ),
                 child: Text(
                   option.flag,
-                  style: TextStyle(
+                  style: BrandTypography.mono(
                     color: isSelected
                         ? AppColors.primary
                         : AppColors.secondaryForeground,
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    fontFamily: 'JetBrainsMono',
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -203,13 +203,12 @@ class _LanguageCard extends StatelessWidget {
                   children: [
                     Text(
                       option.label,
-                      style: TextStyle(
+                      style: BrandTypography.display(
                         color: isSelected
                             ? AppColors.foreground
                             : AppColors.secondaryForeground,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        fontFamily: 'SpaceGrotesk',
                       ),
                     ),
                     const SizedBox(height: 4),

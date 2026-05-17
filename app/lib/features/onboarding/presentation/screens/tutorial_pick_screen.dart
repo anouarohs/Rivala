@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
@@ -40,11 +41,10 @@ class TutorialPickScreen extends ConsumerWidget {
               Text(
                 'onboarding.tutorial_title'.tr(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: BrandTypography.display(
                   color: AppColors.foreground,
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'SpaceGrotesk',
                 ),
               ).animate().fadeIn().slideY(begin: 0.2),
 
@@ -73,11 +73,10 @@ class TutorialPickScreen extends ConsumerWidget {
                       // League
                       Text(
                         heroMatch.leagueName.toUpperCase(),
-                        style: const TextStyle(
+                        style: BrandTypography.mono(
                           color: AppColors.mutedForeground,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          fontFamily: 'JetBrainsMono',
                           letterSpacing: 1.5,
                         ),
                       ),
@@ -90,11 +89,10 @@ class TutorialPickScreen extends ConsumerWidget {
                             child: Text(
                               heroMatch.homeTeamName,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: BrandTypography.display(
                                 color: AppColors.foreground,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: 'SpaceGrotesk',
                               ),
                             ),
                           ),
@@ -107,13 +105,12 @@ class TutorialPickScreen extends ConsumerWidget {
                               color: AppColors.primary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Text(
+                            child: Text(
                               'VS',
-                              style: TextStyle(
+                              style: BrandTypography.mono(
                                 color: AppColors.primary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w900,
-                                fontFamily: 'JetBrainsMono',
                               ),
                             ),
                           ),
@@ -121,11 +118,10 @@ class TutorialPickScreen extends ConsumerWidget {
                             child: Text(
                               heroMatch.awayTeamName,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: BrandTypography.display(
                                 color: AppColors.foreground,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: 'SpaceGrotesk',
                               ),
                             ),
                           ),

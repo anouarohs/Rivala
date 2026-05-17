@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/preferences/age_gate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:rivala/shared/widgets/rivala_dialog.dart';
 
@@ -56,9 +57,8 @@ class _AgeGateScreenState extends ConsumerState<AgeGateScreen> {
           Text(
             'age_gate.refuse_title'.tr(),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: BrandTypography.display(
               color: AppColors.foreground,
-              fontFamily: 'SpaceGrotesk',
               fontSize: 18,
               fontWeight: FontWeight.w700,
             ),
@@ -93,8 +93,7 @@ class _AgeGateScreenState extends ConsumerState<AgeGateScreen> {
                 ),
                 child: Text(
                   'age_gate.exit_app'.tr(),
-                  style: const TextStyle(
-                    fontFamily: 'SpaceGrotesk',
+                  style: BrandTypography.display(
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
                   ),
@@ -172,9 +171,8 @@ class _AgeGateScreenState extends ConsumerState<AgeGateScreen> {
                   Text(
                     'age_gate.title'.tr(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: BrandTypography.display(
                       color: AppColors.foreground,
-                      fontFamily: 'SpaceGrotesk',
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
                       height: 1.2,
@@ -210,8 +208,7 @@ class _AgeGateScreenState extends ConsumerState<AgeGateScreen> {
                       ),
                       child: Text(
                         'age_gate.confirm_cta'.tr(),
-                        style: const TextStyle(
-                          fontFamily: 'SpaceGrotesk',
+                        style: BrandTypography.display(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                           letterSpacing: 0.8,

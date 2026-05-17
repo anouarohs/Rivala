@@ -8,6 +8,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/onboarding/data/onboarding_repository.dart';
 import 'package:rivala/features/onboarding/presentation/providers/onboarding_state.dart';
 import 'package:rivala/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
@@ -259,22 +260,20 @@ class _NationalTeamCard extends StatelessWidget {
                   children: [
                     Text(
                       'onboarding.club.national_team'.tr(),
-                      style: const TextStyle(
+                      style: BrandTypography.mono(
                         color: AppColors.mutedForeground,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        fontFamily: 'JetBrainsMono',
                         letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       club.name,
-                      style: const TextStyle(
+                      style: BrandTypography.display(
                         color: AppColors.foreground,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        fontFamily: 'SpaceGrotesk',
                       ),
                     ),
                   ],
@@ -348,13 +347,12 @@ class _ClubTile extends StatelessWidget {
                 club.shortName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: BrandTypography.mono(
                   color: isSelected
                       ? AppColors.foreground
                       : AppColors.secondaryForeground,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'JetBrainsMono',
                 ),
               ),
             ],
@@ -411,9 +409,8 @@ class _ClubLabel extends StatelessWidget {
     return Center(
       child: Text(
         label,
-        style: const TextStyle(
+        style: BrandTypography.mono(
           color: AppColors.foreground,
-          fontFamily: 'JetBrainsMono',
           fontWeight: FontWeight.w700,
           fontSize: 12,
         ),
@@ -421,4 +418,3 @@ class _ClubLabel extends StatelessWidget {
     );
   }
 }
-

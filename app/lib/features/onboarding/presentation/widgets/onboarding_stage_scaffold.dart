@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 
 class OnboardingStageScaffold extends StatelessWidget {
@@ -101,11 +102,10 @@ class OnboardingStageScaffold extends StatelessWidget {
                         const Spacer(),
                         Text(
                           'STEP $step OF 4',
-                          style: const TextStyle(
+                          style: BrandTypography.mono(
                             color: AppColors.mutedForeground,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'JetBrainsMono',
                             letterSpacing: 1.1,
                           ),
                         ),
@@ -137,11 +137,10 @@ class OnboardingStageScaffold extends StatelessWidget {
                           Text(
                             title,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: BrandTypography.display(
                               color: AppColors.foreground,
                               fontSize: 28,
                               fontWeight: FontWeight.w700,
-                              fontFamily: 'SpaceGrotesk',
                               height: 1.05,
                             ),
                           ),
@@ -208,8 +207,7 @@ class OnboardingPrimaryButton extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(
-            fontFamily: 'SpaceGrotesk',
+          style: BrandTypography.display(
             fontWeight: FontWeight.w700,
             fontSize: 15,
             letterSpacing: 0.9,

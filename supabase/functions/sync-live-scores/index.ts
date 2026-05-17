@@ -13,100 +13,108 @@
 // Deploy: supabase functions deploy sync-live-scores
 // External cron: call this endpoint every 20s (e.g. pg_cron via a wrapper)
 
-import { handleCors, jsonResponse, errorResponse } from '../_shared/cors.ts'
-import { createAdminClient, getFeatureFlag, requireInternalOrAdmin } from '../_shared/auth.ts'
+import { handleCors, jsonResponse, errorResponse } from "../_shared/cors.ts";
+import {
+  createAdminClient,
+  getFeatureFlag,
+  requireInternalOrAdmin,
+} from "../_shared/auth.ts";
 import {
   getApiFootballClient,
   mapApiStatusToDb,
   LIVE_STATUSES,
   type ApiFixture,
-} from '../_shared/api-football.ts'
+} from "../_shared/api-football.ts";
+import { makeLogger } from "../_shared/logger.ts";
+
+const log = makeLogger("sync-live-scores");
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 interface LiveMatchRow {
-  id: string
-  external_id: string
-  home_score: number | null
-  away_score: number | null
-  status: string
-  minute: number | null
+  id: string;
+  external_id: string;
+  home_score: number | null;
+  away_score: number | null;
+  status: string;
+  minute: number | null;
 }
 
 interface ScoreDiff {
-  match_id: string
-  external_id: string
-  old_home: number | null
-  old_away: number | null
-  new_home: number | null
-  new_away: number | null
-  old_status: string
-  new_status: string
-  minute: number | null
+  match_id: string;
+  external_id: string;
+  old_home: number | null;
+  old_away: number | null;
+  new_home: number | null;
+  new_away: number | null;
+  old_status: string;
+  new_status: string;
+  minute: number | null;
 }
 
 // ─── Helper: fetch currently live matches from our DB ───────────────────────
 
 async function getLiveMatchesFromDb(
-  adminClient: ReturnType<typeof createAdminClient>
+  adminClient: ReturnType<typeof createAdminClient>,
 ): Promise<LiveMatchRow[]> {
   const { data, error } = await adminClient
-    .from('matches')
-    .select('id, external_id, home_score, away_score, status, minute')
-    .eq('status', 'live')
+    .from("matches")
+    .select("id, external_id, home_score, away_score, status, minute")
+    .eq("status", "live");
 
   if (error) {
-    throw new Error(`DB fetch live matches: ${error.message}`)
+    throw new Error(`DB fetch live matches: ${error.message}`);
   }
-  return (data ?? []) as LiveMatchRow[]
+  return (data ?? []) as LiveMatchRow[];
 }
 
 // ─── Helper: fetch matches starting within next 10min (pre-live buffer) ─────
 
 async function getImminentMatchesFromDb(
-  adminClient: ReturnType<typeof createAdminClient>
+  adminClient: ReturnType<typeof createAdminClient>,
 ): Promise<LiveMatchRow[]> {
-  const now = new Date()
-  const tenMinLater = new Date(now.getTime() + 10 * 60 * 1000)
+  const now = new Date();
+  const tenMinLater = new Date(now.getTime() + 10 * 60 * 1000);
 
   const { data, error } = await adminClient
-    .from('matches')
-    .select('id, external_id, home_score, away_score, status, minute')
-    .eq('status', 'scheduled')
-    .gte('kickoff_at', now.toISOString())
-    .lte('kickoff_at', tenMinLater.toISOString())
+    .from("matches")
+    .select("id, external_id, home_score, away_score, status, minute")
+    .eq("status", "scheduled")
+    .gte("kickoff_at", now.toISOString())
+    .lte("kickoff_at", tenMinLater.toISOString());
 
   if (error) {
-    console.warn('[sync-live-scores] imminent fetch error:', error.message)
-    return []
+    log.warn("imminent_fetch_failed", { reason: error.message });
+    return [];
   }
-  return (data ?? []) as LiveMatchRow[]
+  return (data ?? []) as LiveMatchRow[];
 }
 
 // ─── Helper: compute score diffs ────────────────────────────────────────────
 
 function computeDiffs(
   dbRows: LiveMatchRow[],
-  apiFixtures: ApiFixture[]
+  apiFixtures: ApiFixture[],
 ): ScoreDiff[] {
-  const apiById = new Map<string, ApiFixture>()
+  const apiById = new Map<string, ApiFixture>();
   for (const f of apiFixtures) {
-    apiById.set(String(f.fixture.id), f)
+    apiById.set(String(f.fixture.id), f);
   }
 
-  const diffs: ScoreDiff[] = []
+  const diffs: ScoreDiff[] = [];
 
   for (const row of dbRows) {
-    const api = apiById.get(row.external_id)
-    if (!api) continue
+    const api = apiById.get(row.external_id);
+    if (!api) continue;
 
-    const newStatus = mapApiStatusToDb(api.fixture.status.short)
-    const newHome = api.goals.home
-    const newAway = api.goals.away
-    const newMinute = api.fixture.status.elapsed
+    const newStatus = mapApiStatusToDb(api.fixture.status.short);
+    const newHome = api.goals.home;
+    const newAway = api.goals.away;
+    const newMinute = api.fixture.status.elapsed;
 
-    const scoreChanged = newHome !== row.home_score || newAway !== row.away_score
-    const statusChanged = newStatus !== row.status
+    const scoreChanged =
+      newHome !== row.home_score || newAway !== row.away_score;
+    const statusChanged = newStatus !== row.status;
 
     if (scoreChanged || statusChanged) {
       diffs.push({
@@ -119,11 +127,11 @@ function computeDiffs(
         old_status: row.status,
         new_status: newStatus,
         minute: newMinute,
-      })
+      });
     }
   }
 
-  return diffs
+  return diffs;
 }
 
 // ─── Helper: apply updates to DB ────────────────────────────────────────────
@@ -131,56 +139,62 @@ function computeDiffs(
 async function applyUpdates(
   adminClient: ReturnType<typeof createAdminClient>,
   diffs: ScoreDiff[],
-  apiFixtures: ApiFixture[]
+  apiFixtures: ApiFixture[],
 ): Promise<number> {
-  if (diffs.length === 0) return 0
+  if (diffs.length === 0) return 0;
 
-  const apiById = new Map<string, ApiFixture>()
+  const apiById = new Map<string, ApiFixture>();
   for (const f of apiFixtures) {
-    apiById.set(String(f.fixture.id), f)
+    apiById.set(String(f.fixture.id), f);
   }
 
-  let updated = 0
+  let updated = 0;
 
   for (const diff of diffs) {
-    const api = apiById.get(diff.external_id)
+    const api = apiById.get(diff.external_id);
     const updatePayload: Record<string, unknown> = {
       home_score: diff.new_home,
       away_score: diff.new_away,
       status: diff.new_status,
       minute: diff.minute,
       updated_at: new Date().toISOString(),
-    }
+    };
 
     // If match just finished, add FT scores
-    if (diff.new_status === 'finished' && api) {
-      updatePayload.home_score_ht = api.score.halftime.home
-      updatePayload.away_score_ht = api.score.halftime.away
+    if (diff.new_status === "finished" && api) {
+      updatePayload.home_score_ht = api.score.halftime.home;
+      updatePayload.away_score_ht = api.score.halftime.away;
     }
 
     // Store raw payload for debugging
     if (api) {
-      updatePayload.raw_payload = api as unknown as Record<string, unknown>
+      updatePayload.raw_payload = api as unknown as Record<string, unknown>;
     }
 
     const { error } = await adminClient
-      .from('matches')
+      .from("matches")
       .update(updatePayload)
-      .eq('id', diff.match_id)
+      .eq("id", diff.match_id);
 
     if (error) {
-      console.error(`[sync-live-scores] update error match ${diff.match_id}:`, error.message)
+      log.error("match_update_failed", {
+        match_id: diff.match_id,
+        reason: error.message,
+      });
     } else {
-      updated++
+      updated++;
 
       // Insert goal events into match_events for goal notifications
-      if (api && (diff.new_home !== diff.old_home || diff.new_away !== diff.old_away)) {
-        await insertGoalEvents(adminClient, diff, api)
+      if (
+        api &&
+        (diff.new_home !== diff.old_home || diff.new_away !== diff.old_away)
+      ) {
+        await insertGoalEvents(adminClient, diff, api);
       }
     }
   }
 
-  return updated
+  return updated;
 }
 
 // ─── Helper: insert match_events for goals ───────────────────────────────────
@@ -188,43 +202,45 @@ async function applyUpdates(
 async function insertGoalEvents(
   adminClient: ReturnType<typeof createAdminClient>,
   diff: ScoreDiff,
-  api: ApiFixture | undefined
+  api: ApiFixture | undefined,
 ): Promise<void> {
-  if (!api) return
+  if (!api) return;
 
-  const homeGoalsDelta = (diff.new_home ?? 0) - (diff.old_home ?? 0)
-  const awayGoalsDelta = (diff.new_away ?? 0) - (diff.old_away ?? 0)
+  const homeGoalsDelta = (diff.new_home ?? 0) - (diff.old_home ?? 0);
+  const awayGoalsDelta = (diff.new_away ?? 0) - (diff.old_away ?? 0);
 
-  if (homeGoalsDelta <= 0 && awayGoalsDelta <= 0) return
+  if (homeGoalsDelta <= 0 && awayGoalsDelta <= 0) return;
 
-  const eventsToInsert: Record<string, unknown>[] = []
+  const eventsToInsert: Record<string, unknown>[] = [];
 
   if (homeGoalsDelta > 0) {
     eventsToInsert.push({
       match_id: diff.match_id,
-      type: 'goal',
+      type: "goal",
       team_id: api.teams.home.id,
       minute: diff.minute,
-      detail: 'Normal Goal',
+      detail: "Normal Goal",
       created_at: new Date().toISOString(),
-    })
+    });
   }
 
   if (awayGoalsDelta > 0) {
     eventsToInsert.push({
       match_id: diff.match_id,
-      type: 'goal',
+      type: "goal",
       team_id: api.teams.away.id,
       minute: diff.minute,
-      detail: 'Normal Goal',
+      detail: "Normal Goal",
       created_at: new Date().toISOString(),
-    })
+    });
   }
 
   if (eventsToInsert.length > 0) {
-    const { error } = await adminClient.from('match_events').insert(eventsToInsert)
+    const { error } = await adminClient
+      .from("match_events")
+      .insert(eventsToInsert);
     if (error) {
-      console.warn('[sync-live-scores] match_events insert error:', error.message)
+      log.warn("match_events_insert_failed", { reason: error.message });
     }
   }
 }
@@ -235,72 +251,78 @@ async function syncImminentMatches(
   adminClient: ReturnType<typeof createAdminClient>,
   api: ReturnType<typeof getApiFootballClient>,
   imminentRows: LiveMatchRow[],
-  alreadyFetchedByExt: Map<string, ApiFixture>
+  alreadyFetchedByExt: Map<string, ApiFixture>,
 ): Promise<number> {
-  if (imminentRows.length === 0) return 0
+  if (imminentRows.length === 0) return 0;
 
-  let flipped = 0
+  let flipped = 0;
   for (const row of imminentRows) {
-    let apiFixture = alreadyFetchedByExt.get(row.external_id)
+    let apiFixture = alreadyFetchedByExt.get(row.external_id);
     if (!apiFixture) {
       // Not in the live response — fetch individually (costs quota)
       try {
-        apiFixture = (await api.getFixtureById(parseInt(row.external_id, 10))) ?? undefined
+        apiFixture =
+          (await api.getFixtureById(parseInt(row.external_id, 10))) ??
+          undefined;
       } catch {
-        continue
+        continue;
       }
     }
 
-    if (!apiFixture) continue
+    if (!apiFixture) continue;
 
-    const newStatus = mapApiStatusToDb(apiFixture.fixture.status.short)
-    if (newStatus === 'live') {
+    const newStatus = mapApiStatusToDb(apiFixture.fixture.status.short);
+    if (newStatus === "live") {
       const { error } = await adminClient
-        .from('matches')
-        .update({ status: 'live', minute: apiFixture.fixture.status.elapsed })
-        .eq('id', row.id)
-      if (!error) flipped++
+        .from("matches")
+        .update({ status: "live", minute: apiFixture.fixture.status.elapsed })
+        .eq("id", row.id);
+      if (!error) flipped++;
     }
   }
-  return flipped
+  return flipped;
 }
 
 // ─── Main handler ────────────────────────────────────────────────────────────
 
 Deno.serve(async (req: Request) => {
-  const corsRes = handleCors(req)
-  if (corsRes) return corsRes
+  const corsRes = handleCors(req);
+  if (corsRes) return corsRes;
 
-  if (req.method !== 'POST' && req.method !== 'GET') {
-    return errorResponse('Method not allowed', 405)
+  if (req.method !== "POST" && req.method !== "GET") {
+    return errorResponse("Method not allowed", 405);
   }
 
-  const adminClient = createAdminClient()
-  const apiClient = getApiFootballClient()
+  const adminClient = createAdminClient();
+  const apiClient = getApiFootballClient();
 
   try {
-    await requireInternalOrAdmin(req, adminClient)
+    await requireInternalOrAdmin(req, adminClient);
 
     // Feature flag guard
-    const syncEnabled = await getFeatureFlag(adminClient, 'api_football_sync_enabled', true)
+    const syncEnabled = await getFeatureFlag(
+      adminClient,
+      "api_football_sync_enabled",
+      true,
+    );
     if (!syncEnabled) {
-      return jsonResponse({ ok: true, skipped: true, reason: 'sync disabled' })
+      return jsonResponse({ ok: true, skipped: true, reason: "sync disabled" });
     }
 
     // Get sync interval from feature flag
     const intervalSeconds = await getFeatureFlag<number>(
       adminClient,
-      'sync_live_interval_seconds',
-      20
-    )
+      "sync_live_interval_seconds",
+      20,
+    );
 
     // Step 1: check our DB for live matches
     const [liveRows, imminentRows] = await Promise.all([
       getLiveMatchesFromDb(adminClient),
       getImminentMatchesFromDb(adminClient),
-    ])
+    ]);
 
-    const totalToWatch = liveRows.length + imminentRows.length
+    const totalToWatch = liveRows.length + imminentRows.length;
 
     // No live or imminent matches → skip API call (quota savings)
     if (totalToWatch === 0) {
@@ -309,34 +331,42 @@ Deno.serve(async (req: Request) => {
         live_matches: 0,
         updates: 0,
         skipped: true,
-        reason: 'no_live_matches',
+        reason: "no_live_matches",
         interval_seconds: intervalSeconds,
-      })
+      });
     }
 
     // Step 2: fetch all live fixtures from API-Football
-    const apiLiveFixtures = await apiClient.getLiveFixtures()
+    const apiLiveFixtures = await apiClient.getLiveFixtures();
 
     // Build lookup map
-    const apiByExtId = new Map<string, ApiFixture>()
+    const apiByExtId = new Map<string, ApiFixture>();
     for (const f of apiLiveFixtures) {
-      apiByExtId.set(String(f.fixture.id), f)
+      apiByExtId.set(String(f.fixture.id), f);
     }
 
     // Step 3: compute diffs for currently live matches
-    const diffs = computeDiffs(liveRows, apiLiveFixtures)
+    const diffs = computeDiffs(liveRows, apiLiveFixtures);
 
     // Step 4: apply updates
-    const updated = await applyUpdates(adminClient, diffs, apiLiveFixtures)
+    const updated = await applyUpdates(adminClient, diffs, apiLiveFixtures);
 
     // Step 5: handle imminent matches (flip to live if needed)
-    const flipped = await syncImminentMatches(adminClient, apiClient, imminentRows, apiByExtId)
+    const flipped = await syncImminentMatches(
+      adminClient,
+      apiClient,
+      imminentRows,
+      apiByExtId,
+    );
 
-    console.log(
-      `[sync-live-scores] live=${liveRows.length} imminent=${imminentRows.length}` +
-      ` api_returned=${apiLiveFixtures.length} diffs=${diffs.length}` +
-      ` updated=${updated} flipped=${flipped}`
-    )
+    log.info("sync_summary", {
+      live: liveRows.length,
+      imminent: imminentRows.length,
+      api_returned: apiLiveFixtures.length,
+      diffs: diffs.length,
+      updated,
+      flipped,
+    });
 
     return jsonResponse({
       ok: true,
@@ -347,10 +377,10 @@ Deno.serve(async (req: Request) => {
       updated,
       flipped_to_live: flipped,
       interval_seconds: intervalSeconds,
-    })
+    });
   } catch (err) {
-    const error = err instanceof Error ? err : new Error(String(err))
-    console.error('[sync-live-scores] fatal:', error.message)
-    return errorResponse(`Live sync failed: ${error.message}`, 500)
+    const error = err instanceof Error ? err : new Error(String(err));
+    log.error("fatal", { reason: error.message });
+    return errorResponse(`Live sync failed: ${error.message}`, 500);
   }
-})
+});

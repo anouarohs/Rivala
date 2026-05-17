@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/match_commentary.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class MatchCommentaryWidget extends StatelessWidget {
   const MatchCommentaryWidget({required this.commentaries, super.key});
@@ -10,7 +11,8 @@ class MatchCommentaryWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      children: commentaries.map((c) => _CommentaryItem(commentary: c)).toList(),
+      children:
+          commentaries.map((c) => _CommentaryItem(commentary: c)).toList(),
     );
   }
 }
@@ -29,17 +31,22 @@ class _CommentaryItem extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: commentary.isCritical ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface3,
+              color: commentary.isCritical
+                  ? AppColors.primary.withValues(alpha: 0.1)
+                  : AppColors.surface3,
               borderRadius: BorderRadius.circular(4),
-              border: commentary.isCritical ? Border.all(color: AppColors.primary.withValues(alpha: 0.3)) : null,
+              border: commentary.isCritical
+                  ? Border.all(color: AppColors.primary.withValues(alpha: 0.3))
+                  : null,
             ),
             child: Text(
               "${commentary.minute}'",
-              style: TextStyle(
-                color: commentary.isCritical ? AppColors.primary : AppColors.mutedForeground,
+              style: BrandTypography.mono(
                 fontSize: 10,
                 fontWeight: FontWeight.w900,
-                fontFamily: 'JetBrainsMono',
+                color: commentary.isCritical
+                    ? AppColors.primary
+                    : AppColors.mutedForeground,
               ),
             ),
           ),
@@ -48,9 +55,12 @@ class _CommentaryItem extends StatelessWidget {
             child: Text(
               commentary.text,
               style: TextStyle(
-                color: commentary.isCritical ? Colors.white : AppColors.secondaryForeground,
+                color: commentary.isCritical
+                    ? Colors.white
+                    : AppColors.secondaryForeground,
                 fontSize: 12,
-                fontWeight: commentary.isCritical ? FontWeight.w700 : FontWeight.w500,
+                fontWeight:
+                    commentary.isCritical ? FontWeight.w700 : FontWeight.w500,
                 height: 1.4,
               ),
             ),
@@ -60,4 +70,3 @@ class _CommentaryItem extends StatelessWidget {
     ).animate().fadeIn(duration: 400.ms).slideX(begin: 0.1, end: 0);
   }
 }
-

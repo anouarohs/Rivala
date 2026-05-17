@@ -11,6 +11,7 @@ import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/match_event.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/live/data/match_events_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Horizontal pill row of recent match events, surfacing yellow/red
 /// cards, substitutions, VAR checks, penalties, and goals as they
@@ -201,11 +202,10 @@ class _EmptyTicker extends StatelessWidget {
               'match.ticker.empty'.tr(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.mutedForeground,
-                fontFamily: 'JetBrainsMono',
+              style: BrandTypography.mono(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
+                color: AppColors.mutedForeground,
                 letterSpacing: 0.4,
               ),
             ),
@@ -251,11 +251,10 @@ class _TickerPill extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             "${event.minute}'",
-            style: TextStyle(
-              color: color,
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: 11,
               fontWeight: FontWeight.w900,
+              color: color,
             ),
           ),
           const SizedBox(width: 8),
@@ -265,11 +264,10 @@ class _TickerPill extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.foreground,
-                fontFamily: 'SpaceGrotesk',
+              style: BrandTypography.display(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
+                color: AppColors.foreground,
                 letterSpacing: 0.3,
               ),
             ),

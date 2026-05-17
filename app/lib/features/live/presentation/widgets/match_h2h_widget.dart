@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/match_h2h.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class MatchH2HWidget extends StatelessWidget {
   const MatchH2HWidget({required this.h2h, super.key});
@@ -31,19 +32,20 @@ class MatchH2HWidget extends StatelessWidget {
         const SizedBox(height: 32),
 
         // 2. Last 5 History
-        const Text(
+        Text(
           'DERNIERS AFFRONTEMENTS',
-          style: TextStyle(
-            color: AppColors.mutedForeground,
+          style: BrandTypography.mono(
             fontSize: 9,
             fontWeight: FontWeight.w900,
+            color: AppColors.mutedForeground,
             letterSpacing: 1.5,
-            fontFamily: 'JetBrainsMono',
           ),
         ),
         const SizedBox(height: 16),
         Row(
-          children: h2h.lastHistory.map((res) => _HistoryBubble(result: res)).toList(),
+          children: h2h.lastHistory
+              .map((res) => _HistoryBubble(result: res))
+              .toList(),
         ),
       ],
     );
@@ -75,28 +77,60 @@ class _ComparisonBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(leftValue.toStringAsFixed(leftValue == leftValue.toInt() ? 0 : 1), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
-            Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1)),
-            Text(rightValue.toStringAsFixed(rightValue == rightValue.toInt() ? 0 : 1), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+            Text(
+                leftValue
+                    .toStringAsFixed(leftValue == leftValue.toInt() ? 0 : 1),
+                style: BrandTypography.mono(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                )),
+            Text(label,
+                style: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 9,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1)),
+            Text(
+                rightValue
+                    .toStringAsFixed(rightValue == rightValue.toInt() ? 0 : 1),
+                style: BrandTypography.mono(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                )),
           ],
         ),
         const SizedBox(height: 8),
         Container(
           height: 6,
-          decoration: BoxDecoration(color: AppColors.surface3, borderRadius: BorderRadius.circular(3)),
+          decoration: BoxDecoration(
+              color: AppColors.surface3,
+              borderRadius: BorderRadius.circular(3)),
           child: Row(
             children: [
               Expanded(
                 flex: (leftWidth * 100).toInt(),
-                child: Container(decoration: BoxDecoration(color: leftColor, borderRadius: const BorderRadius.horizontal(left: Radius.circular(3)))),
+                child: Container(
+                    decoration: BoxDecoration(
+                        color: leftColor,
+                        borderRadius: const BorderRadius.horizontal(
+                            left: Radius.circular(3)))),
               ),
               Expanded(
                 flex: ((1 - leftWidth) * 100).toInt(),
-                child: Container(decoration: BoxDecoration(color: rightColor, borderRadius: const BorderRadius.horizontal(right: Radius.circular(3)))),
+                child: Container(
+                    decoration: BoxDecoration(
+                        color: rightColor,
+                        borderRadius: const BorderRadius.horizontal(
+                            right: Radius.circular(3)))),
               ),
             ],
           ),
-        ).animate().scaleX(duration: 800.ms, curve: Curves.easeOutCubic, alignment: Alignment.centerLeft),
+        ).animate().scaleX(
+            duration: 800.ms,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.centerLeft),
       ],
     );
   }
@@ -131,10 +165,10 @@ class _HistoryBubble extends StatelessWidget {
       child: Center(
         child: Text(
           label,
-          style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900),
+          style: TextStyle(
+              color: color, fontSize: 10, fontWeight: FontWeight.w900),
         ),
       ),
     ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack);
   }
 }
-

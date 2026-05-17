@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// The primary avatar widget for Rivala, implementing the "Premium Identity" system.
 ///
@@ -143,12 +144,12 @@ class RivalaAvatar extends StatelessWidget {
       child: Center(
         child: Text(
           'R', // Rivala Initial
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.95),
-            fontWeight: FontWeight.w900,
+          style: BrandTypography.display(
             fontSize: size * 0.42,
-            fontFamily: 'SpaceGrotesk',
+            fontWeight: FontWeight.w900,
+            color: Colors.white.withValues(alpha: 0.95),
             letterSpacing: -1,
+          ).copyWith(
             shadows: [
               Shadow(
                 color: Colors.black.withValues(alpha: 0.30),

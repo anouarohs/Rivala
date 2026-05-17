@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/services/connectivity_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// D5.030 - Persistent offline banner.
 ///
@@ -54,11 +55,10 @@ class OfflineBanner extends ConsumerWidget {
                       const SizedBox(width: 8),
                       Text(
                         'common.offline_banner'.tr(),
-                        style: const TextStyle(
-                          color: AppColors.background,
+                        style: BrandTypography.display(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          fontFamily: 'SpaceGrotesk',
+                          color: AppColors.background,
                           letterSpacing: 0.4,
                         ),
                       ),

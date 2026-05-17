@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/number_format.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Global Arena HUD — shows real live picks count from DB.
 /// NEVER hardcoded. If DB is empty → shows 0.
@@ -68,11 +69,10 @@ class GlobalArenaHud extends ConsumerWidget {
               const SizedBox(width: 7),
               Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.foreground,
+                style: BrandTypography.mono(
                   fontSize: 9,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono',
+                  color: AppColors.foreground,
                   letterSpacing: 1,
                 ),
               ),

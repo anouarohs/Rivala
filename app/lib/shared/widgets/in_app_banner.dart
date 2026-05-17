@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// In-app notification banner system (S75.1).
 ///
@@ -158,11 +159,10 @@ class _BannerWidget extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
-                          color: AppColors.foreground,
+                        style: BrandTypography.display(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          fontFamily: 'SpaceGrotesk',
+                          color: AppColors.foreground,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

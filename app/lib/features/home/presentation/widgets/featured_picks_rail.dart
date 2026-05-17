@@ -11,6 +11,7 @@ import 'package:rivala/core/models/amplified_pick.dart';
 import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -71,11 +72,10 @@ class _FeaturedPicksRailState extends ConsumerState<FeaturedPicksRail> {
               ),
               child: Text(
                 'home.featured_picks.title'.tr(),
-                style: const TextStyle(
-                  color: AppColors.foreground,
+                style: BrandTypography.mono(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono',
+                  color: AppColors.foreground,
                   letterSpacing: 1.4,
                 ),
               ),
@@ -179,11 +179,10 @@ class _FeaturedPickCard extends StatelessWidget {
                             pick.tipsterDisplayName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.foreground,
+                            style: BrandTypography.display(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
-                              fontFamily: 'SpaceGrotesk',
+                              color: AppColors.foreground,
                             ),
                           ),
                           Text(
@@ -194,10 +193,9 @@ class _FeaturedPickCard extends StatelessWidget {
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.mutedForeground,
+                            style: BrandTypography.mono(
                               fontSize: 10,
-                              fontFamily: 'JetBrainsMono',
+                              color: AppColors.mutedForeground,
                             ),
                           ),
                         ],
@@ -218,11 +216,10 @@ class _FeaturedPickCard extends StatelessWidget {
                         ),
                         child: Text(
                           'predict.amplify.hot_pick_badge'.tr(),
-                          style: const TextStyle(
-                            color: AppColors.divElite,
-                            fontWeight: FontWeight.w900,
+                          style: BrandTypography.mono(
                             fontSize: 8,
-                            fontFamily: 'JetBrainsMono',
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.divElite,
                             letterSpacing: 0.8,
                           ),
                         ),
@@ -259,11 +256,10 @@ class _FeaturedPickCard extends StatelessWidget {
                             'minutes': '${pick.minutesRemaining}',
                           },
                         ),
-                        style: TextStyle(
-                          color: pick.isExpiringSoon ? AppColors.loss : accent,
-                          fontWeight: FontWeight.w800,
+                        style: BrandTypography.mono(
                           fontSize: 10,
-                          fontFamily: 'JetBrainsMono',
+                          fontWeight: FontWeight.w800,
+                          color: pick.isExpiringSoon ? AppColors.loss : accent,
                           letterSpacing: 0.6,
                         ),
                       ),

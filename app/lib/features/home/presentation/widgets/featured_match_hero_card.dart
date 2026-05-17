@@ -10,6 +10,7 @@ import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 /// S74.7bis Pass A — Featured Match Hero Card (Derby Card).
@@ -133,11 +134,10 @@ class _LeagueBadge extends StatelessWidget {
       ),
       child: Text(
         match.leagueName,
-        style: const TextStyle(
-          fontFamily: 'JetBrainsMono',
+        style: BrandTypography.mono(
           fontSize: 11,
-          color: AppColors.mutedForeground,
           fontWeight: FontWeight.w500,
+          color: AppColors.mutedForeground,
         ),
       ),
     );
@@ -169,10 +169,9 @@ class _TeamColumn extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: 'JetBrainsMono',
-            fontWeight: FontWeight.bold,
+          style: BrandTypography.mono(
             fontSize: 12,
+            fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
         ),
@@ -255,11 +254,10 @@ class _CenterDisplayState extends State<_CenterDisplay> {
                 widget.match.minute != null
                     ? "${widget.match.minute}'"
                     : 'LIVE',
-                style: const TextStyle(
-                  fontFamily: 'JetBrainsMono',
+                style: BrandTypography.mono(
                   fontSize: 11,
-                  color: AppColors.loss,
                   fontWeight: FontWeight.bold,
+                  color: AppColors.loss,
                 ),
               ),
             ],
@@ -268,10 +266,9 @@ class _CenterDisplayState extends State<_CenterDisplay> {
           // Score
           Text(
             '${widget.match.homeScore ?? 0} - ${widget.match.awayScore ?? 0}',
-            style: const TextStyle(
-              fontFamily: 'JetBrainsMono',
-              fontWeight: FontWeight.bold,
+            style: BrandTypography.mono(
               fontSize: 36,
+              fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
           ),
@@ -291,18 +288,16 @@ class _CenterDisplayState extends State<_CenterDisplay> {
           hours > 0
               ? '${hours}h ${minutes}m'
               : '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
-          style: const TextStyle(
-            fontFamily: 'JetBrainsMono',
-            fontWeight: FontWeight.bold,
+          style: BrandTypography.mono(
             fontSize: 28,
+            fontWeight: FontWeight.bold,
             color: AppColors.primary,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           'home.hero_upcoming'.tr(),
-          style: const TextStyle(
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 10,
             color: AppColors.mutedForeground,
           ),
@@ -328,8 +323,7 @@ class _HeroCTA extends StatelessWidget {
         ),
         child: Text(
           'home.hero_live'.tr(),
-          style: const TextStyle(
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 12,
             fontWeight: FontWeight.bold,
             color: AppColors.loss,
@@ -346,8 +340,7 @@ class _HeroCTA extends StatelessWidget {
       ),
       child: Text(
         'home.hero_lock_cta'.tr(),
-        style: const TextStyle(
-          fontFamily: 'SpaceGrotesk',
+        style: BrandTypography.display(
           fontSize: 13,
           fontWeight: FontWeight.bold,
           color: AppColors.background,

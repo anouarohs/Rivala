@@ -6,6 +6,7 @@ import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 /// S74.7bis Pass B — Active Predictions Rail.
@@ -120,11 +121,10 @@ class _ActivePickCard extends StatelessWidget {
                 '$homeTeam vs $awayTeam',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontSize: 11,
-                  color: Colors.white,
                   fontWeight: FontWeight.w500,
+                  color: Colors.white,
                 ),
               ),
               const SizedBox(height: 6),
@@ -137,8 +137,7 @@ class _ActivePickCard extends StatelessWidget {
                 ),
                 child: Text(
                   pickValue.toUpperCase(),
-                  style: const TextStyle(
-                    fontFamily: 'JetBrainsMono',
+                  style: BrandTypography.mono(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: AppColors.accent,
@@ -152,8 +151,7 @@ class _ActivePickCard extends StatelessWidget {
                 children: [
                   Text(
                     statusText,
-                    style: TextStyle(
-                      fontFamily: 'JetBrainsMono',
+                    style: BrandTypography.mono(
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
                       color: statusColor,
@@ -162,11 +160,10 @@ class _ActivePickCard extends StatelessWidget {
                   if (outcome == null && potentialReward > 0)
                     Text(
                       '+$potentialReward',
-                      style: const TextStyle(
-                        fontFamily: 'JetBrainsMono',
+                      style: BrandTypography.mono(
                         fontSize: 9,
-                        color: AppColors.primary,
                         fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
                       ),
                     ),
                 ],

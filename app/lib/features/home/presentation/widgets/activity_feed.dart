@@ -3,12 +3,13 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 // Provider for Activity Events
 final activityFeedProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
-  
+
   return supabase
       .from('activity_events')
       .stream(primaryKey: ['id'])
@@ -37,16 +38,18 @@ class ActivityFeed extends ConsumerWidget {
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                  ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1.seconds, color: Colors.white),
+                    decoration: const BoxDecoration(
+                        color: AppColors.primary, shape: BoxShape.circle),
+                  )
+                      .animate(onPlay: (c) => c.repeat())
+                      .shimmer(duration: 1.seconds, color: Colors.white),
                   const SizedBox(width: 8),
                   Text(
                     'ARENA PULSE — LIVE'.toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.primary,
+                    style: BrandTypography.mono(
                       fontSize: 10,
                       fontWeight: FontWeight.w900,
-                      fontFamily: 'JetBrainsMono',
+                      color: AppColors.primary,
                       letterSpacing: 2,
                     ),
                   ),
@@ -69,7 +72,10 @@ class ActivityFeed extends ConsumerWidget {
           ],
         );
       },
-      loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator(color: AppColors.primary))),
+      loading: () => const SizedBox(
+          height: 100,
+          child: Center(
+              child: CircularProgressIndicator(color: AppColors.primary))),
       error: (_, __) => const SizedBox.shrink(),
     );
   }
@@ -96,7 +102,8 @@ class _ActivityItem extends StatelessWidget {
         color = Colors.amber;
         break;
       case 'division_up':
-        text = 'Promotion! ${meta['username'] ?? 'User'} is now ${meta['division'] ?? 'Elite'}';
+        text =
+            'Promotion! ${meta['username'] ?? 'User'} is now ${meta['division'] ?? 'Elite'}';
         icon = Icons.trending_up;
         color = Colors.blue;
         break;
@@ -125,7 +132,11 @@ class _ActivityItem extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   type.replaceAll('_', ' ').toUpperCase(),
-                  style: TextStyle(color: color.withValues(alpha: 0.8), fontSize: 9, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono'),
+                  style: BrandTypography.mono(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    color: color.withValues(alpha: 0.8),
+                  ),
                 ),
                 const Spacer(),
                 const Icon(Icons.bolt, color: Colors.white24, size: 14),
@@ -137,11 +148,10 @@ class _ActivityItem extends StatelessWidget {
                 text,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.foreground,
+                style: BrandTypography.display(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
-                  fontFamily: 'SpaceGrotesk',
+                  color: AppColors.foreground,
                   letterSpacing: 0.2,
                 ),
               ),
@@ -149,7 +159,9 @@ class _ActivityItem extends StatelessWidget {
           ],
         ),
       ),
-    ).animate().fadeIn(delay: (100 * index).ms).slideX(begin: 0.2, curve: Curves.easeOutCubic);
+    )
+        .animate()
+        .fadeIn(delay: (100 * index).ms)
+        .slideX(begin: 0.2, curve: Curves.easeOutCubic);
   }
 }
-

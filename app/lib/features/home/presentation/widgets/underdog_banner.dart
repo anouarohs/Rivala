@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 /// S80.3 — Underdog of the Day banner.
@@ -68,10 +69,9 @@ class UnderdogBanner extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            const Text(
+                            Text(
                               'UNDERDOG DU JOUR',
-                              style: TextStyle(
-                                fontFamily: 'JetBrainsMono',
+                              style: BrandTypography.mono(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.profit,
@@ -88,10 +88,9 @@ class UnderdogBanner extends ConsumerWidget {
                                 color: AppColors.profit.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'FREE',
-                                style: TextStyle(
-                                  fontFamily: 'JetBrainsMono',
+                                style: BrandTypography.mono(
                                   fontSize: 8,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.profit,
@@ -103,10 +102,9 @@ class UnderdogBanner extends ConsumerWidget {
                         const SizedBox(height: 4),
                         Text(
                           '@$username',
-                          style: const TextStyle(
-                            fontFamily: 'SpaceGrotesk',
-                            fontWeight: FontWeight.bold,
+                          style: BrandTypography.display(
                             fontSize: 15,
+                            fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
                         ),
@@ -120,18 +118,16 @@ class UnderdogBanner extends ConsumerWidget {
                     children: [
                       Text(
                         '$winRate%',
-                        style: const TextStyle(
-                          fontFamily: 'JetBrainsMono',
-                          fontWeight: FontWeight.bold,
+                        style: BrandTypography.mono(
                           fontSize: 18,
+                          fontWeight: FontWeight.bold,
                           color: AppColors.profit,
                         ),
                       ),
                       if (streak > 0)
                         Text(
                           '$streak',
-                          style: const TextStyle(
-                            fontFamily: 'JetBrainsMono',
+                          style: BrandTypography.mono(
                             fontSize: 12,
                             color: AppColors.warning,
                           ),

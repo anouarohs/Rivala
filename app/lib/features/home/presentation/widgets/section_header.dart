@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class SectionHeader extends StatelessWidget {
   const SectionHeader(
@@ -32,11 +33,10 @@ class SectionHeader extends StatelessWidget {
             children: [
               Text(
                 title.toUpperCase(),
-                style: const TextStyle(
-                  color: AppColors.foreground,
+                style: BrandTypography.display(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'SpaceGrotesk',
+                  color: AppColors.foreground,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -69,4 +69,3 @@ class SectionHeader extends StatelessWidget {
     );
   }
 }
-

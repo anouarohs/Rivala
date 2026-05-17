@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/router/app_router.dart';
@@ -153,9 +154,22 @@ class RivalaApp extends ConsumerWidget {
           minScaleFactor: 1.0,
           maxScaleFactor: 1.3,
         );
-        return MediaQuery(
-          data: mq.copyWith(textScaler: clampedScaler),
-          child: child!,
+        // v15 PP-013 — Lock status bar / nav bar to dark-theme chrome
+        // so iOS doesn't flicker between light/dark on navigation and
+        // Android stays consistent across screens.
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light, // Android
+            statusBarBrightness: Brightness.dark, // iOS
+            systemNavigationBarColor: Colors.black,
+            systemNavigationBarIconBrightness: Brightness.light,
+            systemNavigationBarDividerColor: Colors.transparent,
+          ),
+          child: MediaQuery(
+            data: mq.copyWith(textScaler: clampedScaler),
+            child: child!,
+          ),
         );
       },
     );

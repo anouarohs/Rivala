@@ -8,6 +8,7 @@ import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:share_plus/share_plus.dart';
@@ -90,12 +91,12 @@ class _TipsterStatCardState extends ConsumerState<TipsterStatCard> {
                     ),
                   )
                 : const Icon(Icons.share_rounded, size: 18),
-            label: const Text(
+            label: Text(
               'PARTAGER MES STATS',
-              style: TextStyle(
-                fontFamily: 'SpaceGrotesk',
-                fontWeight: FontWeight.bold,
+              style: BrandTypography.display(
                 fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
               ),
             ),
             style: ElevatedButton.styleFrom(
@@ -152,10 +153,9 @@ class _StatCardVisual extends StatelessWidget {
                     children: [
                       Text(
                         'RIVALA',
-                        style: TextStyle(
-                          fontFamily: 'SpaceGrotesk',
-                          fontWeight: FontWeight.bold,
+                        style: BrandTypography.display(
                           fontSize: 18,
+                          fontWeight: FontWeight.bold,
                           color: AppColors.primary.withValues(alpha: 0.8),
                           letterSpacing: 2,
                         ),
@@ -163,8 +163,7 @@ class _StatCardVisual extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         'rivala.app',
-                        style: TextStyle(
-                          fontFamily: 'JetBrainsMono',
+                        style: BrandTypography.mono(
                           fontSize: 11,
                           color: Colors.white.withValues(alpha: 0.5),
                         ),
@@ -183,10 +182,9 @@ class _StatCardVisual extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     '@${profile.username}',
-                    style: const TextStyle(
-                      fontFamily: 'SpaceGrotesk',
-                      fontWeight: FontWeight.bold,
+                    style: BrandTypography.display(
                       fontSize: 24,
+                      fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
@@ -207,8 +205,7 @@ class _StatCardVisual extends StatelessWidget {
                       ),
                       child: Text(
                         profile.divisionLabel.toUpperCase(),
-                        style: TextStyle(
-                          fontFamily: 'JetBrainsMono',
+                        style: BrandTypography.mono(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: AppColors.divisionColor(profile.division),
@@ -273,11 +270,12 @@ class _StatCardVisual extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'SpaceGrotesk',
-                          fontStyle: FontStyle.italic,
+                        style: BrandTypography.display(
                           fontSize: 14,
+                          fontWeight: FontWeight.w400,
                           color: Colors.white.withValues(alpha: 0.7),
+                        ).copyWith(
+                          fontStyle: FontStyle.italic,
                         ),
                       ),
                     ),
@@ -287,8 +285,7 @@ class _StatCardVisual extends StatelessWidget {
                   // BOTTOM: Season + watermark
                   Text(
                     'Saison 2025/26',
-                    style: TextStyle(
-                      fontFamily: 'JetBrainsMono',
+                    style: BrandTypography.mono(
                       fontSize: 11,
                       color: Colors.white.withValues(alpha: 0.4),
                     ),
@@ -296,10 +293,9 @@ class _StatCardVisual extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     'RIVALA',
-                    style: TextStyle(
-                      fontFamily: 'SpaceGrotesk',
-                      fontWeight: FontWeight.bold,
+                    style: BrandTypography.display(
                       fontSize: 14,
+                      fontWeight: FontWeight.bold,
                       color: Colors.white.withValues(alpha: 0.15),
                       letterSpacing: 4,
                     ),
@@ -326,18 +322,16 @@ class _StatColumn extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            fontFamily: 'JetBrainsMono',
-            fontWeight: FontWeight.bold,
+          style: BrandTypography.mono(
             fontSize: 22,
+            fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: TextStyle(
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontSize: 10,
             color: Colors.white.withValues(alpha: 0.5),
           ),

@@ -7,6 +7,7 @@ import 'package:rivala/core/models/tipster_profile_pin.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/profile_pin_editor_sheet.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// "Highlights" section on a tipster's profile. Shows up to 3 pin slots
 /// (pick / stat / quote). Owner sees an Edit / Remove control on each
@@ -37,9 +38,7 @@ class ProfilePinsSection extends ConsumerWidget {
         // Public viewers should only see approved pins. Owner sees all.
         final visible = isOwner
             ? pins
-            : pins
-                .where((p) => p.isApproved)
-                .toList(growable: false);
+            : pins.where((p) => p.isApproved).toList(growable: false);
 
         // Hide the entire section for public viewers when there is
         // nothing approved (LAW-28: render nothing rather than fake).
@@ -59,11 +58,10 @@ class ProfilePinsSection extends ConsumerWidget {
             children: [
               Text(
                 'tipsters.pins.section_title'.tr(),
-                style: const TextStyle(
-                  color: AppColors.foreground,
+                style: BrandTypography.mono(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono',
+                  color: AppColors.foreground,
                   letterSpacing: 1.4,
                 ),
               ),
@@ -140,9 +138,7 @@ class _PinSlot extends ConsumerWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: isOwner
-            ? () => _openEditor(context, ref, p)
-            : null,
+        onTap: isOwner ? () => _openEditor(context, ref, p) : null,
         borderRadius: BorderRadius.circular(14),
         child: Container(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
@@ -164,11 +160,10 @@ class _PinSlot extends ConsumerWidget {
                 ),
                 child: Text(
                   '$slotIndex',
-                  style: TextStyle(
-                    color: accent,
-                    fontWeight: FontWeight.w900,
+                  style: BrandTypography.mono(
                     fontSize: 12,
-                    fontFamily: 'JetBrainsMono',
+                    fontWeight: FontWeight.w900,
+                    color: accent,
                   ),
                 ),
               ),
@@ -261,11 +256,10 @@ class _EmptySlot extends StatelessWidget {
                   ),
                   child: Text(
                     '$slotIndex',
-                    style: const TextStyle(
-                      color: AppColors.mutedForeground,
-                      fontWeight: FontWeight.w900,
+                    style: BrandTypography.mono(
                       fontSize: 12,
-                      fontFamily: 'JetBrainsMono',
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.mutedForeground,
                     ),
                   ),
                 ),
@@ -339,11 +333,10 @@ class _PickPreview extends StatelessWidget {
       children: [
         Text(
           'tipsters.pins.tab_pick'.tr().toUpperCase(),
-          style: const TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w900,
+          style: BrandTypography.mono(
             fontSize: 9,
-            fontFamily: 'JetBrainsMono',
+            fontWeight: FontWeight.w900,
+            color: AppColors.primary,
             letterSpacing: 1.2,
           ),
         ),
@@ -364,10 +357,9 @@ class _PickPreview extends StatelessWidget {
             pickText,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
+            style: BrandTypography.mono(
               fontSize: 11,
-              fontFamily: 'JetBrainsMono',
+              color: AppColors.mutedForeground,
             ),
           ),
         ],
@@ -395,22 +387,20 @@ class _StatPreview extends StatelessWidget {
           kindLabel.toUpperCase(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.accent,
-            fontWeight: FontWeight.w900,
+          style: BrandTypography.mono(
             fontSize: 9,
-            fontFamily: 'JetBrainsMono',
+            fontWeight: FontWeight.w900,
+            color: AppColors.accent,
             letterSpacing: 1.2,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.foreground,
-            fontWeight: FontWeight.w900,
+          style: BrandTypography.mono(
             fontSize: 16,
-            fontFamily: 'JetBrainsMono',
+            fontWeight: FontWeight.w900,
+            color: AppColors.foreground,
           ),
         ),
       ],
@@ -433,11 +423,10 @@ class _QuotePreview extends StatelessWidget {
           children: [
             Text(
               'tipsters.pins.tab_quote'.tr().toUpperCase(),
-              style: const TextStyle(
-                color: AppColors.divElite,
-                fontWeight: FontWeight.w900,
+              style: BrandTypography.mono(
                 fontSize: 9,
-                fontFamily: 'JetBrainsMono',
+                fontWeight: FontWeight.w900,
+                color: AppColors.divElite,
                 letterSpacing: 1.2,
               ),
             ),
@@ -496,11 +485,10 @@ class _ModerationBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.w800,
+        style: BrandTypography.mono(
           fontSize: 8,
-          fontFamily: 'JetBrainsMono',
+          fontWeight: FontWeight.w800,
+          color: color,
           letterSpacing: 0.6,
         ),
       ),

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class FollowButton extends ConsumerStatefulWidget {
@@ -57,10 +58,10 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
               )
             : Text(
                 isFollowed ? 'FOLLOWING' : 'FOLLOW',
-                style: TextStyle(
+                style: BrandTypography.display(
                   fontSize: widget.isFullWidth ? 14 : 12,
                   fontWeight: FontWeight.w800,
-                  fontFamily: 'SpaceGrotesk',
+                  color: isFollowed ? AppColors.foreground : Colors.black,
                   letterSpacing: widget.isFullWidth ? 1.0 : 0,
                 ),
               ),

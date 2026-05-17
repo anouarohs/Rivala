@@ -10,6 +10,7 @@ import 'package:rivala/core/models/tipster_profile_pin.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Bottom sheet that lets the tipster pick what to pin in a given slot.
 /// Three tabs: Pick (showcase a settled-won pick) / Stat (generated card)
@@ -312,10 +313,9 @@ class _TabBar extends StatelessWidget {
       indicatorColor: AppColors.primary,
       labelColor: AppColors.foreground,
       unselectedLabelColor: AppColors.mutedForeground,
-      labelStyle: const TextStyle(
-        fontWeight: FontWeight.w900,
+      labelStyle: BrandTypography.mono(
         fontSize: 12,
-        fontFamily: 'JetBrainsMono',
+        fontWeight: FontWeight.w900,
         letterSpacing: 0.8,
       ),
       tabs: [
@@ -479,10 +479,9 @@ class _PickOption extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       pickText,
-                      style: const TextStyle(
-                        color: AppColors.mutedForeground,
+                      style: BrandTypography.mono(
                         fontSize: 11,
-                        fontFamily: 'JetBrainsMono',
+                        color: AppColors.mutedForeground,
                       ),
                     ),
                   ],

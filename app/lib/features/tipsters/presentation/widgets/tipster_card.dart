@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/follow_button.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 
 class TipsterCard extends StatelessWidget {
@@ -123,11 +124,10 @@ class _Header extends StatelessWidget {
                   Expanded(
                     child: Text(
                       tipster.displayName.toUpperCase(),
-                      style: const TextStyle(
-                        color: AppColors.foreground,
-                        fontWeight: FontWeight.w700,
+                      style: BrandTypography.display(
                         fontSize: 15,
-                        fontFamily: 'SpaceGrotesk',
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.foreground,
                         letterSpacing: 0.3,
                       ),
                       maxLines: 1,
@@ -146,13 +146,12 @@ class _Header extends StatelessWidget {
                           color: AppColors.divElite.withValues(alpha: 0.4),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'VERIFIED',
-                        style: TextStyle(
-                          color: AppColors.divElite,
+                        style: BrandTypography.mono(
                           fontSize: 7,
                           fontWeight: FontWeight.w900,
-                          fontFamily: 'JetBrainsMono',
+                          color: AppColors.divElite,
                           letterSpacing: 0.8,
                         ),
                       ),
@@ -172,11 +171,10 @@ class _Header extends StatelessWidget {
                       tipster.roleLabel.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.mutedForeground,
+                      style: BrandTypography.mono(
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
-                        fontFamily: 'JetBrainsMono',
+                        color: AppColors.mutedForeground,
                         letterSpacing: 1,
                       ),
                     ),
@@ -253,13 +251,12 @@ class _WldRow extends StatelessWidget {
 
     return Row(
       children: [
-        const Text(
+        Text(
           'FORM',
-          style: TextStyle(
-            color: AppColors.mutedForeground,
+          style: BrandTypography.mono(
             fontSize: 8,
             fontWeight: FontWeight.w900,
-            fontFamily: 'JetBrainsMono',
+            color: AppColors.mutedForeground,
             letterSpacing: 1.5,
           ),
         ),
@@ -276,11 +273,10 @@ class _WldRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(end: 3),
             child: Text(
               char,
-              style: TextStyle(
-                color: color,
-                fontFamily: 'JetBrainsMono',
-                fontWeight: FontWeight.w700,
+              style: BrandTypography.mono(
                 fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: color,
               ),
             ),
           );
@@ -351,11 +347,10 @@ class _FallbackAvatar extends StatelessWidget {
       child: Center(
         child: Text(
           name.isEmpty ? 'R' : name[0].toUpperCase(),
-          style: const TextStyle(
-            color: AppColors.foreground,
-            fontWeight: FontWeight.w700,
+          style: BrandTypography.display(
             fontSize: 18,
-            fontFamily: 'SpaceGrotesk',
+            fontWeight: FontWeight.w700,
+            color: AppColors.foreground,
           ),
         ),
       ),
@@ -380,22 +375,20 @@ class _Stat extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
+          style: BrandTypography.mono(
             fontSize: 8,
             fontWeight: FontWeight.w700,
-            fontFamily: 'JetBrainsMono',
+            color: AppColors.mutedForeground,
             letterSpacing: 1,
           ),
         ),
         const SizedBox(height: 5),
         Text(
           value,
-          style: TextStyle(
-            color: color,
+          style: BrandTypography.mono(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            fontFamily: 'JetBrainsMono',
+            color: color,
           ),
         ),
       ],
@@ -431,11 +424,10 @@ Widget buildWLDRecord(String record) {
         padding: const EdgeInsets.symmetric(horizontal: 1.5),
         child: Text(
           char,
-          style: TextStyle(
-            color: color,
-            fontFamily: 'JetBrainsMono',
-            fontWeight: FontWeight.w700,
+          style: BrandTypography.mono(
             fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: color,
           ),
         ),
       );

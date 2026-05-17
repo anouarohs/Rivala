@@ -8,6 +8,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/leaderboard/presentation/widgets/arena_cup_reward_dialog.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/global_arena_hud.dart';
@@ -103,21 +104,19 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'WEEKLY ARENA CUP'.toUpperCase(),
-                        style: const TextStyle(
+                        style: BrandTypography.display(
                           color: AppColors.foreground,
                           fontSize: 28,
                           fontWeight: FontWeight.w900,
-                          fontFamily: 'SpaceGrotesk',
                           letterSpacing: 2,
                         ),
                       ),
                       Text(
                         'DIVISION : $divisionName ARENA'.toUpperCase(),
-                        style: const TextStyle(
+                        style: BrandTypography.mono(
                           color: AppColors.primary,
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
-                          fontFamily: 'JetBrainsMono',
                           letterSpacing: 1,
                         ),
                       ),
@@ -210,12 +209,11 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                   padding: const EdgeInsets.fromLTRB(24, 48, 24, 16),
                   child: Text(
                     'RÉCOMPENSES DE STATUT'.toUpperCase(),
-                    style: const TextStyle(
+                    style: BrandTypography.mono(
                       color: AppColors.primary,
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 2,
-                      fontFamily: 'JetBrainsMono',
                     ),
                   ),
                 ),
@@ -294,11 +292,11 @@ class _PrizeCard extends StatelessWidget {
                   color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20)),
               child: Text(rank,
-                  style: TextStyle(
-                      color: color,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'JetBrainsMono')),
+                  style: BrandTypography.mono(
+                    color: color,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                  )),
             ),
             const SizedBox(height: 20),
             Icon(badgeIcon, color: color, size: 48)
@@ -316,11 +314,11 @@ class _PrizeCard extends StatelessWidget {
                     curve: Curves.easeInOut),
             const SizedBox(height: 20),
             Text(title,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'SpaceGrotesk')),
+                style: BrandTypography.display(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                )),
             Text(reward,
                 style: TextStyle(
                     color: color,
@@ -344,11 +342,11 @@ class _HubTimerSegment extends StatelessWidget {
     return Column(
       children: [
         Text(value,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 32,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'JetBrainsMono')),
+            style: BrandTypography.mono(
+              color: Colors.white,
+              fontSize: 32,
+              fontWeight: FontWeight.w900,
+            )),
         Text(label,
             style: const TextStyle(
                 color: AppColors.mutedForeground,

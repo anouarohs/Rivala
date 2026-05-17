@@ -290,13 +290,12 @@ class _StickyMyRankBar extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Text(
+                          Text(
                             'VOUS',
-                            style: TextStyle(
+                            style: BrandTypography.display(
                               color: AppColors.foreground,
                               fontWeight: FontWeight.w900,
                               fontSize: 13,
-                              fontFamily: 'SpaceGrotesk',
                             ),
                           ),
                           const SizedBox(width: 6),

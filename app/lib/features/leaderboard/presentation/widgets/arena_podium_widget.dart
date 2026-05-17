@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class ArenaPodiumWidget extends StatelessWidget {
@@ -121,11 +122,10 @@ class _PodiumPedestal extends StatelessWidget {
                 ),
                 child: Text(
                   '#$rank',
-                  style: const TextStyle(
+                  style: BrandTypography.mono(
                     color: Colors.black,
                     fontSize: 10,
                     fontWeight: FontWeight.w900,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
               ),
@@ -157,11 +157,10 @@ class _PodiumPedestal extends StatelessWidget {
             children: [
               Text(
                 entry.displayName.toUpperCase(),
-                style: TextStyle(
+                style: BrandTypography.display(
                   color: Colors.white,
                   fontSize: isCenter ? 12 : 10,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'SpaceGrotesk',
                   letterSpacing: 0.5,
                 ),
                 textAlign: TextAlign.center,
@@ -171,11 +170,10 @@ class _PodiumPedestal extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 '${entry.points.toStringAsFixed(0)} PTS',
-                style: TextStyle(
+                style: BrandTypography.mono(
                   color: color,
                   fontSize: isCenter ? 10 : 8,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'JetBrainsMono',
                 ),
               ),
             ],

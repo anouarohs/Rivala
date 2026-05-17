@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class ArenaCupRewardDialog extends StatefulWidget {
   const ArenaCupRewardDialog({super.key});
@@ -77,14 +78,14 @@ class _ArenaCupRewardDialogState extends State<ArenaCupRewardDialog> {
                   .scale(duration: 800.ms, curve: Curves.elasticOut)
                   .shimmer(duration: 2.seconds),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'ELITE TRIUMPH',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 32,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'SpaceGrotesk',
-                    letterSpacing: 2),
+                style: BrandTypography.display(
+                  color: Colors.white,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2,
+                ),
               ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.2, end: 0),
               const Text(
                 'YOU FINISHED IN THE TOP 10',
@@ -193,11 +194,11 @@ class _RewardLootCard extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'JetBrainsMono'),
+            style: BrandTypography.mono(
+              color: Colors.white,
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+            ),
           ),
         ],
       ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
@@ -21,11 +22,10 @@ class HallOfFameScreen extends ConsumerWidget {
         elevation: 0,
         title: Text(
           'HALL OF FAME'.toUpperCase(),
-          style: const TextStyle(
+          style: BrandTypography.display(
             color: AppColors.foreground,
             fontWeight: FontWeight.w900,
             fontSize: 20,
-            fontFamily: 'SpaceGrotesk',
             letterSpacing: 2,
           ),
         ),
@@ -37,11 +37,15 @@ class HallOfFameScreen extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.emoji_events_outlined, size: 80, color: AppColors.mutedForeground.withValues(alpha: 0.2)),
+                  Icon(Icons.emoji_events_outlined,
+                      size: 80,
+                      color: AppColors.mutedForeground.withValues(alpha: 0.2)),
                   const SizedBox(height: 16),
                   const Text(
                     "L'HISTOIRE S'ÉCRIT AUJOURD'HUI",
-                    style: TextStyle(color: AppColors.mutedForeground, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        color: AppColors.mutedForeground,
+                        fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -53,16 +57,15 @@ class HallOfFameScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
                     "LES LÉGENDES DE L'ARÈNE",
-                    style: TextStyle(
+                    style: BrandTypography.mono(
                       color: AppColors.primary,
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 2,
-                      fontFamily: 'JetBrainsMono',
                     ),
                   ),
                 ),
@@ -87,7 +90,8 @@ class HallOfFameScreen extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: AppColors.primary)),
         error: (err, _) => Center(child: Text('Error: $err')),
       ),
     );
@@ -119,15 +123,16 @@ class _LegendSessionItem extends ConsumerWidget {
                   children: [
                     Text(
                       scope.toUpperCase(),
-                      style: const TextStyle(
+                      style: BrandTypography.mono(
                         color: AppColors.primary,
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'JetBrainsMono',
                       ),
                     ),
                     Text(
-                      DateFormat('MMMM yyyy').format(DateTime.parse(date)).toUpperCase(),
+                      DateFormat('MMMM yyyy')
+                          .format(DateTime.parse(date))
+                          .toUpperCase(),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.3),
                         fontSize: 10,
@@ -142,9 +147,13 @@ class _LegendSessionItem extends ConsumerWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _StatBox(label: 'POINTS', value: champion.points.toStringAsFixed(0)),
+                        _StatBox(
+                            label: 'POINTS',
+                            value: champion.points.toStringAsFixed(0)),
                         const SizedBox(width: 24),
-                        _StatBox(label: 'WR', value: '${champion.winRate.toStringAsFixed(0)}%'),
+                        _StatBox(
+                            label: 'WR',
+                            value: '${champion.winRate.toStringAsFixed(0)}%'),
                       ],
                     ),
                   ],
@@ -154,7 +163,8 @@ class _LegendSessionItem extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const SizedBox(width: 320, child: Center(child: CircularProgressIndicator())),
+      loading: () => const SizedBox(
+          width: 320, child: Center(child: CircularProgressIndicator())),
       error: (_, __) => const SizedBox.shrink(),
     );
   }
@@ -169,10 +179,18 @@ class _StatBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold)),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, fontFamily: 'JetBrainsMono')),
+        Text(label,
+            style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 8,
+                fontWeight: FontWeight.bold)),
+        Text(value,
+            style: BrandTypography.mono(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+            )),
       ],
     );
   }
 }
-

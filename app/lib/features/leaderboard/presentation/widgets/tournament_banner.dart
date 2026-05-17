@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
 final tournamentEndDateProvider = FutureProvider<DateTime?>((ref) async {
@@ -107,24 +108,22 @@ class _TournamentBannerState extends State<TournamentBanner> {
                     const SizedBox(width: 8),
                     Text(
                       'WEEKLY ARENA CUP — LIVE'.toUpperCase(),
-                      style: const TextStyle(
+                      style: BrandTypography.mono(
                         color: Colors.redAccent,
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'JetBrainsMono',
                         letterSpacing: 2,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   "DOMINEZ L'ARÈNE",
-                  style: TextStyle(
+                  style: BrandTypography.display(
                     color: AppColors.foreground,
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
-                    fontFamily: 'SpaceGrotesk',
                     letterSpacing: 1,
                   ),
                 ),
@@ -170,11 +169,10 @@ class _TimerSegment extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: BrandTypography.mono(
             color: AppColors.primary,
             fontSize: 20,
             fontWeight: FontWeight.w900,
-            fontFamily: 'JetBrainsMono',
           ),
         ),
         Text(
@@ -209,4 +207,3 @@ class _TimerSeparator extends StatelessWidget {
     );
   }
 }
-

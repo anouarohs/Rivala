@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/models/match_hotspot.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_map_widget.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -13,11 +14,35 @@ class GlobalActivityScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hotspots = <MatchHotspot>[
-      const MatchHotspot(matchId: '1', cityName: 'PARIS', relativePosition: Offset(0.49, 0.35), heatLevel: 0.9, isLive: true),
-      const MatchHotspot(matchId: '2', cityName: 'MADRID', relativePosition: Offset(0.47, 0.38), heatLevel: 0.7, isLive: true),
-      const MatchHotspot(matchId: '3', cityName: 'RIYADH', relativePosition: Offset(0.55, 0.48), heatLevel: 0.95, isLive: true),
-      const MatchHotspot(matchId: '4', cityName: 'LONDON', relativePosition: Offset(0.48, 0.32), heatLevel: 0.6),
-      const MatchHotspot(matchId: '5', cityName: 'ALGIERS', relativePosition: Offset(0.48, 0.45), heatLevel: 0.8, isLive: true),
+      const MatchHotspot(
+          matchId: '1',
+          cityName: 'PARIS',
+          relativePosition: Offset(0.49, 0.35),
+          heatLevel: 0.9,
+          isLive: true),
+      const MatchHotspot(
+          matchId: '2',
+          cityName: 'MADRID',
+          relativePosition: Offset(0.47, 0.38),
+          heatLevel: 0.7,
+          isLive: true),
+      const MatchHotspot(
+          matchId: '3',
+          cityName: 'RIYADH',
+          relativePosition: Offset(0.55, 0.48),
+          heatLevel: 0.95,
+          isLive: true),
+      const MatchHotspot(
+          matchId: '4',
+          cityName: 'LONDON',
+          relativePosition: Offset(0.48, 0.32),
+          heatLevel: 0.6),
+      const MatchHotspot(
+          matchId: '5',
+          cityName: 'ALGIERS',
+          relativePosition: Offset(0.48, 0.45),
+          heatLevel: 0.8,
+          isLive: true),
     ];
 
     return ArenaScaffold(
@@ -43,16 +68,20 @@ class GlobalActivityScreen extends ConsumerWidget {
           CustomScrollView(
             slivers: [
               const SliverPadding(padding: EdgeInsets.only(top: 400)),
-              
               SliverToBoxAdapter(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
                   decoration: BoxDecoration(
                     color: AppColors.background,
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Colors.transparent, AppColors.background.withValues(alpha: 0.9), AppColors.background],
+                      colors: [
+                        Colors.transparent,
+                        AppColors.background.withValues(alpha: 0.9),
+                        AppColors.background
+                      ],
                       stops: const [0, 0.1, 0.2],
                     ),
                   ),
@@ -64,23 +93,30 @@ class GlobalActivityScreen extends ConsumerWidget {
                         children: [
                           Text(
                             'LIVE HOTSPOTS'.toUpperCase(),
-                            style: const TextStyle(
-                              color: AppColors.primary,
+                            style: BrandTypography.mono(
                               fontSize: 12,
                               fontWeight: FontWeight.w900,
+                              color: AppColors.primary,
                               letterSpacing: 2,
-                              fontFamily: 'JetBrainsMono',
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(color: AppColors.loss.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
-                            child: const Text('LIVE SCAN', style: TextStyle(color: AppColors.loss, fontSize: 8, fontWeight: FontWeight.w900)),
-                          ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2.seconds),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                                color: AppColors.loss.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(4)),
+                            child: const Text('LIVE SCAN',
+                                style: TextStyle(
+                                    color: AppColors.loss,
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.w900)),
+                          )
+                              .animate(onPlay: (c) => c.repeat())
+                              .shimmer(duration: 2.seconds),
                         ],
                       ),
                       const SizedBox(height: 24),
-                      
                       ...hotspots.map((hs) => _HotspotListItem(hotspot: hs)),
                     ],
                   ),
@@ -88,7 +124,7 @@ class GlobalActivityScreen extends ConsumerWidget {
               ),
             ],
           ),
-          
+
           // 3. Floating HUD Title
           Positioned(
             top: 60,
@@ -98,11 +134,20 @@ class GlobalActivityScreen extends ConsumerWidget {
               children: [
                 const Text(
                   'ARENA MONITORING STATION',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1),
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1),
                 ).animate().fadeIn(delay: 400.ms).slideX(begin: -0.2),
                 Text(
                   'SECTOR : GLOBAL / ALL_MATCHES'.toUpperCase(),
-                  style: const TextStyle(color: AppColors.primary, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 2, fontFamily: 'JetBrainsMono'),
+                  style: BrandTypography.mono(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.primary,
+                    letterSpacing: 2,
+                  ),
                 ).animate().fadeIn(delay: 600.ms),
               ],
             ),
@@ -130,10 +175,21 @@ class _HotspotListItem extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(hotspot.cityName, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900, fontFamily: 'SpaceGrotesk', letterSpacing: 1)),
+                Text(hotspot.cityName,
+                    style: BrandTypography.display(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      letterSpacing: 1,
+                    )),
                 Text(
-                  'MATCH_ID_${hotspot.matchId} / HEAT_${(hotspot.heatLevel * 100).toInt()}%'.toUpperCase(),
-                  style: const TextStyle(color: AppColors.mutedForeground, fontSize: 8, fontWeight: FontWeight.bold, fontFamily: 'JetBrainsMono'),
+                  'MATCH_ID_${hotspot.matchId} / HEAT_${(hotspot.heatLevel * 100).toInt()}%'
+                      .toUpperCase(),
+                  style: BrandTypography.mono(
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.mutedForeground,
+                  ),
                 ),
               ],
             ),
@@ -156,21 +212,31 @@ class _ActivityIndicator extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12)),
       child: Center(
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Container(width: 4, height: 4, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            Container(
+                width: 4,
+                height: 4,
+                decoration:
+                    BoxDecoration(color: color, shape: BoxShape.circle)),
             Container(
               width: 20,
               height: 20,
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color.withValues(alpha: 0.3))),
-            ).animate(onPlay: (c) => c.repeat()).scale(duration: 2.seconds, end: const Offset(1.5, 1.5)).fadeOut(),
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: color.withValues(alpha: 0.3))),
+            )
+                .animate(onPlay: (c) => c.repeat())
+                .scale(duration: 2.seconds, end: const Offset(1.5, 1.5))
+                .fadeOut(),
           ],
         ),
       ),
     );
   }
 }
-

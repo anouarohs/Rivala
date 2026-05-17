@@ -32,6 +32,7 @@ import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/totw_banner.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_map_widget.dart';
@@ -289,11 +290,10 @@ class HomeScreen extends ConsumerWidget {
                           ),
                           child: Text(
                             '${liveMatches.length}',
-                            style: const TextStyle(
-                              color: AppColors.loss,
+                            style: BrandTypography.mono(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              fontFamily: 'JetBrainsMono',
+                              color: AppColors.loss,
                             ),
                           ),
                         ),
@@ -560,11 +560,10 @@ class _NotificationBellButton extends StatelessWidget {
               child: Center(
                 child: Text(
                   unreadCount > 99 ? '99+' : '$unreadCount',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: BrandTypography.mono(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
-                    fontFamily: 'JetBrainsMono',
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -609,13 +608,12 @@ class _LiveBadge extends StatelessWidget {
                 duration: 900.ms,
               ),
           const SizedBox(width: 5),
-          const Text(
+          Text(
             'LIVE',
-            style: TextStyle(
-              color: AppColors.loss,
+            style: BrandTypography.mono(
               fontSize: 9,
               fontWeight: FontWeight.w900,
-              fontFamily: 'JetBrainsMono',
+              color: AppColors.loss,
               letterSpacing: 0.8,
             ),
           ),
@@ -662,11 +660,10 @@ class _CoinBalanceChip extends StatelessWidget {
                   builder: (context, animatedBalance, _) {
                     return Text(
                       NumberFormatRivala.compactCoins(animatedBalance),
-                      style: const TextStyle(
-                        color: AppColors.warning,
-                        fontWeight: FontWeight.w700,
+                      style: BrandTypography.mono(
                         fontSize: 13,
-                        fontFamily: 'JetBrainsMono',
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.warning,
                       ),
                     );
                   },
@@ -733,11 +730,10 @@ class _HeroFallback extends StatelessWidget {
           children: [
             Text(
               'home.hero_title'.tr().toUpperCase(),
-              style: const TextStyle(
-                color: AppColors.foreground,
-                fontWeight: FontWeight.w900,
+              style: BrandTypography.display(
                 fontSize: 24,
-                fontFamily: 'SpaceGrotesk',
+                fontWeight: FontWeight.w900,
+                color: AppColors.foreground,
                 letterSpacing: 0.8,
               ),
             ),
@@ -794,11 +790,10 @@ class _HeroFallback extends StatelessWidget {
                   isLive
                       ? 'home.live_section'.tr()
                       : 'home.upcoming_section'.tr(),
-                  style: TextStyle(
-                    color: isLive ? AppColors.loss : AppColors.mutedForeground,
+                  style: BrandTypography.mono(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    fontFamily: 'JetBrainsMono',
+                    color: isLive ? AppColors.loss : AppColors.mutedForeground,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -806,11 +801,10 @@ class _HeroFallback extends StatelessWidget {
               const Spacer(),
               Text(
                 heroMatch.leagueName.toUpperCase(),
-                style: const TextStyle(
-                  color: AppColors.mutedForeground,
+                style: BrandTypography.mono(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'JetBrainsMono',
+                  color: AppColors.mutedForeground,
                   letterSpacing: 1,
                 ),
               ),
@@ -819,21 +813,19 @@ class _HeroFallback extends StatelessWidget {
           const SizedBox(height: 18),
           Text(
             heroMatch.homeTeamName,
-            style: const TextStyle(
-              color: AppColors.foreground,
+            style: BrandTypography.display(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              fontFamily: 'SpaceGrotesk',
+              color: AppColors.foreground,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             heroMatch.awayTeamName,
-            style: const TextStyle(
-              color: AppColors.secondaryForeground,
+            style: BrandTypography.display(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              fontFamily: 'SpaceGrotesk',
+              color: AppColors.secondaryForeground,
             ),
           ),
           const SizedBox(height: 18),
@@ -842,25 +834,22 @@ class _HeroFallback extends StatelessWidget {
             children: [
               Text(
                 scoreLabel,
-                style: const TextStyle(
-                  color: AppColors.foreground,
+                style: BrandTypography.mono(
                   fontSize: 34,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'JetBrainsMono',
-                  height: 1,
-                ),
+                  color: AppColors.foreground,
+                ).copyWith(height: 1),
               ),
               const SizedBox(width: 12),
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   subLabel,
-                  style: TextStyle(
-                    color:
-                        isLive ? AppColors.primary : AppColors.mutedForeground,
+                  style: BrandTypography.mono(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'JetBrainsMono',
+                    color:
+                        isLive ? AppColors.primary : AppColors.mutedForeground,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -882,10 +871,9 @@ class _HeroFallback extends StatelessWidget {
               ),
               child: Text(
                 'predict.cta'.tr(),
-                style: const TextStyle(
-                  fontFamily: 'SpaceGrotesk',
-                  fontWeight: FontWeight.w700,
+                style: BrandTypography.display(
                   fontSize: 13,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -1088,21 +1076,19 @@ class _ActiveRoomCard extends StatelessWidget {
             room.displayName.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.foreground,
+            style: BrandTypography.display(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              fontFamily: 'SpaceGrotesk',
+              color: AppColors.foreground,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'chat.online_count'.tr(namedArgs: {'count': '${room.memberCount}'}),
-            style: const TextStyle(
-              color: AppColors.primary,
+            style: BrandTypography.mono(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              fontFamily: 'JetBrainsMono',
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 12),
@@ -1110,11 +1096,10 @@ class _ActiveRoomCard extends StatelessWidget {
             room.scope.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.mutedForeground,
+            style: BrandTypography.mono(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              fontFamily: 'JetBrainsMono',
+              color: AppColors.mutedForeground,
             ),
           ),
         ],
@@ -1149,12 +1134,11 @@ class _CountryWarSection extends ConsumerWidget {
               'home.country_war'.tr(),
               trailing: Text(
                 'home.country_war_live'.tr().toUpperCase(),
-                style: const TextStyle(
-                  color: AppColors.mutedForeground,
+                style: BrandTypography.mono(
                   fontSize: 10,
                   fontWeight: FontWeight.w900,
+                  color: AppColors.mutedForeground,
                   letterSpacing: 1,
-                  fontFamily: 'JetBrainsMono',
                 ),
               ),
             ),
@@ -1274,11 +1258,10 @@ class _CountryWarItem extends StatelessWidget {
                       children: [
                         Text(
                           _countryNameForCode(code).toUpperCase(),
-                          style: const TextStyle(
-                            color: AppColors.foreground,
+                          style: BrandTypography.display(
                             fontSize: 11,
                             fontWeight: FontWeight.w900,
-                            fontFamily: 'SpaceGrotesk',
+                            color: AppColors.foreground,
                             letterSpacing: 0.5,
                           ),
                           maxLines: 1,
@@ -1286,13 +1269,12 @@ class _CountryWarItem extends StatelessWidget {
                         ),
                         Text(
                           '${_formatSpaced(points)} pts',
-                          style: TextStyle(
+                          style: BrandTypography.mono(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
                             color: isLeader
                                 ? AppColors.primary
                                 : AppColors.mutedForeground,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'JetBrainsMono',
                           ),
                         ),
                         Text(
@@ -1314,11 +1296,10 @@ class _CountryWarItem extends StatelessWidget {
                   ),
                   Text(
                     '#${country.rank}',
-                    style: const TextStyle(
-                      color: Colors.white24,
+                    style: BrandTypography.mono(
                       fontSize: 10,
                       fontWeight: FontWeight.w900,
-                      fontFamily: 'JetBrainsMono',
+                      color: Colors.white24,
                     ),
                   ),
                 ],
@@ -1457,11 +1438,10 @@ class _CountryWarDrilldown extends ConsumerWidget {
                     'leaderboard.country.top_users'.tr(
                       namedArgs: {'country': countryName},
                     ),
-                    style: const TextStyle(
-                      color: AppColors.foreground,
-                      fontFamily: 'SpaceGrotesk',
+                    style: BrandTypography.display(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
+                      color: AppColors.foreground,
                     ),
                   ),
                 ),
@@ -1530,10 +1510,9 @@ class _CountryUserRow extends StatelessWidget {
           width: 34,
           child: Text(
             '#${entry.rank}',
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontWeight: FontWeight.w900,
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -1556,10 +1535,9 @@ class _CountryUserRow extends StatelessWidget {
         ),
         Text(
           entry.points.toStringAsFixed(0),
-          style: const TextStyle(
-            color: AppColors.warning,
-            fontFamily: 'JetBrainsMono',
+          style: BrandTypography.mono(
             fontWeight: FontWeight.w900,
+            color: AppColors.warning,
           ),
         ),
       ],
@@ -1606,10 +1584,9 @@ class _ErrorState extends StatelessWidget {
               ),
               child: Text(
                 'DEBUG: ${error.runtimeType}\n${error.toString()}',
-                style: const TextStyle(
-                  color: AppColors.loss,
+                style: BrandTypography.mono(
                   fontSize: 11,
-                  fontFamily: 'JetBrainsMono',
+                  color: AppColors.loss,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 6,
@@ -1734,11 +1711,10 @@ class _MiniGameTile extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.foreground,
+                  style: BrandTypography.display(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'SpaceGrotesk',
+                    color: AppColors.foreground,
                     letterSpacing: 0.3,
                   ),
                 ),

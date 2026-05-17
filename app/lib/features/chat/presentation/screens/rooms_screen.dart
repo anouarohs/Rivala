@@ -6,6 +6,7 @@ import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 /// S75.v11 — Chat Rooms Screen (Salons).
@@ -72,8 +73,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
               children: [
                 Text(
                   'nav.chat'.tr(),
-                  style: const TextStyle(
-                    fontFamily: 'SpaceGrotesk',
+                  style: BrandTypography.display(
                     fontWeight: FontWeight.bold,
                     fontSize: 24,
                     color: Colors.white,
@@ -120,8 +120,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                   const SizedBox(width: 6),
                   Text(
                     '$liveCount live',
-                    style: const TextStyle(
-                      fontFamily: 'JetBrainsMono',
+                    style: BrandTypography.mono(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: AppColors.loss,
@@ -212,8 +211,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                   ),
                   child: Text(
                     chip.$2,
-                    style: TextStyle(
-                      fontFamily: 'SpaceGrotesk',
+                    style: BrandTypography.display(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: isActive
@@ -378,14 +376,13 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
               ],
               Text(
                 section.title.toUpperCase(),
-                style: TextStyle(
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
                   color: section.isLive
                       ? AppColors.loss
                       : AppColors.mutedForeground,
+                  letterSpacing: 0.8,
                 ),
               ),
             ],
@@ -465,8 +462,7 @@ class _ChatRoomCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             context.getLocalizedChatRoomName(room),
-                            style: const TextStyle(
-                              fontFamily: 'SpaceGrotesk',
+                            style: BrandTypography.display(
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                               color: Colors.white,
@@ -485,10 +481,9 @@ class _ChatRoomCard extends StatelessWidget {
                               color: AppColors.loss.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text(
+                            child: Text(
                               'LIVE',
-                              style: TextStyle(
-                                fontFamily: 'JetBrainsMono',
+                              style: BrandTypography.mono(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.loss,
@@ -507,10 +502,9 @@ class _ChatRoomCard extends StatelessWidget {
                               color: AppColors.warning.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text(
+                            child: Text(
                               'TIPSTERS',
-                              style: TextStyle(
-                                fontFamily: 'JetBrainsMono',
+                              style: BrandTypography.mono(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.warning,

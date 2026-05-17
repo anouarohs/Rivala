@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/chat/data/voice_provider.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class VoiceRoomScreen extends ConsumerStatefulWidget {
@@ -49,30 +50,29 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen>
     final state = ref.watch(voiceProvider(widget.roomId));
 
     if (!voiceEnabled) {
-      return const ArenaScaffold(
+      return ArenaScaffold(
         showBackButton: true,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              const Icon(
                 Icons.mic_off_outlined,
                 color: AppColors.mutedForeground,
                 size: 48,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Text(
                 'SALONS VOCAUX',
-                style: TextStyle(
-                  color: AppColors.foreground,
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
+                  color: AppColors.foreground,
                   letterSpacing: 1,
                 ),
               ),
-              SizedBox(height: 8),
-              Text(
+              const SizedBox(height: 8),
+              const Text(
                 'Disponible très bientôt',
                 style: TextStyle(
                   color: AppColors.mutedForeground,
@@ -151,12 +151,12 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen>
             children: [
               Text(
                 'SALON VOCAL ELITE'.toUpperCase(),
-                style: const TextStyle(
-                    color: AppColors.foreground,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16,
-                    fontFamily: 'SpaceGrotesk',
-                    letterSpacing: 2),
+                style: BrandTypography.display(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                  color: AppColors.foreground,
+                  letterSpacing: 2,
+                ),
               ),
               Row(
                 children: [

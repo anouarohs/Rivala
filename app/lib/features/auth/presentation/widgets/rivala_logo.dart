@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Rivala brand logo — wordmark "RIVALA" with a football dot above the R.
 /// Replaces the old double-R mirror concept entirely.
@@ -33,8 +34,7 @@ class RivalaLogo extends StatelessWidget {
           children: [
             Text(
               'RIVALA',
-              style: TextStyle(
-                fontFamily: 'SpaceGrotesk',
+              style: BrandTypography.display(
                 fontSize: size,
                 fontWeight: FontWeight.w700,
                 color: logoColor,
@@ -53,8 +53,7 @@ class RivalaLogo extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'FOOTBALL · LIVE · RIVALS',
-            style: TextStyle(
-              fontFamily: 'JetBrainsMono',
+            style: BrandTypography.mono(
               fontSize: size * 0.24,
               fontWeight: FontWeight.w600,
               color: logoColor.withValues(alpha: 0.55),
@@ -120,4 +119,3 @@ class _FootballPainter extends CustomPainter {
   @override
   bool shouldRepaint(_FootballPainter old) => old.color != color;
 }
-

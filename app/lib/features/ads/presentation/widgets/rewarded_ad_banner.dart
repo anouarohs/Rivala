@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -97,11 +98,10 @@ class RewardedAdBanner extends ConsumerWidget {
                   ),
                   child: Text(
                     '+$coinsReward',
-                    style: const TextStyle(
-                      color: Colors.black,
+                    style: BrandTypography.mono(
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
-                      fontFamily: 'JetBrainsMono',
+                      color: Colors.black,
                     ),
                   ),
                 ),
@@ -219,11 +219,10 @@ class _AdRewardModal extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'ads.reward_modal_title'.tr(),
-            style: const TextStyle(
-              color: AppColors.foreground,
+            style: BrandTypography.display(
               fontSize: 18,
               fontWeight: FontWeight.w900,
-              fontFamily: 'SpaceGrotesk',
+              color: AppColors.foreground,
             ),
           ),
           const SizedBox(height: 8),

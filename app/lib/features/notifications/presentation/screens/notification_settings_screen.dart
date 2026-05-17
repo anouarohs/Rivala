@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,11 +35,10 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   Text(
                     'notifications.settings_title'.tr(),
-                    style: const TextStyle(
-                      color: AppColors.foreground,
+                    style: BrandTypography.display(
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
-                      fontFamily: 'SpaceGrotesk',
+                      color: AppColors.foreground,
                     ),
                   ),
                   const SizedBox(height: 6),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/chat/data/voice_provider.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 
 class VoiceRoomAction extends ConsumerWidget {
   const VoiceRoomAction({required this.roomId, super.key});
@@ -51,14 +52,13 @@ class VoiceRoomAction extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'SALON VOCAL',
-                    style: TextStyle(
-                      color: AppColors.foreground,
-                      fontWeight: FontWeight.w900,
+                    style: BrandTypography.mono(
                       fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.foreground,
                       letterSpacing: 1,
-                      fontFamily: 'JetBrainsMono',
                     ),
                   ),
                   Text(

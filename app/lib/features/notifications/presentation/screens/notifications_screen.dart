@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -154,10 +155,9 @@ class _NotificationTile extends ConsumerWidget {
                   Text(
                     DateFormat('d MMM · HH:mm', locale)
                         .format(createdAt.toLocal()),
-                    style: const TextStyle(
-                      color: AppColors.mutedForeground,
+                    style: BrandTypography.mono(
                       fontSize: 11,
-                      fontFamily: 'JetBrainsMono',
+                      color: AppColors.mutedForeground,
                     ),
                   ),
                 ],

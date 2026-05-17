@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/admin/data/moderation_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class AdminDashboardScreen extends ConsumerWidget {
@@ -15,12 +16,11 @@ class AdminDashboardScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: const Text(
+        title: Text(
           'ARENA CONTROL CENTER',
-          style: TextStyle(
-            fontWeight: FontWeight.w900,
+          style: BrandTypography.display(
             fontSize: 16,
-            fontFamily: 'SpaceGrotesk',
+            fontWeight: FontWeight.w900,
             letterSpacing: 1,
           ),
         ),
@@ -280,11 +280,10 @@ class _StatMiniBox extends StatelessWidget {
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: BrandTypography.mono(
               fontSize: 13,
               fontWeight: FontWeight.w900,
-              fontFamily: 'JetBrainsMono',
+              color: Colors.white,
             ),
           ),
         ],

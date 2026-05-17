@@ -13,10 +13,11 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/store/data/iap_repository.dart';
 import 'package:rivala/features/store/data/store_repository.dart';
 import 'package:rivala/features/store/presentation/widgets/purchase_overlay.dart';
-import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/features/store/presentation/widgets/store_pack_opening_dialog.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 class StoreScreen extends ConsumerWidget {
@@ -53,11 +54,10 @@ class StoreScreen extends ConsumerWidget {
             children: [
               Text(
                 'store.title'.tr(),
-                style: const TextStyle(
+                style: BrandTypography.display(
                   color: AppColors.foreground,
                   fontWeight: FontWeight.w700,
                   fontSize: 22,
-                  fontFamily: 'SpaceGrotesk',
                   letterSpacing: 0.2,
                 ),
               ),
@@ -310,11 +310,10 @@ class _CoinPackCard extends ConsumerWidget {
                           children: [
                             Text(
                               pack.title.toUpperCase(),
-                              style: const TextStyle(
+                              style: BrandTypography.display(
                                 color: AppColors.foreground,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: 'SpaceGrotesk',
                               ),
                             ),
                             if (badge != null)
@@ -331,11 +330,10 @@ class _CoinPackCard extends ConsumerWidget {
                         const SizedBox(height: 6),
                         Text(
                           '${_formatNumber(pack.totalCoins)} COINS',
-                          style: const TextStyle(
+                          style: BrandTypography.mono(
                             color: AppColors.warning,
                             fontSize: 28,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'JetBrainsMono',
                             letterSpacing: -0.6,
                           ),
                         ),
@@ -372,11 +370,10 @@ class _CoinPackCard extends ConsumerWidget {
                     children: [
                       Text(
                         pack.price,
-                        style: const TextStyle(
+                        style: BrandTypography.mono(
                           color: AppColors.foreground,
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          fontFamily: 'JetBrainsMono',
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -510,21 +507,19 @@ class _CoinPackInfoSheet extends ConsumerWidget {
                           children: [
                             Text(
                               pack.title.toUpperCase(),
-                              style: const TextStyle(
+                              style: BrandTypography.display(
                                 color: AppColors.foreground,
                                 fontSize: 19,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: 'SpaceGrotesk',
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               '${_formatNumber(pack.totalCoins)} COINS',
-                              style: const TextStyle(
+                              style: BrandTypography.mono(
                                 color: AppColors.warning,
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
-                                fontFamily: 'JetBrainsMono',
                               ),
                             ),
                           ],
@@ -532,11 +527,10 @@ class _CoinPackInfoSheet extends ConsumerWidget {
                       ),
                       Text(
                         pack.price,
-                        style: const TextStyle(
+                        style: BrandTypography.mono(
                           color: AppColors.foreground,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          fontFamily: 'JetBrainsMono',
                         ),
                       ),
                     ],
@@ -575,8 +569,7 @@ class _CoinPackInfoSheet extends ConsumerWidget {
                       onPressed: () => _onBuy(context, ref),
                       child: Text(
                         'store.buy_for'.tr(namedArgs: {'price': pack.price}),
-                        style: const TextStyle(
-                          fontFamily: 'SpaceGrotesk',
+                        style: BrandTypography.display(
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.7,
                         ),
@@ -774,12 +767,11 @@ class _BadgePackCard extends ConsumerWidget {
             localizedName.toUpperCase(),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: BrandTypography.display(
               color: AppColors.foreground,
               fontWeight: FontWeight.w700,
               fontSize: 13,
               height: 1.2,
-              fontFamily: 'SpaceGrotesk',
             ),
           ),
           const SizedBox(height: 6),
@@ -805,11 +797,10 @@ class _BadgePackCard extends ConsumerWidget {
               const SizedBox(width: 4),
               Text(
                 _formatNumber(priceCoins),
-                style: const TextStyle(
+                style: BrandTypography.mono(
                   color: AppColors.warning,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'JetBrainsMono',
                 ),
               ),
             ],
@@ -829,8 +820,7 @@ class _BadgePackCard extends ConsumerWidget {
               onPressed: () => _purchase(context, ref, rarity, localizedName),
               child: Text(
                 'store.unlock'.tr(),
-                style: const TextStyle(
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
                   letterSpacing: 0.5,
@@ -1062,11 +1052,10 @@ class _BoosterCard extends ConsumerWidget {
             child: Center(
               child: Text(
                 'x${multiplier.toStringAsFixed(multiplier.truncateToDouble() == multiplier ? 0 : 2)}',
-                style: const TextStyle(
+                style: BrandTypography.mono(
                   color: AppColors.primary,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  fontFamily: 'JetBrainsMono',
                 ),
               ),
             ),
@@ -1078,11 +1067,10 @@ class _BoosterCard extends ConsumerWidget {
               children: [
                 Text(
                   context.getLocalizedName(item, 'name').toUpperCase(),
-                  style: const TextStyle(
+                  style: BrandTypography.display(
                     color: AppColors.foreground,
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    fontFamily: 'SpaceGrotesk',
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1124,11 +1112,10 @@ class _BoosterCard extends ConsumerWidget {
                   const SizedBox(width: 4),
                   Text(
                     _formatNumber((item['price_coins'] as num? ?? 0).toInt()),
-                    style: const TextStyle(
+                    style: BrandTypography.mono(
                       color: AppColors.warning,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      fontFamily: 'JetBrainsMono',
                     ),
                   ),
                 ],
@@ -1146,8 +1133,7 @@ class _BoosterCard extends ConsumerWidget {
                 onPressed: () => _purchase(context, ref),
                 child: Text(
                   'store.unlock'.tr(),
-                  style: const TextStyle(
-                    fontFamily: 'SpaceGrotesk',
+                  style: BrandTypography.display(
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
                     letterSpacing: 0.5,
@@ -1226,12 +1212,11 @@ class _StoreIntro extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: BrandTypography.display(
                       color: AppColors.foreground,
                       fontSize: 24,
                       height: 1.05,
                       fontWeight: FontWeight.w700,
-                      fontFamily: 'SpaceGrotesk',
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -1294,11 +1279,10 @@ class _StoreBadgeChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
+        style: BrandTypography.mono(
           color: color,
           fontSize: 8,
           fontWeight: FontWeight.w700,
-          fontFamily: 'JetBrainsMono',
           letterSpacing: 0.8,
         ),
       ),
@@ -1505,11 +1489,10 @@ class _CoinsDisplayState extends ConsumerState<_CoinsDisplay> {
                 duration: const Duration(milliseconds: 600),
                 builder: (context, value, _) => Text(
                   _formatNumber(value),
-                  style: const TextStyle(
+                  style: BrandTypography.mono(
                     color: AppColors.warning,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
-                    fontFamily: 'JetBrainsMono',
                   ),
                 ),
               ),

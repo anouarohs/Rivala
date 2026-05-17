@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/store/data/iap_catalog.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_glass.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -143,12 +144,11 @@ class _PaywallAppBar extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(end: 16),
             child: Text(
               'paywall.eyebrow'.tr(),
-              style: const TextStyle(
+              style: BrandTypography.mono(
                 color: AppColors.goldBrand,
                 fontSize: 11,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.6,
-                fontFamily: 'JetBrainsMono',
               ),
             ),
           ),
@@ -197,11 +197,10 @@ class _Hero extends StatelessWidget {
         Text(
           'paywall.title'.tr(),
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: BrandTypography.display(
             color: AppColors.foreground,
             fontSize: 28,
             fontWeight: FontWeight.w900,
-            fontFamily: 'SpaceGrotesk',
             height: 1.1,
           ),
         ).animate().fadeIn(delay: 120.ms),
@@ -269,9 +268,8 @@ class _BulletList extends StatelessWidget {
                       children: [
                         Text(
                           b.title,
-                          style: const TextStyle(
+                          style: BrandTypography.display(
                             color: AppColors.foreground,
-                            fontFamily: 'SpaceGrotesk',
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
@@ -407,11 +405,10 @@ class _PlanTile extends StatelessWidget {
                     children: [
                       Text(
                         label,
-                        style: const TextStyle(
+                        style: BrandTypography.display(
                           color: AppColors.foreground,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          fontFamily: 'SpaceGrotesk',
                         ),
                       ),
                       if (discount != null) ...[
@@ -427,11 +424,10 @@ class _PlanTile extends StatelessWidget {
                           ),
                           child: Text(
                             discount!,
-                            style: const TextStyle(
+                            style: BrandTypography.mono(
                               color: AppColors.profit,
                               fontSize: 10,
                               fontWeight: FontWeight.w900,
-                              fontFamily: 'JetBrainsMono',
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -453,11 +449,10 @@ class _PlanTile extends StatelessWidget {
             ),
             Text(
               price,
-              style: const TextStyle(
+              style: BrandTypography.mono(
                 color: AppColors.foreground,
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
-                fontFamily: 'JetBrainsMono',
               ),
             ),
           ],
@@ -533,8 +528,7 @@ class _BottomCta extends StatelessWidget {
               ),
               child: Text(
                 'paywall.cta_trial'.tr(),
-                style: const TextStyle(
-                  fontFamily: 'SpaceGrotesk',
+                style: BrandTypography.display(
                   fontWeight: FontWeight.w900,
                   fontSize: 15,
                   letterSpacing: 0.8,

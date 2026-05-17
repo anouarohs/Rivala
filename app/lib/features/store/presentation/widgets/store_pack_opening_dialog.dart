@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class StorePackOpeningDialog extends StatefulWidget {
@@ -188,11 +189,10 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
                               const SizedBox(height: 18),
                               Text(
                                 widget.rarityLabel,
-                                style: TextStyle(
+                                style: BrandTypography.mono(
                                   color: widget.accentColor,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  fontFamily: 'JetBrainsMono',
                                   letterSpacing: 1.2,
                                 ),
                               ),
@@ -210,11 +210,10 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
                           Text(
                             widget.title,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: BrandTypography.display(
                               color: AppColors.foreground,
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
-                              fontFamily: 'SpaceGrotesk',
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -240,11 +239,10 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
                               const SizedBox(width: 6),
                               Text(
                                 '${widget.priceCoins}',
-                                style: const TextStyle(
+                                style: BrandTypography.mono(
                                   color: AppColors.warning,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
-                                  fontFamily: 'JetBrainsMono',
                                 ),
                               ),
                             ],
@@ -270,8 +268,7 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
                             onPressed: () => Navigator.of(context).pop(),
                             child: Text(
                               'store.close'.tr(),
-                              style: const TextStyle(
-                                fontFamily: 'SpaceGrotesk',
+                              style: BrandTypography.display(
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.5,
                               ),
@@ -292,8 +289,7 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
                             onPressed: _copyPackSummary,
                             child: Text(
                               'store.share_pack'.tr(),
-                              style: const TextStyle(
-                                fontFamily: 'SpaceGrotesk',
+                              style: BrandTypography.display(
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.5,
                               ),

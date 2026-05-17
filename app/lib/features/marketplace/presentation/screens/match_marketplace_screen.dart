@@ -78,10 +78,10 @@ class _MatchMarketplaceScreenState
           child: CustomScrollView(
             slivers: [
               // 1. Market Overview Card
-              SliverToBoxAdapter(
+              const SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: const _MarketStatsBanner(),
+                  padding: EdgeInsets.all(24),
+                  child: _MarketStatsBanner(),
                 ),
               ),
 

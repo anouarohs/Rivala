@@ -84,7 +84,7 @@ class RivalaDialog {
                   onPressed: () => Navigator.of(ctx).pop(false),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.foreground,
-                    side: BorderSide(
+                    side: const BorderSide(
                       color: AppColors.borderVariant,
                       width: 0.8,
                     ),

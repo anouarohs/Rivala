@@ -559,13 +559,13 @@ class _ConsentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = const TextStyle(
+    const base = TextStyle(
       color: AppColors.foreground,
       fontSize: 13,
       fontFamily: 'Inter',
       height: 1.5,
     );
-    final link = TextStyle(
+    const link = TextStyle(
       color: AppColors.primary,
       fontSize: 13,
       fontFamily: 'Inter',

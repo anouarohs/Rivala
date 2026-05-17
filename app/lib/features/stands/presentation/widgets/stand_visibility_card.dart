@@ -90,7 +90,7 @@ class StandVisibilityCard extends ConsumerWidget {
                 // Header
                 Row(
                   children: [
-                    Icon(Icons.visibility_rounded,
+                    const Icon(Icons.visibility_rounded,
                         color: AppColors.primary, size: 18),
                     const SizedBox(width: 8),
                     Text(

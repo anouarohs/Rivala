@@ -94,15 +94,15 @@ class _CoinCustomPainter extends CustomPainter {
 
     // Coin face gradient (gold radial)
     final facePaint = Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(-0.3, -0.3),
+      ..shader = const RadialGradient(
+        center: Alignment(-0.3, -0.3),
         radius: 1.0,
-        colors: const [
+        colors: [
           AppColors.goldMid,
           AppColors.goldBrand,
           AppColors.goldDeep,
         ],
-        stops: const [0.0, 0.55, 1.0],
+        stops: [0.0, 0.55, 1.0],
       ).createShader(Rect.fromCircle(center: center, radius: radius * 0.93));
     canvas.drawCircle(center, radius * 0.93, facePaint);
 
@@ -144,12 +144,12 @@ class _CoinCustomPainter extends CustomPainter {
       )
       ..close();
     final glossPaint = Paint()
-      ..shader = LinearGradient(
+      ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0x8CFFFFFF),
-          const Color(0x00FFFFFF),
+          Color(0x8CFFFFFF),
+          Color(0x00FFFFFF),
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawPath(glossPath, glossPaint);

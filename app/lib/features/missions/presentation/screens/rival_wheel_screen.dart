@@ -604,8 +604,8 @@ class _RivalWheelPainter extends CustomPainter {
 
     // Outer gold rim (premium feel)
     final goldRimPaint = Paint()
-      ..shader = SweepGradient(
-        colors: const [
+      ..shader = const SweepGradient(
+        colors: [
           AppColors.goldMid,
           AppColors.goldDeep,
           AppColors.goldBrand,

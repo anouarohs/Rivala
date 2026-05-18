@@ -477,3 +477,54 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [TKS-040] N/A · No post-TGE token monitoring dashboard · deferred v2+
 
 ---
+
+## PART H — PROFIL 37: Branding Final Lock Director (35)
+
+### H.1 — Tagline Final Lock (10)
+
+[BFL-001] BLOCKED · Tagline lock pending Anouar decision; v15 SL-008 BLOCKED carried forward · BLOCKED humain
+[BFL-002] PARTIAL · `app.tagline.en="Football. Live. Between rivals."` shipped at en.json:4; trinôme spec is `"Join the rivalry."` (3 words) — drift · ref en.json:4
+[BFL-003] PARTIAL · `app.tagline.fr="Football · Live · Rivaux"` shipped at fr.json:4; trinôme spec is `"Entre dans la rivalité."` (4 words) — drift · ref fr.json:4
+[BFL-004] PARTIAL · `app.tagline.ar="الكرة. لايف. بين المنافسين"` shipped at ar.json:4; trinôme spec is `"ادخل المنافسة."` — drift · ref ar.json:4
+[BFL-005] TODO · No subtitle EN key shipped (`app.subtitle="The MENA football prediction arena."`) · effort XS
+[BFL-006] TODO · No subtitle FR key shipped (`app.subtitle="L'arène MENA des pronostics foot."`) · effort XS
+[BFL-007] TODO · No subtitle AR key shipped (`app.subtitle="ساحة توقعات كرة القدم في الشرق الأوسط."`) · effort XS
+[BFL-008] PARTIAL · Tagline used at `age_gate.tagline` + splash + `BRAND.md`; not on App Store + website hero (web v1 minimal) · ref age_gate_screen.dart usage
+[BFL-009] DONE · Tagline NOT used in push notifications/error states by audit; `notifications.*` keys use action-specific copy · ref fr.json notifications block
+[BFL-010] N/A · Post-launch A/B Firebase Remote Config tagline test deferred to v1.1 (D3.044 not_started) · ref D3.044
+
+### H.2 — Logo & Wordmark (8)
+
+[BFL-011] PARTIAL · `claude_design_v11/assets/type_logo.png` exists as design source; runtime logo loaded via `RivalaIcons.coinFab` CustomPainter only · ref shared/identity/rivala_icons.dart
+[BFL-012] PARTIAL · Wordmark "RIVALA" italic-bold present in splash + brand assets but not extracted as reusable widget; football icon position inconsistent · effort S
+[BFL-013] PARTIAL · Logo color variant: full color shipped via `RivalaCoinFab` gold radial; monochrome white + monochrome gold variants not extracted · effort S
+[BFL-014] DONE · Min sizes respected: favicon 32px (web/favicon.svg), app icon 1024px (iOS AppIcon.appiconset), web hero scale via SVG · ref web/favicon.svg + iOS AssetCatalog
+[BFL-015] PARTIAL · Logo clear-space rule documented in BRAND.md but not enforced via guard widget · effort XS
+[BFL-016] DONE · iOS AppIcon master 1024×1024 + auto-generated 180/167/152/120/87/76/40/29/20 in `app/ios/Runner/Assets.xcassets/AppIcon.appiconset` · ref Contents.json
+[BFL-017] DONE · Android adaptive icon (108×108 fg/bg/monochrome) shipped via `flutter_launcher_icons` config in pubspec · ref pubspec.yaml flutter_launcher_icons block
+[BFL-018] DONE · Favicon SVG primary + apple-touch-icon SVG + site.webmanifest (D1.022 `98f8228`) · ref D1.022
+
+### H.3 — Color System Final (10)
+
+[BFL-019] DONE · Primary navy `AppColors.background = Color(0xFF050E12)` locked · ref app_colors.dart
+[BFL-020] DONE · Primary teal `AppColors.primary = Color(0xFF14E7B8)` locked · ref app_colors.dart
+[BFL-021] DONE · Gold brand `AppColors.goldBrand = Color(0xFFF0B547)` locked · ref app_colors.dart
+[BFL-022] DONE · Surface tiers `surface1=#0A1620 / surface2=#101F2B / surface3=#152836` locked · ref app_colors.dart
+[BFL-023] DONE · Danger `AppColors.destructive = Color(0xFFE84F4F)` locked · ref app_colors.dart
+[BFL-024] DONE · Warning `AppColors.warning = Color(0xFFF5A724)` locked · ref app_colors.dart
+[BFL-025] DONE · Success `AppColors.profit = Color(0xFF0DC289)` locked · ref app_colors.dart
+[BFL-026] DONE · Muted `AppColors.mutedForeground = Color(0xFF7A8B98)` locked · ref app_colors.dart
+[BFL-027] DONE · Divider `AppColors.divider = Color(0xFF1A2C3A)` locked · ref app_colors.dart
+[BFL-028] DONE · D1.001 token leak audit (`5c9ac05`) verified 0 hardcoded `Color(0xFF...)` outside `app_colors.dart` · ref D1.001 token sweep
+
+### H.4 — Typography Lock (7)
+
+[BFL-029] DONE · Space Grotesk 700/900 weights bundled (`pubspec.yaml` flutter.fonts block) + `BrandTypography.display` factory · ref pubspec.yaml + brand_typography.dart
+[BFL-030] DONE · Inter 400/500/600 weights bundled + body usage via `BrandTypography.body` factory · ref pubspec.yaml + brand_typography.dart
+[BFL-031] DONE · JetBrainsMono 500/700 weights bundled + `BrandTypography.mono` factory with FontFeature.tabularFigures (PP-028 `f54f180`) · ref PP-028
+[BFL-032] PARTIAL · IBMPlexSansArabic referenced in fontFamilyFallback chain (D1.003 `44b129a`); .ttf NOT bundled in pubspec assets — relies on system Arabic font · ref D1.003
+[BFL-033] DONE · Type scale 12/14/16/18/20/24/28/32/40/48 codified via factory defaults + AppSpacing rhythm · ref brand_typography.dart factory shapes
+[BFL-034] DONE · Letter-spacing display=-0.5 / body=0 / mono=+0.4 set via factory + monoSmall letterSpacing=1 · ref brand_typography.dart constants
+[BFL-035] DONE · Line-height display=1.2 / body=1.4 / mono=1.5 set via factory params · ref brand_typography.dart
+
+---

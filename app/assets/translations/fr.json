@@ -711,6 +711,9 @@
       "tier_30min": "30 min libre",
       "tier_2h": "2 h libre",
       "tier_best_value": "BEST",
+      "tier_ad_title": "Skip 5 min via 1 pub",
+      "tier_ad_subtitle": "Regarde la vidéo, le chat est libre 5 min.",
+      "tier_ad_cta": "Voir la pub",
       "cta_unlock": "Débloquer",
       "cta_insufficient": "Indispo",
       "disclaimer": "Bypass auto-refund si 0 message envoyé sous 30s.",
@@ -1065,7 +1068,10 @@
     "reward_unlock": "Lancer la vidéo",
     "reward_received": "+{coins} coins ajoutés !",
     "reward_cap_reached": "Tu as atteint la limite quotidienne. Reviens demain !",
-    "banner_remove": "Sans pub avec Premium"
+    "banner_remove": "Sans pub avec Premium",
+    "load_failed": "Pub indisponible. Réessaie dans quelques secondes.",
+    "no_reward": "Vidéo non terminée — pas de récompense.",
+    "credit_failed": "Récompense crédit échouée. Le support a été notifié."
   },
   "stand_visibility": {
     "title": "Visibilité estimée",

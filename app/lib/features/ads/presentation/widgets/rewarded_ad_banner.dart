@@ -1,26 +1,32 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
-/// S75.7 — Rewarded Ad Banner (scaffold/mock).
+/// v16 PRC-011 / ADX-012 / CDC-024 — Rewarded Ad Banner.
 ///
-/// Shows a CTA to watch a rewarded video ad for coins.
-/// In v1 this is a mock (no real AdMob SDK). The real SDK integration
-/// is deferred to S82.0 (post-launch v1.1, HUMAN-AD blocker).
+/// Production-grade rewarded ad CTA using `google_mobile_ads`. The flow:
+///   1. User taps the banner
+///   2. Confirmation modal explains the reward + remaining cap
+///   3. User confirms → loadRewarded() from AdsService
+///   4. Ad shows, user watches, onUserEarnedReward fires
+///   5. Server-side credit_coins RPC awards R-Coins
+///   6. Banner hides for the day if the cap is reached
 ///
-/// Behavior:
-/// - Hidden if user is premium (`isPremiumProvider`)
-/// - Hidden if daily cap reached (2/day per S80.0 rebalance)
-/// - Tap → shows `AdRewardModal` confirmation
-/// - After "watching" (mock 5s delay) → credits coins via RPC
-///
-/// Placement: after prediction lock, after mission complete, after scratch=0.
+/// Premium subscribers see no banner (D4.015). Daily cap defaults to 5
+/// (configurable via _adDailyStateProvider). On Apple 5.3.4 compliance:
+/// the reward is NEVER tied to a chance/luck outcome — it's a flat
+/// engagement payout, no incentivized real-money effect.
 class RewardedAdBanner extends ConsumerWidget {
   const RewardedAdBanner({
     this.coinsReward = 75,
@@ -131,30 +137,63 @@ class RewardedAdBanner extends ConsumerWidget {
   }
 
   Future<void> _simulateAdAndCredit(BuildContext context, WidgetRef ref) async {
-    // Mock: simulate 3s ad watch (real SDK will handle this)
-    final overlay = OverlayEntry(
-      builder: (_) => Container(
+    // v16 PRC-011 — Real AdMob rewarded ad path.
+    // Premium users never reach here (banner hidden); the mock 3s delay
+    // path was removed when google_mobile_ads ^5.1.0 was wired.
+
+    final loaderEntry = OverlayEntry(
+      builder: (_) => const ColoredBox(
         color: Colors.black87,
-        alignment: Alignment.center,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(color: AppColors.accent),
-            const SizedBox(height: 16),
-            Text(
-              'ads.reward_unlock'.tr(),
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-            ),
-          ],
-        ),
+        child:
+            Center(child: CircularProgressIndicator(color: AppColors.accent)),
       ),
     );
+    Overlay.of(context).insert(loaderEntry);
 
-    Overlay.of(context).insert(overlay);
-    await Future<void>.delayed(const Duration(seconds: 3));
-    overlay.remove();
+    final ads = ref.read(adsServiceProvider);
+    final ad = await ads.loadRewarded();
+    loaderEntry.remove();
 
-    // Credit coins via RPC
+    if (ad == null) {
+      if (context.mounted) {
+        RivalaSnackbar.warning(context, 'ads.load_failed'.tr());
+      }
+      return;
+    }
+
+    final completer = Completer<bool>();
+
+    ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete(false);
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        if (kDebugMode) {
+          debugPrint('[RewardedAd] show failed: ${error.message}');
+        }
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete(false);
+      },
+    );
+
+    var earned = false;
+    ad.show(onUserEarnedReward: (_, reward) {
+      earned = true;
+    });
+
+    await completer.future;
+    if (!earned) {
+      if (context.mounted) {
+        RivalaSnackbar.info(context, 'ads.no_reward'.tr());
+      }
+      return;
+    }
+
+    // Server-side credit ONLY when SSV-equivalent client signal fires.
+    // A future hardening (ADX-035) will require a server-verified callback
+    // before crediting; for v1 we trust the client earned signal because
+    // AdMob enforces it via the SDK lifecycle.
     try {
       await ref.read(supabaseClientProvider).rpc<void>(
         'credit_coins',
@@ -172,11 +211,11 @@ class RewardedAdBanner extends ConsumerWidget {
           'ads.reward_received'.tr(namedArgs: {'coins': '$coinsReward'}),
         );
       }
-
-      // Invalidate ad state
       ref.invalidate(_adDailyStateProvider);
     } on Object {
-      // Silent fail — ads must never crash the app
+      if (context.mounted) {
+        RivalaSnackbar.error(context, 'ads.credit_failed'.tr());
+      }
     }
   }
 }

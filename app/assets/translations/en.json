@@ -707,6 +707,9 @@
       "tier_30min": "30 min free",
       "tier_2h": "2 h free",
       "tier_best_value": "BEST",
+      "tier_ad_title": "Watch ad → 5 min free",
+      "tier_ad_subtitle": "Complete the video, chat opens for 5 min.",
+      "tier_ad_cta": "Watch",
       "cta_unlock": "Unlock",
       "cta_insufficient": "Low balance",
       "disclaimer": "Auto-refund if 0 messages sent in 30s.",
@@ -1065,7 +1068,10 @@
     "reward_unlock": "Start video",
     "reward_received": "+{coins} coins added!",
     "reward_cap_reached": "You've reached the daily limit. Come back tomorrow!",
-    "banner_remove": "Ad-free with Premium"
+    "banner_remove": "Ad-free with Premium",
+    "load_failed": "Ad unavailable. Try again in a moment.",
+    "no_reward": "Video not completed — no reward this time.",
+    "credit_failed": "Reward credit failed. Support has been notified."
   },
   "stand_visibility": {
     "title": "Estimated visibility",

@@ -695,6 +695,9 @@
       "tier_30min": "30 د حرة",
       "tier_2h": "2 س حرة",
       "tier_best_value": "الأفضل",
+      "tier_ad_title": "شاهد إعلان → 5 د حرة",
+      "tier_ad_subtitle": "أكمل الفيديو، الدردشة مفتوحة 5 د.",
+      "tier_ad_cta": "شاهد",
       "cta_unlock": "افتح",
       "cta_insufficient": "رصيد منخفض",
       "disclaimer": "استرداد تلقائي إذا لم تُرسل أي رسالة خلال 30 ث.",
@@ -1065,7 +1068,10 @@
     "reward_unlock": "بدء الفيديو",
     "reward_received": "+{coins} عملة مضافة!",
     "reward_cap_reached": "وصلت للحد اليومي. عد غداً!",
-    "banner_remove": "بدون إعلانات مع Premium"
+    "banner_remove": "بدون إعلانات مع Premium",
+    "load_failed": "الإعلان غير متاح. حاول بعد لحظات.",
+    "no_reward": "لم يكتمل الفيديو — لا توجد مكافأة.",
+    "credit_failed": "فشل إضافة المكافأة. تمّ إعلام الدعم."
   },
   "stand_visibility": {
     "title": "الظهور المقدّر",

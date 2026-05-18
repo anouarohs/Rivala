@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/router/app_router.dart';
+import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/theme/app_theme.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -49,6 +52,11 @@ Future<void> main() async {
   } on Exception catch (e) {
     debugPrint('⚠️ Supabase init issue: $e — app will retry on first request');
   }
+
+  // v16 ADX-003 / PRC-010 — AdMob SDK bootstrap. Runs after Firebase + Supabase
+  // so ad init never blocks first paint. ATT prompt (ADX-005) is requested
+  // from the app shell once after onboarding, NOT here.
+  unawaited(AdsService.instance.bootstrap());
 
   final prefs = await SharedPreferences.getInstance();
 

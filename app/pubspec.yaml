@@ -60,6 +60,10 @@ dependencies:
   # IAP
   in_app_purchase: ^3.2.0
 
+  # Ads (v16 ADX-001 / PRC-010)
+  google_mobile_ads: ^5.1.0
+  app_tracking_transparency: ^2.0.6
+
   # Deep Links
   app_links: ^6.1.1
 

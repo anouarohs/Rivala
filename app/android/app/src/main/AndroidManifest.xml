@@ -47,6 +47,22 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- v16 ADX-001 / PRC-010 — AdMob app ID.
+             Test ID `ca-app-pub-3940256099942544~3347511713` per Google docs.
+             Replace with production ID before Play Console submission. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+
+        <!-- v16 ADX-001 — Optimize for fewer ad initializations on cold start
+             (recommended by AdMob for Flutter). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_INITIALIZATION"
+            android:value="true" />
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
+            android:value="true" />
     </application>
 
     <queries>

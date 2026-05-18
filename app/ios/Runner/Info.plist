@@ -60,6 +60,37 @@
 	     re-added together with a matching App Privacy declaration in App
 	     Store Connect. See docs/TODO.md. -->
 
+	<!-- Permissions —
+	     v16 ADX-001 / PRC-010 — Adding google_mobile_ads + app_tracking_transparency.
+	     The `NSUserTrackingUsageDescription` string below explains why we
+	     request IDFA tracking; the ATT prompt fires from `MobileAds.instance.initialize()`
+	     guarded path (only after explicit user-visible CTA). The
+	     `GADApplicationIdentifier` key holds the AdMob app ID. Until prod
+	     IDs are issued by Anouar, we use Google's documented universal test
+	     IDs `ca-app-pub-3940256099942544~1458002511` (iOS) and
+	     `ca-app-pub-3940256099942544~3347511713` (Android). Replace before
+	     production submission. See docs/ADMOB_RUNBOOK.md.
+	     The `SKAdNetworkItems` array seeds the iOS 14.5+ attribution networks
+	     used by AdMob mediation (subset; AdMob will detect and use additional
+	     ones at runtime). -->
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Rivala uses your device identifier to show relevant ads and reward you with virtual coins. Tracking is optional — declining keeps the app fully functional.</string>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict>
+		<dict><key>SKAdNetworkIdentifier</key><string>4fzdc2evr5.skadnetwork</string></dict>
+		<dict><key>SKAdNetworkIdentifier</key><string>2fnua5tdw4.skadnetwork</string></dict>
+		<dict><key>SKAdNetworkIdentifier</key><string>ydx93a7ass.skadnetwork</string></dict>
+		<dict><key>SKAdNetworkIdentifier</key><string>p78axxw29g.skadnetwork</string></dict>
+		<dict><key>SKAdNetworkIdentifier</key><string>v72qych5uu.skadnetwork</string></dict>
+		<dict><key>SKAdNetworkIdentifier</key><string>ludvb6z3bs.skadnetwork</string></dict>
+		<dict><key>SKAdNetworkIdentifier</key><string>cp8zw746q7.skadnetwork</string></dict>
+		<dict><key>SKAdNetworkIdentifier</key><string>3sh42y64q3.skadnetwork</string></dict>
+		<dict><key>SKAdNetworkIdentifier</key><string>c6k4g5qg8m.skadnetwork</string></dict>
+	</array>
+
 	<!-- App Links / Deep Links -->
 	<key>FlutterDeepLinkingEnabled</key>
 	<true/>

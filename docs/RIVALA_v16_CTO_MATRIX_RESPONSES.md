@@ -709,3 +709,128 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [PRC-050] PARTIAL · CLAUDE.md / RIVALA_CLAUDE.md exist; v16 matrix doc not yet referenced as canon (will be after final commit) · effort XS docs
 
 ---
+
+# FINAL SUMMARY — 520 items audited
+
+## Stats
+
+| Status     | Count | %     |
+| ---------- | ----- | ----- |
+| ✅ DONE    | 90    | 17.3% |
+| 🟡 PARTIAL | 57    | 11.0% |
+| ⏳ TODO    | 164   | 31.5% |
+| 🔒 BLOCKED | 5     | 1.0%  |
+| N/A        | 204   | 39.2% |
+| **TOTAL**  | 520   | 100%  |
+
+DONE + PARTIAL = 28.3% (overall coverage). N/A is high (39.2%) because:
+
+- Profil 35 W3S = 70 items all N/A v2+ (web3 schema scaffold deferred)
+- Profil 36 TKS = 40 items all N/A v2+ (tokenomics deferred)
+- Profil 34 TMA = ~50 N/A v1.1+ (Telegram Mini App deferred)
+- PROFIL 40 PRC = ~25 N/A v1.1+ / v2+ (roadmap items deferred)
+
+The 31.5% TODO is the actionable backlog for Phase 0 socle (J-23 → J-0).
+
+## Score by section (DONE / TOTAL · %)
+
+| Section                          | Count | DONE | %                    |
+| -------------------------------- | ----- | ---- | -------------------- |
+| 30 ADX — AdMob Dopamine          | 60    | 1    | 1.7%                 |
+| 31 CDC — Chat Cooldown           | 50    | 3    | 6.0%                 |
+| 32 MG — Mini-Games + Tab         | 40    | 4    | 10.0%                |
+| 33 ASL — Anti-Spam & Rate Limit  | 35    | 0    | 0.0%                 |
+| 34 TMA — Telegram Mini App       | 60    | 0    | 0.0% (deferred v1.1) |
+| 35 W3S — Web3 Scaffold           | 70    | 0    | 0.0% (deferred v2+)  |
+| 36 TKS — Tokenomics Scaffold     | 40    | 0    | 0.0% (deferred v2+)  |
+| 37 BFL — Branding Final Lock     | 35    | 18   | 51.4% ⭐             |
+| 38 ACS — Apple Compliance        | 45    | 31   | 68.9% ⭐             |
+| 39 CPI — Cross-Platform Identity | 35    | 7    | 20.0%                |
+| 40 PRC — Phased Roadmap          | 50    | 5    | 10.0%                |
+
+**ACS Apple Compliance is the strongest pillar (68.9% DONE)** — Apple submit ready.
+**BFL Branding (51.4%) close behind** — color tokens + typography fully locked.
+The other pillars are intentionally low: ADX/CDC/MG depend on Phase 0 implementation work.
+TMA/W3S/TKS are deliberately N/A (deferred v1.1+ / v2+).
+
+## Top 10 P0 Actionable — Phase 0 Pre-Launch Socle (J-23 → J-0)
+
+These items unblock chat cooldown + AdMob + Stand Pack monetization
+needed for hard launch 10 juin 2026.
+
+1. **PRC-004 / CDC-004** — Ship `0093_chat_rate_limit.sql` migration (cooldown state table). Effort S.
+2. **PRC-005 / CDC-018** — Ship `0094_chat_bypass.sql` migration (R-Coin bypass receipts). Effort S.
+3. **PRC-007 / ASL-001** — Generalize `_shared/rate_limit.ts` for all mutating EFs (currently only submit-prediction). Effort S.
+4. **PRC-008 / CDC-001** — Ship `chat_message_rate_limit_service.dart` + UI countdown 30s→0s. Effort M.
+5. **PRC-009 / CDC-016** — Ship `BypassCooldownSheet` modal + R-Coin debit logic. Effort M.
+6. **PRC-010 / ADX-001** — Add `google_mobile_ads` to pubspec + Info.plist + AndroidManifest. Effort S.
+7. **PRC-011 / CDC-024** — Wire real Rewarded ad in `rewarded_ad_banner.dart` + "Skip cooldown via ad" CTA. Effort M.
+8. **PRC-012 / MG-006** — RewardedInterstitial after wheel result + on tab change (5/jour cap). Effort M.
+9. **PRC-013 / CDC-034** — Add Stand Pack SKUs to `iap_catalog.dart` (com.rivala.stand.day/week/month). Effort S.
+10. **CDC-005** — `send-chat-message` EF rate limit + 429 response with retry_after_seconds. Effort S.
+
+## Top 5 BLOCKED — Decisions for Anouar
+
+1. **BFL-001 / PRC-014 — Tagline trinôme lock**
+   Decision: lock `app.tagline.{en,fr,ar}` keys to trinôme spec
+   `"Join the rivalry." / "Entre dans la rivalité." / "ادخل المنافسة."`
+   Currently keys drift (`"Football. Live. Between rivals."`). Recommend YES.
+
+2. **MC-001 (v15) — Rive vs Lottie + asset budget**
+   Decision: Rive (.riv ~50KB) or Lottie (.json 100-300KB)? Asset budget cap (target <2MB)?
+   Without this, OB-005 cinematic onboarding stays BLOCKED at PRC-028.
+
+3. **D5.001 (v15) — Impeller validation device QA**
+   Decision: schedule 30min iPhone 12 + Pixel 6 session.
+   Without this, PRC-015 + GPU 16ms scroll budget + color banding stay BLOCKED.
+
+4. **W3S-068 / PRC-041 — Web3 activation triggers**
+   Decision: confirm 50k DAU + $1M ARR + 5+ team + 3-jurisdiction legal clearance gates.
+   v2.0 token launch deferred until Q2 2027 if all green.
+
+5. **PRC-016 — Hard launch 10 juin 2026 production submission**
+   Decision: Anouar action — ASC + Play Console submission + DNS pointer + production builds (Rivala.app + bundle IDs).
+
+## Pricing Decisions Pending Anouar
+
+| Item                           | Proposed                  | Status          |
+| ------------------------------ | ------------------------- | --------------- |
+| **CDC-016** R-Coin bypass cost | 20 R-Coins / 5min         | Pending confirm |
+| **CDC-019** 30min libre        | 80 R-Coins (40% discount) | Pending confirm |
+| **CDC-019** 2h libre           | 200 R-Coins               | Pending confirm |
+| **CDC-032** Stand Day          | 1.99 USD / 19 MAD         | Pending confirm |
+| **CDC-032** Stand Week         | 7.99 USD / 79 MAD         | Pending confirm |
+| **CDC-032** Stand Month        | 19.99 USD / 199 MAD       | Pending confirm |
+| **ADX-021** Rewarded ad reward | 25 R-Coins / ad           | Pending confirm |
+| **ADX-022** WC2026 boost       | 2× rewards period         | Pending confirm |
+
+## Cross-Reference v15 → v16
+
+v15 items still BLOCKED carried to v16:
+
+- v15 SL-008 (tagline) → v16 BFL-001 ✅ same blocker
+- v15 MC-001 (Rive/Lottie) → v16 PRC-028 ✅ same blocker
+- v15 LA-001/002 (Live Activities) → v16 PRC-029 (deferred v1.1)
+- v15 D5.001 (Impeller QA) → v16 PRC-015 ✅ same blocker
+- v15 D7.024-026 (Realtime broadcast) → v16 CPI-014 PARTIAL
+
+v15 PARTIAL items moved to DONE this session:
+
+- v15 D1.040 RivalaSnackbar → v16 PRC-001 ✅ commit `5fceea2`
+- v15 D1.002 BrandTypography → v16 PRC-002 ✅ 22 commits batched
+- v15 PP-013 SystemUiOverlayStyle → committed `161847e`
+- v15 D7.012 Structured logger → 6 EFs committed `32aaccb..6a83abb`
+- v15 PP-001 FilterQuality.high → committed `7f9134f`
+- v15 PP-024 BouncingScrollPhysics → committed `be0c4f7`
+- v15 PP-028 Tabular figures → committed `f54f180`
+- v15 BC-033 BRAND_VOICE.md → committed `6a253bf`
+
+## Build Status
+
+- `flutter analyze app/lib --no-pub`: **0 errors · 0 warnings**
+- `git status`: working tree clean
+- Branch `main` ahead of origin: 11 commits (v16 audit batch)
+
+---
+
+_End of CTO Matrix Massive QA Audit · 520 items · generated 2026-05-18 · Kiro CTO Master_

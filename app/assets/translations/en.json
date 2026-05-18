@@ -694,6 +694,13 @@
     "menu_delete": "Delete",
     "menu_report": "Report",
     "menu_block": "Block user",
+    "cooldown": {
+      "wait": "You can chat in {seconds}s",
+      "skip_cta": "Skip"
+    },
+    "bypass": {
+      "active": "🔓 Free {time}"
+    },
     "menu_pin": "Pin",
     "blocked_success": "User blocked.",
     "action_failed": "Action failed. Please try again.",

@@ -682,6 +682,13 @@
     "menu_delete": "حذف",
     "menu_report": "إبلاغ",
     "menu_block": "حظر المستخدم",
+    "cooldown": {
+      "wait": "يمكنك الكتابة بعد {seconds} ث",
+      "skip_cta": "تخطّ"
+    },
+    "bypass": {
+      "active": "🔓 وصول حر {time}"
+    },
     "menu_pin": "تثبيت",
     "blocked_success": "تم حظر المستخدم.",
     "action_failed": "تعذّر تنفيذ الإجراء. حاول مرة أخرى.",

@@ -698,6 +698,13 @@
     "menu_delete": "Supprimer",
     "menu_report": "Signaler",
     "menu_block": "Bloquer l'utilisateur",
+    "cooldown": {
+      "wait": "Tu peux écrire dans {seconds}s",
+      "skip_cta": "Skip"
+    },
+    "bypass": {
+      "active": "🔓 Libre {time}"
+    },
     "menu_pin": "Épingler",
     "blocked_success": "Utilisateur bloqué.",
     "action_failed": "Action impossible. Réessayez.",

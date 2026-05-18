@@ -589,3 +589,54 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [ACS-045] PARTIAL · Pre-submit checklist exists (`docs/PRE_LAUNCH_QA.md`) but full 45-item ACS run-through not yet signed off · ref docs/PRE_LAUNCH_QA.md
 
 ---
+
+## PART J — PROFIL 39: Cross-Platform Identity Architect (35)
+
+### J.1 — Identity Model (10)
+
+[CPI-001] DONE · Single `auth.users` Supabase record per real user (UUID PK); profiles table FK to auth.users(id) · ref Supabase auth schema + 0001_initial.sql profiles table
+[CPI-002] TODO · No `identity_links` table for multi-provider linking; `auth.users` stores single primary identity provider only · effort M
+[CPI-003] TODO · No identity merge logic (Apple → Google linking); each signup creates separate Supabase user · effort M, depends CPI-002
+[CPI-004] TODO · No identity unlink UI in Settings · effort S, depends CPI-002
+[CPI-005] TODO · No primary identity rule (1 primary required) · effort S, depends CPI-002
+[CPI-006] PARTIAL · Email confirmation via Supabase magic link/OTP; phone confirmation NOT shipped (Twilio Verify deferred to ASL-023) · ref auth_repository.dart
+[CPI-007] TODO · No KYC fallback recovery flow for lost identity · effort L, deferred v2 (ASL-026 KYC scope)
+[CPI-008] TODO · No anti-fraud "1 Apple ID = max 5 accounts" detection · effort M
+[CPI-009] PARTIAL · Email/phone PII stored hashed in some queries via Supabase; UI displays masked email at profile level (`a***@gmail.com` pattern) — not enforced everywhere · effort S
+[CPI-010] PARTIAL · `audit_logs` table exists (0080) for sensitive actions (delete/export/eula); identity link/unlink events not tracked yet · ref D8 P1 audit_logs + CPI-002 dependency
+
+### J.2 — Sync Across Surfaces (10)
+
+[CPI-011] DONE · R-Coin balance synced via `coinBalanceProvider` watching `coin_balance` Supabase Realtime stream · ref coin_balance_provider.dart
+[CPI-012] PARTIAL · Settings synced server-side via `profiles` columns (locale, audio_enabled, notifications); some settings still SharedPreferences-only (theme override) · ref settings_screen.dart
+[CPI-013] DONE · Picks synced via `predictions` Realtime broadcast; mobile/web see same state · ref predictions_repository.dart
+[CPI-014] PARTIAL · Chat sync via Supabase Realtime channel `room:<room_id>`; mobile + web parity OK; TMA not yet shipped (depends TMA-014) · ref chat_repository.dart
+[CPI-015] TODO · No notification dedup logic (most-recent-active surface routing); current sends to all FCM tokens · effort M
+[CPI-016] PARTIAL · Conflict resolution: predictions table has `UNIQUE(user_id, match_id, pick_type)` constraint → first-write wins, second rejected with 409 · ref submit-prediction EF + 0001_initial.sql
+[CPI-017] DONE · Multiple sessions allowed simultaneously: Supabase auth supports multi-device sessions by default · ref Supabase auth doc
+[CPI-018] TODO · No Active Sessions list UI in Settings with revoke option · effort M
+[CPI-019] TODO · No force-logout-all-other-sessions on password/email change · effort S
+[CPI-020] TODO · No 30-day inactivity auto-logout policy · effort S
+
+### J.3 — Provider Specifics (8)
+
+[CPI-021] DONE · Sign In with Apple wired (iOS only): `SignInWithApple.getAppleIDCredential` + `signInWithApple` repo method with sha256 nonce hash · ref auth_notifier.dart:81 + auth_repository.dart:45
+[CPI-022] DONE · Google Sign In wired via Supabase `signInWithOAuth(OAuthProvider.google)` (Android + web) · ref auth_repository.dart:32
+[CPI-023] DONE · Email + magic link via Supabase auth + 6-digit OTP fallback (otp_verify_screen.dart) · ref auth_repository.dart + otp_verify_screen.dart
+[CPI-024] N/A · Telegram auth not shipped v1 (depends TMA-013 EF `tma-auth`); deferred to v1.1 TMA scope · ref TMA-013
+[CPI-025] N/A · Wallet auth deferred to v2 web3 activation (depends W3S-018/021/070) · ref W3S-018
+[CPI-026] PARTIAL · Provider availability matrix matches Apple 4.8 (Apple Sign In present alongside Google on iOS); not formally documented as table · effort XS docs
+[CPI-027] PARTIAL · Provider error handling: `SignInWithAppleAuthorizationException` caught + clean error state in auth_notifier; Google errors generic · ref auth_notifier.dart:96
+[CPI-028] TODO · No cross-provider claim conflict prompt ("merge accounts?" if same email across Apple + Google) · effort M, depends CPI-002/003
+
+### J.4 — Migration & Onboarding (7)
+
+[CPI-029] DONE · First signup choice screen `login_screen.dart` shows Apple + Google + Email options without preference order · ref login_screen.dart:200+
+[CPI-030] TODO · No device-id "welcome back, restore?" prompt · effort S
+[CPI-031] TODO · No QR-code cross-device login flow (mobile → web instant login) · effort M
+[CPI-032] TODO · No web QR for mobile login · effort M
+[CPI-033] TODO · No mobile QR for web login · effort M
+[CPI-034] DONE · Referral preserved across surfaces via localStorage + onboarding auto-fill (D9.021 `1d4f398`) · ref D9.021
+[CPI-035] TODO · No Settings → Identity dashboard listing linked providers + add/remove · effort M, depends CPI-002
+
+---

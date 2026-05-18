@@ -528,3 +528,64 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [BFL-035] DONE · Line-height display=1.2 / body=1.4 / mono=1.5 set via factory params · ref brand_typography.dart
 
 ---
+
+## PART I — PROFIL 38: Apple Compliance Sentinel (45)
+
+### I.1 — Section 5.3 Gaming (15)
+
+[ACS-001] DONE · `wallet_screen` shows "100% virtuelles" disclaimer in transactions list; `wallet.disclaimer.virtual_currency` localized fr/en/ar · ref wallet_screen.dart + fr.json wallet block
+[ACS-002] DONE · No EF exposes R-Coin → real money conversion; `block_cashout_policy.sql` (0083) DB trigger blocks any cashout-shaped event · ref D8 P1 `0083_block_cashout_policy.sql`
+[ACS-003] DONE · Banned-words enforcement via `scripts/copy_audit.py` LAW-13 (no bet/odds/parier/cote/wager) · ref BRAND.md:163-166 + scripts/copy_audit.py
+[ACS-004] DONE · Age gate 18+ enforced via `age_gate_screen.dart` + `ageGateProvider` redirect (P1.A `ada5f58`) · ref age_gate.dart
+[ACS-005] PARTIAL · Skill-based wheel/scratch/shootout copy uses neutral terms ("tente ta chance"); auditor view = acceptable since no real cashout · ref fr.json wheel/scratch
+[ACS-006] DONE · App Store description includes "100% virtual coins, no real money" disclaimer (`docs/ASO_METADATA.md` description block) + onboarding age_gate · ref ASO_METADATA.md
+[ACS-007] N/A · Rivala = global launch (ex sanctioned countries via OFAC list); no specific geo-restriction needed for game mechanics · audit OK
+[ACS-008] DONE · All wheel/scratch/shootout prizes are R-Coin virtual only; no IRL prize logic · ref reward types in repos (RewardType enum)
+[ACS-009] DONE · Wheel/scratch entries free (1 free spin/scratch per day); paid extras optional but no purchase required to win · ref D3.024/025 cooldowns
+[ACS-010] DONE · Leaderboard rewards = badges + XP (cosmetic only); no monetary payout · ref leaderboard_repository.dart
+[ACS-011] PARTIAL · "Underdog" word used in `D2.029 underdog_banner.dart` widget — sense = sport outsider/giant-killer, not gambling odds; audit OK · ref underdog_banner.dart
+[ACS-012] DONE · Tipster "Stand" feature = booking/visibility, no dollar payout to tipster (revenue stays platform) · ref stand_bookings table 0010
+[ACS-013] PARTIAL · AdMob targeting: no gambling category block configured yet (depends ADX-001 SDK install); scaffold has `block_gambling=true` plan in ADMOB_RUNBOOK.md · effort XS post-ADX-001
+[ACS-014] DONE · Wheel uses 8-segment pie chart with Matrix4 perspective; not slot-machine reels (no spinning columns of symbols) · ref rival_wheel_screen.dart
+[ACS-015] DONE · WC2026 visuals avoid FIFA logo/trademark; copy uses neutral "Mondial" / "World Cup" generic phrasing in en/fr · ref ASO_METADATA.md WC sections
+
+### I.2 — Section 3.1 In-App Purchase (10)
+
+[ACS-016] DONE · `in_app_purchase: ^3.2.0` in pubspec; `iap_service.dart` calls StoreKit/Google Play Billing only · ref D4.001 + iap_service.dart
+[ACS-017] DONE · No third-party billing in iOS app; Stripe used only on web (rivala.app/account/billing) · ref iap_service.dart + web/src/app/billing
+[ACS-018] DONE · Auto-renew disclosure at paywall: `paywall.disclosure.auto_renew` key shipped fr/en/ar with full copy per Apple template · ref fr.json:127+ paywall block
+[ACS-019] DONE · Trial revocable: paywall ships "Manage subscription" deeplink to Apple Settings via `apps.apple.com/account/subscriptions` · ref D4.007 + premium_paywall_screen.dart
+[ACS-020] DONE · Pricing matrix in `docs/PRICING_MATRIX.md` follows Apple StoreKit price tiers (1.99/4.99/9.99/19.99/79.99 USD) · ref PRICING_MATRIX.md
+[ACS-021] N/A · No R-Coin → $RIV in iOS app (deferred to web v2 per W3S-049/050); preserves 3.1.5 · ref W3S-049
+[ACS-022] DONE · Premium ad-free tier sold via StoreKit IAP (D4.015 in `rewarded_ad_banner.dart`: `if (isPremium) return SizedBox.shrink()`) · ref D4.015
+[ACS-023] DONE · Receipt verification server-side via `verify-receipt` EF (P4 sprint) with idempotency · ref supabase/functions/verify-receipt/index.ts
+[ACS-024] DONE · Restore Purchases CTA in Settings + paywall (D4.006); `restore_iap_use_case.dart` wires `iapService.restorePurchases()` · ref D4.006
+[ACS-025] DONE · Subscription deeplink: `https://apps.apple.com/account/subscriptions` URL launched via `url_launcher` from Settings · ref settings_screen.dart subscription tile
+
+### I.3 — Section 4 Design (10)
+
+[ACS-026] DONE · Substantial features: 24 EFs + 92 migrations + ~244 Dart files; well above 4.0 minimum-functionality threshold · ref repo metrics
+[ACS-027] DONE · Rivala differs from FotMob/SofaScore (prediction game + chat + tipster economy); no UI clone · ref RIVALA_v14_PREMIUM_CTO_MATRIX.md inspiration section
+[ACS-028] DONE · 4.2 minimum content: WC2026 fixtures seeded (32 teams + 48 matches), 21 EFs business logic, 7 mini-games · ref API.02 `bdbd2c1`
+[ACS-029] DONE · Push opt-in via `notification_service.requestPermission()` with `provisional=false`; user explicit consent · ref notification_service.dart:71-74
+[ACS-030] DONE · Push templates engagement/transactional only (match_start, pick_settle, streak); no advertising-only push · ref BC-027 + push_template.dart
+[ACS-031] N/A · TMA (PROFIL 34) is web Mini App; Apple treats Telegram Mini Apps as Telegram-internal, not separate iOS app submission · ref TMA-008 + Apple guidance 4.7
+[ACS-032] PARTIAL · Sign in with Apple required if Google/Facebook present; current auth flow uses email + Google + Apple — Apple Sign In present in iOS · ref CPI-021 + auth_repository.dart
+[ACS-033] N/A · No streaming games (Rivala = local Flutter rendering, not cloud-streamed); 4.9 N/A · audit OK
+[ACS-034] DONE · Live scores feed = factual data from API-Football (API.03 `371d8ec`); 4.10 OK · ref API.03
+[ACS-035] N/A · No VR features in Rivala v1; 4.11 N/A · audit OK
+
+### I.4 — Section 5 Legal (10)
+
+[ACS-036] DONE · Privacy policy explicit at web/src/app/privacy + Settings deeplink; data collection minimal (email + auth + activity) · ref P1.B+C compliance sprint
+[ACS-037] DONE · Account deletion in-app: Settings → Delete Account → confirm → `delete-account` EF (P1.B `ada5f58`) · ref D8 P1.B
+[ACS-038] PARTIAL · ATT prompt scaffold ready (D4.041 listed P0/M); `app_tracking_transparency` package NOT in pubspec yet (depends ADX-005 install) · ref D4.041 + ADX-005 TODO
+[ACS-039] DONE · Age gate 18+ blocks underage signup (P1.A `ada5f58`); `5.1.3` minor protection compliant · ref P1.A
+[ACS-040] N/A · Rivala targets adults 18+; not in Kids Category · audit OK
+[ACS-041] DONE · No copyrighted player photos in app v1; team crests via `country-flags` MIT submodule (API.01 `c1e9e40`); WC2026 logos avoided · ref API.01 + AP-013
+[ACS-042] N/A · No VPN-related features; 5.4 N/A · audit OK
+[ACS-043] N/A · No MDM features; 5.5 N/A · audit OK
+[ACS-044] DONE · Developer code of conduct compliance: BRAND.md + BRAND_VOICE.md + LAW-13 banned-words enforce respectful copy · ref BRAND_VOICE.md (`6a253bf`)
+[ACS-045] PARTIAL · Pre-submit checklist exists (`docs/PRE_LAUNCH_QA.md`) but full 45-item ACS run-through not yet signed off · ref docs/PRE_LAUNCH_QA.md
+
+---

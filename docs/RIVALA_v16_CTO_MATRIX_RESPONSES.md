@@ -86,3 +86,69 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [ADX-060] TODO · No Apple Review submission explanation for ads compliance · effort XS (docs)
 
 ---
+
+## PART B — PROFIL 31: Chat Cooldown Economy Designer (50)
+
+### B.1 — Cooldown System Base (15)
+
+[CDC-001] TODO · No `chat_message_rate_limit_service.dart` exists; no sliding window logic · effort M
+[CDC-002] TODO · No cooldown tier system (L0/L1/L2/Premium/Stand); all users same rate · effort M
+[CDC-003] TODO · No server-side cooldown enforcement via RLS/trigger on chat_messages; current insert is unthrottled · effort M
+[CDC-004] TODO · No migration `0093_chat_rate_limit.sql`; table `chat_rate_limit_state` absent · effort S
+[CDC-005] TODO · No cooldown validation in `send-chat-message` EF (if exists) or chat insert path · effort M
+[CDC-006] TODO · No client-side countdown UI ("Tu peux écrire dans Xs") on input bar · effort S
+[CDC-007] TODO · No greyed input bar + spinner during cooldown · effort S
+[CDC-008] TODO · No per-room cooldown separation; no (user_id, room_id) scoping · effort S
+[CDC-009] TODO · No auto slow-mode when room > 200 msgs/min · effort M
+[CDC-010] TODO · No slow-mode banner UI · effort XS
+[CDC-011] TODO · No first-message-free exemption for new users · effort XS
+[CDC-012] TODO · No duplicate detection (3 identical msgs in 5min) · effort S
+[CDC-013] TODO · No caps-lock detection (>70% uppercase) · effort XS
+[CDC-014] TODO · No URL spam detection (3+ URLs in 1h) · effort S
+[CDC-015] TODO · No emoji-only message rate limit (5/min) · effort XS
+
+### B.2 — R-Coin Bypass Mechanics (15)
+
+[CDC-016] TODO · No R-Coin bypass cooldown mechanic (20 R-Coins / 5min) · effort M
+[CDC-017] TODO · No bypass modal UI ("Skip cooldown · 20 R-Coins · 5min libre") · effort S
+[CDC-018] TODO · No migration `0094_chat_bypass.sql`; table `chat_cooldown_bypasses` absent · effort S
+[CDC-019] TODO · No bypass duration/pricing tiers (5min/30min/2h/24h) · effort S
+[CDC-020] TODO · No hard-cap anti-bot (100 msgs/min even with bypass) · effort XS
+[CDC-021] TODO · No bypass stacking (extend cumulative) · effort XS
+[CDC-022] TODO · No bypass analytics event `cooldown_bypass_purchased` · effort XS
+[CDC-023] TODO · No bypass gift mechanic (user A → user B) · effort M
+[CDC-024] TODO · No bypass via rewarded ad alternative · effort S, depends ADX-001
+[CDC-025] TODO · No bypass refund (<30s + 0 msgs → 90% refund) · effort S
+[CDC-026] TODO · No premium subscriber bypass discount (50%) · effort XS
+[CDC-027] TODO · No match boost (50% off during favorite team LIVE) · effort S
+[CDC-028] TODO · No WC2026 derby boost (70% off during Maroc-X) · effort S
+[CDC-029] TODO · No daily first bypass free (1×/jour) · effort XS
+[CDC-030] TODO · No bypass active floating chip UI ("🔓 Libre 4:32") · effort S
+
+### B.3 — Stand Pack (Unlimited Tier) (10)
+
+[CDC-031] PARTIAL · "Stand" concept exists in tipster_profiles/stand_bookings schema; not wired as chat unlimited tier · ref supabase/migrations/0010_stands.sql
+[CDC-032] TODO · No Stand Pack pricing tiers (Day/Week/Month) as IAP SKUs · effort M
+[CDC-033] TODO · No StoreKit/Google Play Billing wiring for Stand Pack · effort M
+[CDC-034] TODO · No SKU entries in `iap_catalog.dart` for stand.day/week/month · effort S
+[CDC-035] TODO · No crown icon next to username in chat for Stand users · effort S
+[CDC-036] TODO · No badge_stand_first_time achievement trigger · effort XS
+[CDC-037] TODO · No VIP rooms gated by Stand access · effort M
+[CDC-038] TODO · No Stand user message highlight (teal subtle bg) · effort S
+[CDC-039] TODO · No Stand offer placement on cooldown wall · effort S
+[CDC-040] TODO · No Stand → premium conversion tracking · effort S
+
+### B.4 — Moderation & Quality Gate (10)
+
+[CDC-041] PARTIAL · `moderate-message` EF exists with Mistral AI moderation; no OpenAI Moderation API free tier · ref supabase/functions/moderate-message/index.ts
+[CDC-042] PARTIAL · Toxic feedback exists via moderation rejection; copy humanized in EF · ref moderate-message
+[CDC-043] PARTIAL · Ban escalation exists (hard_ban + shadow_ban in moderate-message); 3-strike → 24h not formalized · ref moderate-message
+[CDC-044] PARTIAL · Word filter exists in moderate-message (Mistral-based); no curated 200-word MENA list · effort S
+[CDC-045] PARTIAL · Context-aware moderation via Mistral AI (not simple keyword match) · ref moderate-message
+[CDC-046] TODO · No anti-flood (5 msgs in 10s → silent mute 5min) server-side · effort S
+[CDC-047] DONE · Report flow exists: tap-hold → "Signaler" → moderator queue via `reportMessage` + `submit_user_report_v1` RPC · ref chat_room_screen.dart + report_sheet.dart
+[CDC-048] PARTIAL · Mod tools exist (mute_user, dismiss actions in admin_dashboard); no 1h timeout granularity · ref admin_dashboard_screen.dart
+[CDC-049] DONE · Mod audit log via `moderation_reports` table + `audit_logs` table · ref 0080_audit_logs.sql + 0012_notifications_moderation.sql
+[CDC-050] TODO · No GIN index on chat_messages.content for full-text search · effort S
+
+---

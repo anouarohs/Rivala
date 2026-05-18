@@ -208,3 +208,272 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [MG-040] TODO · No premium upsell modal after 3 consecutive ad dismissals · effort S
 
 ---
+
+## PART D — PROFIL 33: Anti-Spam & Rate Limit (35)
+
+### D.1 — Rate Limiting Infrastructure (10)
+
+[ASL-001] TODO · No `supabase/functions/_shared/rate_limit.ts` shared module; rate limit logic is inline in submit-prediction only · effort S
+[ASL-002] PARTIAL · Rate limit exists for predictions only (20/h window in submit-prediction/index.ts:57-58); no generic rate limit middleware · ref supabase/functions/submit-prediction/index.ts:57
+[ASL-003] TODO · No per-endpoint rate limit config table; only `prediction_rate_limits` table exists · effort S
+[ASL-004] TODO · No sliding window algorithm shared across EFs; submit-prediction uses simple counter reset · effort M
+[ASL-005] TODO · No Redis/KV store for rate limiting; uses Supabase table (higher latency) · effort M (infra)
+[ASL-006] TODO · No IP-based rate limiting; only user_id scoped · effort S
+[ASL-007] TODO · No exponential backoff on repeated violations · effort S
+[ASL-008] PARTIAL · 429 response with `retry_after: 3600` returned on prediction rate limit; no Retry-After header standard · ref submit-prediction/index.ts:146
+[ASL-009] TODO · No rate limit dashboard/monitoring; no alert on sustained 429 spike · effort M
+[ASL-010] TODO · No rate limit bypass for admin/service_role calls · effort XS
+
+### D.2 — Device Fingerprint & Bot Detection (10)
+
+[ASL-011] TODO · No device fingerprint collection (FingerprintJS/DeviceInfo) · effort M
+[ASL-012] TODO · No honeypot fields in forms (registration, chat) · effort XS
+[ASL-013] TODO · No behavioral analysis (typing speed, tap patterns) · effort L
+[ASL-014] TODO · No CAPTCHA integration (hCaptcha/reCAPTCHA) on suspicious activity · effort M
+[ASL-015] TODO · No bot score computation per session · effort L
+[ASL-016] TODO · No headless browser detection for web · effort S
+[ASL-017] TODO · No emulator/rooted device detection on mobile · effort S
+[ASL-018] TODO · No Sentry/PostHog flag for suspicious sessions · effort S
+[ASL-019] TODO · No automated account creation throttle (1 account/device/24h) · effort M
+[ASL-020] TODO · No device_id persistence across reinstalls (Keychain/Keystore) · effort S
+
+### D.3 — Account Verification Tiers (5)
+
+[ASL-021] TODO · No verification tier system (unverified/email/phone/ID); all users same trust level · effort M
+[ASL-022] TODO · No progressive trust unlocks (chat after email verify, predictions after 24h) · effort M
+[ASL-023] TODO · No phone verification via OTP (only email OTP exists) · effort M
+[ASL-024] TODO · No KYC/ID verification tier for high-value actions · effort L (v2+)
+[ASL-025] TODO · No trust_score column on profiles table · effort S
+
+### D.4 — Content Moderation Pipeline (10)
+
+[ASL-026] DONE · Mistral Moderation API integrated in moderate-message EF (FR/AR/EN aware) · ref supabase/functions/moderate-message/index.ts:119
+[ASL-027] DONE · Banned keywords loaded from feature_flags table; hard ban on match → 30-day ban · ref moderate-message/index.ts:81-116
+[ASL-028] DONE · Shadow ban on hate/harassment categories via Mistral result · ref moderate-message/index.ts:174-182
+[ASL-029] PARTIAL · Moderation is text-only (Mistral); no image/media moderation (SightEngine absent) · effort M
+[ASL-030] TODO · No OpenAI Moderation API as fallback/secondary check · effort S
+[ASL-031] DONE · Audit logs table exists for moderation actions (audit_logs + mute_history) · ref 0080_audit_logs.sql + moderate-message
+[ASL-032] DONE · Report system shipped: report_sheet.dart → submit_user_report_v1 RPC → moderation_reports table · ref report_sheet.dart + 0012_notifications_moderation.sql
+[ASL-033] PARTIAL · Admin dashboard has mute/dismiss actions; no granular timeout (1h/6h/24h/permanent picker) · ref admin_dashboard_screen.dart
+[ASL-034] TODO · No automated escalation workflow (3 flags in 24h → auto-review queue) · effort M
+[ASL-035] TODO · No content hash deduplication (same image/text spam across rooms) · effort M
+
+---
+
+## PART E — PROFIL 34: Telegram Mini App Architect (60)
+
+### E.1 — TMA SDK & Scaffold (15)
+
+[TMA-001] N/A · No @telegram-apps/sdk in web/package.json; TMA is v1.1 scope per roadmap · deferred v1.1
+[TMA-002] N/A · No TMA entry point (web/src/app/tma/ or separate folder) · deferred v1.1
+[TMA-003] N/A · No Telegram Bot configuration (BotFather token, webhook) · deferred v1.1
+[TMA-004] N/A · No TWA manifest or tma.json config · deferred v1.1
+[TMA-005] N/A · No Telegram WebApp.initData validation server-side · deferred v1.1
+[TMA-006] N/A · No Telegram theme adaptation (dark/light from TMA context) · deferred v1.1
+[TMA-007] N/A · No BackButton/MainButton Telegram SDK integration · deferred v1.1
+[TMA-008] N/A · No Telegram haptic feedback bridge · deferred v1.1
+[TMA-009] N/A · No viewport expansion (expand() call) · deferred v1.1
+[TMA-010] N/A · No Telegram cloud storage for user prefs · deferred v1.1
+[TMA-011] N/A · No TMA-specific routing (hash-based for Telegram) · deferred v1.1
+[TMA-012] N/A · No Telegram user linking to Supabase auth.users · deferred v1.1
+[TMA-013] N/A · No TMA launch tracking analytics · deferred v1.1
+[TMA-014] N/A · No Telegram-specific onboarding flow · deferred v1.1
+[TMA-015] N/A · No TMA version check / minimum version gate · deferred v1.1
+
+### E.2 — TON Connect & Payments (15)
+
+[TMA-016] N/A · No TON Connect SDK in web/package.json · deferred v1.1
+[TMA-017] N/A · No wallet connection UI (TON Connect button) · deferred v1.1
+[TMA-018] N/A · No TON transaction signing flow · deferred v1.1
+[TMA-019] N/A · No Stars payment integration (Telegram Stars API) · deferred v1.1
+[TMA-020] N/A · No Stars invoice creation server-side · deferred v1.1
+[TMA-021] N/A · No Stars payment webhook handler · deferred v1.1
+[TMA-022] N/A · No Stars-to-R-Coins exchange rate config · deferred v1.1
+[TMA-023] N/A · No TON payment for premium subscription · deferred v1.1
+[TMA-024] N/A · No payment receipt verification for Stars · deferred v1.1
+[TMA-025] N/A · No refund handling for Stars payments · deferred v1.1
+[TMA-026] N/A · No payment history UI in TMA · deferred v1.1
+[TMA-027] N/A · No TON wallet balance display · deferred v1.1
+[TMA-028] N/A · No multi-wallet support · deferred v1.1
+[TMA-029] N/A · No payment error handling + retry UX · deferred v1.1
+[TMA-030] N/A · No Stars pricing matrix (different from IAP) · deferred v1.1
+
+### E.3 — TMA Features & UX (15)
+
+[TMA-031] N/A · No TMA-optimized prediction flow (simplified for mobile web) · deferred v1.1
+[TMA-032] N/A · No TMA chat integration (Telegram native share) · deferred v1.1
+[TMA-033] N/A · No TMA leaderboard with Telegram username display · deferred v1.1
+[TMA-034] N/A · No TMA push via Telegram bot messages · deferred v1.1
+[TMA-035] N/A · No TMA deep links (t.me/rivalapp?start=match_123) · deferred v1.1
+[TMA-036] N/A · No TMA share button (native Telegram share) · deferred v1.1
+[TMA-037] N/A · No TMA inline mode (share predictions in chats) · deferred v1.1
+[TMA-038] N/A · No TMA mini-games (wheel/scratch adapted for web) · deferred v1.1
+[TMA-039] N/A · No TMA-specific responsive layout · deferred v1.1
+[TMA-040] N/A · No TMA offline fallback · deferred v1.1
+[TMA-041] N/A · No TMA performance budget (< 2s TTI) · deferred v1.1
+[TMA-042] N/A · No TMA analytics (Telegram-specific events) · deferred v1.1
+[TMA-043] N/A · No TMA A/B testing framework · deferred v1.1
+[TMA-044] N/A · No TMA error boundary with Telegram-native error UI · deferred v1.1
+[TMA-045] N/A · No TMA settings/preferences screen · deferred v1.1
+
+### E.4 — Bot & Notifications (15)
+
+[TMA-046] N/A · No Telegram bot for match notifications · deferred v1.1
+[TMA-047] N/A · No bot command handlers (/start, /predict, /balance) · deferred v1.1
+[TMA-048] N/A · No bot inline keyboard for quick predictions · deferred v1.1
+[TMA-049] N/A · No bot webhook endpoint in EFs · deferred v1.1
+[TMA-050] N/A · No bot rate limiting (Telegram API limits) · deferred v1.1
+[TMA-051] N/A · No bot user registration flow · deferred v1.1
+[TMA-052] N/A · No bot admin commands (broadcast, stats) · deferred v1.1
+[TMA-053] N/A · No bot localization (FR/EN/AR) · deferred v1.1
+[TMA-054] N/A · No bot error handling + graceful degradation · deferred v1.1
+[TMA-055] N/A · No bot analytics (message counts, user engagement) · deferred v1.1
+[TMA-056] N/A · No channel post automation (match results, TOTW) · deferred v1.1
+[TMA-057] N/A · No bot payment pre-checkout handler · deferred v1.1
+[TMA-058] N/A · No bot group chat integration · deferred v1.1
+[TMA-059] N/A · No bot referral tracking (via start param) · deferred v1.1
+[TMA-060] N/A · No TMA deployment pipeline (Vercel/Cloudflare for TMA) · deferred v1.1
+
+---
+
+## PART F — PROFIL 35: Web3 Scaffold Engineer (70)
+
+### F.1 — Database Schema (15)
+
+[W3S-001] N/A · No migration 0095_web3_scaffold.sql; web3 is v2+ scope · deferred v2+
+[W3S-002] N/A · No `wallet_links` table (user_id, chain, address, verified_at) · deferred v2+
+[W3S-003] N/A · No `on_chain_balances` table (wallet_id, token, amount, updated_at) · deferred v2+
+[W3S-004] N/A · No `web3_transactions` table (tx_hash, from, to, amount, status) · deferred v2+
+[W3S-005] N/A · No `nft_ownership` table (wallet_id, contract, token_id, metadata) · deferred v2+
+[W3S-006] N/A · No `token_rewards` table (user_id, amount, vesting_schedule) · deferred v2+
+[W3S-007] N/A · No RLS policies for web3 tables · deferred v2+
+[W3S-008] N/A · No indexes on wallet_links(user_id) and web3_transactions(tx_hash) · deferred v2+
+[W3S-009] N/A · No web3_audit_log table for on-chain action tracking · deferred v2+
+[W3S-010] N/A · No migration for TON-specific fields (workchain, bounceable) · deferred v2+
+[W3S-011] N/A · No snapshot table for airdrop eligibility · deferred v2+
+[W3S-012] N/A · No staking_positions table · deferred v2+
+[W3S-013] N/A · No governance_votes table · deferred v2+
+[W3S-014] N/A · No token_vesting_schedules table · deferred v2+
+[W3S-015] N/A · No web3_feature_flags in feature_flags table · deferred v2+
+
+### F.2 — TON Connect SDK (15)
+
+[W3S-016] N/A · No TON Connect SDK in web/package.json or app/pubspec.yaml · deferred v2+
+[W3S-017] N/A · No TonConnectUI component in web app · deferred v2+
+[W3S-018] N/A · No wallet connection flow (QR code / deeplink) · deferred v2+
+[W3S-019] N/A · No wallet disconnect + session management · deferred v2+
+[W3S-020] N/A · No multi-wallet support (TonKeeper, OpenMask, MyTonWallet) · deferred v2+
+[W3S-021] N/A · No wallet address verification (sign message challenge) · deferred v2+
+[W3S-022] N/A · No TON DNS resolution for .ton domains · deferred v2+
+[W3S-023] N/A · No wallet connection persistence across sessions · deferred v2+
+[W3S-024] N/A · No wallet connection error handling UX · deferred v2+
+[W3S-025] N/A · No Flutter TON Connect bridge (WebView or native) · deferred v2+
+[W3S-026] N/A · No wallet balance polling/subscription · deferred v2+
+[W3S-027] N/A · No transaction history from chain · deferred v2+
+[W3S-028] N/A · No gas estimation before transactions · deferred v2+
+[W3S-029] N/A · No testnet/mainnet toggle · deferred v2+
+[W3S-030] N/A · No wallet analytics (connections, disconnections, tx counts) · deferred v2+
+
+### F.3 — Smart Contracts (20)
+
+[W3S-031] N/A · No smart contracts directory in repo · deferred v2+
+[W3S-032] N/A · No RVLA token contract (Jetton standard on TON) · deferred v2+
+[W3S-033] N/A · No prediction market contract · deferred v2+
+[W3S-034] N/A · No staking contract · deferred v2+
+[W3S-035] N/A · No reward distribution contract · deferred v2+
+[W3S-036] N/A · No NFT collection contract (badges as NFTs) · deferred v2+
+[W3S-037] N/A · No governance contract · deferred v2+
+[W3S-038] N/A · No vesting contract · deferred v2+
+[W3S-039] N/A · No contract test suite (sandbox/jest) · deferred v2+
+[W3S-040] N/A · No contract deployment scripts · deferred v2+
+[W3S-041] N/A · No contract upgrade mechanism (proxy pattern) · deferred v2+
+[W3S-042] N/A · No contract audit preparation docs · deferred v2+
+[W3S-043] N/A · No multi-sig admin for contract ownership · deferred v2+
+[W3S-044] N/A · No emergency pause mechanism · deferred v2+
+[W3S-045] N/A · No oracle integration for match results on-chain · deferred v2+
+[W3S-046] N/A · No cross-chain bridge scaffold · deferred v2+
+[W3S-047] N/A · No gas sponsorship (paymaster) for user transactions · deferred v2+
+[W3S-048] N/A · No batch transaction support · deferred v2+
+[W3S-049] N/A · No contract event indexer · deferred v2+
+[W3S-050] N/A · No contract monitoring/alerting · deferred v2+
+
+### F.4 — Feature Flags & Integration (20)
+
+[W3S-051] N/A · No web3_enabled feature flag in feature_flags table · deferred v2+
+[W3S-052] N/A · No web3 feature gate in Flutter app · deferred v2+
+[W3S-053] N/A · No gradual rollout (staff → beta → public) for web3 · deferred v2+
+[W3S-054] N/A · No web3 onboarding flow (explain wallet, guide setup) · deferred v2+
+[W3S-055] N/A · No R-Coin ↔ RVLA token bridge UI · deferred v2+
+[W3S-056] N/A · No on-chain leaderboard verification · deferred v2+
+[W3S-057] N/A · No NFT badge minting flow · deferred v2+
+[W3S-058] N/A · No airdrop claim UI · deferred v2+
+[W3S-059] N/A · No staking UI (lock tokens for rewards) · deferred v2+
+[W3S-060] N/A · No governance voting UI · deferred v2+
+[W3S-061] N/A · No web3 transaction history screen · deferred v2+
+[W3S-062] N/A · No web3 error states (chain congestion, failed tx) · deferred v2+
+[W3S-063] N/A · No web3 analytics events · deferred v2+
+[W3S-064] N/A · No web3 documentation for users · deferred v2+
+[W3S-065] N/A · No regulatory compliance check for token (legal review) · deferred v2+
+[W3S-066] N/A · No KYC gate for token withdrawal · deferred v2+
+[W3S-067] N/A · No anti-money-laundering checks · deferred v2+
+[W3S-068] N/A · No web3 support/FAQ section · deferred v2+
+[W3S-069] N/A · No web3 testnet faucet for dev/QA · deferred v2+
+[W3S-070] N/A · No web3 CI/CD pipeline (contract deploy + verify) · deferred v2+
+
+---
+
+## PART G — PROFIL 36: Tokenomics Scaffold Architect (40)
+
+### G.1 — Token Design (10)
+
+[TKS-001] N/A · No RVLA token specification document · deferred v2+ roadmap
+[TKS-002] N/A · No token supply cap defined (fixed/inflationary/deflationary) · deferred v2+
+[TKS-003] N/A · No token distribution table (team/community/treasury/investors) · deferred v2+
+[TKS-004] N/A · No vesting schedule for team/investor allocations · deferred v2+
+[TKS-005] N/A · No token utility matrix (governance/staking/access/rewards) · deferred v2+
+[TKS-006] N/A · No burn mechanism design · deferred v2+
+[TKS-007] N/A · No inflation/emission schedule · deferred v2+
+[TKS-008] N/A · No token economic model simulation · deferred v2+
+[TKS-009] N/A · No whitepaper draft · deferred v2+
+[TKS-010] N/A · No legal opinion on token classification · deferred v2+
+
+### G.2 — Earn & Spend Mechanics (10)
+
+[TKS-011] N/A · No on-chain earn mechanics (predict-to-earn) · deferred v2+
+[TKS-012] N/A · No staking rewards APY model · deferred v2+
+[TKS-013] N/A · No liquidity mining program · deferred v2+
+[TKS-014] N/A · No referral rewards in tokens · deferred v2+
+[TKS-015] N/A · No content creator rewards (tipster payouts in tokens) · deferred v2+
+[TKS-016] N/A · No token spend sinks (premium access, NFT minting, governance) · deferred v2+
+[TKS-017] N/A · No token buyback mechanism · deferred v2+
+[TKS-018] N/A · No fee distribution to stakers · deferred v2+
+[TKS-019] N/A · No seasonal reward pools · deferred v2+
+[TKS-020] N/A · No anti-dump mechanism (sell tax, lock periods) · deferred v2+
+
+### G.3 — Treasury & Governance (10)
+
+[TKS-021] N/A · No treasury wallet setup · deferred v2+
+[TKS-022] N/A · No multi-sig for treasury operations · deferred v2+
+[TKS-023] N/A · No governance proposal system · deferred v2+
+[TKS-024] N/A · No voting power calculation (token-weighted) · deferred v2+
+[TKS-025] N/A · No proposal execution automation · deferred v2+
+[TKS-026] N/A · No treasury diversification strategy · deferred v2+
+[TKS-027] N/A · No grant program framework · deferred v2+
+[TKS-028] N/A · No treasury reporting/transparency dashboard · deferred v2+
+[TKS-029] N/A · No emergency fund allocation · deferred v2+
+[TKS-030] N/A · No DAO legal wrapper · deferred v2+
+
+### G.4 — Launch & Market (10)
+
+[TKS-031] N/A · No TGE (Token Generation Event) plan · deferred v2+
+[TKS-032] N/A · No DEX listing strategy (StonFi, DeDust on TON) · deferred v2+
+[TKS-033] N/A · No CEX listing roadmap · deferred v2+
+[TKS-034] N/A · No market maker engagement plan · deferred v2+
+[TKS-035] N/A · No airdrop campaign design · deferred v2+
+[TKS-036] N/A · No token metrics page (CoinGecko/CMC listing) · deferred v2+
+[TKS-037] N/A · No liquidity pool seeding plan · deferred v2+
+[TKS-038] N/A · No token price oracle integration · deferred v2+
+[TKS-039] N/A · No anti-bot measures for TGE · deferred v2+
+[TKS-040] N/A · No post-TGE token monitoring dashboard · deferred v2+
+
+---

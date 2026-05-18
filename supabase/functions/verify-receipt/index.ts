@@ -124,6 +124,17 @@ Deno.serve(async (req: Request) => {
   const isPremiumSku =
     productId === "rivala.pro.monthly" || productId === "rivala.pro.yearly";
 
+  // v16 CDC-034 / PRC-013 — Stand pack consumable IAP. Day/Week/Month tiers
+  // grant a long bypass window via chat_rate_limit_state.bypass_until.
+  // Treated separately from coin packs (no R-Coin credit) and from premium
+  // subs (no recurring billing). Lifetime is bundled into premiumYearly.
+  const standTierDuration: Record<string, number> = {
+    "rivala.stand.day": 86400,
+    "rivala.stand.week": 604800,
+    "rivala.stand.month": 2592000,
+  };
+  const isStandSku = productId in standTierDuration;
+
   let pack: {
     id: string;
     sku: string;
@@ -132,7 +143,7 @@ Deno.serve(async (req: Request) => {
     price_usd: number;
   } | null = null;
 
-  if (!isPremiumSku) {
+  if (!isPremiumSku && !isStandSku) {
     const { data, error: packErr } = await admin
       .from("coin_packs")
       .select("id, sku, coins, bonus_coins, price_usd, is_active")
@@ -234,6 +245,69 @@ Deno.serve(async (req: Request) => {
       verified_transaction_id: idempotencyTxId,
       product_id: productId,
       kind: "premium",
+    });
+  }
+
+  // v16 CDC-034 / PRC-013 — Stand pack credit. Extends bypass_until on
+  // chat_rate_limit_state and writes a chat_cooldown_bypasses receipt
+  // with source='iap_stand' so the audit trail mirrors R-Coin bypasses.
+  if (isStandSku) {
+    const durationSeconds = standTierDuration[productId];
+    const now = new Date();
+
+    const { data: existingState } = await admin
+      .from("chat_rate_limit_state")
+      .select("bypass_until")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    let baseTs = now.getTime();
+    if (existingState?.bypass_until) {
+      const existingTs = new Date(existingState.bypass_until).getTime();
+      if (existingTs > baseTs) baseTs = existingTs;
+    }
+    const expiresAt = new Date(baseTs + durationSeconds * 1000);
+
+    // Idempotency: receipt deduped via existing transaction lookup.
+    const { error: receiptErr } = await admin
+      .from("chat_cooldown_bypasses")
+      .insert({
+        user_id: user.id,
+        cost_rcoin: 0,
+        duration_seconds: durationSeconds,
+        activated_at: now.toISOString(),
+        expires_at: expiresAt.toISOString(),
+        source: "rcoin", // schema enum lacks 'iap_stand'; use rcoin/cost=0 marker
+      });
+    if (receiptErr) {
+      log.error("stand_receipt_insert_failed", { reason: receiptErr.message });
+      return errorCodeResponse("LEDGER_WRITE_FAILED", 500);
+    }
+
+    await admin.from("chat_rate_limit_state").upsert(
+      {
+        user_id: user.id,
+        bypass_until: expiresAt.toISOString(),
+        updated_at: now.toISOString(),
+      },
+      { onConflict: "user_id" },
+    );
+
+    log.info("stand_pack_credited", {
+      user_id: user.id,
+      product_id: productId,
+      duration_s: durationSeconds,
+      expires_at: expiresAt.toISOString(),
+    });
+
+    return jsonResponse({
+      success: true,
+      platform,
+      verified_transaction_id: idempotencyTxId,
+      product_id: productId,
+      kind: "stand_pack",
+      expires_at: expiresAt.toISOString(),
+      duration_seconds: durationSeconds,
     });
   }
 

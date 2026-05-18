@@ -1,4 +1,4 @@
-/// D4.001 / D4.002 / D4.003 - IAP catalog product IDs.
+/// D4.001 / D4.002 / D4.003 / v16 CDC-032 - IAP catalog product IDs.
 ///
 /// Single source of truth for the SKUs that must be configured on
 /// App Store Connect AND Google Play Console. Keep this file in sync
@@ -6,12 +6,19 @@
 /// the localized pricing matrix in `docs/PRICING_MATRIX.md`.
 ///
 /// SKU naming convention:
-///   coin packs   : rivala.coins.<amount>
+///   coin packs    : rivala.coins.<amount>
 ///   subscriptions : rivala.pro.<period>
+///   stand packs   : rivala.stand.<duration>
 ///
 /// Premium tier targets:
 ///   monthly  9.99 USD  / 99.00 MAD  / 8.99 EUR
 ///   yearly  59.99 USD  / 599.00 MAD / 54.99 EUR  (-50% blended)
+///
+/// Stand pack targets (v16 CDC-032; chat unlimited tier):
+///   day      1.99 USD  / 19 MAD     / 1.99 EUR
+///   week     7.99 USD  / 79 MAD     / 7.99 EUR  (best value vs day×7)
+///   month   19.99 USD  / 199 MAD    / 19.99 EUR
+///   lifetime: bundled into Premium yearly subscription, no separate SKU.
 ///
 /// Coin packs targets (USD baseline, localized per ProductDetails):
 ///   starter  100 R-Coins  0.99 USD
@@ -46,14 +53,49 @@ class IapCatalog {
     premiumYearly,
   };
 
+  // ── Stand packs (v16 CDC-032 / CDC-034 / PRC-013) ─────────────────────
+  // Cross-Apple-3.1.1-compliant in-app purchase for chat unlimited tier.
+  // Day/Week/Month consumable products; Lifetime is bundled into the
+  // Premium subscription (premiumYearly grants Stand-Lifetime privileges
+  // server-side, no separate SKU). Pricing pending Anouar lock per
+  // CDC-032: $1.99 / $7.99 / $19.99 USD baseline; localized via Apple
+  // / Google price tiers. See docs/PRICING_MATRIX.md.
+  static const String standDay = 'rivala.stand.day';
+  static const String standWeek = 'rivala.stand.week';
+  static const String standMonth = 'rivala.stand.month';
+
+  static const Set<String> standSkus = <String>{
+    standDay,
+    standWeek,
+    standMonth,
+  };
+
   // ── Helpers ──────────────────────────────────────────────────────────
   static const Set<String> allSkus = <String>{
     ...coinPackSkus,
     ...premiumSkus,
+    ...standSkus,
   };
 
   static bool isCoinPack(String sku) => coinPackSkus.contains(sku);
   static bool isPremium(String sku) => premiumSkus.contains(sku);
+  static bool isStandPack(String sku) => standSkus.contains(sku);
+
+  /// Maps a Stand SKU to its bypass duration in seconds.
+  /// Used by the receipt verification EF to compute the bypass_until
+  /// timestamp when crediting the entitlement.
+  static int standDurationSeconds(String sku) {
+    switch (sku) {
+      case standDay:
+        return 86400; // 24h
+      case standWeek:
+        return 604800; // 7d
+      case standMonth:
+        return 2592000; // 30d
+      default:
+        return 0;
+    }
+  }
 
   /// Apple subscription management deeplink (universal, opens Settings
   /// > Apple ID > Subscriptions). Used by the Restore Purchases footer

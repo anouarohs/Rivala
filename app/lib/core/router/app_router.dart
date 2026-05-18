@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/services/iap_service.dart';
 import 'package:rivala/core/services/notification_service.dart';
 import 'package:rivala/core/services/sound_service.dart';
@@ -420,6 +423,14 @@ class MainAppShell extends ConsumerStatefulWidget {
 class _MainAppShellState extends ConsumerState<MainAppShell> {
   StreamSubscription<dynamic>? _foregroundSub;
 
+  // v16 MG-031 to MG-040 / PRC-012 — Tab-change interstitial cap state.
+  int _tabSwitchCount = 0;
+  DateTime? _lastInterstitialAt;
+  DateTime? _lastTabTapAt;
+  static const int _interstitialEveryNSwitches = 5;
+  static const Duration _interstitialMinGap = Duration(minutes: 3);
+  static const Duration _rapidNavWindow = Duration(seconds: 2);
+
   @override
   void initState() {
     super.initState();
@@ -601,12 +612,66 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
               const ArenaTickerWidget(),
               ArenaBottomNav(
                 currentIndex: widget.navigationShell.currentIndex,
-                onTap: (index) => widget.navigationShell.goBranch(index),
+                onTap: _onTabSelected,
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  /// v16 MG-031..MG-040 / PRC-012 — Tab-change interstitial gate.
+  ///
+  /// Shows a RewardedInterstitial every Nth tab switch with multiple guards:
+  ///   - Premium users skip entirely (filtered at AdsService level).
+  ///   - Rapid taps (<2s apart) are treated as intentional navigation, no ad.
+  ///   - Min 3-minute gap between consecutive interstitials.
+  ///   - Same-tab taps don't count toward the cap.
+  ///
+  /// The ad is fire-and-forget after the navigation. Failure is silent.
+  void _onTabSelected(int index) {
+    final now = DateTime.now();
+    final isSameTab = widget.navigationShell.currentIndex == index;
+    final isRapid = _lastTabTapAt != null &&
+        now.difference(_lastTabTapAt!).abs() < _rapidNavWindow;
+    _lastTabTapAt = now;
+
+    // Always navigate first; ad is opportunistic.
+    widget.navigationShell.goBranch(index);
+
+    if (isSameTab || isRapid) return;
+    final isPremium = ref.read(isPremiumProvider);
+    if (isPremium) return;
+
+    _tabSwitchCount += 1;
+    if (_tabSwitchCount < _interstitialEveryNSwitches) return;
+    if (_lastInterstitialAt != null &&
+        now.difference(_lastInterstitialAt!) < _interstitialMinGap) {
+      return;
+    }
+    _tabSwitchCount = 0;
+    _lastInterstitialAt = now;
+    unawaited(_showTabInterstitial());
+  }
+
+  Future<void> _showTabInterstitial() async {
+    final ads = ref.read(adsServiceProvider);
+    final ad = await ads.loadRewardedInterstitial();
+    if (ad == null || !mounted) return;
+    final completer = Completer<void>();
+    ad.fullScreenContentCallback =
+        FullScreenContentCallback<RewardedInterstitialAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, _) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+    ad.show(onUserEarnedReward: (_, reward) {});
+    await completer.future;
   }
 }

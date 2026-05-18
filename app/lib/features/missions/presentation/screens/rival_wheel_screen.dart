@@ -7,10 +7,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/wheel_exception.dart';
 import 'package:rivala/features/missions/data/wheel_repository.dart';
@@ -231,7 +233,12 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: () => Navigator.pop(ctx),
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  // v16 MG-006 / PRC-012 — RewardedInterstitial AFTER reward shown.
+                  // Best-effort fire-and-forget; never block UX on ad failure.
+                  unawaited(_maybeShowResultInterstitial());
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: prizeColor,
                   foregroundColor: Colors.black,
@@ -544,6 +551,34 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
         ),
       ),
     );
+  }
+
+  /// v16 MG-006 / PRC-012 — RewardedInterstitial after wheel result.
+  ///
+  /// Frequency cap: 50% of wheel results show the interstitial. Keeps the
+  /// in-game flow smooth while preserving revenue. Premium users skip
+  /// (handled at AdsService bootstrap level via mediation rules).
+  Future<void> _maybeShowResultInterstitial() async {
+    // Coarse 50% gate based on millis parity. Replace with Firebase Remote
+    // Config A/B once analytics_events ad pipeline is wired (ADX-049).
+    if (DateTime.now().millisecondsSinceEpoch.isOdd) return;
+    final ads = ref.read(adsServiceProvider);
+    final ad = await ads.loadRewardedInterstitial();
+    if (ad == null || !mounted) return;
+    final completer = Completer<void>();
+    ad.fullScreenContentCallback =
+        FullScreenContentCallback<RewardedInterstitialAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, _) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+    ad.show(onUserEarnedReward: (_, reward) {});
+    await completer.future;
   }
 }
 

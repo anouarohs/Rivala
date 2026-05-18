@@ -687,7 +687,22 @@
       "skip_cta": "تخطّ"
     },
     "bypass": {
-      "active": "🔓 وصول حر {time}"
+      "active": "🔓 وصول حر {time}",
+      "sheet_title": "تخطَّ مهلة الانتظار",
+      "sheet_subtitle": "اصرف R-Coins للكتابة بحرية.",
+      "balance_label": "{balance} R-Coins",
+      "tier_5min": "5 د حرة",
+      "tier_30min": "30 د حرة",
+      "tier_2h": "2 س حرة",
+      "tier_best_value": "الأفضل",
+      "cta_unlock": "افتح",
+      "cta_insufficient": "رصيد منخفض",
+      "disclaimer": "استرداد تلقائي إذا لم تُرسل أي رسالة خلال 30 ث.",
+      "success": "تم التخطّي. هيا!",
+      "error_insufficient": "رصيد R-Coins غير كافٍ. اشحن.",
+      "error_invalid_tier": "مستوى غير صالح.",
+      "error_daily_claimed": "لقد استخدمت التخطّي المجاني اليوم بالفعل.",
+      "error_generic": "فشل الشراء. حاول مجدداً."
     },
     "menu_pin": "تثبيت",
     "blocked_success": "تم حظر المستخدم.",

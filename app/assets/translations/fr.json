@@ -703,7 +703,22 @@
       "skip_cta": "Skip"
     },
     "bypass": {
-      "active": "🔓 Libre {time}"
+      "active": "🔓 Libre {time}",
+      "sheet_title": "Skip le cooldown",
+      "sheet_subtitle": "Dépense des R-Coins pour écrire librement.",
+      "balance_label": "{balance} R-Coins",
+      "tier_5min": "5 min libre",
+      "tier_30min": "30 min libre",
+      "tier_2h": "2 h libre",
+      "tier_best_value": "BEST",
+      "cta_unlock": "Débloquer",
+      "cta_insufficient": "Indispo",
+      "disclaimer": "Bypass auto-refund si 0 message envoyé sous 30s.",
+      "success": "Cooldown bypassé. Vas-y !",
+      "error_insufficient": "Solde insuffisant. Recharge tes R-Coins.",
+      "error_invalid_tier": "Palier invalide.",
+      "error_daily_claimed": "Tu as déjà utilisé ton bypass gratuit du jour.",
+      "error_generic": "Achat impossible. Réessaie."
     },
     "menu_pin": "Épingler",
     "blocked_success": "Utilisateur bloqué.",

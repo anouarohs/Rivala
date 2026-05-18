@@ -699,7 +699,22 @@
       "skip_cta": "Skip"
     },
     "bypass": {
-      "active": "🔓 Free {time}"
+      "active": "🔓 Free {time}",
+      "sheet_title": "Skip the cooldown",
+      "sheet_subtitle": "Spend R-Coins to chat freely.",
+      "balance_label": "{balance} R-Coins",
+      "tier_5min": "5 min free",
+      "tier_30min": "30 min free",
+      "tier_2h": "2 h free",
+      "tier_best_value": "BEST",
+      "cta_unlock": "Unlock",
+      "cta_insufficient": "Low balance",
+      "disclaimer": "Auto-refund if 0 messages sent in 30s.",
+      "success": "Cooldown bypassed. Go!",
+      "error_insufficient": "Not enough R-Coins. Top up.",
+      "error_invalid_tier": "Invalid tier.",
+      "error_daily_claimed": "Daily free bypass already used today.",
+      "error_generic": "Purchase failed. Try again."
     },
     "menu_pin": "Pin",
     "blocked_success": "User blocked.",

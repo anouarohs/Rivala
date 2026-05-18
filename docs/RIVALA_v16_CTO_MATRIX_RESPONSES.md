@@ -640,3 +640,72 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [CPI-035] TODO · No Settings → Identity dashboard listing linked providers + add/remove · effort M, depends CPI-002
 
 ---
+
+## PART K — PROFIL 40: Phased Roadmap Coordinator (50)
+
+### K.1 — Phase 0 — Pre-Launch Socle (J-23 → J-0) (15)
+
+[PRC-001] DONE · D1.040 RivalaSnackbar sweep complete (13 call sites migrated, commit `5fceea2`) · ref D1.040
+[PRC-002] DONE · D1.002 BrandTypography migration complete (87 files, 409 raw fontFamily eliminated, commits 22+22 + final batch `22fac36`) · ref D1.002
+[PRC-003] DONE · `flutter analyze app/lib --no-pub` = 0 errors, 0 warnings (lint cleanup commits `9ba0081`+`b05022d`) · ref lint cleanup sweep
+[PRC-004] TODO · `0093_chat_rate_limit.sql` migration not shipped (depends CDC-004 schema design) · effort S, blocks CDC-005
+[PRC-005] TODO · `0094_chat_bypass.sql` migration not shipped (depends CDC-018 schema) · effort S, blocks CDC-019
+[PRC-006] TODO · `0095_web3_scaffold.sql` migration not shipped (W3S-001 to W3S-015 scaffold) · effort M, deferred per W3S-068 activation gate
+[PRC-007] PARTIAL · `submit-prediction` EF has rate limit (20/h) but `send-chat-message` EF rate limit logic NOT generalized to `_shared/rate_limit.ts` · ref ASL-001 TODO
+[PRC-008] TODO · No `chat_message_rate_limit_service.dart` + UI countdown 30s→0s · effort M, depends PRC-004
+[PRC-009] TODO · No `BypassCooldownSheet` modal + Stand Pack IAP wiring · effort M, depends CDC-016/032
+[PRC-010] TODO · `google_mobile_ads` SDK not in pubspec; ad integration not started · effort M, depends ADX-001/002/003/004
+[PRC-011] TODO · No real Rewarded ad wiring beyond mock in `rewarded_ad_banner.dart`; "Skip cooldown via ad" not implemented · effort M, depends PRC-010 + CDC-024
+[PRC-012] TODO · No RewardedInterstitial on tab change + mini-game end · effort M, depends PRC-010
+[PRC-013] TODO · No Stand IAP catalog SKUs in `iap_catalog.dart` (com.rivala.stand.day/week/month) · effort S, depends CDC-034
+[PRC-014] BLOCKED · Tagline lock (BFL-001) pending Anouar decision; current `app.tagline` keys drift from trinôme spec · ref BFL-001 BLOCKED humain
+[PRC-015] BLOCKED · QA device runbook (`docs/IMPELLER_VALIDATION.md` `b996098`) ready; iPhone 12 + Pixel 6 session not yet executed · ref D5.001 BLOCKED humain
+
+### K.2 — Phase 1 — Hard Launch (J+0 = 10 juin 2026) (10)
+
+[PRC-016] BLOCKED · Hard launch L+0 11h CASA scheduled; production builds (iOS + Android) require ASC + Play Console submission · BLOCKED humain (Anouar action 10 juin)
+[PRC-017] PARTIAL · `web/` Next.js companion scaffolded; rivala.app live state not verified (DNS + hosting) · BLOCKED humain (DNS pointer)
+[PRC-018] TODO · No L+0 push template for Maroc-Brésil pre-game · effort XS, depends `send-push-notification` cron schedule
+[PRC-019] N/A · Apple Search Ads campaign $500/mo MENA = Anouar marketing operation post-launch · BLOCKED humain
+[PRC-020] N/A · Twitter/X + Instagram coordination = Anouar marketing operation · BLOCKED humain
+[PRC-021] DONE · Sentry init via dart-define SENTRY_DSN (D5.025 `fd0778e`) + `docs/SENTRY_RUNBOOK.md` ready for L+1 monitoring · ref D5.025
+[PRC-022] PARTIAL · AdMob fill rate monitoring infra not present (depends ADX-046/048 analytics events); placeholder in `docs/PERF_MONITORING.md` · ref ADX-046
+[PRC-023] PARTIAL · D1 retention cohort tracking infra (D3.042 not_started); funnel events shipped in `analytics_events.dart` · ref D3.042
+[PRC-024] PARTIAL · D7 retention same as D1 — analytics events shipped, dashboard view not built · ref D3.042
+[PRC-025] N/A · Phased rollout 100% = ASC/Play Console operation post-launch · BLOCKED humain
+
+### K.3 — Phase 2 — Post-Launch v1.1 (J+30) (10)
+
+[PRC-026] N/A · TMA scaffold v1.1 deferred per TMA-002 timing decision · ref TMA-002 v1.1 scope
+[PRC-027] N/A · Native ads in feed v1.1 (ADX-015) deferred · ref ADX-015 v1.1 scope
+[PRC-028] BLOCKED · Cinematic onboarding (OB-005) blocked on MC-001 Rive vs Lottie decision · ref MC-001 BLOCKED humain
+[PRC-029] N/A · Live Activities iOS (LA-001) v1.1 deferred · ref LA-001 timeline decision
+[PRC-030] N/A · Sparkline ROI tipster (SDS-007) v1.1 deferred · ref SDS-007 v1.1 scope
+[PRC-031] N/A · Weekly recap shareable cards (SDS-018) v1.1 deferred · ref SDS-018
+[PRC-032] N/A · Matchday momentum gauge (SDS-010) v1.1 deferred · ref SDS-010
+[PRC-033] N/A · Streak heatmap calendar (SDS-015) v1.1 deferred · ref SDS-015
+[PRC-034] N/A · v1.1 ARPDAU $0.30 metric = ops measure post-launch · BLOCKED humain
+[PRC-035] N/A · TMA 10k MAU 30 days = ops measure post-launch · BLOCKED humain
+
+### K.4 — Phase 3 — Scale v1.2 → v2 (J+90+) (10)
+
+[PRC-036] N/A · v1.2 Q3 2026 TMA full feature parity · deferred per roadmap
+[PRC-037] N/A · v1.2 NFT badges (collectible non-tradeable) · deferred v1.2 scope
+[PRC-038] N/A · v1.3 Q4 2026 real-time match prediction markets · deferred
+[PRC-039] N/A · v1.4 Q4 2026 tipster monetization (premium picks for sale) · deferred
+[PRC-040] N/A · v1.5 Q1 2027 Web3 activation prep · deferred per W3S-068 trigger gate
+[PRC-041] N/A · v2.0 Q2 2027 $RIV launch (depends W3S-061 to W3S-070 activation triggers) · BLOCKED humain
+[PRC-042] N/A · v2.1 staking $RIV (depends v2.0 token launch) · deferred v2+
+[PRC-043] N/A · v2.5 marketplace stand in $RIV · deferred v2.5+
+[PRC-044] N/A · v3.0 (2028) DAO transition + cross-chain bridge · deferred v3+
+[PRC-045] N/A · v3.0 acquisitions (smaller MENA sport apps) = strategy operation · deferred
+
+### K.5 — Cross-Cutting Concerns (5)
+
+[PRC-046] DONE · Tech debt sprint pattern established this session: `flutter analyze` 0 warnings maintained across 37 commits (v15) + 4 commits (v16) · ref lint sweep `9ba0081`
+[PRC-047] N/A · Annual security pentest = ops scheduling (not in v16 audit scope) · BLOCKED humain
+[PRC-048] PARTIAL · Performance audit infra ready (`docs/IMPELLER_VALIDATION.md` + `docs/PERF_MONITORING.md` runbooks); quarterly cadence not formalized · effort XS docs
+[PRC-049] DONE · Apple compliance audit sentinel = PROFIL 38 ACS-001 to ACS-045 (45 items audited this batch) · ref ACS-001/045
+[PRC-050] PARTIAL · CLAUDE.md / RIVALA_CLAUDE.md exist; v16 matrix doc not yet referenced as canon (will be after final commit) · effort XS docs
+
+---

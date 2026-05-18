@@ -152,3 +152,59 @@ STATUS values: DONE / PARTIAL / TODO / BLOCKED / N/A
 [CDC-050] TODO · No GIN index on chat_messages.content for full-text search · effort S
 
 ---
+
+## PART C — PROFIL 32: Mini-Games + Tab Transition Monetization (40)
+
+### C.1 — Wheel (10)
+
+[MG-001] DONE · Wheel daily 1 spin/jour + 24h cooldown enforced via `wheel_stats.last_spin_at` + D3.025 cooldown · ref rival_wheel_screen.dart + D3.025
+[MG-002] PARTIAL · Extra spin costs R-Coins (100); no rewarded ad alternative wired · ref rival_wheel_screen.dart spin logic
+[MG-003] DONE · 8 segments shipped (5/10/20/50/100/200 R-Coins + streak shield + mystery box) · ref rival_wheel_screen.dart segment config
+[MG-004] DONE · Matrix4 perspective 10° tilt + gold rim shipped (VFX-011) · ref rival_wheel_screen.dart:435-438
+[MG-005] PARTIAL · Ticking sound placeholder in audio_haptic_service; no actual .ogg asset bundled (audio bundle = 0KB) · ref D2.014
+[MG-006] TODO · No RewardedInterstitial after wheel result (40% rate) · effort S, depends ADX-001
+[MG-007] PARTIAL · Jackpot segment exists (200 R-Coins max); no 500 R-Coins 1% drop rate · effort XS (config change)
+[MG-008] TODO · No WC2026 themed segments ("Pick boost x2") · effort S
+[MG-009] TODO · No social proof sticky bottom ("47k tipsters ont spun aujourd'hui") · effort S
+[MG-010] TODO · No rage-tap prevention (5s cooldown between tap-to-spin) · effort XS
+
+### C.2 — Scratch Card (10)
+
+[MG-011] DONE · Scratch card daily 1 free/jour + 24h cooldown enforced via `scratch_stats.last_scratch_at` + D3.024 · ref scratch_card_screen.dart
+[MG-012] DONE · Reward range 1-100 R-Coins shipped via `scratch-card-engine` EF · ref supabase/functions/scratch-card-engine
+[MG-013] PARTIAL · Extra scratch costs 50 R-Coins; no rewarded ad alternative · ref scratch_card_screen.dart
+[MG-014] DONE · Holographic foil 60fps via ValueListenable + RepaintBoundary (D2.018 `676f389`) · ref VFX-010
+[MG-015] DONE · Foil swipe-tracked + sparkle particles (30 max per D2.016 cap) · ref holographic_scratch_canvas.dart
+[MG-016] TODO · No scratch streak bonus (5 consecutive days → +50 R-Coins) · effort S
+[MG-017] TODO · No interstitial after scratch reveal · effort S, depends ADX-001
+[MG-018] PARTIAL · Jackpot exists in EF payout table; no "GOLD CARD" special reveal animation · effort S
+[MG-019] TODO · No WC2026 themed cards ("Maroc Lions", "Brazil Samba") · effort S
+[MG-020] TODO · No shareable post-reveal card (+20 R-Coins viral loop) · effort M
+
+### C.3 — Shootout (10)
+
+[MG-021] DONE · Tap timing-based mini-game shipped; tap zone → goal/save result · ref shootout_screen.dart
+[MG-022] PARTIAL · 3 attempts/jour free; no rewarded ad for +1 attempt · effort S, depends ADX-001
+[MG-023] DONE · 10 R-Coins/goal, 0/miss, 50 bonus for 5/5 — via `shootout-engine` EF · ref supabase/functions/shootout-engine
+[MG-024] DONE · POV stadium + premium keeper shipped (v14.5 `7591545`) · ref shootout_screen.dart
+[MG-025] PARTIAL · Sound placeholder wired in audio_haptic_service; no actual crowd/keeper/net .ogg assets · ref D2.014
+[MG-026] TODO · No shootout end interstitial · effort S, depends ADX-001
+[MG-027] TODO · No weekly leaderboard top-scorer tournament (5000 R-Coins prize) · effort M
+[MG-028] TODO · No WC2026 themed keeper jersey · effort S
+[MG-029] TODO · No social share card post 5/5 (+30 R-Coins) · effort M
+[MG-030] TODO · No difficulty progression (keeper improves with user level) · effort M
+
+### C.4 — Tab Transition Monetization (10)
+
+[MG-031] TODO · No tab_switch_counter or interstitial trigger logic · effort S
+[MG-032] TODO · No intro screen "Cette pub permet à Rivala de rester gratuit" 2s · effort S
+[MG-033] TODO · No frequency cap (max 8/jour) in ad_state_provider · effort S
+[MG-034] TODO · No 3min cooldown between consecutive interstitials · effort XS
+[MG-035] TODO · No rapid-nav skip (last tab change < 2s → skip) · effort XS
+[MG-036] DONE · Premium subscribers = 0 interstitials enforced by `isPremiumProvider` gate · ref premium_provider.dart
+[MG-037] TODO · No full-screen Google ad integration (depends ADX-001) · effort M
+[MG-038] TODO · No tab_interstitial analytics events · effort XS
+[MG-039] TODO · No A/B test frequency (5 vs 7 vs 10 switches) · effort M
+[MG-040] TODO · No premium upsell modal after 3 consecutive ad dismissals · effort S
+
+---

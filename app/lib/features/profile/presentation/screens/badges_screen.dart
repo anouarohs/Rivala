@@ -10,6 +10,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_badge_card.dart';
+import 'package:rivala/shared/widgets/rivala_share_action.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
@@ -201,12 +202,12 @@ class _BadgeItem extends StatelessWidget {
   }
 }
 
-class _RivalaBadgeDetailSheet extends StatelessWidget {
+class _RivalaBadgeDetailSheet extends ConsumerWidget {
   const _RivalaBadgeDetailSheet({required this.badge});
   final RivalaBadge badge;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final color = _BadgeItem(badge: badge, index: 0)._rarityColor(badge.rarity);
 
     return BackdropFilter(
@@ -302,6 +303,29 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
                   fontWeight: FontWeight.w900,
                 ),
               ),
+              const SizedBox(height: 20),
+              // v17 GV-017 / DE-028 — Share badge unlock for viral loop.
+              SizedBox(
+                width: 180,
+                height: 44,
+                child: OutlinedButton.icon(
+                  onPressed: () => _shareBadge(context, ref),
+                  icon: const Icon(Icons.ios_share_rounded, size: 18),
+                  label: const Text('PARTAGER'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: color,
+                    side: BorderSide(color: color.withValues(alpha: 0.5)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    textStyle: BrandTypography.display(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ),
+              ),
             ] else
               Text(
                 'CONTINUEZ À JOUER POUR DÉBLOQUER'.toUpperCase(),
@@ -316,6 +340,17 @@ class _RivalaBadgeDetailSheet extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// v17 GV-017 / DE-028 — Share badge unlock with deeplink.
+  Future<void> _shareBadge(BuildContext context, WidgetRef ref) async {
+    await RivalaShareAction.share(
+      context,
+      ref,
+      subject: 'Rivala — Badge débloqué',
+      text: 'Je viens de débloquer le badge "${badge.name}" sur Rivala 🏆 '
+          'Rejoins l\'arène : https://rivala.app',
     );
   }
 }

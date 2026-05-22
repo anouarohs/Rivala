@@ -129,10 +129,15 @@ Deno.serve(async (req: Request) => {
   // grant a long bypass window via chat_rate_limit_state.bypass_until.
   // Treated separately from coin packs (no R-Coin credit) and from premium
   // subs (no recurring billing). Lifetime is bundled into premiumYearly.
+  //
+  // v17 P1-2 — Adds chat.unlimited.day as a sub-Stand-Day micro-tier
+  // ($0.99 vs $1.99). Same 24h bypass mechanism, lower price for users
+  // who don't want full Stand Day. Reuses standTierDuration plumbing.
   const standTierDuration: Record<string, number> = {
     "rivala.stand.day": 86400,
     "rivala.stand.week": 604800,
     "rivala.stand.month": 2592000,
+    "rivala.chat.unlimited.day": 86400,
   };
   const isStandSku = productId in standTierDuration;
 

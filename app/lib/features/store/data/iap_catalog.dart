@@ -106,6 +106,17 @@ class IapCatalog {
     matchdayPowerPack,
   };
 
+  // ── Chat Unlimited Day micro-tier (v17 P1-2) ──────────────────────────
+  // \$0.99 sub-Stand-Day tier for chat-heavy users who don't want full Stand.
+  // 24h chat unlimited only, no other premium content. Triggered by
+  // upsell modal after 5 R-Coin bypass purchases in 24h (catches Amine/Ali
+  // pattern from sim2 §14.3.5). Anchors Stand Day \$1.99 perceived value.
+  static const String chatUnlimitedDay = 'rivala.chat.unlimited.day';
+
+  static const Set<String> chatUnlimitedDaySkus = <String>{
+    chatUnlimitedDay,
+  };
+
   // ── Helpers ──────────────────────────────────────────────────────────
   static const Set<String> allSkus = <String>{
     ...coinPackSkus,
@@ -114,6 +125,7 @@ class IapCatalog {
     ...battlePassSkus,
     ...adFreeSkus,
     ...matchdayLtoSkus,
+    ...chatUnlimitedDaySkus,
   };
 
   static bool isCoinPack(String sku) => coinPackSkus.contains(sku);
@@ -122,6 +134,8 @@ class IapCatalog {
   static bool isBattlePass(String sku) => battlePassSkus.contains(sku);
   static bool isAdFreeOnly(String sku) => adFreeSkus.contains(sku);
   static bool isMatchdayLto(String sku) => matchdayLtoSkus.contains(sku);
+  static bool isChatUnlimitedDay(String sku) =>
+      chatUnlimitedDaySkus.contains(sku);
 
   /// Maps a Stand SKU to its bypass duration in seconds.
   /// Used by the receipt verification EF to compute the bypass_until

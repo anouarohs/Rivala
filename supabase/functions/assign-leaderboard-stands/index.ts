@@ -93,7 +93,20 @@ Deno.serve(async (req: Request) => {
   );
 
   // 2. Country top 3.
-  for (const country of ["MA", "DZ", "TN", "EG"]) {
+  for (const country of [
+    "MA",
+    "DZ",
+    "TN",
+    "EG",
+    "FR",
+    "ES",
+    "DE",
+    "IT",
+    "GB",
+    "NL",
+    "PT",
+    "BE",
+  ]) {
     const slotCode = `leaderboard_top3_country_${country}`;
     await pushSnapshotWinners(
       admin,
@@ -102,6 +115,24 @@ Deno.serve(async (req: Request) => {
       `country_${country}`,
       `country_top3:${country}`,
       3,
+      winners,
+    );
+  }
+
+  // 2b. League top tipster (Europe key competitions).
+  const leagueScopeMap: Record<string, string> = {
+    leaderboard_league_top_ucl: "league_ucl",
+    leaderboard_league_top_premier: "league_premier",
+    leaderboard_league_top_la_liga: "league_la_liga",
+  };
+  for (const [slotCode, scope] of Object.entries(leagueScopeMap)) {
+    await pushSnapshotWinners(
+      admin,
+      slotMap,
+      slotCode,
+      scope,
+      `${scope}_top1`,
+      1,
       winners,
     );
   }

@@ -45,10 +45,14 @@ class IapCatalog {
   };
 
   // ── Premium subscriptions ────────────────────────────────────────────
+  // v17 P0-7 adds weekly tier per RevenueCat 2026 / Trophy.so finding:
+  // weekly $0.99-$1.99 captures 28% of MENA mobile sub conversions.
+  static const String premiumWeekly = 'rivala.pro.weekly';
   static const String premiumMonthly = 'rivala.pro.monthly';
   static const String premiumYearly = 'rivala.pro.yearly';
 
   static const Set<String> premiumSkus = <String>{
+    premiumWeekly,
     premiumMonthly,
     premiumYearly,
   };

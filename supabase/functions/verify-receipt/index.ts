@@ -123,7 +123,9 @@ Deno.serve(async (req: Request) => {
   const admin = createAdminClient();
 
   const isPremiumSku =
-    productId === "rivala.pro.monthly" || productId === "rivala.pro.yearly";
+    productId === "rivala.pro.weekly" ||
+    productId === "rivala.pro.monthly" ||
+    productId === "rivala.pro.yearly";
 
   // v16 CDC-034 / PRC-013 — Stand pack consumable IAP. Day/Week/Month tiers
   // grant a long bypass window via chat_rate_limit_state.bypass_until.

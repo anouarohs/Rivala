@@ -3,6 +3,18 @@
   "app": {
     "tagline": "Football · Live · Rivaux"
   },
+  "farm": {
+    "idle_title": "Lance ta récolte",
+    "idle_subtitle": "Tape pour démarrer un cycle de 24h.",
+    "farming_title": "Récolte en cours",
+    "farming_subtitle": "Encore {time}",
+    "ready_title": "Récolte prête !",
+    "ready_subtitle": "Tape pour récupérer tes R-Coins.",
+    "started": "Récolte démarrée. Reviens dans 24h !",
+    "claimed": "+{amount} R-Coins récoltés !",
+    "not_ready": "Pas encore prêt — patience.",
+    "error": "Récolte indisponible. Réessaie."
+  },
   "nav": {
     "home": "Accueil",
     "chat": "Salons",

@@ -3,6 +3,18 @@
   "app": {
     "tagline": "كرة القدم · مباشر · المنافسون"
   },
+  "farm": {
+    "idle_title": "ابدأ الحصاد",
+    "idle_subtitle": "اضغط لبدء دورة 24 ساعة.",
+    "farming_title": "جاري الحصاد…",
+    "farming_subtitle": "متبقّ {time}",
+    "ready_title": "الحصاد جاهز!",
+    "ready_subtitle": "اضغط لاستلام عملات R.",
+    "started": "بدأ الحصاد. عد بعد 24 ساعة!",
+    "claimed": "+{amount} R-Coins تم حصادها!",
+    "not_ready": "لم تكتمل بعد — اصبر.",
+    "error": "الحصاد غير متاح. حاول مجدداً."
+  },
   "nav": {
     "home": "الرئيسية",
     "chat": "الدردشة",

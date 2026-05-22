@@ -3,6 +3,18 @@
   "app": {
     "tagline": "Football · Live · Rivals"
   },
+  "farm": {
+    "idle_title": "Start farming",
+    "idle_subtitle": "Tap to start a 24h cycle.",
+    "farming_title": "Farming…",
+    "farming_subtitle": "{time} left",
+    "ready_title": "Harvest ready!",
+    "ready_subtitle": "Tap to collect your R-Coins.",
+    "started": "Farming started. Come back in 24h!",
+    "claimed": "+{amount} R-Coins harvested!",
+    "not_ready": "Not ready yet — patience.",
+    "error": "Farming unavailable. Try again."
+  },
   "nav": {
     "home": "Home",
     "explore": "Explore",

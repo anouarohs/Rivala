@@ -56,6 +56,7 @@ interface RequestBody {
   transaction_id?: string;
   purchase_token?: string; // Google only
   receipt_data?: string; // opaque, stored hashed for audit
+  match_id?: string; // v17 P1-3 — required for rivala.matchday.power_pack only
 }
 
 const VALID_PLATFORMS: ReadonlyArray<Platform> = ["apple", "google"];
@@ -145,6 +146,10 @@ Deno.serve(async (req: Request) => {
   // don't need full Premium content. Extends profiles.ad_free_until.
   const isAdFreeSku = productId === "rivala.adfree.monthly";
 
+  // v17 P1-3 — Match-Day Power Pack LTO. $1.99 consumable shown 30min
+  // before kickoff on marquee matches. Requires match_id in body.
+  const isMatchPowerPackSku = productId === "rivala.matchday.power_pack";
+
   let pack: {
     id: string;
     sku: string;
@@ -153,7 +158,13 @@ Deno.serve(async (req: Request) => {
     price_usd: number;
   } | null = null;
 
-  if (!isPremiumSku && !isStandSku && !isBattlePassSku && !isAdFreeSku) {
+  if (
+    !isPremiumSku &&
+    !isStandSku &&
+    !isBattlePassSku &&
+    !isAdFreeSku &&
+    !isMatchPowerPackSku
+  ) {
     const { data, error: packErr } = await admin
       .from("coin_packs")
       .select("id, sku, coins, bonus_coins, price_usd, is_active")
@@ -393,6 +404,52 @@ Deno.serve(async (req: Request) => {
       verified_transaction_id: idempotencyTxId,
       product_id: productId,
       kind: "ad_free_only",
+    });
+  }
+
+  // v17 P1-3 — Match-Day Power Pack LTO credit. Requires match_id in body
+  // (the LTO is bound to a specific marquee match). Idempotent on
+  // (user_id, match_id) per the unique constraint in 0109.
+  if (isMatchPowerPackSku) {
+    const matchId = body.match_id;
+    if (!matchId || matchId.length < 8) {
+      return errorCodeResponse("MATCH_ID_REQUIRED", 400);
+    }
+    const { data: ppData, error: ppErr } = await admin.rpc(
+      "credit_match_power_pack_v1",
+      {
+        p_user_id: user.id,
+        p_match_id: matchId,
+        p_iap_tx_id: idempotencyTxId,
+        p_platform: platform,
+      },
+    );
+    if (ppErr) {
+      const msg = ppErr.message ?? "";
+      if (msg.includes("PLATFORM_UNSUPPORTED")) {
+        return errorCodeResponse("PLATFORM_UNSUPPORTED", 400, { platform });
+      }
+      if (msg.includes("MATCH_NOT_FOUND")) {
+        return errorCodeResponse("MATCH_NOT_FOUND", 404, { match_id: matchId });
+      }
+      log.error("matchday_pp_rpc_error", { message: msg });
+      return errorCodeResponse("LEDGER_WRITE_FAILED", 500);
+    }
+
+    log.info("matchday_pp_credited", {
+      user_id: user.id,
+      match_id: matchId,
+      tx_id: idempotencyTxId,
+    });
+
+    return jsonResponse({
+      success: true,
+      ...(ppData as Record<string, unknown>),
+      platform,
+      verified_transaction_id: idempotencyTxId,
+      product_id: productId,
+      kind: "match_power_pack",
+      match_id: matchId,
     });
   }
 

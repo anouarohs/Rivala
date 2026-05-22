@@ -92,6 +92,20 @@ class IapCatalog {
     adFreeMonthly,
   };
 
+  // ── Match-Day Power Pack LTO (v17 P1-3) ───────────────────────────────
+  // \$1.99 consumable IAP shown 30min before kickoff on marquee matches
+  // (Maroc-Brésil, derbies, KO games). Pack contents:
+  //   - 200 R-Coins flat reward (no chance per Apple 5.3.4)
+  //   - 1× free amplification 6h token
+  //   - 1× live pick boost token (1.5x reward on next live pick)
+  // Idempotent per (user_id, match_id) via 0109 unique constraint.
+  // Client must pass match_id in verify-receipt body.
+  static const String matchdayPowerPack = 'rivala.matchday.power_pack';
+
+  static const Set<String> matchdayLtoSkus = <String>{
+    matchdayPowerPack,
+  };
+
   // ── Helpers ──────────────────────────────────────────────────────────
   static const Set<String> allSkus = <String>{
     ...coinPackSkus,
@@ -99,6 +113,7 @@ class IapCatalog {
     ...standSkus,
     ...battlePassSkus,
     ...adFreeSkus,
+    ...matchdayLtoSkus,
   };
 
   static bool isCoinPack(String sku) => coinPackSkus.contains(sku);
@@ -106,6 +121,7 @@ class IapCatalog {
   static bool isStandPack(String sku) => standSkus.contains(sku);
   static bool isBattlePass(String sku) => battlePassSkus.contains(sku);
   static bool isAdFreeOnly(String sku) => adFreeSkus.contains(sku);
+  static bool isMatchdayLto(String sku) => matchdayLtoSkus.contains(sku);
 
   /// Maps a Stand SKU to its bypass duration in seconds.
   /// Used by the receipt verification EF to compute the bypass_until

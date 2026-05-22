@@ -107,6 +107,13 @@ flutter:
     - assets/sounds/
 
   fonts:
+    # v18 D1.001 — Anton: signature display font for hero scores, countdown
+    # numbers, and Wordmark. OFL licensed, bundled local (170KB).
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/Anton-Regular.ttf
+          weight: 400
+
     - family: SpaceGrotesk
       fonts:
         - asset: assets/fonts/SpaceGrotesk-Medium.ttf

@@ -11,26 +11,42 @@ class AppColors {
   static const Color surface2 = Color(0xFF071018);
   static const Color surface3 = Color(0xFF0D1924);
   static const Color surface = surface2;
-  static const Color surfaceHover = Color(0xFF15242F);
+  static const Color surfaceHover =
+      Color(0xFF131F2C); // v18 D1.001 — match v13 exact
+  // v18 D1.001 — borders are translucent white in v13. Translucent
+  // borders compose correctly with BackdropFilter and gradient hero
+  // backgrounds where the opaque slate would create a visible seam.
+  static Color get borderTranslucent => Colors.white.withValues(alpha: 0.08);
+  static Color get borderTranslucentHi => Colors.white.withValues(alpha: 0.14);
+  // Legacy opaque borders kept for non-glass surfaces.
   static const Color border = Color(0xFF1A2A37);
   static const Color borderVariant = Color(0xFF243A4B);
 
   // Foregrounds
   static const Color foreground = Color(0xFFE6EAEE);
+  static const Color foregroundSecondary =
+      Color(0xFFB8C2CC); // v18 D1.001 — v13 fg2
   static const Color mutedForeground = Color(0xFF8B95A1);
+  static const Color foregroundDim =
+      Color(0xFF5A6470); // v18 D1.001 — v13 fgDim
   static const Color secondaryForeground = Color(0xFFD4DAE1);
 
   // Brand
   static const Color primary = Color(0xFF14E7B8); // Teal neon
+  static const Color primaryHi =
+      Color(0xFF22F5C7); // v18 D1.001 — hover/glow stop
   static const Color secondary = Color(0xFF1FD5FF); // Cyan
   static const Color accent = Color(0xFF1FD5FF); // Cyan
+  static const Color accentHi = Color(0xFF5BE0FF); // v18 D1.001
   static const Color neonPurple = Color(0xFFA46EF0);
 
   // Semantic
   static const Color profit = Color(0xFF18C866);
-  static const Color loss = Color(0xFFD93636);
+  static const Color loss = Color(0xFFE0455B); // v18 D1.001 — v13 spec rose-red
+  static const Color live = Color(0xFFFF4757); // v18 D1.001 — distinct LIVE red
   static const Color warning = Color(0xFFF5A524);
-  static const Color destructive = Color(0xFFD93636);
+  static const Color amber = Color(0xFFD7972F); // v18 D1.001 — sponsored tone
+  static const Color destructive = loss;
 
   // Divisions
   static const Color divRookie = Color(0xFF78848F);

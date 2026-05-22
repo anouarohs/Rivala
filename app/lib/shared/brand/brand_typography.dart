@@ -181,4 +181,49 @@ class BrandTypography {
         letterSpacing: letterSpacing,
         fontFeatures: const [FontFeature.tabularFigures()],
       );
+
+  // ── v18 D1.003 — Anton (signature display) ────────────────────────────
+  //
+  // Anton is the v13 signature display font for hero scores, countdown
+  // numbers, the RIVALA wordmark, and any "wow" numeric. It's a tall
+  // narrow display sans serif with high impact density. We bundle it
+  // local (170KB OFL).
+  //
+  // Default lineHeight is 0.9 (matches v13 spec). Letter spacing is
+  // negative for big sizes to tighten the visual block.
+
+  /// Anton family (signature display). Use ONLY for hero scores,
+  /// countdown numbers, hero CTAs, the wordmark, and division
+  /// elevation moments. Do not use for body copy.
+  static TextStyle display1({
+    double fontSize = 80,
+    Color? color,
+    double height = 0.9,
+    double letterSpacing = -1.6,
+  }) =>
+      TextStyle(
+        fontFamily: 'Anton',
+        fontSize: fontSize,
+        fontWeight: FontWeight.w400,
+        color: color ?? AppColors.foreground,
+        height: height,
+        letterSpacing: letterSpacing,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  /// Anton, smaller scale for VS / countdown. 50sp default.
+  static TextStyle displayCountdown({
+    double fontSize = 50,
+    Color? color,
+    double letterSpacing = -1.0,
+  }) =>
+      TextStyle(
+        fontFamily: 'Anton',
+        fontSize: fontSize,
+        fontWeight: FontWeight.w400,
+        color: color ?? AppColors.foreground,
+        height: 0.9,
+        letterSpacing: letterSpacing,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
 }

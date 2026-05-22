@@ -10,6 +10,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
+import 'package:rivala/features/missions/presentation/widgets/daily_tasks_ring.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_streak_banner.dart';
@@ -107,6 +108,7 @@ class _MissionsListUhd extends ConsumerWidget {
           child: CustomScrollView(
             slivers: [
               const SliverPadding(padding: EdgeInsets.only(top: 130)),
+              const SliverToBoxAdapter(child: DailyTasksRing()),
               SliverToBoxAdapter(
                 child: const ArenaStreakBanner()
                     .animate()

@@ -4,19 +4,19 @@ project_id = "rivala-dev"
 
 [api]
 enabled = true
-port = 54321
+port = 64321
 schemas = ["public", "storage", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
 [db]
-port = 54322
-shadow_port = 54320
+port = 64322
+shadow_port = 64320
 major_version = 15
 
 [db.pooler]
 enabled = false
-port = 54329
+port = 64329
 pool_mode = "transaction"
 default_pool_size = 20
 max_client_conn = 100
@@ -27,14 +27,14 @@ ip_version = "IPv4"
 
 [studio]
 enabled = true
-port = 54323
+port = 64323
 api_url = "http://localhost"
 
 [inbucket]
 enabled = true
-port = 54324
-smtp_port = 54325
-pop3_port = 54326
+port = 64324
+smtp_port = 64325
+pop3_port = 64326
 
 [storage]
 enabled = true
@@ -56,13 +56,13 @@ enable_confirmations = false
 enabled = false
 client_id = ""
 secret = ""
-redirect_uri = "http://localhost:54321/auth/v1/callback"
+redirect_uri = "http://localhost:64321/auth/v1/callback"
 
 [auth.external.apple]
 enabled = false
 client_id = ""
 secret = ""
-redirect_uri = "http://localhost:54321/auth/v1/callback"
+redirect_uri = "http://localhost:64321/auth/v1/callback"
 
 
 [functions.submit-prediction]
@@ -133,3 +133,11 @@ verify_jwt = true
 
 [functions.apply-referral]
 verify_jwt = true
+
+[analytics]
+# Logflare on Windows runs into the Windows-excluded port range
+# (54227-54326 + 54327). Disable for local dev  logs flow to Docker logs instead.
+enabled = false
+port = 64327
+vector_port = 64328
+backend = "postgres"

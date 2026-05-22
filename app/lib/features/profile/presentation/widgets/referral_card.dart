@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_share_action.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class ReferralCard extends ConsumerStatefulWidget {
@@ -107,9 +108,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
                 IconButton(
                   icon: const Icon(Icons.share_outlined,
                       color: AppColors.foreground, size: 20),
-                  onPressed: () {
-                    // Placeholder for real sharing
-                  },
+                  onPressed: () => _shareReferral(),
                 ),
               ],
             ),
@@ -168,6 +167,23 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _shareReferral() async {
+    final code = widget.referralCode;
+    if (code == null || code.isEmpty) {
+      RivalaSnackbar.warning(context, 'Code de parrainage indisponible');
+      return;
+    }
+    await RivalaShareAction.share(
+      context,
+      ref,
+      subject: 'Rejoins-moi sur Rivala',
+      text: 'Rejoins-moi sur Rivala — pronos foot live, R-Coins gratuits. '
+          'Utilise mon code $code et on gagne tous les deux : '
+          'https://rivala.app/r/$code',
+      errorFallback: 'Partage impossible',
     );
   }
 

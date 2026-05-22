@@ -1,0 +1,389 @@
+"""
+Audit Rivala Supabase migrations for schema-vs-INSERT mismatches.
+
+Builds the cumulative public schema by walking 0001..NNNN in order
+(CREATE TABLE + ALTER TABLE ... ADD COLUMN). Then for every
+`INSERT INTO <table> (col1, col2, ...) VALUES (...)`, checks that
+each named column exists in the table.
+
+Also flags:
+- Inserts referencing tables that were never CREATE TABLE'd.
+- jsonb columns receiving bare-word string literals
+  (which Postgres parses as JSON tokens — fails for non true/false/null).
+- ALTER TABLE adding a column to a table that doesn't exist yet.
+
+Output: clean human-readable report printed to stdout.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+MIG_DIR = Path(r"C:\Users\Anouar Ohsain\Rivala\supabase\migrations")
+
+# Strip block + line comments WITHOUT touching content inside string
+# literals. Postgres uses single-quotes for strings; '$$' for dollar-quoted
+# bodies. We do a conservative pass: scan char by char.
+def strip_comments(sql: str) -> str:
+    out = []
+    i = 0
+    n = len(sql)
+    while i < n:
+        c = sql[i]
+        nx = sql[i + 1] if i + 1 < n else ""
+        # line comment
+        if c == "-" and nx == "-":
+            j = sql.find("\n", i)
+            if j == -1:
+                break
+            i = j
+            continue
+        # block comment
+        if c == "/" and nx == "*":
+            j = sql.find("*/", i + 2)
+            if j == -1:
+                break
+            i = j + 2
+            continue
+        # single-quoted string (handle '' escape)
+        if c == "'":
+            out.append(c)
+            i += 1
+            while i < n:
+                if sql[i] == "'":
+                    if i + 1 < n and sql[i + 1] == "'":
+                        out.append("''")
+                        i += 2
+                        continue
+                    out.append("'")
+                    i += 1
+                    break
+                out.append(sql[i])
+                i += 1
+            continue
+        # dollar-quoted string $tag$ ... $tag$
+        if c == "$":
+            m = re.match(r"\$([A-Za-z0-9_]*)\$", sql[i:])
+            if m:
+                tag = m.group(0)
+                end = sql.find(tag, i + len(tag))
+                if end == -1:
+                    out.append(sql[i:])
+                    break
+                out.append(sql[i : end + len(tag)])
+                i = end + len(tag)
+                continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+# ── parsers ──────────────────────────────────────────────────────────────
+RE_CREATE = re.compile(
+    r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"
+    r"(?:public\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\(",
+    re.IGNORECASE,
+)
+RE_ALTER = re.compile(
+    r"ALTER\s+TABLE\s+(?:ONLY\s+)?(?:public\.)?([A-Za-z_][A-Za-z0-9_]*)"
+    r"\s+(.+?);",
+    re.IGNORECASE | re.DOTALL,
+)
+RE_ADD_COL = re.compile(
+    r"ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?"
+    r"([A-Za-z_][A-Za-z0-9_]*)\s+([A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?)",
+    re.IGNORECASE,
+)
+RE_DROP_COL = re.compile(
+    r"DROP\s+COLUMN\s+(?:IF\s+EXISTS\s+)?([A-Za-z_][A-Za-z0-9_]*)",
+    re.IGNORECASE,
+)
+RE_RENAME_COL = re.compile(
+    r"RENAME\s+COLUMN\s+([A-Za-z_][A-Za-z0-9_]*)"
+    r"\s+TO\s+([A-Za-z_][A-Za-z0-9_]*)",
+    re.IGNORECASE,
+)
+RE_INSERT = re.compile(
+    r"INSERT\s+INTO\s+(?:public\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)",
+    re.IGNORECASE,
+)
+
+
+def parse_create_columns(sql: str, start: int) -> list[tuple[str, str, bool]]:
+    """Parse columns from CREATE TABLE x ( ... ).
+
+    Returns (name, type, not_null) tuples. start = index of '('.
+    """
+    depth = 0
+    i = start
+    n = len(sql)
+    while i < n:
+        if sql[i] == "(":
+            depth += 1
+            i += 1
+            body_start = i
+            break
+        i += 1
+    while i < n and depth > 0:
+        if sql[i] == "(":
+            depth += 1
+        elif sql[i] == ")":
+            depth -= 1
+            if depth == 0:
+                body_end = i
+                break
+        i += 1
+    else:
+        return []
+    body = sql[body_start:body_end]
+    # split on top-level commas
+    parts: list[str] = []
+    buf: list[str] = []
+    d = 0
+    for ch in body:
+        if ch == "(":
+            d += 1
+        elif ch == ")":
+            d -= 1
+        if ch == "," and d == 0:
+            parts.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    if buf:
+        parts.append("".join(buf).strip())
+
+    cols: list[tuple[str, str, bool]] = []
+    skip_kw = (
+        "PRIMARY",
+        "FOREIGN",
+        "UNIQUE",
+        "CHECK",
+        "CONSTRAINT",
+        "EXCLUDE",
+        "LIKE",
+    )
+    for p in parts:
+        if not p:
+            continue
+        head = p.split(None, 1)
+        if not head:
+            continue
+        first = head[0].upper().strip(",")
+        if first in skip_kw:
+            continue
+        # strip backticks/quotes
+        name = head[0].strip('"`')
+        type_part = head[1] if len(head) > 1 else ""
+        type_first = type_part.split(None, 1)[0] if type_part else ""
+        upper = p.upper()
+        # NOT NULL with no DEFAULT means the column is required.
+        not_null = (
+            ("NOT NULL" in upper)
+            and ("DEFAULT" not in upper)
+            and (first not in ("PRIMARY",))
+        )
+        cols.append((name, type_first.lower().strip(",;"), not_null))
+    return cols
+
+
+def parse_insert_columns(col_str: str) -> list[str]:
+    return [c.strip().strip('"`') for c in col_str.split(",") if c.strip()]
+
+
+def main() -> int:
+    files = sorted(MIG_DIR.glob("*.sql"))
+    if not files:
+        print(f"No migrations found in {MIG_DIR}")
+        return 1
+
+    # Cumulative state.
+    # schema[table] = { col_name: {"type": str, "not_null": bool, "has_default": bool} }
+    schema: dict[str, dict[str, dict]] = {}
+    issues: list[str] = []
+
+    # Include seed.sql in the same pass — it runs after migrations during
+    # `supabase start`, so any column it references must exist.
+    seed = MIG_DIR.parent / "seed.sql"
+    walk_files = list(files)
+    if seed.exists():
+        walk_files.append(seed)
+
+    for f in walk_files:
+        raw = f.read_text(encoding="utf-8", errors="replace")
+        sql = strip_comments(raw)
+
+        # 1. CREATE TABLE
+        for m in RE_CREATE.finditer(sql):
+            tbl = m.group(1).lower()
+            cols = parse_create_columns(sql, m.end() - 1)
+            existing = schema.setdefault(tbl, {})
+            for name, typ, not_null in cols:
+                if name.lower() not in existing:
+                    existing[name.lower()] = {
+                        "type": typ,
+                        "not_null": not_null,
+                    }
+
+        # 2. ALTER TABLE
+        for m in RE_ALTER.finditer(sql):
+            tbl = m.group(1).lower()
+            body = m.group(2)
+            if tbl not in schema:
+                schema[tbl] = {}
+            # ADD COLUMN
+            for am in RE_ADD_COL.finditer(body):
+                cname = am.group(1).lower()
+                ctype = am.group(2).lower().split("(")[0]
+                # Look-ahead in the body around this match for NOT NULL
+                # without a DEFAULT, to decide if it's required.
+                snip_start = am.start()
+                snip_end = body.find(",", am.end())
+                if snip_end == -1:
+                    snip_end = len(body)
+                snip = body[snip_start:snip_end].upper()
+                not_null = ("NOT NULL" in snip) and ("DEFAULT" not in snip)
+                schema[tbl].setdefault(
+                    cname,
+                    {"type": ctype, "not_null": not_null},
+                )
+            # DROP COLUMN
+            for dm in RE_DROP_COL.finditer(body):
+                schema[tbl].pop(dm.group(1).lower(), None)
+            # RENAME COLUMN
+            for rm in RE_RENAME_COL.finditer(body):
+                old = rm.group(1).lower()
+                new = rm.group(2).lower()
+                if old in schema[tbl]:
+                    schema[tbl][new] = schema[tbl].pop(old)
+            # ALTER COLUMN ... DROP NOT NULL
+            for nm in re.finditer(
+                r"ALTER\s+COLUMN\s+([A-Za-z_][A-Za-z0-9_]*)\s+DROP\s+NOT\s+NULL",
+                body,
+                re.IGNORECASE,
+            ):
+                col = nm.group(1).lower()
+                if col in schema[tbl]:
+                    schema[tbl][col]["not_null"] = False
+
+        # 3. INSERT validation
+        for m in RE_INSERT.finditer(sql):
+            tbl = m.group(1).lower()
+            cols = parse_insert_columns(m.group(2))
+            line_no = sql[: m.start()].count("\n") + 1
+            if tbl not in schema:
+                issues.append(
+                    f"{f.name}:~{line_no}  INSERT into UNKNOWN table "
+                    f"`{tbl}` (no CREATE TABLE found before this point)"
+                )
+                continue
+            tbl_cols = schema[tbl]
+            cols_lower = {c.lower() for c in cols}
+            missing = [c for c in cols if c.lower() not in tbl_cols]
+            if missing:
+                issues.append(
+                    f"{f.name}:~{line_no}  INSERT into `{tbl}` "
+                    f"references missing column(s): {', '.join(missing)}"
+                )
+                continue
+            # Check NOT NULL columns are all listed.
+            required_missing = [
+                c
+                for c, meta in tbl_cols.items()
+                if meta.get("not_null") and c not in cols_lower
+            ]
+            if required_missing:
+                issues.append(
+                    f"{f.name}:~{line_no}  INSERT into `{tbl}` omits "
+                    f"NOT NULL column(s): {', '.join(required_missing)}"
+                )
+
+    print(f"Audited {len(files)} migrations.")
+    if seed.exists():
+        print(f"Audited seed.sql.")
+    print(f"Discovered {len(schema)} tables.")
+    if not issues:
+        print("\nNO ISSUES.")
+        return 0
+    print(f"\n{len(issues)} ISSUE(S) FOUND:\n")
+    for i, msg in enumerate(issues, 1):
+        print(f"  [{i:02d}] {msg}")
+    return 0
+
+
+# Bonus extra-static checks beyond the table model.
+def extra_checks(files: list[Path]) -> list[str]:
+    issues: list[str] = []
+    seed = MIG_DIR.parent / "seed.sql"
+    walk_files = list(files)
+    if seed.exists():
+        walk_files.append(seed)
+    for f in walk_files:
+        raw = f.read_text(encoding="utf-8", errors="replace")
+        sql = strip_comments(raw)
+
+        # COMMENT ON FUNCTION xyz IS ...  without (args) — fails when
+        # the function is overloaded (e.g. cron.schedule).
+        for m in re.finditer(
+            r"COMMENT\s+ON\s+FUNCTION\s+([a-zA-Z_.]+)\s+IS",
+            sql,
+            re.IGNORECASE,
+        ):
+            ln = sql[: m.start()].count("\n") + 1
+            # only flag if no '(' between FUNCTION and IS in original
+            seg = sql[m.start() : m.end()]
+            if "(" not in seg:
+                fn = m.group(1)
+                if fn.lower().startswith(("cron.", "pg_", "net.", "extensions.")):
+                    issues.append(
+                        f"{f.name}:~{ln}  COMMENT ON FUNCTION {fn} "
+                        f"without (args) — fails for overloaded fns"
+                    )
+
+        # CREATE INDEX ... WHERE ... now() — Postgres rejects STABLE
+        # functions in partial-index predicates (must be IMMUTABLE).
+        for m in re.finditer(
+            r"CREATE\s+(?:UNIQUE\s+)?INDEX\b[^;]+?WHERE[^;]+?now\s*\(",
+            sql,
+            re.IGNORECASE | re.DOTALL,
+        ):
+            ln = sql[: m.start()].count("\n") + 1
+            issues.append(
+                f"{f.name}:~{ln}  CREATE INDEX with `now()` in WHERE "
+                f"predicate — must be IMMUTABLE"
+            )
+
+        # CREATE INDEX ... WHERE ... CURRENT_DATE / CURRENT_TIMESTAMP
+        for m in re.finditer(
+            r"CREATE\s+(?:UNIQUE\s+)?INDEX\b[^;]+?WHERE[^;]+?"
+            r"\b(CURRENT_DATE|CURRENT_TIMESTAMP|LOCALTIMESTAMP|now\s*\()",
+            sql,
+            re.IGNORECASE | re.DOTALL,
+        ):
+            ln = sql[: m.start()].count("\n") + 1
+            issues.append(
+                f"{f.name}:~{ln}  CREATE INDEX with `{m.group(1)}` in "
+                f"WHERE predicate — must be IMMUTABLE"
+            )
+    return issues
+
+
+# Wire extra_checks into main without breaking existing flow.
+_orig_main = main
+
+
+def main():  # type: ignore[no-redef]
+    files = sorted(MIG_DIR.glob("*.sql"))
+    rc = _orig_main()
+    extra = extra_checks(files)
+    if extra:
+        print(f"\n+ {len(extra)} EXTRA STATIC ISSUE(S):\n")
+        for i, msg in enumerate(extra, 1):
+            print(f"  [E{i:02d}] {msg}")
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -19,6 +19,7 @@ import 'package:rivala/features/missions/data/wheel_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_share_action.dart';
 
 /// S76.6.3 — Rival Wheel Screen (full UX refonte).
 ///
@@ -229,31 +230,56 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
               ),
             ),
             const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: () async {
-                  Navigator.pop(ctx);
-                  // v16 MG-006 / PRC-012 — RewardedInterstitial AFTER reward shown.
-                  // Best-effort fire-and-forget; never block UX on ad failure.
-                  unawaited(_maybeShowResultInterstitial());
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: prizeColor,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+            Row(
+              children: [
+                if (result.prizeType == 'jackpot' || result.prizeValue >= 500)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: OutlinedButton(
+                        onPressed: () => _shareWheelWin(result),
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          side: BorderSide(color: prizeColor),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Icon(Icons.ios_share_rounded,
+                            color: prizeColor, size: 20),
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        // v16 MG-006 / PRC-012 — RewardedInterstitial AFTER reward shown.
+                        // Best-effort fire-and-forget; never block UX on ad failure.
+                        unawaited(_maybeShowResultInterstitial());
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: prizeColor,
+                        foregroundColor: Colors.black,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        'common.continue'.tr(),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                child: Text(
-                  'common.continue'.tr(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
+              ],
             ),
           ],
         ),
@@ -550,6 +576,24 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                     ),
         ),
       ),
+    );
+  }
+
+  /// v17 GV-017 / DE-022 — Share wheel jackpot/big-win to social.
+  Future<void> _shareWheelWin(WheelSpinResult result) async {
+    if (!mounted) return;
+    final amount = result.prizeValue;
+    final isJackpot = result.prizeType == 'jackpot';
+    final text = isJackpot
+        ? 'JACKPOT 🎰 +$amount R-Coins sur Rivala ! '
+            'Rejoins l\'arène : https://rivala.app'
+        : 'Gros gain au Rival Wheel : +$amount R-Coins ! '
+            'Tente ta chance : https://rivala.app';
+    await RivalaShareAction.share(
+      context,
+      ref,
+      subject: 'Rivala — Rival Wheel',
+      text: text,
     );
   }
 

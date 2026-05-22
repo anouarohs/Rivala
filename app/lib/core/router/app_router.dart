@@ -53,6 +53,7 @@ import 'package:rivala/features/profile/presentation/screens/responsible_play_sc
 import 'package:rivala/features/profile/presentation/screens/settings_screen.dart';
 import 'package:rivala/features/search/presentation/screens/search_screen.dart';
 import 'package:rivala/features/store/presentation/screens/premium_paywall_screen.dart';
+import 'package:rivala/features/store/presentation/screens/battle_pass_screen.dart';
 import 'package:rivala/features/store/presentation/screens/store_screen.dart';
 import 'package:rivala/features/tipsters/presentation/screens/tipster_profile_screen.dart';
 import 'package:rivala/features/tipsters/presentation/screens/tipster_dashboard_screen.dart';
@@ -140,6 +141,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/paywall',
         builder: (context, state) => const PremiumPaywallScreen(),
+      ),
+      GoRoute(
+        path: '/battle-pass',
+        builder: (context, state) => const BattlePassScreen(),
       ),
       GoRoute(
         path: '/hall-of-fame',

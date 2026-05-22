@@ -60,7 +60,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Partage ton code avec tes amis. Gagne 250 Coins dès leur premier win !',
+            'Partage ton code avec tes amis. Tu gagnes 500 Coins, ton ami reçoit 200 Coins dès son premier pick gagné.',
             style: TextStyle(color: AppColors.mutedForeground, fontSize: 13),
           ),
           const SizedBox(height: 20),
@@ -205,8 +205,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
       }
     } on Exception catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error: $e')));
+        RivalaSnackbar.error(context, 'Error: $e');
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);

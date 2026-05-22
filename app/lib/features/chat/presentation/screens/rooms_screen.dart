@@ -252,16 +252,17 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
 
   Widget _buildRoomList(Map<String, List<ChatRoom>> grouped) {
     // Build filtered groups from grouped rooms map
-    final liveRooms =
-        (grouped['match'] ?? []).where((r) => r.type == 'match').toList();
-    final nationalRooms = (grouped['country'] ?? []);
-    final leagueRooms = [
-      ...(grouped['league'] ?? []),
-      ...(grouped['regional'] ?? []),
+    final liveRooms = (grouped['match'] ?? <ChatRoom>[])
+        .where((r) => r.type == 'match')
+        .toList();
+    final nationalRooms = grouped['country'] ?? <ChatRoom>[];
+    final leagueRooms = <ChatRoom>[
+      ...(grouped['league'] ?? <ChatRoom>[]),
+      ...(grouped['regional'] ?? <ChatRoom>[]),
     ];
-    final generalRooms = [
-      ...(grouped['general'] ?? []),
-      ...(grouped['transverse'] ?? []),
+    final generalRooms = <ChatRoom>[
+      ...(grouped['general'] ?? <ChatRoom>[]),
+      ...(grouped['transverse'] ?? <ChatRoom>[]),
     ];
 
     // Apply search filter

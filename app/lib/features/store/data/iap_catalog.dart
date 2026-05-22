@@ -81,18 +81,31 @@ class IapCatalog {
     passWc2026,
   };
 
+  // ── Ad-Free Standalone (v17 P1-1, Discord Nitro Basic style) ──────────
+  // Removes interstitial + tab-change ads but does NOT include premium
+  // content (expert picks, advanced stats). Standalone tier captures
+  // users who reject \$9.99 Premium but accept \$2.99 ad-free-only.
+  // Per Adapty 2026 finding : adding 7d trial doubles 12-month LTV.
+  static const String adFreeMonthly = 'rivala.adfree.monthly';
+
+  static const Set<String> adFreeSkus = <String>{
+    adFreeMonthly,
+  };
+
   // ── Helpers ──────────────────────────────────────────────────────────
   static const Set<String> allSkus = <String>{
     ...coinPackSkus,
     ...premiumSkus,
     ...standSkus,
     ...battlePassSkus,
+    ...adFreeSkus,
   };
 
   static bool isCoinPack(String sku) => coinPackSkus.contains(sku);
   static bool isPremium(String sku) => premiumSkus.contains(sku);
   static bool isStandPack(String sku) => standSkus.contains(sku);
   static bool isBattlePass(String sku) => battlePassSkus.contains(sku);
+  static bool isAdFreeOnly(String sku) => adFreeSkus.contains(sku);
 
   /// Maps a Stand SKU to its bypass duration in seconds.
   /// Used by the receipt verification EF to compute the bypass_until

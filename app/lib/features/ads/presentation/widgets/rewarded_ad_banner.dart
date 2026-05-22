@@ -39,8 +39,9 @@ class RewardedAdBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isPremium = ref.watch(isPremiumProvider);
-    if (isPremium) return const SizedBox.shrink();
+    // v17 P1-1 — Honor BOTH full Premium and standalone ad-free tier.
+    final isAdFree = ref.watch(isAdFreeProvider);
+    if (isAdFree) return const SizedBox.shrink();
 
     final adStateAsync = ref.watch(_adDailyStateProvider);
 

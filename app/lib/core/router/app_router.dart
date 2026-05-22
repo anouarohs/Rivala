@@ -641,7 +641,7 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
     widget.navigationShell.goBranch(index);
 
     if (isSameTab || isRapid) return;
-    final isPremium = ref.read(isPremiumProvider);
+    final isPremium = ref.read(isAdFreeProvider);
     if (isPremium) return;
 
     _tabSwitchCount += 1;

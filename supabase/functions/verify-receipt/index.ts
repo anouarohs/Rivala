@@ -140,6 +140,11 @@ Deno.serve(async (req: Request) => {
   // user_battle_pass.is_premium=true via unlock_battle_pass_premium RPC.
   const isBattlePassSku = productId === "rivala.pass.wc2026";
 
+  // v17 P1-1 — Standalone ad-free monthly subscription. Discord Nitro Basic
+  // style cheaper tier ($2.99/mo) for users who only want ads removed but
+  // don't need full Premium content. Extends profiles.ad_free_until.
+  const isAdFreeSku = productId === "rivala.adfree.monthly";
+
   let pack: {
     id: string;
     sku: string;
@@ -148,7 +153,7 @@ Deno.serve(async (req: Request) => {
     price_usd: number;
   } | null = null;
 
-  if (!isPremiumSku && !isStandSku && !isBattlePassSku) {
+  if (!isPremiumSku && !isStandSku && !isBattlePassSku && !isAdFreeSku) {
     const { data, error: packErr } = await admin
       .from("coin_packs")
       .select("id, sku, coins, bonus_coins, price_usd, is_active")
@@ -346,6 +351,48 @@ Deno.serve(async (req: Request) => {
       product_id: productId,
       kind: "battle_pass",
       pass_code: "wc2026",
+    });
+  }
+
+  // v17 P1-1 — Ad-Free standalone monthly. credit_adfree_iap_v1 extends
+  // profiles.ad_free_until by 30d (stacks on existing window if renewal).
+  if (isAdFreeSku) {
+    const { data: adfreeData, error: adfreeErr } = await admin.rpc(
+      "credit_adfree_iap_v1",
+      {
+        p_user_id: user.id,
+        p_product_sku: productId,
+        p_platform: platform,
+        p_transaction_id: idempotencyTxId,
+      },
+    );
+    if (adfreeErr) {
+      const msg = adfreeErr.message ?? "";
+      if (msg.includes("PRODUCT_SKU_NOT_ADFREE")) {
+        return errorCodeResponse("PRODUCT_NOT_FOUND", 404, {
+          product_id: productId,
+        });
+      }
+      if (msg.includes("PROFILE_NOT_FOUND")) {
+        return errorCodeResponse("PROFILE_NOT_FOUND", 404);
+      }
+      log.error("adfree_rpc_error", { message: adfreeErr.message });
+      return errorCodeResponse("LEDGER_WRITE_FAILED", 500);
+    }
+
+    log.info("adfree_credited", {
+      user_id: user.id,
+      product_id: productId,
+      ad_free_until: (adfreeData as Record<string, unknown>)["ad_free_until"],
+    });
+
+    return jsonResponse({
+      success: true,
+      ...(adfreeData as Record<string, unknown>),
+      platform,
+      verified_transaction_id: idempotencyTxId,
+      product_id: productId,
+      kind: "ad_free_only",
     });
   }
 

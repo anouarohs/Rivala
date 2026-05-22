@@ -1,7 +1,9 @@
 {
   "app_title": "Rivala",
   "app": {
-    "tagline": "Football · Live · Rivaux"
+    "tagline": "Entre dans la rivalité.",
+    "subtitle": "Pronostics foot, vraie rivalité.",
+    "tagline_caps": "ENTRE DANS LA RIVALITÉ"
   },
   "farm": {
     "idle_title": "Lance ta récolte",

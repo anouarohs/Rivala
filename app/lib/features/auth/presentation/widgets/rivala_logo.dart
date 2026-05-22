@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -52,7 +53,7 @@ class RivalaLogo extends StatelessWidget {
         if (showTagline) ...[
           const SizedBox(height: 6),
           Text(
-            'FOOTBALL · LIVE · RIVALS',
+            'app.tagline_caps'.tr(),
             style: BrandTypography.mono(
               fontSize: size * 0.24,
               fontWeight: FontWeight.w600,

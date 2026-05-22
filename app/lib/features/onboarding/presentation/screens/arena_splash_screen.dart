@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -147,7 +148,7 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
 
                   // Tagline
                   Text(
-                    'FOOTBALL · LIVE · RIVALS',
+                    'app.tagline_caps'.tr(),
                     style: BrandTypography.mono(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -155,6 +156,19 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
                       letterSpacing: 3.5,
                     ),
                   ).animate(delay: 300.ms).fadeIn(duration: 500.ms),
+
+                  const SizedBox(height: 6),
+
+                  // Subtitle
+                  Text(
+                    'app.subtitle'.tr(),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.mutedForeground,
+                      height: 1.4,
+                      fontFamily: 'Inter',
+                    ),
+                  ).animate(delay: 450.ms).fadeIn(duration: 500.ms),
 
                   const SizedBox(height: 32),
 

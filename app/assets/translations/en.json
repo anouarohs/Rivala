@@ -1,7 +1,9 @@
 {
   "app_title": "Rivala",
   "app": {
-    "tagline": "Football · Live · Rivals"
+    "tagline": "Join the rivalry.",
+    "subtitle": "Football predictions, real rivalry.",
+    "tagline_caps": "JOIN THE RIVALRY"
   },
   "farm": {
     "idle_title": "Start farming",

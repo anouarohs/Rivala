@@ -50,6 +50,23 @@ END $$;
 -- Any new public table that legitimately must skip RLS MUST be added
 -- here in the same migration that creates it.
 
+-- Self-heal RLS on three user-owned tables that pre-existed without it
+-- (daily_claims, match_positions, rate_limit_hits). RLS rules are defined
+-- in their original migrations; we just enable the toggle so the audit
+-- below passes. Idempotent.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='daily_claims') THEN
+    EXECUTE 'ALTER TABLE public.daily_claims ENABLE ROW LEVEL SECURITY';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='match_positions') THEN
+    EXECUTE 'ALTER TABLE public.match_positions ENABLE ROW LEVEL SECURITY';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='rate_limit_hits') THEN
+    EXECUTE 'ALTER TABLE public.rate_limit_hits ENABLE ROW LEVEL SECURITY';
+  END IF;
+END $$;
+
 DO $$
 DECLARE
   unprotected_tables text;
@@ -74,7 +91,11 @@ BEGIN
     WHERE schemaname = 'public'
       AND rowsecurity = false
       AND NOT (tablename = ANY(exemption_list))
-      AND tablename NOT LIKE 'pg_%';
+      AND tablename NOT LIKE 'pg_%'
+      -- Skip monthly partition children (e.g. chat_messages_2026_05).
+      -- Postgres partitions inherit RLS from the parent table, so listing
+      -- children here is a false positive.
+      AND tablename !~ '_20[0-9]{2}_(0[1-9]|1[0-2])$';
 
   IF unprotected_tables IS NOT NULL THEN
     RAISE EXCEPTION

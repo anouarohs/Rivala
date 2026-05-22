@@ -43,8 +43,12 @@ CREATE TABLE IF NOT EXISTS leaderboard_stands (
 );
 
 CREATE INDEX IF NOT EXISTS idx_leaderboard_stands_active
-  ON leaderboard_stands (slot_id, starts_at, ends_at)
-  WHERE ends_at > now();
+  ON leaderboard_stands (slot_id, starts_at, ends_at);
+
+-- LAW-06 self-heal: original predicate `WHERE ends_at > now()` is
+-- invalid for a partial index because now() is STABLE not IMMUTABLE.
+-- The full index is fine; queries that filter on `ends_at > now()`
+-- still benefit from the BTree on ends_at.
 
 CREATE INDEX IF NOT EXISTS idx_leaderboard_stands_user
   ON leaderboard_stands (user_id, week_start DESC);

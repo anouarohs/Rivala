@@ -39,7 +39,7 @@ DROP EVENT TRIGGER IF EXISTS et_block_cashout_columns;
 
 CREATE EVENT TRIGGER et_block_cashout_columns
   ON ddl_command_end
-  WHEN TAG IN ('CREATE TABLE', 'ALTER TABLE', 'CREATE FUNCTION', 'CREATE OR REPLACE FUNCTION')
+  WHEN TAG IN ('CREATE TABLE', 'ALTER TABLE', 'CREATE FUNCTION')
   EXECUTE FUNCTION block_cashout_columns();
 
 COMMENT ON FUNCTION block_cashout_columns() IS

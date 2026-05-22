@@ -2,6 +2,13 @@
 -- Feature-flag driven, active 1 June → 31 July 2026.
 -- These packs appear in StoreScreen only when wc2026_pack_active = 'true'.
 
+-- Repair (LAW-06 self-heal): coin_packs from 0007_economy.sql lacks i18n
+-- label columns. Add them idempotently before INSERT so this migration
+-- can apply cleanly on a fresh DB. Original 0071 had never deployed.
+ALTER TABLE coin_packs ADD COLUMN IF NOT EXISTS label_en text;
+ALTER TABLE coin_packs ADD COLUMN IF NOT EXISTS label_fr text;
+ALTER TABLE coin_packs ADD COLUMN IF NOT EXISTS label_ar text;
+
 -- Insert WC2026 special pack (inactive by default — activate 1 June 2026)
 INSERT INTO coin_packs (sku, coins, price_usd, label_en, label_fr, label_ar, is_active)
 VALUES

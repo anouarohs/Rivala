@@ -21,12 +21,13 @@ ALTER TABLE underdog_daily ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "underdog_select_all" ON underdog_daily
   FOR SELECT USING (true); -- Public read (displayed on home)
 
--- Feature flag for underdog system
+-- Feature flag for underdog system (LAW-06: jsonb requires quoted JSON
+-- string literals, hence the doubled quotes around the template name)
 INSERT INTO feature_flags (key, value)
 VALUES
   ('underdog_enabled', 'true'),
   ('underdog_free_amplify_hours', '6'),
-  ('underdog_push_template', 'underdog_of_the_day')
+  ('underdog_push_template', '"underdog_of_the_day"')
 ON CONFLICT (key) DO NOTHING;
 
 -- RPC to compute and award underdog (called by cron daily 08:00 UTC)

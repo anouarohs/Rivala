@@ -27,5 +27,9 @@ SELECT cron.schedule(
      ); $$
 );
 
-COMMENT ON FUNCTION cron.schedule IS
-  'sync-fixtures-6h: API-Football free tier budget (72/100 req/day). Upgrade to hourly on Pro plan.';
+-- LAW-06 self-heal: previous COMMENT ON FUNCTION cron.schedule failed
+-- because cron.schedule is overloaded. The intent was an in-codebase
+-- note, kept as a SQL comment block here.
+--
+-- sync-fixtures-6h: API-Football free tier budget (72/100 req/day).
+-- Upgrade to hourly cadence on the Pro plan.

@@ -391,20 +391,26 @@ BEGIN
   v_badge_code := format('totw_%s_w%s', v_year, lpad(v_week::text, 2, '0'));
 
   -- Idempotent badge upsert (the badges table uses code as natural key).
+  -- LAW-06 self-heal: badges schema (0011) has description_fr only.
+  -- Stash en + ar copies in unlock_condition jsonb for now; a future
+  -- 011x-series migration may add description_en/description_ar.
   INSERT INTO badges (
     code, name_fr, name_en, name_ar,
-    description_fr, description_en, description_ar,
-    rarity, is_active
+    description_fr,
+    rarity, is_active,
+    unlock_condition
   ) VALUES (
     v_badge_code,
     format('Tipster de la semaine · S%s', v_week),
     format('Tipster of the Week · W%s', v_week),
     format('خبير الأسبوع · أ%s', v_week),
     'Élu par la communauté pour cette semaine.',
-    'Voted by the community for this week.',
-    'انتخبه المجتمع لهذا الأسبوع.',
     'epic',
-    true
+    true,
+    jsonb_build_object(
+      'description_en', 'Voted by the community for this week.',
+      'description_ar', 'انتخبه المجتمع لهذا الأسبوع.'
+    )
   )
   ON CONFLICT (code) DO UPDATE SET is_active = true
   RETURNING id INTO v_badge_id;

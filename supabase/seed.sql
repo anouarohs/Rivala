@@ -248,17 +248,23 @@ INSERT INTO matches (
   kickoff_at = now() - interval '67 minutes';
 
 -- 10. Quizzes seed for local testing
-INSERT INTO quizzes (id, title_fr, title_en, title_ar, reward_coins, is_active, questions)
+-- LAW-06 self-heal: quizzes uses `payload` (jsonb) not `questions`,
+-- `reward_perfect_coins` not `reward_coins`, uuid `id` (default), and
+-- requires `type` (NOT NULL) per 0011_leaderboards_badges.sql.
+INSERT INTO quizzes (
+  type, title_fr, title_en, title_ar,
+  reward_perfect_coins, is_active, payload
+)
 VALUES (
-  'quiz_daily_001',
+  'culture_foot',
   'Football IQ du Jour',
   'Daily Football IQ',
   'اختبار كرة القدم اليومي',
   100,
   true,
-  '[
+  '{"questions":[
     {"q_fr": "Qui a marqué le plus de buts en Coupe du Monde ?", "q_en": "Who scored the most World Cup goals?", "q_ar": "من سجل أكبر عدد من الأهداف في كأس العالم؟", "options": ["Pelé", "Miroslav Klose", "Ronaldo", "Gerd Müller"], "answer": 1},
     {"q_fr": "En quelle année le Maroc a atteint les demi-finales du Mondial ?", "q_en": "In what year did Morocco reach the World Cup semi-finals?", "q_ar": "في أي عام وصل المغرب إلى نصف نهائي كأس العالم؟", "options": ["2018", "2022", "2014", "2026"], "answer": 1},
     {"q_fr": "Combien de Ballons d''Or a Messi ?", "q_en": "How many Ballon d''Or has Messi won?", "q_ar": "كم كرة ذهبية فاز بها ميسي؟", "options": ["6", "7", "8", "5"], "answer": 2}
-  ]'::jsonb
-) ON CONFLICT (id) DO NOTHING;
+  ]}'::jsonb
+);

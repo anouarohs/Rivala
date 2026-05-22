@@ -18,7 +18,15 @@
 
 ALTER TABLE user_subscriptions
   ADD COLUMN IF NOT EXISTS transaction_id text,
-  ADD COLUMN IF NOT EXISTS platform       text;
+  ADD COLUMN IF NOT EXISTS platform       text,
+  ADD COLUMN IF NOT EXISTS plan           text;
+
+-- LAW-06 self-heal: 0074 declared subscription_type NOT NULL but
+-- credit_premium_iap_v1 (this file) and credit_premium_iap_v2 (0114)
+-- only insert `plan`. Drop the NOT NULL so legacy column stays for
+-- backwards reads while `plan` becomes the source of truth.
+ALTER TABLE user_subscriptions
+  ALTER COLUMN subscription_type DROP NOT NULL;
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_user_subscriptions_transaction
   ON user_subscriptions (transaction_id)

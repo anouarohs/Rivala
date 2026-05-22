@@ -26,6 +26,7 @@ import 'package:rivala/features/chat/presentation/widgets/voice_room_action.dart
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/badge_rail.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -552,6 +553,14 @@ class _MessageBubble extends ConsumerWidget {
                               fontSize: 13,
                             ),
                           ),
+                          // v17.BADGE-RAIL — X-style stackable badges next to name.
+                          if (message.userId.isNotEmpty) ...[
+                            const SizedBox(width: 6),
+                            BadgeRail(
+                              userId: message.userId,
+                              maxVisible: 3,
+                            ),
+                          ],
                           if (clubBadgeUrl != null) ...[
                             const SizedBox(width: 5),
                             CachedNetworkImage(

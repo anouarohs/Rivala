@@ -18,6 +18,7 @@ import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_share_sheet.dart';
+import 'package:rivala/shared/widgets/badge_rail.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/report_sheet.dart';
 import 'package:rivala/shared/widgets/verification_badge.dart';
@@ -201,6 +202,13 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                 ),
               ],
             ],
+          ),
+          const SizedBox(height: 8),
+          // v17.BADGE-RAIL — X-style stackable badge rail under the name.
+          BadgeRail(
+            userId: tipster.userId,
+            size: 18,
+            alignment: MainAxisAlignment.center,
           ),
           const SizedBox(height: 8),
           Container(

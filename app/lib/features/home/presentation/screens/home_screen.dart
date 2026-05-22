@@ -23,6 +23,7 @@ import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
 import 'package:rivala/features/home/presentation/widgets/featured_picks_rail.dart';
 import 'package:rivala/features/home/presentation/widgets/featured_match_hero_card.dart';
+import 'package:rivala/features/home/presentation/widgets/hero_match_card_v18.dart';
 import 'package:rivala/features/home/presentation/widgets/active_predictions_rail.dart';
 import 'package:rivala/features/home/presentation/widgets/underdog_banner.dart';
 import 'package:rivala/features/home/presentation/widgets/match_card.dart';
@@ -687,30 +688,50 @@ class _HomeHero extends ConsumerWidget {
     final liveAsync = ref.watch(liveMatchesProvider);
     final upcomingAsync = ref.watch(upcomingMatchesProvider);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-      child: liveAsync.when(
-        loading: () => const ShimmerCard(
-          height: 208,
+    RivalaMatch? pickHero(List<RivalaMatch> live) {
+      if (live.isNotEmpty) return live.first;
+      final upcoming = upcomingAsync.valueOrNull;
+      if (upcoming != null && upcoming.isNotEmpty) return upcoming.first;
+      return null;
+    }
+
+    return liveAsync.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
+        child: ShimmerCard(
+          height: 340,
           margin: EdgeInsets.zero,
-          borderRadius: 24,
+          borderRadius: 20,
         ),
-        error: (_, __) => _HeroFallback(
-          match: switch (upcomingAsync.valueOrNull) {
-            final matches? when matches.isNotEmpty => matches.first,
-            _ => null,
-          },
-        ),
-        data: (liveMatches) {
-          final heroMatch = liveMatches.isNotEmpty
-              ? liveMatches.first
-              : switch (upcomingAsync.valueOrNull) {
-                  final matches? when matches.isNotEmpty => matches.first,
-                  _ => null,
-                };
-          return _HeroFallback(match: heroMatch);
-        },
       ),
+      error: (_, __) {
+        final fallback = upcomingAsync.valueOrNull?.firstOrNull;
+        if (fallback == null) {
+          return const Padding(
+            padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
+            child: _HeroFallback(match: null),
+          );
+        }
+        return HeroMatchCardV18(
+          match: fallback,
+          onTap: () => context.push('/match/${fallback.id}'),
+          onPredict: () => context.push('/match/${fallback.id}/predict'),
+        );
+      },
+      data: (liveMatches) {
+        final hero = pickHero(liveMatches);
+        if (hero == null) {
+          return const Padding(
+            padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
+            child: _HeroFallback(match: null),
+          );
+        }
+        return HeroMatchCardV18(
+          match: hero,
+          onTap: () => context.push('/match/${hero.id}'),
+          onPredict: () => context.push('/match/${hero.id}/predict'),
+        );
+      },
     );
   }
 }

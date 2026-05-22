@@ -70,16 +70,29 @@ class IapCatalog {
     standMonth,
   };
 
+  // ── Battle Pass (v17 P1-4) ────────────────────────────────────────────
+  // Seasonal one-shot consumable IAP for the WC2026 60-tier reward track.
+  // $9.99 per Battlefield 6 / Pokemon Champions BP standards (sim §14.3.3).
+  // Server-side: verify-receipt EF calls unlock_battle_pass_premium RPC
+  // which sets user_battle_pass.is_premium=true.
+  static const String passWc2026 = 'rivala.pass.wc2026';
+
+  static const Set<String> battlePassSkus = <String>{
+    passWc2026,
+  };
+
   // ── Helpers ──────────────────────────────────────────────────────────
   static const Set<String> allSkus = <String>{
     ...coinPackSkus,
     ...premiumSkus,
     ...standSkus,
+    ...battlePassSkus,
   };
 
   static bool isCoinPack(String sku) => coinPackSkus.contains(sku);
   static bool isPremium(String sku) => premiumSkus.contains(sku);
   static bool isStandPack(String sku) => standSkus.contains(sku);
+  static bool isBattlePass(String sku) => battlePassSkus.contains(sku);
 
   /// Maps a Stand SKU to its bypass duration in seconds.
   /// Used by the receipt verification EF to compute the bypass_until

@@ -135,6 +135,11 @@ Deno.serve(async (req: Request) => {
   };
   const isStandSku = productId in standTierDuration;
 
+  // v17 — Battle Pass consumable IAP. Single SKU rivala.pass.wc2026 unlocks
+  // the premium track of the active 60-tier WC2026 pass. Server flips
+  // user_battle_pass.is_premium=true via unlock_battle_pass_premium RPC.
+  const isBattlePassSku = productId === "rivala.pass.wc2026";
+
   let pack: {
     id: string;
     sku: string;
@@ -143,7 +148,7 @@ Deno.serve(async (req: Request) => {
     price_usd: number;
   } | null = null;
 
-  if (!isPremiumSku && !isStandSku) {
+  if (!isPremiumSku && !isStandSku && !isBattlePassSku) {
     const { data, error: packErr } = await admin
       .from("coin_packs")
       .select("id, sku, coins, bonus_coins, price_usd, is_active")
@@ -308,6 +313,39 @@ Deno.serve(async (req: Request) => {
       kind: "stand_pack",
       expires_at: expiresAt.toISOString(),
       duration_seconds: durationSeconds,
+    });
+  }
+
+  // v17 — Battle Pass premium track unlock. Single RPC flips is_premium=true
+  // on user_battle_pass for the active WC2026 pass.
+  if (isBattlePassSku) {
+    const { error: bpErr } = await admin.rpc("unlock_battle_pass_premium", {
+      p_user_id: user.id,
+      p_iap_tx_id: idempotencyTxId,
+    });
+    if (bpErr) {
+      const msg = bpErr.message ?? "";
+      if (msg.includes("NO_ACTIVE_PASS")) {
+        return errorCodeResponse("PASS_NOT_ACTIVE", 410, {
+          product_id: productId,
+        });
+      }
+      log.error("battle_pass_unlock_failed", { reason: msg });
+      return errorCodeResponse("LEDGER_WRITE_FAILED", 500);
+    }
+
+    log.info("battle_pass_premium_unlocked", {
+      user_id: user.id,
+      product_id: productId,
+    });
+
+    return jsonResponse({
+      success: true,
+      platform,
+      verified_transaction_id: idempotencyTxId,
+      product_id: productId,
+      kind: "battle_pass",
+      pass_code: "wc2026",
     });
   }
 

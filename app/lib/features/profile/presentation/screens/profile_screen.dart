@@ -18,6 +18,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/badge_rail.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key, this.userId});
@@ -180,7 +181,15 @@ class _UHDHeader extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   EliteMemberCardWidget(profile: profile),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  // v17.BADGE-RAIL — X-style stackable badge rail.
+                  if (profile?.id != null)
+                    BadgeRail(
+                      userId: profile.id as String,
+                      size: 18,
+                      alignment: MainAxisAlignment.center,
+                    ),
+                  const SizedBox(height: 12),
                   _DivisionBadgeUHD(division: profile?.division as String?),
                 ],
               ),

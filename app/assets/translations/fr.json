@@ -17,6 +17,25 @@
     "not_ready": "Pas encore prêt — patience.",
     "error": "Récolte indisponible. Réessaie."
   },
+  "power": {
+    "title": "POWER",
+    "subtitle": "Charge ton Rivala en 3 slots quotidiens.",
+    "slot_label": "Slot {n} / {total}",
+    "next_reward": "Prochaine charge · +{n} R-Coins",
+    "cooldown_subtitle": "Prochaine charge dans",
+    "next_cycle_in": "Nouveau cycle dans {time}",
+    "cycle_done": "TRIPLÉ POWER",
+    "charge_now": "CHARGER",
+    "cooldown_cta": "REVIENS BIENTÔT",
+    "cycle_complete_cta": "PLEIN À CRAQUER",
+    "charged": "+{amount} R-Coins chargés.",
+    "triple_complete": "TRIPLÉ POWER · +{amount} R-Coins.",
+    "skip_ad": "Passer la pub → +{half}",
+    "error_disabled": "Le module POWER est en pause.",
+    "error_cooldown": "Slot encore en refroidissement.",
+    "error_cycle_complete": "Tes 3 slots sont déjà chargés. Reviens demain.",
+    "error_unexpected_response": "Service POWER injoignable."
+  },
   "battle_pass": {
     "season_label": "SAISON WC2026",
     "days_remaining": "Reste {days} jours",
@@ -414,6 +433,7 @@
     "empty_title": "Aucun tipster disponible",
     "empty_subtitle": "Essaie un autre filtre ou reviens plus tard.",
     "empty_my_country": "Aucun tipster public actif dans ton pays pour le moment.",
+    "empty_cta_become": "Devenir tipster",
     "xp": {
       "label": "Niv {level}",
       "progress": "{xp_to_next} XP pour Niv {next_level}",

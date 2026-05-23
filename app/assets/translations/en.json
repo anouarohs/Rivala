@@ -17,6 +17,25 @@
     "not_ready": "Not ready yet — patience.",
     "error": "Farming unavailable. Try again."
   },
+  "power": {
+    "title": "POWER",
+    "subtitle": "Charge your Rivala in 3 daily slots.",
+    "slot_label": "Slot {n} / {total}",
+    "next_reward": "Next reward · +{n} R-Coins",
+    "cooldown_subtitle": "Next charge unlocks in",
+    "next_cycle_in": "Next cycle in {time}",
+    "cycle_done": "POWER TRIPLE",
+    "charge_now": "CHARGE NOW",
+    "cooldown_cta": "COME BACK SOON",
+    "cycle_complete_cta": "FULLY CHARGED",
+    "charged": "+{amount} R-Coins charged.",
+    "triple_complete": "POWER TRIPLE · +{amount} R-Coins.",
+    "skip_ad": "Skip ad → +{half}",
+    "error_disabled": "POWER charging is paused.",
+    "error_cooldown": "Slot still cooling down.",
+    "error_cycle_complete": "All 3 slots claimed today. Come back tomorrow.",
+    "error_unexpected_response": "Couldn't reach POWER service."
+  },
   "battle_pass": {
     "season_label": "WC2026 SEASON",
     "days_remaining": "{days} days left",
@@ -410,6 +429,7 @@
     "empty_title": "No tipsters found",
     "empty_subtitle": "Try another ranking or check back later.",
     "empty_my_country": "No public tipsters are active in your country yet.",
+    "empty_cta_become": "Become a tipster",
     "xp": {
       "label": "Lv {level}",
       "progress": "{xp_to_next} XP to Lv {next_level}",
@@ -605,7 +625,7 @@
     "wheel_subtitle": "Spin every 72h · Win 1000 coins",
     "streak": {
       "active": "🔥 {n}-day streak · +{bonus} coins today",
-      "start": "Start your streak today â†’ +25 coins"
+      "start": "Start your streak today → +25 coins"
     },
     "empty_title": "No missions yet",
     "empty_subtitle": "New missions drop daily. Come back tomorrow!",

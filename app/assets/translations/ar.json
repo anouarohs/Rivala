@@ -17,6 +17,25 @@
     "not_ready": "لم تكتمل بعد — اصبر.",
     "error": "الحصاد غير متاح. حاول مجدداً."
   },
+  "power": {
+    "title": "الطاقة",
+    "subtitle": "اشحن ريفالا في 3 شحنات يومية.",
+    "slot_label": "شحنة {n} / {total}",
+    "next_reward": "الشحنة القادمة · +{n} عملة R",
+    "cooldown_subtitle": "الشحنة التالية بعد",
+    "next_cycle_in": "دورة جديدة بعد {time}",
+    "cycle_done": "ثلاثية الطاقة",
+    "charge_now": "اشحن الآن",
+    "cooldown_cta": "عد قريباً",
+    "cycle_complete_cta": "مشحون بالكامل",
+    "charged": "+{amount} عملة R تم شحنها.",
+    "triple_complete": "ثلاثية الطاقة · +{amount} عملة R.",
+    "skip_ad": "تخطي الإعلان → +{half}",
+    "error_disabled": "الطاقة متوقفة مؤقتاً.",
+    "error_cooldown": "الشحنة لا تزال في فترة التهدئة.",
+    "error_cycle_complete": "تم استلام الشحنات الثلاث اليوم. عد غداً.",
+    "error_unexpected_response": "خدمة الطاقة غير متاحة."
+  },
   "battle_pass": {
     "season_label": "موسم مونديال 2026",
     "days_remaining": "{days} أيام متبقية",
@@ -488,6 +507,7 @@
     "empty_title": "No tipsters found",
     "empty_subtitle": "Try another filter or check back later.",
     "empty_my_country": "لا يوجد خبراء عامون نشطون في بلدك بعد.",
+    "empty_cta_become": "كن خبير توقعات",
     "xp": {
       "label": "مستوى {level}",
       "progress": "{xp_to_next} XP للمستوى {next_level}",

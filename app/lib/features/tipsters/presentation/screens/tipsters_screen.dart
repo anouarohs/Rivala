@@ -275,6 +275,9 @@ class _TipsterListContent extends StatelessWidget {
             subtitle: filter == TipsterFilter.myCountry
                 ? 'tipsters.empty_my_country'.tr()
                 : 'tipsters.empty_subtitle'.tr(),
+            ctaLabel: 'tipsters.empty_cta_become'.tr(),
+            onCta: () =>
+                Navigator.of(context).pushNamed('/tipsters/dashboard'),
           ),
         ],
       );

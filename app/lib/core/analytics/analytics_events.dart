@@ -156,4 +156,9 @@ class AnalyticsEvents {
   // ── Marketplace ──────────────────────────────────────────────────────
   static const marketplaceOpened = 'marketplace.opened';
   static const marketplaceTradeViewed = 'marketplace.trade_viewed';
+
+  // ── Power mining (v18.0.6) ───────────────────────────────────────────
+  static const powerSlotClaimed = 'power.slot_claimed';
+  static const powerCycleCompleted = 'power.cycle_completed';
+  static const powerWidgetSeen = 'power.widget_seen';
 }

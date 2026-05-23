@@ -106,3 +106,9 @@ app/ios/Pods/
 app/ios/.symlinks/
 app/ios/Flutter/Flutter.framework
 app/ios/Flutter/Flutter.podspec
+
+# v18  Claude Design source folders (kept locally for reference, not pushed to git)
+# Synced into app/assets/ via scripts/sync_design_assets.ps1
+RIVALA_Final_Design_v18/
+stitch_rivala_v18_ui_refactor/
+

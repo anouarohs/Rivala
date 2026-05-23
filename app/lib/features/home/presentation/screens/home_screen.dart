@@ -35,7 +35,7 @@ import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart'
 import 'package:rivala/features/tipsters/presentation/widgets/totw_banner.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
-import 'package:rivala/shared/dopamine/home_farm_chip.dart';
+import 'package:rivala/shared/dopamine/home_power_chip.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_map_widget.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -263,7 +263,7 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () => context.push('/missions'),
               ),
             ),
-            const SliverToBoxAdapter(child: HomeFarmChip()),
+            const SliverToBoxAdapter(child: HomePowerChip()),
             const SliverToBoxAdapter(child: FeaturedMatchHeroCard()),
             const SliverToBoxAdapter(child: ActivePredictionsRail()),
             const SliverPadding(padding: EdgeInsets.only(top: 12)),

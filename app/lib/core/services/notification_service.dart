@@ -105,7 +105,53 @@ class NotificationService {
         _resolveRoute(message);
         _trackNotifTapped(message);
       });
+    } else {
+      // S75.5 / v18 — explicit denied/notDetermined branch.
+      // The user either declined the prompt (denied) or the OS hasn't
+      // shown the system dialog yet (notDetermined — happens when
+      // Firebase hasn't registered the app for remote notifications).
+      // We don't subscribe to any FCM streams in these states. Listeners
+      // are bound lazily by [requestPermissionAgain] when the user
+      // re-engages via NotificationPermissionBanner CTA.
+      debugPrint(
+        'FCM: permission state = $_lastStatus — '
+        'no token registered, listeners idle. '
+        'Call requestPermissionAgain() from UI to re-prompt.',
+      );
     }
+  }
+
+  /// Re-prompt for notification permission. Called from
+  /// [NotificationPermissionBanner] when the user taps "Activer".
+  ///
+  /// On iOS the system only shows the dialog ONCE per install; subsequent
+  /// calls return the cached decision and the banner deep-links the
+  /// user to Settings instead. On Android 13+ the OS allows re-prompting
+  /// after a user-initiated action.
+  ///
+  /// Returns the new [AuthorizationStatus] so the caller can decide
+  /// whether to deep-link to Settings.
+  Future<AuthorizationStatus> requestPermissionAgain() async {
+    if (kIsWeb) return AuthorizationStatus.notDetermined;
+    if (Firebase.apps.isEmpty) return AuthorizationStatus.notDetermined;
+    final fcm = _fcm ??= FirebaseMessaging.instance;
+    final settings = await fcm.requestPermission();
+    _lastStatus = settings.authorizationStatus;
+    if (settings.authorizationStatus == AuthorizationStatus.authorized ||
+        settings.authorizationStatus == AuthorizationStatus.provisional) {
+      // User just authorized — finish the wiring that initialize() skipped.
+      await _updateToken();
+      _tokenRefreshSubscription ??=
+          fcm.onTokenRefresh.listen(_saveTokenToSupabase);
+      _foregroundSubscription ??=
+          FirebaseMessaging.onMessage.listen(_foregroundController.add);
+      _openedAppSubscription ??=
+          FirebaseMessaging.onMessageOpenedApp.listen((message) {
+        _resolveRoute(message);
+        _trackNotifTapped(message);
+      });
+    }
+    return _lastStatus;
   }
 
   /// S75.4: Resolve the deep-link route from a notification message.

@@ -22,16 +22,19 @@ class WalletRepository {
   /// guaranteed session gate at the route level).
   Future<List<CoinTransaction>> getRecentTransactions({
     int limit = _defaultLimit,
+    DateTime? before,
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return const <CoinTransaction>[];
 
-    final rows = await _client
-        .from('coin_transactions')
-        .select()
-        .eq('user_id', userId)
-        .order('created_at', ascending: false)
-        .limit(limit);
+    var query =
+        _client.from('coin_transactions').select().eq('user_id', userId);
+
+    if (before != null) {
+      query = query.lt('created_at', before.toIso8601String());
+    }
+
+    final rows = await query.order('created_at', ascending: false).limit(limit);
 
     return (rows as List<dynamic>)
         .map((row) => CoinTransaction.fromJson(row as Map<String, dynamic>))
@@ -49,3 +52,20 @@ final recentCoinTransactionsProvider =
     FutureProvider.autoDispose<List<CoinTransaction>>((ref) {
   return ref.watch(walletRepositoryProvider).getRecentTransactions();
 });
+
+/// Paginator providing cursor-based access to historic transactions.
+///
+/// Use case: infinite scroll on `/profile/wallet`. Each call returns the next
+/// page given the oldest `created_at` of the previous page as a `before`
+/// cursor. Returns empty list when there is nothing older.
+///
+/// AutoDispose family keyed by the cursor so each page is cached
+/// independently and can be invalidated targeted-ly.
+final coinTransactionsPageProvider =
+    FutureProvider.autoDispose.family<List<CoinTransaction>, DateTime?>(
+  (ref, before) {
+    return ref.watch(walletRepositoryProvider).getRecentTransactions(
+          before: before,
+        );
+  },
+);

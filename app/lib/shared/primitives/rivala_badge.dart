@@ -76,6 +76,11 @@ const Map<String, _BadgeSpec> _registry = {
       glyph: '$_glyphRoot/flame.svg',
       rarity: BadgeRarity.legendary,
       category: BadgeCategory.streak),
+  // v18.0.6 — POWER mining triple-cycle badge
+  'power_triple': _BadgeSpec(
+      glyph: '$_glyphRoot/bolt.svg',
+      rarity: BadgeRarity.rare,
+      category: BadgeCategory.streak),
 
   // ── PERFORMANCE (15) ────────────────────────────────────────────────
   'first_prediction': _BadgeSpec(

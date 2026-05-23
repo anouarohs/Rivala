@@ -9,6 +9,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/rivala_badge.dart' as primitives;
 import 'package:rivala/shared/widgets/arena_badge_card.dart';
 import 'package:rivala/shared/widgets/rivala_share_action.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -164,6 +165,18 @@ class _BadgeItem extends StatelessWidget {
   }
 
   Widget _buildIcon(RivalaBadge badge) {
+    // v18.0.6 — Use the v18 primitive BadgeFrame when the code is in the
+    // registry, falling back to a Material icon for legacy/unknown codes.
+    // This wires the 38 atomic SVG-glyph + rarity-halo badges into the
+    // /profile/badges grid so the user actually sees the v18 art.
+    if (primitives.RivalaBadge.knows(badge.code)) {
+      return primitives.RivalaBadge.fromCode(
+        badge.code,
+        size: 64,
+        locked: !badge.isEarned,
+        semanticsLabel: badge.name,
+      );
+    }
     var iconData = Icons.emoji_events_outlined;
     if (badge.code.contains('streak')) iconData = Icons.local_fire_department;
     if (badge.code.contains('prediction')) iconData = Icons.analytics_outlined;

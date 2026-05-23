@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 
-/// v18.0.6 — POWER mining service (replaces FarmingService).
+/// v18.0.6 — POWER mining service.
 ///
 /// Backend RPCs:
 ///   • get_power_state(uuid)               → current cycle/slot snapshot

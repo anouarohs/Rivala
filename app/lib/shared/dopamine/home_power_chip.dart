@@ -11,16 +11,14 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
-/// v18.0.6 — POWER chip (replaces HomeFarmChip).
-///
-/// Premium minimalist single-tile design:
+/// v18.0.6 — POWER chip. Premium minimalist single-tile design:
 ///   • 3-slot dotted progress (S1 / S2 / S3) with check states
 ///   • Pulse ring (1.2s scale loop) around centered countdown
 ///   • Anton mono countdown when on cooldown
 ///   • Single "CHARGE NOW" CTA when ready (rewarded ad on mobile)
 ///   • "POWER TRIPLE ⚡" celebration when cycle complete
 ///
-/// Replaces the leaf/farming metaphor (off-brand for a sport arena) with
+/// Replaces the old 24h cycle with the on-brand POWER metaphor —
 /// the on-brand POWER metaphor — energy flowing into your Rivala account.
 class HomePowerChip extends ConsumerStatefulWidget {
   const HomePowerChip({super.key});

@@ -9,6 +9,7 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/empty_state_premium.dart';
 
 /// S75.v11 — Chat Rooms Screen (Salons).
 ///
@@ -321,11 +322,12 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
     }
 
     if (sections.isEmpty) {
-      return Center(
-        child: Text(
-          'chat.no_messages'.tr(),
-          style: const TextStyle(color: AppColors.mutedForeground),
-        ),
+      return EmptyStatePremium(
+        svgAsset: 'assets/badges/glyphs/users.svg',
+        headline: 'chat.empty_title'.tr(),
+        subline: 'chat.empty_subtitle'.tr(),
+        primaryCta: 'chat.empty_cta'.tr(),
+        onPrimary: () => ref.invalidate(groupedRoomsProvider),
       );
     }
 

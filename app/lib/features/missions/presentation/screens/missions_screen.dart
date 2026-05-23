@@ -15,7 +15,7 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_streak_banner.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
-import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/widgets/empty_state_premium.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -92,10 +92,12 @@ class _MissionsListUhd extends ConsumerWidget {
     return asyncMissions.when(
       data: (missions) {
         if (missions.isEmpty) {
-          return EmptyStateWidget(
-            icon: Icons.flag_circle_rounded,
-            title: 'missions.empty_title'.tr(),
-            subtitle: 'missions.empty_subtitle'.tr(),
+          return EmptyStatePremium(
+            svgAsset: 'assets/badges/glyphs/target.svg',
+            headline: 'missions.empty_title'.tr(),
+            subline: 'missions.empty_subtitle'.tr(),
+            primaryCta: 'missions.empty_cta'.tr(),
+            onPrimary: () => context.go('/'),
           );
         }
 

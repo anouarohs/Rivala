@@ -18,6 +18,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/empty_state_premium.dart';
 import 'package:rivala/shared/widgets/badge_rail.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -494,7 +495,19 @@ class _RecentFormPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rawForm = (profile?.recentForm as String?)?.trim() ?? '';
-    final visibleForm = rawForm.isEmpty ? '----------' : rawForm;
+
+    // If no form data, show premium empty state instead of 10 dashes
+    if (rawForm.isEmpty || rawForm == '----------') {
+      return EmptyStatePremium(
+        svgAsset: 'assets/badges/glyphs/target.svg',
+        headline: 'profile.recent_form.empty_headline'.tr(),
+        subline: 'profile.recent_form.empty_subline'.tr(),
+        primaryCta: 'profile.recent_form.empty_cta'.tr(),
+        onPrimary: () => context.go('/'),
+      );
+    }
+
+    final visibleForm = rawForm;
 
     return ArenaCard(
       level: ArenaCardLevel.subtle,

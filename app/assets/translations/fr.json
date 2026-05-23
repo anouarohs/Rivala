@@ -583,7 +583,10 @@
     },
     "recent_form": {
       "label": "FORME RÉCENTE",
-      "subtitle": "Tes derniers résultats publics dans l'arène"
+      "subtitle": "Tes derniers résultats publics dans l'arène",
+      "empty_headline": "Fais ton premier pronostic",
+      "empty_subline": "Tes 10 derniers résultats apparaîtront ici.",
+      "empty_cta": "VOIR LES MATCHS"
     },
     "division_names": {
       "rookie": "ROOKIE",
@@ -633,6 +636,7 @@
     },
     "empty_title": "Pas de missions",
     "empty_subtitle": "De nouvelles missions arrivent chaque jour. Reviens demain !",
+    "empty_cta": "VOIR LES MATCHS",
     "onboarding": {
       "section_title": "PREMIER JOUR",
       "first_pick": {
@@ -749,6 +753,9 @@
     "match_desc": "Live match discussion",
     "online_count": "{count} en ligne",
     "no_messages": "Aucun message. Lance la conversation !",
+    "empty_title": "Aucun salon trouvé",
+    "empty_subtitle": "Essaie un autre filtre ou reviens plus tard.",
+    "empty_cta": "RAFRAÎCHIR",
     "today": "Aujourd'hui",
     "yesterday": "Hier",
     "archived": "Archivé",

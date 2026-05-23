@@ -17,7 +17,7 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/division_badge_widget.dart';
-import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/widgets/empty_state_premium.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
@@ -129,12 +129,12 @@ class _LeaderboardList extends ConsumerWidget {
     return asyncEntries.when(
       data: (entries) {
         if (entries.isEmpty) {
-          return EmptyStateWidget(
-            icon: Icons.leaderboard_rounded,
-            title: 'leaderboard.empty_title'.tr(),
-            subtitle: 'leaderboard.empty_subtitle'.tr(),
-            ctaLabel: 'leaderboard.empty_cta'.tr(),
-            onCta: () => context.go('/'),
+          return EmptyStatePremium(
+            svgAsset: 'assets/badges/glyphs/trophy.svg',
+            headline: 'leaderboard.empty_title'.tr(),
+            subline: 'leaderboard.empty_subtitle'.tr(),
+            primaryCta: 'leaderboard.empty_cta'.tr(),
+            onPrimary: () => context.go('/'),
           );
         }
 

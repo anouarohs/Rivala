@@ -579,7 +579,10 @@
     },
     "recent_form": {
       "label": "RECENT FORM",
-      "subtitle": "Last public results in the arena"
+      "subtitle": "Last public results in the arena",
+      "empty_headline": "Make your first prediction",
+      "empty_subline": "Your last 10 results will appear here.",
+      "empty_cta": "BROWSE MATCHES"
     },
     "division_names": {
       "rookie": "ROOKIE",
@@ -629,6 +632,7 @@
     },
     "empty_title": "No missions yet",
     "empty_subtitle": "New missions drop daily. Come back tomorrow!",
+    "empty_cta": "BROWSE MATCHES",
     "onboarding": {
       "section_title": "FIRST DAY",
       "first_pick": {
@@ -745,6 +749,9 @@
     "match_desc": "Match live discussion",
     "online_count": "{count} online",
     "no_messages": "No messages yet. Start the conversation!",
+    "empty_title": "No rooms match your search",
+    "empty_subtitle": "Try a different filter or check back later.",
+    "empty_cta": "REFRESH",
     "today": "Today",
     "yesterday": "Yesterday",
     "archived": "Archived",

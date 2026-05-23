@@ -328,7 +328,10 @@
     },
     "recent_form": {
       "label": "الأداء الأخير",
-      "subtitle": "آخر نتائجك العامة في الساحة"
+      "subtitle": "آخر نتائجك العامة في الساحة",
+      "empty_headline": "قم بأول توقع",
+      "empty_subline": "ستظهر آخر 10 نتائج هنا.",
+      "empty_cta": "تصفح المباريات"
     },
     "division_names": {
       "rookie": "مبتدئ",
@@ -633,6 +636,7 @@
     },
     "empty_title": "لا مهام بعد",
     "empty_subtitle": "مهام جديدة تصل يوميا. عد غدا!",
+    "empty_cta": "تصفح المباريات",
     "onboarding": {
       "section_title": "اليوم الأول",
       "first_pick": {
@@ -733,6 +737,9 @@
     "match_desc": "نقاش المباراة المباشرة",
     "online_count": "{count} متصل",
     "no_messages": "لا رسائل بعد. ابدأ المحادثة!",
+    "empty_title": "لا غرف مطابقة",
+    "empty_subtitle": "جرب فلتر آخر أو عد لاحقاً.",
+    "empty_cta": "تحديث",
     "today": "اليوم",
     "yesterday": "أمس",
     "archived": "مؤرشف",

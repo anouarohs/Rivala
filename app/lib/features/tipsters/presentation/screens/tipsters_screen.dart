@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
@@ -11,7 +12,7 @@ import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart'
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
-import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/widgets/empty_state_premium.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 class TipstersScreen extends ConsumerStatefulWidget {
@@ -268,16 +269,15 @@ class _TipsterListContent extends StatelessWidget {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: MediaQuery.of(context).size.height * 0.12),
-          EmptyStateWidget(
-            icon: Icons.groups_outlined,
-            title: 'tipsters.empty_title'.tr(),
-            subtitle: filter == TipsterFilter.myCountry
+          SizedBox(height: MediaQuery.of(context).size.height * 0.10),
+          EmptyStatePremium(
+            svgAsset: 'assets/badges/glyphs/users.svg',
+            headline: 'tipsters.empty_title'.tr(),
+            subline: filter == TipsterFilter.myCountry
                 ? 'tipsters.empty_my_country'.tr()
                 : 'tipsters.empty_subtitle'.tr(),
-            ctaLabel: 'tipsters.empty_cta_become'.tr(),
-            onCta: () =>
-                Navigator.of(context).pushNamed('/tipsters/dashboard'),
+            primaryCta: 'tipsters.empty_cta_become'.tr(),
+            onPrimary: () => context.push('/explore/dashboard'),
           ),
         ],
       );

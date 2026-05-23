@@ -108,6 +108,8 @@ flutter:
     # v18 D2.001 — Claude Design synced assets (see scripts/sync_design_assets.ps1)
     - assets/badges/
     - assets/badges/glyphs/
+    # v18.0.2 — Uniform-style club + NT crests (see scripts/gen_club_crests.py)
+    - assets/clubs/svg/
     - assets/divisions/
     - assets/coins/
     - assets/packs/

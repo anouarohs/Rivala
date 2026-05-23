@@ -112,3 +112,6 @@ app/ios/Flutter/Flutter.podspec
 RIVALA_Final_Design_v18/
 stitch_rivala_v18_ui_refactor/
 
+
+# Python module cache from generators
+scripts/__pycache__/

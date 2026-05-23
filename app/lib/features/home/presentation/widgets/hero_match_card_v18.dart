@@ -353,6 +353,7 @@ class _TeamColumn extends StatelessWidget {
       children: [
         TeamCrest(
           code: code,
+          teamName: name,
           primaryColor: color,
           secondaryColor: secondaryColor,
           size: 60,

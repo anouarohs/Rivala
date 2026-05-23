@@ -1,27 +1,65 @@
 // v18 D2.003 — TeamCrest, the v13 colored disc with team code.
 //
-// CustomPainter implementation (60fps safe): one canvas pass with
-// linear gradient + inner specular + dark inset. Avoids the 3+ DOM
-// layers used in v13 web and renders crisp at any DPR.
+// v18.0.2 update: when the team is in the bundled crest registry
+// (app/assets/clubs/svg/), render the SVG directly. Otherwise fall back to
+// the CustomPainter monogram (legacy path: gradient body + ring + specular
+// + dark inset + Anton 2-3 letter monogram).
+//
+// Both code paths render at the same size and both look identical across
+// iOS / Android / Web — the SVG path is just a polished version with the
+// official-style monogram baked into the asset.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:rivala/core/branding/club_crest_assets.dart';
 
 class TeamCrest extends StatelessWidget {
   const TeamCrest({
     super.key,
     required this.code,
     required this.primaryColor,
+    this.teamName,
     this.secondaryColor,
     this.size = 44,
   });
 
+  /// Display monogram (2-3 letters) used by the CustomPainter fallback.
   final String code;
+
+  /// Primary brand color, used by the CustomPainter fallback.
   final Color primaryColor;
+
+  /// Optional secondary brand color for the diagonal gradient end stop.
   final Color? secondaryColor;
+
+  /// Optional full team name. When provided AND the team has a bundled
+  /// SVG crest, we render the SVG instead of the painter — visually
+  /// crisper and identical across platforms.
+  final String? teamName;
+
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    final svgPath = clubCrestAsset(teamName);
+    if (svgPath != null) {
+      return RepaintBoundary(
+        child: Semantics(
+          label: teamName ?? code,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: SvgPicture.asset(
+              svgPath,
+              width: size,
+              height: size,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      );
+    }
+
     final c2 = secondaryColor ?? primaryColor;
     return RepaintBoundary(
       child: Semantics(

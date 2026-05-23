@@ -105,6 +105,18 @@ flutter:
     - assets/lottie/
     - assets/translations/
     - assets/sounds/
+    # v18 D2.001 — Claude Design synced assets (see scripts/sync_design_assets.ps1)
+    - assets/badges/
+    - assets/divisions/
+    - assets/coins/
+    - assets/packs/
+    - assets/battle_pass/
+    - assets/wheel/
+    - assets/penalty/
+    - assets/scratch/
+    - assets/onboarding/
+    - assets/branding/
+    - assets/store/
 
   fonts:
     # v18 D1.001 — Anton: signature display font for hero scores, countdown

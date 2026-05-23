@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { motion, useInView } from 'framer-motion';
-import { useRef, type ReactNode } from 'react';
+import Link from "next/link";
+import { motion, useInView } from "framer-motion";
+import { useRef, type ReactNode } from "react";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -25,22 +25,22 @@ const scaleIn = {
 function InViewWrapper({
   children,
   delay = 0,
-  variant = 'fade',
+  variant = "fade",
 }: {
   children: ReactNode;
   delay?: number;
-  variant?: 'fade' | 'scale';
+  variant?: "fade" | "scale";
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
+  const inView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
     <motion.div
       ref={ref}
       custom={delay}
-      variants={variant === 'scale' ? scaleIn : fadeUp}
+      variants={variant === "scale" ? scaleIn : fadeUp}
       initial="hidden"
-      animate={inView ? 'visible' : 'hidden'}
+      animate={inView ? "visible" : "hidden"}
     >
       {children}
     </motion.div>
@@ -97,7 +97,7 @@ function FeatureCard({
 }) {
   return (
     <motion.div
-      whileHover={{ y: -4, borderColor: 'rgba(20,231,184,0.3)' }}
+      whileHover={{ y: -4, borderColor: "rgba(20,231,184,0.3)" }}
       transition={{ duration: 0.2 }}
       className="relative flex h-full flex-col gap-4 overflow-hidden rounded-2xl border border-white/5 bg-surface-2 p-7"
     >
@@ -112,9 +112,13 @@ function FeatureCard({
         >
           {icon}
         </div>
-        <h3 className="font-display text-h3 font-bold text-foreground">{title}</h3>
+        <h3 className="font-display text-h3 font-bold text-foreground">
+          {title}
+        </h3>
       </div>
-      <p className="font-body text-body leading-relaxed text-muted-foreground">{body}</p>
+      <p className="font-body text-body leading-relaxed text-muted-foreground">
+        {body}
+      </p>
       {badge ? (
         <p className="self-start rounded border border-white/5 px-2 py-1 font-mono text-micro text-muted-foreground/60">
           {badge}
@@ -128,10 +132,10 @@ function StoreButton({
   store,
   href,
 }: {
-  store: 'apple' | 'google';
+  store: "apple" | "google";
   href: string;
 }) {
-  const isApple = store === 'apple';
+  const isApple = store === "apple";
 
   return (
     <motion.a
@@ -139,15 +143,19 @@ function StoreButton({
       whileHover={{ scale: 1.03 }}
       whileTap={{ scale: 0.97 }}
       className="flex items-center gap-3 rounded-xl border border-white/10 bg-foreground/5 px-5 py-3 transition-colors hover:border-white/20"
-      aria-label={isApple ? 'Download Rivala on the App Store' : 'Get Rivala on Google Play'}
+      aria-label={
+        isApple
+          ? "Download Rivala on the App Store"
+          : "Get Rivala on Google Play"
+      }
     >
-      <span className="text-2xl">{isApple ? '🍎' : '▶'}</span>
+      <span className="text-2xl">{isApple ? "🍎" : "▶"}</span>
       <div className="flex flex-col text-left">
         <span className="font-body text-micro text-muted-foreground">
-          {isApple ? 'Download on the' : 'Get it on'}
+          {isApple ? "Download on the" : "Get it on"}
         </span>
         <span className="font-display text-caption font-bold text-foreground">
-          {isApple ? 'App Store' : 'Google Play'}
+          {isApple ? "App Store" : "Google Play"}
         </span>
       </div>
     </motion.a>
@@ -163,8 +171,8 @@ export default function HomePage() {
         <div
           className="absolute left-1/2 top-0 h-[400px] w-[700px] -translate-x-1/2 rounded-full opacity-[0.06]"
           style={{
-            background: 'radial-gradient(ellipse, #14E7B8 0%, transparent 70%)',
-            filter: 'blur(60px)',
+            background: "radial-gradient(ellipse, #14E7B8 0%, transparent 70%)",
+            filter: "blur(60px)",
           }}
         />
 
@@ -187,15 +195,19 @@ export default function HomePage() {
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: 0.6,
+                delay: 0.1,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="font-display font-bold leading-[0.98] text-foreground"
-              style={{ fontSize: 'clamp(2.8rem, 6vw, 4.75rem)' }}
+              style={{ fontSize: "clamp(2.8rem, 6vw, 4.75rem)" }}
             >
               RIVALA
               <br />
-              <span className="text-primary">Le foot, en live,</span>
+              <span className="text-primary">Join</span>
               <br />
-              entre rivaux.
+              the rivalry.
             </motion.h1>
 
             <motion.p
@@ -205,7 +217,7 @@ export default function HomePage() {
               className="max-w-md font-body text-body-large leading-relaxed text-muted-foreground"
             >
               Scores en direct. Predictions sociales. Marketplace tipsters.
-              Rejoins plus de 50 000 fans a travers le MENA et l&apos;Europe.
+              Construit pour la Coupe du Monde 2026.
             </motion.p>
 
             <motion.div
@@ -214,7 +226,10 @@ export default function HomePage() {
               transition={{ duration: 0.5, delay: 0.45 }}
               className="flex flex-wrap gap-3"
             >
-              <StoreButton store="apple" href="https://apps.apple.com/app/rivala" />
+              <StoreButton
+                store="apple"
+                href="https://apps.apple.com/app/rivala"
+              />
               <StoreButton
                 store="google"
                 href="https://play.google.com/store/apps/details?id=com.rivala.app"
@@ -244,18 +259,22 @@ export default function HomePage() {
               <div
                 className="absolute inset-0 rounded-[40px] opacity-20"
                 style={{
-                  background: 'radial-gradient(ellipse, #14E7B8, transparent 70%)',
-                  filter: 'blur(40px)',
-                  transform: 'scale(1.3)',
+                  background:
+                    "radial-gradient(ellipse, #14E7B8, transparent 70%)",
+                  filter: "blur(40px)",
+                  transform: "scale(1.3)",
                 }}
               />
               <div className="relative h-[620px] w-[300px] overflow-hidden rounded-[40px] border border-white/10 bg-surface-2 shadow-2xl">
                 <div className="absolute left-1/2 top-4 h-6 w-24 -translate-x-1/2 rounded-full bg-background" />
                 <div className="flex h-full flex-col justify-between p-8">
                   <div className="pt-8">
-                    <p className="font-display text-h3 font-bold text-primary">RIVALA</p>
+                    <p className="font-display text-h3 font-bold text-primary">
+                      RIVALA
+                    </p>
                     <p className="mt-2 max-w-[180px] font-body text-caption leading-relaxed text-muted-foreground">
-                      Home cockpit, live match hero, tipster rails and rivalry chat.
+                      Home cockpit, live match hero, tipster rails and rivalry
+                      chat.
                     </p>
                   </div>
 
@@ -265,14 +284,22 @@ export default function HomePage() {
                         <span className="font-body text-micro uppercase tracking-[0.2em] text-primary">
                           Live now
                         </span>
-                        <span className="font-mono text-caption font-bold text-warning">78&apos;</span>
+                        <span className="font-mono text-caption font-bold text-warning">
+                          78&apos;
+                        </span>
                       </div>
                       <div className="flex items-end justify-between gap-3">
                         <div>
-                          <p className="font-body text-micro text-muted-foreground">Morocco</p>
-                          <p className="font-body text-micro text-muted-foreground">Brazil</p>
+                          <p className="font-body text-micro text-muted-foreground">
+                            Morocco
+                          </p>
+                          <p className="font-body text-micro text-muted-foreground">
+                            Brazil
+                          </p>
                         </div>
-                        <p className="font-mono text-[2rem] font-bold leading-none text-foreground">2-1</p>
+                        <p className="font-mono text-[2rem] font-bold leading-none text-foreground">
+                          2-1
+                        </p>
                       </div>
                     </div>
 
@@ -289,7 +316,8 @@ export default function HomePage() {
                         Follow the best picks before kick-off
                       </p>
                       <p className="mt-2 font-body text-micro leading-relaxed text-muted-foreground">
-                        Telegram, X and WhatsApp links exposed in one tap with clear premium identity.
+                        Telegram, X and WhatsApp links exposed in one tap with
+                        clear premium identity.
                       </p>
                     </div>
                   </div>
@@ -304,9 +332,9 @@ export default function HomePage() {
         <div className="mx-auto max-w-4xl px-6 py-8">
           <InViewWrapper>
             <div className="grid grid-cols-1 divide-y divide-white/5 md:grid-cols-3 md:divide-x md:divide-y-0">
-              <StatPill value="50K+" label="fans actifs" />
-              <StatPill value="12K" label="picks par jour" />
-              <StatPill value="15+" label="pays" />
+              <StatPill value="48" label="equipes WC2026" />
+              <StatPill value="104" label="matchs au programme" />
+              <StatPill value="3" label="continents joues" />
             </div>
           </InViewWrapper>
         </div>
@@ -363,19 +391,22 @@ export default function HomePage() {
                 <span className="text-primary">Fais-les compter.</span>
               </h2>
               <p className="font-body text-body leading-relaxed text-muted-foreground">
-                Tes picks face a des milliers de fans par jour. Ton Telegram, ton X ou ton Instagram
-                directement dans l app, sans polluer l experience avec des liens externes non cures.
+                Tes picks face a des milliers de fans par jour. Ton Telegram,
+                ton X ou ton Instagram directement dans l app, sans polluer l
+                experience avec des liens externes non cures.
               </p>
               <ul className="flex flex-col gap-3">
                 {[
-                  'Telegram, X, WhatsApp ou Instagram visibles en un tap',
-                  'Badge VERIFIED TIPSTER sur le profil public',
-                  'Impressions et clics traces pour chaque stand',
-                  'Curatelle operateur pour garder une vitrine premium',
+                  "Telegram, X, WhatsApp ou Instagram visibles en un tap",
+                  "Badge VERIFIED TIPSTER sur le profil public",
+                  "Impressions et clics traces pour chaque stand",
+                  "Curatelle operateur pour garder une vitrine premium",
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-3">
                     <span className="text-lg text-primary">✓</span>
-                    <span className="font-body text-caption text-muted-foreground">{item}</span>
+                    <span className="font-body text-caption text-muted-foreground">
+                      {item}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -393,33 +424,44 @@ export default function HomePage() {
           <InViewWrapper delay={0.15} variant="scale">
             <div
               className="relative overflow-hidden rounded-2xl border bg-background p-8"
-              style={{ borderColor: 'rgba(212,175,55,0.3)' }}
+              style={{ borderColor: "rgba(212,175,55,0.3)" }}
             >
               <div
                 className="absolute right-4 top-4 rounded-full px-3 py-1 font-mono text-xs font-bold"
                 style={{
-                  background: 'rgba(212,175,55,0.15)',
-                  color: '#D4AF37',
-                  border: '1px solid rgba(212,175,55,0.3)',
+                  background: "rgba(212,175,55,0.15)",
+                  color: "#D4AF37",
+                  border: "1px solid rgba(212,175,55,0.3)",
                 }}
               >
                 B2B
               </div>
-              <p className="mb-1 font-display text-h3 font-bold text-foreground">TIPSTER STAND</p>
+              <p className="mb-1 font-display text-h3 font-bold text-foreground">
+                TIPSTER STAND
+              </p>
               <p className="mb-6 font-mono text-4xl font-bold text-primary">
                 From <span className="text-3xl">$49</span>
-                <span className="font-body text-caption font-normal text-muted-foreground">/month</span>
+                <span className="font-body text-caption font-normal text-muted-foreground">
+                  /month
+                </span>
               </p>
               {[
-                ['Stand Tipsters Feed', '$49/month'],
-                ['Stand Chat Room Pin', '$79/month'],
-                ['Stand Leaderboard', '$99/month'],
-                ['Stand Homepage Hero', '$149/month'],
-                ['WC2026 Package', '$299/month'],
+                ["Stand Tipsters Feed", "$49/month"],
+                ["Stand Chat Room Pin", "$79/month"],
+                ["Stand Leaderboard", "$99/month"],
+                ["Stand Homepage Hero", "$149/month"],
+                ["WC2026 Package", "$299/month"],
               ].map(([label, price]) => (
-                <div key={label} className="flex justify-between border-b border-white/5 py-2 last:border-0">
-                  <span className="font-body text-caption text-muted-foreground">{label}</span>
-                  <span className="font-mono text-caption font-bold text-foreground">{price}</span>
+                <div
+                  key={label}
+                  className="flex justify-between border-b border-white/5 py-2 last:border-0"
+                >
+                  <span className="font-body text-caption text-muted-foreground">
+                    {label}
+                  </span>
+                  <span className="font-mono text-caption font-bold text-foreground">
+                    {price}
+                  </span>
                 </div>
               ))}
               <p className="mt-4 font-body text-micro text-muted-foreground/50">
@@ -435,30 +477,35 @@ export default function HomePage() {
         <div
           className="absolute inset-0"
           style={{
-            background: 'radial-gradient(ellipse at center, rgba(20,231,184,0.05) 0%, transparent 70%)',
+            background:
+              "radial-gradient(ellipse at center, rgba(20,231,184,0.05) 0%, transparent 70%)",
           }}
         />
         <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
           <InViewWrapper>
             <div className="flex flex-col items-center gap-8">
               <div className="rounded-full border border-primary/30 bg-primary/10 px-4 py-2">
-                <span className="font-body text-caption font-semibold text-primary">WC2026 READY</span>
+                <span className="font-body text-caption font-semibold text-primary">
+                  WC2026 READY
+                </span>
               </div>
               <div className="flex items-center gap-3 text-5xl">
                 <span>🇲🇦</span>
-                <span className="font-display text-h2 font-bold text-muted-foreground">×</span>
+                <span className="font-display text-h2 font-bold text-muted-foreground">
+                  ×
+                </span>
                 <span>🇧🇷</span>
               </div>
               <h2
                 className="font-display font-bold leading-tight text-foreground"
-                style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
+                style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)" }}
               >
                 Le plus grand evenement football
                 <br />
                 <span className="text-primary">de la decennie.</span>
               </h2>
               <p className="max-w-lg font-body text-body-large text-muted-foreground">
-                104 matchs. 48 equipes. Maroc vs Bresil, 13 juin 2026.
+                104 matchs. 48 equipes. 14 juin 2026. Maroc vs Bresil.
                 <br />
                 Ton arene est prete.
               </p>
@@ -482,7 +529,9 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-6 py-12">
           <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-3">
             <div className="flex flex-col gap-4">
-              <p className="font-display text-h3 font-bold text-primary">RIVALA</p>
+              <p className="font-display text-h3 font-bold text-primary">
+                RIVALA
+              </p>
               <p className="font-body text-caption text-muted-foreground">
                 Le reseau social football ou les rivaux se mesurent.
               </p>
@@ -497,10 +546,10 @@ export default function HomePage() {
                 Produit
               </p>
               {[
-                ['Reserver un stand', '/boost'],
-                ['Politique de confidentialite', '/privacy'],
-                ['Conditions d utilisation', '/terms'],
-                ['Support', '/support'],
+                ["Reserver un stand", "/boost"],
+                ["Politique de confidentialite", "/privacy"],
+                ["Conditions d utilisation", "/terms"],
+                ["Support", "/support"],
               ].map(([label, href]) => (
                 <Link
                   key={href}
@@ -516,8 +565,8 @@ export default function HomePage() {
                 Communaute
               </p>
               {[
-                ['X / Twitter', 'https://x.com/rivalapp'],
-                ['Canal Telegram', 'https://t.me/rivalapp'],
+                ["X / Twitter", "https://x.com/rivalapp"],
+                ["Canal Telegram", "https://t.me/rivalapp"],
               ].map(([label, href]) => (
                 <a
                   key={href}
@@ -535,7 +584,8 @@ export default function HomePage() {
             <p className="text-center font-body text-micro text-muted-foreground/40">
               © 2026 Rivala. Virtual coins only. No real money. 18+ only.
               <span className="mx-2">·</span>
-              Social prediction platform · Not a betting service · Not a bookmaker
+              Social prediction platform · Not a betting service · Not a
+              bookmaker
             </p>
           </div>
         </div>

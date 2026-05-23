@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -593,16 +594,21 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
           body: Stack(
             children: [
               widget.navigationShell,
-              // S75.v11: Dynamic Island wired into shell
-              SafeArea(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: DynamicIsland(state: diState, data: diData),
+              // S75.v11: Dynamic Island wired into shell.
+              // v18.0.4 — Hidden on Web. The island is an iOS-notch metaphor
+              // that only makes sense in mobile portrait above the status
+              // bar. On Chrome desktop it floats over the AppBar of every
+              // shell route and crashes the heading. Re-enable for mobile.
+              if (!kIsWeb)
+                SafeArea(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: DynamicIsland(state: diState, data: diData),
+                    ),
                   ),
                 ),
-              ),
               // D5.030: persistent offline banner above content. Slim,
               // animated AnimatedSize collapses to 0 when online.
               const Align(
@@ -614,7 +620,12 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
           bottomNavigationBar: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const ArenaTickerWidget(),
+              // v18.0.4 — only show ArenaTicker on Home tab (index 0).
+              // On Profile/Chat/Explore/Missions the ticker created visual
+              // overlap with the page chrome and added cognitive noise.
+              // Home is the natural place for global community pulse.
+              if (widget.navigationShell.currentIndex == 0)
+                const ArenaTickerWidget(),
               ArenaBottomNav(
                 currentIndex: widget.navigationShell.currentIndex,
                 onTap: _onTabSelected,

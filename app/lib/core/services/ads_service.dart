@@ -34,8 +34,17 @@ class AdsService {
 
   /// Initialize the SDK and apply max-fill mediation defaults.
   /// Idempotent: subsequent calls are no-ops.
+  ///
+  /// v18.0.4 — Web is a no-op: google_mobile_ads has no JS implementation,
+  /// so MobileAds.instance.initialize() throws MissingPluginException on
+  /// Chrome. We mark bootstrapped=true to prevent retry storms but never
+  /// call into the plugin.
   Future<void> bootstrap() async {
     if (_bootstrapped) return;
+    if (kIsWeb) {
+      _bootstrapped = true; // ads disabled on web; widgets gate via isWebGuard
+      return;
+    }
     _bootstrapped = true;
     try {
       await MobileAds.instance.initialize();

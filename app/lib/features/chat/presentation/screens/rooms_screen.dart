@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/theme/app_colors.dart';
@@ -539,7 +540,12 @@ class _ChatRoomCard extends StatelessWidget {
   }
 
   Widget _buildIcon(Color accent) {
-    final emoji = _roomEmoji();
+    // v18.0.4 — replace OS emoji (⚽ 🌍 🏆 🎯 🏳 ⭐) with bundled SVG
+    // glyphs from the badge library so cross-platform rendering is
+    // identical (Apple emoji vs Noto vs Twemoji vs system fallbacks
+    // make rooms list look amateur on web). Lucide-stroke language
+    // matches the rest of the app.
+    final asset = _roomGlyph();
     return Container(
       width: 46,
       height: 46,
@@ -549,32 +555,34 @@ class _ChatRoomCard extends StatelessWidget {
         border: Border.all(color: accent.withValues(alpha: 0.3)),
       ),
       alignment: Alignment.center,
-      child: Text(emoji, style: const TextStyle(fontSize: 22)),
+      child: SvgPicture.asset(
+        asset,
+        width: 22,
+        height: 22,
+        colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
+      ),
     );
   }
 
-  String _roomEmoji() {
+  String _roomGlyph() {
+    const root = 'assets/badges/glyphs';
     switch (room.type) {
       case 'general':
-        return '💬';
+        return '$root/users.svg';
       case 'transverse':
-        return room.isLounge ? '🏆' : '🎯';
+        return room.isLounge ? '$root/trophy.svg' : '$root/target.svg';
       case 'regional':
-        return '🌍';
+        return '$root/globe.svg';
       case 'country':
-        final name = room.nameFr ?? room.scope;
-        final flagMatch =
-            RegExp(r'[\u{1F1E0}-\u{1F1FF}]{2}', unicode: true).firstMatch(name);
-        if (flagMatch != null) return flagMatch.group(0)!;
-        return '🏳';
+        return '$root/flag.svg';
       case 'league':
-        if (room.scope.contains('champions')) return '⭐';
-        if (room.scope.contains('wc')) return '🏆';
-        return '⚽';
+        if (room.scope.contains('champions')) return '$root/sparkle.svg';
+        if (room.scope.contains('wc')) return '$root/trophy.svg';
+        return '$root/medal.svg';
       case 'match':
-        return '🔴';
+        return '$root/bolt.svg';
       default:
-        return '💬';
+        return '$root/users.svg';
     }
   }
 

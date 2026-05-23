@@ -41,6 +41,26 @@ class DynamicIsland extends StatelessWidget {
   final DynamicIslandState state;
   final DynamicIslandData? data;
 
+  /// v18.0.4 — Compress full team names (Paris Saint-Germain) to 3-letter
+  /// code (PSG) so the score line fits inside the island. Mirrors the
+  /// HeroMatchCard `_crestCode` algorithm so the same match shows the
+  /// same monogram in both places.
+  static String _compress(String? name) {
+    if (name == null || name.isEmpty) return '';
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return '';
+    if (words.length == 1) {
+      return words.first.substring(0, words.first.length.clamp(0, 3)).toUpperCase();
+    }
+    // Multi-word: take first letter of first 3 significant words.
+    final letters = words
+        .where((w) => w.length > 1)
+        .take(3)
+        .map((w) => w[0])
+        .join();
+    return letters.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final isExpanded = state != DynamicIslandState.idle;
@@ -48,7 +68,10 @@ class DynamicIsland extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 380),
       curve: Curves.easeOutBack,
-      width: isExpanded ? 200 : 120,
+      // v18.0.4 — widened from 200 -> 240 to fit "PSG 2-1 RMA 67'" on
+      // small phones without ellipsis kicking in. Still narrow enough
+      // to leave breathing room around the iOS notch.
+      width: isExpanded ? 240 : 120,
       height: 32,
       decoration: BoxDecoration(
         color: Colors.black,
@@ -80,10 +103,13 @@ class DynamicIsland extends StatelessWidget {
 
       case DynamicIslandState.live:
         if (data == null) return const SizedBox.shrink();
+        // v18.0.4 — compress to monograms so "Paris Saint-Germain" doesn't
+        // blow the island width. PSG / RMA / BVB / FCB.
+        final h = _compress(data!.homeTeam);
+        final a = _compress(data!.awayTeam);
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Live dot with ring
             const _LiveDot(),
             const SizedBox(width: 6),
             Text(
@@ -96,14 +122,18 @@ class DynamicIsland extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              '${data!.homeTeam ?? ''} ${data!.homeScore ?? 0}-${data!.awayScore ?? 0} ${data!.awayTeam ?? ''}',
-              style: BrandTypography.mono(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+            Flexible(
+              child: Text(
+                '$h ${data!.homeScore ?? 0}-${data!.awayScore ?? 0} $a',
+                style: BrandTypography.mono(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
               ),
-              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(width: 4),
             Text(

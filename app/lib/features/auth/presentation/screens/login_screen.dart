@@ -502,7 +502,10 @@ class _SignInCard extends StatelessWidget {
         'username': 'dev_user',
         'display_name': 'Dev Tester',
         'country_code': 'MA',
-        'coins': 5000,
+        // v18.0.4 — column is coins_balance (not coins). The wrong key
+        // was making PostgREST throw PGRST204 schema cache errors on
+        // every dev-login bypass.
+        'coins_balance': 5000,
         'streak_days': 7,
         'division': 'captain',
         'role': 'member',

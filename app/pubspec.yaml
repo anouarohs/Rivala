@@ -175,7 +175,9 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icon/icon_1024_v18.png"
+  # v18.0.3 — Claude Design app_icon master (786KB ray-traced 3D, hand-picked
+  # over the older icon_1024_v18.png Anton wordmark which read as "indie")
+  image_path: "assets/icon/icon_1024_v18_claude.png"
   min_sdk_android: 24
   web:
     generate: false
@@ -191,10 +193,11 @@ flutter_launcher_icons:
 # perceived cold start.
 flutter_native_splash:
   color: "#050E12" # AppColors.background
-  image: "assets/icon/icon_1024.png"
+  # v18.0.3 — Claude Design splash_identity master (800KB editorial composition)
+  image: "assets/onboarding/splash_identity.png"
   android_12:
     color: "#050E12"
-    image: "assets/icon/icon_1024.png"
+    image: "assets/icon/icon_1024_v18_claude.png"
     icon_background_color: "#050E12"
   ios: true
   android: true

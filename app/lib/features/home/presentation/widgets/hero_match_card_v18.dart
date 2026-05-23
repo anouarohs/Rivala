@@ -21,6 +21,7 @@ import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:rivala/core/branding/club_brand_colors.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -47,9 +48,13 @@ class HeroMatchCardV18 extends StatelessWidget {
     return AppColors.primary;
   }
 
-  /// Stable team color from a 2-letter code. We don't have club brand
-  /// colors in DB yet so we hash the code into a teal/cyan/gold/red palette.
+  /// Real club brand color via const map (top 30 European clubs + 32 WC2026
+  /// NTs). Falls back to a stable hash-derived palette when the club isn't
+  /// in the registry — so unknown lower-tier clubs still get a consistent
+  /// colour, but Real Madrid is white/gold instead of teal.
   Color _teamColor(String name) {
+    final brand = clubBrandFor(name);
+    if (brand != null) return brand.primary;
     if (name.isEmpty) return AppColors.primary;
     final hash = name.codeUnits.fold<int>(0, (s, c) => s + c);
     const palette = [
@@ -61,6 +66,14 @@ class HeroMatchCardV18 extends StatelessWidget {
       Color(0xFF18C866), // profit green
     ];
     return palette[hash % palette.length];
+  }
+
+  /// Secondary brand color when known — used as the second crest gradient
+  /// stop. Falls back to a darkened primary (the legacy single-color crest)
+  /// when the club is not in the registry.
+  Color _teamSecondary(String name) {
+    final brand = clubBrandFor(name);
+    return brand?.secondary ?? _teamColor(name);
   }
 
   String _crestCode(String teamName) {
@@ -80,6 +93,8 @@ class HeroMatchCardV18 extends StatelessWidget {
     final isLive = match.isLive;
     final homeColor = _teamColor(match.homeTeamName);
     final awayColor = _teamColor(match.awayTeamName);
+    final homeSecondary = _teamSecondary(match.homeTeamName);
+    final awaySecondary = _teamSecondary(match.awayTeamName);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
@@ -161,6 +176,8 @@ class HeroMatchCardV18 extends StatelessWidget {
                       match: match,
                       homeColor: homeColor,
                       awayColor: awayColor,
+                      homeSecondary: homeSecondary,
+                      awaySecondary: awaySecondary,
                       homeCode: _crestCode(match.homeTeamName),
                       awayCode: _crestCode(match.awayTeamName),
                       accent: accent,
@@ -269,6 +286,8 @@ class _TeamsRow extends StatelessWidget {
     required this.match,
     required this.homeColor,
     required this.awayColor,
+    required this.homeSecondary,
+    required this.awaySecondary,
     required this.homeCode,
     required this.awayCode,
     required this.accent,
@@ -277,6 +296,8 @@ class _TeamsRow extends StatelessWidget {
   final RivalaMatch match;
   final Color homeColor;
   final Color awayColor;
+  final Color homeSecondary;
+  final Color awaySecondary;
   final String homeCode;
   final String awayCode;
   final Color accent;
@@ -290,6 +311,7 @@ class _TeamsRow extends StatelessWidget {
           child: _TeamColumn(
             code: homeCode,
             color: homeColor,
+            secondaryColor: homeSecondary,
             name: match.homeTeamName,
           ),
         ),
@@ -303,6 +325,7 @@ class _TeamsRow extends StatelessWidget {
           child: _TeamColumn(
             code: awayCode,
             color: awayColor,
+            secondaryColor: awaySecondary,
             name: match.awayTeamName,
           ),
         ),
@@ -316,9 +339,11 @@ class _TeamColumn extends StatelessWidget {
     required this.code,
     required this.color,
     required this.name,
+    this.secondaryColor,
   });
   final String code;
   final Color color;
+  final Color? secondaryColor;
   final String name;
 
   @override
@@ -326,7 +351,12 @@ class _TeamColumn extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TeamCrest(code: code, primaryColor: color, size: 60),
+        TeamCrest(
+          code: code,
+          primaryColor: color,
+          secondaryColor: secondaryColor,
+          size: 60,
+        ),
         const SizedBox(height: 8),
         Text(
           name,

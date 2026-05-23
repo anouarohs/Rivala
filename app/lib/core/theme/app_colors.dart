@@ -151,4 +151,51 @@ class AppColors {
 
   // ─── v15 D1.001 — Bronze trophy color (for trophy() helper) ─────────
   static const Color bronzeTrophy = Color(0xFFE8A872);
+
+  // ─── v18 D1.005 — Extended tokens from RIVALA_Final_Design_v18 ──────
+  // Source: RIVALA_Final_Design_v18/v18/tokens.jsx :: C18 + GRAD18.
+  // These extend (not replace) the v13 base palette and bring the v18
+  // glass system + halo helpers needed by the new GlassTile / hero
+  // primitives. See docs/RIVALA_v18_QA_MASSIVE.md §3.1 for rationale.
+
+  /// Teal border at 34% (default accent border on glass cards).
+  static Color get borderTeal => primary.withValues(alpha: 0.34);
+
+  /// Teal border at 60% (hover/focused state on accent glass).
+  static Color get borderTealHi => primary.withValues(alpha: 0.60);
+
+  /// Gold border at 34% (premium / TOTW / Elite glass).
+  static Color get borderGold => goldBrand.withValues(alpha: 0.34);
+
+  /// Live red border at 50% (live match cards, Dynamic Island live).
+  static Color get borderLive => live.withValues(alpha: 0.50);
+
+  /// Surface2 alpha 0.78 — subtle glass base.
+  static Color get surface2A => surface2.withValues(alpha: 0.78);
+
+  /// Surface2 alpha 0.62 — tile glass base.
+  static Color get surface2B => surface2.withValues(alpha: 0.62);
+
+  /// Surface2 alpha 0.48 — heavy glass base.
+  static Color get surface2C => surface2.withValues(alpha: 0.48);
+
+  /// Teal halo at 22% (CTAs glow, FAB ripple).
+  static Color get haloTeal => primary.withValues(alpha: 0.22);
+
+  /// Gold halo at 20% (gold glass glow).
+  static Color get haloGold => goldBrand.withValues(alpha: 0.20);
+
+  /// Live red halo at 26% (live match cards glow).
+  static Color get haloRed => live.withValues(alpha: 0.26);
+
+  /// Ultra purple halo at 22% (Ultra division glow).
+  static Color get haloPurple => divUltra.withValues(alpha: 0.22);
+
+  /// Primary teal low (#0FAE8A) — gradient stop for premium keepers.
+  static const Color primaryLo = Color(0xFF0FAE8A);
+
+  /// Derby crimson (#E63946) — high-tension accent for rivalries,
+  /// derby badges, Maroc-Brésil hype banner. Distinct from `live`
+  /// (LIVE indicator) and `loss` (pick lost).
+  static const Color derbyCrimson = Color(0xFFE63946);
 }

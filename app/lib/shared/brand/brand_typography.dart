@@ -226,4 +226,42 @@ class BrandTypography {
         letterSpacing: letterSpacing,
         fontFeatures: const [FontFeature.tabularFigures()],
       );
+
+  // ── v18 D1.006 — Display1 desktop variant + label-caps ────────────────
+  //
+  // From RIVALA_Final_Design_v18/v18/tokens.jsx typography spec:
+  //   - display-hero (desktop)  120px / 0.95 lh / -0.04em
+  //   - display-hero-mobile      64px / 0.95 lh / -0.02em (we keep our 80px)
+  //   - label-caps               10px / SpaceGrotesk 700 / 0.2em letter
+  //
+  // The desktop variant is for tablet/web hero panels. Mobile keeps the
+  // 80px display1() above. labelCaps replaces the inline 11px caption
+  // pattern across the v18 chips/tags.
+
+  /// Anton, desktop hero variant 120px. Use for tablet/web hero panels
+  /// (LayoutBuilder > 600px width).
+  static TextStyle display1Desktop({
+    double fontSize = 120,
+    Color? color,
+  }) =>
+      TextStyle(
+        fontFamily: 'Anton',
+        fontSize: fontSize,
+        fontWeight: FontWeight.w400,
+        color: color ?? AppColors.foreground,
+        height: 0.95,
+        letterSpacing: -fontSize * 0.04,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  /// Space Grotesk caps at 10px with wide tracking, for chips/tags/labels.
+  /// v18 spec calls this `label-caps` and uses it on every micro-label.
+  static TextStyle labelCaps({Color? color}) => TextStyle(
+        fontFamily: 'SpaceGrotesk',
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+        letterSpacing: 2,
+        color: color ?? AppColors.mutedForeground,
+      );
 }

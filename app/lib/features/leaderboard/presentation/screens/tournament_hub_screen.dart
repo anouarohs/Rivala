@@ -92,7 +92,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
               // 2. Header: Arena Cup Title
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 60, 24, 40),
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 60, 24, 40),
                   child: Column(
                     children: [
                       const GlobalArenaHud(),
@@ -167,7 +167,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
               // 4. Claim Rewards Button
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 24, 24, 0),
                   child: SizedBox(
                     width: double.infinity,
                     height: 64,
@@ -206,7 +206,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
               // 5. Prizes Section
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 48, 24, 16),
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 48, 24, 16),
                   child: Text(
                     'RÉCOMPENSES DE STATUT'.toUpperCase(),
                     style: BrandTypography.mono(

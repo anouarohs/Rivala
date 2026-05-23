@@ -97,7 +97,7 @@ class HeroMatchCardV18 extends StatelessWidget {
     final awaySecondary = _teamSecondary(match.awayTeamName);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 8),
       child: GestureDetector(
         onTap: () {
           HapticFeedback.lightImpact();

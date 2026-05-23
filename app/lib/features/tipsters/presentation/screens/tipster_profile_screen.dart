@@ -420,7 +420,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
 
   Widget _buildRecentPicksHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 40, 24, 16),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(

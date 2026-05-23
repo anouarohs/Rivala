@@ -111,7 +111,7 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
               borderRadius: BorderRadius.circular(28),
               child: Container(
                 width: 420,
-                padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 22, 24, 20),
                 decoration: BoxDecoration(
                   color: AppColors.surface3.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(28),

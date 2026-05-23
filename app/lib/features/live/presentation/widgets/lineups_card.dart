@@ -127,7 +127,7 @@ class _LineupsCardState extends ConsumerState<LineupsCard> {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: ArenaCard(
-            padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 16),
             borderRadius: 22,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

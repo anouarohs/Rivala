@@ -33,7 +33,7 @@ SUSPECT_PATTERNS = [
     (re.compile(r'^[^{]*\}'), 'Unbalanced placeholder'),
 ]
 
-I18N_DIR = 'app/assets/i18n'  # adapt to actual path in repo
+I18N_DIR = 'app/assets/translations'  # actual path in Rivala repo
 
 
 def walk(d, prefix=''):

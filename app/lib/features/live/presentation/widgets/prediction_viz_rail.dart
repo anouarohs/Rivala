@@ -75,7 +75,7 @@ class _PredictionVizRailState extends ConsumerState<PredictionVizRail> {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: ArenaCard(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
             borderRadius: 18,
             child: split.hasCommunityData
                 ? _LoadedRail(match: widget.match, split: split)

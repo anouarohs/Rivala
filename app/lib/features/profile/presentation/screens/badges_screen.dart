@@ -125,7 +125,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 12),
       child: Row(
         children: [
           Container(width: 2, height: 12, color: AppColors.primary),

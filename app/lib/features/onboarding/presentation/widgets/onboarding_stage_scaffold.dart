@@ -81,7 +81,7 @@ class OnboardingStageScaffold extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 0),
                     child: Row(
                       children: [
                         SizedBox(
@@ -113,7 +113,7 @@ class OnboardingStageScaffold extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                    padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 0),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(999),
                       child: LinearProgressIndicator(
@@ -128,7 +128,7 @@ class OnboardingStageScaffold extends StatelessWidget {
                   ),
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+                      padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -166,7 +166,7 @@ class OnboardingStageScaffold extends StatelessWidget {
                   ),
                   if (action != null)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                      padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 24),
                       child: action,
                     ),
                 ],

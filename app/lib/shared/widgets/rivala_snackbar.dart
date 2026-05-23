@@ -38,7 +38,7 @@ class RivalaSnackbar {
         backgroundColor: Colors.transparent,
         elevation: 0,
         behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        margin: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
         padding: EdgeInsets.zero,
         duration: duration,
         action: action,

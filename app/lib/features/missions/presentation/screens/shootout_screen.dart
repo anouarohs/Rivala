@@ -407,7 +407,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
                 // Goal frame with subtle 3D perspective
                 Positioned.fill(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
                     child: Transform(
                       alignment: Alignment.center,
                       transform: Matrix4.identity()

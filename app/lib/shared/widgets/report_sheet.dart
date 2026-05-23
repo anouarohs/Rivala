@@ -69,7 +69,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom + 16,
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

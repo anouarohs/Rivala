@@ -103,7 +103,7 @@ class _BalanceHeader extends StatelessWidget {
     final balance = balanceAsync.valueOrNull ?? 0;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      margin: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 12),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface2,
@@ -196,7 +196,7 @@ class _TransactionList extends StatelessWidget {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24),
       itemCount: transactions.length,
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) =>

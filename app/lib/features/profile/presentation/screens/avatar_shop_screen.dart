@@ -94,7 +94,7 @@ class AvatarShopScreen extends ConsumerWidget {
     final activeId = profile?.avatarId;
 
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 150),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 150),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         childAspectRatio: 0.72,

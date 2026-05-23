@@ -149,7 +149,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(24, 16, 24, 24 + keyboardInset),
+          padding: EdgeInsetsDirectional.fromSTEB(24, 16, 24, 24 + keyboardInset),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

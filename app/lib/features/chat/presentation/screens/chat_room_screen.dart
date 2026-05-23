@@ -1097,7 +1097,7 @@ class _MessageMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1197,7 +1197,7 @@ Future<String?> _pickReportReason(BuildContext context) {
     ),
     builder: (sheetContext) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1607,7 +1607,7 @@ class _InputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         12,
         8,
         12,

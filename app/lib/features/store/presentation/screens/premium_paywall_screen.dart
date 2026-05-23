@@ -94,7 +94,7 @@ class _PremiumPaywallScreenState extends ConsumerState<PremiumPaywallScreen> {
                 _PaywallAppBar(onClose: () => context.pop()),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                    padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 24),
                     children: [
                       const _Hero(),
                       const SizedBox(height: 24),
@@ -132,7 +132,7 @@ class _PaywallAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 0),
       child: Row(
         children: [
           IconButton(
@@ -510,7 +510,7 @@ class _BottomCta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

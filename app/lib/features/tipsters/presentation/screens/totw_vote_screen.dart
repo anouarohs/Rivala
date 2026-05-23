@@ -270,7 +270,7 @@ class _Header extends StatelessWidget {
     final accent = isAnnounced ? AppColors.warning : AppColors.primary;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
       child: ArenaCard(
         padding: const EdgeInsets.all(18),
         borderRadius: 22,
@@ -752,7 +752,7 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 32, 16, 24),
       child: Column(
         children: [
           EmptyStateWidget(

@@ -57,7 +57,7 @@ class ArenaTabBar extends StatelessWidget {
       top: false,
       bottom: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(10, 0, 10, bottomInset + 12),
+        padding: EdgeInsetsDirectional.fromSTEB(10, 0, 10, bottomInset + 12),
         child: Stack(
           alignment: Alignment.topCenter,
           clipBehavior: Clip.none,
@@ -87,7 +87,7 @@ class ArenaTabBar extends StatelessWidget {
                     ],
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
+                    padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 4, 6),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

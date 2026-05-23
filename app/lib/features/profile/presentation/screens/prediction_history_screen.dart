@@ -59,7 +59,7 @@ class PredictionHistoryScreen extends ConsumerWidget {
             }
 
             return ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
               itemCount: history.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {

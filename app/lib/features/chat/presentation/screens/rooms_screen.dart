@@ -66,7 +66,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
         0;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
       child: Row(
         children: [
           Expanded(
@@ -138,7 +138,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
 
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
@@ -186,7 +186,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 8),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
@@ -339,7 +339,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
         await ref.read(groupedRoomsProvider.future);
       },
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 120),
         itemCount: sections.length,
         // D5.020: stateless rows  no auto keep-alive overhead.
         // D2.007: prefetch 800px ahead for smoother scroll.

@@ -428,7 +428,7 @@ class HomeScreen extends ConsumerWidget {
                   children: [
                     if (shouldInsertAd)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
                         child: NativeAdCard(
                           adId: sponsorStand.id,
                           title: sponsorStand.title.isNotEmpty
@@ -486,7 +486,7 @@ class _RivalaAppBar extends ConsumerWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 20, 12, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 12, 10),
           decoration: BoxDecoration(
             color: AppColors.background.withValues(alpha: 0.85),
             border: Border(
@@ -697,7 +697,7 @@ class _HomeHero extends ConsumerWidget {
 
     return liveAsync.when(
       loading: () => const Padding(
-        padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
+        padding: EdgeInsetsDirectional.fromSTEB(16, 10, 16, 8),
         child: ShimmerCard(
           height: 340,
           margin: EdgeInsets.zero,
@@ -708,7 +708,7 @@ class _HomeHero extends ConsumerWidget {
         final fallback = upcomingAsync.valueOrNull?.firstOrNull;
         if (fallback == null) {
           return const Padding(
-            padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
+            padding: EdgeInsetsDirectional.fromSTEB(16, 10, 16, 8),
             child: _HeroFallback(match: null),
           );
         }
@@ -722,7 +722,7 @@ class _HomeHero extends ConsumerWidget {
         final hero = pickHero(liveMatches);
         if (hero == null) {
           return const Padding(
-            padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
+            padding: EdgeInsetsDirectional.fromSTEB(16, 10, 16, 8),
             child: _HeroFallback(match: null),
           );
         }

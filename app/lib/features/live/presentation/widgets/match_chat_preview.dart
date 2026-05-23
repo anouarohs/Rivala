@@ -112,7 +112,7 @@ class _Card extends ConsumerWidget {
     final isLivelyHint = liveAsync.hasValue;
 
     return ArenaCard(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 12),
       borderRadius: 18,
       onTap: () => _openRoom(context, ref),
       child: Column(

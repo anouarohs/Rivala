@@ -23,7 +23,7 @@ class VoiceRoomAction extends ConsumerWidget {
       onTap:
           voiceEnabled ? () => context.push('/chat/room/$roomId/voice') : null,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        margin: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: (voiceEnabled ? AppColors.primary : AppColors.surface3)

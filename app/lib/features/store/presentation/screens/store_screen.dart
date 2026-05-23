@@ -125,7 +125,7 @@ class _CoinsTab extends ConsumerWidget {
       data: (packs) {
         if (packs.isEmpty) return const _CoinsUnavailable();
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
           children: [
             _StoreIntro(
               eyebrow: 'store.section_coins'.tr(),
@@ -149,7 +149,7 @@ class _CoinsTab extends ConsumerWidget {
         );
       },
       loading: () => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
         children: [
           _StoreIntro(
             eyebrow: 'store.section_coins'.tr(),
@@ -180,7 +180,7 @@ class _CoinsUnavailable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
       children: [
         _StoreIntro(
           eyebrow: 'store.section_coins'.tr(),
@@ -457,7 +457,7 @@ class _CoinPackInfoSheet extends ConsumerWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 20),
             decoration: BoxDecoration(
               color: AppColors.surface3.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(26),
@@ -601,7 +601,7 @@ class _BadgesTab extends ConsumerWidget {
 
         if (badges.isEmpty) {
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
             children: [
               _StoreIntro(
                 eyebrow: 'store.section_badges'.tr(),
@@ -625,7 +625,7 @@ class _BadgesTab extends ConsumerWidget {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 16),
                 child: _StoreIntro(
                   eyebrow: 'store.section_badges'.tr(),
                   title: 'store.badges_intro_title'.tr(),
@@ -637,7 +637,7 @@ class _BadgesTab extends ConsumerWidget {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 120),
               sliver: SliverGrid(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) => _BadgePackCard(item: badges[index])
@@ -662,7 +662,7 @@ class _BadgesTab extends ConsumerWidget {
         );
       },
       loading: () => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
         children: [
           _StoreIntro(
             eyebrow: 'store.section_badges'.tr(),
@@ -687,7 +687,7 @@ class _BadgesTab extends ConsumerWidget {
         ],
       ),
       error: (_, __) => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
         children: [
           _StoreIntro(
             eyebrow: 'store.section_badges'.tr(),
@@ -931,7 +931,7 @@ class _BoostersTab extends ConsumerWidget {
 
         if (boosters.isEmpty) {
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
             children: [
               _StoreIntro(
                 eyebrow: 'store.section_boosters'.tr(),
@@ -952,7 +952,7 @@ class _BoostersTab extends ConsumerWidget {
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
           itemCount: boosters.length + 1,
           itemBuilder: (context, index) {
             if (index == 0) {
@@ -978,7 +978,7 @@ class _BoostersTab extends ConsumerWidget {
         );
       },
       loading: () => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
         children: [
           _StoreIntro(
             eyebrow: 'store.section_boosters'.tr(),
@@ -995,7 +995,7 @@ class _BoostersTab extends ConsumerWidget {
         ],
       ),
       error: (_, __) => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 120),
         children: [
           _StoreIntro(
             eyebrow: 'store.section_boosters'.tr(),

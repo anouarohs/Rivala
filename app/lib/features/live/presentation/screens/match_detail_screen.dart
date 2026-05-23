@@ -322,7 +322,7 @@ class _PredictBar extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
+          padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 40),
           decoration: BoxDecoration(
             color: AppColors.surface.withValues(alpha: 0.8),
             border: Border(

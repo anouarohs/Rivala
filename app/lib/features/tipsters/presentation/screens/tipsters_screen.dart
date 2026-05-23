@@ -77,7 +77,7 @@ class _TipstersHeader extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             16,
             MediaQuery.of(context).padding.top + 16,
             16,
@@ -195,7 +195,7 @@ class _TipsterFilterBar extends StatelessWidget {
     return SizedBox(
       height: 54,
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 10),
         scrollDirection: Axis.horizontal,
         itemBuilder: (context, index) {
           final filter = TipsterFilter.values[index];
@@ -287,7 +287,7 @@ class _TipsterListContent extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 120),
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, index) {
@@ -322,7 +322,7 @@ class _TipstersLoadingState extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 120),
       children: const [
         ShimmerCard(height: 188, borderRadius: 20),
         ShimmerCard(height: 188, borderRadius: 20),

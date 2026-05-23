@@ -25,7 +25,7 @@ class SectionHeader extends StatelessWidget {
     final effectiveAction = onAction ?? onSeeAll;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 12),
       child: Row(
         children: [
           Column(

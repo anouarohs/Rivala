@@ -125,7 +125,7 @@ class _SearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 12),
       child: Row(
         children: [
           IconButton(
@@ -206,7 +206,7 @@ class _ResultsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 32),
       children: [
         if (results.tipsters.isNotEmpty) ...[
           _SectionHeader(label: 'search.section_tipsters'.tr()),

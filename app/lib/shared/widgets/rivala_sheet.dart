@@ -45,7 +45,7 @@ class RivalaSheet {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 24, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

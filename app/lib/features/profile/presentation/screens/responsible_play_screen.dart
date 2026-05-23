@@ -53,7 +53,7 @@ class _ResponsiblePlayScreenState extends ConsumerState<ResponsiblePlayScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+        padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 32),
         children: [
           // Intro card
           Container(

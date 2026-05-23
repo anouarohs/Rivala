@@ -179,7 +179,7 @@ class _LeaderboardList extends ConsumerWidget {
                               .slideY(begin: 0.1, end: 0),
                     ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 120),
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate(
                         (context, index) {
@@ -216,7 +216,7 @@ class _LeaderboardList extends ConsumerWidget {
         );
       },
       loading: () => ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 120),
         itemCount: 7,
         itemExtent:
             84, // D2.006: fixed height (72 + 12 margin) skips per-child layout

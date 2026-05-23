@@ -15,7 +15,7 @@ class GlobalActivityScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 60, 24, 24),
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 60, 24, 24),
             child: Text(
               'ACTIVITÉ GLOBALE'.toUpperCase(),
               style: BrandTypography.display(

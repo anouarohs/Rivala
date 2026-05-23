@@ -125,7 +125,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           // ── Content ────────────────────────────────────────────────────
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 32),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: screenHeight - 80),
                 child: Column(

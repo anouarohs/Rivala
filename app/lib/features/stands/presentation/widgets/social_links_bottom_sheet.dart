@@ -31,7 +31,7 @@ class SocialLinksBottomSheet extends StatelessWidget {
         child: ArenaCard(
           level: ArenaCardLevel.heavy,
           margin: EdgeInsets.zero,
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 24),
           borderRadius: 28,
           borderColor: AppColors.borderVariant,
           child: SafeArea(

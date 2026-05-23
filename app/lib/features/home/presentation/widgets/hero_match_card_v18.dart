@@ -312,6 +312,7 @@ class _TeamsRow extends StatelessWidget {
             code: homeCode,
             color: homeColor,
             secondaryColor: homeSecondary,
+            logoUrl: match.homeTeamLogo,
             name: match.homeTeamName,
           ),
         ),
@@ -326,6 +327,7 @@ class _TeamsRow extends StatelessWidget {
             code: awayCode,
             color: awayColor,
             secondaryColor: awaySecondary,
+            logoUrl: match.awayTeamLogo,
             name: match.awayTeamName,
           ),
         ),
@@ -339,11 +341,13 @@ class _TeamColumn extends StatelessWidget {
     required this.code,
     required this.color,
     required this.name,
+    this.logoUrl,
     this.secondaryColor,
   });
   final String code;
   final Color color;
   final Color? secondaryColor;
+  final String? logoUrl;
   final String name;
 
   @override
@@ -354,6 +358,7 @@ class _TeamColumn extends StatelessWidget {
         TeamCrest(
           code: code,
           teamName: name,
+          logoUrl: logoUrl,
           primaryColor: color,
           secondaryColor: secondaryColor,
           size: 60,

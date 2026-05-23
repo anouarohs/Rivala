@@ -1,0 +1,48 @@
+// v18.0.2 — Brand glyph icons (mono-stroke, currentColor, 24x24 viewBox).
+// Replaces emoji literals (🔴 ⚡ 🏆) on the landing page. Lucide-inspired,
+// matches the Flutter shared/primitives glyph library 1:1 so the brand
+// language is identical across web + mobile.
+
+import type { SVGProps } from "react";
+
+const base: SVGProps<SVGSVGElement> = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  width: 24,
+  height: 24,
+};
+
+export function GlyphLive(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props} role="img" aria-label="Live">
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
+      <circle cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="10" opacity="0.4" />
+    </svg>
+  );
+}
+
+export function GlyphBolt(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props} role="img" aria-label="Predictions">
+      <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+    </svg>
+  );
+}
+
+export function GlyphTrophy(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props} role="img" aria-label="Tipsters">
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+      <path d="M4 22h16" />
+      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+      <path d="M18 2H6v7a6 6 0 0 0 12 0z" />
+    </svg>
+  );
+}

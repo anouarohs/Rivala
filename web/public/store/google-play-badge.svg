@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 60" role="img" aria-label="Get it on Google Play">
+  <rect x="0" y="0" width="180" height="60" rx="10" ry="10" fill="#0A0A0A" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1"/>
+  <g transform="translate(16, 14)">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#00C2FF"/>
+        <stop offset="1" stop-color="#0086FF"/>
+      </linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFE000"/>
+        <stop offset="1" stop-color="#FFBD00"/>
+      </linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FF3A44"/>
+        <stop offset="1" stop-color="#C31162"/>
+      </linearGradient>
+      <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#00F076"/>
+        <stop offset="1" stop-color="#00A554"/>
+      </linearGradient>
+    </defs>
+    <path d="M0.5 0.5 L17 16 L0.5 31.5 Q0 31 0 30 V1 Q0 1 0.5 0.5 Z" fill="url(#g1)"/>
+    <path d="M0.5 0.5 L21.5 12 L17 16 Z" fill="url(#g4)"/>
+    <path d="M21.5 12 L26 14.6 Q28 16 26 17.4 L21.5 20 L17 16 Z" fill="url(#g2)"/>
+    <path d="M0.5 31.5 L17 16 L21.5 20 Z" fill="url(#g3)"/>
+  </g>
+  <g fill="#FFFFFF">
+    <text x="56" y="26" font-family="Roboto, Arial, sans-serif" font-size="9" fill="#FFFFFF" opacity="0.85">GET IT ON</text>
+    <text x="56" y="44" font-family="Roboto, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">Google Play</text>
+  </g>
+</svg>

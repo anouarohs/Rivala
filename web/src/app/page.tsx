@@ -4,6 +4,9 @@ import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { useRef, type ReactNode } from "react";
 
+import { Flag } from "@/components/Flag";
+import { GlyphBolt, GlyphLive, GlyphTrophy } from "@/components/Glyph";
+
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   visible: (delay = 0) => ({
@@ -89,7 +92,7 @@ function FeatureCard({
   accent,
   badge,
 }: {
-  icon: string;
+  icon: ReactNode;
   title: string;
   body: string;
   accent: string;
@@ -107,8 +110,8 @@ function FeatureCard({
       />
       <div className="flex items-center gap-3">
         <div
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-xl"
-          style={{ background: `${accent}1A` }}
+          className="flex h-10 w-10 items-center justify-center rounded-xl"
+          style={{ background: `${accent}1A`, color: accent }}
         >
           {icon}
         </div>
@@ -136,28 +139,31 @@ function StoreButton({
   href: string;
 }) {
   const isApple = store === "apple";
+  const badge = isApple
+    ? "/store/app-store-badge.svg"
+    : "/store/google-play-badge.svg";
+  const alt = isApple
+    ? "Download Rivala on the App Store"
+    : "Get Rivala on Google Play";
 
   return (
     <motion.a
       href={href}
       whileHover={{ scale: 1.03 }}
       whileTap={{ scale: 0.97 }}
-      className="flex items-center gap-3 rounded-xl border border-white/10 bg-foreground/5 px-5 py-3 transition-colors hover:border-white/20"
-      aria-label={
-        isApple
-          ? "Download Rivala on the App Store"
-          : "Get Rivala on Google Play"
-      }
+      className="inline-flex transition-opacity hover:opacity-90"
+      aria-label={alt}
     >
-      <span className="text-2xl">{isApple ? "🍎" : "▶"}</span>
-      <div className="flex flex-col text-left">
-        <span className="font-body text-micro text-muted-foreground">
-          {isApple ? "Download on the" : "Get it on"}
-        </span>
-        <span className="font-display text-caption font-bold text-foreground">
-          {isApple ? "App Store" : "Google Play"}
-        </span>
-      </div>
+      {/* Branded SVG store badges (replaces 🍎 ▶ emojis from sprint v18.0.1).
+          File assets shipped under web/public/store/, served as /store/...svg. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={badge}
+        alt={alt}
+        width={180}
+        height={60}
+        className="h-[60px] w-auto"
+      />
     </motion.a>
   );
 }
@@ -355,7 +361,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <InViewWrapper delay={0}>
             <FeatureCard
-              icon="🔴"
+              icon={<GlyphLive width={20} height={20} />}
               title="Scores en direct"
               body="Resultats, evenements, statistiques xG et commentaires match apres match, sans quitter l app."
               accent="#D93636"
@@ -363,7 +369,7 @@ export default function HomePage() {
           </InViewWrapper>
           <InViewWrapper delay={0.1}>
             <FeatureCard
-              icon="⚡"
+              icon={<GlyphBolt width={20} height={20} />}
               title="Predictions sociales"
               body="Pose ton pick avec des coins virtuels, grimpe dans les divisions et montre que tu connais vraiment le jeu."
               accent="#14E7B8"
@@ -372,7 +378,7 @@ export default function HomePage() {
           </InViewWrapper>
           <InViewWrapper delay={0.2}>
             <FeatureCard
-              icon="🏆"
+              icon={<GlyphTrophy width={20} height={20} />}
               title="Marketplace tipsters"
               body="Decouvre les meilleurs pronostiqueurs verifies, suis leurs resultats et rejoins leurs communautes."
               accent="#F5A524"
@@ -489,12 +495,12 @@ export default function HomePage() {
                   WC2026 READY
                 </span>
               </div>
-              <div className="flex items-center gap-3 text-5xl">
-                <span>🇲🇦</span>
+              <div className="flex items-center gap-3">
+                <Flag code="ma" size={56} alt="Maroc" />
                 <span className="font-display text-h2 font-bold text-muted-foreground">
                   ×
                 </span>
-                <span>🇧🇷</span>
+                <Flag code="br" size={56} alt="Bresil" />
               </div>
               <h2
                 className="font-display font-bold leading-tight text-foreground"
@@ -535,10 +541,10 @@ export default function HomePage() {
               <p className="font-body text-caption text-muted-foreground">
                 Le reseau social football ou les rivaux se mesurent.
               </p>
-              <div className="flex gap-3 text-xl">
-                <span>🇫🇷</span>
-                <span>🇸🇦</span>
-                <span>🇬🇧</span>
+              <div className="flex gap-2">
+                <Flag code="fr" size={28} alt="France" />
+                <Flag code="sa" size={28} alt="Saudi" />
+                <Flag code="gb" size={28} alt="UK" />
               </div>
             </div>
             <div className="flex flex-col gap-3">

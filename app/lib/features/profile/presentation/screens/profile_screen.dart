@@ -87,19 +87,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
-                      vertical: 20,
+                      vertical: 16,
                     ),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
-                        _UHDStatsGrid(profile: profile),
+                        // v18.0.5 — _UHDStatsGrid removed: stats live in the
+                        // EliteMemberCardWidget header now (coins / xp / rank
+                        // tiles inside the hero card). Avoids the previous
+                        // "duplicate stats" pattern that made the screen feel
+                        // empty + repetitive.
                         if (isOwnProfile) ...[
-                          const SizedBox(height: 10),
                           const Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: StreakMultiplierBadge(),
                           ),
+                          const SizedBox(height: 16),
                         ],
-                        const SizedBox(height: 16),
                         _DivisionProgressPanel(profile: profile),
                         const SizedBox(height: 16),
                         _RecentFormPanel(profile: profile),
@@ -149,52 +152,30 @@ class _UHDHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      expandedHeight: 320,
+      // v18.0.5 — collapsed from 320 to 240. The previous header had a
+      // 3D-tilt holographic card that wanted breathing room; the new
+      // minimalist EliteMemberCardWidget is denser so the dead space
+      // wasn't earning its scroll cost.
+      expandedHeight: 240,
       pinned: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
       flexibleSpace: FlexibleSpaceBar(
-        background: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Ambient Glow Layer
-            Positioned(
-              top: -50,
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppColors.primary.withValues(alpha: 0.05),
-                      Colors.transparent,
-                    ],
-                  ),
+        background: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              EliteMemberCardWidget(profile: profile),
+              const SizedBox(height: 12),
+              if (profile?.id != null)
+                BadgeRail(
+                  userId: profile.id as String,
+                  size: 22,
+                  alignment: MainAxisAlignment.center,
                 ),
-              ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  EliteMemberCardWidget(profile: profile),
-                  const SizedBox(height: 12),
-                  // v17.BADGE-RAIL — X-style stackable badge rail.
-                  if (profile?.id != null)
-                    BadgeRail(
-                      userId: profile.id as String,
-                      size: 18,
-                      alignment: MainAxisAlignment.center,
-                    ),
-                  const SizedBox(height: 12),
-                  _DivisionBadgeUHD(division: profile?.division as String?),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: [

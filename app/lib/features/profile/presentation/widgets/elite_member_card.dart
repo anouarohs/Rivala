@@ -1,10 +1,22 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
-class EliteMemberCardWidget extends StatefulWidget {
+/// v18.0.5 — Profile hero card.
+///
+/// Replaces the previous 3D tilt + holographic shimmer card. Linear /
+/// Things3 / Stripe-grade minimalism: one glass tile, one avatar, one
+/// wordmark, one division ribbon, three KPI tiles. No effects competing
+/// for attention.
+///
+/// Reads consume balance / xp / division off the profile dynamic so the
+/// card doubles as the "stats at a glance" surface — no need for a
+/// secondary stats grid below.
+class EliteMemberCardWidget extends ConsumerWidget {
   const EliteMemberCardWidget({
     required this.profile,
     super.key,
@@ -13,248 +25,213 @@ class EliteMemberCardWidget extends StatefulWidget {
   final dynamic profile;
 
   @override
-  State<EliteMemberCardWidget> createState() => _EliteMemberCardWidgetState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final displayName = (profile?.displayName as String?) ?? 'RIVAL';
+    final username = (profile?.username as String?) ?? '';
+    final division = ((profile?.division as String?) ?? 'rookie').toLowerCase();
+    final xp = (profile?.xp as num?)?.toInt() ?? 0;
+    final globalRank = (profile?.globalRank as num?)?.toInt();
+    final divisionColor = AppColors.divisionColor(division);
 
-class _EliteMemberCardWidgetState extends State<EliteMemberCardWidget>
-    with SingleTickerProviderStateMixin {
-  Offset _tiltOffset = Offset.zero;
-  bool _isTapping = false;
+    final balanceAsync = ref.watch(watchCoinBalanceProvider);
+    final coins = balanceAsync.valueOrNull ?? 0;
 
-  void _onPanUpdate(DragUpdateDetails details, Size size) {
-    setState(() {
-      _tiltOffset = Offset(
-        (details.localPosition.dy / size.height) - 0.5,
-        (details.localPosition.dx / size.width) - 0.5,
-      );
-    });
-  }
-
-  void _onPanEnd(DragEndDetails details) {
-    setState(() {
-      _tiltOffset = Offset.zero;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final displayName = (widget.profile?.displayName as String?) ?? 'RIVAL';
-    final division = (widget.profile?.division as String?) ?? 'rookie';
-    final color = _getDivisionColor(division);
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = Size(constraints.maxWidth, 220);
-        return GestureDetector(
-          onPanUpdate: (d) => _onPanUpdate(d, size),
-          onPanEnd: _onPanEnd,
-          onTapDown: (_) => setState(() => _isTapping = true),
-          onTapUp: (_) => setState(() => _isTapping = false),
-          onTapCancel: () => setState(() => _isTapping = false),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.001) // Perspective
-              ..rotateX(_tiltOffset.dx * 0.4)
-              ..rotateY(_tiltOffset.dy * -0.4)
-              ..scaleByDouble(
-                _isTapping ? 0.98 : 1.0,
-                _isTapping ? 0.98 : 1.0,
-                _isTapping ? 0.98 : 1.0,
-                1,
-              ),
-            alignment: Alignment.center,
-            child: _CardMesh(
-              profile: widget.profile,
-              displayName: displayName,
-              division: division,
-              color: color,
-            ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.surface3.withValues(alpha: 0.85),
+            AppColors.surface2.withValues(alpha: 0.95),
+          ],
+        ),
+        border: Border.all(
+          color: divisionColor.withValues(alpha: 0.18),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: divisionColor.withValues(alpha: 0.08),
+            blurRadius: 32,
+            spreadRadius: -8,
+            offset: const Offset(0, 8),
           ),
-        );
-      },
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              RivalaAvatar(
+                size: 56,
+                avatarId: profile?.avatarId as String?,
+                avatarUrl: profile?.avatarUrl as String?,
+                division: division,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      displayName.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: BrandTypography.display(
+                        color: AppColors.foreground,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5,
+                        height: 1.05,
+                      ),
+                    ),
+                    if (username.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        '@$username',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: BrandTypography.mono(
+                          color: AppColors.foregroundSecondary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              _DivisionRibbon(division: division, color: divisionColor),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: _MiniStat(
+                  label: 'profile.stats.coins'.tr(),
+                  value: _compactNumber(coins),
+                  accent: AppColors.warning,
+                ),
+              ),
+              _Divider(),
+              Expanded(
+                child: _MiniStat(
+                  label: 'profile.stats.xp'.tr(),
+                  value: _compactNumber(xp),
+                  accent: AppColors.primary,
+                ),
+              ),
+              _Divider(),
+              Expanded(
+                child: _MiniStat(
+                  label: 'profile.stats.rank'.tr(),
+                  value: globalRank == null ? '—' : '#$globalRank',
+                  accent: divisionColor,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  Color _getDivisionColor(String division) {
-    switch (division.toLowerCase()) {
-      case 'legend':
-        return Colors.amber;
-      case 'pro':
-        return AppColors.primary;
-      case 'elite':
-        return Colors.purpleAccent;
-      default:
-        return AppColors.mutedForeground;
+  String _compactNumber(num n) {
+    if (n >= 1000000) {
+      return '${(n / 1000000).toStringAsFixed(1)}M';
     }
+    if (n >= 1000) {
+      return '${(n / 1000).toStringAsFixed(1)}K';
+    }
+    return n.toInt().toString();
   }
 }
 
-class _CardMesh extends StatelessWidget {
-  const _CardMesh({
-    required this.profile,
-    required this.displayName,
-    required this.division,
-    required this.color,
-  });
+class _Divider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 28,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      color: Colors.white.withValues(alpha: 0.06),
+    );
+  }
+}
 
-  final dynamic profile;
-  final String displayName;
+class _DivisionRibbon extends StatelessWidget {
+  const _DivisionRibbon({required this.division, required this.color});
   final String division;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      height: 220,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.1),
-            blurRadius: 40,
-            spreadRadius: -10,
-          ),
-        ],
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: color.withValues(alpha: 0.34), width: 1),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          children: [
-            // 1. Heavy Glassmorphic Background
-            Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.background.withValues(alpha: 0.8),
-                      AppColors.surface.withValues(alpha: 0.95),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-              ),
-            ),
-
-            // 2. Animated Shine Layer (Holographic)
-            Positioned.fill(
-              child: _HolographicOverlay(color: color),
-            ),
-
-            // 3. Content Detail
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _LogoBadge(color: color),
-                      Text(
-                        'ARENA PASS v1.0'.toUpperCase(),
-                        style: BrandTypography.mono(
-                          color: color.withValues(alpha: 0.6),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Row(
-                    children: [
-                      RivalaAvatar(
-                        size: 60,
-                        avatarId: profile?.avatarId as String?,
-                        division: division,
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              displayName.toUpperCase(),
-                              style: BrandTypography.display(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                            Text(
-                              'RANK #${profile?.globalRank ?? '—'}',
-                              style: BrandTypography.mono(
-                                color: color,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+      child: Text(
+        'profile.division_names.$division'.tr().toUpperCase(),
+        style: BrandTypography.mono(
+          color: color,
+          fontSize: 9,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 1.2,
         ),
       ),
     );
   }
 }
 
-class _HolographicOverlay extends StatelessWidget {
-  const _HolographicOverlay({required this.color});
-  final Color color;
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({
+    required this.label,
+    required this.value,
+    required this.accent,
+  });
+
+  final String label;
+  final String value;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.white.withValues(alpha: 0),
-            color.withValues(alpha: 0.05),
-            Colors.white.withValues(alpha: 0.1),
-            color.withValues(alpha: 0.05),
-            Colors.white.withValues(alpha: 0),
-          ],
-          stops: const [0.0, 0.4, 0.5, 0.6, 1.0],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: BrandTypography.display(
+            color: AppColors.foreground,
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.5,
+            height: 1.05,
+          ),
         ),
-      ),
-    )
-        .animate(onPlay: (c) => c.repeat())
-        .shimmer(duration: 3.seconds, color: Colors.white12);
-  }
-}
-
-class _LogoBadge extends StatelessWidget {
-  const _LogoBadge({required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: AppColors.background,
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Center(
-        child: Icon(Icons.star_rounded, color: color, size: 18),
-      ),
+        const SizedBox(height: 4),
+        Text(
+          label.toUpperCase(),
+          style: BrandTypography.mono(
+            color: accent.withValues(alpha: 0.8),
+            fontSize: 9,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+          ),
+        ),
+      ],
     );
   }
 }

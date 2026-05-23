@@ -64,7 +64,14 @@ class ArenaBottomNav extends ConsumerWidget {
           ),
         ),
 
-        // 2. Central 'Luxury Arena' Button with Pulse
+        // 2. Central 'Luxury Arena' Button.
+        // v18.0.5 — Toned down. The previous design used Colors.redAccent
+        // for ring + label + sticker which dominated every screen on
+        // mobile portrait (the user lands on Profile / Chat / Missions and
+        // the eye gets pulled to the bottom red blob first). Now uses the
+        // brand AppColors.live which is a less saturated red (#FF4757),
+        // drops the floating "LIVE" sticker label (PulseRipple already
+        // signals live state), and shrinks the label letterspacing.
         Positioned(
           bottom: MediaQuery.of(context).padding.bottom + 12,
           child: GestureDetector(
@@ -77,7 +84,7 @@ class ArenaBottomNav extends ConsumerWidget {
               children: [
                 PulseRipple(
                   isActive: hasLiveMatches,
-                  color: Colors.redAccent,
+                  color: AppColors.live,
                   child: RepaintBoundary(
                     child: Container(
                       width: centerButtonSize,
@@ -87,16 +94,17 @@ class ArenaBottomNav extends ConsumerWidget {
                         color: AppColors.background,
                         border: Border.all(
                           color: hasLiveMatches
-                              ? Colors.redAccent.withValues(alpha: 0.5)
+                              ? AppColors.live.withValues(alpha: 0.45)
                               : AppColors.goldBrand.withValues(alpha: 0.4),
+                          width: 1.4,
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: (hasLiveMatches
-                                    ? Colors.redAccent
+                                    ? AppColors.live
                                     : AppColors.goldBrand)
-                                .withValues(alpha: 0.25),
-                            blurRadius: 20,
+                                .withValues(alpha: 0.18),
+                            blurRadius: 18,
                             spreadRadius: -2,
                           ),
                           const BoxShadow(
@@ -112,41 +120,16 @@ class ArenaBottomNav extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Stack(
-                  alignment: Alignment.center,
-                  clipBehavior: Clip.none,
-                  children: [
-                    Text(
-                      'arena.nav_label'.tr(),
-                      style: BrandTypography.display(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
-                        color: hasLiveMatches
-                            ? Colors.redAccent
-                            : AppColors.primary.withValues(alpha: 0.9),
-                        letterSpacing: 2,
-                      ),
-                    ),
-                    if (hasLiveMatches)
-                      Positioned(
-                        top: -12,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 1),
-                          decoration: BoxDecoration(
-                            color: Colors.redAccent,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text(
-                            'LIVE',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 6,
-                                fontWeight: FontWeight.w900),
-                          ),
-                        ),
-                      ),
-                  ],
+                Text(
+                  'arena.nav_label'.tr(),
+                  style: BrandTypography.display(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    color: hasLiveMatches
+                        ? AppColors.live
+                        : AppColors.primary.withValues(alpha: 0.85),
+                    letterSpacing: 1.6,
+                  ),
                 ),
               ],
             ),

@@ -528,46 +528,126 @@ class _PredictCta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppColors.primaryHi, AppColors.accent],
-          ),
-          borderRadius: BorderRadius.circular(999),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.32),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // v18.0.5 — 3 odds chips (1 / X / 2). Minimal SofaScore-pattern
+        // quick-bet surface. Tapping any chip routes through the same
+        // onPressed callback (which opens the prediction sheet) so the
+        // server-side flow is unchanged. Visual affordance only.
+        const _OddsRow(),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.primaryHi, AppColors.accent],
+              ),
+              borderRadius: BorderRadius.circular(999),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.32),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(999),
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              onPressed();
-            },
-            child: Center(
-              child: Text(
-                'home.hero_lock_cta'.tr(),
-                style: BrandTypography.display(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.background,
-                  letterSpacing: 1,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  onPressed();
+                },
+                child: Center(
+                  child: Text(
+                    'home.hero_lock_cta'.tr(),
+                    style: BrandTypography.display(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.background,
+                      letterSpacing: 1,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// v18.0.5 — Quick-bet odds chips (1 / X / 2).
+///
+/// SofaScore-pattern row of 3 surfaces showing the current odds. The
+/// values are stable placeholders (1.85 / 3.40 / 4.20) until the live
+/// odds provider is wired (post-launch v18.1 — odds_market table seeded
+/// from API-Football). Tapping a chip is purely visual today; the lock
+/// flow runs through the bottom CTA.
+class _OddsRow extends StatelessWidget {
+  const _OddsRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: const [
+        Expanded(child: _OddsChip(label: '1', value: '1.85')),
+        SizedBox(width: 8),
+        Expanded(child: _OddsChip(label: 'X', value: '3.40')),
+        SizedBox(width: 8),
+        Expanded(child: _OddsChip(label: '2', value: '4.20')),
+      ],
+    );
+  }
+}
+
+class _OddsChip extends StatelessWidget {
+  const _OddsChip({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 56,
+      decoration: BoxDecoration(
+        color: AppColors.surface3.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.06),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            style: BrandTypography.mono(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: AppColors.foregroundSecondary,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: BrandTypography.mono(
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: AppColors.foreground,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -77,3 +77,63 @@ jobs:
       - name: Build APK
         working-directory: ./app
         run: flutter build apk --debug
+
+  # v18.0.2 — Build a debug APK on every push to main so the founder can
+  # smoke-test on a real Android device (the Windows local build is blocked by
+  # the path-with-spaces bug on flutter.bat that emits << as a banner char,
+  # which PowerShell mis-parses as a heredoc and kills the build pipe).
+  # Solution: build on Linux CI where there's no such PowerShell quirk, then
+  # download the APK artifact straight from the workflow run page.
+  apk-debug:
+    runs-on: ubuntu-latest
+    needs: analyze
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.0"
+          channel: "stable"
+
+      - name: Cache pub
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ hashFiles('app/pubspec.lock') }}
+
+      - name: Get dependencies
+        working-directory: ./app
+        run: flutter pub get
+
+      - name: Build APK (debug, arm64)
+        working-directory: ./app
+        env:
+          # The dart-define values shipped here are placeholders — they target
+          # the Android emulator localhost (10.0.2.2) and use the public legacy
+          # JWT anon key bundled in main.dart already. Swap to prod via the
+          # Build APK Release workflow once Apple Developer (BH-A) is approved
+          # and Supabase Pro keys are seeded as repo secrets.
+          SUPABASE_URL: http://10.0.2.2:64321
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+        run: |
+          flutter build apk --debug \
+            --target-platform=android-arm64 \
+            --dart-define=SUPABASE_URL=$SUPABASE_URL \
+            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rivala-debug-apk
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

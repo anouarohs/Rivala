@@ -107,6 +107,7 @@ flutter:
     - assets/sounds/
     # v18 D2.001 — Claude Design synced assets (see scripts/sync_design_assets.ps1)
     - assets/badges/
+    - assets/badges/glyphs/
     - assets/divisions/
     - assets/coins/
     - assets/packs/
@@ -172,7 +173,7 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icon/icon_1024.png"
+  image_path: "assets/icon/icon_1024_v18.png"
   min_sdk_android: 24
   web:
     generate: false

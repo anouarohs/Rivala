@@ -29,23 +29,20 @@ class HomePowerChip extends ConsumerStatefulWidget {
   ConsumerState<HomePowerChip> createState() => _HomePowerChipState();
 }
 
-class _HomePowerChipState extends ConsumerState<HomePowerChip>
-    with SingleTickerProviderStateMixin {
+class _HomePowerChipState extends ConsumerState<HomePowerChip> {
   Timer? _ticker;
   bool _busy = false;
-  // Mirror of the server-truth state, updated locally for the countdown.
-  int? _localSecondsToNext;
+  // Re-trigger build every second so the countdown derived from
+  // (state.nextSlotAt - DateTime.now()) stays fresh. Cheap setState
+  // on a single widget — no list rebuild.
+  int _tick = 0;
 
   @override
   void initState() {
     super.initState();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
-      setState(() {
-        if (_localSecondsToNext != null && _localSecondsToNext! > 0) {
-          _localSecondsToNext = _localSecondsToNext! - 1;
-        }
-      });
+      setState(() => _tick++);
     });
   }
 
@@ -62,14 +59,14 @@ class _HomePowerChipState extends ConsumerState<HomePowerChip>
       loading: () => const _SkeletonChip(),
       error: (_, __) => const SizedBox.shrink(),
       data: (state) {
-        // Sync local ticker with server truth on first frame.
-        _localSecondsToNext ??= state.secondsToNext;
-        if (_localSecondsToNext! > state.secondsToNext) {
-          _localSecondsToNext = state.secondsToNext;
-        }
+        // Compute remaining seconds from the server-anchored nextSlotAt
+        // so the countdown is always accurate, even across claim/refresh
+        // round-trips. _tick triggers a 1-second rebuild cadence.
+        final remaining =
+            state.nextSlotAt.difference(DateTime.now()).inSeconds;
         return _PowerCard(
           state: state,
-          secondsRemaining: _localSecondsToNext ?? state.secondsToNext,
+          secondsRemaining: remaining < 0 ? 0 : remaining,
           busy: _busy,
           onCharge: _claim,
         );
@@ -86,10 +83,11 @@ class _HomePowerChipState extends ConsumerState<HomePowerChip>
       //   For v18.0.6 we credit the full reward — ad infra wires later.
       final claim = await ref.read(powerServiceProvider).claim(adWatched: true);
 
-      ref
-        ..invalidate(powerStateProvider)
-        ..invalidate(coinBalanceProvider);
-      _localSecondsToNext = null;
+      // Force-refresh the provider so the new cooldown state is picked up
+      // immediately (refresh > invalidate: refresh awaits the new value).
+      ref.invalidate(coinBalanceProvider);
+      // ignore: unused_result
+      ref.refresh(powerStateProvider);
 
       if (!mounted) return;
       if (claim.cycleComplete) {

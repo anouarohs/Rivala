@@ -2,19 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
+import 'package:rivala/shared/primitives/badge_frame.dart';
+import 'package:rivala/shared/primitives/rivala_badge.dart' as primitives;
 
-/// v17.BADGE-RAIL — X/Twitter-style stackable badge rail.
+/// v18.BADGE-RAIL — X/Twitter-style stackable badge rail.
 ///
-/// Shows up to 6 badges next to a user's name (avatar / profile / chat).
-/// Renders emoji-only fallback (solo-founder mode — no SVG/Rive needed v1).
-/// Stacked horizontally with subtle rarity glow.
+/// Renders the user's top showcased badges using the v18 atomic
+/// BadgeFrame (hex frame + rarity halo + tinted glyph). Falls back to
+/// the legacy emoji pill for badge codes the registry does not know
+/// about, so seeding a brand new badge in DB before adding it to the
+/// registry never breaks the rail at runtime.
 class BadgeRail extends ConsumerWidget {
   const BadgeRail({
     required this.userId,
     super.key,
-    this.size = 14,
+    this.size = 22,
     this.maxVisible = 6,
-    this.spacing = 2,
+    this.spacing = 4,
     this.alignment = MainAxisAlignment.start,
   });
 
@@ -55,13 +59,36 @@ class _BadgePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Prefer the v18 atomic BadgeFrame when the badge code is in the
+    // registry. The frame ships glyph + rarity tinting + halo + specular
+    // overlay — premium look across iOS / Android / Web.
+    if (primitives.RivalaBadge.knows(badge.code)) {
+      return primitives.RivalaBadge.fromCode(
+        badge.code,
+        size: size,
+        semanticsLabel: badge.name,
+      );
+    }
+    // Fallback: emoji pill (legacy path). Only hit when the registry
+    // hasn't been updated for a new DB badge yet — never blocking.
+    return _LegacyEmojiPill(badge: badge, size: size);
+  }
+}
+
+class _LegacyEmojiPill extends StatelessWidget {
+  const _LegacyEmojiPill({required this.badge, required this.size});
+  final RivalaBadge badge;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
     final color = _rarityColor(badge.rarity);
     final emoji = badge.iconEmoji ?? '🏅';
     return Tooltip(
       message: badge.name,
       child: Container(
-        width: size + 6,
-        height: size + 6,
+        width: size,
+        height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),
@@ -70,7 +97,7 @@ class _BadgePill extends StatelessWidget {
         ),
         child: Text(
           emoji,
-          style: TextStyle(fontSize: size * 0.85, height: 1),
+          style: TextStyle(fontSize: size * 0.6, height: 1),
         ),
       ),
     );
@@ -92,3 +119,7 @@ class _BadgePill extends StatelessWidget {
     }
   }
 }
+
+/// Public surface so feature modules can pre-flight a badge code before
+/// rendering an unlock celebration overlay.
+bool badgeCodeKnown(String code) => primitives.RivalaBadge.knows(code);

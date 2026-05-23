@@ -35,7 +35,7 @@ const String _glyphRoot = 'assets/badges/glyphs';
 const Map<String, _BadgeSpec> _registry = {
   // ── RANK (5 + icon_reached) ─────────────────────────────────────────
   'div_starter': _BadgeSpec(
-      glyph: '$_glyphRoot/zap.svg',
+      glyph: '$_glyphRoot/bolt.svg',
       rarity: BadgeRarity.common,
       category: BadgeCategory.rank),
   'div_captain': _BadgeSpec(

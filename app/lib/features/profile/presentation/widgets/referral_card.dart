@@ -100,6 +100,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
                   icon: const Icon(Icons.copy,
                       color: AppColors.primary, size: 20),
                   onPressed: () {
+                    unawaited(HapticFeedback.lightImpact());
                     Clipboard.setData(
                         ClipboardData(text: widget.referralCode ?? ''));
                     RivalaSnackbar.success(context, 'Code copié ! 📋');
@@ -108,7 +109,10 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
                 IconButton(
                   icon: const Icon(Icons.share_outlined,
                       color: AppColors.foreground, size: 20),
-                  onPressed: () => _shareReferral(),
+                  onPressed: () {
+                    unawaited(HapticFeedback.selectionClick());
+                    _shareReferral();
+                  },
                 ),
               ],
             ),

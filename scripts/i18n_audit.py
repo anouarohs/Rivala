@@ -125,7 +125,7 @@ def main():
         print(f'\n{len(all_errors)} issue(s) found across {len(files_by_locale)} locale(s).')
         sys.exit(1)
 
-    print(f'✅ i18n audit OK ({len(files_by_locale)} locales checked, 0 issues)')
+    print(f'[ok] i18n audit OK ({len(files_by_locale)} locales checked, 0 issues)')
     sys.exit(0)
 
 

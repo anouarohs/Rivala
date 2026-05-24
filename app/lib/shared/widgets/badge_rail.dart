@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
-import 'package:rivala/shared/primitives/badge_frame.dart';
 import 'package:rivala/shared/primitives/rivala_badge.dart' as primitives;
 
 /// v18.BADGE-RAIL — X/Twitter-style stackable badge rail.

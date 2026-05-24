@@ -16,8 +16,6 @@ import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/providers/profile_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/core/utils/number_format.dart';
-import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
@@ -25,6 +23,7 @@ import 'package:rivala/features/home/presentation/widgets/featured_picks_rail.da
 import 'package:rivala/features/home/presentation/widgets/featured_match_hero_card.dart';
 import 'package:rivala/features/home/presentation/widgets/hero_match_card_v18.dart';
 import 'package:rivala/features/home/presentation/widgets/active_predictions_rail.dart';
+import 'package:rivala/features/home/presentation/widgets/home_app_bar.dart';
 import 'package:rivala/features/home/presentation/widgets/underdog_banner.dart';
 import 'package:rivala/features/home/presentation/widgets/match_card.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
@@ -34,7 +33,6 @@ import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/totw_banner.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
-import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/dopamine/home_power_chip.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_map_widget.dart';
@@ -246,7 +244,7 @@ class HomeScreen extends ConsumerWidget {
         },
         child: CustomScrollView(
           slivers: [
-            const SliverToBoxAdapter(child: _RivalaAppBar()),
+            const SliverToBoxAdapter(child: RivalaAppBar()),
             // App Review surface: when notification authorization is denied
             // or provisional, show a localized banner so users know
             // prediction-settled and match-start alerts are off. Hidden
@@ -471,214 +469,10 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _RivalaAppBar extends ConsumerWidget {
-  const _RivalaAppBar();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final balanceAsync = ref.watch(coinBalanceProvider);
-    final balance = balanceAsync.valueOrNull ?? 0;
-    final liveMatchesAsync = ref.watch(watchLiveMatchesProvider);
-    final hasLive = liveMatchesAsync.valueOrNull?.isNotEmpty ?? false;
-    final unreadCount = ref.watch(unreadNotificationsCountProvider);
-
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 12, 10),
-          decoration: BoxDecoration(
-            color: AppColors.background.withValues(alpha: 0.85),
-            border: Border(
-              bottom: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-            ),
-          ),
-          child: Row(
-            children: [
-              Row(
-                children: [
-                  const RivalaLogo(size: 22),
-                  if (hasLive) ...[
-                    const SizedBox(width: 10),
-                    const _LiveBadge(),
-                  ],
-                ],
-              ),
-              const Spacer(),
-              _CoinBalanceChip(balance: balance),
-              const SizedBox(width: 6),
-              const StreakMultiplierBadge(dense: true),
-              const SizedBox(width: 6),
-              _NotificationBellButton(
-                unreadCount: unreadCount,
-                onTap: () => context.push('/notifications'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NotificationBellButton extends StatelessWidget {
-  const _NotificationBellButton({
-    required this.unreadCount,
-    required this.onTap,
-  });
-
-  final int unreadCount;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        IconButton(
-          icon: const Icon(
-            Icons.notifications_outlined,
-            color: AppColors.mutedForeground,
-            size: 22,
-          ),
-          onPressed: onTap,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-        ),
-        if (unreadCount > 0)
-          Positioned(
-            top: -2,
-            right: -2,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppColors.loss,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: AppColors.background,
-                  width: 1.5,
-                ),
-              ),
-              constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-              child: Center(
-                child: Text(
-                  unreadCount > 99 ? '99+' : '$unreadCount',
-                  style: BrandTypography.mono(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _LiveBadge extends StatelessWidget {
-  const _LiveBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.loss.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: AppColors.loss.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 5,
-            height: 5,
-            decoration: BoxDecoration(
-              color: AppColors.loss,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.loss.withValues(alpha: 0.6),
-                  blurRadius: 4,
-                ),
-              ],
-            ),
-          ).animate(onPlay: (controller) => controller.repeat()).fade(
-                begin: 0.4,
-                end: 1,
-                duration: 900.ms,
-              ),
-          const SizedBox(width: 5),
-          Text(
-            'LIVE',
-            style: BrandTypography.mono(
-              fontSize: 9,
-              fontWeight: FontWeight.w900,
-              color: AppColors.loss,
-              letterSpacing: 0.8,
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn().slideX(begin: -0.15);
-  }
-}
-
-class _CoinBalanceChip extends StatelessWidget {
-  const _CoinBalanceChip({required this.balance});
-
-  final int balance;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.push('/profile/store'),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.surface2.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppColors.warning.withValues(alpha: 0.35),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.bolt_rounded,
-                  color: AppColors.warning,
-                  size: 15,
-                ),
-                const SizedBox(width: 5),
-                TweenAnimationBuilder<int>(
-                  tween: IntTween(begin: 0, end: balance),
-                  duration: const Duration(milliseconds: 600),
-                  builder: (context, animatedBalance, _) {
-                    return Text(
-                      NumberFormatRivala.compactCoins(animatedBalance),
-                      style: BrandTypography.mono(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.warning,
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+// _RivalaAppBar / _NotificationBellButton / _LiveBadge / _CoinBalanceChip
+// extracted to features/home/presentation/widgets/home_app_bar.dart in v18.0.9
+// (pure cut, zero behavioural change). Public classes now: RivalaAppBar,
+// NotificationBellButton, LiveBadge, CoinBalanceChip.
 
 class _HomeHero extends ConsumerWidget {
   const _HomeHero();

@@ -344,12 +344,12 @@ class _TipstersErrorState extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         SizedBox(height: MediaQuery.of(context).size.height * 0.12),
-        EmptyStateWidget(
-          icon: Icons.wifi_off_rounded,
-          title: 'common.connection_error'.tr(),
-          subtitle: 'common.error_generic'.tr(),
-          ctaLabel: 'common.retry'.tr(),
-          onCta: onRetry,
+        EmptyStatePremium(
+          svgAsset: 'assets/badges/glyphs/globe.svg',
+          headline: 'common.connection_error'.tr(),
+          subline: 'common.error_generic'.tr(),
+          primaryCta: 'common.retry'.tr(),
+          onPrimary: onRetry,
         ),
       ],
     );

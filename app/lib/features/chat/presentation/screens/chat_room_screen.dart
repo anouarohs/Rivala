@@ -15,6 +15,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/admin/data/moderation_repository.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/features/chat/presentation/widgets/chat_composer.dart';
 import 'package:rivala/features/chat/presentation/widgets/chat_room_chrome.dart';
 import 'package:rivala/features/chat/presentation/widgets/coin_drop_banner.dart';
 import 'package:rivala/features/chat/presentation/widgets/emoji_rain_effect.dart';
@@ -232,7 +233,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
           // Input bar (hidden for archived rooms)
           if (!room.isArchived && !room.isLounge)
-            _InputBar(
+            ChatComposer(
               controller: _inputController,
               focusNode: _inputFocus,
               hasText: _inputController.text.trim().isNotEmpty,
@@ -1521,134 +1522,9 @@ class _ReplyPreview extends StatelessWidget {
 
 // ─── Input bar ────────────────────────────────────────────────────────────────
 
-class _InputBar extends StatelessWidget {
-  const _InputBar({
-    required this.controller,
-    required this.focusNode,
-    required this.hasText,
-    required this.isSending,
-    required this.onSend,
-    this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final bool hasText;
-  final bool isSending;
-  final VoidCallback onSend;
-  final ValueChanged<String>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        12,
-        8,
-        12,
-        8 + MediaQuery.of(context).viewInsets.bottom,
-      ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface2,
-        border: Border(
-          top: BorderSide(color: Color(0x1AFFFFFF), width: 0.5),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: controller,
-                focusNode: focusNode,
-                onChanged: onChanged,
-                maxLength: 500,
-                maxLines: 4,
-                minLines: 1,
-                textCapitalization: TextCapitalization.sentences,
-                style: const TextStyle(
-                  color: AppColors.foreground,
-                  fontSize: 14,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Votre message…',
-                  hintStyle: const TextStyle(
-                    color: AppColors.mutedForeground,
-                    fontSize: 14,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    borderSide: BorderSide.none,
-                  ),
-                  filled: true,
-                  fillColor: AppColors.surface3,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  counterText: '',
-                ),
-                onSubmitted: (_) {
-                  if (hasText && !isSending) {
-                    onSend();
-                  }
-                },
-              ),
-            ),
-            const SizedBox(width: 8),
-            _SendButton(
-              isSending: isSending,
-              hasText: hasText,
-              onSend: onSend,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SendButton extends StatelessWidget {
-  const _SendButton({
-    required this.isSending,
-    required this.hasText,
-    required this.onSend,
-  });
-
-  final bool isSending;
-  final bool hasText;
-  final VoidCallback onSend;
-
-  @override
-  Widget build(BuildContext context) {
-    final isEnabled = hasText && !isSending;
-
-    return GestureDetector(
-      onTap: isEnabled ? onSend : null,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: isEnabled ? AppColors.primary : AppColors.surfaceHover,
-          shape: BoxShape.circle,
-        ),
-        child: isSending
-            ? const Padding(
-                padding: EdgeInsets.all(10),
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.background,
-                ),
-              )
-            : Icon(
-                Icons.send_rounded,
-                color: isEnabled
-                    ? AppColors.background
-                    : AppColors.mutedForeground,
-                size: 18,
-              ),
-      ),
-    );
-  }
-}
+// _InputBar / _SendButton extracted to
+// features/chat/presentation/widgets/chat_composer.dart in v18.0.12.
+// Public classes now: ChatComposer, ChatSendButton.
 
 // ─── Lounge restricted banner ─────────────────────────────────────────────────
 

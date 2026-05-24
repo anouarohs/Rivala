@@ -165,9 +165,10 @@ export default async function TipsterPage({ params }: PageProps) {
     : "—";
 
   const deepLink = `rivala://tipster/${tipster.user_id}`;
-  const appStoreLink = "https://apps.apple.com/app/rivala/id0000000000"; // TODO: HUMAN-A
-  const playStoreLink =
-    "https://play.google.com/store/apps/details?id=app.rivala"; // TODO: HUMAN-B
+  // Store URLs intentionally not rendered yet: app is pre-launch (kickoff
+  // 2026-06-10). Rendering placeholder IDs would fail Apple/Google review
+  // and embarrass the brand on every share. The buttons below show the
+  // official Rivala-branded SVG badges in a "Coming soon" disabled state.
 
   return (
     <main className="min-h-screen bg-[#050E12] text-white">
@@ -263,20 +264,33 @@ export default async function TipsterPage({ params }: PageProps) {
             Suivre @{tipster.username} sur Rivala
           </a>
 
-          <div className="flex gap-3">
-            <a
-              href={appStoreLink}
-              className="flex-1 py-3 bg-[#071018] border border-gray-700 text-white text-center rounded-xl text-sm font-medium hover:border-[#14E7B8]/50 transition-colors"
+          <div className="flex gap-3 items-center justify-center opacity-70">
+            <div
+              aria-disabled="true"
+              className="flex-1 flex items-center justify-center cursor-not-allowed"
+              title="App Store launch · June 10, 2026"
             >
-              App Store
-            </a>
-            <a
-              href={playStoreLink}
-              className="flex-1 py-3 bg-[#071018] border border-gray-700 text-white text-center rounded-xl text-sm font-medium hover:border-[#14E7B8]/50 transition-colors"
+              <img
+                src="/store/app-store-badge.svg"
+                alt="Download on the App Store (coming soon)"
+                className="h-12 w-auto"
+              />
+            </div>
+            <div
+              aria-disabled="true"
+              className="flex-1 flex items-center justify-center cursor-not-allowed"
+              title="Google Play launch · June 10, 2026"
             >
-              Google Play
-            </a>
+              <img
+                src="/store/google-play-badge.svg"
+                alt="Get it on Google Play (coming soon)"
+                className="h-12 w-auto"
+              />
+            </div>
           </div>
+          <p className="text-center text-[10px] font-mono uppercase tracking-widest text-[#14E7B8]/60 mt-2">
+            Stores · June 10 · 2026
+          </p>
         </div>
 
         {/* Footer */}

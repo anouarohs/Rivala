@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
-import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/country_war_entry.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
@@ -21,16 +20,18 @@ import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
 import 'package:rivala/features/home/presentation/widgets/featured_picks_rail.dart';
 import 'package:rivala/features/home/presentation/widgets/featured_match_hero_card.dart';
-import 'package:rivala/features/home/presentation/widgets/hero_match_card_v18.dart';
 import 'package:rivala/features/home/presentation/widgets/active_predictions_rail.dart';
+import 'package:rivala/features/home/presentation/widgets/active_rooms_row.dart';
 import 'package:rivala/features/home/presentation/widgets/home_app_bar.dart';
+import 'package:rivala/features/home/presentation/widgets/home_hero_section.dart';
+import 'package:rivala/features/home/presentation/widgets/mini_game_banner.dart';
+import 'package:rivala/features/home/presentation/widgets/top_tipster_bar.dart';
 import 'package:rivala/features/home/presentation/widgets/underdog_banner.dart';
 import 'package:rivala/features/home/presentation/widgets/match_card.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
-import 'package:rivala/features/tipsters/presentation/widgets/tipster_card.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/totw_banner.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/home_power_chip.dart';
@@ -254,7 +255,7 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () => context.push('/profile/settings'),
               ),
             ),
-            const SliverToBoxAdapter(child: _HomeHero()),
+            const SliverToBoxAdapter(child: HomeHero()),
             const SliverToBoxAdapter(child: TotwBanner()),
             SliverToBoxAdapter(
               child: ArenaStreakBanner(
@@ -346,10 +347,10 @@ class HomeScreen extends ConsumerWidget {
               },
             ),
             const SliverToBoxAdapter(child: UnderdogBanner()),
-            const SliverToBoxAdapter(child: _TopTipsterBar()),
+            const SliverToBoxAdapter(child: TopTipsterBar()),
             const SliverToBoxAdapter(child: FeaturedPicksRail()),
-            const SliverToBoxAdapter(child: _ActiveRoomsRow()),
-            const SliverToBoxAdapter(child: _MiniGameBanner()),
+            const SliverToBoxAdapter(child: ActiveRoomsRow()),
+            const SliverToBoxAdapter(child: MiniGameBanner()),
             const SliverToBoxAdapter(child: ActivityFeed()),
             const SliverToBoxAdapter(child: StandHeroBanner()),
             const SliverPadding(padding: EdgeInsets.only(bottom: 150)),
@@ -474,456 +475,17 @@ class HomeScreen extends ConsumerWidget {
 // (pure cut, zero behavioural change). Public classes now: RivalaAppBar,
 // NotificationBellButton, LiveBadge, CoinBalanceChip.
 
-class _HomeHero extends ConsumerWidget {
-  const _HomeHero();
+// _HomeHero / _HeroFallback extracted to
+// features/home/presentation/widgets/home_hero_section.dart in v18.0.10.
+// Public classes now: HomeHero, HeroFallback.
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final liveAsync = ref.watch(liveMatchesProvider);
-    final upcomingAsync = ref.watch(upcomingMatchesProvider);
+// _TopTipsterBar extracted to
+// features/home/presentation/widgets/top_tipster_bar.dart in v18.0.10.
+// Public class now: TopTipsterBar.
 
-    RivalaMatch? pickHero(List<RivalaMatch> live) {
-      if (live.isNotEmpty) return live.first;
-      final upcoming = upcomingAsync.valueOrNull;
-      if (upcoming != null && upcoming.isNotEmpty) return upcoming.first;
-      return null;
-    }
-
-    return liveAsync.when(
-      loading: () => const Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(16, 10, 16, 8),
-        child: ShimmerCard(
-          height: 340,
-          margin: EdgeInsets.zero,
-          borderRadius: 20,
-        ),
-      ),
-      error: (_, __) {
-        final fallback = upcomingAsync.valueOrNull?.firstOrNull;
-        if (fallback == null) {
-          return const Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(16, 10, 16, 8),
-            child: _HeroFallback(match: null),
-          );
-        }
-        return HeroMatchCardV18(
-          match: fallback,
-          onTap: () => context.push('/match/${fallback.id}'),
-          onPredict: () => context.push('/match/${fallback.id}/predict'),
-        );
-      },
-      data: (liveMatches) {
-        final hero = pickHero(liveMatches);
-        if (hero == null) {
-          return const Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(16, 10, 16, 8),
-            child: _HeroFallback(match: null),
-          );
-        }
-        return HeroMatchCardV18(
-          match: hero,
-          onTap: () => context.push('/match/${hero.id}'),
-          onPredict: () => context.push('/match/${hero.id}/predict'),
-        );
-      },
-    );
-  }
-}
-
-class _HeroFallback extends StatelessWidget {
-  const _HeroFallback({required this.match});
-
-  final RivalaMatch? match;
-
-  @override
-  Widget build(BuildContext context) {
-    if (match == null) {
-      return ArenaCard(
-        padding: const EdgeInsets.all(24),
-        borderRadius: 24,
-        borderColor: AppColors.primary.withValues(alpha: 0.16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'home.hero_title'.tr().toUpperCase(),
-              style: BrandTypography.display(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: AppColors.foreground,
-                letterSpacing: 0.8,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'home.hero_subtitle'.tr(),
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-                letterSpacing: 0.4,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final heroMatch = match!;
-    final isLive = heroMatch.isLive;
-    final scoreLabel = isLive
-        ? '${heroMatch.homeScore ?? 0} - ${heroMatch.awayScore ?? 0}'
-        : DateFormat('HH:mm').format(heroMatch.kickoffAt.toLocal());
-    final subLabel = isLive
-        ? "${heroMatch.minute ?? 0}'"
-        : heroMatch.leagueName.toUpperCase();
-
-    return ArenaCard(
-      padding: const EdgeInsets.all(24),
-      borderRadius: 24,
-      borderColor: isLive
-          ? AppColors.primary.withValues(alpha: 0.24)
-          : Colors.white.withValues(alpha: 0.08),
-      glowColor: isLive ? AppColors.primary.withValues(alpha: 0.08) : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isLive
-                      ? AppColors.loss.withValues(alpha: 0.16)
-                      : AppColors.surface3,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: isLive
-                        ? AppColors.loss.withValues(alpha: 0.28)
-                        : AppColors.border,
-                  ),
-                ),
-                child: Text(
-                  isLive
-                      ? 'home.live_section'.tr()
-                      : 'home.upcoming_section'.tr(),
-                  style: BrandTypography.mono(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: isLive ? AppColors.loss : AppColors.mutedForeground,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text(
-                heroMatch.leagueName.toUpperCase(),
-                style: BrandTypography.mono(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.mutedForeground,
-                  letterSpacing: 1,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Text(
-            heroMatch.homeTeamName,
-            style: BrandTypography.display(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.foreground,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            heroMatch.awayTeamName,
-            style: BrandTypography.display(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.secondaryForeground,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                scoreLabel,
-                style: BrandTypography.mono(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.foreground,
-                ).copyWith(height: 1),
-              ),
-              const SizedBox(width: 12),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  subLabel,
-                  style: BrandTypography.mono(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color:
-                        isLive ? AppColors.primary : AppColors.mutedForeground,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          SizedBox(
-            height: 46,
-            child: ElevatedButton(
-              onPressed: () => context.push('/match/${heroMatch.id}'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.background,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: Text(
-                'predict.cta'.tr(),
-                style: BrandTypography.display(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn(duration: 600.ms).scale(begin: const Offset(0.97, 0.97));
-  }
-}
-
-class _TopTipsterBar extends ConsumerWidget {
-  const _TopTipsterBar();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tipstersAsync = ref.watch(top7dTipstersProvider);
-    final sponsoredStandAsync =
-        ref.watch(activeStandsProvider('homepage_hero'));
-    final sponsoredStand = switch (sponsoredStandAsync.valueOrNull) {
-      final stands? when stands.isNotEmpty => stands.first,
-      _ => null,
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          'home.tipsters_section'.tr(),
-          onAction: () => context.push('/explore'),
-        ),
-        SizedBox(
-          height: 240,
-          child: tipstersAsync.when(
-            data: (tipsters) {
-              if (tipsters.isEmpty) {
-                if (sponsoredStand == null) {
-                  return const SizedBox.shrink();
-                }
-              }
-
-              // S80.5: Enforce 30% max sponsored ratio (1 sponsored : 3 organic)
-              final visibleTipsters =
-                  tipsters.take(sponsoredStand == null ? 4 : 3).toList();
-              final itemCount =
-                  visibleTipsters.length + (sponsoredStand == null ? 0 : 1);
-
-              return ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: itemCount,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (context, index) {
-                  if (sponsoredStand != null && index == 0) {
-                    return SizedBox(
-                      width: 280,
-                      child: StandFeedCard(
-                        stand: sponsoredStand,
-                        onImpression: () {
-                          ref.read(standsRepositoryProvider).trackImpression(
-                                sponsoredStand.id,
-                                source: 'home_tipster_bar',
-                              );
-                        },
-                        onTap: () => showStandLinksSheet(
-                          context,
-                          ref,
-                          sponsoredStand,
-                        ),
-                      ),
-                    );
-                  }
-
-                  final tipsterIndex =
-                      sponsoredStand == null ? index : index - 1;
-                  return SizedBox(
-                    width: 280,
-                    child: TipsterCard(
-                      tipster: visibleTipsters[tipsterIndex],
-                      onTap: () => context.push(
-                        '/explore/tipster/${visibleTipsters[tipsterIndex].userId}',
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-            loading: () => ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: const [
-                ShimmerCard(
-                  width: 280,
-                  height: 220,
-                  margin: EdgeInsets.zero,
-                  borderRadius: 20,
-                ),
-                SizedBox(width: 12),
-                ShimmerCard(
-                  width: 280,
-                  height: 220,
-                  margin: EdgeInsets.zero,
-                  borderRadius: 20,
-                ),
-              ],
-            ),
-            error: (_, __) => const SizedBox.shrink(),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ActiveRoomsRow extends ConsumerWidget {
-  const _ActiveRoomsRow();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final roomsAsync = ref.watch(permanentRoomsProvider);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          'home.rooms_section'.tr(),
-          onAction: () => context.push('/chat'),
-        ),
-        roomsAsync.when(
-          data: (rooms) {
-            if (rooms.isEmpty) {
-              return const SizedBox.shrink();
-            }
-
-            final activeRooms = [...rooms]
-              ..sort((a, b) => b.memberCount.compareTo(a.memberCount));
-
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: activeRooms.take(2).map((room) {
-                  final isLast = room == activeRooms.take(2).last;
-                  return Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(right: isLast ? 0 : 12),
-                      child: _ActiveRoomCard(room: room),
-                    ),
-                  );
-                }).toList(),
-              ),
-            );
-          },
-          loading: () => const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ShimmerCard(
-                    height: 106,
-                    margin: EdgeInsets.zero,
-                    borderRadius: 18,
-                  ),
-                ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: ShimmerCard(
-                    height: 106,
-                    margin: EdgeInsets.zero,
-                    borderRadius: 18,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          error: (_, __) => const SizedBox.shrink(),
-        ),
-        const SizedBox(height: 12),
-      ],
-    );
-  }
-}
-
-class _ActiveRoomCard extends StatelessWidget {
-  const _ActiveRoomCard({required this.room});
-
-  final ChatRoom room;
-
-  @override
-  Widget build(BuildContext context) {
-    return ArenaCard(
-      level: ArenaCardLevel.subtle,
-      padding: const EdgeInsets.all(16),
-      borderRadius: 18,
-      borderColor: AppColors.border,
-      onTap: () => context.push('/chat/room/${room.id}', extra: room),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            room.displayName.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: BrandTypography.display(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppColors.foreground,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'chat.online_count'.tr(namedArgs: {'count': '${room.memberCount}'}),
-            style: BrandTypography.mono(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            room.scope.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: BrandTypography.mono(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: AppColors.mutedForeground,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// _ActiveRoomsRow / _ActiveRoomCard extracted to
+// features/home/presentation/widgets/active_rooms_row.dart in v18.0.10.
+// Public classes now: ActiveRoomsRow, ActiveRoomCard.
 
 class _CountryWarSection extends ConsumerWidget {
   const _CountryWarSection();
@@ -1432,123 +994,6 @@ class _ErrorState extends StatelessWidget {
   }
 }
 
-class _MiniGameBanner extends StatelessWidget {
-  const _MiniGameBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: _MiniGameTile(
-              icon: Icons.sports_soccer_rounded,
-              title: 'missions.shootout_title'.tr(),
-              subtitle: 'missions.shootout_subtitle'.tr(),
-              color: AppColors.primary,
-              onTap: () => context.push('/missions/shootout'),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _MiniGameTile(
-              icon: Icons.rotate_right_rounded,
-              title: 'wheel.title'.tr(),
-              subtitle: 'missions.wheel_subtitle'.tr(),
-              color: AppColors.neonPurple,
-              onTap: () => context.push('/missions/wheel'),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _MiniGameTile(
-              icon: Icons.style_rounded,
-              title: 'SCRATCH',
-              subtitle: 'Gratte & gagne',
-              color: AppColors.warning,
-              onTap: () => context.push('/missions/scratch'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MiniGameTile extends StatelessWidget {
-  const _MiniGameTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface2.withValues(alpha: 0.75),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: color.withValues(alpha: 0.25)),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  color.withValues(alpha: 0.08),
-                  Colors.transparent,
-                ],
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, color: color, size: 20),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  title,
-                  style: BrandTypography.display(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.foreground,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: AppColors.mutedForeground,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+// _MiniGameBanner / _MiniGameTile extracted to
+// features/home/presentation/widgets/mini_game_banner.dart in v18.0.10.
+// Public classes now: MiniGameBanner, MiniGameTile.

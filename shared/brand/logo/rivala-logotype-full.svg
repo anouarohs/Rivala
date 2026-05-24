@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Rivala Logotype Full — canonical master.
+  Use: splash, login hero, marketing pages.
+  Min width: 320px. Clear space: equals the height of the lowercase 'r' (n/a — wordmark is all caps).
+  Visual contract: Anton italic 900, letter-spacing -0.04em, white→teal gradient on "AL" suffix.
+  Source widget: app/lib/features/auth/presentation/widgets/rivala_logo.dart
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="Rivala">
+  <title>Rivala</title>
+  <defs>
+    <linearGradient id="wm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0"    stop-color="#E6EAEE"/>
+      <stop offset="0.66" stop-color="#E6EAEE"/>
+      <stop offset="0.78" stop-color="#14E7B8"/>
+      <stop offset="1"    stop-color="#14E7B8"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14E7B8"/>
+      <stop offset="1" stop-color="#14E7B8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <text x="320" y="118"
+        font-family="Anton, Impact, 'Bebas Neue', 'Arial Black', sans-serif"
+        font-size="148"
+        font-style="italic"
+        font-weight="900"
+        text-anchor="middle"
+        letter-spacing="-5.92"
+        fill="url(#wm)">RIVALA</text>
+  <rect x="160" y="140" width="320" height="4" rx="2" fill="url(#bar)"/>
+</svg>

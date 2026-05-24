@@ -1,8 +1,8 @@
 # Rivala — Brand Asset Library
 
 **Status**: Source of truth. Don't ship a logo, color, or font reference that isn't sourced from this directory.
-**Sibling**: `shared/tokens.json` (color tokens, machine-readable), `shared/copy/` (translation masters)
-**Last reconciled**: S70 Pass G.1, 2026-04-26
+**Sibling**: `shared/tokens.json` (color tokens, machine-readable), `shared/copy/` (translation masters), `shared/brand/MANIFEST.json` (machine-readable inventory)
+**Last reconciled**: v18.0.8 P09, 2026-05-24 — five SVG masters + two doc-facing aliases shipped.
 
 ---
 
@@ -10,30 +10,37 @@
 
 ```
 shared/brand/
-├── README.md                    ← this file
-├── logo/                        ← logo variants in source resolution (PSD/AI/SVG masters)
-│   └── (see "Logo variants" below)
-├── icons/                       ← icon family at native sizes
-│   └── (see "Icons" below)
-└── screenshots/                 ← App Store / Play Store screenshot masters
-    └── (see "Store screenshots" below — populated by G.3 / G.4)
+├── README.md                          ← this file
+├── MANIFEST.json                      ← machine-readable inventory + aliases + raster derivatives map
+├── logo.svg                           ← alias → logo/rivala-logotype-full.svg
+├── logo-mono.svg                      ← alias → logo/rivala-wordmark.svg
+└── logo/
+    ├── rivala-logotype-full.svg       ← splash, login hero, marketing
+    ├── rivala-wordmark.svg            ← tight horizontal slots
+    ├── rivala-mark-compact.svg        ← app icon, nav, social avatar (256×256)
+    ├── rivala-mark-mono-white.svg     ← mark on dark photographic bg
+    └── rivala-mark-mono-black.svg     ← mark for light-mode marketing only
 ```
 
-The actual binary masters live alongside this README once design hands them off. This file is the contract: what should be where, named how, sized at what resolution, and used in what context.
+Raster derivatives (PNG / ICO) live under `web/public/` (web shares) and `app/assets/icon/` (launcher icons). All are reproducible via `scripts/gen_web_brand_assets.py` (web) or `flutter_launcher_icons` (app). See `MANIFEST.json` for the full source → derivative map.
 
 ---
 
 ## Logo variants
 
-Rivala ships in **three logo variants**, each with a clear use-case. Mixing them is a brand hygiene violation; if a surface needs something none of the three covers, this list grows by one entry — it does not get hand-tweaked at the callsite.
+Rivala ships in **five canonical SVGs**. Mixing them is a brand hygiene violation; if a surface needs something none of the five covers, this list grows by one entry — it does not get hand-tweaked at the callsite.
 
-| Variant       | File                                     | Use case                                    | Min size |
-| ------------- | ---------------------------------------- | ------------------------------------------- | -------- |
-| Full logotype | `logo/rivala-logotype-full.png`          | Splash, login hero, marketing pages         | 320 px wide |
-| Compact mark  | `logo/rivala-mark-compact.png`           | App icon, navigation, social profile photo  | 64 px square |
-| Wordmark only | `logo/rivala-wordmark.png`               | Tight horizontal slots (footer, headers)    | 200 px wide |
+| Variant         | File                                       | Use case                                              | Min size      |
+| --------------- | ------------------------------------------ | ----------------------------------------------------- | ------------- |
+| Full logotype   | `logo/rivala-logotype-full.svg`            | Splash, login hero, marketing pages                   | 320 px wide   |
+| Compact mark    | `logo/rivala-mark-compact.svg`             | App icon, navigation, social profile photo            | 64 px square  |
+| Wordmark only   | `logo/rivala-wordmark.svg`                 | Tight horizontal slots (footer, headers)              | 200 px wide   |
+| Mark mono white | `logo/rivala-mark-mono-white.svg`          | Photographic dark-bg overlays                         | 64 px square  |
+| Mark mono black | `logo/rivala-mark-mono-black.svg`          | Light-mode marketing (press kit, App Store screenshots)| 64 px square  |
 
-**Working masters (interim, S70)**: `stitch/rivala_logo_variant_1.png`, `stitch/rivala_logo_variant_2.png`, `stitch/rivala_logo_variant_3.png` are the design exploration artefacts that produced the above three. They are NOT the canonical source — once design ships the final exports they replace the canonical files in `shared/brand/logo/` and the stitch artefacts can be deleted.
+**Doc-facing aliases**: `logo.svg` and `logo-mono.svg` exist at the root of `shared/brand/` so external consumers (`docs/BRAND.md`, partner decks, web `<link rel>` tags) can point to a stable URL without knowing about the `logo/` subfolder. They mirror `rivala-logotype-full.svg` and `rivala-wordmark.svg` byte-for-byte and must be updated together.
+
+**Source of the visual contract**: `app/lib/features/auth/presentation/widgets/rivala_logo.dart` — the Flutter widget version is the runtime source of truth. The SVGs here are the static export equivalent (Anton italic 900, letter-spacing -0.04em, white→teal gradient on "AL" suffix for the accent variant, optional teal underbar).
 
 ### Color rules
 

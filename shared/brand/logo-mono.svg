@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  shared/brand/logo-mono.svg — canonical brand logotype alias (monochrome).
+  Referenced by docs/BRAND.md. Mirrors logo/rivala-wordmark.svg.
+
+  Use: any surface where the white→teal accent gradient would clash with
+  the surrounding palette (e.g. partner co-branded layouts, press kit
+  high-density paragraphs, monochrome print).
+
+  IF YOU UPDATE THIS FILE: also update logo/rivala-wordmark.svg.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="Rivala">
+  <title>Rivala</title>
+  <text x="320" y="118"
+        font-family="Anton, Impact, 'Bebas Neue', 'Arial Black', sans-serif"
+        font-size="148"
+        font-style="italic"
+        font-weight="900"
+        text-anchor="middle"
+        letter-spacing="-5.92"
+        fill="#E6EAEE">RIVALA</text>
+</svg>

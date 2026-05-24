@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Rivala Mark — monochrome black variant.
+  Use: light-mode marketing surfaces (App Store Connect screenshots,
+  press kit white-bg layouts). The app itself is dark-mode-only;
+  this variant never ships in the runtime bundle.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Rivala mark (mono black)">
+  <title>Rivala mark</title>
+  <path d="M80 216 V56 H144 a44 44 0 0 1 0 88 H120 l52 72 H136 L88 144 V120 H136 a16 16 0 0 0 0 -32 H104 V216 Z"
+        fill="#050E12"/>
+</svg>

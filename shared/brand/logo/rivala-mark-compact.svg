@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Rivala Mark Compact — the "R" symbol on rounded square plate.
+  Use: app icon, navigation, social profile photo, favicon source.
+  Min size: 64px square.
+  Visual contract: dark plate radial gradient (#1A2A37 -> #050E12),
+  R glyph teal->cyan linear gradient. Mirrors web/public/favicon.svg
+  scaled to 256x256 for higher-DPI consumers.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Rivala mark">
+  <title>Rivala mark</title>
+  <defs>
+    <radialGradient id="plate" cx=".35" cy=".35">
+      <stop offset="0" stop-color="#1A2A37"/>
+      <stop offset="1" stop-color="#050E12"/>
+    </radialGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22F5C7"/>
+      <stop offset="1" stop-color="#1FD5FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#plate)"/>
+  <path d="M80 216 V56 H144 a44 44 0 0 1 0 88 H120 l52 72 H136 L88 144 V120 H136 a16 16 0 0 0 0 -32 H104 V216 Z"
+        fill="url(#r)"/>
+</svg>

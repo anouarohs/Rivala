@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Rivala Mark — monochrome white variant.
+  Use: photographic backgrounds where contrast is uncertain,
+  press kit dark-bg layouts, social media overlays.
+  Visual contract: same R glyph geometry, no plate, no gradient — pure white fill.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Rivala mark (mono white)">
+  <title>Rivala mark</title>
+  <path d="M80 216 V56 H144 a44 44 0 0 1 0 88 H120 l52 72 H136 L88 144 V120 H136 a16 16 0 0 0 0 -32 H104 V216 Z"
+        fill="#FFFFFF"/>
+</svg>

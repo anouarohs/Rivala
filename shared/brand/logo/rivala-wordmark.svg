@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Rivala Wordmark — neutral monochrome variant of the logotype.
+  Use: tight horizontal slots (footer, headers, navbars).
+  Min width: 200px.
+  Visual contract: same Anton italic 900 letterform, single foreground color, no accent gradient.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="Rivala">
+  <title>Rivala</title>
+  <text x="320" y="118"
+        font-family="Anton, Impact, 'Bebas Neue', 'Arial Black', sans-serif"
+        font-size="148"
+        font-style="italic"
+        font-weight="900"
+        text-anchor="middle"
+        letter-spacing="-5.92"
+        fill="#E6EAEE">RIVALA</text>
+</svg>

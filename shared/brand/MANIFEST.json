@@ -1,0 +1,140 @@
+{
+  "$schema": "./MANIFEST.schema.json",
+  "name": "Rivala Brand Asset Manifest",
+  "version": "1.0.0",
+  "lastUpdated": "2026-05-24",
+  "contract": "shared/brand/README.md",
+  "tokens": "shared/tokens.json",
+  "logo": {
+    "logotype-full": {
+      "path": "logo/rivala-logotype-full.svg",
+      "format": "svg",
+      "viewBox": "0 0 640 160",
+      "use": "splash, login hero, marketing pages, partner decks",
+      "minWidth": 320,
+      "accent": true
+    },
+    "wordmark": {
+      "path": "logo/rivala-wordmark.svg",
+      "format": "svg",
+      "viewBox": "0 0 640 160",
+      "use": "tight horizontal slots (footer, headers, navbars)",
+      "minWidth": 200,
+      "accent": false
+    },
+    "mark-compact": {
+      "path": "logo/rivala-mark-compact.svg",
+      "format": "svg",
+      "viewBox": "0 0 256 256",
+      "use": "app icon, navigation, social profile photo, favicon source",
+      "minSize": 64,
+      "accent": true
+    },
+    "mark-mono-white": {
+      "path": "logo/rivala-mark-mono-white.svg",
+      "format": "svg",
+      "viewBox": "0 0 256 256",
+      "use": "photographic / dark-bg overlays where accent would clash",
+      "minSize": 64,
+      "accent": false
+    },
+    "mark-mono-black": {
+      "path": "logo/rivala-mark-mono-black.svg",
+      "format": "svg",
+      "viewBox": "0 0 256 256",
+      "use": "light-mode marketing only (press kit, App Store Connect screenshots)",
+      "minSize": 64,
+      "accent": false
+    }
+  },
+  "aliases": {
+    "logo.svg": "logo/rivala-logotype-full.svg",
+    "logo-mono.svg": "logo/rivala-wordmark.svg"
+  },
+  "rasterDerivatives": {
+    "web/public/favicon.ico": {
+      "source": "web/public/favicon.svg",
+      "multiRes": [16, 32, 48],
+      "generator": "scripts/gen_web_brand_assets.py"
+    },
+    "web/public/apple-touch-icon.png": {
+      "source": "web/public/apple-touch-icon.svg",
+      "size": [180, 180],
+      "generator": "scripts/gen_web_brand_assets.py"
+    },
+    "web/public/og-image.png": {
+      "source": "static composition (Anton + Inter)",
+      "size": [1200, 630],
+      "generator": "scripts/gen_web_brand_assets.py"
+    },
+    "app/assets/icon/icon_1024.png": {
+      "source": "external (Claude Design master)",
+      "size": [1024, 1024],
+      "generator": "flutter_launcher_icons"
+    },
+    "app/assets/icon/icon_512.png": {
+      "source": "external (Claude Design master)",
+      "size": [512, 512],
+      "generator": "flutter_launcher_icons"
+    },
+    "app/assets/icon/icon_foreground.png": {
+      "source": "external (Claude Design master)",
+      "size": [432, 432],
+      "generator": "flutter_launcher_icons (adaptive)"
+    }
+  },
+  "fonts": {
+    "Anton-Regular": {
+      "path": "app/assets/fonts/Anton-Regular.ttf",
+      "license": "OFL",
+      "use": "display wordmark, big numbers, badge headers"
+    },
+    "Inter-Regular": {
+      "path": "app/assets/fonts/Inter-Regular.ttf",
+      "license": "OFL",
+      "use": "body copy, default UI text"
+    },
+    "Inter-Medium": {
+      "path": "app/assets/fonts/Inter-Medium.ttf",
+      "license": "OFL",
+      "use": "secondary CTAs, emphasis"
+    },
+    "Inter-SemiBold": {
+      "path": "app/assets/fonts/Inter-SemiBold.ttf",
+      "license": "OFL",
+      "use": "section titles, subhead"
+    },
+    "JetBrainsMono-Medium": {
+      "path": "app/assets/fonts/JetBrainsMono-Medium.ttf",
+      "license": "OFL",
+      "use": "tabular numerics (mono)"
+    },
+    "JetBrainsMono-SemiBold": {
+      "path": "app/assets/fonts/JetBrainsMono-SemiBold.ttf",
+      "license": "OFL",
+      "use": "score readouts, countdowns"
+    },
+    "JetBrainsMono-Bold": {
+      "path": "app/assets/fonts/JetBrainsMono-Bold.ttf",
+      "license": "OFL",
+      "use": "hero numerics"
+    },
+    "SpaceGrotesk-Medium": {
+      "path": "app/assets/fonts/SpaceGrotesk-Medium.ttf",
+      "license": "OFL",
+      "use": "alt display weight"
+    },
+    "SpaceGrotesk-Bold": {
+      "path": "app/assets/fonts/SpaceGrotesk-Bold.ttf",
+      "license": "OFL",
+      "use": "alt display bold"
+    }
+  },
+  "rules": {
+    "logoColors": "AppColors.foreground (#E6EAEE) on AppColors.background (#050E12). Mono variants exist for light/dark contrast emergencies.",
+    "clearSpace": "Minimum padding around the logo equals the height of the lowercase 'r' in the wordmark.",
+    "darkModeOnly": "The runtime app ships dark mode only. logo/rivala-mark-mono-black.svg is for press kit / external surfaces only and never bundles into app/assets/.",
+    "noStretch": "Never stretch the wordmark non-uniformly. Use SVG viewBox or rasterize at the target size.",
+    "noColorOverride": "Do not recolor the gradient stops. If a host surface demands a different palette, use the mono variant."
+  }
+}

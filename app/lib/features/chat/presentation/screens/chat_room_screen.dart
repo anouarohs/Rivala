@@ -13,9 +13,9 @@ import 'package:rivala/core/models/chat_message_pin.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/admin/data/moderation_repository.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/features/chat/presentation/widgets/chat_room_chrome.dart';
 import 'package:rivala/features/chat/presentation/widgets/coin_drop_banner.dart';
 import 'package:rivala/features/chat/presentation/widgets/emoji_rain_effect.dart';
 import 'package:rivala/features/chat/presentation/widgets/pin_message_sheet.dart';
@@ -149,7 +149,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: _AppBar(
+      appBar: ChatRoomAppBar(
         room: room,
         onlineCount: state.onlineCount,
       ),
@@ -215,10 +215,13 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
           // Typing Indicator Overlay
           if (state.typingUsers.isNotEmpty)
-            _TypingIndicator(typingUsers: state.typingUsers, roomId: room.id),
+            ChatTypingIndicator(
+              typingUsers: state.typingUsers,
+              roomId: room.id,
+            ),
 
           // Lounge write restriction banner
-          if (room.isLounge) const _LoungeRestrictedBanner(),
+          if (room.isLounge) const ChatLoungeRestrictedBanner(),
 
           // Reply preview
           if (_replyTo != null)
@@ -341,79 +344,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   }
 }
 
-class _TypingIndicator extends StatelessWidget {
-  const _TypingIndicator({required this.typingUsers, required this.roomId});
-  final Set<String> typingUsers;
-  final String roomId;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      alignment: Alignment.centerLeft,
-      child: Text(
-        '${typingUsers.length} Rivala ${typingUsers.length > 1 ? 'écrivent' : 'écrit'}...',
-        style: const TextStyle(
-          color: AppColors.primary,
-          fontSize: 10,
-          fontStyle: FontStyle.italic,
-        ),
-      ),
-    );
-  }
-}
-
-// ─── AppBar ───────────────────────────────────────────────────────────────────
-
-class _AppBar extends StatelessWidget implements PreferredSizeWidget {
-  const _AppBar({required this.room, required this.onlineCount});
-
-  final ChatRoom room;
-  final int onlineCount;
-
-  @override
-  Size get preferredSize => const Size.fromHeight(56);
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.surface2,
-      elevation: 0,
-      leading: IconButton(
-        icon: const Icon(
-          Icons.arrow_back_ios_new,
-          color: AppColors.foreground,
-          size: 18,
-        ),
-        onPressed: () => context.pop(),
-      ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.getLocalizedChatRoomName(room),
-            style: const TextStyle(
-              color: AppColors.foreground,
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
-            ),
-          ),
-          if (onlineCount > 0)
-            Text(
-              'chat.online_count'.tr(namedArgs: {'count': '$onlineCount'}),
-              style: BrandTypography.mono(
-                color: AppColors.primary,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
-              ),
-            ),
-        ],
-      ),
-      actions: const [],
-    );
-  }
-}
+// _TypingIndicator / _AppBar extracted to
+// features/chat/presentation/widgets/chat_room_chrome.dart in v18.0.12.
+// Public classes now: ChatTypingIndicator, ChatRoomAppBar.
+// (_LoungeRestrictedBanner — same file — extracted below.)
 
 // ─── Message list ─────────────────────────────────────────────────────────────
 
@@ -1718,26 +1652,6 @@ class _SendButton extends StatelessWidget {
 
 // ─── Lounge restricted banner ─────────────────────────────────────────────────
 
-class _LoungeRestrictedBanner extends StatelessWidget {
-  const _LoungeRestrictedBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: AppColors.warning.withValues(alpha: 0.08),
-      child: const Row(
-        children: [
-          Icon(Icons.lock_outline, color: AppColors.warning, size: 16),
-          SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'Écriture réservée aux tipsters vérifiés, sponsors et fondateurs.',
-              style: TextStyle(color: AppColors.warning, fontSize: 12),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// _LoungeRestrictedBanner extracted to
+// features/chat/presentation/widgets/chat_room_chrome.dart in v18.0.12.
+// Public class now: ChatLoungeRestrictedBanner.

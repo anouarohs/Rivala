@@ -325,6 +325,22 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
       body: SafeArea(
         child: Stack(
           children: [
+            // v18.2.5 — premium hero background. Subtle (12% opacity)
+            // so the wheel + CTA remain the focal point. Asset already
+            // shipped in assets/wheel/.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: 0.12,
+                  child: Image.asset(
+                    'assets/wheel/wheel_hero.png',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
             // Main content
             Column(
               children: [

@@ -294,34 +294,53 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
     return ArenaScaffold(
       showBackButton: true,
       body: SafeArea(
-        child: Column(
+        child: Stack(
           children: [
-            const SizedBox(height: 8),
-            // Header
-            _buildHeader(statsAsync),
-            const SizedBox(height: 16),
-            // Stats row
-            _buildStatsRow(statsAsync),
-            const Spacer(flex: 1),
-            // Goal area with zones
-            _buildGoalWithZones(),
-            const Spacer(flex: 2),
-            // Error
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(
-                  _error!,
-                  textAlign: TextAlign.center,
-                  style: BrandTypography.display(
-                    color: AppColors.loss,
-                    fontSize: 13,
+            // v18.2.5 — penalty hero behind the gameplay. 8% opacity to
+            // not fight with the goal frame + keeper + ball trajectory.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: 0.08,
+                  child: Image.asset(
+                    'assets/penalty/penalty_hero.png',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                   ),
                 ),
               ),
-            // Paid CTA when free shots exhausted
-            _buildPaidCTA(statsAsync),
-            const SizedBox(height: 24),
+            ),
+            Column(
+              children: [
+                const SizedBox(height: 8),
+                // Header
+                _buildHeader(statsAsync),
+                const SizedBox(height: 16),
+                // Stats row
+                _buildStatsRow(statsAsync),
+                const Spacer(flex: 1),
+                // Goal area with zones
+                _buildGoalWithZones(),
+                const Spacer(flex: 2),
+                // Error
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: BrandTypography.display(
+                        color: AppColors.loss,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                // Paid CTA when free shots exhausted
+                _buildPaidCTA(statsAsync),
+                const SizedBox(height: 24),
+              ],
+            ),
           ],
         ),
       ),

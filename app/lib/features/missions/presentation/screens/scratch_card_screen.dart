@@ -152,6 +152,21 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
       body: SafeArea(
         child: Stack(
           children: [
+            // v18.2.5 — premium scratch hero background, subtle 10%
+            // opacity so it doesn't compete with the foil layer.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: 0.10,
+                  child: Image.asset(
+                    'assets/scratch/scratch_hero.png',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(

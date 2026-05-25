@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/profile/presentation/widgets/referral_leaderboard_card.dart';
+import 'package:rivala/features/profile/presentation/widgets/referral_progress_ring.dart';
 import 'package:rivala/shared/widgets/rivala_share_action.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -117,6 +119,18 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
               ],
             ),
           ),
+
+          const SizedBox(height: 20),
+
+          // v18.1.3 — Progress ring showing the current user's confirmed
+          // referrals vs the next milestone bonus. Animates on update.
+          const ReferralProgressRing(),
+          const SizedBox(height: 16),
+
+          // v18.1.3 — Gamified leaderboard tile (top 5 all-time).
+          // Per GrowSurf 2026: gamified leaderboards lift referral
+          // volume by +45%.
+          const ReferralLeaderboardCard(),
 
           const SizedBox(height: 20),
           const Divider(color: AppColors.surface3),

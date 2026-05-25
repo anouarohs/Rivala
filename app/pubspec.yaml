@@ -79,6 +79,11 @@ dependencies:
   visibility_detector: ^0.4.0+2
   share_plus: ^9.0.0
 
+  # Functional — v18.1.9 pilot. Either<Failure, T> typed-error pattern
+  # piloted on tipster_repository follow/unfollow (skills scrap §5.1).
+  # Broader adoption deferred until pilot value confirmed.
+  fpdart: ^1.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

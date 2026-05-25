@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:rivala/core/errors/failure.dart';
 import 'package:rivala/core/models/follow_tier.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/models/tipster_profile_pin.dart';
@@ -136,15 +138,35 @@ class TipsterRepository {
   }
 
   /// Follow a tipster using atomic RPC.
-  Future<void> followTipster(String tipsterId) async {
-    await _client
-        .rpc<void>('follow_tipster', params: {'p_tipster_id': tipsterId});
+  ///
+  /// v18.1.9 fpdart pilot — returns `Either<Failure, Unit>` so the
+  /// FollowButton can pattern-match the failure type instead of catching
+  /// `Exception` and stringly-typing the error. See `core/errors/failure.dart`.
+  Future<Either<Failure, Unit>> followTipster(String tipsterId) async {
+    try {
+      await _client
+          .rpc<void>('follow_tipster', params: {'p_tipster_id': tipsterId});
+      return right(unit);
+    } on PostgrestException catch (e) {
+      return left(Failure.fromPostgrest(e));
+    } on Object catch (e) {
+      return left(Failure.fromAny(e));
+    }
   }
 
   /// Unfollow a tipster using atomic RPC.
-  Future<void> unfollowTipster(String tipsterId) async {
-    await _client
-        .rpc<void>('unfollow_tipster', params: {'p_tipster_id': tipsterId});
+  ///
+  /// v18.1.9 fpdart pilot — see [followTipster] for the rationale.
+  Future<Either<Failure, Unit>> unfollowTipster(String tipsterId) async {
+    try {
+      await _client
+          .rpc<void>('unfollow_tipster', params: {'p_tipster_id': tipsterId});
+      return right(unit);
+    } on PostgrestException catch (e) {
+      return left(Failure.fromPostgrest(e));
+    } on Object catch (e) {
+      return left(Failure.fromAny(e));
+    }
   }
 
   /// Helper to get IDs of tipsters I follow.

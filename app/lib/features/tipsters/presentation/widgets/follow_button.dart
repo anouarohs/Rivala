@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:rivala/core/errors/failure.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
@@ -131,28 +132,35 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
     // confirmation even before the network roundtrip.
     unawaited(HapticFeedback.selectionClick());
 
-    try {
-      if (wasFollowing) {
-        await repo.unfollowTipster(widget.tipster.userId);
-      } else {
-        await repo.followTipster(widget.tipster.userId);
-      }
-      // Success haptic — heavier "ack" telling the user "it landed".
-      unawaited(HapticFeedback.mediumImpact());
-    } on Exception catch (e) {
-      // Revert on error
-      setState(() {
-        _isFollowedOverride = wasFollowing;
-      });
-      // Light "tap" so the user feels the revert separately from a click.
-      unawaited(HapticFeedback.lightImpact());
-      if (mounted) {
-        RivalaSnackbar.error(context, e.toString());
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isPending = false);
-      }
+    // v18.1.9 — fpdart Either<Failure, Unit> pattern. We fold instead of
+    // try/catch so failure types are exhaustive at the call site.
+    final result = wasFollowing
+        ? await repo.unfollowTipster(widget.tipster.userId)
+        : await repo.followTipster(widget.tipster.userId);
+
+    if (!mounted) return;
+
+    result.match(
+      // ── Failure branch — pattern-match on the typed Failure subtype
+      // so the snackbar copy reflects the actual cause.
+      (failure) {
+        // Revert optimistic state
+        setState(() => _isFollowedOverride = wasFollowing);
+        unawaited(HapticFeedback.lightImpact());
+        final message = switch (failure) {
+          NetworkFailure() => 'Pas de connexion — réessaie',
+          AuthFailure() => 'Reconnecte-toi pour suivre',
+          ValidationFailure() => 'Action déjà en cours',
+          ServerFailure() => 'Erreur serveur, on regarde',
+        };
+        RivalaSnackbar.error(context, message);
+      },
+      // ── Success branch — heavier haptic "ack" telling the user it landed.
+      (_) => unawaited(HapticFeedback.mediumImpact()),
+    );
+
+    if (mounted) {
+      setState(() => _isPending = false);
     }
   }
 }

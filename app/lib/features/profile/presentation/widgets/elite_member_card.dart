@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/count_up.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 /// v18.0.5 — Profile hero card.
@@ -119,6 +120,8 @@ class EliteMemberCardWidget extends ConsumerWidget {
                   label: 'profile.stats.coins'.tr(),
                   value: _compactNumber(coins),
                   accent: AppColors.warning,
+                  numericValue: coins.toInt(),
+                  numericFormatter: _compactNumber,
                 ),
               ),
               _Divider(),
@@ -127,6 +130,8 @@ class EliteMemberCardWidget extends ConsumerWidget {
                   label: 'profile.stats.xp'.tr(),
                   value: _compactNumber(xp),
                   accent: AppColors.primary,
+                  numericValue: xp,
+                  numericFormatter: _compactNumber,
                 ),
               ),
               _Divider(),
@@ -199,28 +204,44 @@ class _MiniStat extends StatelessWidget {
     required this.label,
     required this.value,
     required this.accent,
+    this.numericValue,
+    this.numericFormatter,
   });
 
   final String label;
   final String value;
   final Color accent;
 
+  /// When provided, the value renders via [CountUp] (animated count-up)
+  /// instead of a static [Text]. The string [value] is still used as the
+  /// initial frame fallback and as the rendering reference for layout
+  /// measuring during the first paint.
+  final int? numericValue;
+  final String Function(int)? numericFormatter;
+
   @override
   Widget build(BuildContext context) {
+    final displayStyle = BrandTypography.display(
+      color: AppColors.foreground,
+      fontSize: 22,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -0.5,
+      height: 1.05,
+    );
+
+    final valueWidget = numericValue != null
+        ? CountUp(
+            value: numericValue!,
+            style: displayStyle,
+            formatter: numericFormatter,
+          )
+        : Text(value, style: displayStyle);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          value,
-          style: BrandTypography.display(
-            color: AppColors.foreground,
-            fontSize: 22,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.5,
-            height: 1.05,
-          ),
-        ),
+        valueWidget,
         const SizedBox(height: 4),
         Text(
           label.toUpperCase(),

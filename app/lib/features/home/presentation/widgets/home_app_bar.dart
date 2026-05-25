@@ -11,6 +11,7 @@ import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
+import 'package:rivala/shared/widgets/count_up.dart';
 
 /// Home top app bar — glass capsule with RivalaLogo, optional LIVE badge,
 /// coin balance chip, streak multiplier badge, and notifications bell.
@@ -211,19 +212,14 @@ class CoinBalanceChip extends StatelessWidget {
                   size: 15,
                 ),
                 const SizedBox(width: 5),
-                TweenAnimationBuilder<int>(
-                  tween: IntTween(begin: 0, end: balance),
-                  duration: const Duration(milliseconds: 600),
-                  builder: (context, animatedBalance, _) {
-                    return Text(
-                      NumberFormatRivala.compactCoins(animatedBalance),
-                      style: BrandTypography.mono(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.warning,
-                      ),
-                    );
-                  },
+                CountUp(
+                  value: balance,
+                  formatter: NumberFormatRivala.compactCoins,
+                  style: BrandTypography.mono(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.warning,
+                  ),
                 ),
               ],
             ),

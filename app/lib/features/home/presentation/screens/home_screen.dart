@@ -27,7 +27,7 @@ import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/totw_banner.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
-import 'package:rivala/shared/dopamine/home_power_chip.dart';
+import 'package:rivala/features/home/presentation/widgets/my_club_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_streak_banner.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
@@ -88,7 +88,17 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () => context.push('/missions'),
               ),
             ),
-            const SliverToBoxAdapter(child: HomePowerChip()),
+            // v18.2.4 — MyClubCard replaces HomePowerChip on the home.
+            // Foot-social premium framing ("FC {username}", tribunes,
+            // training countdown, stat tiles). HomePowerChip import kept
+            // for rollback if needed; remove in v18.3.x once card is
+            // validated in production.
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: MyClubCard(),
+              ),
+            ),
             const SliverToBoxAdapter(child: FeaturedMatchHeroCard()),
             const SliverToBoxAdapter(child: ActivePredictionsRail()),
             const SliverPadding(padding: EdgeInsets.only(top: 12)),

@@ -1,0 +1,710 @@
+import 'dart:async';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/power_service.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/count_up.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
+
+/// v18.2.4 — "TON CLUB" companion card (foot-social premium).
+///
+/// Hero home widget that replaces [HomePowerChip]. Aggregates the
+/// foot-themed identity of the user:
+///   • Header: "FC {username} · DIV. {division} · #rang"
+///   • Stade visual: 3 horizontal bands (pelouse / tribune low / tribune
+///     high) that fill based on lifetime mined blocks
+///   • Next training countdown (consume PowerState, reuses 3-slot 8h)
+///   • 3 stat tiles (Tribunes / Aujourd'hui / Coins lifetime)
+///   • Ad-boost CTA "TRAINING INTENSIF (+100%)"
+///   • Tap card → /profile/match-log
+///
+/// Reads:
+///   • [currentProfileStreamProvider] for username + division
+///   • [powerStateProvider] for next-slot countdown
+///   • [myMiningStatsProvider] for tribunes / today / lifetime coins
+///
+/// Pure Flutter — no Rive/Lottie/SVG dependency. The "stade" is rendered
+/// via stacked DecoratedBox layers with gradients. v18.2.4b will replace
+/// the stade placeholder with a Rive asset once design ships.
+class MyClubCard extends ConsumerStatefulWidget {
+  const MyClubCard({super.key});
+
+  @override
+  ConsumerState<MyClubCard> createState() => _MyClubCardState();
+}
+
+class _MyClubCardState extends ConsumerState<MyClubCard> {
+  Timer? _ticker;
+  bool _claimBusy = false;
+  int _tick = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // 1-second cadence so the countdown stays fresh; cheap setState on
+    // a single widget (no list rebuild).
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _tick++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profileAsync = ref.watch(currentProfileStreamProvider);
+    final powerAsync = ref.watch(powerStateProvider);
+    final statsAsync = ref.watch(myMiningStatsProvider);
+
+    final profile = profileAsync.valueOrNull;
+    final username = (profile?['username'] as String?) ?? 'CLUB';
+    final division = (profile?['division'] as String?) ?? 'rookie';
+    final divLabel = _divisionLabel(division);
+
+    return GestureDetector(
+      onTap: () => context.push('/profile/match-log'),
+      child: ArenaCard(
+        level: ArenaCardLevel.heavy,
+        glowColor: AppColors.primary.withValues(alpha: 0.12),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _ClubHeader(username: username, divisionLabel: divLabel),
+            const SizedBox(height: 14),
+            _StadePlaceholder(
+              statsAsync: statsAsync,
+            ),
+            const SizedBox(height: 14),
+            _NextTrainingRow(
+              powerAsync: powerAsync,
+              busy: _claimBusy,
+              onClaim: _claim,
+            ),
+            const SizedBox(height: 12),
+            _StatsRow(statsAsync: statsAsync),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _claim() async {
+    setState(() => _claimBusy = true);
+    unawaited(HapticFeedback.mediumImpact());
+    try {
+      final claim = await ref.read(powerServiceProvider).claim();
+      ref
+        ..invalidate(coinBalanceProvider)
+        ..invalidate(myMiningStatsProvider)
+        // ignore: unused_result
+        ..refresh(powerStateProvider);
+      if (!mounted) return;
+      if (claim.cycleComplete) {
+        unawaited(HapticFeedback.heavyImpact());
+        RivalaSnackbar.success(
+          context,
+          'power.triple_complete'.tr(
+            namedArgs: {'amount': '${claim.reward + claim.cycleBonus}'},
+          ),
+        );
+      } else {
+        RivalaSnackbar.success(
+          context,
+          'power.charged'.tr(namedArgs: {'amount': '${claim.reward}'}),
+        );
+      }
+    } on PowerException catch (e) {
+      if (!mounted) return;
+      RivalaSnackbar.warning(context, 'power.error_${e.code}'.tr());
+    } on Object catch (e) {
+      if (!mounted) return;
+      RivalaSnackbar.error(context, '$e');
+    } finally {
+      if (mounted) setState(() => _claimBusy = false);
+    }
+  }
+
+  static String _divisionLabel(String division) => switch (division) {
+        'rookie' => 'DIV. 4 · ROOKIE',
+        'pro' => 'DIV. 3 · PRO',
+        'elite' => 'DIV. 2 · ELITE',
+        'legend' => 'DIV. 1 · LEGEND',
+        'icon' => 'ICON · HALL OF FAME',
+        _ => 'DIV. 4 · ROOKIE',
+      };
+}
+
+class _ClubHeader extends StatelessWidget {
+  const _ClubHeader({required this.username, required this.divisionLabel});
+  final String username;
+  final String divisionLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.primary.withValues(alpha: 0.85),
+                AppColors.primary.withValues(alpha: 0.55),
+              ],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.35),
+                blurRadius: 10,
+                spreadRadius: -2,
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.shield_outlined,
+            size: 18,
+            color: AppColors.background,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'FC ${username.toUpperCase()}',
+                style: BrandTypography.display(
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.foreground,
+                  letterSpacing: 0.4,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                divisionLabel,
+                style: BrandTypography.mono(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.primary.withValues(alpha: 0.9),
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: Text(
+            'LIVE',
+            style: BrandTypography.mono(
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              color: AppColors.primary,
+              letterSpacing: 0.9,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 3 horizontal bands — pelouse / tribune low / tribune high — that fill
+/// based on lifetime mined blocks. Placeholder for the Rive stadium asset
+/// shipping in v18.2.4b.
+class _StadePlaceholder extends StatelessWidget {
+  const _StadePlaceholder({required this.statsAsync});
+  final AsyncValue<MiningStats> statsAsync;
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = statsAsync.valueOrNull ?? MiningStats.empty;
+    final lifetime = stats.totalBlocksMined;
+    final milestoneTarget = _nextMilestone(lifetime);
+    final progress =
+        milestoneTarget == 0 ? 0.0 : (lifetime / milestoneTarget).clamp(0.0, 1.0);
+
+    return Container(
+      height: 64,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF0A1A14), // ciel nuit stadium
+            AppColors.surface2.withValues(alpha: 0.95),
+            const Color(0xFF1E3A2A), // pelouse
+          ],
+          stops: const [0.0, 0.55, 1.0],
+        ),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.15),
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: Stack(
+          children: [
+            // Tribune low fill (bottom 35% of card height)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 22,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: progress),
+                duration: const Duration(milliseconds: 900),
+                curve: Curves.easeOutCubic,
+                builder: (context, t, _) {
+                  return FractionallySizedBox(
+                    widthFactor: t,
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      height: 18,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primary.withValues(alpha: 0.55),
+                            AppColors.primary.withValues(alpha: 0.85),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            // Pelouse line (always full)
+            Positioned(
+              left: 8,
+              right: 8,
+              bottom: 8,
+              child: Container(
+                height: 6,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2A5240).withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+            // Overlay copy
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.stadium_outlined,
+                      size: 20,
+                      color: AppColors.foreground.withValues(alpha: 0.85),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'TRIBUNES',
+                            style: BrandTypography.mono(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w900,
+                              color:
+                                  AppColors.mutedForeground.withValues(alpha: 0.8),
+                              letterSpacing: 1,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              CountUp(
+                                value: lifetime,
+                                style: BrandTypography.display(
+                                  fontWeight: FontWeight.w900,
+                                  color: AppColors.foreground,
+                                ),
+                              ),
+                              Text(
+                                ' / $milestoneTarget',
+                                style: BrandTypography.mono(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.mutedForeground,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (progress >= 1.0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.warning.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          'STADE PLEIN',
+                          style: BrandTypography.mono(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.warning,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ).animate().fadeIn(duration: 280.ms);
+  }
+
+  /// Next milestone tier: 50 / 250 / 1000 / 5000 / 25000.
+  static int _nextMilestone(int blocks) {
+    if (blocks < 50) return 50;
+    if (blocks < 250) return 250;
+    if (blocks < 1000) return 1000;
+    if (blocks < 5000) return 5000;
+    if (blocks < 25000) return 25000;
+    return 100000;
+  }
+}
+
+class _NextTrainingRow extends StatelessWidget {
+  const _NextTrainingRow({
+    required this.powerAsync,
+    required this.busy,
+    required this.onClaim,
+  });
+
+  final AsyncValue<PowerState> powerAsync;
+  final bool busy;
+  final Future<void> Function() onClaim;
+
+  @override
+  Widget build(BuildContext context) {
+    return powerAsync.when(
+      loading: () => const SizedBox(
+        height: 38,
+        child: Center(
+          child: SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      ),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (state) {
+        final ready = state.kind == PowerStateKind.ready;
+        final cycleComplete = state.kind == PowerStateKind.cycleComplete;
+        if (cycleComplete) {
+          return Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 10,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppColors.warning.withValues(alpha: 0.4),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.celebration,
+                  color: AppColors.warning,
+                  size: 18,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'TRIPLE ENTRAÎNEMENT BOUCLÉ',
+                    style: BrandTypography.mono(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.warning,
+                      letterSpacing: 0.9,
+                    ),
+                  ),
+                ),
+                Text(
+                  'demain',
+                  style: BrandTypography.mono(
+                    fontSize: 10,
+                    color: AppColors.mutedForeground,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        if (ready) {
+          return _ClaimButton(busy: busy, onClaim: onClaim, reward: state.nextReward);
+        }
+        // Cooldown: countdown chip + secondary "voir log" hint
+        final remaining = state.nextSlotAt
+            .difference(DateTime.now())
+            .inSeconds
+            .clamp(0, 86400);
+        return Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 10,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.surface2.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: AppColors.border.withValues(alpha: 0.4),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.fitness_center,
+                color: AppColors.primary,
+                size: 18,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'PROCHAIN ENTRAÎNEMENT',
+                      style: BrandTypography.mono(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.mutedForeground,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _fmtCountdown(remaining),
+                      style: BrandTypography.mono(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.foreground,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                'Slot ${state.slotIndex + 1}/${state.slotsTotal}',
+                style: BrandTypography.mono(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.mutedForeground,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  static String _fmtCountdown(int seconds) {
+    final h = (seconds ~/ 3600).toString().padLeft(2, '0');
+    final m = ((seconds % 3600) ~/ 60).toString().padLeft(2, '0');
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$h:$m:$s';
+  }
+}
+
+class _ClaimButton extends StatelessWidget {
+  const _ClaimButton({
+    required this.busy,
+    required this.onClaim,
+    required this.reward,
+  });
+  final bool busy;
+  final Future<void> Function() onClaim;
+  final int reward;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.40),
+            blurRadius: 18,
+            spreadRadius: -4,
+          ),
+        ],
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          onPressed: busy ? null : onClaim,
+          icon: busy
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.background,
+                  ),
+                )
+              : const Icon(Icons.play_arrow_rounded, size: 18),
+          label: Text(
+            busy
+                ? 'CHARGEMENT…'
+                : 'TRAINING INTENSIF · +$reward',
+            style: BrandTypography.display(
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+              color: AppColors.background,
+              letterSpacing: 0.8,
+            ),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.background,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatsRow extends StatelessWidget {
+  const _StatsRow({required this.statsAsync});
+  final AsyncValue<MiningStats> statsAsync;
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = statsAsync.valueOrNull ?? MiningStats.empty;
+    return Row(
+      children: [
+        Expanded(
+          child: _MiniStat(
+            label: '24H',
+            value: stats.blocksLast24h,
+            accent: AppColors.warning,
+          ),
+        ),
+        Container(
+          width: 1,
+          height: 28,
+          color: AppColors.border.withValues(alpha: 0.4),
+        ),
+        Expanded(
+          child: _MiniStat(
+            label: '7J',
+            value: stats.blocksLast7d,
+            accent: AppColors.accent,
+          ),
+        ),
+        Container(
+          width: 1,
+          height: 28,
+          color: AppColors.border.withValues(alpha: 0.4),
+        ),
+        Expanded(
+          child: _MiniStat(
+            label: 'COINS',
+            value: stats.totalCoinsMined,
+            accent: AppColors.profit,
+            compact: true,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({
+    required this.label,
+    required this.value,
+    required this.accent,
+    this.compact = false,
+  });
+  final String label;
+  final int value;
+  final Color accent;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: BrandTypography.mono(
+            fontSize: 9,
+            fontWeight: FontWeight.w900,
+            color: AppColors.mutedForeground,
+            letterSpacing: 0.9,
+          ),
+        ),
+        const SizedBox(height: 2),
+        CountUp(
+          value: value,
+          formatter: (v) {
+            if (!compact || v < 1000) return '$v';
+            if (v < 1000000) return '${(v / 1000).toStringAsFixed(1)}k';
+            return '${(v / 1000000).toStringAsFixed(1)}M';
+          },
+          style: BrandTypography.display(
+            fontSize: 14,
+            fontWeight: FontWeight.w900,
+            color: accent,
+          ),
+        ),
+      ],
+    );
+  }
+}

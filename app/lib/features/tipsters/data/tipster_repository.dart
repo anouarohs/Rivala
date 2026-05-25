@@ -316,7 +316,13 @@ class TipsterRepository {
 
   /// Upsert a pin via the SECURITY DEFINER RPC (server validates
   /// ownership / role / per-content-type rules / quote moderation).
-  Future<ProfilePinResult> setProfilePin({
+  ///
+  /// v18.1.16 fpdart wrap — completes the typed-error adoption pass
+  /// on tipster_repository. Left = infrastructure failure (was previously
+  /// masked as `errorCode: 'NETWORK_ERROR'`). Right = business
+  /// [ProfilePinResult] with the existing success + typed errorCode
+  /// (QUOTE_TOO_LONG / PICK_NOT_WON / etc.).
+  Future<Either<Failure, ProfilePinResult>> setProfilePin({
     required int slotIndex,
     required ProfilePinContentType contentType,
     String? contentId,
@@ -333,20 +339,21 @@ class TipsterRepository {
         },
       );
       if (raw is Map<String, dynamic>) {
-        return ProfilePinResult.fromJson(raw);
+        return right(ProfilePinResult.fromJson(raw));
       }
       if (raw is Map) {
-        return ProfilePinResult.fromJson(raw.cast<String, dynamic>());
+        return right(ProfilePinResult.fromJson(raw.cast<String, dynamic>()));
       }
-      return const ProfilePinResult(
-        success: false,
-        errorCode: 'UNEXPECTED_PAYLOAD',
+      return right(
+        const ProfilePinResult(
+          success: false,
+          errorCode: 'UNEXPECTED_PAYLOAD',
+        ),
       );
-    } on Object {
-      return const ProfilePinResult(
-        success: false,
-        errorCode: 'NETWORK_ERROR',
-      );
+    } on PostgrestException catch (e) {
+      return left(Failure.fromPostgrest(e));
+    } on Object catch (e) {
+      return left(Failure.fromAny(e));
     }
   }
 

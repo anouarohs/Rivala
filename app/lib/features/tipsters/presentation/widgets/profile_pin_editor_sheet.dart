@@ -4,8 +4,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
+import 'package:rivala/core/errors/failure.dart';
 import 'package:rivala/core/models/tipster_profile_pin.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
@@ -157,88 +159,105 @@ class _ProfilePinEditorSheetState extends ConsumerState<ProfilePinEditorSheet>
   Future<void> _onSave() async {
     if (_busy) return;
     setState(() => _busy = true);
-    try {
-      final repo = ref.read(tipsterRepositoryProvider);
-      final tab = _tabController.index;
-      late final ProfilePinResult result;
 
-      switch (tab) {
-        case 0: // Pick
-          result = await repo.setProfilePin(
-            slotIndex: widget.slotIndex,
-            contentType: ProfilePinContentType.pick,
-            contentId: _selectedPickId,
-            contentData: {
-              if (_selectedPickLabel != null) 'match_label': _selectedPickLabel,
-              if (_selectedPickText != null) 'pick_text': _selectedPickText,
-            },
-          );
-          break;
-        case 1: // Stat
-          result = await repo.setProfilePin(
-            slotIndex: widget.slotIndex,
-            contentType: ProfilePinContentType.stat,
-            contentData: {
-              'kind': _statKind.wire,
-              // Value is computed live by the server-side stat
-              // generator (planned in S78). For S73.5 we store the
-              // human label only; the runtime preview shows "—" for
-              // value until the generator is wired.
-            },
-          );
-          break;
-        case 2: // Quote
-        default:
-          result = await repo.setProfilePin(
-            slotIndex: widget.slotIndex,
-            contentType: ProfilePinContentType.quote,
-            contentData: {'text': _quoteController.text.trim()},
-          );
-      }
+    // v18.1.16 — Either<Failure, ProfilePinResult>. Left = infra failure
+    // (network / Postgrest); Right = business result with the existing
+    // typed errorCode branching downstream.
+    final repo = ref.read(tipsterRepositoryProvider);
+    final tab = _tabController.index;
+    late final Either<Failure, ProfilePinResult> outcome;
 
-      if (!mounted) return;
-
-      if (result.success) {
-        ref.read(analyticsServiceProvider).track(
-          result.replaced
-              ? AnalyticsEvents.tipsterPinReplaced
-              : AnalyticsEvents.tipsterPinCreated,
-          props: {
-            'slot_index': widget.slotIndex,
-            'content_type': result.contentType?.wire ?? 'unknown',
-            'moderation_status': result.moderationStatus?.name ?? 'unknown',
+    switch (tab) {
+      case 0: // Pick
+        outcome = await repo.setProfilePin(
+          slotIndex: widget.slotIndex,
+          contentType: ProfilePinContentType.pick,
+          contentId: _selectedPickId,
+          contentData: {
+            if (_selectedPickLabel != null) 'match_label': _selectedPickLabel,
+            if (_selectedPickText != null) 'pick_text': _selectedPickText,
           },
         );
-        Navigator.of(context).pop(
-          const ProfilePinEditorResult(shouldRefresh: true),
+        break;
+      case 1: // Stat
+        outcome = await repo.setProfilePin(
+          slotIndex: widget.slotIndex,
+          contentType: ProfilePinContentType.stat,
+          contentData: {
+            'kind': _statKind.wire,
+            // Value is computed live by the server-side stat
+            // generator (planned in S78). For S73.5 we store the
+            // human label only; the runtime preview shows "—" for
+            // value until the generator is wired.
+          },
         );
-        final messenger = ScaffoldMessenger.maybeOf(context);
-        if (messenger == null) return;
-        if (result.moderationStatus == ProfilePinModerationStatus.pending) {
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text('tipsters.pins.moderation_pending_toast'.tr()),
-              backgroundColor: AppColors.warning.withValues(alpha: 0.92),
-            ),
-          );
-        } else {
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                'tipsters.pins.saved'.tr(
-                  namedArgs: {'slot': '${widget.slotIndex}'},
-                ),
-              ),
-              backgroundColor: AppColors.profit.withValues(alpha: 0.92),
-            ),
-          );
-        }
-      } else {
-        _renderError(result);
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
+        break;
+      case 2: // Quote
+      default:
+        outcome = await repo.setProfilePin(
+          slotIndex: widget.slotIndex,
+          contentType: ProfilePinContentType.quote,
+          contentData: {'text': _quoteController.text.trim()},
+        );
     }
+
+    if (!mounted) return;
+
+    outcome.match(
+      (failure) {
+        // Infrastructure failure — fall back to the existing generic
+        // error renderer with a synthetic result so the UI stays
+        // identical to a server-side NETWORK_ERROR.
+        _renderError(
+          const ProfilePinResult(
+            success: false,
+            errorCode: 'NETWORK_ERROR',
+          ),
+        );
+      },
+      (result) {
+        if (result.success) {
+          ref.read(analyticsServiceProvider).track(
+            result.replaced
+                ? AnalyticsEvents.tipsterPinReplaced
+                : AnalyticsEvents.tipsterPinCreated,
+            props: {
+              'slot_index': widget.slotIndex,
+              'content_type': result.contentType?.wire ?? 'unknown',
+              'moderation_status': result.moderationStatus?.name ?? 'unknown',
+            },
+          );
+          Navigator.of(context).pop(
+            const ProfilePinEditorResult(shouldRefresh: true),
+          );
+          final messenger = ScaffoldMessenger.maybeOf(context);
+          if (messenger == null) return;
+          if (result.moderationStatus == ProfilePinModerationStatus.pending) {
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text('tipsters.pins.moderation_pending_toast'.tr()),
+                backgroundColor: AppColors.warning.withValues(alpha: 0.92),
+              ),
+            );
+          } else {
+            messenger.showSnackBar(
+              SnackBar(
+                content: Text(
+                  'tipsters.pins.saved'.tr(
+                    namedArgs: {'slot': '${widget.slotIndex}'},
+                  ),
+                ),
+                backgroundColor: AppColors.profit.withValues(alpha: 0.92),
+              ),
+            );
+          }
+        } else {
+          _renderError(result);
+        }
+      },
+    );
+
+    if (mounted) setState(() => _busy = false);
   }
 
   void _renderError(ProfilePinResult result) {

@@ -7,6 +7,7 @@ import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 class HallOfFameScreen extends ConsumerWidget {
   const HallOfFameScreen({super.key});
@@ -90,8 +91,20 @@ class HallOfFameScreen extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(
-            child: CircularProgressIndicator(color: AppColors.primary)),
+        loading: () => ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: 3,
+          itemBuilder: (_, __) => const Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: ShimmerCard(
+              width: 320,
+              height: 280,
+              margin: EdgeInsets.zero,
+              borderRadius: 24,
+            ),
+          ),
+        ),
         error: (err, _) => Center(child: Text('Error: $err')),
       ),
     );
@@ -163,8 +176,12 @@ class _LegendSessionItem extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const SizedBox(
-          width: 320, child: Center(child: CircularProgressIndicator())),
+      loading: () => const ShimmerCard(
+        width: 320,
+        height: 280,
+        margin: EdgeInsets.zero,
+        borderRadius: 24,
+      ),
       error: (_, __) => const SizedBox.shrink(),
     );
   }

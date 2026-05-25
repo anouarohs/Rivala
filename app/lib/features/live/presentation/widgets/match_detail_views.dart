@@ -19,6 +19,7 @@ import 'package:rivala/features/live/presentation/widgets/match_timeline_widget.
 import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 /// Match detail visual module — extracted from match_detail_screen.dart
 /// in v18.0.18 (pure cut, no behavioural change).
@@ -351,11 +352,11 @@ class MatchDetailInfoSection extends ConsumerWidget {
                   padding: const EdgeInsets.all(24),
                   child: MatchH2HWidget(h2h: h2h),
                 ),
-                loading: () => const SizedBox(
-                    height: 100,
-                    child: Center(
-                        child: CircularProgressIndicator(
-                            color: AppColors.primary))),
+                loading: () => const ShimmerCard(
+                  height: 120,
+                  margin: EdgeInsets.zero,
+                  borderRadius: 20,
+                ),
                 error: (err, _) => Center(child: Text('H2H Error: $err')),
               ),
           const SizedBox(height: 32),
@@ -366,8 +367,11 @@ class MatchDetailInfoSection extends ConsumerWidget {
               padding: const EdgeInsets.all(24),
               child: ArenaStatsViz(stats: stats),
             ),
-            loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary)),
+            loading: () => const ShimmerCard(
+              height: 180,
+              margin: EdgeInsets.zero,
+              borderRadius: 20,
+            ),
             error: (err, _) =>
                 const SizedBox.shrink(), // Fallback handled by provider
           ),
@@ -379,11 +383,11 @@ class MatchDetailInfoSection extends ConsumerWidget {
                   padding: const EdgeInsets.all(24),
                   child: MatchCommentaryWidget(commentaries: commentaries),
                 ),
-                loading: () => const SizedBox(
-                    height: 100,
-                    child: Center(
-                        child: CircularProgressIndicator(
-                            color: AppColors.primary))),
+                loading: () => const ShimmerCard(
+                  height: 140,
+                  margin: EdgeInsets.zero,
+                  borderRadius: 20,
+                ),
                 error: (err, _) =>
                     Center(child: Text('Commentary Error: $err')),
               ),
@@ -395,8 +399,11 @@ class MatchDetailInfoSection extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: MatchTimelineWidget(events: events),
             ),
-            loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary)),
+            loading: () => const ShimmerCard(
+              height: 160,
+              margin: EdgeInsets.zero,
+              borderRadius: 20,
+            ),
             error: (err, _) =>
                 const SizedBox.shrink(), // Fallback handled by provider
           ),
@@ -477,11 +484,33 @@ class MatchDetailLoadingScaffold extends StatelessWidget {
   const MatchDetailLoadingScaffold({super.key});
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(
-            child: CircularProgressIndicator(
-                color: AppColors.primary, strokeWidth: 2)));
+    // v18.1.1 — match-shaped skeleton instead of a generic spinner so the
+    // user sees the hero score block + sections "morph in" rather than a
+    // blank screen with a wheel.
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: const [
+              // Hero score block placeholder
+              ShimmerCard(height: 220, borderRadius: 24),
+              SizedBox(height: 24),
+              // H2H section placeholder
+              ShimmerCard(height: 120, borderRadius: 20),
+              SizedBox(height: 16),
+              // Analytics section placeholder
+              ShimmerCard(height: 180, borderRadius: 20),
+              SizedBox(height: 16),
+              // Commentary section placeholder
+              ShimmerCard(height: 140, borderRadius: 20),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

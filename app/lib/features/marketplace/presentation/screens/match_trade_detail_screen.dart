@@ -16,6 +16,7 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
+import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 class MatchTradeDetailScreen extends ConsumerStatefulWidget {
   const MatchTradeDetailScreen({required this.match, super.key});
@@ -76,9 +77,11 @@ class _MatchTradeDetailScreenState
                   ? _ActivePositionCard(
                       position: pos, currentPrice: currentPrice)
                   : const SizedBox.shrink(),
-              loading: () => const SizedBox(
-                  height: 100,
-                  child: Center(child: CircularProgressIndicator())),
+              loading: () => const ShimmerCard(
+                height: 100,
+                margin: EdgeInsets.zero,
+                borderRadius: 16,
+              ),
               error: (_, __) => const SizedBox.shrink(),
             ),
 
@@ -129,7 +132,11 @@ class _MatchTradeDetailScreenState
                           setState(() => _coinsToInvest = v),
                       onExecute: _executeTrade,
                     ),
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const ShimmerCard(
+                height: 200,
+                margin: EdgeInsets.zero,
+                borderRadius: 20,
+              ),
               error: (_, __) => const SizedBox.shrink(),
             ),
           ],

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/power_service.dart';
@@ -84,7 +85,12 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _ClubHeader(username: username, divisionLabel: divLabel),
+            _ClubHeader(
+              username: username,
+              divisionLabel: divLabel,
+              division: division,
+              streakDays: powerAsync.valueOrNull?.streakDays ?? 0,
+            ),
             const SizedBox(height: 14),
             _StadePlaceholder(
               statsAsync: statsAsync,
@@ -150,39 +156,80 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
 }
 
 class _ClubHeader extends StatelessWidget {
-  const _ClubHeader({required this.username, required this.divisionLabel});
+  const _ClubHeader({
+    required this.username,
+    required this.divisionLabel,
+    required this.division,
+    required this.streakDays,
+  });
   final String username;
   final String divisionLabel;
+  final String division;
+  final int streakDays;
+
+  /// Maps the wire division string to its mascot asset. The assets are
+  /// already shipped in app/assets/divisions/ from v18.0 — we just wire
+  /// them in here instead of paying for a custom shield/crest.
+  static String? _mascotPath(String division) => switch (division) {
+        'rookie' => 'assets/divisions/division_artifact_rookie_hero.png',
+        'starter' => 'assets/divisions/division_artifact_starter_hero.png',
+        'ultra' => 'assets/divisions/division_mascot_ultra_panther.png',
+        'pro' || 'elite' => 'assets/divisions/division_mascot_elite_lion.png',
+        'captain' => 'assets/divisions/division_mascot_captain_falcon.png',
+        'legend' => 'assets/divisions/division_mascot_legend_crown.png',
+        'icon' => 'assets/divisions/division_mascot_icon_shield.png',
+        _ => null,
+      };
 
   @override
   Widget build(BuildContext context) {
+    final mascot = _mascotPath(division);
     return Row(
       children: [
         Container(
-          width: 36,
-          height: 36,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                AppColors.primary.withValues(alpha: 0.85),
-                AppColors.primary.withValues(alpha: 0.55),
+                AppColors.primary.withValues(alpha: 0.75),
+                AppColors.primary.withValues(alpha: 0.35),
               ],
             ),
             boxShadow: [
               BoxShadow(
                 color: AppColors.primary.withValues(alpha: 0.35),
-                blurRadius: 10,
+                blurRadius: 12,
                 spreadRadius: -2,
               ),
             ],
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.6),
+              width: 1.5,
+            ),
           ),
-          child: const Icon(
-            Icons.shield_outlined,
-            size: 18,
-            color: AppColors.background,
+          child: ClipOval(
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: mascot != null
+                  ? Image.asset(
+                      mascot,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.shield_outlined,
+                        size: 20,
+                        color: AppColors.background,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.shield_outlined,
+                      size: 20,
+                      color: AppColors.background,
+                    ),
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -214,6 +261,46 @@ class _ClubHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (streakDays > 0) ...[
+          Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(7),
+              border: Border.all(
+                color: AppColors.warning.withValues(alpha: 0.4),
+                width: 0.5,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  'assets/badges/glyphs/flame.svg',
+                  width: 11,
+                  height: 11,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.warning,
+                    BlendMode.srcIn,
+                  ),
+                  placeholderBuilder: (_) => const SizedBox(width: 11),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '$streakDays',
+                  style: BrandTypography.mono(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.warning,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(

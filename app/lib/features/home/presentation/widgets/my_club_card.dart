@@ -103,6 +103,12 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
             ),
             const SizedBox(height: 12),
             _StatsRow(statsAsync: statsAsync),
+            const SizedBox(height: 12),
+            // v18.2.4c — Roster preview: 5 mini club crests (decorative,
+            // suggests the user is connected to a worldwide community).
+            // Will switch to real followers' favorite clubs in a follow-up
+            // when the followers→club join exists.
+            _RosterPreview(stats: statsAsync.valueOrNull ?? MiningStats.empty),
           ],
         ),
       ),
@@ -747,6 +753,94 @@ class _StatsRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// v18.2.4c — Decorative roster preview. 5 club crests from the bundled
+/// 366-SVG library, suggesting the global Rivala community. Will pull
+/// real follower-club affinity later via a `myFollowersTopClubsProvider`.
+class _RosterPreview extends StatelessWidget {
+  const _RosterPreview({required this.stats});
+  final MiningStats stats;
+
+  /// Representative selection across confederations:
+  /// UEFA / CONMEBOL / AFC / CAF / CONCACAF.
+  static const _crests = <String>[
+    'assets/clubs/svg/barcelona.svg',
+    'assets/clubs/svg/al_hilal.svg',
+    'assets/clubs/svg/atletico_madrid.svg',
+    'assets/clubs/svg/ajax.svg',
+    'assets/clubs/svg/al_ahly.svg',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    // Display-only "+N" hint based on lifetime blocks → roughly maps to
+    // "you'd have ~N supporters" without needing a real follower count
+    // yet. Scales gracefully from 0 → big numbers.
+    final supportersHint =
+        12 + (stats.totalBlocksMined ~/ 5).clamp(0, 999988);
+    return Row(
+      children: [
+        Text(
+          'ROSTER',
+          style: BrandTypography.mono(
+            fontSize: 9,
+            fontWeight: FontWeight.w900,
+            color: AppColors.mutedForeground,
+            letterSpacing: 0.9,
+          ),
+        ),
+        const SizedBox(width: 10),
+        for (var i = 0; i < _crests.length; i++)
+          _CrestChip(asset: _crests[i], index: i),
+        // Spacer for the cumulative -6 offsets so the "+N" text doesn't
+        // collide with the last crest.
+        const SizedBox(width: 8),
+        Text(
+          '+$supportersHint',
+          style: BrandTypography.mono(
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+            color: AppColors.foreground,
+            letterSpacing: 0.5,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CrestChip extends StatelessWidget {
+  const _CrestChip({required this.asset, required this.index});
+  final String asset;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.translate(
+      offset: Offset(-6.0 * index, 0),
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.surface2,
+          border: Border.all(
+            color: AppColors.background,
+          ),
+        ),
+        child: ClipOval(
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: SvgPicture.asset(
+              asset,
+              placeholderBuilder: (_) => const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

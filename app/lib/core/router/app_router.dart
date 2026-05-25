@@ -50,6 +50,7 @@ import 'package:rivala/features/profile/presentation/screens/badges_screen.dart'
 import 'package:rivala/features/profile/presentation/screens/divisions_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/match_log_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/prediction_history_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/trophy_cabinet_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/profile_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/responsible_play_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/settings_screen.dart';
@@ -385,6 +386,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'match-log',
                     builder: (context, state) => const MatchLogScreen(),
+                  ),
+                  // v18.2.7 — Trophy Cabinet (14 hero badges grid)
+                  GoRoute(
+                    path: 'trophies',
+                    builder: (context, state) => const TrophyCabinetScreen(),
                   ),
                   GoRoute(
                     path: 'inventory',

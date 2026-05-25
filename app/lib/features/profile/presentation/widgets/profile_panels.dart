@@ -359,6 +359,13 @@ class ProfileActionList extends ConsumerWidget {
           onTap: () => context.push('/profile/match-log'),
           isPremium: true,
         ),
+        // v18.2.7 — Trophy Cabinet (14 hero badges grid).
+        _ActionTileUHD(
+          icon: Icons.emoji_events_outlined,
+          label: 'profile.tiles.trophies'.tr(),
+          onTap: () => context.push('/profile/trophies'),
+          isPremium: true,
+        ),
         _ActionTileUHD(
           icon: Icons.account_balance_wallet_outlined,
           label: 'profile.tiles.wallet'.tr(),

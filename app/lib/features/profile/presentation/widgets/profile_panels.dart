@@ -352,6 +352,13 @@ class ProfileActionList extends ConsumerWidget {
           label: 'profile.tiles.history'.tr(),
           onTap: () => context.push('/profile/picks'),
         ),
+        // v18.2.0 — Match Log entry (foot-themed mining ledger).
+        _ActionTileUHD(
+          icon: Icons.stadium_outlined,
+          label: 'profile.tiles.match_log'.tr(),
+          onTap: () => context.push('/profile/match-log'),
+          isPremium: true,
+        ),
         _ActionTileUHD(
           icon: Icons.account_balance_wallet_outlined,
           label: 'profile.tiles.wallet'.tr(),

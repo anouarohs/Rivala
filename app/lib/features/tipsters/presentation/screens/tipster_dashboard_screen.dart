@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/tipsters/presentation/widgets/tipster_roi_panel.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -108,6 +109,13 @@ class TipsterDashboardScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 20),
+
+          // v18.1.8 — ROI line chart panel (last 30 days winrate + ROI +
+          // followers delta). Renders shimmer while loading, "no data yet"
+          // copy when the daily snapshot cron hasn't fired for this tipster.
+          const TipsterRoiPanel(),
+
           const SizedBox(height: 20),
 
           // EARN section

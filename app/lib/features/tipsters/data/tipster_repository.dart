@@ -333,33 +333,53 @@ class TipsterRepository {
 
   /// Clear a single slot. Idempotent: deleting an empty slot is a no-op
   /// success.
-  Future<bool> deleteProfilePin(int slotIndex) async {
+  ///
+  /// v18.1.10 fpdart pilot extension — typed errors. The server-side
+  /// `delete_tipster_profile_pin_v1` returns `{success: bool}`; we lift
+  /// `{success: false}` to a [ServerFailure] so the UI can switch on
+  /// the failure type instead of stringly-matching on snackbar copy.
+  Future<Either<Failure, Unit>> deleteProfilePin(int slotIndex) async {
     try {
       final raw = await _client.rpc<dynamic>(
         'delete_tipster_profile_pin_v1',
         params: {'p_slot_index': slotIndex},
       );
-      if (raw is Map && raw['success'] == true) return true;
-      return false;
-    } on Object {
-      return false;
+      if (raw is Map && raw['success'] == true) return right(unit);
+      return left(
+        const ServerFailure('delete_pin returned non-success'),
+      );
+    } on PostgrestException catch (e) {
+      return left(Failure.fromPostgrest(e));
+    } on Object catch (e) {
+      return left(Failure.fromAny(e));
     }
   }
 
   /// Reorder the 3 slots. `newOrder[i]` is the slot index that should
-  /// move to position `i+1`. Throws nothing — returns false on any
-  /// validation failure so the UI can show a localized snackbar.
-  Future<bool> reorderProfilePins(List<int> newOrder) async {
-    if (newOrder.length != 3) return false;
+  /// move to position `i+1`.
+  ///
+  /// v18.1.10 fpdart pilot extension — input validation now produces a
+  /// proper [ValidationFailure] instead of a silent `false`, so a future
+  /// call site can show inline UX instead of guessing the reason.
+  Future<Either<Failure, Unit>> reorderProfilePins(List<int> newOrder) async {
+    if (newOrder.length != 3) {
+      return left(
+        const ValidationFailure('reorder requires exactly 3 slot indices'),
+      );
+    }
     try {
       final raw = await _client.rpc<dynamic>(
         'reorder_tipster_profile_pins_v1',
         params: {'p_new_order': newOrder},
       );
-      if (raw is Map && raw['success'] == true) return true;
-      return false;
-    } on Object {
-      return false;
+      if (raw is Map && raw['success'] == true) return right(unit);
+      return left(
+        const ServerFailure('reorder_pins returned non-success'),
+      );
+    } on PostgrestException catch (e) {
+      return left(Failure.fromPostgrest(e));
+    } on Object catch (e) {
+      return left(Failure.fromAny(e));
     }
   }
 

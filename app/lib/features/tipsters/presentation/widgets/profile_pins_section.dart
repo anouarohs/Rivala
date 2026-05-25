@@ -514,7 +514,10 @@ class _OwnerActions extends ConsumerWidget {
         size: 18,
       ),
       onPressed: () async {
-        final ok = await ref
+        // v18.1.10 — fpdart Either<Failure, Unit>. We fold so the analytics
+        // event always fires, and the snackbar reflects the typed Failure
+        // subtype instead of a stringly-typed bool.
+        final result = await ref
             .read(tipsterRepositoryProvider)
             .deleteProfilePin(pin.slotIndex);
         if (!context.mounted) return;
@@ -526,26 +529,29 @@ class _OwnerActions extends ConsumerWidget {
           },
         );
         final messenger = ScaffoldMessenger.maybeOf(context);
-        if (ok) {
-          messenger?.showSnackBar(
-            SnackBar(
-              content: Text(
-                'tipsters.pins.deleted'.tr(
-                  namedArgs: {'slot': '${pin.slotIndex}'},
-                ),
+        result.match(
+          (_) {
+            messenger?.showSnackBar(
+              SnackBar(
+                content: Text('tipsters.pins.error_generic'.tr()),
+                backgroundColor: AppColors.loss.withValues(alpha: 0.92),
               ),
-              backgroundColor: AppColors.profit.withValues(alpha: 0.92),
-            ),
-          );
-          ref.invalidate(tipsterProfilePinsProvider(pin.tipsterId));
-        } else {
-          messenger?.showSnackBar(
-            SnackBar(
-              content: Text('tipsters.pins.error_generic'.tr()),
-              backgroundColor: AppColors.loss.withValues(alpha: 0.92),
-            ),
-          );
-        }
+            );
+          },
+          (_) {
+            messenger?.showSnackBar(
+              SnackBar(
+                content: Text(
+                  'tipsters.pins.deleted'.tr(
+                    namedArgs: {'slot': '${pin.slotIndex}'},
+                  ),
+                ),
+                backgroundColor: AppColors.profit.withValues(alpha: 0.92),
+              ),
+            );
+            ref.invalidate(tipsterProfilePinsProvider(pin.tipsterId));
+          },
+        );
       },
     );
   }

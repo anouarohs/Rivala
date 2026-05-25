@@ -48,6 +48,7 @@ import 'package:rivala/features/profile/data/economy_repository.dart';
 import 'package:rivala/features/profile/presentation/screens/avatar_shop_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/badges_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/divisions_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/match_log_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/prediction_history_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/profile_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/responsible_play_screen.dart';
@@ -379,6 +380,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'picks',
                     builder: (context, state) =>
                         const PredictionHistoryScreen(),
+                  ),
+                  // v18.2.0 — Match Log (mining ledger UI, foot-themed)
+                  GoRoute(
+                    path: 'match-log',
+                    builder: (context, state) => const MatchLogScreen(),
                   ),
                   GoRoute(
                     path: 'inventory',

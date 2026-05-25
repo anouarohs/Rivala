@@ -89,39 +89,52 @@ class _TotwVoteScreenState extends ConsumerState<TotwVoteScreen> {
     unawaited(HapticFeedback.selectionClick());
 
     final repo = ref.read(tipsterRepositoryProvider);
-    final result = await repo.voteForTotw(nominee.tipsterId);
+    // v18.1.15 — Either<Failure, TotwVoteResult>. Left = infra failure
+    // (network / Postgrest); Right = business result with success +
+    // errorCode. We replaced the prior masked 'NETWORK_ERROR' code
+    // with a proper Failure subtype so the snackbar copy is precise.
+    final outcome = await repo.voteForTotw(nominee.tipsterId);
 
     if (!mounted) return;
     setState(() => _pendingTipsterId = null);
 
-    if (result.success) {
-      unawaited(HapticFeedback.mediumImpact());
-      ref
-        ..invalidate(myTotwVoteProvider(week.weekId))
-        ..invalidate(totwNomineesProvider(week.weekId));
-      ref.read(analyticsServiceProvider).track(
-        AnalyticsEvents.tipsterTotwVoted,
-        props: {
-          'week_id': week.weekId,
-          'tipster_id': nominee.tipsterId,
-          'weight': result.weight ?? 0,
-          'position': nominee.position,
-        },
-      );
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      RivalaSnackbar.success(
-        context,
-        'tipsters.totw.vote_success'.tr(
-          namedArgs: {
-            'name': nominee.visibleName,
-            'weight': '${result.weight ?? 0}',
-          },
-        ),
-      );
-    } else {
-      final errorKey = _localizeError(result.errorCode);
-      RivalaSnackbar.error(context, errorKey.tr());
-    }
+    outcome.match(
+      (failure) {
+        // Infrastructure failure — distinct from a business "vote denied".
+        // Reuses the existing "unknown" error key (no new i18n entries).
+        RivalaSnackbar.error(context, 'tipsters.totw.errors.unknown'.tr());
+      },
+      (result) {
+        if (result.success) {
+          unawaited(HapticFeedback.mediumImpact());
+          ref
+            ..invalidate(myTotwVoteProvider(week.weekId))
+            ..invalidate(totwNomineesProvider(week.weekId));
+          ref.read(analyticsServiceProvider).track(
+            AnalyticsEvents.tipsterTotwVoted,
+            props: {
+              'week_id': week.weekId,
+              'tipster_id': nominee.tipsterId,
+              'weight': result.weight ?? 0,
+              'position': nominee.position,
+            },
+          );
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          RivalaSnackbar.success(
+            context,
+            'tipsters.totw.vote_success'.tr(
+              namedArgs: {
+                'name': nominee.visibleName,
+                'weight': '${result.weight ?? 0}',
+              },
+            ),
+          );
+        } else {
+          final errorKey = _localizeError(result.errorCode);
+          RivalaSnackbar.error(context, errorKey.tr());
+        }
+      },
+    );
   }
 
   String _localizeError(String? code) {

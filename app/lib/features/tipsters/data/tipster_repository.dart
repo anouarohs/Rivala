@@ -226,34 +226,53 @@ class TipsterRepository {
 
   /// Upgrade or renew a paid follow tier via the SECURITY DEFINER RPC.
   /// The server is the truth on cost / kickback / window.
-  Future<FollowUpgradeResult> upgradeFollowTier({
+  ///
+  /// v18.1.15 fpdart wrap — separates INFRASTRUCTURE failure (Postgrest /
+  /// network) from BUSINESS outcome:
+  ///   • Left  = real exception (no connection, RLS denial, etc.)
+  ///   • Right = [FollowUpgradeResult] with success=true OR success=false
+  ///     plus the existing typed [errorCode] for business reasons
+  ///     (INSUFFICIENT_COINS, TIER_DOWNGRADE_NOT_ALLOWED, etc.)
+  ///
+  /// The Result shape is preserved so the existing UI branching on
+  /// `result.success` + `result.errorCode` still works; only the wrapper
+  /// changes. Unexpected-payload synthetic failure stays inside the
+  /// Right branch because the server DID respond — it's a business
+  /// outcome, not an infrastructure failure.
+  Future<Either<Failure, FollowUpgradeResult>> upgradeFollowTier({
     required String tipsterId,
     required FollowTier tier,
   }) async {
-    final raw = await _client.rpc<dynamic>(
-      'upgrade_follow_tier_v1',
-      params: {
-        'p_tipster_id': tipsterId,
-        'p_tier': tier.wire,
-      },
-    );
-
-    if (raw is Map<String, dynamic>) {
-      return FollowUpgradeResult.fromJson(raw);
-    }
-    if (raw is Map) {
-      return FollowUpgradeResult.fromJson(
-        raw.cast<String, dynamic>(),
+    try {
+      final raw = await _client.rpc<dynamic>(
+        'upgrade_follow_tier_v1',
+        params: {
+          'p_tipster_id': tipsterId,
+          'p_tier': tier.wire,
+        },
       );
+
+      if (raw is Map<String, dynamic>) {
+        return right(FollowUpgradeResult.fromJson(raw));
+      }
+      if (raw is Map) {
+        return right(
+          FollowUpgradeResult.fromJson(raw.cast<String, dynamic>()),
+        );
+      }
+      return right(
+        const FollowUpgradeResult(
+          success: false,
+          tier: FollowTier.free,
+          cost: 0,
+          errorCode: 'UNEXPECTED_PAYLOAD',
+        ),
+      );
+    } on PostgrestException catch (e) {
+      return left(Failure.fromPostgrest(e));
+    } on Object catch (e) {
+      return left(Failure.fromAny(e));
     }
-    // Unexpected shape — return a synthetic failure so the UI can surface
-    // a localized retry rather than throwing.
-    return const FollowUpgradeResult(
-      success: false,
-      tier: FollowTier.free,
-      cost: 0,
-      errorCode: 'UNEXPECTED_PAYLOAD',
-    );
   }
 
   /// Fetch historical tournament snapshots.
@@ -451,25 +470,32 @@ class TipsterRepository {
   /// Cast a vote for a tipster this week. The server is the truth on
   /// week id, eligibility, division gate, and weight — the client
   /// only ships `p_tipster_id`. Errors are mapped to typed codes.
-  Future<TotwVoteResult> voteForTotw(String tipsterId) async {
+  ///
+  /// v18.1.15 fpdart wrap — see [upgradeFollowTier] for the rationale.
+  /// Left = infra failure (was previously masked as
+  /// `errorCode: 'NETWORK_ERROR'`). Right = business [TotwVoteResult].
+  Future<Either<Failure, TotwVoteResult>> voteForTotw(String tipsterId) async {
     try {
       final raw = await _client.rpc<dynamic>(
         'vote_totw_v1',
         params: {'p_tipster_id': tipsterId},
       );
-      if (raw is Map<String, dynamic>) return TotwVoteResult.fromJson(raw);
-      if (raw is Map) {
-        return TotwVoteResult.fromJson(raw.cast<String, dynamic>());
+      if (raw is Map<String, dynamic>) {
+        return right(TotwVoteResult.fromJson(raw));
       }
-      return const TotwVoteResult(
-        success: false,
-        errorCode: 'UNEXPECTED_PAYLOAD',
+      if (raw is Map) {
+        return right(TotwVoteResult.fromJson(raw.cast<String, dynamic>()));
+      }
+      return right(
+        const TotwVoteResult(
+          success: false,
+          errorCode: 'UNEXPECTED_PAYLOAD',
+        ),
       );
-    } on Object {
-      return const TotwVoteResult(
-        success: false,
-        errorCode: 'NETWORK_ERROR',
-      );
+    } on PostgrestException catch (e) {
+      return left(Failure.fromPostgrest(e));
+    } on Object catch (e) {
+      return left(Failure.fromAny(e));
     }
   }
 }

@@ -118,53 +118,61 @@ class _TipsterFollowTiersCardState
     if (target == FollowTier.free) return;
 
     setState(() => _busy = true);
-    try {
-      final repo = ref.read(tipsterRepositoryProvider);
-      final result = await repo.upgradeFollowTier(
-        tipsterId: widget.tipsterId,
-        tier: target,
-      );
 
-      if (!mounted) return;
+    // v18.1.15 — Either<Failure, FollowUpgradeResult>. Left = infra
+    // (was the old `on Object` catch-all). Right = business result
+    // including success + the existing typed errorCode.
+    final repo = ref.read(tipsterRepositoryProvider);
+    final outcome = await repo.upgradeFollowTier(
+      tipsterId: widget.tipsterId,
+      tier: target,
+    );
 
-      if (result.success) {
-        // Refresh the follow state so the active window updates without
-        // an extra round-trip from the screen.
-        ref.invalidate(followStateProvider(widget.tipsterId));
-
-        final analytics = ref.read(analyticsServiceProvider);
-        analytics.track(
-          result.isRenewal
-              ? AnalyticsEvents.tipsterFollowRenewed
-              : AnalyticsEvents.tipsterFollowUpgraded,
-          props: {
-            'tipster_id': widget.tipsterId,
-            'tier': target.wire,
-            'cost': result.cost,
-          },
-        );
-
-        _showSnackBar(
-          'tipsters.follow.success_toast'.tr(
-            namedArgs: {
-              'tier': 'tipsters.follow.${target.i18nSuffix}.title'.tr(),
-              'days': '${target.durationDays}',
-            },
-          ),
-          tone: _Tone.success,
-        );
-      } else {
-        _handleUpgradeError(result);
-      }
-    } on Object {
-      if (!mounted) return;
-      _showSnackBar(
-        'tipsters.follow.error_generic'.tr(),
-        tone: _Tone.error,
-      );
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    if (!mounted) {
+      return;
     }
+
+    outcome.match(
+      (failure) {
+        _showSnackBar(
+          'tipsters.follow.error_generic'.tr(),
+          tone: _Tone.error,
+        );
+      },
+      (result) {
+        if (result.success) {
+          // Refresh the follow state so the active window updates without
+          // an extra round-trip from the screen.
+          ref.invalidate(followStateProvider(widget.tipsterId));
+
+          final analytics = ref.read(analyticsServiceProvider);
+          analytics.track(
+            result.isRenewal
+                ? AnalyticsEvents.tipsterFollowRenewed
+                : AnalyticsEvents.tipsterFollowUpgraded,
+            props: {
+              'tipster_id': widget.tipsterId,
+              'tier': target.wire,
+              'cost': result.cost,
+            },
+          );
+
+          _showSnackBar(
+            'tipsters.follow.success_toast'.tr(
+              namedArgs: {
+                'tier': 'tipsters.follow.${target.i18nSuffix}.title'.tr(),
+                'days': '${target.durationDays}',
+              },
+            ),
+            tone: _Tone.success,
+          );
+        } else {
+          _handleUpgradeError(result);
+        }
+      },
+    );
+
+    if (mounted) setState(() => _busy = false);
   }
 
   void _handleUpgradeError(FollowUpgradeResult result) {

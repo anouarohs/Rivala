@@ -1,0 +1,127 @@
+-- ════════════════════════════════════════════════════════════════════════
+-- 0119 — RLS perf index audit (v18.1.7)
+-- ════════════════════════════════════════════════════════════════════════
+-- A real-startup follow-up to 0079_perf_index_audit.sql, scoped to tables
+-- added in migrations 0080+ where the RLS policy filters on a column that
+-- is NOT indexable through any existing index (including the implicit
+-- PRIMARY KEY B-tree index, which serves left-prefix queries).
+--
+-- All fixes are additive (CREATE INDEX IF NOT EXISTS) — zero-risk
+-- forward-only. No policy edits, no data backfill.
+--
+-- Audit method:
+--   1. Grep `CREATE POLICY` USING / WITH CHECK across 0080..0118.
+--   2. For each policy column, check whether any index leads with it
+--      (or the column is the leading column of a composite PRIMARY KEY,
+--      since Postgres can left-prefix scan a PK B-tree).
+--   3. Cross-check the actual query patterns in app/lib/**/repository
+--      so we only index columns that today resolve via a seq scan AND
+--      are hit by a live query.
+--
+-- Reference (v18.1.4 skills scrap):
+--   https://supabase.com/docs/guides/database/postgres/row-level-security
+--   "Add an index on every column used in an RLS policy condition. RLS
+--    policies act as an implicit WHERE clause on every query against the
+--    table; the column must be indexable or every query falls back to
+--    a seq scan." (Supabase RLS perf guide, 2025-08).
+--
+-- LAW-06 (append-only migrations) — never edits 0079 nor any prior
+-- index migration; ships its own file.
+-- ════════════════════════════════════════════════════════════════════════
+
+-- ── 1. chat_cooldown_bypasses.gifted_by ──────────────────────────────
+-- Policy (0094, line 47):
+--   USING (user_id = auth.uid() OR gifted_by = auth.uid())
+--
+-- Existing indexes both lead with `user_id` (idx_chat_bypasses_user_active,
+-- idx_chat_bypasses_user_recent). The OR-branch on `gifted_by` is NOT
+-- indexable today: Postgres falls back to a seq scan whenever the user
+-- has zero rows owned but might have been gifted some.
+--
+-- Cardinality: low today (~hundreds of gifts), but scales with premium
+-- users gifting bypass to friends. Partial WHERE clause keeps the index
+-- tiny since the gifted_by column is NULLable.
+CREATE INDEX IF NOT EXISTS idx_chat_bypasses_gifted_by
+  ON chat_cooldown_bypasses (gifted_by)
+  WHERE gifted_by IS NOT NULL;
+
+-- ── 2. referrals — completed-only partial index ──────────────────────
+-- v18.1.3 added ReferralLeaderboardCard whose Supabase query is:
+--   SELECT referrer_id, reward_referrer,
+--          profiles!referrals_referrer_id_fkey(username, display_name, avatar_url)
+--     FROM referrals
+--    WHERE completed_at IS NOT NULL          -- .not('completed_at', 'is', null)
+--    LIMIT 500
+--
+-- Existing index `idx_ref_referrer (referrer_id, status, created_at DESC)`
+-- cannot help: the leaderboard does NOT filter by referrer_id (it
+-- aggregates across all users to find the top 5). The query today
+-- seq-scans the referrals table to find completed rows.
+--
+-- This partial index covers ONLY completed rows so the aggregation runs
+-- O(completed) instead of O(all). Bonus: the same partial index serves
+-- the ReferralStats provider's `WHERE referrer_id = :me AND completed_at
+-- IS NOT NULL` count on the user's own profile.
+CREATE INDEX IF NOT EXISTS idx_referrals_completed_referrer
+  ON referrals (referrer_id)
+  WHERE completed_at IS NOT NULL;
+
+-- ════════════════════════════════════════════════════════════════════════
+-- Tables audited and verified ALREADY OPTIMAL (no fix needed):
+-- ════════════════════════════════════════════════════════════════════════
+--   • eula_acceptances (0081)
+--     RLS: auth.uid() = user_id. PRIMARY KEY (user_id) serves this.
+--
+--   • ef_rate_limit_state (0096)
+--     RLS: user_id = auth.uid(). PRIMARY KEY (user_id, endpoint) serves
+--     the left-prefix scan.
+--
+--   • chat_rate_limit_state (0093)
+--     RLS: user_id = auth.uid(). PRIMARY KEY (user_id) serves this.
+--
+--   • user_export_requests (0082)
+--     RLS: auth.uid() = user_id. idx_user_export_requests_user OK.
+--
+--   • leaderboard_stands (0102)
+--     RLS: ends_at > now(). idx_leaderboard_stands_active OK.
+--
+--   • partner_stand_contracts (0102)
+--     RLS: status = 'active' AND ends_at > now(). idx_partner_contracts_status OK.
+--
+--   • user_battle_pass (0106)
+--     RLS: user_id = auth.uid(). idx_user_bp_user OK.
+--
+--   • battle_passes / battle_pass_tiers (0106)
+--     RLS: is_active flag / true. Catalog tables, tiny cardinality,
+--     full-scan is optimal (seq scan beats index when row count < ~50).
+--
+--   • match_pp (0109)
+--     RLS: user_id = auth.uid(). idx_match_pp_user OK.
+--
+--   • mining_blocks (0115)
+--     RLS: user_id = auth.uid(). idx_mining_blocks_user OK.
+--
+-- ════════════════════════════════════════════════════════════════════════
+-- Deferred to v18.1.8 (separate sprint, not zero-risk):
+-- ════════════════════════════════════════════════════════════════════════
+-- Per 0084_rls_audit_pass.sql header comment:
+--   "Call sites that benefit most from (select auth.uid()) wrapping
+--    will be touched in a follow-up sprint per-feature."
+--
+-- That wrap (subselect of auth.uid()) enables Postgres plan caching of
+-- the auth.uid() call across rows, turning a per-row function call into
+-- a single InitPlan execution. Documented effect per Supabase RLS perf
+-- guide: 100x-1000x speedup on queries against >10k rows.
+--
+-- Not shipped here because it requires DROP POLICY + CREATE POLICY
+-- (replacement, not additive) — heavy lock window. Deserves its own
+-- migration with downtime planning.
+-- ════════════════════════════════════════════════════════════════════════
+
+-- ── Post-apply verification (manual): ─────────────────────────────────
+--   • Re-run Supabase advisor `get_advisors(type: 'performance')` and
+--     confirm zero "unindexed_foreign_keys" or seq-scan warnings on the
+--     two columns above.
+--   • Watch p95 for /profile (referral leaderboard), /chat (gift bypass)
+--     over the next week — expect ~zero change at current volume,
+--     measurable drop once tables grow past ~10k rows.

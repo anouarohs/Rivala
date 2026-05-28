@@ -132,6 +132,118 @@ final myMiningStatsProvider =
   }
 });
 
+/// v18.2.10 P0.3 — Halving + Network Boost dashboard snapshot.
+///
+/// Read once per home refresh from `get_mining_dashboard(p_user_id)` RPC
+/// (migration 0124). One round-trip returns:
+///   • Current halving epoch + total blocks mined globally
+///   • Blocks remaining until next halving (drives the progress bar)
+///   • Current vs next genesis reward (drives the "rate now / after halving"
+///     copy)
+///   • User's `mining_network_boost` (1.0..1.5) from confirmed referrals
+///   • Confirmed referrals count (display only — already exposed via stats
+///     elsewhere, dup'd here to avoid an extra fetch)
+class MiningDashboard {
+  const MiningDashboard({
+    required this.networkBoost,
+    required this.confirmedReferrals,
+    required this.currentEpoch,
+    required this.blocksToNextHalving,
+    required this.halvingPeriod,
+    required this.currentGenesisReward,
+    required this.nextGenesisReward,
+    required this.totalBlocksMined,
+  });
+
+  /// 1.000 (no boost) .. 1.500 (max +50%). Recomputed nightly by
+  /// `cron_refresh_mining_boost()`.
+  final double networkBoost;
+
+  /// Number of confirmed referrals (completed_at IS NOT NULL).
+  final int confirmedReferrals;
+
+  /// Current halving epoch (0 = pre-halving genesis era).
+  final int currentEpoch;
+
+  /// How many blocks left in the current epoch.
+  final int blocksToNextHalving;
+
+  /// Total blocks per epoch (from feature_flag
+  /// `mining_halving_period_blocks`, default 1 000 000).
+  final int halvingPeriod;
+
+  /// Current per-block genesis reward = floor(50 / 2^epoch), min 1.
+  final int currentGenesisReward;
+
+  /// Next per-block reward AFTER the upcoming halving.
+  final int nextGenesisReward;
+
+  /// Total blocks mined globally (the chain head). Drives social-proof
+  /// "you're part of the bigger chain" feel.
+  final int totalBlocksMined;
+
+  /// Progress (0..1) toward the next halving.
+  double get halvingProgress {
+    if (halvingPeriod <= 0) return 0;
+    final completed = halvingPeriod - blocksToNextHalving;
+    return (completed / halvingPeriod).clamp(0.0, 1.0);
+  }
+
+  /// True when the user's referrals add a measurable boost.
+  bool get hasNetworkBoost => networkBoost > 1.000;
+
+  /// "+N%" — int percentage for compact display.
+  int get boostPercent => ((networkBoost - 1.0) * 100).round();
+
+  static const empty = MiningDashboard(
+    networkBoost: 1,
+    confirmedReferrals: 0,
+    currentEpoch: 0,
+    blocksToNextHalving: 1000000,
+    halvingPeriod: 1000000,
+    currentGenesisReward: 50,
+    nextGenesisReward: 25,
+    totalBlocksMined: 0,
+  );
+}
+
+/// Streams the dashboard snapshot via `get_mining_dashboard` RPC.
+/// One round-trip = network boost + epoch + halving progress + rate.
+/// Fail-soft: empty dashboard on RLS / network / RPC-missing blips.
+final miningDashboardProvider =
+    FutureProvider.autoDispose<MiningDashboard>((ref) async {
+  final supabase = ref.watch(supabaseClientProvider);
+  final userId = supabase.auth.currentUser?.id;
+  if (userId == null) return MiningDashboard.empty;
+
+  try {
+    final raw = await supabase.rpc<dynamic>(
+      'get_mining_dashboard',
+      params: {'p_user_id': userId},
+    );
+    if (raw is! Map) return MiningDashboard.empty;
+    final j = Map<String, dynamic>.from(raw);
+
+    return MiningDashboard(
+      networkBoost: (j['network_boost'] as num?)?.toDouble() ?? 1.0,
+      confirmedReferrals: (j['confirmed_referrals'] as num?)?.toInt() ?? 0,
+      currentEpoch: (j['current_epoch'] as num?)?.toInt() ?? 0,
+      blocksToNextHalving:
+          (j['blocks_to_next_halving'] as num?)?.toInt() ?? 1000000,
+      halvingPeriod: (j['halving_period'] as num?)?.toInt() ?? 1000000,
+      currentGenesisReward:
+          (j['current_genesis_reward'] as num?)?.toInt() ?? 50,
+      nextGenesisReward: (j['next_genesis_reward'] as num?)?.toInt() ?? 25,
+      totalBlocksMined: (j['total_blocks_mined'] as num?)?.toInt() ?? 0,
+    );
+  } on PostgrestException {
+    return MiningDashboard.empty;
+  } on Object {
+    // RPC not yet deployed in some environments — defensive.
+    return MiningDashboard.empty;
+  }
+});
+
 /// Streams the most recent N blocks for the signed-in user. Default 30
 /// = roughly a day of mining for an active user. The ledger view widget
 /// uses this to render the cascading list.

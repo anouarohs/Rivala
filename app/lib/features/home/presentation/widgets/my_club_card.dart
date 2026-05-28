@@ -70,11 +70,13 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
     final profileAsync = ref.watch(currentProfileStreamProvider);
     final powerAsync = ref.watch(powerStateProvider);
     final statsAsync = ref.watch(myMiningStatsProvider);
+    final dashboardAsync = ref.watch(miningDashboardProvider);
 
     final profile = profileAsync.valueOrNull;
     final username = (profile?['username'] as String?) ?? 'CLUB';
     final division = (profile?['division'] as String?) ?? 'rookie';
     final divLabel = _divisionLabel(division);
+    final dashboard = dashboardAsync.valueOrNull ?? MiningDashboard.empty;
 
     return GestureDetector(
       onTap: () => context.push('/profile/match-log'),
@@ -90,7 +92,10 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
               divisionLabel: divLabel,
               division: division,
               streakDays: powerAsync.valueOrNull?.streakDays ?? 0,
+              networkBoost: dashboard,
             ),
+            const SizedBox(height: 12),
+            _MiningEpochRow(dashboard: dashboard),
             const SizedBox(height: 14),
             _StadePlaceholder(
               statsAsync: statsAsync,
@@ -168,11 +173,13 @@ class _ClubHeader extends StatelessWidget {
     required this.divisionLabel,
     required this.division,
     required this.streakDays,
+    required this.networkBoost,
   });
   final String username;
   final String divisionLabel;
   final String division;
   final int streakDays;
+  final MiningDashboard networkBoost;
 
   /// Maps the wire division string to its mascot asset. The assets are
   /// already shipped in app/assets/divisions/ from v18.0 — we just wire
@@ -270,6 +277,46 @@ class _ClubHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (networkBoost.hasNetworkBoost) ...[
+          Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(7),
+              border: Border.all(
+                color: AppColors.accent.withValues(alpha: 0.4),
+                width: 0.5,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  'assets/badges/glyphs/rocket.svg',
+                  width: 11,
+                  height: 11,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.accent,
+                    BlendMode.srcIn,
+                  ),
+                  placeholderBuilder: (_) => const SizedBox(width: 11),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '+${networkBoost.boostPercent}%',
+                  style: BrandTypography.mono(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.accent,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
         if (streakDays > 0) ...[
           Container(
             padding:
@@ -328,6 +375,140 @@ class _ClubHeader extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// v18.2.10 P0.3 — Halving row: epoch chip + sessions-to-halving copy +
+/// teal progress bar + current/next rate. Pure read-only consumer of
+/// [miningDashboardProvider]. Hidden when dashboard is at zero-state
+/// (no blocks mined yet anywhere) to avoid noise for brand-new users.
+class _MiningEpochRow extends StatelessWidget {
+  const _MiningEpochRow({required this.dashboard});
+  final MiningDashboard dashboard;
+
+  @override
+  Widget build(BuildContext context) {
+    // Hide pre-genesis (zero blocks mined globally).
+    if (dashboard.totalBlocksMined <= 0) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface2.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: AppColors.border.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              // Epoch chip
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Text(
+                  'home.club.epoch_chip'.tr(
+                    namedArgs: {'epoch': '${dashboard.currentEpoch}'},
+                  ),
+                  style: BrandTypography.mono(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.primary,
+                    letterSpacing: 0.9,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'home.club.epoch_to_halving'.tr(
+                    namedArgs: {
+                      'count': _formatLargeNumber(
+                        dashboard.blocksToNextHalving,
+                      ),
+                    },
+                  ),
+                  style: BrandTypography.mono(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.mutedForeground,
+                    letterSpacing: 0.4,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // Progress bar
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: dashboard.halvingProgress),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
+              builder: (context, t, _) {
+                return LinearProgressIndicator(
+                  value: t,
+                  minHeight: 4,
+                  backgroundColor: AppColors.surface3,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.primary,
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 6),
+          // Rate copy
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'home.club.rate_current'.tr(
+                    namedArgs: {
+                      'rate': '${dashboard.currentGenesisReward}',
+                    },
+                  ),
+                  style: BrandTypography.mono(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.foreground,
+                  ),
+                ),
+              ),
+              Text(
+                'home.club.rate_after'.tr(
+                  namedArgs: {'rate': '${dashboard.nextGenesisReward}'},
+                ),
+                style: BrandTypography.mono(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.mutedForeground.withValues(alpha: 0.85),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Compact number formatting: 1023456 → "1M", 84523 → "85k".
+  static String _formatLargeNumber(int n) {
+    if (n < 1000) return '$n';
+    if (n < 1000000) return '${(n / 1000).toStringAsFixed(0)}k';
+    return '${(n / 1000000).toStringAsFixed(1)}M';
   }
 }
 

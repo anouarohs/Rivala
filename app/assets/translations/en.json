@@ -253,7 +253,13 @@
         "captain": "DIV. 2 · CAPTAIN",
         "legend": "DIV. 1 · LEGEND",
         "icon": "ICON · HALL OF FAME"
-      }
+      },
+      "epoch_chip": "EPOCH {epoch}",
+      "epoch_to_halving": "{count} sessions until halving",
+      "rate_current": "RATE: {rate} / session",
+      "rate_after": "After halving: {rate}",
+      "boost_badge": "NETWORK BOOST +{pct}%",
+      "boost_from_referrals": "{count} active recruits"
     }
   },
   "auth": {

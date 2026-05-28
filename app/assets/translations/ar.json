@@ -482,7 +482,13 @@
         "captain": "د.2 · قائد",
         "legend": "د.1 · أسطورة",
         "icon": "أيقونة · قاعة المشاهير"
-      }
+      },
+      "epoch_chip": "حقبة {epoch}",
+      "epoch_to_halving": "{count} جلسة قبل التنصيف",
+      "rate_current": "المعدل: {rate} / جلسة",
+      "rate_after": "بعد التنصيف: {rate}",
+      "boost_badge": "تعزيز الشبكة +{pct}٪",
+      "boost_from_referrals": "{count} تجنيدات نشطة"
     }
   },
   "auth": {

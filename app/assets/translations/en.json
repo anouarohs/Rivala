@@ -308,6 +308,7 @@
       "checking": "Checking availability...",
       "available": "Username available",
       "error_taken": "That username is already taken.",
+      "error_taken_race": "Someone just grabbed this name. Here's a free variant — tap to edit.",
       "error_min": "Use at least {min} characters.",
       "error_max": "Use {max} characters or fewer.",
       "error_format": "Use letters, numbers, and underscores only.",

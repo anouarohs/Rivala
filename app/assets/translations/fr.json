@@ -308,6 +308,7 @@
       "checking": "Vérification de disponibilité...",
       "available": "Nom d'utilisateur disponible",
       "error_taken": "Ce nom d'utilisateur est déjà pris.",
+      "error_taken_race": "Quelqu'un vient juste de prendre ce nom. Voici une variante libre — tape pour modifier.",
       "error_min": "Utilise au moins {min} caractères.",
       "error_max": "Utilise {max} caractères maximum.",
       "error_format": "Utilise uniquement des lettres, chiffres et underscores.",

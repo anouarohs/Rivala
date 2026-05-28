@@ -14,6 +14,7 @@ import 'package:rivala/features/auth/data/auth_repository.dart';
 import 'package:rivala/features/onboarding/presentation/providers/onboarding_state.dart';
 import 'package:rivala/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 final _usernameCheckProvider =
@@ -182,11 +183,63 @@ class _OnboardingUsernameScreenState
       unawaited(HapticFeedback.mediumImpact());
       context.go('/');
     } on Object catch (error) {
+      // v18.2.11 TROU#1 — friendly error handling for the race-condition
+      // case where the username was free during debounced check but got
+      // taken between check and submit (rare but real). Plus suggest an
+      // alternative with 3-digit suffix so the user keeps momentum
+      // instead of cold-restarting their identity choice.
+      final detected = _detectSubmitError(error);
+      if (!mounted) return;
       setState(() {
-        _submitError = error.toString();
+        _submitError = detected.$1;
         _isSubmitting = false;
+        if (detected.$2 != null) {
+          // Auto-suggest: pre-fill with the variant. User can tap submit
+          // again or tweak. Cursor at end for fluent editing.
+          _usernameController
+            ..text = detected.$2!
+            ..selection = TextSelection.collapsed(offset: detected.$2!.length);
+          // Re-trigger the availability check on the suggestion so the
+          // submit button enables once it's confirmed free.
+          _onUsernameChanged();
+        }
       });
     }
+  }
+
+  /// Returns (friendly_message, suggested_username_or_null) from the raw
+  /// exception. Detects PostgrestException code 23505 (unique violation)
+  /// + Supabase AuthException + falls back to a generic message instead
+  /// of the raw error.toString().
+  (String, String?) _detectSubmitError(Object error) {
+    final raw = _usernameController.text.trim().toLowerCase();
+    if (error is PostgrestException) {
+      // 23505 unique_violation OR explicit "duplicate" / "already exists"
+      if (error.code == '23505' ||
+          error.message.toLowerCase().contains('duplicate') ||
+          error.message.toLowerCase().contains('already exists')) {
+        return (
+          'onboarding.username.error_taken_race'.tr(),
+          _suggestAlternative(raw),
+        );
+      }
+      return ('common.error_generic'.tr(), null);
+    }
+    if (error is AuthException) {
+      return (error.message, null);
+    }
+    // Fallback — never leak raw error.toString() to the user.
+    return ('common.error_generic'.tr(), null);
+  }
+
+  /// 3-digit suffix suggestion. Deterministic-ish (uses millisecond
+  /// time hash) so multiple retries give different alternatives.
+  String _suggestAlternative(String base) {
+    final suffix = (DateTime.now().millisecondsSinceEpoch % 1000)
+        .toString()
+        .padLeft(3, '0');
+    final trimmed = base.length > 12 ? base.substring(0, 12) : base;
+    return '${trimmed}_$suffix';
   }
 
   @override

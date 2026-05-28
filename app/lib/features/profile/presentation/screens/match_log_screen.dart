@@ -7,8 +7,8 @@ import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
-import 'package:rivala/shared/widgets/count_up.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
+import 'package:rivala/shared/widgets/statmuse_stat_card.dart';
 
 /// v18.2.0 — Match Log screen (renamed from "Mining Ledger" for foot-social
 /// wording).
@@ -159,37 +159,36 @@ class _StatsRow extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        // v18.2.11 P1.8 — StatMuseStatCard premium 3-tile data-first
+        // row replaces the legacy _StatTile inline mini text. Gives the
+        // header a real "stat poster" feel à la sport-data sites.
         Row(
           children: [
             Expanded(
-              child: _StatTile(
-                label: 'profile.match_log.stat_tribunes'.tr(),
+              child: StatMuseStatCard(
                 value: stats.totalBlocksMined,
-                accent: AppColors.primary,
+                label: 'profile.match_log.stat_tribunes'.tr(),
+                accentColor: AppColors.primary,
+                bigSize: 28,
+                compact: true,
               ),
             ),
-            Container(
-              width: 1,
-              height: 44,
-              color: AppColors.border.withValues(alpha: 0.4),
-            ),
+            const SizedBox(width: 8),
             Expanded(
-              child: _StatTile(
-                label: 'profile.match_log.stat_today'.tr(),
+              child: StatMuseStatCard(
                 value: stats.blocksLast24h,
-                accent: AppColors.warning,
+                label: 'profile.match_log.stat_today'.tr(),
+                accentColor: AppColors.warning,
+                bigSize: 28,
               ),
             ),
-            Container(
-              width: 1,
-              height: 44,
-              color: AppColors.border.withValues(alpha: 0.4),
-            ),
+            const SizedBox(width: 8),
             Expanded(
-              child: _StatTile(
-                label: 'profile.match_log.stat_coins_lifetime'.tr(),
+              child: StatMuseStatCard(
                 value: stats.totalCoinsMined,
-                accent: AppColors.profit,
+                label: 'profile.match_log.stat_coins_lifetime'.tr(),
+                accentColor: AppColors.profit,
+                bigSize: 28,
                 compact: true,
               ),
             ),
@@ -200,51 +199,8 @@ class _StatsRow extends StatelessWidget {
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.label,
-    required this.value,
-    required this.accent,
-    this.compact = false,
-  });
-
-  final String label;
-  final int value;
-  final Color accent;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          label,
-          style: BrandTypography.mono(
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
-            color: AppColors.mutedForeground,
-            letterSpacing: 0.9,
-          ),
-        ),
-        const SizedBox(height: 4),
-        CountUp(
-          value: value,
-          formatter: (v) {
-            if (!compact || v < 1000) return '$v';
-            if (v < 1000000) return '${(v / 1000).toStringAsFixed(1)}k';
-            return '${(v / 1000000).toStringAsFixed(1)}M';
-          },
-          style: BrandTypography.display(
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
-            color: accent,
-          ),
-        ),
-      ],
-    );
-  }
-}
+// v18.2.11 P1.8 — _StatTile removed (replaced inline above by 3
+// StatMuseStatCard instances). Premium data-first layout takes over.
 
 class _BlockRow extends StatelessWidget {
   const _BlockRow({required this.block, required this.index});

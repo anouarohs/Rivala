@@ -13,6 +13,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/club_crest_premium.dart';
 import 'package:rivala/shared/widgets/count_up.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -985,7 +986,17 @@ class _RosterPreview extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         for (var i = 0; i < _crests.length; i++)
-          _CrestChip(asset: _crests[i], index: i),
+          // v18.2.11 P1.8 — Premium frame replacement. ClubCrestPremium
+          // adds the chrome ring + halo around the existing generic SVG
+          // (cf. docs/RIVALA_S88_ASSET_STRATEGY_PREMIUM.md §1).
+          Transform.translate(
+            offset: Offset(-6.0 * i, 0),
+            child: ClubCrestPremium(
+              asset: _crests[i],
+              size: ClubCrestSize.xs,
+              enableHalo: false,
+            ),
+          ),
         // Spacer for the cumulative -6 offsets so the "+N" text doesn't
         // collide with the last crest.
         const SizedBox(width: 8),
@@ -1005,38 +1016,10 @@ class _RosterPreview extends StatelessWidget {
   }
 }
 
-class _CrestChip extends StatelessWidget {
-  const _CrestChip({required this.asset, required this.index});
-  final String asset;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.translate(
-      offset: Offset(-6.0 * index, 0),
-      child: Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppColors.surface2,
-          border: Border.all(
-            color: AppColors.background,
-          ),
-        ),
-        child: ClipOval(
-          child: Padding(
-            padding: const EdgeInsets.all(3),
-            child: SvgPicture.asset(
-              asset,
-              placeholderBuilder: (_) => const SizedBox.shrink(),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+// v18.2.11 P1.8 — _CrestChip removed (replaced inline above by
+// ClubCrestPremium wrapped in Transform.translate). Rollback path =
+// git revert of this commit, which restores the previous _CrestChip
+// class verbatim.
 
 class _MiniStat extends StatelessWidget {
   const _MiniStat({

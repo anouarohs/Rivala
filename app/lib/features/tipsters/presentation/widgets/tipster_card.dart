@@ -286,6 +286,10 @@ class _WldRow extends StatelessWidget {
   }
 }
 
+/// v18.2.11 P1.10 — Premium avatar frame (same visual language as
+/// ClubCrestPremium chrome ring). Elite tipsters get a gold gradient
+/// ring + halo; non-elite get a subtle silver gradient. Fallback
+/// initial uses Anton display for a more premium typography touch.
 class _Avatar extends StatelessWidget {
   const _Avatar({
     required this.tipster,
@@ -297,39 +301,60 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const size = 52.0;
+    const ringWidth = 2.5;
+
     return Container(
-      width: 52,
-      height: 52,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: isElite
-              ? AppColors.divElite
-              : Colors.white.withValues(alpha: 0.12),
-          width: isElite ? 2 : 1.5,
+        // Chrome ring gradient — gold for elite, silver for default.
+        // Matches ClubCrestPremium aesthetic from the asset strategy.
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isElite
+              ? const [
+                  AppColors.goldMid,
+                  AppColors.goldHi,
+                  AppColors.goldDeep,
+                  AppColors.goldMid,
+                ]
+              : [
+                  Colors.white.withValues(alpha: 0.22),
+                  Colors.white.withValues(alpha: 0.10),
+                  Colors.white.withValues(alpha: 0.18),
+                ],
+          stops: isElite ? const [0.0, 0.35, 0.65, 1.0] : null,
         ),
         boxShadow: isElite
             ? [
                 BoxShadow(
-                  color: AppColors.divElite.withValues(alpha: 0.25),
-                  blurRadius: 12,
+                  color: AppColors.divElite.withValues(alpha: 0.30),
+                  blurRadius: 14,
+                  spreadRadius: -2,
                 ),
               ]
             : null,
       ),
-      child: ClipOval(
-        child: tipster.avatarUrl != null
-            ? CachedNetworkImage(
-                imageUrl: tipster.avatarUrl!,
-                fit: BoxFit.cover,
-                memCacheWidth: 156, // 52 * 3 DPR cap
-                memCacheHeight: 156,
-                fadeInDuration: const Duration(milliseconds: 220),
-                errorWidget: (_, __, ___) =>
-                    _FallbackAvatar(name: tipster.displayName),
-                placeholder: (_, __) => Container(color: AppColors.surface3),
-              )
-            : _FallbackAvatar(name: tipster.displayName),
+      child: Padding(
+        padding: const EdgeInsets.all(ringWidth),
+        child: ClipOval(
+          child: tipster.avatarUrl != null
+              ? CachedNetworkImage(
+                  imageUrl: tipster.avatarUrl!,
+                  fit: BoxFit.cover,
+                  memCacheWidth: 156, // 52 * 3 DPR cap
+                  memCacheHeight: 156,
+                  fadeInDuration: const Duration(milliseconds: 220),
+                  errorWidget: (_, __, ___) =>
+                      _FallbackAvatar(name: tipster.displayName),
+                  placeholder: (_, __) =>
+                      Container(color: AppColors.surface3),
+                )
+              : _FallbackAvatar(name: tipster.displayName),
+        ),
       ),
     );
   }
@@ -342,15 +367,27 @@ class _FallbackAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.surface3,
+    // v18.2.11 P1.10 — Premium fallback with subtle radial gradient
+    // (matches the depth language elsewhere) + Anton initial in display
+    // weight 900 for a "club emblem" feel.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: const Alignment(-0.3, -0.3),
+          radius: 1.1,
+          colors: [
+            AppColors.surface2,
+            AppColors.surface3.withValues(alpha: 0.85),
+          ],
+        ),
+      ),
       child: Center(
         child: Text(
           name.isEmpty ? 'R' : name[0].toUpperCase(),
           style: BrandTypography.display(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppColors.foreground,
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+            color: AppColors.foreground.withValues(alpha: 0.92),
           ),
         ),
       ),

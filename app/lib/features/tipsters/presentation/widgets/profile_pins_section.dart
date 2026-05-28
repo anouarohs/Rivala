@@ -140,33 +140,37 @@ class _PinSlot extends ConsumerWidget {
       child: InkWell(
         onTap: isOwner ? () => _openEditor(context, ref, p) : null,
         borderRadius: BorderRadius.circular(14),
+        // v18.2.11 P1.13 — Premium pin row container with accent-tinted
+        // gradient backdrop + outer shadow. Matches the chrome framing
+        // language from ClubCrestPremium + TipsterCard + MatchCard.
         child: Container(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
           decoration: BoxDecoration(
-            color: AppColors.surface3.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: accent.withValues(alpha: 0.4)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.surface3.withValues(alpha: 0.72),
+                AppColors.surface2.withValues(alpha: 0.55),
+              ],
+            ),
+            border: Border.all(color: accent.withValues(alpha: 0.45)),
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: 0.12),
+                blurRadius: 12,
+                spreadRadius: -3,
+              ),
+            ],
           ),
           child: Row(
             children: [
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: accent.withValues(alpha: 0.5)),
-                ),
-                child: Text(
-                  '$slotIndex',
-                  style: BrandTypography.mono(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    color: accent,
-                  ),
-                ),
-              ),
+              // v18.2.11 P1.13 — Premium slot number badge with accent
+              // chrome ring + radial gradient inner backdrop. Per-content-
+              // type accent (primary for pick, accent for stat, divElite
+              // for quote) preserved.
+              _PremiumSlotBadge(slotIndex: slotIndex, accent: accent),
               const SizedBox(width: 12),
               Expanded(child: _slotPreview(p)),
               if (isOwner) ...[
@@ -553,6 +557,77 @@ class _OwnerActions extends ConsumerWidget {
           },
         );
       },
+    );
+  }
+}
+
+/// v18.2.11 P1.13 — Premium slot number badge with accent-tinted chrome
+/// ring + radial gradient inner backdrop. Replaces the legacy flat
+/// accent-colored container. Matches the chrome framing language from
+/// ClubCrestPremium + TipsterCard + MatchCard + Onboarding club picker.
+class _PremiumSlotBadge extends StatelessWidget {
+  const _PremiumSlotBadge({required this.slotIndex, required this.accent});
+
+  final int slotIndex;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    const size = 32.0;
+    const ringWidth = 1.5;
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(9),
+        // Accent-tinted chrome ring (gradient between accent variations
+        // for richer surface depth than flat color).
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.72),
+            accent.withValues(alpha: 0.40),
+            accent.withValues(alpha: 0.58),
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.28),
+            blurRadius: 10,
+            spreadRadius: -2,
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(ringWidth),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(7.5),
+            // Radial gradient inner backdrop for depth.
+            gradient: RadialGradient(
+              center: const Alignment(-0.3, -0.3),
+              radius: 1.1,
+              colors: [
+                accent.withValues(alpha: 0.20),
+                accent.withValues(alpha: 0.08),
+              ],
+            ),
+          ),
+          child: Center(
+            child: Text(
+              '$slotIndex',
+              style: BrandTypography.mono(
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                color: accent,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

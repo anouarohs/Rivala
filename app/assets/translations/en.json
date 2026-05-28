@@ -298,7 +298,11 @@
       "search_hint": "Search clubs or national teams",
       "national_team": "MY NATIONAL TEAM",
       "empty_title": "No clubs found",
-      "empty_subtitle": "Try another search or continue and choose later from your profile."
+      "empty_subtitle": "Try another search or continue and choose later from your profile.",
+      "skip_modal_title": "Skip the club pick?",
+      "skip_modal_body": "You can select your club later from your profile. Your MyClub roster will use default crests in the meantime.",
+      "skip_modal_choose_now": "PICK MY CLUB",
+      "skip_modal_later": "Later, thanks"
     },
     "username": {
       "title": "Create your identity",

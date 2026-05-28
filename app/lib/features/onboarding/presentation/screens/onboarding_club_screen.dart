@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -47,13 +49,7 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
         children: [
           Expanded(
             child: TextButton(
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                ref.read(onboardingStateProvider.notifier).update(
-                      (state) => state.copyWith(favoriteClubExternalId: ''),
-                    );
-                context.push('/onboarding/username');
-              },
+              onPressed: () => _confirmSkip(context, ref),
               child: Text(
                 'common.skip'.tr(),
                 style: const TextStyle(
@@ -213,6 +209,103 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
         ],
       ),
     );
+  }
+
+  /// v18.2.11 TROU#2 — Skip with confirmation modal.
+  /// Pre-fix: tap skip → silently lose favorite_club_id → MyClubCard
+  /// roster stays generic forever for that user. The user often doesn't
+  /// realize the impact at onboarding time.
+  /// Fix: confirmation modal explains they can pick later from profile
+  /// (deep link suggestion) and offers a "Pick later" vs "Choose now"
+  /// branching, with the existing skip path preserved if they confirm.
+  Future<void> _confirmSkip(BuildContext context, WidgetRef ref) async {
+    HapticFeedback.selectionClick();
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: AppColors.surface2,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          16,
+          24,
+          MediaQuery.of(ctx).viewInsets.bottom + 24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.mutedForeground.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Icon(
+              Icons.shield_outlined,
+              size: 44,
+              color: AppColors.primary,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'onboarding.club.skip_modal_title'.tr(),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.foreground,
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.4,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'onboarding.club.skip_modal_body'.tr(),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.mutedForeground,
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: OnboardingPrimaryButton(
+                label: 'onboarding.club.skip_modal_choose_now'.tr(),
+                onPressed: () => Navigator.of(ctx).pop(false),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(
+                'onboarding.club.skip_modal_later'.tr(),
+                style: const TextStyle(
+                  color: AppColors.mutedForeground,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed == true) {
+      // User picked "later" — commit the skip and move on.
+      ref.read(onboardingStateProvider.notifier).update(
+            (state) => state.copyWith(favoriteClubExternalId: ''),
+          );
+      if (context.mounted) {
+        unawaited(context.push('/onboarding/username'));
+      }
+    }
+    // confirmed == false → stay on club picker (no nav, modal dismissed)
   }
 }
 

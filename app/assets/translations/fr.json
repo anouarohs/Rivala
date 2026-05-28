@@ -298,7 +298,11 @@
       "search_hint": "Rechercher un club ou une sélection",
       "national_team": "MA SÉLECTION",
       "empty_title": "Aucun club trouvé",
-      "empty_subtitle": "Essaie une autre recherche ou continue et choisis plus tard depuis ton profil."
+      "empty_subtitle": "Essaie une autre recherche ou continue et choisis plus tard depuis ton profil.",
+      "skip_modal_title": "Pas envie de choisir maintenant ?",
+      "skip_modal_body": "Tu pourras sélectionner ton club plus tard depuis ton profil. Ton roster MyClub utilisera des crests par défaut en attendant.",
+      "skip_modal_choose_now": "CHOISIR MON CLUB",
+      "skip_modal_later": "Plus tard, merci"
     },
     "username": {
       "title": "Crée ton identité",

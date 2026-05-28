@@ -456,6 +456,10 @@ class _ClubTile extends StatelessWidget {
   }
 }
 
+/// v18.2.11 P1.12 — Premium chrome ring frame (matches the visual
+/// language of ClubCrestPremium + TipsterCard + MatchCard). Onboarding
+/// club picker uses silver chrome by default to elevate the first
+/// impression without distracting from the picker UX itself.
 class _ClubBadge extends StatelessWidget {
   const _ClubBadge({
     required this.logoUrl,
@@ -469,25 +473,61 @@ class _ClubBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ringWidth = size * 0.04;
+
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.surface3,
         borderRadius: BorderRadius.circular(size / 3),
+        // Silver chrome ring gradient — matches the non-elite tier used
+        // across TipsterCard avatars + MatchCard team logos.
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.22),
+            Colors.white.withValues(alpha: 0.10),
+            Colors.white.withValues(alpha: 0.18),
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.20),
+            blurRadius: size * 0.18,
+            offset: Offset(0, size * 0.04),
+          ),
+        ],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: logoUrl != null && logoUrl!.trim().isNotEmpty
-          ? CachedNetworkImage(
-              imageUrl: logoUrl!,
-              fit: BoxFit.cover,
-              memCacheWidth: (size * 2).round(),
-              maxWidthDiskCache: (size * 4).round(),
-              fadeInDuration: const Duration(milliseconds: 180),
-              errorWidget: (_, __, ___) => _ClubLabel(label: label),
-              placeholder: (_, __) => const SizedBox.expand(),
-            )
-          : _ClubLabel(label: label),
+      child: Padding(
+        padding: EdgeInsets.all(ringWidth),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(size / 3 - ringWidth),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(-0.3, -0.3),
+                radius: 1.2,
+                colors: [
+                  AppColors.surface2,
+                  AppColors.surface3,
+                ],
+              ),
+            ),
+            child: logoUrl != null && logoUrl!.trim().isNotEmpty
+                ? CachedNetworkImage(
+                    imageUrl: logoUrl!,
+                    fit: BoxFit.cover,
+                    memCacheWidth: (size * 2).round(),
+                    maxWidthDiskCache: (size * 4).round(),
+                    fadeInDuration: const Duration(milliseconds: 180),
+                    errorWidget: (_, __, ___) => _ClubLabel(label: label),
+                    placeholder: (_, __) => const SizedBox.expand(),
+                  )
+                : _ClubLabel(label: label),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -499,13 +539,16 @@ class _ClubLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // v18.2.11 P1.12 — Anton display for "club emblem" weight feel
+    // (consistent with TipsterCard _FallbackAvatar typography).
     return Center(
       child: Text(
         label,
-        style: BrandTypography.mono(
-          color: AppColors.foreground,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
+        style: BrandTypography.display(
+          color: AppColors.foreground.withValues(alpha: 0.92),
+          fontWeight: FontWeight.w900,
+          fontSize: 14,
+          letterSpacing: 0.5,
         ),
       ),
     );

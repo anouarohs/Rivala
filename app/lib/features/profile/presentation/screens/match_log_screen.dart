@@ -53,7 +53,7 @@ class MatchLogScreen extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
                   child: Text(
-                    'MATCH LOG',
+                    'profile.match_log.title'.tr(),
                     style: BrandTypography.mono(
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
@@ -150,7 +150,7 @@ class _StatsRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'TON CLUB · SAISON EN COURS',
+          'profile.match_log.season_header'.tr(),
           style: BrandTypography.mono(
             fontSize: 10,
             fontWeight: FontWeight.w900,
@@ -163,7 +163,7 @@ class _StatsRow extends StatelessWidget {
           children: [
             Expanded(
               child: _StatTile(
-                label: 'TRIBUNES',
+                label: 'profile.match_log.stat_tribunes'.tr(),
                 value: stats.totalBlocksMined,
                 accent: AppColors.primary,
               ),
@@ -175,7 +175,7 @@ class _StatsRow extends StatelessWidget {
             ),
             Expanded(
               child: _StatTile(
-                label: "AUJOURD'HUI",
+                label: 'profile.match_log.stat_today'.tr(),
                 value: stats.blocksLast24h,
                 accent: AppColors.warning,
               ),
@@ -187,7 +187,7 @@ class _StatsRow extends StatelessWidget {
             ),
             Expanded(
               child: _StatTile(
-                label: 'COINS LIFETIME',
+                label: 'profile.match_log.stat_coins_lifetime'.tr(),
                 value: stats.totalCoinsMined,
                 accent: AppColors.profit,
                 compact: true,
@@ -373,27 +373,33 @@ class _BlockRow extends StatelessWidget {
     final yest = now.subtract(const Duration(days: 1));
     final isYest =
         dt.year == yest.year && dt.month == yest.month && dt.day == yest.day;
-    if (isYest) return 'hier $hh:$mm';
+    if (isYest) {
+      return 'profile.match_log.time_yesterday'
+          .tr(namedArgs: {'time': '$hh:$mm'});
+    }
     final dd = dt.day.toString().padLeft(2, '0');
     final mo = dt.month.toString().padLeft(2, '0');
     return '$dd/$mo $hh:$mm';
   }
 
-  static String _actionToFrench(String code) => switch (code) {
-        'power_claim' => 'ENTRAÎNEMENT',
-        'wheel_spin' || 'wheel_spin_paid' => 'TIRAGE PRÉ-MATCH',
-        'scratch_reveal' => 'LOOT DE PRÉ-SAISON',
-        'shootout_goal' => 'BUT MARQUÉ',
-        'pick_win' => 'VICTOIRE EN COMPÉTITION',
-        'quiz_completed' => 'QUIZ HEBDO',
-        'daily_login' => 'PRÉSENCE AU CLUB',
-        'welcome_bonus' => 'BIENVENUE AU CLUB',
-        'first_win_bonus' => 'PREMIÈRE VICTOIRE',
-        'referral_referrer' || 'referral_referred' => 'RECRUE → ACADÉMIE',
-        'ad_watched' => 'TRAINING INTENSIF',
-        'bp_tier_claim' => 'PALIER BATTLE PASS',
-        _ => 'PERFORMANCE',
-      };
+  static String _actionToFrench(String code) {
+    final key = switch (code) {
+      'power_claim' => 'power_claim',
+      'wheel_spin' || 'wheel_spin_paid' => 'wheel_spin',
+      'scratch_reveal' => 'scratch_reveal',
+      'shootout_goal' => 'shootout_goal',
+      'pick_win' => 'pick_win',
+      'quiz_completed' => 'quiz_completed',
+      'daily_login' => 'daily_login',
+      'welcome_bonus' => 'welcome_bonus',
+      'first_win_bonus' => 'first_win_bonus',
+      'referral_referrer' || 'referral_referred' => 'referral',
+      'ad_watched' => 'ad_watched',
+      'bp_tier_claim' => 'bp_tier_claim',
+      _ => 'unknown',
+    };
+    return 'profile.match_log.actions.$key'.tr();
+  }
 
   static IconData _icon(String code) => switch (code) {
         'power_claim' => Icons.bolt,
@@ -438,7 +444,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'TON CLUB EST VIDE',
+              'profile.match_log.empty_title'.tr(),
               style: BrandTypography.display(
                 fontWeight: FontWeight.w900,
                 color: AppColors.foreground,
@@ -446,11 +452,10 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Première performance débloque les tribunes. Lance un pick, '
-              'gratte une carte, fais tourner la roue.',
+            Text(
+              'profile.match_log.empty_body'.tr(),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppColors.mutedForeground,
                 fontSize: 13,
                 height: 1.4,

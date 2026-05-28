@@ -78,109 +78,112 @@ class TrophyCabinetScreen extends ConsumerWidget {
   }
 
   /// Single source of truth for unlock criteria. Tweaking thresholds
-  /// here only — no other file needs to know the rules.
+  /// here only — no other file needs to know the rules. Titles + hints
+  /// pull from `profile.trophies_screen.list.*` keys (FR/EN/AR parity).
   List<_Trophy> _trophiesFor({
     required MiningStats stats,
     required int streakDays,
-  }) =>
-      <_Trophy>[
-        const _Trophy(
-          asset: 'assets/badges/badge_signup_og_hero.png',
-          title: 'PIONNIER',
-          hint: 'Inscrit · débloqué automatiquement',
-          unlocked: true, // Everyone who reaches this screen is signed up
-        ),
-        _Trophy(
-          asset: 'assets/badges/badge_founding_supporter_hero.png',
-          title: 'SUPPORTER FONDATEUR',
-          hint: '1ère présence au club',
-          unlocked: stats.totalBlocksMined >= 1,
-        ),
-        _Trophy(
-          asset: 'assets/badges/badge_hot_streak_10_hero.png',
-          title: 'SÉRIE 10',
-          hint: '10 jours consécutifs',
-          unlocked: streakDays >= 10,
-          progress: streakDays.clamp(0, 10) / 10,
-        ),
-        _Trophy(
-          asset: 'assets/badges/badge_streak_365_hero.png',
-          title: 'SÉRIE 365',
-          hint: '1 an consécutif',
-          unlocked: streakDays >= 365,
-          progress: streakDays.clamp(0, 365) / 365,
-        ),
-        _Trophy(
-          asset: 'assets/badges/badge_recruiter_5_hero.png',
-          title: 'RECRUTEUR 5',
-          hint: '5 recrues confirmées',
-          unlocked: stats.totalBlocksMined >= 250,
-          progress: stats.totalBlocksMined.clamp(0, 250) / 250,
-        ),
-        _Trophy(
-          asset: 'assets/badges/badge_recruiter_25_hero.png',
-          title: 'RECRUTEUR 25',
-          hint: '25 recrues confirmées',
-          unlocked: stats.totalBlocksMined >= 1000,
-          progress: stats.totalBlocksMined.clamp(0, 1000) / 1000,
-        ),
-        _Trophy(
-          asset: 'assets/badges/badge_viral_share_10_hero.png',
-          title: 'PARTAGE x10',
-          hint: '10 partages confirmés',
-          unlocked: stats.totalBlocksMined >= 500,
-          progress: stats.totalBlocksMined.clamp(0, 500) / 500,
-        ),
-        const _Trophy(
-          asset: 'assets/badges/badge_exact_score_master_hero.png',
-          title: 'SCORE EXACT',
-          hint: 'Trouve un score exact',
-          unlocked: false,
-          hintWhenLocked: 'Pari "score exact" gagné — verrou skill',
-        ),
-        const _Trophy(
-          asset: 'assets/badges/badge_derby_night_hero.png',
-          title: 'DERBY NIGHT',
-          hint: 'Joue un grand derby',
-          unlocked: false,
-          hintWhenLocked: 'Pick gagné sur un classique européen',
-        ),
-        const _Trophy(
-          asset: 'assets/badges/badge_tipster_verified_hero.png',
-          title: 'TIPSTER VÉRIFIÉ',
-          hint: 'Active ton profil tipster',
-          unlocked: false,
-          hintWhenLocked: 'Active le mode tipster · 7j minimum',
-        ),
-        const _Trophy(
-          asset: 'assets/badges/badge_premium_holder_hero.png',
-          title: 'PREMIUM',
-          hint: 'Pass Premium actif',
-          unlocked: false,
-          hintWhenLocked: 'Souscris au Pass Premium',
-        ),
-        const _Trophy(
-          asset: 'assets/badges/badge_battle_pass_holder_hero.png',
-          title: 'BATTLE PASS',
-          hint: 'Battle Pass de la saison',
-          unlocked: false,
-          hintWhenLocked: 'Active le Battle Pass courant',
-        ),
-        const _Trophy(
-          asset: 'assets/badges/badge_wc2026_participant_hero.png',
-          title: 'WC2026',
-          hint: 'Participe à la Coupe du Monde',
-          unlocked: false,
-          hintWhenLocked: 'Pari pendant la WC2026',
-        ),
-        const _Trophy(
-          asset: 'assets/badges/badge_wc2026_pioneer_hero.png',
-          title: 'WC2026 PIONNIER',
-          hint: 'Top 1000 WC2026',
-          unlocked: false,
-          hintWhenLocked: 'Top 1000 du classement WC2026',
-        ),
-      ];
+  }) {
+    String t(String code) => 'profile.trophies_screen.list.$code'.tr();
+    return <_Trophy>[
+      _Trophy(
+        asset: 'assets/badges/badge_signup_og_hero.png',
+        title: t('pioneer_title'),
+        hint: t('pioneer_hint'),
+        unlocked: true,
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_founding_supporter_hero.png',
+        title: t('founding_supporter_title'),
+        hint: t('founding_supporter_hint'),
+        unlocked: stats.totalBlocksMined >= 1,
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_hot_streak_10_hero.png',
+        title: t('series_10_title'),
+        hint: t('series_10_hint'),
+        unlocked: streakDays >= 10,
+        progress: streakDays.clamp(0, 10) / 10,
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_streak_365_hero.png',
+        title: t('series_365_title'),
+        hint: t('series_365_hint'),
+        unlocked: streakDays >= 365,
+        progress: streakDays.clamp(0, 365) / 365,
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_recruiter_5_hero.png',
+        title: t('recruiter_5_title'),
+        hint: t('recruiter_5_hint'),
+        unlocked: stats.totalBlocksMined >= 250,
+        progress: stats.totalBlocksMined.clamp(0, 250) / 250,
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_recruiter_25_hero.png',
+        title: t('recruiter_25_title'),
+        hint: t('recruiter_25_hint'),
+        unlocked: stats.totalBlocksMined >= 1000,
+        progress: stats.totalBlocksMined.clamp(0, 1000) / 1000,
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_viral_share_10_hero.png',
+        title: t('viral_share_10_title'),
+        hint: t('viral_share_10_hint'),
+        unlocked: stats.totalBlocksMined >= 500,
+        progress: stats.totalBlocksMined.clamp(0, 500) / 500,
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_exact_score_master_hero.png',
+        title: t('exact_score_title'),
+        hint: t('exact_score_hint'),
+        unlocked: false,
+        hintWhenLocked: t('exact_score_hint_locked'),
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_derby_night_hero.png',
+        title: t('derby_night_title'),
+        hint: t('derby_night_hint'),
+        unlocked: false,
+        hintWhenLocked: t('derby_night_hint_locked'),
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_tipster_verified_hero.png',
+        title: t('tipster_verified_title'),
+        hint: t('tipster_verified_hint'),
+        unlocked: false,
+        hintWhenLocked: t('tipster_verified_hint_locked'),
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_premium_holder_hero.png',
+        title: t('premium_title'),
+        hint: t('premium_hint'),
+        unlocked: false,
+        hintWhenLocked: t('premium_hint_locked'),
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_battle_pass_holder_hero.png',
+        title: t('battle_pass_title'),
+        hint: t('battle_pass_hint'),
+        unlocked: false,
+        hintWhenLocked: t('battle_pass_hint_locked'),
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_wc2026_participant_hero.png',
+        title: t('wc2026_participant_title'),
+        hint: t('wc2026_participant_hint'),
+        unlocked: false,
+        hintWhenLocked: t('wc2026_participant_hint_locked'),
+      ),
+      _Trophy(
+        asset: 'assets/badges/badge_wc2026_pioneer_hero.png',
+        title: t('wc2026_pioneer_title'),
+        hint: t('wc2026_pioneer_hint'),
+        unlocked: false,
+        hintWhenLocked: t('wc2026_pioneer_hint_locked'),
+      ),
+    ];
+  }
 }
 
 class _Trophy {
@@ -217,7 +220,7 @@ class _Header extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'CABINET DE TROPHÉES',
+            'profile.trophies_screen.title'.tr(),
             style: BrandTypography.mono(
               fontSize: 10,
               fontWeight: FontWeight.w900,

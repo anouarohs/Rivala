@@ -151,14 +151,15 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
     }
   }
 
-  static String _divisionLabel(String division) => switch (division) {
-        'rookie' => 'DIV. 4 · ROOKIE',
-        'pro' => 'DIV. 3 · PRO',
-        'elite' => 'DIV. 2 · ELITE',
-        'legend' => 'DIV. 1 · LEGEND',
-        'icon' => 'ICON · HALL OF FAME',
-        _ => 'DIV. 4 · ROOKIE',
-      };
+  static String _divisionLabel(String division) {
+    final key = switch (division) {
+      'rookie' || 'starter' || 'ultra' || 'pro' || 'elite' || 'captain' ||
+      'legend' || 'icon' =>
+        division,
+      _ => 'rookie',
+    };
+    return 'home.club.divisions.$key'.tr();
+  }
 }
 
 class _ClubHeader extends StatelessWidget {
@@ -245,7 +246,9 @@ class _ClubHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'FC ${username.toUpperCase()}',
+                'home.club.fc_format'.tr(
+                  namedArgs: {'username': username.toUpperCase()},
+                ),
                 style: BrandTypography.display(
                   fontWeight: FontWeight.w900,
                   color: AppColors.foreground,
@@ -314,7 +317,7 @@ class _ClubHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(7),
           ),
           child: Text(
-            'LIVE',
+            'home.club.live_chip'.tr(),
             style: BrandTypography.mono(
               fontSize: 9,
               fontWeight: FontWeight.w900,
@@ -424,7 +427,7 @@ class _StadePlaceholder extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'TRIBUNES',
+                            'home.club.tribunes'.tr(),
                             style: BrandTypography.mono(
                               fontSize: 9,
                               fontWeight: FontWeight.w900,
@@ -467,7 +470,7 @@ class _StadePlaceholder extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'STADE PLEIN',
+                          'home.club.tribunes_full'.tr(),
                           style: BrandTypography.mono(
                             fontSize: 9,
                             fontWeight: FontWeight.w900,
@@ -551,7 +554,7 @@ class _NextTrainingRow extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'TRIPLE ENTRAÎNEMENT BOUCLÉ',
+                    'home.club.triple_complete'.tr(),
                     style: BrandTypography.mono(
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
@@ -561,7 +564,7 @@ class _NextTrainingRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'demain',
+                  'home.club.triple_complete_next'.tr(),
                   style: BrandTypography.mono(
                     fontSize: 10,
                     color: AppColors.mutedForeground,
@@ -605,7 +608,7 @@ class _NextTrainingRow extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'PROCHAIN ENTRAÎNEMENT',
+                      'home.club.next_training'.tr(),
                       style: BrandTypography.mono(
                         fontSize: 9,
                         fontWeight: FontWeight.w900,
@@ -626,7 +629,12 @@ class _NextTrainingRow extends StatelessWidget {
                 ),
               ),
               Text(
-                'Slot ${state.slotIndex + 1}/${state.slotsTotal}',
+                'home.club.slot_count'.tr(
+                  namedArgs: {
+                    'current': '${state.slotIndex + 1}',
+                    'total': '${state.slotsTotal}',
+                  },
+                ),
                 style: BrandTypography.mono(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -687,8 +695,10 @@ class _ClaimButton extends StatelessWidget {
               : const Icon(Icons.play_arrow_rounded, size: 18),
           label: Text(
             busy
-                ? 'CHARGEMENT…'
-                : 'TRAINING INTENSIF · +$reward',
+                ? 'home.club.training_cta_loading'.tr()
+                : 'home.club.training_cta'.tr(
+                    namedArgs: {'reward': '$reward'},
+                  ),
             style: BrandTypography.display(
               fontSize: 13,
               fontWeight: FontWeight.w900,
@@ -722,7 +732,7 @@ class _StatsRow extends StatelessWidget {
       children: [
         Expanded(
           child: _MiniStat(
-            label: '24H',
+            label: 'home.club.stat_24h'.tr(),
             value: stats.blocksLast24h,
             accent: AppColors.warning,
           ),
@@ -734,7 +744,7 @@ class _StatsRow extends StatelessWidget {
         ),
         Expanded(
           child: _MiniStat(
-            label: '7J',
+            label: 'home.club.stat_7d'.tr(),
             value: stats.blocksLast7d,
             accent: AppColors.accent,
           ),
@@ -746,7 +756,7 @@ class _StatsRow extends StatelessWidget {
         ),
         Expanded(
           child: _MiniStat(
-            label: 'COINS',
+            label: 'home.club.stat_coins'.tr(),
             value: stats.totalCoinsMined,
             accent: AppColors.profit,
             compact: true,
@@ -784,7 +794,7 @@ class _RosterPreview extends StatelessWidget {
     return Row(
       children: [
         Text(
-          'ROSTER',
+          'home.club.roster'.tr(),
           style: BrandTypography.mono(
             fontSize: 9,
             fontWeight: FontWeight.w900,
@@ -799,7 +809,9 @@ class _RosterPreview extends StatelessWidget {
         // collide with the last crest.
         const SizedBox(width: 8),
         Text(
-          '+$supportersHint',
+          'home.club.supporters'.tr(
+            namedArgs: {'count': '$supportersHint'},
+          ),
           style: BrandTypography.mono(
             fontSize: 11,
             fontWeight: FontWeight.w900,

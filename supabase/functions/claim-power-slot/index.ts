@@ -101,6 +101,67 @@ serve(async (req: Request) => {
     });
   }
 
+  // ── v18.2.10 P0.6 — Apply network boost (from migration 0124) ──────
+  // profiles.mining_network_boost is recomputed nightly by
+  // cron_refresh_mining_boost() and ranges 1.000..1.500 (capped at +50%).
+  // We post-process after the RPC succeeds because:
+  //   1. LAW-06: 0117 claim_power_slot RPC stays untouched
+  //   2. The extra credit gets its own coin_transactions row → auto-mined
+  //      by the 0123 trigger as a separate mining_blocks entry, so the
+  //      user can see the boost contribution in their Match Log
+  //   3. If the boost credit fails, the base claim still succeeded — no
+  //      rollback needed, partial success acceptable
+  try {
+    const baseReward = (data as { reward?: number })?.reward ?? 0;
+    const cycleRef = (data as { cycle_ref?: string })?.cycle_ref;
+
+    if (baseReward > 0) {
+      const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (serviceKey) {
+        const admin = createClient(supabaseUrl, serviceKey);
+
+        // Single round-trip: read boost from profiles.
+        const { data: profileData } = await admin
+          .from("profiles")
+          .select("mining_network_boost")
+          .eq("id", user.id)
+          .single();
+
+        const boost =
+          (profileData?.mining_network_boost as number | undefined) ?? 1.0;
+
+        if (boost > 1.0) {
+          const delta = Math.round(baseReward * (boost - 1.0));
+          if (delta > 0) {
+            const { data: newBalance } = await admin.rpc("credit_coins", {
+              p_user_id: user.id,
+              p_amount: delta,
+              p_reason: "mission_reward",
+              p_reference_id: null,
+            });
+
+            // Augment response so the client can render the boost.
+            const augmented = data as Record<string, unknown>;
+            augmented.network_boost_applied = boost;
+            augmented.network_boost_delta = delta;
+            augmented.reward = baseReward + delta;
+            if (typeof newBalance === "number") {
+              augmented.new_balance = newBalance;
+            }
+            // Mirror cycle_ref into a derived boost ref for analytics.
+            if (cycleRef) {
+              augmented.network_boost_ref = `${cycleRef}_boost`;
+            }
+          }
+        }
+      }
+    }
+  } catch (boostErr) {
+    // Boost is best-effort. Log via response header but never fail the
+    // base claim. The user gets their core POWER reward regardless.
+    console.error("[claim-power-slot] network boost failed:", boostErr);
+  }
+
   return new Response(JSON.stringify(data), {
     status: 200,
     headers: { "Content-Type": "application/json" },

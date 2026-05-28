@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
-import 'package:rivala/shared/widgets/count_up.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
+import 'package:rivala/shared/widgets/statmuse_stat_card.dart';
 
 /// v18.0.5 — Profile hero card.
 ///
@@ -113,33 +113,41 @@ class EliteMemberCardWidget extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 18),
+          // v18.2.11 P1.9 — StatMuseStatCard premium row replaces the
+          // legacy 3 _MiniStat + _Divider pattern. Data-first hierarchy
+          // (CountUp big number + label small caps + container border)
+          // makes the profile hero feel like a real sport-data poster.
           Row(
             children: [
               Expanded(
-                child: _MiniStat(
+                child: StatMuseStatCard(
+                  value: coins.toInt(),
                   label: 'profile.stats.coins'.tr(),
-                  value: _compactNumber(coins),
-                  accent: AppColors.warning,
-                  numericValue: coins.toInt(),
-                  numericFormatter: _compactNumber,
+                  accentColor: AppColors.warning,
+                  bigSize: 22,
+                  compact: true,
                 ),
               ),
-              _Divider(),
+              const SizedBox(width: 6),
               Expanded(
-                child: _MiniStat(
+                child: StatMuseStatCard(
+                  value: xp,
                   label: 'profile.stats.xp'.tr(),
-                  value: _compactNumber(xp),
-                  accent: AppColors.primary,
-                  numericValue: xp,
-                  numericFormatter: _compactNumber,
+                  accentColor: AppColors.primary,
+                  bigSize: 22,
+                  compact: true,
                 ),
               ),
-              _Divider(),
+              const SizedBox(width: 6),
               Expanded(
-                child: _MiniStat(
+                child: StatMuseStatCard(
+                  value: globalRank ?? 0,
                   label: 'profile.stats.rank'.tr(),
-                  value: globalRank == null ? '—' : '#$globalRank',
-                  accent: divisionColor,
+                  accentColor: divisionColor,
+                  bigSize: 22,
+                  // Null rank surfaces as 0 → fallback to em-dash.
+                  // Non-null: render with leading "#".
+                  formatter: (v) => v == 0 ? '—' : '#$v',
                 ),
               ),
             ],
@@ -149,28 +157,12 @@ class EliteMemberCardWidget extends ConsumerWidget {
     );
   }
 
-  String _compactNumber(num n) {
-    if (n >= 1000000) {
-      return '${(n / 1000000).toStringAsFixed(1)}M';
-    }
-    if (n >= 1000) {
-      return '${(n / 1000).toStringAsFixed(1)}K';
-    }
-    return n.toInt().toString();
-  }
+  // v18.2.11 P1.9 — _compactNumber helper removed: StatMuseStatCard
+  // provides its own compact k/M formatting via the compact:true flag.
 }
 
-class _Divider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 28,
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      color: Colors.white.withValues(alpha: 0.06),
-    );
-  }
-}
+// v18.2.11 P1.9 — _Divider removed: StatMuseStatCard renders its own
+// surface2 background + border, vertical dividers no longer needed.
 
 class _DivisionRibbon extends StatelessWidget {
   const _DivisionRibbon({required this.division, required this.color});
@@ -199,60 +191,5 @@ class _DivisionRibbon extends StatelessWidget {
   }
 }
 
-class _MiniStat extends StatelessWidget {
-  const _MiniStat({
-    required this.label,
-    required this.value,
-    required this.accent,
-    this.numericValue,
-    this.numericFormatter,
-  });
-
-  final String label;
-  final String value;
-  final Color accent;
-
-  /// When provided, the value renders via [CountUp] (animated count-up)
-  /// instead of a static [Text]. The string [value] is still used as the
-  /// initial frame fallback and as the rendering reference for layout
-  /// measuring during the first paint.
-  final int? numericValue;
-  final String Function(int)? numericFormatter;
-
-  @override
-  Widget build(BuildContext context) {
-    final displayStyle = BrandTypography.display(
-      color: AppColors.foreground,
-      fontSize: 22,
-      fontWeight: FontWeight.w900,
-      letterSpacing: -0.5,
-      height: 1.05,
-    );
-
-    final valueWidget = numericValue != null
-        ? CountUp(
-            value: numericValue!,
-            style: displayStyle,
-            formatter: numericFormatter,
-          )
-        : Text(value, style: displayStyle);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        valueWidget,
-        const SizedBox(height: 4),
-        Text(
-          label.toUpperCase(),
-          style: BrandTypography.mono(
-            color: accent.withValues(alpha: 0.8),
-            fontSize: 9,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.4,
-          ),
-        ),
-      ],
-    );
-  }
-}
+// v18.2.11 P1.9 — _MiniStat removed (replaced by 3 StatMuseStatCard
+// instances inline above). Rollback path = git revert this commit.

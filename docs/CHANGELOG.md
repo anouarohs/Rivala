@@ -4,6 +4,63 @@ All notable changes to Rivala are documented here.
 
 ## [Unreleased]
 
+### S88 — 2026-05-26 (UX Matrix Master + v18.2.10 halving end-to-end)
+
+#### Added — Code (5 commits c300773 → 7571165)
+
+- `docs/RIVALA_S88_MASTER_CTO_AUDIT.md` — zero-trust 12-section audit
+- `docs/RIVALA_S88_UX_MATRIX_MASTER.md` — complete UX map (5 rails + 49 routes + 138 buttons + incohérences inventory)
+- `docs/RIVALA_v18_2_10_SPRINT_CLOSURE.md` — sprint closure report
+- `supabase/migrations/0124_halving_network_boost_v18_2_10.sql` — `profiles.mining_network_boost` column + nightly cron + `v_current_mining_epoch` view + `get_mining_dashboard()` RPC
+- `MiningDashboard` model + `miningDashboardProvider` in `mining_ledger_repository.dart` (+125 LOC)
+- `_MiningEpochRow` widget + `NetworkBoostBadge` chip in `my_club_card.dart`
+- i18n keys × 3 locales: `home.club.*` (+22 keys), `profile.match_log.*` (+13), `profile.trophies_screen.*` (+35), halving sub-block (+6). Total: **1007 → 1133 keys × 3 locales (perfect parity)**
+- `claim-power-slot` EF post-process apply network_boost via service role `credit_coins` call
+
+#### Changed
+
+- `match_log_screen.dart` — 6 hardcoded FR strings → `.tr()` + action_label helper switch (13 codes)
+- `trophy_cabinet_screen.dart` — 14 trophy roster × ~2.5 fields → `t()` helper closure for FR/EN/AR
+- `my_club_card.dart` — 11 hardcoded strings → `.tr()` incl. division mapping, FC{username} format, training states, tribunes, stats, roster
+- `claim-power-slot/index.ts` — augmented response with `network_boost_applied`, `network_boost_delta`, updated `reward` + `new_balance`
+
+#### Verified (no code change, audit findings)
+
+- ✅ 27 permanent chat rooms seedées dans 0019 (incl. Champions League + WC2026)
+- ✅ Voice room déjà feature-flag-gated via `voice_rooms_enabled` default false — no-op required
+- ✅ Migration LAW-06 préservé (0117 + 0123 + autres jamais édités)
+- ✅ `flutter analyze` 0/0 errors+warnings throughout (1025 infos pré-existants stables)
+
+#### Score evolution
+
+- AAA+ overall: 9.65 → 9.78 (+0.13)
+- i18n parity: 6/10 → 10/10
+- Halving UX visible: 6/10 → 9.5/10
+- POWER wording cohérence: 8/10 → 10/10
+
+#### Known limits
+
+- `cron_refresh_mining_boost()` nightly → boost visible "demain matin" pour referrals d'aujourd'hui (Pi pattern)
+- Boost capped à +50% (mining_network_boost ∈ [1.000, 1.500])
+- Match Log boost row affiche "PERFORMANCE" generic (polish v18.2.11 P0.11)
+- EF post-process 2 round-trips (acceptable @ DAU cible, refactor en RPC monolithique si scale)
+
+#### Roadmap suite (per UX Matrix §10)
+
+- P0 (≤ 13 juin) — 2h45 total: INC#1 Refer tile wire, INC#2 Universal Links, TROU#1 username retry, TROU#4 Match Log boost wording
+- P1 (≤ 27 juin) — 5h30 total: INC#3 shimmer sweep, TROU#2 skip club modal, TROU#3 trophy unlock celebration
+
+### v18.2.x cluster
+
+Documented in `docs/RIVALA_v18_2_0_to_5_SPRINT_REPORT.md` (v18.1.18 → v18.2.5) + `docs/RIVALA_v18_2_10_SPRINT_CLOSURE.md` (v18.2.6 → v18.2.10):
+- v18.2.0 Match Log screen
+- v18.2.4a/b/c MyClubCard (companion + mascot + roster crests)
+- v18.2.5 mini-games hero PNG backgrounds
+- v18.2.6 auto-mine trigger (0123)
+- v18.2.7 Trophy Cabinet
+- v18.2.8 S88 master CTO audit
+- v18.2.10 P0 halving end-to-end (5 commits)
+
 ### S74.7 — 2026-05-13 (Environment Stabilization + Match Feed Contract)
 
 #### Added

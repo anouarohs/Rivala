@@ -79,6 +79,7 @@ class MatchCard extends StatelessWidget {
                                 name: context.getLocalizedHomeTeamName(match),
                                 logo: match.homeTeamLogo,
                                 align: CrossAxisAlignment.start,
+                                isDerby: match.isDerby,
                               ),
                             ),
                             _ScoreCenterUHD(match: match),
@@ -87,6 +88,7 @@ class MatchCard extends StatelessWidget {
                                 name: context.getLocalizedAwayTeamName(match),
                                 logo: match.awayTeamLogo,
                                 align: CrossAxisAlignment.end,
+                                isDerby: match.isDerby,
                               ),
                             ),
                           ],
@@ -253,40 +255,96 @@ class _LeagueHeader extends StatelessWidget {
   }
 }
 
+/// v18.2.11 P1.11 — Premium chrome ring frame (matches the visual
+/// language of ClubCrestPremium + TipsterCard avatar). Derby matches
+/// get a gold chrome ring + halo for elevated emotional weight; default
+/// matches get a subtle silver chrome.
 class _TeamSide extends StatelessWidget {
-  const _TeamSide({required this.name, required this.align, this.logo});
+  const _TeamSide({
+    required this.name,
+    required this.align,
+    required this.isDerby,
+    this.logo,
+  });
   final String name;
   final String? logo;
   final CrossAxisAlignment align;
+  final bool isDerby;
 
   @override
   Widget build(BuildContext context) {
+    const size = 48.0;
+    const ringWidth = 2.0;
+
     return Column(
       crossAxisAlignment: align,
       children: [
         Container(
-          width: 48,
-          height: 48,
+          width: size,
+          height: size,
           decoration: BoxDecoration(
-            color: Colors.black26,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white10),
-          ),
-          child: ClipOval(
-            child: logo != null
-                ? CachedNetworkImage(
-                    imageUrl: logo!,
-                    fit: BoxFit.contain,
-                    memCacheWidth: 96,
-                    memCacheHeight: 96,
-                    fadeInDuration: const Duration(milliseconds: 220),
-                    errorWidget: (_, __, ___) => const Icon(
-                      Icons.sports_soccer,
-                      color: Colors.white24,
+            // Chrome ring gradient — gold for derbies (emotional weight),
+            // silver for default matches. Mirrors ClubCrestPremium tier
+            // aesthetic from the v18.2.11 P1.7 asset strategy.
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDerby
+                  ? const [
+                      AppColors.goldMid,
+                      AppColors.goldHi,
+                      AppColors.goldDeep,
+                      AppColors.goldMid,
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.20),
+                      Colors.white.withValues(alpha: 0.08),
+                      Colors.white.withValues(alpha: 0.16),
+                    ],
+              stops: isDerby ? const [0.0, 0.35, 0.65, 1.0] : null,
+            ),
+            boxShadow: isDerby
+                ? [
+                    BoxShadow(
+                      color: AppColors.goldDeep.withValues(alpha: 0.28),
+                      blurRadius: 14,
+                      spreadRadius: -2,
                     ),
-                    placeholder: (_, __) => const SizedBox.shrink(),
-                  )
-                : const Icon(Icons.sports_soccer, color: Colors.white24),
+                  ]
+                : null,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(ringWidth),
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  center: Alignment(-0.3, -0.3),
+                  radius: 1.1,
+                  colors: [
+                    AppColors.surface2,
+                    AppColors.surface,
+                  ],
+                ),
+              ),
+              child: ClipOval(
+                child: logo != null
+                    ? CachedNetworkImage(
+                        imageUrl: logo!,
+                        fit: BoxFit.contain,
+                        memCacheWidth: 96,
+                        memCacheHeight: 96,
+                        fadeInDuration: const Duration(milliseconds: 220),
+                        errorWidget: (_, __, ___) => const Icon(
+                          Icons.sports_soccer,
+                          color: Colors.white24,
+                        ),
+                        placeholder: (_, __) => const SizedBox.shrink(),
+                      )
+                    : const Icon(Icons.sports_soccer, color: Colors.white24),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 8),

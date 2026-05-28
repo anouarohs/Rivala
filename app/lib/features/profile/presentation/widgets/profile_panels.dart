@@ -6,12 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/auth/data/auth_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/elite_member_card.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/badge_rail.dart';
 import 'package:rivala/shared/widgets/empty_state_premium.dart';
+import 'package:rivala/shared/widgets/rivala_share_action.dart';
+import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 /// Profile sliver panels module — extracted from profile_screen.dart in
 /// v18.0.22 (pure cut, no behavioural change).
@@ -382,10 +385,14 @@ class ProfileActionList extends ConsumerWidget {
           label: 'profile.tiles.inventory'.tr(),
           onTap: () => context.push('/profile/inventory'),
         ),
+        // v18.2.11 INC#1 fix — tile était no-op (S88 UX matrix §8). Tap
+        // déclenche maintenant la même share action que la ReferralCard
+        // au-dessus, pour les users qui scrollent direct vers la liste
+        // d'actions sans voir la card.
         _ActionTileUHD(
           icon: Icons.share,
           label: 'profile.tiles.refer'.tr(),
-          onTap: () {},
+          onTap: () => _shareReferral(context, ref),
         ),
         const SizedBox(height: 20),
         _ActionTileUHD(
@@ -395,6 +402,29 @@ class ProfileActionList extends ConsumerWidget {
           onTap: () => ref.read(authRepositoryProvider).signOut(),
         ),
       ],
+    );
+  }
+
+  /// v18.2.11 INC#1 — Share referral code via OS share sheet. Reads the
+  /// current user's referral_code from the profile stream. Shows a warning
+  /// snackbar if the code is unavailable (e.g. profile mid-fetch). Reuses
+  /// the same RivalaShareAction surface as the ReferralCard above for
+  /// behavioural consistency.
+  Future<void> _shareReferral(BuildContext context, WidgetRef ref) async {
+    final profile = ref.read(currentProfileStreamProvider).valueOrNull;
+    final code = profile?['referral_code'] as String?;
+    if (code == null || code.isEmpty) {
+      RivalaSnackbar.warning(context, 'Code de parrainage indisponible');
+      return;
+    }
+    await RivalaShareAction.share(
+      context,
+      ref,
+      subject: 'Rejoins-moi sur Rivala',
+      text: 'Rejoins-moi sur Rivala — pronos foot live, R-Coins gratuits. '
+          'Utilise mon code $code et on gagne tous les deux : '
+          'https://rivala.app/r/$code',
+      errorFallback: 'Partage impossible',
     );
   }
 }

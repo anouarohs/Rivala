@@ -396,6 +396,7 @@ class _BlockRow extends StatelessWidget {
       'referral_referrer' || 'referral_referred' => 'referral',
       'ad_watched' => 'ad_watched',
       'bp_tier_claim' => 'bp_tier_claim',
+      'network_boost' => 'network_boost', // v18.2.11 P0.11
       _ => 'unknown',
     };
     return 'profile.match_log.actions.$key'.tr();
@@ -414,6 +415,7 @@ class _BlockRow extends StatelessWidget {
         'referral_referrer' || 'referral_referred' => Icons.people_alt,
         'ad_watched' => Icons.play_circle,
         'bp_tier_claim' => Icons.military_tech,
+        'network_boost' => Icons.rocket_launch, // v18.2.11 P0.11
         _ => Icons.bolt,
       };
 
@@ -424,6 +426,7 @@ class _BlockRow extends StatelessWidget {
         'ad_watched' => AppColors.warning,
         'wheel_spin' || 'wheel_spin_paid' => AppColors.warning,
         'scratch_reveal' => AppColors.accent,
+        'network_boost' => AppColors.accent, // v18.2.11 P0.11
         _ => AppColors.primary,
       };
 }

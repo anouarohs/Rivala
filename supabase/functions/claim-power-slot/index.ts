@@ -133,10 +133,14 @@ serve(async (req: Request) => {
         if (boost > 1.0) {
           const delta = Math.round(baseReward * (boost - 1.0));
           if (delta > 0) {
+            // v18.2.11 P0.11 — Use dedicated 'network_boost' reason
+            // (added in migration 0125) so the auto-mine trigger maps it
+            // to action_type='network_boost' → Match Log shows
+            // "BONUS RÉSEAU" instead of generic "PERFORMANCE".
             const { data: newBalance } = await admin.rpc("credit_coins", {
               p_user_id: user.id,
               p_amount: delta,
-              p_reason: "mission_reward",
+              p_reason: "network_boost",
               p_reference_id: null,
             });
 

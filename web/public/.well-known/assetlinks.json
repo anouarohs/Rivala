@@ -1,0 +1,26 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.rivala.mobile",
+      "sha256_cert_fingerprints": [
+        "SHA256_FINGERPRINT_PRODUCTION_KEYSTORE"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.rivala.mobile",
+      "sha256_cert_fingerprints": [
+        "SHA256_FINGERPRINT_DEBUG_KEYSTORE"
+      ]
+    }
+  }
+]

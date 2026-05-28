@@ -1,0 +1,42 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "TEAM_ID.app.rivala.mobile"
+        ],
+        "components": [
+          {
+            "/": "/r/*",
+            "comment": "Referral redirect → mobile onboarding with code pre-fill"
+          },
+          {
+            "/": "/match/*",
+            "comment": "Match detail deep link → mobile /match/:id"
+          },
+          {
+            "/": "/u/*",
+            "comment": "User profile deep link → mobile /profile/user/:id"
+          },
+          {
+            "/": "/tipsters/*",
+            "comment": "Tipster profile deep link → mobile /explore/tipster/:id"
+          },
+          {
+            "/": "/totw/*",
+            "comment": "Tipster of the Week deep link → mobile /totw"
+          },
+          {
+            "/": "/derby/*",
+            "comment": "Derby landing page → mobile match detail"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "TEAM_ID.app.rivala.mobile"
+    ]
+  }
+}

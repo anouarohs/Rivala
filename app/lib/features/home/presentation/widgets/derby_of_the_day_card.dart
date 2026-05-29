@@ -87,6 +87,31 @@ class _Header extends StatelessWidget {
             ),
           ),
         ),
+        // v18.3.3 — streak escalator chip (consecutive correct combos).
+        if (combo.currentStreak >= 2) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(
+              color: AppColors.profit.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              'home.derby.streak_chip'.tr(
+                namedArgs: {
+                  'count': '${combo.currentStreak}',
+                  'mult': combo.streakMultiplierLabel,
+                },
+              ),
+              style: BrandTypography.mono(
+                fontSize: 9,
+                fontWeight: FontWeight.w900,
+                color: AppColors.profit,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ),
+        ],
         // 24h exclusivity chip
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

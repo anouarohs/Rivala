@@ -27,6 +27,7 @@ class DerbyCombo {
     this.isSettled = false,
     this.isCorrect,
     this.bonusCoins = 0,
+    this.currentStreak = 0,
   });
 
   /// False when no upcoming match clears the min_score threshold today.
@@ -59,6 +60,10 @@ class DerbyCombo {
   /// Coins awarded on a correct combo (0 until settled-correct).
   final int bonusCoins;
 
+  /// Consecutive-correct derby streak up to yesterday. Drives the
+  /// escalator hint (×1.25 at 2, ×1.5 at 3, ×2 at 5, ×3 at 7+).
+  final int currentStreak;
+
   factory DerbyCombo.fromJson(Map<String, dynamic> j) {
     final has = j['has_derby'] == true;
     if (!has) return DerbyCombo.none;
@@ -77,7 +82,17 @@ class DerbyCombo {
       isSettled: j['is_settled'] == true,
       isCorrect: j['is_correct'] as bool?,
       bonusCoins: (j['bonus_coins'] as num?)?.toInt() ?? 0,
+      currentStreak: (j['current_streak'] as num?)?.toInt() ?? 0,
     );
+  }
+
+  /// Escalator multiplier label for the current streak (display hint).
+  String get streakMultiplierLabel {
+    if (currentStreak >= 7) return '×3';
+    if (currentStreak >= 5) return '×2';
+    if (currentStreak >= 3) return '×1.5';
+    if (currentStreak >= 2) return '×1.25';
+    return '×1';
   }
 
   static const none = DerbyCombo(hasDerby: false);

@@ -17,15 +17,33 @@ import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 /// Shows the prediction bottom sheet for [match].
 /// Returns the submitted [Prediction] if successful, or null if dismissed.
+/// Opens the prediction sheet for [match].
+///
+/// v18.3.1 — Optional [initialPickType] + [initialSide] pre-fill the
+/// sheet (the reusable "copy pick" / "stake it for real" infrastructure).
+/// e.g. the Derby of the Day card passes the user's free combo pick so a
+/// single tap escalates it into a real staked prediction. Also the future
+/// tipster copy-pick (BetMines-style, S89 §1.3) will reuse this once
+/// structured tipster picks are exposed.
+///
+/// [initialPickType] accepts the wire ids: '1x2' | 'exact_score' |
+/// 'over_under_25' | 'btts'. [initialSide] is the 1X2 side ('home' |
+/// 'draw' | 'away') when the type is 1x2.
 Future<Prediction?> showPredictionSheet(
   BuildContext context, {
   required RivalaMatch match,
+  String? initialPickType,
+  String? initialSide,
 }) {
   return showModalBottomSheet<Prediction>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _PredictionSheet(match: match),
+    builder: (_) => _PredictionSheet(
+      match: match,
+      initialPickType: initialPickType,
+      initialSide: initialSide,
+    ),
   );
 }
 
@@ -95,8 +113,14 @@ const _kBaseMultipliers = {
 // ─── Sheet ────────────────────────────────────────────────────────────────────
 
 class _PredictionSheet extends ConsumerStatefulWidget {
-  const _PredictionSheet({required this.match});
+  const _PredictionSheet({
+    required this.match,
+    this.initialPickType,
+    this.initialSide,
+  });
   final RivalaMatch match;
+  final String? initialPickType;
+  final String? initialSide;
 
   @override
   ConsumerState<_PredictionSheet> createState() => _PredictionSheetState();
@@ -110,6 +134,25 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
 
   // 1X2 selection
   String _pick1x2 = 'home'; // 'home' | 'draw' | 'away'
+
+  @override
+  void initState() {
+    super.initState();
+    // v18.3.1 — apply optional pre-fill (copy pick / stake-it-for-real).
+    final t = widget.initialPickType;
+    if (t != null) {
+      _pickType = switch (t) {
+        'exact_score' => _PickType.exactScore,
+        'over_under_25' => _PickType.overUnder25,
+        'btts' => _PickType.btts,
+        _ => _PickType.type1x2,
+      };
+    }
+    final side = widget.initialSide;
+    if (side != null && (side == 'home' || side == 'draw' || side == 'away')) {
+      _pick1x2 = side;
+    }
+  }
 
   // Exact score
   int _homeGoals = 1;

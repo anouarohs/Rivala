@@ -275,7 +275,8 @@
       "awaiting": "Combo locked — result after the match.",
       "closed": "Kickoff passed — come back tomorrow for the next derby.",
       "won": "Combo won! +{coins} coins + streak shield 🏆",
-      "lost": "Not this time. New derby tomorrow."
+      "lost": "Not this time. New derby tomorrow.",
+      "stake_cta": "STAKE COINS ON THIS PICK →"
     }
   },
   "auth": {

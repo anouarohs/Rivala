@@ -9,6 +9,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/home/data/derby_repository.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
+import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
@@ -261,7 +262,50 @@ class _ComboBodyState extends ConsumerState<_ComboBody> {
             ),
           ],
         ),
+        // v18.3.1 — "stake it for real" path: once a free combo pick is
+        // locked, one tap escalates it into a real staked prediction via
+        // the prediction sheet pre-filled with the same 1X2 side. Connects
+        // the daily-habit flagship to the core monetized prediction loop.
+        if (combo.entered && combo.myPick != null) ...[
+          const SizedBox(height: 10),
+          GestureDetector(
+            onTap: () => _stakeForReal(combo.myPick!),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.bolt, size: 14, color: AppColors.primary),
+                const SizedBox(width: 6),
+                Text(
+                  'home.derby.stake_cta'.tr(),
+                  style: BrandTypography.mono(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.primary,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
+    );
+  }
+
+  Future<void> _stakeForReal(String side) async {
+    final matchId = widget.combo.matchId;
+    if (matchId == null) return;
+    final match = ref.read(matchByIdProvider(matchId)).valueOrNull;
+    if (match == null) {
+      RivalaSnackbar.warning(context, 'home.derby.loading'.tr());
+      return;
+    }
+    unawaited(HapticFeedback.selectionClick());
+    await showPredictionSheet(
+      context,
+      match: match,
+      initialPickType: '1x2',
+      initialSide: side,
     );
   }
 

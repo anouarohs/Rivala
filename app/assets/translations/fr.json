@@ -275,7 +275,8 @@
       "awaiting": "Combo verrouillé — résultat après le match.",
       "closed": "Coup d'envoi passé — reviens demain pour le prochain derby.",
       "won": "Combo gagné ! +{coins} coins + bouclier de série 🏆",
-      "lost": "Pas cette fois. Nouveau derby demain."
+      "lost": "Pas cette fois. Nouveau derby demain.",
+      "stake_cta": "PARIER DES COINS SUR CE PICK →"
     }
   },
   "auth": {

@@ -30,7 +30,7 @@ import {
   jsonResponse,
   errorCodeResponse,
 } from "../_shared/cors.ts";
-import { createAdminClient } from "../_shared/auth.ts";
+import { createAdminClient, requireInternalOrAdmin } from "../_shared/auth.ts";
 import { makeLogger } from "../_shared/logger.ts";
 
 const log = makeLogger("assign-leaderboard-stands");
@@ -52,14 +52,23 @@ Deno.serve(async (req: Request) => {
   const cors = handleCors(req);
   if (cors) return cors;
 
-  // Cron-only endpoint: require the supabase scheduler header OR service role.
-  // This is enforced at the Postgres-cron level (0105) which calls with
-  // service_role JWT; external callers will fail at requireAuth.
   if (req.method !== "POST") {
     return errorCodeResponse("METHOD_NOT_ALLOWED", 405);
   }
 
   const admin = createAdminClient();
+
+  // v18.3.4 FIX: this cron-only endpoint previously had NO in-code auth (the
+  // header comment claimed requireAuth would reject external callers, but it
+  // was never called → any authenticated user could trigger a weekly
+  // leaderboard recompute). Gate it: service-role JWT (pg_cron 0105) or a
+  // founder admin only.
+  try {
+    await requireInternalOrAdmin(req, admin);
+  } catch (resp) {
+    if (resp instanceof Response) return resp;
+    return errorCodeResponse("UNAUTHORIZED", 401);
+  }
   const now = new Date();
   const weekStart = mondayOf(now);
   const weekEnd = new Date(weekStart);

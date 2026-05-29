@@ -130,8 +130,11 @@ final liveMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
   return ref.watch(matchesRepositoryProvider).getLiveMatches();
 });
 
+// v18.3.4: autoDispose — without it, every distinct match id viewed (match
+// detail, Derby card, etc.) leaks a permanent cache entry for the app
+// lifetime. Consumers already re-fetch on demand.
 final matchByIdProvider =
-    FutureProvider.family<RivalaMatch?, String>((ref, id) {
+    FutureProvider.autoDispose.family<RivalaMatch?, String>((ref, id) {
   return ref.watch(matchesRepositoryProvider).getMatchById(id);
 });
 

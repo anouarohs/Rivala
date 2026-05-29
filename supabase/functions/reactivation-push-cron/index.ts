@@ -20,6 +20,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 import { errorResponse, handleCors, jsonResponse } from "../_shared/cors.ts";
+import { requireInternalOrAdmin } from "../_shared/auth.ts";
 
 interface PushVariant {
   variant: "h18" | "d3";
@@ -159,6 +160,17 @@ Deno.serve(async (req) => {
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // v18.3.4 FIX: this push fan-out (up to 2000 users/run) had NO in-code
+  // auth and used the service-role key — any authenticated user could
+  // trigger a mass reactivation blast. Gate it: service-role JWT (cron) or
+  // founder admin only.
+  try {
+    await requireInternalOrAdmin(req, admin);
+  } catch (resp) {
+    if (resp instanceof Response) return resp;
+    return errorResponse("unauthorized", 401);
+  }
 
   const dateKey = new Date().toISOString().slice(0, 10);
   const summary: Record<string, unknown> = {

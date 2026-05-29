@@ -179,7 +179,11 @@ async function upsertFixture(
     kickoff_at: f.date,
     venue: f.venue.name,
     referee: f.referee,
-    is_featured: false,
+    // v18.3.4 FIX: do NOT write is_featured here. It is an EDITORIAL flag
+    // (curated by admins, feeds derby_score_v2 via derby_w_featured=10).
+    // Hardcoding `false` on every hourly upsert silently reset curated
+    // picks. Omitting it preserves the existing value on UPDATE and uses the
+    // column DEFAULT (false, migration 0005) on INSERT.
     // v18.3.2 — anticipation signals for Derby of the Day selection.
     importance_score: importanceScore,
     is_marquee: isMarquee,

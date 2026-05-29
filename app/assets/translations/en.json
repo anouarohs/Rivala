@@ -696,7 +696,10 @@
     "referral": {
       "boost_title": "CIRCLE = MINING BOOST",
       "boost_active": "+{pct}% on your POWER from your {count} active recruits",
-      "boost_cta": "Invite friends: each confirmed recruit boosts your POWER mining by +3%."
+      "boost_cta": "Invite friends: each confirmed recruit boosts your POWER mining by +3%.",
+      "apply_success_title": "Success! 🎉",
+      "apply_success_body": "Code applied. You received {coins} Coins!",
+      "apply_success_cta": "AWESOME"
     },
     "division_panel": {
       "status": "DIVISION STATUS",

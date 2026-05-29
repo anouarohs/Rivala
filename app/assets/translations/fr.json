@@ -700,7 +700,10 @@
     "referral": {
       "boost_title": "CERCLE = BOOST MINING",
       "boost_active": "+{pct}% sur ton POWER grâce à tes {count} recrues actives",
-      "boost_cta": "Invite tes amis : chaque recrue confirmée booste ton mining POWER de +3%."
+      "boost_cta": "Invite tes amis : chaque recrue confirmée booste ton mining POWER de +3%.",
+      "apply_success_title": "Succès ! 🎉",
+      "apply_success_body": "Code appliqué. Tu as reçu {coins} Coins !",
+      "apply_success_cta": "SUPER"
     },
     "division_panel": {
       "status": "DIVISION",

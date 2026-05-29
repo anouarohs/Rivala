@@ -389,7 +389,10 @@
     "referral": {
       "boost_title": "الدائرة = تعزيز التعدين",
       "boost_active": "+{pct}٪ على POWER بفضل {count} مجنّدين نشطين",
-      "boost_cta": "ادعُ أصدقاءك: كل تجنيد مؤكّد يعزّز تعدين POWER بنسبة +3٪."
+      "boost_cta": "ادعُ أصدقاءك: كل تجنيد مؤكّد يعزّز تعدين POWER بنسبة +3٪.",
+      "apply_success_title": "تم! 🎉",
+      "apply_success_body": "تم تطبيق الكود. حصلت على {coins} عملة!",
+      "apply_success_cta": "رائع"
     },
     "division_panel": {
       "status": "الدرجة",

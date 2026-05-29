@@ -234,14 +234,14 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
             context: context,
             builder: (_) => AlertDialog(
               backgroundColor: AppColors.surface2,
-              title: const Text('Succès ! 🎉',
-                  style: TextStyle(color: AppColors.primary)),
-              content: Text(
-                  'Code appliqué avec succès. Tu as reçu ${response['bonus_received']} Coins !'),
+              title: Text('profile.referral.apply_success_title'.tr(),
+                  style: const TextStyle(color: AppColors.primary)),
+              content: Text('profile.referral.apply_success_body'.tr(
+                  namedArgs: {'coins': '${response['bonus_received']}'})),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('SUPER')),
+                    child: Text('profile.referral.apply_success_cta'.tr())),
               ],
             ),
           ),

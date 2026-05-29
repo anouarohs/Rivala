@@ -731,6 +731,17 @@
       "icon": "ICON"
     }
   },
+  "avatar_shop": {
+    "app_bar_title": "ARENA SHOP — AVATARS",
+    "error_title": "Oups !",
+    "error_subtitle": "Impossible de charger les avatars. Réessaie plus tard.",
+    "activated": "{name} activé !",
+    "unlock_header": "DÉBLOQUER L'ARENA ITEM",
+    "confirm_purchase": "CONFIRMER L'ACHAT",
+    "badge_equipped": "ÉQUIPÉ",
+    "label_active": "AVATAR ACTUEL",
+    "label_owned": "POSSÉDÉ"
+  },
   "leaderboard": {
     "title": "Classement",
     "weekly": "HEBDO",

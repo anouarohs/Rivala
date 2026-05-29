@@ -420,6 +420,17 @@
       "icon": "أيقونة"
     }
   },
+  "avatar_shop": {
+    "app_bar_title": "متجر الساحة — الأفاتار",
+    "error_title": "عذراً!",
+    "error_subtitle": "تعذّر تحميل الأفاتارات. حاول لاحقاً.",
+    "activated": "تم تفعيل {name}!",
+    "unlock_header": "افتح عنصر الساحة",
+    "confirm_purchase": "تأكيد الشراء",
+    "badge_equipped": "مُجهَّز",
+    "label_active": "الأفاتار الحالي",
+    "label_owned": "مملوك"
+  },
   "leaderboard": {
     "title": "الترتيب",
     "weekly": "أسبوعي",

@@ -727,6 +727,17 @@
       "icon": "ICON"
     }
   },
+  "avatar_shop": {
+    "app_bar_title": "ARENA SHOP — AVATARS",
+    "error_title": "Oops!",
+    "error_subtitle": "Unable to load avatars. Try again later.",
+    "activated": "{name} activated!",
+    "unlock_header": "UNLOCK ARENA ITEM",
+    "confirm_purchase": "CONFIRM PURCHASE",
+    "badge_equipped": "EQUIPPED",
+    "label_active": "CURRENT AVATAR",
+    "label_owned": "OWNED"
+  },
   "leaderboard": {
     "title": "Leaderboard",
     "weekly": "WEEKLY",

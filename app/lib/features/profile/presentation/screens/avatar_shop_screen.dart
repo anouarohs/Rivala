@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,7 +36,7 @@ class AvatarShopScreen extends ConsumerWidget {
           ),
         ),
         title: Text(
-          'ARENA SHOP — AVATARS'.toUpperCase(),
+          'avatar_shop.app_bar_title'.tr().toUpperCase(),
           style: BrandTypography.display(
             color: AppColors.foreground,
             fontWeight: FontWeight.w900,
@@ -52,10 +53,10 @@ class AvatarShopScreen extends ConsumerWidget {
         data: (owned) => _buildGrid(context, ref, avatars, owned, user.id),
         loading: () => const Center(
             child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (e, _) => const EmptyStateWidget(
+        error: (e, _) => EmptyStateWidget(
             icon: Icons.error_outline,
-            title: 'Oops!',
-            subtitle: 'Unable to load avatars. Try again later.'),
+            title: 'avatar_shop.error_title'.tr(),
+            subtitle: 'avatar_shop.error_subtitle'.tr()),
       ),
     );
   }
@@ -127,9 +128,15 @@ class AvatarShopScreen extends ConsumerWidget {
           .read(avatarRepositoryProvider)
           .setActiveAvatar(userId, avatar.id);
       ref.invalidate(profileProvider(userId)); // Force UHD Sync
-      if (context.mounted)
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('${avatar.name} activé !')));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'avatar_shop.activated'.tr(namedArgs: {'name': avatar.name}),
+            ),
+          ),
+        );
+      }
     } else {
       _showPurchaseDialog(context, ref, avatar, userId);
     }
@@ -148,8 +155,8 @@ class AvatarShopScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text("DÉBLOQUER L'ARENA ITEM",
-                style: TextStyle(
+            Text('avatar_shop.unlock_header'.tr(),
+                style: const TextStyle(
                     color: AppColors.mutedForeground,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -195,8 +202,8 @@ class AvatarShopScreen extends ConsumerWidget {
                     Navigator.pop(context);
                   }
                 },
-                child: const Text("CONFIRMER L'ACHAT",
-                    style: TextStyle(
+                child: Text('avatar_shop.confirm_purchase'.tr(),
+                    style: const TextStyle(
                         fontWeight: FontWeight.w900, letterSpacing: 1)),
               ),
             ),
@@ -330,8 +337,8 @@ class _AvatarCardUHD extends StatelessWidget {
                                       AppColors.primary.withValues(alpha: 0.3),
                                   blurRadius: 4)
                             ]),
-                        child: const Text('EQUIPPED',
-                            style: TextStyle(
+                        child: Text('avatar_shop.badge_equipped'.tr(),
+                            style: const TextStyle(
                                 color: AppColors.background,
                                 fontSize: 8,
                                 fontWeight: FontWeight.w900,
@@ -362,14 +369,14 @@ class _AvatarCardUHD extends StatelessWidget {
                   if (!isOwned)
                     _PriceDisplay(price: avatar.price)
                   else if (isActive)
-                    const Text('ACTUAL AVATAR',
-                        style: TextStyle(
+                    Text('avatar_shop.label_active'.tr(),
+                        style: const TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.w900,
                             color: AppColors.primary,
                             letterSpacing: 1.5))
                   else
-                    Text('OWNED',
+                    Text('avatar_shop.label_owned'.tr(),
                         style: TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.w900,

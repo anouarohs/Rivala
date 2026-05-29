@@ -28,6 +28,8 @@ class DerbyCombo {
     this.isCorrect,
     this.bonusCoins = 0,
     this.currentStreak = 0,
+    this.doubledDown = false,
+    this.doubleDownCost = 500,
   });
 
   /// False when no upcoming match clears the min_score threshold today.
@@ -64,6 +66,17 @@ class DerbyCombo {
   /// escalator hint (×1.25 at 2, ×1.5 at 3, ×2 at 5, ×3 at 7+).
   final int currentStreak;
 
+  /// Whether the user armed the ×2 double-down on today's entry (v18.3.8).
+  final bool doubledDown;
+
+  /// Coin cost to arm the double-down (server flag `derby_double_down_cost`).
+  final int doubleDownCost;
+
+  /// True while the user can still arm the double-down: a pick is in, the
+  /// window is open, it isn't already doubled, and it isn't settled.
+  bool get canDoubleDown =>
+      entered && windowOpen && !doubledDown && !isSettled;
+
   factory DerbyCombo.fromJson(Map<String, dynamic> j) {
     final has = j['has_derby'] == true;
     if (!has) return DerbyCombo.none;
@@ -83,6 +96,8 @@ class DerbyCombo {
       isCorrect: j['is_correct'] as bool?,
       bonusCoins: (j['bonus_coins'] as num?)?.toInt() ?? 0,
       currentStreak: (j['current_streak'] as num?)?.toInt() ?? 0,
+      doubledDown: j['doubled_down'] == true,
+      doubleDownCost: (j['double_down_cost'] as num?)?.toInt() ?? 500,
     );
   }
 
@@ -145,11 +160,28 @@ class DerbyRepository {
     }
   }
 
+  /// Arm the ×2 double-down on today's combo (spends coins). v18.3.8.
+  /// Server raises: DERBY_NO_ENTRY / DERBY_ALREADY_DOUBLED /
+  /// DERBY_INSUFFICIENT_COINS / DERBY_WINDOW_CLOSED / DERBY_ALREADY_SETTLED.
+  Future<Either<Failure, Unit>> doubleDown() async {
+    try {
+      await _client.rpc<dynamic>('derby_double_down');
+      return right(unit);
+    } on PostgrestException catch (e) {
+      return left(_mapDerbyError(e));
+    } on Object catch (e) {
+      return left(Failure.fromAny(e));
+    }
+  }
+
   Failure _mapDerbyError(PostgrestException e) {
     final msg = e.message;
     if (msg.contains('DERBY_WINDOW_CLOSED') ||
         msg.contains('DERBY_NONE_TODAY') ||
-        msg.contains('DERBY_ALREADY_SETTLED')) {
+        msg.contains('DERBY_ALREADY_SETTLED') ||
+        msg.contains('DERBY_NO_ENTRY') ||
+        msg.contains('DERBY_ALREADY_DOUBLED') ||
+        msg.contains('DERBY_INSUFFICIENT_COINS')) {
       return ValidationFailure(msg, code: e.code);
     }
     if (msg.contains('DERBY_NOT_AUTHENTICATED')) {

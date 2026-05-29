@@ -277,7 +277,15 @@
       "won": "Combo won! +{coins} coins + streak shield 🏆",
       "lost": "Not this time. New derby tomorrow.",
       "stake_cta": "STAKE COINS ON THIS PICK →",
-      "streak_chip": "🔥 STREAK {count} · {mult}"
+      "streak_chip": "🔥 STREAK {count} · {mult}",
+      "dd_button": "DOUBLE OR NOTHING ×2 · {cost} 🪙",
+      "dd_armed": "×2 ARMED — reward doubles if correct",
+      "dd_confirm_title": "Double down?",
+      "dd_confirm_body": "Costs {cost} coins and doubles your Derby reward if your pick is correct. Otherwise the stake is lost.",
+      "dd_confirm_cta": "DOUBLE DOWN",
+      "dd_cancel": "CANCEL",
+      "dd_success": "Doubled! ×2 if you win 🔥",
+      "dd_error": "Couldn't double down."
     }
   },
   "auth": {

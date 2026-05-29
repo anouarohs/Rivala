@@ -312,6 +312,18 @@ class _ComboBodyState extends ConsumerState<_ComboBody> {
               ],
             ),
           ),
+          // v18.3.8 — DOUBLE-DOWN sink (S91 fair-economy): spend coins to 2×
+          // the reward on a correct pick. The cost is the sink; the 2× pays
+          // only if correct. Armed → confirmation chip instead of the button.
+          const SizedBox(height: 10),
+          if (combo.doubledDown)
+            const _DoubleDownChip()
+          else
+            _DoubleDownButton(
+              cost: combo.doubleDownCost,
+              busy: _busy,
+              onTap: _doubleDown,
+            ),
         ],
       ],
     );
@@ -351,6 +363,53 @@ class _ComboBodyState extends ConsumerState<_ComboBody> {
         unawaited(HapticFeedback.mediumImpact());
         ref.invalidate(myDerbyComboProvider);
         RivalaSnackbar.success(context, 'home.derby.locked_toast'.tr());
+      },
+    );
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _doubleDown() async {
+    if (_busy) return;
+    final cost = widget.combo.doubleDownCost;
+    // Spending coins → confirm to prevent fat-finger loss.
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface2,
+        title: Text(
+          'home.derby.dd_confirm_title'.tr(),
+          style: const TextStyle(color: AppColors.warning),
+        ),
+        content: Text(
+          'home.derby.dd_confirm_body'.tr(namedArgs: {'cost': '$cost'}),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('home.derby.dd_cancel'.tr()),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('home.derby.dd_confirm_cta'.tr()),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _busy = true);
+    unawaited(HapticFeedback.mediumImpact());
+    final result = await ref.read(derbyRepositoryProvider).doubleDown();
+    if (!mounted) return;
+    result.match(
+      (failure) {
+        unawaited(HapticFeedback.lightImpact());
+        RivalaSnackbar.error(context, 'home.derby.dd_error'.tr());
+      },
+      (_) {
+        unawaited(HapticFeedback.heavyImpact());
+        ref.invalidate(myDerbyComboProvider);
+        RivalaSnackbar.success(context, 'home.derby.dd_success'.tr());
       },
     );
     if (mounted) setState(() => _busy = false);
@@ -408,6 +467,90 @@ class _PickButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// v18.3.8 — "Double down" CTA: spend coins to 2× the Derby reward.
+class _DoubleDownButton extends StatelessWidget {
+  const _DoubleDownButton({
+    required this.cost,
+    required this.busy,
+    required this.onTap,
+  });
+
+  final int cost;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: busy ? null : onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.warning.withValues(alpha: 0.22),
+              AppColors.goldDeep.withValues(alpha: 0.18),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.warning.withValues(alpha: 0.55)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.bolt, size: 15, color: AppColors.warning),
+            const SizedBox(width: 6),
+            Text(
+              'home.derby.dd_button'.tr(namedArgs: {'cost': '$cost'}),
+              style: BrandTypography.mono(
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                color: AppColors.warning,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Armed state — the ×2 is locked in (reward doubles if correct).
+class _DoubleDownChip extends StatelessWidget {
+  const _DoubleDownChip();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
+      decoration: BoxDecoration(
+        color: AppColors.profit.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.profit.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.bolt, size: 15, color: AppColors.profit),
+          const SizedBox(width: 6),
+          Text(
+            'home.derby.dd_armed'.tr(),
+            style: BrandTypography.mono(
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+              color: AppColors.profit,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ],
       ),
     );
   }

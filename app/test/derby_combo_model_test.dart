@@ -97,4 +97,69 @@ void main() {
       expect(DerbyCombo.none.bonusCoins, 0);
     });
   });
+
+  group('DerbyCombo double-down (v18.3.8)', () {
+    test('entered + window open + not doubled → canDoubleDown true', () {
+      final c = DerbyCombo.fromJson({
+        'has_derby': true,
+        'match_id': 'm-6',
+        'window_open': true,
+        'entered': true,
+        'my_pick': 'home',
+        'is_settled': false,
+        'doubled_down': false,
+        'double_down_cost': 500,
+      });
+      expect(c.doubledDown, isFalse);
+      expect(c.doubleDownCost, 500);
+      expect(c.canDoubleDown, isTrue);
+    });
+
+    test('already doubled → doubledDown true, canDoubleDown false', () {
+      final c = DerbyCombo.fromJson({
+        'has_derby': true,
+        'match_id': 'm-7',
+        'window_open': true,
+        'entered': true,
+        'my_pick': 'away',
+        'is_settled': false,
+        'doubled_down': true,
+      });
+      expect(c.doubledDown, isTrue);
+      expect(c.canDoubleDown, isFalse);
+    });
+
+    test('double_down_cost defaults to 500 when absent', () {
+      final c = DerbyCombo.fromJson({
+        'has_derby': true,
+        'match_id': 'm-8',
+        'window_open': true,
+        'entered': true,
+      });
+      expect(c.doubleDownCost, 500);
+      expect(c.doubledDown, isFalse);
+    });
+
+    test('not entered → canDoubleDown false', () {
+      final c = DerbyCombo.fromJson({
+        'has_derby': true,
+        'match_id': 'm-9',
+        'window_open': true,
+        'entered': false,
+      });
+      expect(c.canDoubleDown, isFalse);
+    });
+
+    test('settled → canDoubleDown false (window closed)', () {
+      final c = DerbyCombo.fromJson({
+        'has_derby': true,
+        'match_id': 'm-10',
+        'window_open': false,
+        'entered': true,
+        'is_settled': true,
+        'doubled_down': false,
+      });
+      expect(c.canDoubleDown, isFalse);
+    });
+  });
 }

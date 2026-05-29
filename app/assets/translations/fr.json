@@ -277,7 +277,15 @@
       "won": "Combo gagné ! +{coins} coins + bouclier de série 🏆",
       "lost": "Pas cette fois. Nouveau derby demain.",
       "stake_cta": "PARIER DES COINS SUR CE PICK →",
-      "streak_chip": "🔥 SÉRIE {count} · {mult}"
+      "streak_chip": "🔥 SÉRIE {count} · {mult}",
+      "dd_button": "DOUBLE OU RIEN ×2 · {cost} 🪙",
+      "dd_armed": "×2 ARMÉ — récompense doublée si correct",
+      "dd_confirm_title": "Doubler la mise ?",
+      "dd_confirm_body": "Ça coûte {cost} coins et double ta récompense Derby si ton pronostic est correct. Sinon, la mise est perdue.",
+      "dd_confirm_cta": "DOUBLER",
+      "dd_cancel": "ANNULER",
+      "dd_success": "Mise doublée ! ×2 si tu gagnes 🔥",
+      "dd_error": "Impossible de doubler la mise."
     }
   },
   "auth": {

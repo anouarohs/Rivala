@@ -98,6 +98,57 @@ function getDateRange(days: number): string[] {
   return dates;
 }
 
+// ─── Helper: derive anticipation signals from the API payload ───────────────
+//
+// v18.3.2 — Feeds derby_score_v2 (migration 0128) with real API signal,
+// computed from data already in the fixture payload — no extra endpoint.
+//
+//   importance_score (0..100): league tier weight + knockout-round bonus.
+//   is_marquee: top-tier league AND a late knockout round (final/semi/etc).
+//   star_power (raw_payload.star_power, 0..100): top-league proxy until a
+//     real team-market-value feed is wired.
+//
+// League tier map (API-Football league id → base importance 0..100).
+const LEAGUE_IMPORTANCE: Record<number, number> = {
+  1: 100,   // WC2026
+  2: 92,    // UCL
+  6: 85,    // AFCON
+  41: 80,   // FIFA Club World Cup
+  3: 72,    // Europa League
+  39: 78,   // Premier League
+  140: 76,  // La Liga
+  135: 70,  // Serie A
+  78: 68,   // Bundesliga
+  61: 64,   // Ligue 1
+  848: 58,  // Conference League
+  20: 60,   // CAF Champions League
+  200: 66,  // Botola Pro (home market — weighted up for MENA audience)
+  233: 58,  // Egyptian PL
+  307: 56,  // Saudi PL
+  197: 50,  // Algerian L1
+  201: 50,  // Tunisian L1
+  435: 48,  // UAE Pro League
+};
+
+// Knockout-round bonus (round name substring → +importance).
+function knockoutBonus(round: string | null | undefined): number {
+  if (!round) return 0;
+  const r = round.toLowerCase();
+  if (r.includes("final") && !r.includes("semi") && !r.includes("quarter")) {
+    return 30; // the Final
+  }
+  if (r.includes("semi")) return 22;
+  if (r.includes("quarter")) return 14;
+  if (r.includes("round of 16") || r.includes("8th")) return 8;
+  if (r.includes("group")) return 2;
+  return 0;
+}
+
+function deriveImportance(leagueId: number, round: string | null): number {
+  const base = LEAGUE_IMPORTANCE[leagueId] ?? 40;
+  return Math.min(100, base + knockoutBonus(round));
+}
+
 // ─── Helper: upsert a single fixture ────────────────────────────────────────
 
 async function upsertFixture(
@@ -105,6 +156,16 @@ async function upsertFixture(
   fixture: ApiFixture,
 ): Promise<void> {
   const { fixture: f, league, teams, goals, score } = fixture;
+
+  // v18.3.2 — derive anticipation signals for derby_score_v2.
+  const round = (league as { round?: string }).round ?? null;
+  const importanceScore = deriveImportance(league.id, round);
+  const isMarquee = importanceScore >= 85;
+  const starPower = Math.max(0, importanceScore - 30); // top leagues ≈ marquee squads
+  const enrichedPayload = {
+    ...(fixture as unknown as Record<string, unknown>),
+    star_power: starPower,
+  };
 
   const matchData = {
     external_id: f.id,
@@ -119,7 +180,10 @@ async function upsertFixture(
     venue: f.venue.name,
     referee: f.referee,
     is_featured: false,
-    raw_payload: fixture as unknown as Record<string, unknown>,
+    // v18.3.2 — anticipation signals for Derby of the Day selection.
+    importance_score: importanceScore,
+    is_marquee: isMarquee,
+    raw_payload: enrichedPayload,
     // home/away team will be resolved by a separate club-linking step
     // using external_id mapping. We store names as fallback.
     home_team_name: teams.home.name,

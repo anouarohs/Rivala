@@ -43,7 +43,7 @@ Two "R" letters in mirror forming a sharp angle (rivalry, confrontation).
 | Name | Hex | Usage |
 |------|-----|-------|
 | Profit Green | #18C866 | Wins, streaks, positive |
-| Loss Red | #D93636 | Losses, errors, negative |
+| Loss Red | #E0455B | Losses, errors, negative (v18 D1.001 — v13 spec rose-red; supersedes legacy #D93636) |
 | Warning Amber | #F5A524 | Alerts, sponsored tags |
 
 #### Division Colors
@@ -53,10 +53,12 @@ Two "R" letters in mirror forming a sharp angle (rivalry, confrontation).
 | Rookie | #78848F | Gray |
 | Starter | #3B82F6 | Blue |
 | Captain | #10B981 | Green |
-| Ultra | #7C3AED | Purple |
+| Ultra | #7C3AED | Purple — **documented exception** to the no-purple rule (see note below) |
 | Elite | #D4AF37 | Gold |
 | Legend | #BE123C | Crimson |
 | Icon | #1F1F1F + #D4AF37 border | Black + Gold |
+
+> **Purple exception (S89 coherence audit):** The global "no purple/violet gradient" rule (see Brand Don'ts) holds for all general UI. Purple (`#7C3AED` div Ultra, `#A46EF0` neonPurple) is permitted in EXACTLY two narrow scopes: (1) the Ultra division identity color, and (2) the Rival Wheel "XP x2" segment + holographic foil accent. These are intentional, scoped, and must not bleed into general surfaces (CTAs, cards, backgrounds). Any other purple usage is drift and must be flagged.
 
 ### Typography
 

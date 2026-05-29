@@ -675,6 +675,11 @@
       "xp": "XP",
       "rank": "RANK"
     },
+    "referral": {
+      "boost_title": "CIRCLE = MINING BOOST",
+      "boost_active": "+{pct}% on your POWER from your {count} active recruits",
+      "boost_cta": "Invite friends: each confirmed recruit boosts your POWER mining by +3%."
+    },
     "division_panel": {
       "status": "DIVISION STATUS",
       "icon_reached": "ICON TIER REACHED",

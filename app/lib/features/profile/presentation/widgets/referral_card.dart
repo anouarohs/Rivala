@@ -1,14 +1,18 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/referral_leaderboard_card.dart';
 import 'package:rivala/features/profile/presentation/widgets/referral_progress_ring.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_share_action.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class ReferralCard extends ConsumerStatefulWidget {
   const ReferralCard(
@@ -121,6 +125,13 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
           ),
 
           const SizedBox(height: 20),
+
+          // v18.3.0 — Security Circle mining-boost banner. Closes the
+          // visual loop between the referral arm and the mining arm
+          // (the moat center per S89 §2): inviting friends visibly
+          // boosts your POWER mining. Pi-Network Security-Circle framing.
+          const _MiningBoostBanner(),
+          const SizedBox(height: 16),
 
           // v18.1.3 — Progress ring showing the current user's confirmed
           // referrals vs the next milestone bonus. Animates on update.
@@ -244,6 +255,105 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+}
+
+/// v18.3.0 — Security Circle mining-boost banner. Reads the live
+/// network boost from [miningDashboardProvider] (migration 0124/0126)
+/// and shows the user that their referral circle compounds their POWER
+/// mining. Pi-Network Security-Circle framing, football-native. When
+/// the user has no boost yet (0 confirmed referrals), shows a
+/// call-to-action variant instead of an empty state.
+class _MiningBoostBanner extends ConsumerWidget {
+  const _MiningBoostBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dashboardAsync = ref.watch(miningDashboardProvider);
+    final dashboard = dashboardAsync.valueOrNull ?? MiningDashboard.empty;
+    final hasBoost = dashboard.hasNetworkBoost;
+    final accent = hasBoost ? AppColors.accent : AppColors.primary;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.16),
+            accent.withValues(alpha: 0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+            ),
+            child: SvgPicture.asset(
+              'assets/badges/glyphs/rocket.svg',
+              width: 16,
+              height: 16,
+              colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
+              placeholderBuilder: (_) => const SizedBox(width: 16),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'profile.referral.boost_title'.tr(),
+                  style: BrandTypography.mono(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    color: accent,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  hasBoost
+                      ? 'profile.referral.boost_active'.tr(
+                          namedArgs: {
+                            'pct': '${dashboard.boostPercent}',
+                            'count': '${dashboard.confirmedReferrals}',
+                          },
+                        )
+                      : 'profile.referral.boost_cta'.tr(),
+                  style: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 12,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (hasBoost) ...[
+            const SizedBox(width: 10),
+            Text(
+              '+${dashboard.boostPercent}%',
+              style: BrandTypography.display(
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+                color: accent,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
 

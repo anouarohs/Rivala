@@ -194,10 +194,53 @@ Deno.serve(async (req: Request) => {
       console.error("[settle-predictions] refund error:", refundErr);
     }
 
+    // 3. [v18.3.1] Settle Derby of the Day combos for finished matches.
+    // Collect distinct match_ids that still have unsettled derby entries
+    // AND whose match is finished, then settle each. settle_derby_combos
+    // awards combo_bonus coins + streak shield to correct pickers (idempotent).
+    let derbySettled = 0;
+    const derbyResults: unknown[] = [];
+    try {
+      const { data: pendingDerby } = await adminClient
+        .from("derby_combo_entries")
+        .select("match_id, matches!inner(status)")
+        .eq("is_settled", false)
+        .eq("matches.status", "finished")
+        .limit(50);
+
+      const matchIds = [
+        ...new Set(
+          (pendingDerby ?? []).map((e: { match_id: string }) => e.match_id),
+        ),
+      ];
+
+      for (const matchId of matchIds) {
+        const { data: derbyResult, error: derbyErr } = await adminClient.rpc(
+          "settle_derby_combos",
+          { p_match_id: matchId },
+        );
+        if (derbyErr) {
+          console.error(
+            "[settle-predictions] derby settle error:",
+            matchId,
+            derbyErr.message,
+          );
+        } else {
+          derbySettled += (derbyResult?.settled as number) ?? 0;
+          derbyResults.push(derbyResult);
+        }
+      }
+    } catch (derbyFatal) {
+      // Derby settlement must never break core prediction settlement.
+      console.error("[settle-predictions] derby block failed:", derbyFatal);
+    }
+
     return jsonResponse({
       ok: true,
       processed: results.length,
       refunded: refundData?.refunded_count ?? 0,
+      derby_settled: derbySettled,
+      derby_results: derbyResults,
       results,
     });
   } catch (err) {

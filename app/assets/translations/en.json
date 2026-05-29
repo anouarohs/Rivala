@@ -260,6 +260,22 @@
       "rate_after": "After halving: {rate}",
       "boost_badge": "NETWORK BOOST +{pct}%",
       "boost_from_referrals": "{count} active recruits"
+    },
+    "derby": {
+      "title": "DERBY OF THE DAY",
+      "daily_chip": "24H",
+      "loading": "Loading match…",
+      "pick_hint": "Call the result before kickoff → combo bonus + streak shield.",
+      "locked_hint": "Pick locked. You can change it until kickoff.",
+      "pick_home": "HOME",
+      "pick_draw": "DRAW",
+      "pick_away": "AWAY",
+      "locked_toast": "Combo locked! 🔥",
+      "error": "Couldn't lock the combo",
+      "awaiting": "Combo locked — result after the match.",
+      "closed": "Kickoff passed — come back tomorrow for the next derby.",
+      "won": "Combo won! +{coins} coins + streak shield 🏆",
+      "lost": "Not this time. New derby tomorrow."
     }
   },
   "auth": {

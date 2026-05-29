@@ -14,6 +14,7 @@ import 'package:rivala/features/home/presentation/widgets/featured_match_hero_ca
 import 'package:rivala/features/home/presentation/widgets/active_predictions_rail.dart';
 import 'package:rivala/features/home/presentation/widgets/active_rooms_row.dart';
 import 'package:rivala/features/home/presentation/widgets/country_war_section.dart';
+import 'package:rivala/features/home/presentation/widgets/derby_of_the_day_card.dart';
 import 'package:rivala/features/home/presentation/widgets/home_app_bar.dart';
 import 'package:rivala/features/home/presentation/widgets/home_error_state.dart';
 import 'package:rivala/features/home/presentation/widgets/home_hero_section.dart';
@@ -82,6 +83,11 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             const SliverToBoxAdapter(child: HomeHero()),
+            // v18.3.1 — Derby of the Day combo (flagship #1). The daily
+            // active skill habit anchor — placed high so it's the first
+            // "do something today" surface after the hero. Hides itself
+            // when no match qualifies (SizedBox.shrink).
+            const SliverToBoxAdapter(child: DerbyOfTheDayCard()),
             const SliverToBoxAdapter(child: TotwBanner()),
             SliverToBoxAdapter(
               child: ArenaStreakBanner(

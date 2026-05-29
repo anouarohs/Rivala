@@ -1,0 +1,149 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:rivala/core/errors/failure.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// v18.3.1 — Derby of the Day combo state.
+///
+/// Snapshot from `get_my_derby_combo()` RPC (migration 0127): today's
+/// auto-selected marquee match + the caller's combo entry (if any).
+///
+/// The selection algorithm (derby_score) lives server-side and scores
+/// every upcoming match on league priority + flags + importance_score +
+/// odds balance + follow count. This model just carries the chosen
+/// match id + the user's interaction state.
+class DerbyCombo {
+  const DerbyCombo({
+    required this.hasDerby,
+    this.matchId,
+    this.kickoffAt,
+    this.score,
+    this.isDerby = false,
+    this.isMarquee = false,
+    this.windowOpen = false,
+    this.myPick,
+    this.entered = false,
+    this.isSettled = false,
+    this.isCorrect,
+    this.bonusCoins = 0,
+  });
+
+  /// False when no upcoming match clears the min_score threshold today.
+  final bool hasDerby;
+
+  final String? matchId;
+  final DateTime? kickoffAt;
+
+  /// Anticipation score (0..~150) the selection algorithm gave this match.
+  final double? score;
+
+  final bool isDerby;
+  final bool isMarquee;
+
+  /// True while kickoff is in the future (entry window open).
+  final bool windowOpen;
+
+  /// The caller's pick: 'home' | 'draw' | 'away', or null if not entered.
+  final String? myPick;
+
+  /// Whether the caller has an entry for today.
+  final bool entered;
+
+  /// Whether the entry has been settled (match finished + processed).
+  final bool isSettled;
+
+  /// Settlement outcome (null until settled).
+  final bool? isCorrect;
+
+  /// Coins awarded on a correct combo (0 until settled-correct).
+  final int bonusCoins;
+
+  factory DerbyCombo.fromJson(Map<String, dynamic> j) {
+    final has = j['has_derby'] == true;
+    if (!has) return DerbyCombo.none;
+    return DerbyCombo(
+      hasDerby: true,
+      matchId: j['match_id'] as String?,
+      kickoffAt: j['kickoff_at'] is String
+          ? DateTime.tryParse(j['kickoff_at'] as String)?.toLocal()
+          : null,
+      score: (j['score'] as num?)?.toDouble(),
+      isDerby: j['is_derby'] == true,
+      isMarquee: j['is_marquee'] == true,
+      windowOpen: j['window_open'] == true,
+      myPick: j['my_pick'] as String?,
+      entered: j['entered'] == true,
+      isSettled: j['is_settled'] == true,
+      isCorrect: j['is_correct'] as bool?,
+      bonusCoins: (j['bonus_coins'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  static const none = DerbyCombo(hasDerby: false);
+}
+
+/// Streams today's Derby of the Day + the caller's combo state via the
+/// `get_my_derby_combo()` RPC. Fail-soft to [DerbyCombo.none] on any
+/// blip so the home screen never breaks.
+final myDerbyComboProvider =
+    FutureProvider.autoDispose<DerbyCombo>((ref) async {
+  final supabase = ref.watch(supabaseClientProvider);
+  if (supabase.auth.currentUser == null) return DerbyCombo.none;
+  try {
+    final raw = await supabase.rpc<dynamic>('get_my_derby_combo');
+    if (raw is Map) {
+      return DerbyCombo.fromJson(Map<String, dynamic>.from(raw));
+    }
+    return DerbyCombo.none;
+  } on PostgrestException {
+    return DerbyCombo.none;
+  } on Object {
+    return DerbyCombo.none;
+  }
+});
+
+/// Repository for the Derby of the Day combo entry action.
+class DerbyRepository {
+  DerbyRepository(this._client);
+  final SupabaseClient _client;
+
+  /// Submit (or update) the caller's combo pick for today's derby.
+  ///
+  /// v18.3.1 — Either<Failure, Unit> per the typed-error pattern
+  /// (S89 §5.4 directive). Server RPC raises typed codes:
+  ///   DERBY_NOT_AUTHENTICATED / DERBY_INVALID_PICK / DERBY_DISABLED /
+  ///   DERBY_NONE_TODAY / DERBY_WINDOW_CLOSED / DERBY_ALREADY_SETTLED.
+  Future<Either<Failure, Unit>> enterCombo(String pick) async {
+    try {
+      await _client.rpc<dynamic>(
+        'enter_derby_combo',
+        params: {'p_pick': pick},
+      );
+      return right(unit);
+    } on PostgrestException catch (e) {
+      // Map the raised SQLSTATE/message to a typed failure. The RPC
+      // raises plain exceptions; surface the code in the message.
+      return left(_mapDerbyError(e));
+    } on Object catch (e) {
+      return left(Failure.fromAny(e));
+    }
+  }
+
+  Failure _mapDerbyError(PostgrestException e) {
+    final msg = e.message;
+    if (msg.contains('DERBY_WINDOW_CLOSED') ||
+        msg.contains('DERBY_NONE_TODAY') ||
+        msg.contains('DERBY_ALREADY_SETTLED')) {
+      return ValidationFailure(msg, code: e.code);
+    }
+    if (msg.contains('DERBY_NOT_AUTHENTICATED')) {
+      return AuthFailure(msg, code: e.code);
+    }
+    return Failure.fromPostgrest(e);
+  }
+}
+
+final derbyRepositoryProvider = Provider<DerbyRepository>((ref) {
+  return DerbyRepository(ref.watch(supabaseClientProvider));
+});

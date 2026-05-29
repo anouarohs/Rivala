@@ -260,6 +260,22 @@
       "rate_after": "Après halving: {rate}",
       "boost_badge": "BOOST RÉSEAU +{pct}%",
       "boost_from_referrals": "{count} recrues actives"
+    },
+    "derby": {
+      "title": "DERBY DU JOUR",
+      "daily_chip": "24H",
+      "loading": "Chargement du match…",
+      "pick_hint": "Trouve le résultat avant le coup d'envoi → combo bonus + bouclier de série.",
+      "locked_hint": "Pick verrouillé. Tu peux le changer jusqu'au coup d'envoi.",
+      "pick_home": "DOMICILE",
+      "pick_draw": "NUL",
+      "pick_away": "EXTÉRIEUR",
+      "locked_toast": "Combo verrouillé ! 🔥",
+      "error": "Impossible de verrouiller le combo",
+      "awaiting": "Combo verrouillé — résultat après le match.",
+      "closed": "Coup d'envoi passé — reviens demain pour le prochain derby.",
+      "won": "Combo gagné ! +{coins} coins + bouclier de série 🏆",
+      "lost": "Pas cette fois. Nouveau derby demain."
     }
   },
   "auth": {

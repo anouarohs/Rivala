@@ -9,6 +9,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/follow_button.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
+import 'package:rivala/shared/widgets/country_flag.dart';
 
 class TipsterCard extends StatelessWidget {
   const TipsterCard({
@@ -161,11 +162,10 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Text(
-                    tipster.flag,
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  const SizedBox(width: 6),
+                  if ((tipster.countryCode ?? '').isNotEmpty) ...[
+                    CountryFlag(code: tipster.countryCode!, size: 12),
+                    const SizedBox(width: 6),
+                  ],
                   Flexible(
                     child: Text(
                       tipster.roleLabel.toUpperCase(),

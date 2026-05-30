@@ -14,6 +14,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/country_flag.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_map_widget.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
@@ -373,7 +374,7 @@ class _CountryWarItem extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(country.flag, style: const TextStyle(fontSize: 22)),
+                  CountryFlag(code: country.countryCode, size: 18),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -534,7 +535,7 @@ class _CountryWarDrilldown extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text(country.flag, style: const TextStyle(fontSize: 28)),
+                CountryFlag(code: country.countryCode, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(

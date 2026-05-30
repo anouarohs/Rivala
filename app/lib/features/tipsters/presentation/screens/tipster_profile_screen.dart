@@ -16,6 +16,7 @@ import 'package:rivala/features/tipsters/presentation/widgets/tipster_profit_cha
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/country_flag.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_share_sheet.dart';
 import 'package:rivala/shared/widgets/badge_rail.dart';
@@ -191,8 +192,10 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                   letterSpacing: 1,
                 ),
               ),
-              const SizedBox(width: 6),
-              Text(tipster.flag, style: const TextStyle(fontSize: 18)),
+              if ((tipster.countryCode ?? '').isNotEmpty) ...[
+                const SizedBox(width: 6),
+                CountryFlag(code: tipster.countryCode!, size: 16),
+              ],
               if (tipster.isVerified || tipster.role == 'premium') ...[
                 const SizedBox(width: 8),
                 VerificationBadge(

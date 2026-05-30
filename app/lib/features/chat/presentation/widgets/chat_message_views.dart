@@ -19,6 +19,7 @@ import 'package:rivala/features/chat/presentation/widgets/shared_content_bubble.
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
 import 'package:rivala/shared/widgets/badge_rail.dart';
+import 'package:rivala/shared/widgets/country_flag.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -199,12 +200,9 @@ class _MessageBubble extends ConsumerWidget {
                                   const SizedBox(width: 16, height: 16),
                             ),
                           ],
-                          if (message.authorCountry != null) ...[
+                          if ((message.authorCountry ?? '').isNotEmpty) ...[
                             const SizedBox(width: 4),
-                            Text(
-                              _countryFlag(message.authorCountry!),
-                              style: const TextStyle(fontSize: 12),
-                            ),
+                            CountryFlag(code: message.authorCountry!, size: 11),
                           ],
                           const SizedBox(width: 6),
                           Text(
@@ -622,15 +620,6 @@ class _MessageBubble extends ConsumerWidget {
       'PIN_RACE_LOST' => 'chat.pin.purchase_failed_race',
       _ => 'chat.pin.purchase_failed',
     };
-  }
-
-  String _countryFlag(String countryCode) {
-    // Convert 2-letter code to flag emoji
-    if (countryCode.length != 2) return '';
-    const offset = 0x1F1E6 - 0x41;
-    final chars = countryCode.toUpperCase().codeUnits;
-    return String.fromCharCode(chars[0] + offset) +
-        String.fromCharCode(chars[1] + offset);
   }
 
   String _formatTime(DateTime dt) {

@@ -10,6 +10,7 @@
 // In every case the rendering is wrapped by a uniform circular halo so a
 // row of crests reads as a coherent visual rhythm across all 3 sources.
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rivala/core/branding/club_crest_assets.dart';
@@ -166,18 +167,19 @@ class _RemoteLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.network(
-      url,
+    // v18.3.9 — CachedNetworkImage (was Image.network): the real api-sports
+    // logos now cache to disk, so they load instantly after first fetch and
+    // survive scroll/rebuild. Fallback (bundled SVG / painter) covers
+    // loading + error so a row never blanks.
+    return CachedNetworkImage(
+      imageUrl: url,
       width: size,
       height: size,
       fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => fallback,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return fallback;
-      },
-      // Hint cache key so multiple lookups for the same logo dedupe.
-      cacheWidth: (size * 2).round(),
+      memCacheWidth: (size * 2).round(),
+      fadeInDuration: const Duration(milliseconds: 180),
+      placeholder: (_, __) => fallback,
+      errorWidget: (_, __, ___) => fallback,
     );
   }
 }

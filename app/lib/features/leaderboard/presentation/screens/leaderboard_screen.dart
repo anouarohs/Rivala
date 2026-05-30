@@ -14,6 +14,7 @@ import 'package:rivala/features/leaderboard/presentation/widgets/arena_podium_wi
 import 'package:rivala/features/leaderboard/presentation/widgets/tournament_banner.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/country_flag.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/division_badge_widget.dart';
@@ -385,12 +386,9 @@ class _LeaderboardTile extends StatelessWidget {
                           fontSize: 14,
                         ),
                       ),
-                      if (entry.flag.isNotEmpty) ...[
+                      if ((entry.countryCode ?? '').isNotEmpty) ...[
                         const SizedBox(width: 6),
-                        Text(
-                          entry.flag,
-                          style: const TextStyle(fontSize: 11),
-                        ),
+                        CountryFlag(code: entry.countryCode!, size: 12),
                       ],
                       const SizedBox(width: 8),
                       DivisionBadgeWidget(

@@ -71,11 +71,34 @@ class TipsterLevelBadge extends ConsumerWidget {
                   vertical: 4,
                 ),
           decoration: BoxDecoration(
-            color: _bgFor(lvl).withValues(alpha: 0.14),
+            // v18.3.11 — premium chip recipe (was a flat 14% tinted box):
+            // accent-tinted vertical gradient + hairline border + soft glow.
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color.alphaBlend(
+                  _bgFor(lvl).withValues(alpha: 0.30),
+                  AppColors.surface2,
+                ),
+                Color.alphaBlend(
+                  _bgFor(lvl).withValues(alpha: 0.12),
+                  AppColors.surface3,
+                ),
+              ],
+            ),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: _bgFor(lvl).withValues(alpha: 0.32),
+              color: _bgFor(lvl).withValues(alpha: 0.45),
+              width: 0.8,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: _bgFor(lvl).withValues(alpha: 0.20),
+                blurRadius: 8,
+                spreadRadius: -3,
+              ),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -84,6 +107,12 @@ class TipsterLevelBadge extends ConsumerWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Icon(
+                    Icons.military_tech_rounded,
+                    size: compact ? 11 : 13,
+                    color: _bgFor(lvl),
+                  ),
+                  const SizedBox(width: 4),
                   // Force LTR around the numeric "Lv 7" so AR layouts keep
                   // Latin digits (Q33).
                   Directionality(

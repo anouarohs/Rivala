@@ -20,6 +20,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
 import 'package:rivala/shared/widgets/badge_rail.dart';
 import 'package:rivala/shared/widgets/country_flag.dart';
+import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -936,7 +937,13 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial = (username ?? '?')[0].toUpperCase();
+    // v18.3.11 — premium identity: custom avatar, else a deterministic
+    // DiceBear avatar (no more flat initial). Cached to disk. Role-colored
+    // ring kept for at-a-glance founder/tipster/sponsor recognition.
+    final seed = (username == null || username!.isEmpty) ? 'rivala' : username!;
+    final imageUrl = (avatarUrl != null && avatarUrl!.isNotEmpty)
+        ? avatarUrl!
+        : RivalaAvatar.dicebearUrl(seed);
     return Container(
       width: 32,
       height: 32,
@@ -946,25 +953,12 @@ class _Avatar extends StatelessWidget {
           color: _roleColor(role),
           width: 1.5,
         ),
-        image: avatarUrl != null
-            ? DecorationImage(
-                image: NetworkImage(avatarUrl!),
-                fit: BoxFit.cover,
-              )
-            : null,
+        image: DecorationImage(
+          image: CachedNetworkImageProvider(imageUrl),
+          fit: BoxFit.cover,
+        ),
         color: AppColors.surface3,
       ),
-      alignment: Alignment.center,
-      child: avatarUrl == null
-          ? Text(
-              initial,
-              style: const TextStyle(
-                color: AppColors.foreground,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            )
-          : null,
     );
   }
 

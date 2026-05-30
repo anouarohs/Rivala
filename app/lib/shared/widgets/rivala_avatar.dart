@@ -15,6 +15,7 @@ class RivalaAvatar extends StatelessWidget {
     required this.size,
     this.avatarId,
     this.avatarUrl,
+    this.seed,
     this.division = 'rookie',
     this.showFrame = true,
     this.isActive = false,
@@ -25,6 +26,21 @@ class RivalaAvatar extends StatelessWidget {
   final double size;
   final String? avatarId;
   final String? avatarUrl;
+
+  /// Stable seed (user id / username) for a deterministic premium DiceBear
+  /// avatar, used when no custom [avatarUrl] and no equipped [avatarId] is
+  /// set. Same seed → same avatar on every device (the Web3-app pattern).
+  final String? seed;
+
+  /// Builds the DiceBear avatar URL for [seed]. Style `shapes` = abstract
+  /// geometric (brand-safe, no faces), brand-surface background. Free API
+  /// (MIT), PNG so it caches as raster; offline/error falls back to the
+  /// branded initial. Self-hostable later for privacy/control.
+  static String dicebearUrl(String seed) {
+    final s = Uri.encodeComponent(seed.trim());
+    return 'https://api.dicebear.com/9.x/shapes/png'
+        '?seed=$s&backgroundColor=0D1924,15242F&size=128';
+  }
   final String division;
   final bool showFrame;
   final bool isActive;
@@ -90,40 +106,56 @@ class RivalaAvatar extends StatelessWidget {
   }
 
   Widget _buildAvatarImage() {
-    if (avatarId != null) {
-      // Placeholder for SVG Avatar implementation
-      // Once P22 Assets are ready, this will use FlutterSvg
-      return Center(
-        child: Icon(
-          Icons.person_rounded,
-          color: AppColors.mutedForeground,
-          size: size * 0.6,
-        ),
-      );
-    } else if (avatarUrl != null) {
-      // D1.045+046 - cached + dimensioned to prevent layout shift and
-      // duplicate downloads. Memory cache is sized to the avatar's
-      // logical px times DPR so we don't hold 2048x2048 bytes for a
-      // 24x24 chip.
-      return Builder(
-        builder: (context) {
-          final dpr = MediaQuery.devicePixelRatioOf(context);
-          final cachePx = (size * dpr).clamp(64, 512).toInt();
-          return CachedNetworkImage(
-            imageUrl: avatarUrl!,
-            fit: BoxFit.cover,
-            memCacheWidth: cachePx,
-            memCacheHeight: cachePx,
-            fadeInDuration: const Duration(milliseconds: 220),
-            errorWidget: (context, _, __) => _buildPlaceholder(),
-            placeholder: (context, _) => Container(
-              color: AppColors.surface3,
-            ),
-          );
-        },
+    // 1. Custom uploaded avatar (highest priority).
+    if (avatarUrl != null && avatarUrl!.isNotEmpty) {
+      return _cachedNetwork(avatarUrl!);
+    }
+    // 2. Equipped cosmetic avatar (bundled PNG). Falls through to the seed/
+    //    placeholder if the id has no bundled asset (e.g. a UUID).
+    if (avatarId != null && avatarId!.isNotEmpty) {
+      return Image.asset(
+        'assets/images/avatars/$avatarId.png',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _seedOrPlaceholder(),
       );
     }
+    return _seedOrPlaceholder();
+  }
+
+  /// 3. Deterministic premium DiceBear avatar from a stable seed, else 4. the
+  /// branded gradient initial. Replaces the old generic person-icon / single
+  /// "R" so every user gets a unique, consistent, premium identity.
+  Widget _seedOrPlaceholder() {
+    final s = seed;
+    if (s != null && s.isNotEmpty) {
+      return _cachedNetwork(dicebearUrl(s));
+    }
     return _buildPlaceholder();
+  }
+
+  /// Cached, DPR-sized network image (D1.045+046): memory cache is sized to
+  /// the avatar's logical px × DPR so we never hold 2048² bytes for a 24px
+  /// chip. Offline/error → branded initial.
+  Widget _cachedNetwork(String url) {
+    return Builder(
+      builder: (context) {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final cachePx = (size * dpr).clamp(64, 512).toInt();
+        return CachedNetworkImage(
+          imageUrl: url,
+          fit: BoxFit.cover,
+          memCacheWidth: cachePx,
+          memCacheHeight: cachePx,
+          fadeInDuration: const Duration(milliseconds: 220),
+          errorWidget: (context, _, __) => _buildPlaceholder(),
+          placeholder: (context, _) => Container(
+            color: AppColors.surface3,
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildPlaceholder() {

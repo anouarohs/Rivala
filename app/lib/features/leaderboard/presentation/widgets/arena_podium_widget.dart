@@ -105,6 +105,7 @@ class _PodiumPedestal extends StatelessWidget {
             RivalaAvatar(
               size: isCenter ? 80 : 60,
               avatarId: entry.avatarId,
+              seed: entry.username,
               division: entry.division ?? 'rookie',
             ),
             Positioned(

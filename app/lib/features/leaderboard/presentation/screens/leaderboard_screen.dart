@@ -369,6 +369,7 @@ class _LeaderboardTile extends StatelessWidget {
             RivalaAvatar(
               size: 44,
               avatarId: entry.avatarId,
+              seed: entry.username,
               division: entry.division ?? 'rookie',
             ),
             const SizedBox(width: 14),

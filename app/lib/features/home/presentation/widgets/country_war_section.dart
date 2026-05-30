@@ -623,6 +623,7 @@ class _CountryUserRow extends StatelessWidget {
         RivalaAvatar(
           avatarUrl: entry.avatarUrl,
           avatarId: entry.avatarId,
+          seed: entry.username,
           size: 34,
         ),
         const SizedBox(width: 10),

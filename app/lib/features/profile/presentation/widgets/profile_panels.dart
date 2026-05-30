@@ -381,6 +381,12 @@ class ProfileActionList extends ConsumerWidget {
           isPremium: true,
         ),
         _ActionTileUHD(
+          icon: Icons.auto_awesome_outlined,
+          label: 'cosmetics.title'.tr(),
+          onTap: () => context.push('/profile/cosmetics'),
+          isPremium: true,
+        ),
+        _ActionTileUHD(
           icon: Icons.inventory_2_outlined,
           label: 'profile.tiles.inventory'.tr(),
           onTap: () => context.push('/profile/inventory'),

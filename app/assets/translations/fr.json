@@ -750,6 +750,25 @@
     "label_active": "AVATAR ACTUEL",
     "label_owned": "POSSÉDÉ"
   },
+  "cosmetics": {
+    "title": "Boutique cosmétique",
+    "fairness": "Les cosmétiques achètent l'expression et le style — jamais le rang.",
+    "error": "Impossible de charger la boutique.",
+    "empty": "Aucun cosmétique disponible pour le moment.",
+    "buy": "ACHETER",
+    "cancel": "ANNULER",
+    "owned": "POSSÉDÉ",
+    "bought": "{name} débloqué ! 🎉",
+    "insufficient": "Pas assez de coins pour ça.",
+    "buy_confirm_title": "Acheter ce cosmétique ?",
+    "buy_confirm_body": "{name} coûte {price} coins. Expression uniquement — ça ne change jamais ton rang.",
+    "rarity": {
+      "common": "COMMUN",
+      "rare": "RARE",
+      "epic": "ÉPIQUE",
+      "legendary": "LÉGENDAIRE"
+    }
+  },
   "leaderboard": {
     "title": "Classement",
     "weekly": "HEBDO",

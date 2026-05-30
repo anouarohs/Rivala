@@ -46,6 +46,7 @@ import 'package:rivala/features/onboarding/presentation/screens/tutorial_pick_sc
 import 'package:rivala/features/onboarding/presentation/widgets/welcome_celebration_overlay.dart';
 import 'package:rivala/features/profile/data/economy_repository.dart';
 import 'package:rivala/features/profile/presentation/screens/avatar_shop_screen.dart';
+import 'package:rivala/features/profile/presentation/screens/cosmetic_ladder_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/badges_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/divisions_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/match_log_screen.dart';
@@ -406,6 +407,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'avatar-shop',
                     builder: (context, state) => const AvatarShopScreen(),
+                  ),
+                  GoRoute(
+                    path: 'cosmetics',
+                    builder: (context, state) => const CosmeticLadderScreen(),
                   ),
                   GoRoute(
                     path: 'wallet',

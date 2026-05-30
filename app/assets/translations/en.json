@@ -746,6 +746,25 @@
     "label_active": "CURRENT AVATAR",
     "label_owned": "OWNED"
   },
+  "cosmetics": {
+    "title": "Cosmetics Shop",
+    "fairness": "Cosmetics buy expression and style — never rank.",
+    "error": "Couldn't load the shop.",
+    "empty": "No cosmetics available right now.",
+    "buy": "BUY",
+    "cancel": "CANCEL",
+    "owned": "OWNED",
+    "bought": "{name} unlocked! 🎉",
+    "insufficient": "Not enough coins for that.",
+    "buy_confirm_title": "Buy this cosmetic?",
+    "buy_confirm_body": "{name} costs {price} coins. Expression only — it never changes your rank.",
+    "rarity": {
+      "common": "COMMON",
+      "rare": "RARE",
+      "epic": "EPIC",
+      "legendary": "LEGENDARY"
+    }
+  },
   "leaderboard": {
     "title": "Leaderboard",
     "weekly": "WEEKLY",

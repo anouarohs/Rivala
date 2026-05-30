@@ -176,6 +176,7 @@ class _StatCardVisual extends StatelessWidget {
                   RivalaAvatar(
                     size: 80,
                     avatarId: profile.avatarId,
+                    seed: profile.username,
                     division: profile.division ?? 'rookie',
                   ),
                   const SizedBox(height: 12),

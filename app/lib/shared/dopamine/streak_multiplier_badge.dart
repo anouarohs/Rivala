@@ -64,11 +64,33 @@ class StreakMultiplierBadge extends ConsumerWidget {
               vertical: dense ? 5 : 7,
             ),
             decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.13),
+              // v18.3.11 — premium chip recipe (was a flat 13% tinted pill).
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.alphaBlend(
+                    AppColors.warning.withValues(alpha: 0.30),
+                    AppColors.surface2,
+                  ),
+                  Color.alphaBlend(
+                    AppColors.warning.withValues(alpha: 0.12),
+                    AppColors.surface3,
+                  ),
+                ],
+              ),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: AppColors.warning.withValues(alpha: 0.36),
+                color: AppColors.warning.withValues(alpha: 0.45),
+                width: 0.8,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.warning.withValues(alpha: 0.22),
+                  blurRadius: 8,
+                  spreadRadius: -3,
+                ),
+              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

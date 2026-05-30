@@ -135,6 +135,7 @@ class _RecruiterRow extends StatelessWidget {
         // Avatar
         RivalaAvatar(
           avatarUrl: row.avatarUrl,
+          seed: row.username,
           size: 32,
         ),
         const SizedBox(width: 10),

@@ -72,6 +72,7 @@ class EliteMemberCardWidget extends ConsumerWidget {
                 size: 56,
                 avatarId: profile?.avatarId as String?,
                 avatarUrl: profile?.avatarUrl as String?,
+                seed: displayName,
                 division: division,
               ),
               const SizedBox(width: 14),

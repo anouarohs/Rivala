@@ -268,6 +268,7 @@ class _MessageRow extends StatelessWidget {
       children: [
         RivalaAvatar(
           avatarUrl: message.authorAvatarUrl,
+          seed: message.authorUsername,
           size: 22,
           showFrame: false,
         ),

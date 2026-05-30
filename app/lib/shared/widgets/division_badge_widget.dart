@@ -26,15 +26,41 @@ class DivisionBadgeWidget extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: division.toLowerCase() == 'icon'
-                ? AppColors.divIcon
-                : divisionColor.withValues(alpha: 0.16),
+            // v18.3.11 — premium chip recipe (was a flat 16% tinted box).
+            // The 'icon' division keeps its signature solid jet fill.
+            color: division.toLowerCase() == 'icon' ? AppColors.divIcon : null,
+            gradient: division.toLowerCase() == 'icon'
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color.alphaBlend(
+                        divisionColor.withValues(alpha: 0.30),
+                        AppColors.surface2,
+                      ),
+                      Color.alphaBlend(
+                        divisionColor.withValues(alpha: 0.12),
+                        AppColors.surface3,
+                      ),
+                    ],
+                  ),
             borderRadius: BorderRadius.circular(size * 0.34),
             border: Border.all(
               color: division.toLowerCase() == 'icon'
                   ? AppColors.divElite
-                  : divisionColor,
+                  : divisionColor.withValues(alpha: 0.45),
+              width: division.toLowerCase() == 'icon' ? 1.0 : 0.8,
             ),
+            boxShadow: division.toLowerCase() == 'icon'
+                ? null
+                : [
+                    BoxShadow(
+                      color: divisionColor.withValues(alpha: 0.22),
+                      blurRadius: 8,
+                      spreadRadius: -3,
+                    ),
+                  ],
           ),
           alignment: Alignment.center,
           child: Icon(

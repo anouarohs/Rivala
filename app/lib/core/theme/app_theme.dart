@@ -4,6 +4,20 @@ import 'package:rivala/core/theme/app_colors.dart';
 class AppTheme {
   AppTheme._();
 
+  // v18.3.10 — Arabic typography fallback. Bundled IBM Plex Sans Arabic
+  // (see pubspec.yaml flutter: fonts:) is listed FIRST so AR glyphs render
+  // identically on every device instead of a broken/Tofu system font; the
+  // platform Arabic fonts follow as a safety net. Flutter silently ignores
+  // any unknown family in this list, so it is safe even before the .ttf is
+  // bundled — it will NOT break the build. Mirrors
+  // BrandTypography._arabicFallback for call-sites that bypass the theme.
+  static const List<String> _arabicFallback = <String>[
+    'IBMPlexSansArabic', // bundled (assets/fonts/), preferred for AR
+    '.SF Arabic', // iOS system Arabic
+    'Geeza Pro', // older iOS fallback
+    'Noto Naskh Arabic', // Android system Arabic
+  ];
+
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
@@ -28,48 +42,56 @@ class AppTheme {
           fontWeight: FontWeight.w700,
           color: AppColors.foreground,
           height: 1,
+          fontFamilyFallback: _arabicFallback,
         ),
         headlineLarge: TextStyle(
           fontSize: 32,
           fontWeight: FontWeight.w700,
           color: AppColors.foreground,
           height: 1.1,
+          fontFamilyFallback: _arabicFallback,
         ),
         headlineMedium: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.w700,
           color: AppColors.foreground,
           height: 1.2,
+          fontFamilyFallback: _arabicFallback,
         ),
         headlineSmall: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w500,
           color: AppColors.foreground,
           height: 1.3,
+          fontFamilyFallback: _arabicFallback,
         ),
         bodyLarge: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w400,
           color: AppColors.foreground,
           height: 1.5,
+          fontFamilyFallback: _arabicFallback,
         ),
         bodyMedium: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w400,
           color: AppColors.foreground,
           height: 1.5,
+          fontFamilyFallback: _arabicFallback,
         ),
         bodySmall: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w500,
           color: AppColors.mutedForeground,
           height: 1.4,
+          fontFamilyFallback: _arabicFallback,
         ),
         labelSmall: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: AppColors.mutedForeground,
           height: 1.3,
+          fontFamilyFallback: _arabicFallback,
         ),
       ),
       cardTheme: CardThemeData(

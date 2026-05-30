@@ -200,7 +200,11 @@ class _Card extends StatelessWidget {
             ),
           ).animate().fadeIn(delay: 220.ms, duration: 400.ms),
           const SizedBox(height: 16),
-          RivalaAvatar(avatarUrl: winner.avatarUrl, size: 84),
+          RivalaAvatar(
+            avatarUrl: winner.avatarUrl,
+            seed: winner.username,
+            size: 84,
+          ),
           const SizedBox(height: 10),
           Text(
             winner.visibleName,

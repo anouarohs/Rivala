@@ -83,9 +83,34 @@ class _StandSurgeBadgeState extends ConsumerState<StandSurgeBadge> {
                   vertical: 6,
                 ),
           decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.14),
+            // v18.3.11 — premium chip recipe (was a flat 14% tinted box):
+            // accent-tinted vertical gradient + hairline border + soft glow.
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color.alphaBlend(
+                  accent.withValues(alpha: 0.30),
+                  AppColors.surface2,
+                ),
+                Color.alphaBlend(
+                  accent.withValues(alpha: 0.12),
+                  AppColors.surface3,
+                ),
+              ],
+            ),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: accent.withValues(alpha: 0.4)),
+            border: Border.all(
+              color: accent.withValues(alpha: 0.45),
+              width: 0.8,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: 0.22),
+                blurRadius: 8,
+                spreadRadius: -3,
+              ),
+            ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

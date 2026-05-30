@@ -28,7 +28,7 @@
 | **UI icons** | **Material Symbols** (Flutter built-in) | Apache-2.0 | Already available; premium + consistent. Optional upgrade: `phosphor_flutter` (MIT) for a curated set | ✅ available |
 | **Level / division / role badges** | Material/Phosphor glyph + **premium chip frame** | — | Replace flat tinted boxes with gradient + specular + hairline + glow + a meaningful glyph | ⏳ next (see below) |
 | **Division artifacts / mascots / app icon / hero art** | bespoke 3D render (human/designer) | — | Per `Asset_Polish_Backlog`: Elite (G5) artifact MISSING, rookie/starter mascots MISSING, 3 app-icon versions to dedupe to one cinematic 3D | 🧑 human (BH) |
-| **Arabic font** | IBM Plex Sans Arabic | OFL | Bundle to `assets/fonts/` + declare in pubspec | 🔴 human (AR typography broken until then) |
+| **Arabic font** | IBM Plex Sans Arabic | OFL | `scripts/fetch_premium_assets.py` → 4 weights (400/500/600/700) into `app/assets/fonts/`; declared in pubspec `flutter: fonts:`; theme + `BrandTypography._arabicFallback` list it first so AR glyphs use it when bundled | ✅ wired (v18.3.10) — script fetch added, pubspec declaration live (re-comment only if .ttf ever absent), theme fallback wired |
 
 ## Why DiceBear for avatars
 - **Deterministic**: same seed (user id / username) → same avatar on every
@@ -56,7 +56,10 @@ Apply once as a `PremiumChip` primitive, reuse across level/division/role/streak
 
 ## Regenerate / extend
 ```bash
-python scripts/fetch_premium_assets.py     # Twemoji emoji set
+python scripts/fetch_premium_assets.py     # Twemoji emoji set + IBM Plex Sans Arabic .ttf
 # avatars + logos + flags need no fetch (runtime API / already bundled)
 ```
 Then declare any new bundled dir under `flutter: assets:` in `app/pubspec.yaml`.
+The IBM Plex Sans Arabic family is already declared under `flutter: fonts:` —
+if the `.ttf` files are ever missing, re-run the script (the Flutter build
+FAILS on a font asset that points at a non-existent file).

@@ -338,7 +338,11 @@ class _NomineeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          RivalaAvatar(avatarUrl: nominee.avatarUrl, size: 40),
+          RivalaAvatar(
+            avatarUrl: nominee.avatarUrl,
+            seed: nominee.username,
+            size: 40,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

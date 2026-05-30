@@ -69,7 +69,7 @@ Legend: ✅ done · 🔧 backend done / UI pending · ⏳ not started · 🧑 hu
 | Screen | Proto tag | Backend | UI status |
 |---|---|---|---|
 | **WC2026 hub** (groups/bracket/winner/country boards) | NEW | generic `TournamentHub` only | ⏳ dedicated hub not built |
-| **Cosmetic ladder UI** (1k/5k/15k/40k) | NEW UI | ✅ **`0135` catalog + `unlock_cosmetic` + secure `unlock_avatar`** | 🔧 **UI rewire pending** (avatar_shop → render catalog + call unlock_cosmetic) |
+| **Cosmetic ladder UI** (1k/5k/15k/40k) | NEW UI | ✅ **`0135` catalog + `unlock_cosmetic` + secure `unlock_avatar`** | ✅ **done (v18.3.14)** — `/profile/cosmetics` (Buy/Owned, premium rarity framing, "expression never rank"). Equip + designer frame art = follow-up |
 | Wallet (balance hero, 7-day earned/spent, ledger) | UPGRADE | ✅ | 🔧 exists, polish pending |
 | Mining + Security Circle (+12% boost tiles) | UPGRADE/FIX | ✅ `0131` fix | 🔧 boost now non-zero; tiles UI polish pending |
 | Store ("gift not power" framing, pack-opening) | UPGRADE | ✅ `0133` flags | 🔧 reposition flags set; UI copy pending |
@@ -88,7 +88,7 @@ Legend: ✅ done · 🔧 backend done / UI pending · ⏳ not started · 🧑 hu
 
 ## D. Pending UI close-outs (ranked, no new backend needed)
 
-1. **avatar_shop → cosmetic ladder UI** — render the `0135` cosmetics catalog (frames 1k/5k/15k/40k + mascot + WC banner) + call `unlock_cosmetic(id)` + equip/owned/buy states + "expression never rank" banner. Backend 100% ready. **Highest-value next UI pass.**
+1. ✅ **DONE (v18.3.14)** — Cosmetic Ladder shipped (`/profile/cosmetics`: catalog, Buy/Owned, premium rarity framing, fairness banner). **Remaining:** equip mechanism (set an owned frame active on `RivalaAvatar` — needs an equip column/RPC) + designer raster/Lottie frame art.
 2. **Loading-pattern sweep** — replace `CircularProgressIndicator` with `ShimmerCard` skeletons on the 16 content screens (S88 list: wallet, notifications, search, badges, prediction_history, profile, match_log, inventory, tipster_dashboard, tipster_profile, marketplace×2, chat rooms×2, admin).
 3. **Twemoji emoji wiring** — run `scripts/fetch_premium_assets.py`, declare `assets/emoji/`, swap the ~17 UI emoji (🔥⚽🏆…) to `SvgPicture.asset` for cross-platform consistency.
 4. **Prediction sheet relabel check** — ensure "odds" → "multiplier" everywhere (Apple 5.3.4).

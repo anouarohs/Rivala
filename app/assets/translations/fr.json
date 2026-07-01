@@ -1312,7 +1312,9 @@
     "credit_failed": "Récompense crédit échouée. Le support a été notifié.",
     "watch_for_free_spin": "▶ Tour gratuit · {left} restant(s)",
     "watch_to_skip_cooldown": "▶ Grattage gratuit (pub)",
-    "watch_for_free_shot": "▶ Tir gratuit (pub)"
+    "watch_for_free_shot": "▶ Tir gratuit (pub)",
+    "daily_double_prompt": "Bonus quotidien récupéré — regarde une pub pour le doubler ?",
+    "daily_double_cta": "DOUBLER"
   },
   "stand_visibility": {
     "title": "Visibilité estimée",

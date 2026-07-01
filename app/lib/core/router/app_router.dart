@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/services/iap_service.dart';
 import 'package:rivala/core/services/notification_service.dart';
 import 'package:rivala/core/services/sound_service.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:rivala/features/auth/presentation/screens/login_screen.dart';
 import 'package:rivala/features/auth/presentation/screens/otp_verify_screen.dart';
@@ -578,7 +580,62 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
         amount: (result['amount'] as num).toInt(),
         type: RewardType.coins,
       );
+
+      // ▶ ad → 2x daily bonus (B11): offer right after the auto-claim.
+      _offerDailyDouble(user.id);
     }
+  }
+
+  /// v18.3.25 B11 — after the daily auto-claim, offer to double it via a
+  /// rewarded ad. Premium/ad-free users are never shown ads.
+  void _offerDailyDouble(String userId) {
+    if (!mounted || ref.read(isAdFreeProvider)) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 6),
+        content: Text('ads.daily_double_prompt'.tr()),
+        action: SnackBarAction(
+          label: 'ads.daily_double_cta'.tr(),
+          textColor: AppColors.accent,
+          onPressed: () => unawaited(_watchAndDoubleDaily(userId)),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _watchAndDoubleDaily(String userId) async {
+    final ad = await ref.read(adsServiceProvider).loadRewarded();
+    if (ad == null || !mounted) return;
+
+    final completer = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+
+    var earned = false;
+    unawaited(ad.show(onUserEarnedReward: (_, __) => earned = true));
+    await completer.future;
+    if (!earned || !mounted) return;
+
+    final result = await ref
+        .read(economyRepositoryProvider)
+        .doubleDailyBonusWithAd(userId);
+    if (!mounted || result['success'] != true) return;
+
+    unawaited(ref.read(soundServiceProvider).playSuccess());
+    FloatingRewardOverlay.show(
+      context,
+      amount: (result['amount'] as num).toInt(),
+      type: RewardType.coins,
+    );
   }
 
   @override

@@ -42,6 +42,7 @@ class TipsterProfile {
     this.role,
     this.division,
     this.xp,
+    this.premiumUntil,
     this.recentForm,
   });
   // ── Factory ───────────────────────────────────────────────────────────────
@@ -95,6 +96,9 @@ class TipsterProfile {
       role: profile['role'] as String?,
       division: profile['division'] as String?,
       xp: profile['xp'] as int?,
+      premiumUntil: profile['premium_until'] != null
+          ? DateTime.tryParse(profile['premium_until'] as String)
+          : null,
       isFollowedByMe: isFollowedByMe,
       recentForm: json['recent_form'] as String?,
     );
@@ -106,6 +110,14 @@ class TipsterProfile {
   final String? avatarUrl;
   final String? avatarId;
   final String? countryCode;
+
+  /// v18.3.17 B10 — active-premium timestamp from `profiles.premium_until`.
+  final DateTime? premiumUntil;
+
+  /// True when this tipster has active Rivala Premium. Premium is a
+  /// subscription (`premium_until > now()`), NOT a role — B10 fix (the old
+  /// `role == 'premium'` was dead code: no role value is 'premium').
+  bool get isPremium => premiumUntil?.isAfter(DateTime.now()) ?? false;
 
   // Tipster-specific
   final String? pitch;

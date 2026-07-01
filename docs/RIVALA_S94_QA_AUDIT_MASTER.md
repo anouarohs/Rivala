@@ -27,11 +27,11 @@
 | **B5** | Arcade double-write — wheel/scratch/shootout insert **2** `coin_transactions` per win | Econ | Double-credit + **double-mint** into the airdrop ledger | small | 🔴 open (EF) |
 | **B6** | Rewarded-ad reward has **no server RPC** — `0136` is flags-only | Econ | The **revenue engine** reward loop isn't implemented (no crediting, no cap) | medium | 🔴 open |
 | **B7** | No verified-tipster **promotion engine** | Social | The whole verified economy (lounge, amplify, badge) has no on-ramp | medium | 🔴 open (EF) |
-| **B8** | Daily-login escalator dead — flat 25c, `daily_login_escalator` never read (+ base not seeded) | Econ | Retention escalator (10→200) never fires | small | 🔴 open |
+| **B8** | Daily-login escalator dead — flat 25c, `daily_login_escalator` never read (+ base not seeded) | Econ | Retention escalator (10→200) never fires | small | ✅ FIXED `0138` |
 | **B9** | Hash-chain **not airdrop-grade** — dual hash schema, unserialized prev-link (forest≠chain), silent drops, no snapshot/global/earned-vs-purchased view | Econ/Token | A snapshot today is **non-verifiable + inflated** | large/phased | 🔴 open |
-| **B10** | Premium crown dead code — `isPremium: role=='premium'`, but premium = `premium_until` | Social | Gold crown never renders | trivial | 🔴 open |
+| **B10** | Premium crown dead code — `isPremium: role=='premium'`, but premium = `premium_until` | Social | Gold crown never renders | trivial | ✅ FIXED (B10 code) |
 | **B11** | Ad-slot flags not wired — `0136` (`ad_wheel_extra_spin_cap` etc.) are config-only | Games | No "▶ ad → bonus" in game UIs yet | medium | 🔴 open (Phase 1) |
-| **B12** | TOTW hero-stand reward missing — `close_totw_voting_v1` doesn't write the 7-day `homepage_hero` booking its header promises | Social | Winner shortchanged | small | 🔴 open |
+| **B12** | TOTW hero-stand reward missing — `close_totw_voting_v1` doesn't write the 7-day `homepage_hero` booking its header promises | Social | Winner shortchanged | small | ✅ FIXED `0138` |
 
 ---
 

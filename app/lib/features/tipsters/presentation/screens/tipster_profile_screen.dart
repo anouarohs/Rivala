@@ -196,11 +196,11 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                 const SizedBox(width: 6),
                 CountryFlag(code: tipster.countryCode!, size: 16),
               ],
-              if (tipster.isVerified || tipster.role == 'premium') ...[
+              if (tipster.isVerified || tipster.isPremium) ...[
                 const SizedBox(width: 8),
                 VerificationBadge(
                   isVerified: tipster.isVerified,
-                  isPremium: tipster.role == 'premium',
+                  isPremium: tipster.isPremium,
                   size: 18,
                 ),
               ],

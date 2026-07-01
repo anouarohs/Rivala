@@ -195,7 +195,8 @@ class TipsterRepository {
             country_code,
             role,
             division,
-            xp
+            xp,
+            premium_until
           )
         ''').eq('user_id', userId).maybeSingle();
 

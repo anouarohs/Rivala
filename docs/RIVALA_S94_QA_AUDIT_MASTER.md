@@ -28,7 +28,7 @@
 | **B6** | Rewarded-ad reward has **no server RPC** — `0136` is flags-only | Econ | The **revenue engine** reward loop isn't implemented (no crediting, no cap) | medium | ✅ **FIXED `0139`** — `claim_ad_reward` RPC (server-capped) + banner rewired (was mock/exploitable) |
 | **B7** | No verified-tipster **promotion engine** | Social | The whole verified economy (lounge, amplify, badge) has no on-ramp | medium | ✅ **FIXED `0142`** — `promote_eligible_tipsters()` evaluates the 0017 thresholds → flips `is_verified`+`role` + trilingual notif; daily pg_cron |
 | **B8** | Daily-login escalator dead — flat 25c, `daily_login_escalator` never read (+ base not seeded) | Econ | Retention escalator (10→200) never fires | small | ✅ FIXED `0138` |
-| **B9** | Hash-chain **not airdrop-grade** — dual hash schema, unserialized prev-link (forest≠chain), silent drops, no snapshot/global/earned-vs-purchased view | Econ/Token | A snapshot today is **non-verifiable + inflated** | large/phased | 🔴 open |
+| **B9** | Hash-chain **not airdrop-grade** — dual hash schema, unserialized prev-link (forest≠chain), silent drops, no snapshot/global/earned-vs-purchased view | Econ/Token | A snapshot today is **non-verifiable + inflated** | large/phased | 🟡 **PARTIAL `0143`** — snapshot/reconciliation layer shipped (`v_global_mining_supply`, `v_user_mining_ledger`, `v_mining_reconciliation` + drift diagnostic). REMAINS: unify dual hash schema, serialize prev-link under advisory lock, stop silent drops, trilingual `RIVALA_TOKENOMICS_v1` |
 | **B10** | Premium crown dead code — `isPremium: role=='premium'`, but premium = `premium_until` | Social | Gold crown never renders | trivial | ✅ FIXED (B10 code) |
 | **B11** | Ad-slot flags not wired — `0136` (`ad_wheel_extra_spin_cap` etc.) are config-only | Games | No "▶ ad → bonus" in game UIs yet | medium | 🔴 open (Phase 1) |
 | **B12** | TOTW hero-stand reward missing — `close_totw_voting_v1` doesn't write the 7-day `homepage_hero` booking its header promises | Social | Winner shortchanged | small | ✅ FIXED `0138` |
@@ -51,7 +51,7 @@
 2. **prev-hash not serialized** (no advisory lock; `SELECT MAX`→`INSERT` race) → concurrent credits share a `prev_block_hash` → it's a **forest, not a chain**.
 3. **Ledger writes silently swallowed** (`WHEN OTHERS → NOTICE`, `0130:139`) → emission (`coins_balance`) and ledger can diverge with no alert.
 4. **Double-mint arcade inflation** (B5) → `total_coins_mined` exceeds real granted supply.
-5. **No snapshot layer** — no `v_global_mining_supply`, no frozen-height per-user cumulative net-mined, no earned-vs-purchased reconciliation.
+5. ~~**No snapshot layer**~~ ✅ **SHIPPED `0143`** — `v_global_mining_supply`, `v_user_mining_ledger` (per-user cumulative net-mined), `v_mining_reconciliation` (earned-vs-purchased + **drift** diagnostic that surfaces both silent drops and the B5 over-mint). Service-role only.
 → **A snapshot taken today would be non-verifiable and numerically inflated.** Fixable; see §5.
 
 ---

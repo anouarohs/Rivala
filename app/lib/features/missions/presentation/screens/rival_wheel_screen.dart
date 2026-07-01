@@ -10,6 +10,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/constants/app_constants.dart';
+import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
@@ -20,6 +21,39 @@ import 'package:rivala/features/missions/presentation/widgets/wheel_painters.dar
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_share_action.dart';
+
+/// v18.3.24 B11 — remaining ad-granted free spins today for the Rival Wheel.
+/// Reads the per-day counter (RLS select-own) vs the ad_wheel_extra_spin_cap
+/// flag so the "▶ free spin (ad)" CTA only shows when a bonus is available.
+final _wheelAdSpinsLeftProvider = FutureProvider.autoDispose<int>((ref) async {
+  final supabase = ref.watch(supabaseClientProvider);
+  final uid = supabase.auth.currentUser?.id;
+  if (uid == null) return 0;
+
+  final capStr =
+      await ref.watch(featureFlagProvider('ad_wheel_extra_spin_cap').future);
+  final cap = int.tryParse(capStr ?? '') ?? 2;
+
+  final now = DateTime.now().toUtc();
+  final today = '${now.year.toString().padLeft(4, '0')}-'
+      '${now.month.toString().padLeft(2, '0')}-'
+      '${now.day.toString().padLeft(2, '0')}';
+
+  var used = 0;
+  try {
+    final row = await supabase
+        .from('ad_game_bonus_claims')
+        .select('count')
+        .eq('user_id', uid)
+        .eq('claimed_on', today)
+        .eq('slot', 'wheel_extra_spin')
+        .maybeSingle();
+    used = (row?['count'] as num?)?.toInt() ?? 0;
+  } on Object {
+    used = 0;
+  }
+  return (cap - used).clamp(0, cap);
+});
 
 /// S76.6.3 — Rival Wheel Screen (full UX refonte).
 ///
@@ -92,7 +126,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
     }
   }
 
-  Future<void> _startSpin() async {
+  Future<void> _startSpin({bool adBonus = false}) async {
     if (_isSpinning || _isLoading || !mounted) return;
 
     setState(() {
@@ -105,7 +139,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
     ref.read(analyticsServiceProvider).track(AnalyticsEvents.missionWheelSpun);
 
     try {
-      final result = await ref.read(wheelRepositoryProvider).spin();
+      final result = await ref.read(wheelRepositoryProvider).spin(
+            adBonus: adBonus,
+          );
       if (!mounted) return;
 
       setState(() {
@@ -113,6 +149,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
         _isLoading = false;
         _isSpinning = true;
       });
+
+      // An ad-bonus spin was consumed server-side → refresh the "N left" gate.
+      ref.invalidate(_wheelAdSpinsLeftProvider);
 
       // Calculate target rotation: N full rotations + segment offset
       const fullRotations = 7;
@@ -148,6 +187,51 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
         _error = 'common.error_generic'.tr();
         _isLoading = false;
       });
+    }
+  }
+
+  /// v18.3.24 B11 — watch a rewarded ad, then spin for free (ad_bonus).
+  /// Server-capped via ad_wheel_extra_spin_cap; the CTA is only shown when a
+  /// bonus is available, so the user's ad-watch is never wasted.
+  Future<void> _startSpinWithAd() async {
+    if (_isSpinning || _isLoading || !mounted) return;
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    final ad = await ref.read(adsServiceProvider).loadRewarded();
+    if (!mounted) return;
+    if (ad == null) {
+      setState(() {
+        _isLoading = false;
+        _error = 'ads.load_failed'.tr();
+      });
+      return;
+    }
+
+    final completer = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+
+    var earned = false;
+    unawaited(ad.show(onUserEarnedReward: (_, __) => earned = true));
+    await completer.future;
+    if (!mounted) return;
+
+    // Release the loading guard the ad-load set, then spin for free.
+    setState(() => _isLoading = false);
+    if (earned) {
+      await _startSpin(adBonus: true);
     }
   }
 
@@ -531,65 +615,114 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
   }
 
   Widget _buildCTA(bool isFree) {
+    final isAdFree = ref.watch(isAdFreeProvider);
+    final adSpinsLeft = ref.watch(_wheelAdSpinsLeftProvider).valueOrNull ?? 0;
+    // ▶ ad → free spin (B11): only once the free daily spin is spent, the user
+    // is not ad-free (Premium), and a capped bonus is still available today.
+    final showAdSpin = !isFree && !isAdFree && adSpinsLeft > 0;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: IgnorePointer(
         ignoring: _isSpinning,
-        child: SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: _isLoading
-              ? const Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                )
-              : isFree
-                  ? ElevatedButton(
-                      onPressed: _startSpin,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        'LANCER LA ROUE',
-                        style: BrandTypography.display(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          letterSpacing: 0.5,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: _isLoading
+                  ? const Center(
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: AppColors.primary,
                         ),
                       ),
                     )
-                  : OutlinedButton(
-                      onPressed: _startSpin,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.warning,
-                        side: const BorderSide(
-                          color: AppColors.warning,
-                          width: 1.5,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26),
-                        ),
-                      ),
-                      child: Text(
-                        'RELANCER · 100 COINS',
-                        style: BrandTypography.display(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
+                  : isFree
+                      ? ElevatedButton(
+                          onPressed: _startSpin,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.black,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(26),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: Text(
+                            'LANCER LA ROUE',
+                            style: BrandTypography.display(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        )
+                      : showAdSpin
+                          ? ElevatedButton(
+                              onPressed: _startSpinWithAd,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.accent,
+                                foregroundColor: Colors.black,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(26),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: Text(
+                                'ads.watch_for_free_spin'
+                                    .tr(namedArgs: {'left': '$adSpinsLeft'}),
+                                style: BrandTypography.display(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                            )
+                          : OutlinedButton(
+                              onPressed: _startSpin,
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.warning,
+                                side: const BorderSide(
+                                  color: AppColors.warning,
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(26),
+                                ),
+                              ),
+                              child: Text(
+                                'RELANCER · 100 COINS',
+                                style: BrandTypography.display(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+            ),
+            if (showAdSpin && !_isLoading) ...[
+              const SizedBox(height: 6),
+              TextButton(
+                onPressed: _startSpin,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.warning,
+                ),
+                child: Text(
+                  'RELANCER · 100 COINS',
+                  style: BrandTypography.display(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

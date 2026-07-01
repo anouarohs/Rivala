@@ -61,8 +61,11 @@ class WheelRepository {
     return WheelEligibility.fromJson(response);
   }
 
-  Future<WheelSpinResult> spin() async {
-    final response = await _client.functions.invoke('wheel-engine');
+  Future<WheelSpinResult> spin({bool adBonus = false}) async {
+    final response = await _client.functions.invoke(
+      'wheel-engine',
+      body: {'ad_bonus': adBonus},
+    );
 
     if (response.status != 200) {
       final data = response.data;

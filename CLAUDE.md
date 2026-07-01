@@ -28,9 +28,18 @@ hash-chained in `mining_blocks` for a future tokenization/airdrop.
 
 ## NON-NEGOTIABLE GATES (before any commit)
 1. **`cd app && flutter analyze --no-fatal-infos`** must be **0 errors / 0 warnings**
-   (infos are baseline noise, ~1000+). `flutter test` is **BLOCKED locally on
-   Windows** (path-with-spaces native-assets bug) → rely on analyze; tests run in
-   CI (Ubuntu, `.github/workflows/flutter-ci.yml`).
+   (infos are baseline noise, ~1000+).
+2. **`flutter test` DOES run** — via the junction **`C:\RivalaNoSpace`** (a no-space
+   symlink to this repo; it exists) which sidesteps the `objective_c` native-asset
+   bug on spaced paths: `cd /c/RivalaNoSpace/app && flutter test`. (Also CI Ubuntu.)
+   **Use the repo's automated gate scripts** instead of doing it by hand:
+   `scripts/verify_i18n.py` / `i18n_audit.py` (fr/en/ar parity),
+   `scripts/audit_migrations.py` (migration-number-collision + DDL check — this
+   would have caught the `0134` dup), `scripts/copy_audit.py` (LAW-13 no-gambling
+   copy audit). The full **LAW-01→33** set + reusable patterns live in the legacy
+   guide `RIVALA_CLAUDE.md` (append-only ledger = **LAW-23**; the 4 quality gates =
+   **LAW-32**). That file is stale from migration ~70 (e.g. it says `profiles.coins`
+   — the code moved to **`coins_balance`** in 0032/0033; **code wins**).
 3. **i18n parity is law (LAW-27):** any user-facing string uses `.tr()`; every new
    key exists in **all three** `app/assets/translations/{fr,en,ar}.json` with
    identical nesting. Verify with a JSON parse + key-count check per locale.
@@ -83,10 +92,14 @@ hash-chained in `mining_blocks` for a future tokenization/airdrop.
 - Windows shell: paths have spaces; use the Bash tool with quoted absolute paths;
   `cd` only inside a compound command.
 
-## DOC INDEX (`docs/`)
-- **S90** `RIVALA_S90_ECONOMY_SIMULATION_QA.md` — economy sim + archetypes + anti-abuse.
-- **S91** `RIVALA_S91_FAIR_ECONOMY_BLUEPRINT.md` — 3-winner fair-economy model.
-- **S92** `RIVALA_S92_ASSET_STRATEGY_V2.md` + `RIVALA_S92_UI_MASTER_TRACKER.md` — visual doctrine + UI state.
-- **S93** `RIVALA_S93_MASTER_CTO_BRAINSTORM.md` — ad-monetized model + scenarios.
-- **S94** `RIVALA_S94_QA_AUDIT_MASTER.md` — 12 ranked launch-blockers + fix roadmap. **← current worklist.**
-- `RIVALA_HUMAN_ACTIONS_REPORT.md` — every human-only launch blocker (accounts/secrets/store).
+## DOC INDEX
+**Legacy operating guides (read for the LAWs + conventions):** `RIVALA_CLAUDE.md`
+(LAW-01→33, quality gates, reusable patterns, human-blockers — **stale from migration
+~70; code wins**) · `BOOTSTRAP.md` · `docs/rivala_master_blueprint.md` (canonical product
+vision: *"Enter the Arena"*, FotMob×Discord×FUT, ego>argent).
+**Full doc map (~85 docs — sprints, audits, runbooks, brand, ASO, CTO matrices):**
+`docs/DOC_INDEX.md`.
+**This session (S90→S95, `docs/`):** S90 economy sim · S91 fair-economy blueprint ·
+S92 asset strategy + UI tracker · S93 ad-monetized brainstorm ·
+**S94 QA audit — 12 launch-blockers ← current worklist** · S95 premium+agentic plan ·
+`RIVALA_HUMAN_ACTIONS_REPORT.md` (human blockers).

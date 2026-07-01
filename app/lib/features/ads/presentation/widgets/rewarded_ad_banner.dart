@@ -20,11 +20,12 @@ import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 ///   2. Confirmation modal explains the reward + remaining cap
 ///   3. User confirms → loadRewarded() from AdsService
 ///   4. Ad shows, user watches, onUserEarnedReward fires
-///   5. Server-side credit_coins RPC awards R-Coins
-///   6. Banner hides for the day if the cap is reached
+///   5. Server-side claim_ad_reward RPC awards R-Coins (cap-enforced)
+///   6. Banner hides for the day once the daily cap is spent
 ///
-/// Premium subscribers see no banner (D4.015). Daily cap defaults to 5
-/// (configurable via _adDailyStateProvider). On Apple 5.3.4 compliance:
+/// Premium subscribers see no banner (D4.015). Daily cap + payout are
+/// server-driven (feature_flags: ad_reward_daily_cap / ad_reward_coins_base).
+/// On Apple 5.3.4 compliance:
 /// the reward is NEVER tied to a chance/luck outcome — it's a flat
 /// engagement payout, no incentivized real-money effect.
 class RewardedAdBanner extends ConsumerWidget {
@@ -67,8 +68,11 @@ class RewardedAdBanner extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(Icons.play_circle_filled_rounded,
-                      color: AppColors.accent, size: 22),
+                  child: const Icon(
+                    Icons.play_circle_filled_rounded,
+                    color: AppColors.accent,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -77,7 +81,7 @@ class RewardedAdBanner extends ConsumerWidget {
                     children: [
                       Text(
                         'ads.watch_for_coins'.tr(
-                          namedArgs: {'coins': '$coinsReward'},
+                          namedArgs: {'coins': '${state.coinsPerAd}'},
                         ),
                         style: const TextStyle(
                           color: AppColors.foreground,
@@ -104,7 +108,7 @@ class RewardedAdBanner extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    '+$coinsReward',
+                    '+${state.coinsPerAd}',
                     style: BrandTypography.mono(
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
@@ -121,26 +125,30 @@ class RewardedAdBanner extends ConsumerWidget {
   }
 
   void _showRewardModal(
-      BuildContext context, WidgetRef ref, _AdDailyState state) {
+    BuildContext context,
+    WidgetRef ref,
+    _AdDailyState state,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (_) => _AdRewardModal(
-        coinsReward: coinsReward,
+        coinsReward: state.coinsPerAd,
         remaining: state.remaining,
         cap: state.cap,
         onConfirm: () async {
           Navigator.of(context).pop();
-          await _simulateAdAndCredit(context, ref);
+          await _watchAdAndClaim(context, ref);
         },
       ),
     );
   }
 
-  Future<void> _simulateAdAndCredit(BuildContext context, WidgetRef ref) async {
-    // v16 PRC-011 — Real AdMob rewarded ad path.
-    // Premium users never reach here (banner hidden); the mock 3s delay
-    // path was removed when google_mobile_ads ^5.1.0 was wired.
+  Future<void> _watchAdAndClaim(BuildContext context, WidgetRef ref) async {
+    // v16 PRC-011 / v18.3.18 B6 — Real AdMob rewarded ad path.
+    // Premium users never reach here (banner hidden). On the earned signal we
+    // call the server-authoritative claim_ad_reward RPC (enforces the daily cap
+    // + reads the payout from feature_flags) — never credit_coins direct.
 
     final loaderEntry = OverlayEntry(
       builder: (_) => const ColoredBox(
@@ -179,9 +187,13 @@ class RewardedAdBanner extends ConsumerWidget {
     );
 
     var earned = false;
-    ad.show(onUserEarnedReward: (_, reward) {
-      earned = true;
-    });
+    unawaited(
+      ad.show(
+        onUserEarnedReward: (_, reward) {
+          earned = true;
+        },
+      ),
+    );
 
     await completer.future;
     if (!earned) {
@@ -191,30 +203,28 @@ class RewardedAdBanner extends ConsumerWidget {
       return;
     }
 
-    // Server-side credit ONLY when SSV-equivalent client signal fires.
-    // A future hardening (ADX-035) will require a server-verified callback
-    // before crediting; for v1 we trust the client earned signal because
-    // AdMob enforces it via the SDK lifecycle.
+    // Server-authoritative credit. claim_ad_reward re-checks the daily cap and
+    // reads the payout from feature_flags, then mints via credit_coins under the
+    // 'ad_reward' reason (separable ad-minted supply for the airdrop). SSV
+    // hardening (ADX-035) will move this to a signed AdMob server callback.
     try {
-      await ref.read(supabaseClientProvider).rpc<void>(
-        'credit_coins',
-        params: {
-          'p_user_id': ref.read(supabaseClientProvider).auth.currentUser?.id,
-          'p_amount': coinsReward,
-          'p_reason': 'mission_reward',
-          'p_reference_id': null,
-        },
-      );
-
+      final result = await ref
+          .read(supabaseClientProvider)
+          .rpc<Map<String, dynamic>>('claim_ad_reward');
+      final amount = (result['amount'] as num?)?.toInt() ?? 0;
+      ref.invalidate(_adDailyStateProvider);
       if (context.mounted) {
         RivalaSnackbar.success(
           context,
-          'ads.reward_received'.tr(namedArgs: {'coins': '$coinsReward'}),
+          'ads.reward_received'.tr(namedArgs: {'coins': '$amount'}),
         );
       }
+    } on Object catch (e) {
       ref.invalidate(_adDailyStateProvider);
-    } on Object {
-      if (context.mounted) {
+      if (!context.mounted) return;
+      if (e.toString().contains('AD_DAILY_CAP_REACHED')) {
+        RivalaSnackbar.info(context, 'ads.no_reward'.tr());
+      } else {
         RivalaSnackbar.error(context, 'ads.credit_failed'.tr());
       }
     }
@@ -254,8 +264,11 @@ class _AdRewardModal extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Icon(Icons.play_circle_outline_rounded,
-              color: AppColors.accent, size: 48),
+          const Icon(
+            Icons.play_circle_outline_rounded,
+            color: AppColors.accent,
+            size: 48,
+          ),
           const SizedBox(height: 12),
           Text(
             'ads.reward_modal_title'.tr(),
@@ -267,11 +280,13 @@ class _AdRewardModal extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'ads.reward_modal_body'.tr(namedArgs: {
-              'coins': '$coinsReward',
-              'remaining': '$remaining',
-              'cap': '$cap',
-            }),
+            'ads.reward_modal_body'.tr(
+              namedArgs: {
+                'coins': '$coinsReward',
+                'remaining': '$remaining',
+                'cap': '$cap',
+              },
+            ),
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.mutedForeground,
@@ -317,18 +332,52 @@ class _AdRewardModal extends StatelessWidget {
 // ─── Internal state ───────────────────────────────────────────────────────────
 
 class _AdDailyState {
-  const _AdDailyState({required this.remaining, required this.cap});
+  const _AdDailyState({
+    required this.remaining,
+    required this.cap,
+    required this.coinsPerAd,
+  });
   final int remaining;
   final int cap;
+  final int coinsPerAd;
 }
 
-/// Tracks how many rewarded ads the user can still watch today.
-/// Mock implementation — reads from feature_flags for cap, counts from
-/// a simple daily counter. Real implementation will use AdMob callbacks.
+/// v18.3.18 B6 — Server-authoritative rewarded-ad state.
+/// Reads the live cap + per-ad payout from feature_flags and the user's real
+/// claims-today count from `ad_reward_claims`. The `claim_ad_reward` RPC is the
+/// single source of truth (it re-checks the cap on credit); this provider only
+/// drives display + hides the banner once the daily cap is spent.
 final _adDailyStateProvider =
     FutureProvider.autoDispose<_AdDailyState>((ref) async {
-  const defaultCap = 2; // S80.0 rebalance: 2/day
-  // In production, this would check a server-side counter.
-  // For now, return full availability (mock).
-  return const _AdDailyState(remaining: 2, cap: defaultCap);
+  final supabase = ref.watch(supabaseClientProvider);
+  final uid = supabase.auth.currentUser?.id;
+
+  final capStr =
+      await ref.watch(featureFlagProvider('ad_reward_daily_cap').future);
+  final baseStr =
+      await ref.watch(featureFlagProvider('ad_reward_coins_base').future);
+  final cap = int.tryParse(capStr ?? '') ?? 8;
+  final coinsPerAd = int.tryParse(baseStr ?? '') ?? 25;
+
+  var usedToday = 0;
+  if (uid != null) {
+    final now = DateTime.now().toUtc();
+    final today = '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    try {
+      final row = await supabase
+          .from('ad_reward_claims')
+          .select('count')
+          .eq('user_id', uid)
+          .eq('claimed_on', today)
+          .maybeSingle();
+      usedToday = (row?['count'] as num?)?.toInt() ?? 0;
+    } on Object {
+      usedToday = 0;
+    }
+  }
+
+  final remaining = (cap - usedToday).clamp(0, cap);
+  return _AdDailyState(remaining: remaining, cap: cap, coinsPerAd: coinsPerAd);
 });

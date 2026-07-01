@@ -25,7 +25,7 @@
 | **B3** | Paid chat bypass inert — RLS `<5/10s` has no `bypass_until` exception | Social | The paid "chat without slowdown" (0094/0097) **does nothing** | small | 🔴 open |
 | **B4** | Leaderboard is fake — ranks by raw XP, `win_rate`=0 for everyone, no eligibility floor, no anti-herding ×0.7, weekly==global | Social | Core competition surface shows wrong data | medium | 🔴 open |
 | **B5** | Arcade double-write — wheel/scratch/shootout insert **2** `coin_transactions` per win | Econ | Double-credit + **double-mint** into the airdrop ledger | small | 🔴 open (EF) |
-| **B6** | Rewarded-ad reward has **no server RPC** — `0136` is flags-only | Econ | The **revenue engine** reward loop isn't implemented (no crediting, no cap) | medium | 🔴 open |
+| **B6** | Rewarded-ad reward has **no server RPC** — `0136` is flags-only | Econ | The **revenue engine** reward loop isn't implemented (no crediting, no cap) | medium | ✅ **FIXED `0139`** — `claim_ad_reward` RPC (server-capped) + banner rewired (was mock/exploitable) |
 | **B7** | No verified-tipster **promotion engine** | Social | The whole verified economy (lounge, amplify, badge) has no on-ramp | medium | 🔴 open (EF) |
 | **B8** | Daily-login escalator dead — flat 25c, `daily_login_escalator` never read (+ base not seeded) | Econ | Retention escalator (10→200) never fires | small | ✅ FIXED `0138` |
 | **B9** | Hash-chain **not airdrop-grade** — dual hash schema, unserialized prev-link (forest≠chain), silent drops, no snapshot/global/earned-vs-purchased view | Econ/Token | A snapshot today is **non-verifiable + inflated** | large/phased | 🔴 open |
@@ -90,7 +90,7 @@
 | Wheel / scratch / shootout | 🔴 | ✅ | ⚠️ | B1 (fixed) + B5 double-write |
 | Derby + Double-Down | ✅ | ✅ | ✅ | flagship, clean |
 | Referral (apply/reward) | 🔴→✅ | ✅ | ✅ | B1 fixed `0137`; anti-farm `0132` solid |
-| Rewarded ads (revenue) | 🔴 | — | — | B6 no RPC + B11 not wired |
+| Rewarded ads (revenue) | 🔴→✅ | ✅ | — | B6 RPC `0139` + capped banner; B11 UI wiring next |
 | Cosmetics sink + ladder UI | ✅ | ✅ | ✅ | `0135` + screen shipped |
 | Chat rooms (gen/country/league) | 🔴→✅ | ✅ | ⚠️ | B2 fixed `0137`; coverage thin |
 | Chat rate-limit + paid bypass | ⚠️ | ✅ | 🔴 | B3 bypass inert |

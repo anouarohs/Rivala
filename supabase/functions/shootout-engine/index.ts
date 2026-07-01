@@ -28,6 +28,7 @@ import { requireAuth, createAdminClient } from "../_shared/auth.ts";
 
 interface RequestBody {
   target_zone: number; // 1 to 9
+  ad_bonus?: boolean;
 }
 
 Deno.serve(async (req: Request) => {
@@ -42,6 +43,7 @@ Deno.serve(async (req: Request) => {
 
     const body: RequestBody = await req.json();
     const { target_zone } = body;
+    const useAdBonus = body.ad_bonus === true;
 
     if (!target_zone || target_zone < 1 || target_zone > 9) {
       return errorCodeResponse("SHOOTOUT_INVALID_ZONE", 400);
@@ -74,32 +76,46 @@ Deno.serve(async (req: Request) => {
 
     // ── 3. Deduct Coins if needed ──
     if (effectiveFreeShots <= 0) {
-      const { data: profile } = await admin
-        .from("profiles")
-        .select("coins_balance")
-        .eq("id", user.id)
-        .single();
-      currentBalance = profile?.coins_balance ?? 0;
-
-      if (currentBalance < paidCost) {
-        return errorCodeResponse("SHOOTOUT_INSUFFICIENT_COINS", 400, {
-          required: paidCost,
-          current: currentBalance,
+      // ▶ ad → extra shot (B11): consume one shootout_extra_shots bonus under
+      // the daily cap for a FREE shot; otherwise fall through to the paid path.
+      let adShot = false;
+      if (useAdBonus) {
+        const { data: granted } = await admin.rpc("try_consume_ad_game_bonus", {
+          p_user_id: user.id,
+          p_slot: "shootout_extra_shots",
+          p_cap: parseInt(getFlag("ad_shootout_extra_shots", "2")),
         });
+        adShot = granted === true;
       }
 
-      const { data: bAfter, error: bErr } = await admin.rpc(
-        "debit_coins_for_prediction",
-        {
-          p_user_id: user.id,
-          p_amount: paidCost,
-          p_match_id: null, // Not a match prediction
-        },
-      );
-      if (bErr) return errorCodeResponse("SHOOTOUT_DEBIT_FAILED", 500);
+      if (!adShot) {
+        const { data: profile } = await admin
+          .from("profiles")
+          .select("coins_balance")
+          .eq("id", user.id)
+          .single();
+        currentBalance = profile?.coins_balance ?? 0;
 
-      isPaid = true;
-      currentBalance = bAfter as number;
+        if (currentBalance < paidCost) {
+          return errorCodeResponse("SHOOTOUT_INSUFFICIENT_COINS", 400, {
+            required: paidCost,
+            current: currentBalance,
+          });
+        }
+
+        const { data: bAfter, error: bErr } = await admin.rpc(
+          "debit_coins_for_prediction",
+          {
+            p_user_id: user.id,
+            p_amount: paidCost,
+            p_match_id: null, // Not a match prediction
+          },
+        );
+        if (bErr) return errorCodeResponse("SHOOTOUT_DEBIT_FAILED", 500);
+
+        isPaid = true;
+        currentBalance = bAfter as number;
+      }
     } else {
       // Consume free shot
       await admin

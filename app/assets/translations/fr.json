@@ -1311,7 +1311,8 @@
     "no_reward": "Vidéo non terminée — pas de récompense.",
     "credit_failed": "Récompense crédit échouée. Le support a été notifié.",
     "watch_for_free_spin": "▶ Tour gratuit · {left} restant(s)",
-    "watch_to_skip_cooldown": "▶ Grattage gratuit (pub)"
+    "watch_to_skip_cooldown": "▶ Grattage gratuit (pub)",
+    "watch_for_free_shot": "▶ Tir gratuit (pub)"
   },
   "stand_visibility": {
     "title": "Visibilité estimée",

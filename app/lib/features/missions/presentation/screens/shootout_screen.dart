@@ -4,9 +4,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
+import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/shootout_exception.dart';
 import 'package:rivala/features/missions/data/shootout_repository.dart';
@@ -14,6 +17,39 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/features/missions/presentation/widgets/shootout_painters.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+
+/// v18.3.24 B11 — remaining ad-granted shootout shots today. Gates the
+/// "▶ free shot (ad)" CTA so it only shows when a capped shot is available.
+final _shootoutAdShotsLeftProvider =
+    FutureProvider.autoDispose<int>((ref) async {
+  final supabase = ref.watch(supabaseClientProvider);
+  final uid = supabase.auth.currentUser?.id;
+  if (uid == null) return 0;
+
+  final capStr =
+      await ref.watch(featureFlagProvider('ad_shootout_extra_shots').future);
+  final cap = int.tryParse(capStr ?? '') ?? 2;
+
+  final now = DateTime.now().toUtc();
+  final today = '${now.year.toString().padLeft(4, '0')}-'
+      '${now.month.toString().padLeft(2, '0')}-'
+      '${now.day.toString().padLeft(2, '0')}';
+
+  var used = 0;
+  try {
+    final row = await supabase
+        .from('ad_game_bonus_claims')
+        .select('count')
+        .eq('user_id', uid)
+        .eq('claimed_on', today)
+        .eq('slot', 'shootout_extra_shots')
+        .maybeSingle();
+    used = (row?['count'] as num?)?.toInt() ?? 0;
+  } on Object {
+    used = 0;
+  }
+  return (cap - used).clamp(0, cap);
+});
 
 /// S76.6.4 — Shootout Screen (full UX refonte).
 ///
@@ -76,7 +112,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
     super.dispose();
   }
 
-  Future<void> _shoot(int zone) async {
+  Future<void> _shoot(int zone, {bool adBonus = false}) async {
     if (_isShooting || _isLoading || !mounted) return;
 
     setState(() {
@@ -93,12 +129,18 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
     );
 
     try {
-      final result = await ref.read(shootoutRepositoryProvider).kick(zone);
+      final result = await ref.read(shootoutRepositoryProvider).kick(
+            zone,
+            adBonus: adBonus,
+          );
       if (!mounted) return;
 
       setState(() {
         _isLoading = false;
       });
+
+      // An ad-granted shot was consumed server-side → refresh the gate.
+      ref.invalidate(_shootoutAdShotsLeftProvider);
 
       // Animate ball to target zone
       _ballAnimation = AlignmentTween(
@@ -165,6 +207,49 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
         _isLoading = false;
         _isShooting = false;
       });
+    }
+  }
+
+  /// v18.3.24 B11 — watch a rewarded ad, then take a free extra shot.
+  /// Capped/day; the CTA only shows when a shot is available.
+  Future<void> _shootWithAd(int zone) async {
+    if (_isShooting || _isLoading || !mounted) return;
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    final ad = await ref.read(adsServiceProvider).loadRewarded();
+    if (!mounted) return;
+    if (ad == null) {
+      setState(() {
+        _isLoading = false;
+        _error = 'ads.load_failed'.tr();
+      });
+      return;
+    }
+
+    final completer = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+
+    var earned = false;
+    unawaited(ad.show(onUserEarnedReward: (_, __) => earned = true));
+    await completer.future;
+    if (!mounted) return;
+
+    setState(() => _isLoading = false);
+    if (earned) {
+      await _shoot(zone, adBonus: true);
     }
   }
 
@@ -565,49 +650,86 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
     final freeShots = statsAsync?.valueOrNull?.freeShotsToday ?? 5;
     if (freeShots > 0) return const SizedBox.shrink();
 
+    final isAdFree = ref.watch(isAdFreeProvider);
+    final shotsLeft = ref.watch(_shootoutAdShotsLeftProvider).valueOrNull ?? 0;
+    // ▶ ad → free shot (B11): only once free shots are spent, non-Premium, capped.
+    final showAdShot = !isAdFree && shotsLeft > 0;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.warning.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.warning, width: 1),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'TIR SUPPLÉMENTAIRE — 50 coins',
-              style: BrandTypography.mono(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: AppColors.warning,
-              ),
-            ),
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: _isShooting ? null : () => _shoot(5),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.warning,
-                  borderRadius: BorderRadius.circular(8),
+      child: Column(
+        children: [
+          if (showAdShot) ...[
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: (_isShooting || _isLoading)
+                    ? null
+                    : () => _shootWithAd(5),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: Text(
-                  'TIRER',
+                  'ads.watch_for_free_shot'.tr(),
                   style: BrandTypography.display(
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                    color: Colors.black,
+                    fontSize: 13,
                   ),
                 ),
               ),
             ),
+            const SizedBox(height: 8),
           ],
-        ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.warning, width: 1),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'TIR SUPPLÉMENTAIRE — 50 coins',
+                  style: BrandTypography.mono(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.warning,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: _isShooting ? null : () => _shoot(5),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'TIRER',
+                      style: BrandTypography.display(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1311,7 +1311,8 @@
     "no_reward": "Video not completed — no reward this time.",
     "credit_failed": "Reward credit failed. Support has been notified.",
     "watch_for_free_spin": "▶ Free spin · {left} left",
-    "watch_to_skip_cooldown": "▶ Free scratch (ad)"
+    "watch_to_skip_cooldown": "▶ Free scratch (ad)",
+    "watch_for_free_shot": "▶ Free shot (ad)"
   },
   "stand_visibility": {
     "title": "Estimated visibility",

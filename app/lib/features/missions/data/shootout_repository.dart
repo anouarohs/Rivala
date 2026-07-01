@@ -66,11 +66,12 @@ class ShootoutRepository {
     return ShootoutStats.fromJson(response);
   }
 
-  Future<ShootoutResult> kick(int targetZone) async {
+  Future<ShootoutResult> kick(int targetZone, {bool adBonus = false}) async {
     final response = await _client.functions.invoke(
       'shootout-engine',
       body: {
         'target_zone': targetZone,
+        'ad_bonus': adBonus,
       },
     );
 

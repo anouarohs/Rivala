@@ -195,14 +195,17 @@ Deno.serve(async (req: Request) => {
       })
       .eq("user_id", user.id);
 
-    // ── 8. Audit transaction ──
-    if (!is_free || coinsWon > 0) {
+    // ── 8. Audit the paid scratch COST only (B5) ──
+    // credit_coins already logged + auto-mined the win; the debit RPC writes no
+    // ledger row, so we record the paid cost here. Re-logging the win would
+    // duplicate the coin_transactions row and double-mint into mining_blocks.
+    if (!is_free) {
       await admin.from("coin_transactions").insert({
         user_id: user.id,
-        amount: is_free ? coinsWon : coinsWon - paidCost,
+        amount: -paidCost,
         balance_after: currentBalance,
-        reason: is_free ? "mission_reward" : "cosmetic_purchase",
-        metadata: { game: "scratch_card", tier, session_id },
+        reason: "cosmetic_purchase",
+        metadata: { game: "scratch_card", tier, session_id, paidCost },
       });
     }
 

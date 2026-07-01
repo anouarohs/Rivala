@@ -163,15 +163,19 @@ Deno.serve(async (req: Request) => {
       .select()
       .single();
 
-    // ── 7. Audit transaction ──
-    if (isPaid || coinsWon > 0) {
+    // ── 7. Audit the paid shot COST only (B5) ──
+    // The goal reward is already recorded + auto-mined by credit_coins above;
+    // debit_coins_for_prediction writes no ledger row, so the paid cost is
+    // logged here. Re-logging the reward would duplicate the coin_transactions
+    // row AND double-mint it into mining_blocks.
+    if (isPaid) {
       await admin.from("coin_transactions").insert({
         user_id: user.id,
-        amount: isPaid ? -paidCost : coinsWon,
+        amount: -paidCost,
         balance_after: currentBalance,
-        reason: isPaid ? "cosmetic_purchase" : "mission_reward",
+        reason: "cosmetic_purchase",
         reference_id: log.id,
-        metadata: { game: "shootout", outcome },
+        metadata: { game: "shootout", outcome, paidCost },
       });
     }
 

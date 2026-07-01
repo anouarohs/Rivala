@@ -24,7 +24,7 @@
 | **B2** | Chat-room seed collision (0017 `permanent` vs 0019 typed) | Social | **Rooms screen ~empty** — general/country/league rooms hidden | trivial | ✅ **FIXED `0137`** |
 | **B3** | Paid chat bypass inert — RLS `<5/10s` has no `bypass_until` exception | Social | The paid "chat without slowdown" (0094/0097) **does nothing** | small | 🔴 open |
 | **B4** | Leaderboard is fake — ranks by raw XP, `win_rate`=0 for everyone, no eligibility floor, no anti-herding ×0.7, weekly==global | Social | Core competition surface shows wrong data | medium | 🔴 open |
-| **B5** | Arcade double-write — wheel/scratch/shootout insert **2** `coin_transactions` per win | Econ | Double-credit + **double-mint** into the airdrop ledger | small | 🔴 open (EF) |
+| **B5** | Arcade double-write — wheel/scratch/shootout insert **2** `coin_transactions` per win | Econ | Double-credit + **double-mint** into the airdrop ledger | small | ✅ **FIXED (EF)** — audit insert now logs the paid COST only; the win is credited + mined once by `credit_coins` (historical dedup → B9) |
 | **B6** | Rewarded-ad reward has **no server RPC** — `0136` is flags-only | Econ | The **revenue engine** reward loop isn't implemented (no crediting, no cap) | medium | ✅ **FIXED `0139`** — `claim_ad_reward` RPC (server-capped) + banner rewired (was mock/exploitable) |
 | **B7** | No verified-tipster **promotion engine** | Social | The whole verified economy (lounge, amplify, badge) has no on-ramp | medium | 🔴 open (EF) |
 | **B8** | Daily-login escalator dead — flat 25c, `daily_login_escalator` never read (+ base not seeded) | Econ | Retention escalator (10→200) never fires | small | ✅ FIXED `0138` |
@@ -87,7 +87,7 @@
 | POWER mining + halving + ledger | ✅ | ✅ | ✅ | post-`0130` |
 | Daily login bonus | ⚠️ | ✅ | 🔴 | B8 escalator dead |
 | Missions / quiz | ✅ | ✅ | ✅ | reward values runtime |
-| Wheel / scratch / shootout | 🔴 | ✅ | ⚠️ | B1 (fixed) + B5 double-write |
+| Wheel / scratch / shootout | 🔴→✅ | ✅ | ⚠️ | B1 fixed `0137`; B5 double-write fixed (EF) |
 | Derby + Double-Down | ✅ | ✅ | ✅ | flagship, clean |
 | Referral (apply/reward) | 🔴→✅ | ✅ | ✅ | B1 fixed `0137`; anti-farm `0132` solid |
 | Rewarded ads (revenue) | 🔴→✅ | ✅ | — | B6 RPC `0139` + capped banner; B11 UI wiring next |

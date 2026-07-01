@@ -164,15 +164,19 @@ Deno.serve(async (req: Request) => {
       .select()
       .single();
 
-    // ── 6. Audit transaction ──
-    if (isPaid || prizeType === "coins" || prizeType === "jackpot") {
+    // ── 6. Audit the paid spin COST only (B5) ──
+    // The prize is already recorded + auto-mined by credit_coins above (the
+    // single faucet). debit_coins_for_prediction writes NO coin_transactions
+    // row, so the paid cost is logged here. Re-logging the prize would create a
+    // second coin_transactions row AND double-mint it into mining_blocks.
+    if (isPaid) {
       await admin.from("coin_transactions").insert({
         user_id: user.id,
-        amount: isPaid ? -spinCost : prizeValue,
+        amount: -spinCost,
         balance_after: currentBalance,
-        reason: isPaid ? "cosmetic_purchase" : "mission_reward",
+        reason: "cosmetic_purchase",
         reference_id: log.id,
-        metadata: { game: "wheel", prizeType, prizeValue },
+        metadata: { game: "wheel", prizeType, prizeValue, spinCost },
       });
     }
 

@@ -42,6 +42,16 @@ Deno.serve(async (req: Request) => {
     const jackpotValue = parseInt(getFlag("wheel_jackpot_value", "1000"));
     const cooldownH = parseInt(getFlag("wheel_free_cooldown_hours", "72"));
 
+    // Opt-in "▶ ad → extra spin" (B11): the client asserts a rewarded ad was
+    // watched. Server-capped per day via try_consume_ad_game_bonus.
+    let useAdBonus = false;
+    try {
+      const body = await req.json();
+      useAdBonus = body?.ad_bonus === true;
+    } catch {
+      // no / invalid body → normal spin
+    }
+
     // ── 2. Check Eligibility ──
     const { data: eligibility, error: eErr } = await admin.rpc(
       "get_user_wheel_eligibility",
@@ -53,8 +63,27 @@ Deno.serve(async (req: Request) => {
     let isPaid = false;
     let currentBalance = 0;
 
-    if (!eligibility.can_spin_free) {
-      // Must pay
+    if (eligibility.can_spin_free) {
+      // Consume the free daily spin.
+      await admin
+        .from("wheel_stats")
+        .update({
+          last_free_spin_at: new Date().toISOString(),
+        })
+        .eq("user_id", user.id);
+    } else if (useAdBonus) {
+      // ▶ Ad-granted free spin (B11): consume one bonus under the daily cap.
+      // No coins charged; the free-daily-spin timer is left untouched.
+      const { data: granted } = await admin.rpc("try_consume_ad_game_bonus", {
+        p_user_id: user.id,
+        p_slot: "wheel_extra_spin",
+        p_cap: parseInt(getFlag("ad_wheel_extra_spin_cap", "2")),
+      });
+      if (granted !== true) {
+        return errorCodeResponse("WHEEL_AD_BONUS_CAP_REACHED", 400);
+      }
+    } else {
+      // Must pay the spin cost.
       const { data: profile } = await admin
         .from("profiles")
         .select("coins_balance")
@@ -81,14 +110,6 @@ Deno.serve(async (req: Request) => {
 
       isPaid = true;
       currentBalance = bAfter as number;
-    } else {
-      // Consume free spin
-      await admin
-        .from("wheel_stats")
-        .update({
-          last_free_spin_at: new Date().toISOString(),
-        })
-        .eq("user_id", user.id);
     }
 
     // ── 3. Calculate Weighted Prize (flag-driven, S80.0 rebalance) ──

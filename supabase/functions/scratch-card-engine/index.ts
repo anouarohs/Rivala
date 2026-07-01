@@ -24,6 +24,7 @@ import { requireAuth, createAdminClient } from "../_shared/auth.ts";
 interface RequestBody {
   session_id: string;
   is_free: boolean;
+  ad_bonus?: boolean;
 }
 
 Deno.serve(async (req: Request) => {
@@ -39,6 +40,7 @@ Deno.serve(async (req: Request) => {
     const admin = createAdminClient();
     const body: RequestBody = await req.json();
     const { session_id, is_free } = body;
+    const useAdBonus = body.ad_bonus === true;
 
     if (!session_id || session_id.length < 8) {
       return errorCodeResponse("SCRATCH_INVALID_SESSION", 400);
@@ -98,16 +100,33 @@ Deno.serve(async (req: Request) => {
         (now.getTime() - lastFree.getTime()) / (1000 * 60 * 60);
 
       if (hoursSince < cooldownH) {
-        return errorCodeResponse("SCRATCH_COOLDOWN_ACTIVE", 429, {
-          next_free_in_minutes: Math.ceil((cooldownH - hoursSince) * 60),
-        });
+        // Cooldown active → offer the ▶ ad → skip-cooldown bonus (B11),
+        // server-capped per day. On grant we scratch now WITHOUT resetting the
+        // normal free-scratch timer (purely additive, capped).
+        let skipped = false;
+        if (useAdBonus) {
+          const { data: granted } = await admin.rpc(
+            "try_consume_ad_game_bonus",
+            {
+              p_user_id: user.id,
+              p_slot: "scratch_skip_cooldown",
+              p_cap: parseInt(getFlag("ad_scratch_skip_cooldown_cap", "1")),
+            },
+          );
+          skipped = granted === true;
+        }
+        if (!skipped) {
+          return errorCodeResponse("SCRATCH_COOLDOWN_ACTIVE", 429, {
+            next_free_in_minutes: Math.ceil((cooldownH - hoursSince) * 60),
+          });
+        }
+      } else {
+        // Normal free scratch → consume (reset the cooldown timer).
+        await admin
+          .from("scratch_stats")
+          .update({ last_free_scratch_at: now.toISOString() })
+          .eq("user_id", user.id);
       }
-
-      // Consume free scratch
-      await admin
-        .from("scratch_stats")
-        .update({ last_free_scratch_at: now.toISOString() })
-        .eq("user_id", user.id);
     } else {
       // Paid scratch — debit coins
       const { data: profile } = await admin

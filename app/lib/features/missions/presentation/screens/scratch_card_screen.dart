@@ -5,15 +5,50 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/constants/app_constants.dart';
+import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/scratch_repository.dart';
 import 'package:rivala/features/missions/presentation/widgets/holographic_scratch_canvas.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+
+/// v18.3.24 B11 — remaining ad-granted scratch cooldown-skips today. Gates the
+/// "▶ free scratch (ad)" CTA so it only shows when a capped skip is available.
+final _scratchSkipsLeftProvider = FutureProvider.autoDispose<int>((ref) async {
+  final supabase = ref.watch(supabaseClientProvider);
+  final uid = supabase.auth.currentUser?.id;
+  if (uid == null) return 0;
+
+  final capStr = await ref
+      .watch(featureFlagProvider('ad_scratch_skip_cooldown_cap').future);
+  final cap = int.tryParse(capStr ?? '') ?? 1;
+
+  final now = DateTime.now().toUtc();
+  final today = '${now.year.toString().padLeft(4, '0')}-'
+      '${now.month.toString().padLeft(2, '0')}-'
+      '${now.day.toString().padLeft(2, '0')}';
+
+  var used = 0;
+  try {
+    final row = await supabase
+        .from('ad_game_bonus_claims')
+        .select('count')
+        .eq('user_id', uid)
+        .eq('claimed_on', today)
+        .eq('slot', 'scratch_skip_cooldown')
+        .maybeSingle();
+    used = (row?['count'] as num?)?.toInt() ?? 0;
+  } on Object {
+    used = 0;
+  }
+  return (cap - used).clamp(0, cap);
+});
 
 // D3.024: scratch cooldown provider — reads last_free_scratch_at from
 // scratch_stats and exposes remaining cooldown duration (24h window).
@@ -84,7 +119,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
     super.dispose();
   }
 
-  Future<void> _startScratch({required bool isFree}) async {
+  Future<void> _startScratch({required bool isFree, bool adBonus = false}) async {
     if (_isLoading || _isRevealed) return;
 
     setState(() {
@@ -97,6 +132,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
     try {
       final result = await ref.read(scratchRepositoryProvider).scratch(
             isFree: isFree,
+            adBonus: adBonus,
           );
       if (!mounted) return;
 
@@ -104,6 +140,9 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
         _result = result;
         _isLoading = false;
       });
+
+      // An ad skip-cooldown was consumed server-side → refresh the gate.
+      ref.invalidate(_scratchSkipsLeftProvider);
     } on ScratchException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -120,6 +159,49 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
         _error = 'common.error_generic'.tr();
         _isLoading = false;
       });
+    }
+  }
+
+  /// v18.3.24 B11 — watch a rewarded ad, then a free scratch that skips the
+  /// cooldown. Capped/day; the CTA only shows when a skip is available.
+  Future<void> _startScratchWithAd() async {
+    if (_isLoading || _isRevealed) return;
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    final ad = await ref.read(adsServiceProvider).loadRewarded();
+    if (!mounted) return;
+    if (ad == null) {
+      setState(() {
+        _isLoading = false;
+        _error = 'ads.load_failed'.tr();
+      });
+      return;
+    }
+
+    final completer = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+
+    var earned = false;
+    unawaited(ad.show(onUserEarnedReward: (_, __) => earned = true));
+    await completer.future;
+    if (!mounted) return;
+
+    setState(() => _isLoading = false);
+    if (earned) {
+      await _startScratch(isFree: true, adBonus: true);
     }
   }
 
@@ -252,6 +334,10 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
         cooldown > Duration.zero || _cooldownRemaining > Duration.zero;
     final displayCooldown =
         _cooldownRemaining > Duration.zero ? _cooldownRemaining : cooldown;
+    final isAdFree = ref.watch(isAdFreeProvider);
+    final skipsLeft = ref.watch(_scratchSkipsLeftProvider).valueOrNull ?? 0;
+    // ▶ ad → skip cooldown (B11): only while on cooldown, non-Premium, capped.
+    final showAdSkip = isOnCooldown && !isAdFree && skipsLeft > 0;
 
     return Container(
       width: double.infinity,
@@ -395,6 +481,30 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
               ),
             ],
           ),
+          if (showAdSkip) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _isLoading ? null : _startScratchWithAd,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  'ads.watch_to_skip_cooldown'.tr(),
+                  style: BrandTypography.display(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

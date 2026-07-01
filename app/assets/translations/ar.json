@@ -1310,7 +1310,8 @@
     "load_failed": "الإعلان غير متاح. حاول بعد لحظات.",
     "no_reward": "لم يكتمل الفيديو — لا توجد مكافأة.",
     "credit_failed": "فشل إضافة المكافأة. تمّ إعلام الدعم.",
-    "watch_for_free_spin": "▶ دورة مجانية · {left} متبقية"
+    "watch_for_free_spin": "▶ دورة مجانية · {left} متبقية",
+    "watch_to_skip_cooldown": "▶ خدش مجاني (إعلان)"
   },
   "stand_visibility": {
     "title": "الظهور المقدّر",

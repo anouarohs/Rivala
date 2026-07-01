@@ -33,7 +33,10 @@ class ScratchRepository {
   final SupabaseClient _client;
 
   /// Scratch a new card. Generates a unique session_id per attempt.
-  Future<ScratchResult> scratch({required bool isFree}) async {
+  Future<ScratchResult> scratch({
+    required bool isFree,
+    bool adBonus = false,
+  }) async {
     final sessionId = const Uuid().v4();
 
     final response = await _client.functions.invoke(
@@ -41,6 +44,7 @@ class ScratchRepository {
       body: {
         'session_id': sessionId,
         'is_free': isFree,
+        'ad_bonus': adBonus,
       },
     );
 

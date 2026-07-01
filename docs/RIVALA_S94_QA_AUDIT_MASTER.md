@@ -22,7 +22,7 @@
 |---|---------|-------|--------|--------|--------|
 | **B1** | `coin_tx_reason` missing 4 values (`referral_signup_bonus`, `referral_success_bonus`, `wheel_win`, `shootout_win`) | Econ | **Referral apply+reward, wheel coins, shootout goals ALL throw at runtime** | trivial | ✅ **FIXED `0137`** |
 | **B2** | Chat-room seed collision (0017 `permanent` vs 0019 typed) | Social | **Rooms screen ~empty** — general/country/league rooms hidden | trivial | ✅ **FIXED `0137`** |
-| **B3** | Paid chat bypass inert — RLS `<5/10s` has no `bypass_until` exception | Social | The paid "chat without slowdown" (0094/0097) **does nothing** | small | 🔴 open |
+| **B3** | Paid chat bypass inert — RLS `<5/10s` has no `bypass_until` exception | Social | The paid "chat without slowdown" (0094/0097) **does nothing** | small | ✅ **FIXED `0140`** — RLS burst ceiling is now bypass-aware (16/10s ≈96/min when `bypass_until` active, else 5/10s) |
 | **B4** | Leaderboard is fake — ranks by raw XP, `win_rate`=0 for everyone, no eligibility floor, no anti-herding ×0.7, weekly==global | Social | Core competition surface shows wrong data | medium | 🔴 open |
 | **B5** | Arcade double-write — wheel/scratch/shootout insert **2** `coin_transactions` per win | Econ | Double-credit + **double-mint** into the airdrop ledger | small | ✅ **FIXED (EF)** — audit insert now logs the paid COST only; the win is credited + mined once by `credit_coins` (historical dedup → B9) |
 | **B6** | Rewarded-ad reward has **no server RPC** — `0136` is flags-only | Econ | The **revenue engine** reward loop isn't implemented (no crediting, no cap) | medium | ✅ **FIXED `0139`** — `claim_ad_reward` RPC (server-capped) + banner rewired (was mock/exploitable) |

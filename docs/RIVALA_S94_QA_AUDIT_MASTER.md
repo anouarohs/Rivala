@@ -26,7 +26,7 @@
 | **B4** | Leaderboard is fake — ranks by raw XP, `win_rate`=0 for everyone, no eligibility floor, no anti-herding ×0.7, weekly==global | Social | Core competition surface shows wrong data | medium | ✅ **FIXED `0141`** — skill rebuild: odds-weighted points + anti-herding ×0.7 + loss penalty, real win_rate, eligibility floor (5/10/20), true weekly/monthly/global scoping |
 | **B5** | Arcade double-write — wheel/scratch/shootout insert **2** `coin_transactions` per win | Econ | Double-credit + **double-mint** into the airdrop ledger | small | ✅ **FIXED (EF)** — audit insert now logs the paid COST only; the win is credited + mined once by `credit_coins` (historical dedup → B9) |
 | **B6** | Rewarded-ad reward has **no server RPC** — `0136` is flags-only | Econ | The **revenue engine** reward loop isn't implemented (no crediting, no cap) | medium | ✅ **FIXED `0139`** — `claim_ad_reward` RPC (server-capped) + banner rewired (was mock/exploitable) |
-| **B7** | No verified-tipster **promotion engine** | Social | The whole verified economy (lounge, amplify, badge) has no on-ramp | medium | 🔴 open (EF) |
+| **B7** | No verified-tipster **promotion engine** | Social | The whole verified economy (lounge, amplify, badge) has no on-ramp | medium | ✅ **FIXED `0142`** — `promote_eligible_tipsters()` evaluates the 0017 thresholds → flips `is_verified`+`role` + trilingual notif; daily pg_cron |
 | **B8** | Daily-login escalator dead — flat 25c, `daily_login_escalator` never read (+ base not seeded) | Econ | Retention escalator (10→200) never fires | small | ✅ FIXED `0138` |
 | **B9** | Hash-chain **not airdrop-grade** — dual hash schema, unserialized prev-link (forest≠chain), silent drops, no snapshot/global/earned-vs-purchased view | Econ/Token | A snapshot today is **non-verifiable + inflated** | large/phased | 🔴 open |
 | **B10** | Premium crown dead code — `isPremium: role=='premium'`, but premium = `premium_until` | Social | Gold crown never renders | trivial | ✅ FIXED (B10 code) |
@@ -98,7 +98,7 @@
 | Tipster stands (pricing/telemetry) | ✅ | ✅ | ✅ | no in-app booking (web) |
 | Amplification | ✅ | ✅ | ✅ | — |
 | Follow tiers + kickback | ✅ | ✅ | ✅ | — |
-| Verified tipster | ⚠️ | ✅ | 🔴 | B7 no promotion engine |
+| Verified tipster | ⚠️→✅ | ✅ | 🔴→✅ | B7 promotion engine `0142` (daily cron, 0017 thresholds) |
 | TOTW | ✅ | ✅ | ⚠️ | B12 hero-stand missing |
 | Leaderboard | 🔴→✅ | ⚠️ | 🔴→✅ | B4 skill rebuild `0141` (odds + anti-herd + floor + real WR) |
 | Identity primitives (flag/crest/chip/avatar) | ✅ | ✅ | ✅ | AAA |

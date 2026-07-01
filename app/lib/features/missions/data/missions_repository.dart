@@ -28,6 +28,20 @@ class MissionsRepository {
     return response;
   }
 
+  /// v18.3.26 B11 — doubles a CLAIMED mission reward after a watched ad.
+  /// Server-capped by ad_quest_double_cap; guarded against re-doubling.
+  /// Returns {success, amount, new_balance} or {success:false, message}.
+  Future<Map<String, dynamic>> doubleRewardWithAd(
+    String missionId,
+    String periodKey,
+  ) async {
+    final response = await _supabase.rpc<Map<String, dynamic>>(
+      'double_mission_reward_with_ad',
+      params: {'p_mission_id': missionId, 'p_period_key': periodKey},
+    );
+    return response;
+  }
+
   // -- QUIZZES --
 
   Future<List<Map<String, dynamic>>> getActiveQuizzes() async {
@@ -67,4 +81,5 @@ final missionsWithProgressProvider = FutureProvider<List<Map<String, dynamic>>>(
   if (user == null) return [];
   return ref.watch(missionsRepositoryProvider).getMissionsWithProgress(user.id);
 });
+
 

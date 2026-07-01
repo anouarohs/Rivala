@@ -32,6 +32,7 @@
 | **B10** | Premium crown dead code — `isPremium: role=='premium'`, but premium = `premium_until` | Social | Gold crown never renders | trivial | ✅ FIXED (B10 code) |
 | **B11** | Ad-slot flags not wired — `0136` (`ad_wheel_extra_spin_cap` etc.) are config-only | Games | No "▶ ad → bonus" in game UIs yet | medium | 🟡 **PARTIAL `0144`+`0145`** — reusable server helper (`try_consume_ad_game_bonus`) + **4 slots wired end-to-end**: all 3 arcade games (Wheel, Scratch, Shootout) + **daily×2** (post-claim → ad → 2×). Other 2 slots (quiz retry, quest×2) reuse the helper |
 | **B12** | TOTW hero-stand reward missing — `close_totw_voting_v1` doesn't write the 7-day `homepage_hero` booking its header promises | Social | Winner shortchanged | small | ✅ FIXED `0138` |
+| **B13** | **NEW** — `claim_mission_reward` credits the dead legacy `coins` column (never migrated in 0033), so completing missions/quests **never raises the spendable `coins_balance`** — yet still auto-mines the ledger (drift) | Econ | Core farming loop pays nothing real; airdrop ledger inflated | small | ✅ **FIXED `0146`** — routed through `credit_coins`. Broader legacy-`coins` sweep spun off (store/trading/…) |
 
 ---
 

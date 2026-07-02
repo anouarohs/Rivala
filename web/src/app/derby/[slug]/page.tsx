@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Flag } from "@/components/Flag";
 import { getSupabaseServer } from "@/lib/supabase";
 
 export const revalidate = 300;
@@ -24,8 +25,9 @@ const DERBY_SLUGS: Record<
     subtitle: "L'affiche internationale",
     home: "Morocco",
     away: "Brazil",
-    flagHome: "🇲🇦",
-    flagAway: "🇧🇷",
+    // ISO codes rendered via <Flag> (real SVG — S92: never emoji flags).
+    flagHome: "ma",
+    flagAway: "br",
   },
   "wydad-raja": {
     title: "WYDAD × RAJA",
@@ -184,14 +186,14 @@ export default async function DerbyPage({
             )}
           </div>
 
-          {/* Flags + Title */}
+          {/* Flags + Title — real SVG flags (S92), never emoji */}
           {meta.flagHome && meta.flagAway && (
-            <div className="mb-6 flex items-center justify-center gap-4 text-6xl">
-              <span>{meta.flagHome}</span>
+            <div className="mb-6 flex items-center justify-center gap-4">
+              <Flag code={meta.flagHome} size={64} alt={meta.home} />
               <span className="font-display text-h2 text-muted-foreground">
                 ×
               </span>
-              <span>{meta.flagAway}</span>
+              <Flag code={meta.flagAway} size={64} alt={meta.away} />
             </div>
           )}
 

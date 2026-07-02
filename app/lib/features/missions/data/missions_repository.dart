@@ -62,6 +62,28 @@ class MissionsRepository {
     return response;
   }
 
+  /// v18.3.31 B11 — retries ONE missed quiz question after a rewarded ad.
+  /// Credits half the tier delta. Server guards: retried flag (1/session),
+  /// ad_quiz_retry_cap/day, no_gain pre-check (never wastes the ad bonus).
+  /// Returns {success, amount, new_score, new_balance} or {success:false,
+  /// message: not_played|already_retried|was_correct|no_gain|cap_reached|
+  /// wrong_again|...}.
+  Future<Map<String, dynamic>> retryQuizQuestionWithAd(
+    String quizId,
+    int questionIdx,
+    int answer,
+  ) async {
+    final response = await _supabase.rpc<Map<String, dynamic>>(
+      'quiz_retry_with_ad',
+      params: {
+        'p_quiz_id': quizId,
+        'p_question_idx': questionIdx,
+        'p_answer': answer,
+      },
+    );
+    return response;
+  }
+
   String _getCurrentDailyPeriodKey() {
     final now = DateTime.now().toUtc();
     return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';

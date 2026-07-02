@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -5,7 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
@@ -291,9 +295,9 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       elevation: 0,
                     ),
-                    child: const Text(
-                      'CLAIM',
-                      style: TextStyle(
+                    child: Text(
+                      'missions.claim_cta'.tr(),
+                      style: const TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 10,
                         letterSpacing: 1,
@@ -304,6 +308,34 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
                       .shimmer(
                         duration: 2.seconds,
                       ),
+                // v18.3.30 B11 quest×2 — after claiming, offer "▶ ad → ×2"
+                // once (server-capped by ad_quest_double_cap + the
+                // reward_doubled guard). Hidden for ad-free/Premium users.
+                if (isClaimed &&
+                    !(mission['reward_doubled'] as bool? ?? false) &&
+                    ((mission['reward_coins'] as int?) ?? 0) > 0 &&
+                    !ref.watch(isAdFreeProvider))
+                  ElevatedButton(
+                    onPressed:
+                        _isClaiming ? null : () => _doubleWithAd(context, ref),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: AppColors.background,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      elevation: 0,
+                    ),
+                    child: Text(
+                      'ads.watch_to_double_quest'.tr(),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 10,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: 24),
@@ -355,6 +387,62 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
     } on Exception catch (e) {
       if (context.mounted) {
         RivalaSnackbar.error(context, 'Error: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _isClaiming = false);
+    }
+  }
+
+  /// v18.3.30 B11 quest×2 — watch a rewarded ad, then double this claimed
+  /// mission reward via double_mission_reward_with_ad (server-capped by
+  /// ad_quest_double_cap; reward_doubled guard prevents re-doubling).
+  Future<void> _doubleWithAd(BuildContext context, WidgetRef ref) async {
+    if (_isClaiming) return;
+    setState(() => _isClaiming = true);
+    try {
+      final ad = await ref.read(adsServiceProvider).loadRewarded();
+      if (!context.mounted) return;
+      if (ad == null) {
+        RivalaSnackbar.warning(context, 'ads.load_failed'.tr());
+        return;
+      }
+
+      final completer = Completer<void>();
+      ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
+        onAdDismissedFullScreenContent: (ad) {
+          ad.dispose();
+          if (!completer.isCompleted) completer.complete();
+        },
+        onAdFailedToShowFullScreenContent: (ad, error) {
+          ad.dispose();
+          if (!completer.isCompleted) completer.complete();
+        },
+      );
+
+      var earned = false;
+      unawaited(ad.show(onUserEarnedReward: (_, __) => earned = true));
+      await completer.future;
+      if (!context.mounted || !earned) return;
+
+      final result = await ref.read(missionsRepositoryProvider).doubleRewardWithAd(
+            mission['id'] as String,
+            mission['period_key'] as String,
+          );
+      if (!context.mounted) return;
+
+      if (result['success'] == true) {
+        FloatingRewardOverlay.show(
+          context,
+          amount: (result['amount'] as num?)?.toInt() ?? 0,
+          type: RewardType.coins,
+        );
+        ref.invalidate(missionsWithProgressProvider);
+      } else {
+        RivalaSnackbar.info(context, 'ads.no_reward'.tr());
+      }
+    } on Exception catch (_) {
+      if (context.mounted) {
+        RivalaSnackbar.error(context, 'ads.credit_failed'.tr());
       }
     } finally {
       if (mounted) setState(() => _isClaiming = false);

@@ -786,6 +786,7 @@
   },
   "missions": {
     "title": "Missions",
+    "claim_cta": "CLAIM",
     "tab_missions": "MISSIONS",
     "tab_quizzes": "QUIZZES",
     "empty": "No missions available at the moment.",
@@ -1314,7 +1315,8 @@
     "watch_to_skip_cooldown": "▶ Free scratch (ad)",
     "watch_for_free_shot": "▶ Free shot (ad)",
     "daily_double_prompt": "Daily bonus claimed — watch an ad to double it?",
-    "daily_double_cta": "DOUBLE"
+    "daily_double_cta": "DOUBLE",
+    "watch_to_double_quest": "▶ ×2 (AD)"
   },
   "stand_visibility": {
     "title": "Estimated visibility",

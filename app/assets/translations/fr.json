@@ -790,6 +790,7 @@
   },
   "missions": {
     "title": "Objectifs",
+    "claim_cta": "RÉCLAMER",
     "tab_missions": "MISSIONS",
     "tab_quizzes": "QUIZZES",
     "empty": "Aucune mission disponible.",
@@ -1314,7 +1315,8 @@
     "watch_to_skip_cooldown": "▶ Grattage gratuit (pub)",
     "watch_for_free_shot": "▶ Tir gratuit (pub)",
     "daily_double_prompt": "Bonus quotidien récupéré — regarde une pub pour le doubler ?",
-    "daily_double_cta": "DOUBLER"
+    "daily_double_cta": "DOUBLER",
+    "watch_to_double_quest": "▶ ×2 (PUB)"
   },
   "stand_visibility": {
     "title": "Visibilité estimée",

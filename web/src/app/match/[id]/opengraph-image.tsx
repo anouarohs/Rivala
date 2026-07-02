@@ -1,100 +1,237 @@
 import { ImageResponse } from "next/og";
 
-// v18.0.2 — Dynamic OG image for /match/[id]. Renders the match meta in
-// Anton-italic wordmark + teal accent band so a Telegram / X / WhatsApp
-// share looks branded instead of falling back to the generic site og.
+import { getSupabaseServer } from "@/lib/supabase";
+
+// v18.0.2 → v18.3.36 — Dynamic OG image for /match/[id].
+// NOW WIRED TO REAL DATA (the v18.1 TODO): fetches the match (RLS-public
+// matches table, anon key, edge-safe fetch client) and renders a true
+// scorecard — teams, score or kickoff, status chip, league — so every
+// WhatsApp / Telegram / X share is a living match card, not a generic
+// panel with a raw UUID. Falls back to the branded generic panel if the
+// match can't be fetched (share must never break).
 //
-// Static today: shows generic Rivala panel. Plug in real match data in
-// v18.1 once /api/match/[id] is wired (matches table is RLS-public).
-//
-// Next.js 14 App Router convention: file name is opengraph-image.tsx and
-// returns an ImageResponse. Edge runtime, sub-50ms.
+// Next.js 14 App Router convention: opengraph-image.tsx → ImageResponse.
+// Edge runtime; ImageResponse JSX is flexbox-only (display:flex required
+// on every multi-child div).
 
 export const runtime = "edge";
 export const alt = "Rivala — Live football, predictions, tipsters";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+type OgMatch = {
+  home_team_name: string;
+  away_team_name: string;
+  home_score: number | null;
+  away_score: number | null;
+  status: string;
+  kickoff_at: string;
+  league_name_fr: string | null;
+};
+
+async function fetchMatch(id: string): Promise<OgMatch | null> {
+  if (!id) return null;
+  try {
+    const supabase = getSupabaseServer();
+    const { data } = await supabase
+      .from("matches")
+      .select(
+        "home_team_name, away_team_name, home_score, away_score, status, kickoff_at, league_name_fr",
+      )
+      .eq("id", id)
+      .maybeSingle();
+    return (data as OgMatch) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const bg = {
+  width: "100%",
+  height: "100%",
+  display: "flex" as const,
+  flexDirection: "column" as const,
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
+  background: "linear-gradient(135deg, #050E12 0%, #071018 60%, #0D1924 100%)",
+  color: "#E6EAEE",
+  fontFamily: "system-ui, sans-serif",
+};
+
+const accentStrip = {
+  position: "absolute" as const,
+  top: 0,
+  left: 0,
+  right: 0,
+  height: 8,
+  background: "linear-gradient(90deg, #14E7B8 0%, #1FD5FF 50%, #14E7B8 100%)",
+};
+
+const footer = {
+  position: "absolute" as const,
+  bottom: 32,
+  left: 0,
+  right: 0,
+  display: "flex" as const,
+  justifyContent: "center" as const,
+  color: "#5A6470",
+  fontSize: 18,
+  letterSpacing: "0.2em",
+};
+
 export default async function Image({ params }: { params: { id: string } }) {
-  const matchId = params.id ?? "";
+  const match = await fetchMatch(params.id ?? "");
+
+  // Fallback: branded generic panel (never a raw UUID).
+  if (!match) {
+    return new ImageResponse(
+      (
+        <div style={bg}>
+          <div style={accentStrip} />
+          <div
+            style={{
+              fontSize: 96,
+              fontStyle: "italic",
+              fontWeight: 900,
+              letterSpacing: "-0.04em",
+              color: "#14E7B8",
+              textShadow: "0 0 40px rgba(20, 231, 184, 0.4)",
+              marginBottom: 24,
+            }}
+          >
+            RIVALA
+          </div>
+          <div style={{ fontSize: 36, fontWeight: 700, color: "#E6EAEE" }}>
+            LE FOOT, EN LIVE, ENTRE RIVAUX
+          </div>
+          <div style={footer}>JOIN THE RIVALRY</div>
+        </div>
+      ),
+      { ...size },
+    );
+  }
+
+  const isLive = match.status === "live" || match.status === "ht";
+  const isFinished = match.status === "finished";
+  const hasScore = isLive || isFinished;
+  const kickoff = new Date(match.kickoff_at);
+  const kickoffLabel = kickoff.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
   return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        background:
-          "linear-gradient(135deg, #050E12 0%, #071018 60%, #0D1924 100%)",
-        color: "#E6EAEE",
-        fontFamily: "system-ui, sans-serif",
-      }}
-    >
-      {/* Teal accent strip top */}
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 8,
-          background:
-            "linear-gradient(90deg, #14E7B8 0%, #1FD5FF 50%, #14E7B8 100%)",
-        }}
-      />
-      {/* Wordmark */}
-      <div
-        style={{
-          fontSize: 96,
-          fontStyle: "italic",
-          fontWeight: 900,
-          letterSpacing: "-0.04em",
-          color: "#14E7B8",
-          textShadow: "0 0 40px rgba(20, 231, 184, 0.4)",
-          marginBottom: 24,
-        }}
-      >
-        RIVALA
+    (
+      <div style={bg}>
+        <div style={accentStrip} />
+
+        {/* Wordmark */}
+        <div
+          style={{
+            fontSize: 44,
+            fontStyle: "italic",
+            fontWeight: 900,
+            letterSpacing: "-0.04em",
+            color: "#14E7B8",
+            textShadow: "0 0 30px rgba(20, 231, 184, 0.4)",
+            marginBottom: 8,
+          }}
+        >
+          RIVALA
+        </div>
+
+        {/* Status chip */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            padding: "8px 20px",
+            borderRadius: 999,
+            border: isLive
+              ? "2px solid rgba(224,69,91,0.6)"
+              : "2px solid rgba(20,231,184,0.4)",
+            background: isLive
+              ? "rgba(224,69,91,0.15)"
+              : "rgba(20,231,184,0.10)",
+            color: isLive ? "#E0455B" : "#14E7B8",
+            fontSize: 22,
+            fontWeight: 800,
+            letterSpacing: "0.15em",
+            marginBottom: 28,
+          }}
+        >
+          {isLive ? "● EN DIRECT" : isFinished ? "TERMINÉ" : kickoffLabel}
+        </div>
+
+        {/* Scoreline */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 40,
+            width: "100%",
+            padding: "0 60px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flex: 1,
+              justifyContent: "flex-end",
+              fontSize: 52,
+              fontWeight: 900,
+              textAlign: "right" as const,
+            }}
+          >
+            {match.home_team_name}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              fontSize: 72,
+              fontWeight: 900,
+              color: hasScore ? "#E6EAEE" : "#5A6470",
+              fontFamily: "monospace",
+            }}
+          >
+            {hasScore
+              ? `${match.home_score ?? 0} - ${match.away_score ?? 0}`
+              : "VS"}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              flex: 1,
+              justifyContent: "flex-start",
+              fontSize: 52,
+              fontWeight: 900,
+            }}
+          >
+            {match.away_team_name}
+          </div>
+        </div>
+
+        {/* League */}
+        {match.league_name_fr ? (
+          <div
+            style={{
+              display: "flex",
+              marginTop: 28,
+              color: "#B8C2CC",
+              fontSize: 24,
+              letterSpacing: "0.1em",
+            }}
+          >
+            {match.league_name_fr.toUpperCase()}
+          </div>
+        ) : null}
+
+        <div style={footer}>JOIN THE RIVALRY</div>
       </div>
-      {/* Match label */}
-      <div
-        style={{
-          fontSize: 36,
-          fontWeight: 700,
-          color: "#E6EAEE",
-          marginBottom: 12,
-        }}
-      >
-        MATCH LIVE
-      </div>
-      <div
-        style={{
-          fontSize: 20,
-          color: "#B8C2CC",
-          fontFamily: "monospace",
-        }}
-      >
-        {matchId.length > 0 ? `#${matchId.slice(0, 8)}` : ""}
-      </div>
-      {/* Bottom strip */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 32,
-          left: 0,
-          right: 0,
-          display: "flex",
-          justifyContent: "center",
-          color: "#5A6470",
-          fontSize: 18,
-          letterSpacing: "0.2em",
-        }}
-      >
-        JOIN THE RIVALRY
-      </div>
-    </div>,
+    ),
     { ...size },
   );
 }

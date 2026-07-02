@@ -27,36 +27,70 @@ export default function InstallPage() {
   }, []);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-6 text-center">
+      {/* Ambient brand glow */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-1/3 h-[480px] w-[480px] -translate-x-1/2 rounded-full opacity-[0.10]"
+        style={{
+          background: "radial-gradient(circle, #14E7B8 0%, transparent 70%)",
+          filter: "blur(80px)",
+        }}
+      />
+
       {target === "desktop" ? (
-        <div className="max-w-md space-y-6">
+        <div className="relative max-w-md space-y-6">
+          <p className="font-display text-h3 font-bold text-primary">RIVALA</p>
           <h1 className="font-display text-h1 font-bold text-foreground">
             INSTALLER RIVALA
           </h1>
           <p className="font-body text-body text-muted-foreground">
-            Scanne le QR ou clique sur le store de ton choix
+            Ouvre ce lien sur ton téléphone, ou choisis ton store :
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <a
-              href={APPLE_URL}
-              className="rounded-xl border border-white/15 bg-surface-2 px-6 py-3 font-display text-body font-bold text-foreground hover:border-white/30"
-            >
-              App Store
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <a href={APPLE_URL} aria-label="Télécharger Rivala sur l'App Store">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/store/app-store-badge.svg"
+                alt="Télécharger sur l'App Store"
+                width={180}
+                height={60}
+                className="h-[56px] w-auto transition-opacity hover:opacity-90"
+              />
             </a>
-            <a
-              href={GOOGLE_URL}
-              className="rounded-xl border border-white/15 bg-surface-2 px-6 py-3 font-display text-body font-bold text-foreground hover:border-white/30"
-            >
-              Google Play
+            <a href={GOOGLE_URL} aria-label="Obtenir Rivala sur Google Play">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/store/google-play-badge.svg"
+                alt="Disponible sur Google Play"
+                width={180}
+                height={60}
+                className="h-[56px] w-auto transition-opacity hover:opacity-90"
+              />
             </a>
           </div>
+          <p className="font-body text-micro text-muted-foreground/50">
+            Coins virtuels uniquement · Pas d&apos;argent réel · 18+
+          </p>
         </div>
       ) : (
-        <div className="text-center">
+        <div className="relative text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
           <p className="mt-6 font-body text-caption text-muted-foreground">
             Redirection vers le store…
           </p>
+          {/* Fallback: if the store didn't open (in-app browsers, blockers),
+              the user is never stuck on a spinner. */}
+          <div className="mt-8 flex flex-col items-center gap-2">
+            <p className="font-body text-micro text-muted-foreground/60">
+              Rien ne s&apos;ouvre ?
+            </p>
+            <a
+              href={target === APPLE_URL ? APPLE_URL : GOOGLE_URL}
+              className="rounded-xl bg-primary px-6 py-3 font-display text-caption font-bold text-background hover:bg-primary/90"
+            >
+              OUVRIR LE STORE
+            </a>
+          </div>
         </div>
       )}
     </main>

@@ -33,6 +33,7 @@
 | **B11** | Ad-slot flags not wired — `0136` (`ad_wheel_extra_spin_cap` etc.) are config-only | Games | No "▶ ad → bonus" in game UIs yet | medium | 🟡 **PARTIAL `0144`/`0145`/`0147`** — reusable server helper + **4 slots end-to-end** (Wheel, Scratch, Shootout, daily×2) + **quest×2 backend** (RPC + repo; UI needs `get_missions_with_progress_v2` to expose `reward_doubled`). Last slot: quiz retry (re-scoring) |
 | **B12** | TOTW hero-stand reward missing — `close_totw_voting_v1` doesn't write the 7-day `homepage_hero` booking its header promises | Social | Winner shortchanged | small | ✅ FIXED `0138` |
 | **B13** | **NEW** — `claim_mission_reward` credits the dead legacy `coins` column (never migrated in 0033), so completing missions/quests **never raises the spendable `coins_balance`** — yet still auto-mines the ledger (drift) | Econ | Core farming loop pays nothing real; airdrop ledger inflated | small | ✅ **FIXED `0146`** — routed through `credit_coins`. Broader legacy-`coins` sweep spun off (store/trading/…) |
+| **B14** | **NEW (sweep)** — dead v1 RPCs still granted: `submit_quiz_answers` v1 (authenticated!) credits legacy `coins` + inserts `coin_transactions` → **free auto-mine into the airdrop ledger**, farmable on every active quiz (bypasses v2's 24h window); `settle_prediction` v1 idem (service_role) | Econ/Abuse | Airdrop-ledger inflation surface, user-invocable | trivial | ✅ **FIXED `0148`** — EXECUTE revoked on both (REVOKE, not DROP). **Sweep verdict: all LIVE functions write `coins_balance`** (0045/0049/0138/0146 verified) — B13 was the only live case |
 
 ---
 
@@ -143,3 +144,27 @@
 - **`0137`** — B1 (4 enum values → referrals/wheel/shootout uncorked) + B2 (chat-room type collision → rooms visible). Both trivial, both confirmed in code, both launch-blocking.
 
 **Bottom line:** Rivala is **not far** from "works A-Z" — the primitives + RPCs are strong; the blockers are wiring (enums, chat types, bypass RLS, ad-reward RPC, leaderboard compute, promotion engine) and composition (identity coherence), which are days of focused work, not a rewrite. The **tokenomics ledger is real but needs the airdrop-grade pass (B9)** before any snapshot is credible — and that must be explained seriously + trilingually to users (next doc: `RIVALA_TOKENOMICS_v1`).
+
+---
+
+## P0 — B13 live-impact verification (2026-07-02, S97 sprint)
+**Verdict : NO-OP confirmé (pas de backfill).** Chaîne de preuve :
+1. Le MCP Supabase connecté ne liste AUCUN projet Rivala (seul « moneybotos »,
+   INACTIVE) — pas de base de production Rivala accessible/provisionnée.
+2. `RIVALA_HUMAN_ACTIONS_REPORT.md` (TL;DR founder) liste encore « Supabase »
+   dans les actions « Today » → la prod n'était pas provisionnée.
+3. Le lancement glisse APRÈS la WC2026 (S97) → aucune fenêtre live pré-fix.
+→ Aucun utilisateur réel n'a pu réclamer une mission avant le fix `0146`
+(`016ee1b`). **Résidu** : si une prod Rivala existe sur un AUTRE compte
+Supabase avec de vrais utilisateurs, le founder doit le signaler — la requête
+diagnostique est prête :
+```sql
+-- B13 diagnostic (read-only) — à exécuter sur la prod avant tout backfill
+SELECT user_id, count(*) AS missions, sum(amount) AS coins_owed
+FROM coin_transactions
+WHERE reason = 'mission_reward'
+  AND created_at < '<timestamp du déploiement de 0146>'
+GROUP BY user_id ORDER BY coins_owed DESC;
+```
+Si des lignes existent → migration de backfill idempotente via `credit_coins`
++ table de réconciliation loggée (jamais de backfill silencieux).

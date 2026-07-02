@@ -7,7 +7,8 @@
 ## What Rivala is
 A **gamified, social, football-prediction super-app** for the **MENA + Francophone
 mainstream** — the virtual-coin, halal-friendly, ad-monetized layer on the
-2026 prediction-market boom (WC2026 is LIVE, hard-launch window). **Flutter**
+2026 prediction-market boom. **Launch slipped post-WC2026 → positioning is
+EVERGREEN: no WC2026 copy/hooks on any user-facing surface (S97 remap).** **Flutter**
 (mobile) + **Supabase** (Postgres + Edge Functions) + a **Next.js web companion**
 (`web/`). Not real-money gambling: virtual coins, no cashout, no chance-for-cash
 (Apple 5.3.4 clean).

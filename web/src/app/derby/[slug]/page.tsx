@@ -21,7 +21,7 @@ const DERBY_SLUGS: Record<
 > = {
   "maroc-bresil": {
     title: "MAROC × BRÉSIL",
-    subtitle: "Coup d'envoi WC2026 — 13 juin 2026",
+    subtitle: "L'affiche internationale",
     home: "Morocco",
     away: "Brazil",
     flagHome: "🇲🇦",

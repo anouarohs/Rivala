@@ -37,7 +37,7 @@
     "error_unexpected_response": "Service POWER injoignable."
   },
   "battle_pass": {
-    "season_label": "SAISON WC2026",
+    "season_label": "SAISON EN COURS",
     "days_remaining": "Reste {days} jours",
     "tier_label": "Palier {tier}",
     "next_tier_label": "Prochain palier : {next}",

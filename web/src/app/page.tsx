@@ -174,11 +174,19 @@ export default function HomePage() {
       <section className="relative flex min-h-screen flex-col justify-center overflow-hidden">
         <FieldPattern />
 
+        {/* Layered ambient glows for depth (teal + cyan). */}
         <div
-          className="absolute left-1/2 top-0 h-[400px] w-[700px] -translate-x-1/2 rounded-full opacity-[0.06]"
+          className="pointer-events-none absolute -left-40 top-4 h-[540px] w-[540px] rounded-full opacity-[0.10]"
           style={{
-            background: "radial-gradient(ellipse, #14E7B8 0%, transparent 70%)",
-            filter: "blur(60px)",
+            background: "radial-gradient(circle, #14E7B8 0%, transparent 70%)",
+            filter: "blur(80px)",
+          }}
+        />
+        <div
+          className="pointer-events-none absolute -right-40 bottom-0 h-[480px] w-[480px] rounded-full opacity-[0.08]"
+          style={{
+            background: "radial-gradient(circle, #1FD5FF 0%, transparent 70%)",
+            filter: "blur(90px)",
           }}
         />
 
@@ -188,14 +196,15 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="self-start rounded-full border border-primary/20 bg-primary/10 px-4 py-2"
+              className="flex items-center gap-2 self-start rounded-full border border-primary/25 bg-primary/10 px-4 py-2"
             >
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
-                <span className="font-mono text-micro font-bold tracking-wider text-primary">
-                  WC2026 READY
-                </span>
-              </div>
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+              </span>
+              <span className="font-mono text-micro font-bold tracking-[0.18em] text-primary">
+                L&apos;ARÈNE EST OUVERTE
+              </span>
             </motion.div>
 
             <motion.h1
@@ -206,14 +215,21 @@ export default function HomePage() {
                 delay: 0.1,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="font-display font-bold leading-[0.98] text-foreground"
-              style={{ fontSize: "clamp(2.8rem, 6vw, 4.75rem)" }}
+              className="font-display font-bold leading-[0.95] tracking-tight text-foreground"
+              style={{ fontSize: "clamp(3rem, 6.5vw, 5.25rem)" }}
             >
-              RIVALA
+              Le foot,
               <br />
-              <span className="text-primary">Join</span>
+              en live,
               <br />
-              the rivalry.
+              <span
+                className="bg-clip-text text-transparent"
+                style={{
+                  backgroundImage: "linear-gradient(100deg, #14E7B8, #1FD5FF)",
+                }}
+              >
+                entre rivaux.
+              </span>
             </motion.h1>
 
             <motion.p
@@ -222,8 +238,8 @@ export default function HomePage() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="max-w-md font-body text-body-large leading-relaxed text-muted-foreground"
             >
-              Scores en direct. Predictions sociales. Marketplace tipsters.
-              Construit pour la Coupe du Monde 2026.
+              Scores en direct, prédictions sociales et marketplace tipsters —
+              l&apos;arène où tu prouves que tu connais vraiment le jeu.
             </motion.p>
 
             <motion.div
@@ -252,85 +268,140 @@ export default function HomePage() {
                 href="rivala://home"
                 className="font-body text-caption text-muted-foreground transition-colors hover:text-primary"
               >
-                Already have it? Open Rivala
+                Déjà installé ? Ouvrir Rivala
               </a>
               <p className="font-body text-caption text-muted-foreground/50">
-                Virtual coins only · No real money · 18+
+                Coins virtuels uniquement · Pas d&apos;argent réel · 18+
               </p>
             </motion.div>
           </div>
 
-          <InViewWrapper delay={0.2} variant="scale">
-            <div className="relative hidden justify-center lg:flex">
-              <div
-                className="absolute inset-0 rounded-[40px] opacity-20"
-                style={{
-                  background:
-                    "radial-gradient(ellipse, #14E7B8, transparent 70%)",
-                  filter: "blur(40px)",
-                  transform: "scale(1.3)",
-                }}
-              />
-              <div className="relative h-[620px] w-[300px] overflow-hidden rounded-[40px] border border-white/10 bg-surface-2 shadow-2xl">
-                <div className="absolute left-1/2 top-4 h-6 w-24 -translate-x-1/2 rounded-full bg-background" />
-                <div className="flex h-full flex-col justify-between p-8">
-                  <div className="pt-8">
-                    <p className="font-display text-h3 font-bold text-primary">
-                      RIVALA
-                    </p>
-                    <p className="mt-2 max-w-[180px] font-body text-caption leading-relaxed text-muted-foreground">
-                      Home cockpit, live match hero, tipster rails and rivalry
-                      chat.
-                    </p>
-                  </div>
+          {/* Floating product cluster — dopamine glimpse (live score, pick
+              win, division, streak). Renders at every width; on mobile it
+              stacks below the copy so the hero is never empty. */}
+          <motion.div
+            variants={scaleIn}
+            initial="hidden"
+            animate="visible"
+            custom={0.25}
+            className="relative mx-auto h-[400px] w-full max-w-[440px]"
+          >
+            <div
+              className="absolute inset-0 rounded-[40px] opacity-25"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 60% 40%, #14E7B8, transparent 65%)",
+                filter: "blur(55px)",
+              }}
+            />
 
-                  <div className="space-y-4">
-                    <div className="rounded-2xl border border-primary/20 bg-primary/10 p-4">
-                      <div className="mb-2 flex items-center justify-between">
-                        <span className="font-body text-micro uppercase tracking-[0.2em] text-primary">
-                          Live now
-                        </span>
-                        <span className="font-mono text-caption font-bold text-warning">
-                          78&apos;
-                        </span>
-                      </div>
-                      <div className="flex items-end justify-between gap-3">
-                        <div>
-                          <p className="font-body text-micro text-muted-foreground">
-                            Morocco
-                          </p>
-                          <p className="font-body text-micro text-muted-foreground">
-                            Brazil
-                          </p>
-                        </div>
-                        <p className="font-mono text-[2rem] font-bold leading-none text-foreground">
-                          2-1
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-white/5 bg-surface-3 p-4">
-                      <div className="mb-2 flex items-center justify-between">
-                        <span className="font-body text-micro uppercase tracking-[0.2em] text-muted-foreground">
-                          Tipster stand
-                        </span>
-                        <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-1 font-mono text-[10px] font-bold text-warning">
-                          SPONSORED
-                        </span>
-                      </div>
-                      <p className="font-display text-caption font-bold text-foreground">
-                        Follow the best picks before kick-off
-                      </p>
-                      <p className="mt-2 font-body text-micro leading-relaxed text-muted-foreground">
-                        Telegram, X and WhatsApp links exposed in one tap with
-                        clear premium identity.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+            {/* Live match card */}
+            <motion.div
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              className="glass-card absolute left-1 top-6 w-[290px]"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 font-mono text-micro font-bold uppercase tracking-[0.16em] text-loss">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-loss" />
+                  Live · 78&apos;
+                </span>
+                <span className="font-mono text-micro text-muted-foreground">
+                  Derby du jour
+                </span>
               </div>
-            </div>
-          </InViewWrapper>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  <Flag code="ma" size={28} alt="Maroc" />
+                  <span className="font-display text-body font-bold text-foreground">
+                    Maroc
+                  </span>
+                </div>
+                <span className="font-mono text-score font-bold text-foreground">
+                  2
+                </span>
+              </div>
+              <div className="my-2 h-px bg-white/5" />
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  <Flag code="br" size={28} alt="Brésil" />
+                  <span className="font-display text-body font-bold text-muted-foreground">
+                    Brésil
+                  </span>
+                </div>
+                <span className="font-mono text-score font-bold text-muted-foreground">
+                  1
+                </span>
+              </div>
+            </motion.div>
+
+            {/* Pick-win chip */}
+            <motion.div
+              animate={{ y: [0, 8, 0] }}
+              transition={{
+                duration: 5,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 0.5,
+              }}
+              className="absolute right-0 top-0 flex items-center gap-2.5 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 backdrop-blur-xl"
+              style={{ boxShadow: "0 0 30px rgba(20,231,184,0.15)" }}
+            >
+              <GlyphBolt width={16} height={16} />
+              <div className="leading-tight">
+                <p className="font-mono text-body font-bold text-primary">+250</p>
+                <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">
+                  pick gagné
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Division badge */}
+            <motion.div
+              animate={{ y: [0, -7, 0] }}
+              transition={{
+                duration: 5.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 1,
+              }}
+              className="absolute bottom-4 left-0 flex items-center gap-2.5 rounded-2xl border border-white/10 bg-surface-3/90 px-4 py-3 backdrop-blur-xl"
+            >
+              <div
+                className="flex h-9 w-9 items-center justify-center rounded-xl"
+                style={{ background: "rgba(16,185,129,0.15)", color: "#10B981" }}
+              >
+                <GlyphTrophy width={18} height={18} />
+              </div>
+              <div className="leading-tight">
+                <p className="font-display text-caption font-bold text-foreground">
+                  Captain
+                </p>
+                <p className="font-mono text-[10px] text-muted-foreground">
+                  Division · #128
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Streak chip */}
+            <motion.div
+              animate={{ y: [0, 9, 0] }}
+              transition={{
+                duration: 6.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 0.8,
+              }}
+              className="absolute bottom-20 right-3 flex items-center gap-2 rounded-2xl border border-warning/25 bg-warning/10 px-4 py-3 backdrop-blur-xl"
+            >
+              <span className="font-mono text-body font-bold text-warning">7</span>
+              <p className="font-body text-[10px] uppercase leading-tight tracking-wider text-warning/80">
+                jours
+                <br />
+                de streak
+              </p>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
@@ -338,9 +409,9 @@ export default function HomePage() {
         <div className="mx-auto max-w-4xl px-6 py-8">
           <InViewWrapper>
             <div className="grid grid-cols-1 divide-y divide-white/5 md:grid-cols-3 md:divide-x md:divide-y-0">
-              <StatPill value="48" label="equipes WC2026" />
-              <StatPill value="104" label="matchs au programme" />
-              <StatPill value="3" label="continents joues" />
+              <StatPill value="7" label="divisions à gravir" />
+              <StatPill value="5" label="jeux pour farmer des coins" />
+              <StatPill value="3" label="langues · RTL natif" />
             </div>
           </InViewWrapper>
         </div>
@@ -350,7 +421,7 @@ export default function HomePage() {
         <InViewWrapper>
           <div className="mb-16 text-center">
             <h2 className="font-display text-h1 font-bold text-foreground">
-              Tout le foot. Dans une seule arene.
+              Tout le foot. Dans une seule arène.
             </h2>
             <p className="mx-auto mt-4 max-w-xl font-body text-body text-muted-foreground">
               La couche sociale que le football attendait.
@@ -363,24 +434,24 @@ export default function HomePage() {
             <FeatureCard
               icon={<GlyphLive width={20} height={20} />}
               title="Scores en direct"
-              body="Resultats, evenements, statistiques xG et commentaires match apres match, sans quitter l app."
-              accent="#D93636"
+              body="Résultats, événements, statistiques xG et commentaires match après match, sans quitter l'app."
+              accent="#E0455B"
             />
           </InViewWrapper>
           <InViewWrapper delay={0.1}>
             <FeatureCard
               icon={<GlyphBolt width={20} height={20} />}
-              title="Predictions sociales"
+              title="Prédictions sociales"
               body="Pose ton pick avec des coins virtuels, grimpe dans les divisions et montre que tu connais vraiment le jeu."
               accent="#14E7B8"
-              badge="Virtual coins only · No real money · 18+"
+              badge="Coins virtuels uniquement · Pas d'argent réel · 18+"
             />
           </InViewWrapper>
           <InViewWrapper delay={0.2}>
             <FeatureCard
               icon={<GlyphTrophy width={20} height={20} />}
               title="Marketplace tipsters"
-              body="Decouvre les meilleurs pronostiqueurs verifies, suis leurs resultats et rejoins leurs communautes."
+              body="Découvre les meilleurs pronostiqueurs vérifiés, suis leurs résultats et rejoins leurs communautés."
               accent="#F5A524"
             />
           </InViewWrapper>
@@ -392,21 +463,21 @@ export default function HomePage() {
           <InViewWrapper>
             <div className="flex flex-col gap-6">
               <h2 className="font-display text-h1 font-bold text-foreground">
-                Tu as des abonnes.
+                Tu as des abonnés.
                 <br />
                 <span className="text-primary">Fais-les compter.</span>
               </h2>
               <p className="font-body text-body leading-relaxed text-muted-foreground">
-                Tes picks face a des milliers de fans par jour. Ton Telegram,
-                ton X ou ton Instagram directement dans l app, sans polluer l
-                experience avec des liens externes non cures.
+                Tes picks face à des milliers de fans par jour. Ton Telegram,
+                ton X ou ton Instagram directement dans l&apos;app, sans polluer
+                l&apos;expérience avec des liens externes non curés.
               </p>
               <ul className="flex flex-col gap-3">
                 {[
                   "Telegram, X, WhatsApp ou Instagram visibles en un tap",
-                  "Badge VERIFIED TIPSTER sur le profil public",
-                  "Impressions et clics traces pour chaque stand",
-                  "Curatelle operateur pour garder une vitrine premium",
+                  "Badge TIPSTER VÉRIFIÉ sur le profil public",
+                  "Impressions et clics tracés pour chaque stand",
+                  "Curation opérateur pour garder une vitrine premium",
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-3">
                     <span className="text-lg text-primary">✓</span>
@@ -422,7 +493,7 @@ export default function HomePage() {
                 whileTap={{ scale: 0.98 }}
                 className="self-start rounded-xl bg-primary px-6 py-3 font-display text-caption font-bold text-background transition-colors hover:bg-primary/90"
               >
-                RESERVER UN STAND →
+                RÉSERVER UN STAND →
               </motion.a>
             </div>
           </InViewWrapper>
@@ -443,20 +514,20 @@ export default function HomePage() {
                 B2B
               </div>
               <p className="mb-1 font-display text-h3 font-bold text-foreground">
-                TIPSTER STAND
+                STAND TIPSTER
               </p>
               <p className="mb-6 font-mono text-4xl font-bold text-primary">
-                From <span className="text-3xl">$49</span>
+                Dès <span className="text-3xl">49&nbsp;$</span>
                 <span className="font-body text-caption font-normal text-muted-foreground">
-                  /month
+                  /mois
                 </span>
               </p>
               {[
-                ["Stand Tipsters Feed", "$49/month"],
-                ["Stand Chat Room Pin", "$79/month"],
-                ["Stand Leaderboard", "$99/month"],
-                ["Stand Homepage Hero", "$149/month"],
-                ["WC2026 Package", "$299/month"],
+                ["Stand Feed Tipsters", "49 $/mois"],
+                ["Stand Épingle Chat", "79 $/mois"],
+                ["Stand Leaderboard", "99 $/mois"],
+                ["Stand Hero Accueil", "149 $/mois"],
+                ["Pack Grand Tournoi", "299 $/mois"],
               ].map(([label, price]) => (
                 <div
                   key={label}
@@ -471,7 +542,7 @@ export default function HomePage() {
                 </div>
               ))}
               <p className="mt-4 font-body text-micro text-muted-foreground/50">
-                Social links only · Curated by the operator
+                Liens sociaux uniquement · Vitrine curée par l&apos;opérateur
               </p>
             </div>
           </InViewWrapper>
@@ -492,7 +563,7 @@ export default function HomePage() {
             <div className="flex flex-col items-center gap-8">
               <div className="rounded-full border border-primary/30 bg-primary/10 px-4 py-2">
                 <span className="font-body text-caption font-semibold text-primary">
-                  WC2026 READY
+                  CHAQUE MATCH COMPTE
                 </span>
               </div>
               <div className="flex items-center gap-3">
@@ -500,20 +571,20 @@ export default function HomePage() {
                 <span className="font-display text-h2 font-bold text-muted-foreground">
                   ×
                 </span>
-                <Flag code="br" size={56} alt="Bresil" />
+                <Flag code="br" size={56} alt="Brésil" />
               </div>
               <h2
                 className="font-display font-bold leading-tight text-foreground"
                 style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)" }}
               >
-                Le plus grand evenement football
+                Chaque match est un derby.
                 <br />
-                <span className="text-primary">de la decennie.</span>
+                <span className="text-primary">Chaque derby a son arène.</span>
               </h2>
               <p className="max-w-lg font-body text-body-large text-muted-foreground">
-                104 matchs. 48 equipes. 14 juin 2026. Maroc vs Bresil.
+                Les grands championnats, les derbys, ta communauté.
                 <br />
-                Ton arene est prete.
+                Ton arène est prête.
               </p>
               <motion.a
                 href="https://apps.apple.com/app/rivala"
@@ -521,7 +592,7 @@ export default function HomePage() {
                 whileTap={{ scale: 0.96 }}
                 className="rounded-2xl bg-primary px-10 py-4 font-display text-h3 font-bold text-background shadow-[0_0_40px_rgba(20,231,184,0.2)] transition-colors hover:bg-primary/90"
               >
-                REJOINDRE LA RIVALITE →
+                REJOINDRE LA RIVALITÉ →
               </motion.a>
               <p className="font-body text-micro text-muted-foreground/40">
                 Disponible sur iOS · Android · Gratuit
@@ -539,7 +610,7 @@ export default function HomePage() {
                 RIVALA
               </p>
               <p className="font-body text-caption text-muted-foreground">
-                Le reseau social football ou les rivaux se mesurent.
+                Le réseau social football où les rivaux se mesurent.
               </p>
               <div className="flex gap-2">
                 <Flag code="fr" size={28} alt="France" />
@@ -552,9 +623,9 @@ export default function HomePage() {
                 Produit
               </p>
               {[
-                ["Reserver un stand", "/boost"],
-                ["Politique de confidentialite", "/privacy"],
-                ["Conditions d utilisation", "/terms"],
+                ["Réserver un stand", "/boost"],
+                ["Politique de confidentialité", "/privacy"],
+                ["Conditions d'utilisation", "/terms"],
                 ["Support", "/support"],
               ].map(([label, href]) => (
                 <Link
@@ -568,7 +639,7 @@ export default function HomePage() {
             </div>
             <div className="flex flex-col gap-3">
               <p className="font-display text-caption font-bold uppercase tracking-wider text-foreground">
-                Communaute
+                Communauté
               </p>
               {[
                 ["X / Twitter", "https://x.com/rivalapp"],
@@ -588,9 +659,10 @@ export default function HomePage() {
           </div>
           <div className="border-t border-white/5 pt-8">
             <p className="text-center font-body text-micro text-muted-foreground/40">
-              © 2026 Rivala. Virtual coins only. No real money. 18+ only.
+              © 2026 Rivala. Coins virtuels uniquement. Pas d&apos;argent réel.
+              Réservé aux 18+.
               <span className="mx-2">·</span>
-              Social prediction platform · Not a betting service · Not a
+              Plateforme de prédiction sociale · Ni service de paris, ni
               bookmaker
             </p>
           </div>

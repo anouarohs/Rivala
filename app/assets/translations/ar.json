@@ -37,7 +37,7 @@
     "error_unexpected_response": "خدمة الطاقة غير متاحة."
   },
   "battle_pass": {
-    "season_label": "موسم مونديال 2026",
+    "season_label": "الموسم الحالي",
     "days_remaining": "{days} أيام متبقية",
     "tier_label": "المستوى {tier}",
     "next_tier_label": "المستوى التالي: {next}",

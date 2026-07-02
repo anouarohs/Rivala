@@ -37,7 +37,7 @@
     "error_unexpected_response": "Couldn't reach POWER service."
   },
   "battle_pass": {
-    "season_label": "WC2026 SEASON",
+    "season_label": "CURRENT SEASON",
     "days_remaining": "{days} days left",
     "tier_label": "Tier {tier}",
     "next_tier_label": "Next tier: {next}",

@@ -791,6 +791,11 @@
   "missions": {
     "title": "Objectifs",
     "claim_cta": "RÉCLAMER",
+    "quiz_done_title": "Quiz terminé !",
+    "quiz_score": "Score : {score} / {total}",
+    "quiz_done_cta": "GÉNIAL !",
+    "quiz_finish": "TERMINER",
+    "quiz_continue": "CONTINUER",
     "tab_missions": "MISSIONS",
     "tab_quizzes": "QUIZZES",
     "empty": "Aucune mission disponible.",
@@ -1316,7 +1321,10 @@
     "watch_for_free_shot": "▶ Tir gratuit (pub)",
     "daily_double_prompt": "Bonus quotidien récupéré — regarde une pub pour le doubler ?",
     "daily_double_cta": "DOUBLER",
-    "watch_to_double_quest": "▶ ×2 (PUB)"
+    "watch_to_double_quest": "▶ ×2 (PUB)",
+    "quiz_retry_cta": "▶ Retente 1 question (pub) · ½ gain",
+    "quiz_retry_title": "DEUXIÈME CHANCE",
+    "quiz_retry_missed": "Raté encore — ce sera pour la prochaine fois !"
   },
   "stand_visibility": {
     "title": "Visibilité estimée",

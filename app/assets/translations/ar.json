@@ -791,6 +791,11 @@
   "missions": {
     "title": "الأهداف",
     "claim_cta": "استلام",
+    "quiz_done_title": "اكتمل الاختبار!",
+    "quiz_score": "النتيجة: {score} / {total}",
+    "quiz_done_cta": "رائع!",
+    "quiz_finish": "إنهاء",
+    "quiz_continue": "متابعة",
     "tab_missions": "المهام",
     "tab_quizzes": "الاختبارات",
     "empty": "لا توجد مهام متاحة حالياً.",
@@ -1316,7 +1321,10 @@
     "watch_for_free_shot": "▶ تسديدة مجانية (إعلان)",
     "daily_double_prompt": "تم استلام المكافأة اليومية — شاهد إعلاناً لمضاعفتها؟",
     "daily_double_cta": "ضاعِف",
-    "watch_to_double_quest": "▶ ×2 (إعلان)"
+    "watch_to_double_quest": "▶ ×2 (إعلان)",
+    "quiz_retry_cta": "▶ أعد سؤالاً واحداً (إعلان) · نصف المكافأة",
+    "quiz_retry_title": "فرصة ثانية",
+    "quiz_retry_missed": "أخطأت مجدداً — في المرة القادمة!"
   },
   "stand_visibility": {
     "title": "الظهور المقدّر",

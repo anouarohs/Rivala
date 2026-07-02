@@ -1,9 +1,16 @@
+import 'dart:async';
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:rivala/core/providers/premium_provider.dart';
+import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class QuizPlayScreen extends ConsumerStatefulWidget {
@@ -103,7 +110,9 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                 child: _isSubmitting
                     ? const CircularProgressIndicator(color: Colors.black)
                     : Text(
-                        _currentIdx == total - 1 ? 'TERMINER' : 'CONTINUER',
+                        _currentIdx == total - 1
+                            ? 'missions.quiz_finish'.tr()
+                            : 'missions.quiz_continue'.tr(),
                         style: const TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 16),
                       ),
@@ -146,6 +155,17 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
   }
 
   void _showResultDialog(Map<String, dynamic> result) {
+    final score = result['score'] as int;
+    final total = result['total'] as int;
+    // v18.3.31 B11 quiz retry — offer "▶ retry 1 question (ad, half credit)"
+    // only when it can actually pay out: a missed question exists AND score+1
+    // crosses a reward-tier boundary AND the user sees ads. Mirrors the
+    // server's no_gain pre-check so an ad is never wasted.
+    final firstWrongIdx = _firstWrongIndex();
+    final canRetry = firstWrongIdx != null &&
+        _tierReward(score + 1, total) > _tierReward(score, total) &&
+        !ref.read(isAdFreeProvider);
+
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -157,16 +177,18 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
           children: [
             const Icon(Icons.emoji_events, color: Colors.amber, size: 64),
             const SizedBox(height: 16),
-            const Text(
-              'Quiz Terminé !',
-              style: TextStyle(
+            Text(
+              'missions.quiz_done_title'.tr(),
+              style: const TextStyle(
                   color: AppColors.foreground,
                   fontWeight: FontWeight.bold,
                   fontSize: 20),
             ),
             const SizedBox(height: 8),
             Text(
-              'Score : ${result['score']} / ${result['total']}',
+              'missions.quiz_score'.tr(
+                namedArgs: {'score': '$score', 'total': '$total'},
+              ),
               style: const TextStyle(
                   color: AppColors.mutedForeground, fontSize: 16),
             ),
@@ -186,6 +208,25 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
               ],
             ),
             const SizedBox(height: 32),
+            if (canRetry) ...[
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    context.pop(); // dialog
+                    unawaited(_startRetryFlow(firstWrongIdx));
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: Text('ads.quiz_retry_cta'.tr()),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -200,13 +241,159 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('GÉNIAL !'),
+                child: Text('missions.quiz_done_cta'.tr()),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// Index of the first question the user answered incorrectly, else null.
+  int? _firstWrongIndex() {
+    final questions = widget.quiz['payload']['questions'] as List;
+    for (var i = 0; i < questions.length; i++) {
+      final correct = (questions[i] as Map)['correct'] as int;
+      if (_selectedAnswers[i] != correct) return i;
+    }
+    return null;
+  }
+
+  /// Client-side mirror of the server tier function (0033:113-116) so the
+  /// retry CTA only shows when +1 correct crosses a reward boundary.
+  int _tierReward(int score, int total) {
+    int flag(String key) => (widget.quiz[key] as num?)?.toInt() ?? 0;
+    if (score >= total) return flag('reward_perfect_coins');
+    if (score >= total / 2.0) return flag('reward_partial_coins');
+    if (score > 0) return flag('reward_minimal_coins');
+    return flag('reward_zero_coins');
+  }
+
+  /// v18.3.31 — rewarded ad, then re-ask the missed question in a sheet.
+  Future<void> _startRetryFlow(int questionIdx) async {
+    final ad = await ref.read(adsServiceProvider).loadRewarded();
+    if (!mounted) return;
+    if (ad == null) {
+      RivalaSnackbar.warning(context, 'ads.load_failed'.tr());
+      _exitToQuizzes();
+      return;
+    }
+
+    final completer = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+
+    var earned = false;
+    unawaited(ad.show(onUserEarnedReward: (_, __) => earned = true));
+    await completer.future;
+    if (!mounted) return;
+    if (!earned) {
+      RivalaSnackbar.info(context, 'ads.no_reward'.tr());
+      _exitToQuizzes();
+      return;
+    }
+
+    await _showRetrySheet(questionIdx);
+  }
+
+  Future<void> _showRetrySheet(int questionIdx) async {
+    final questions = widget.quiz['payload']['questions'] as List;
+    final question = questions[questionIdx] as Map;
+    final options = (question['options'] as List).cast<String>();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isDismissible: false,
+      backgroundColor: AppColors.surface2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'ads.quiz_retry_title'.tr(),
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                letterSpacing: 1,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              context.getLocalizedName(
+                question.cast<String, dynamic>(),
+                'text',
+              ),
+              style: const TextStyle(
+                color: AppColors.foreground,
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
+            ),
+            const SizedBox(height: 20),
+            ...options.asMap().entries.map(
+                  (entry) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _OptionCard(
+                      label: entry.value,
+                      isSelected: false,
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(_submitRetry(questionIdx, entry.key));
+                      },
+                    ),
+                  ),
+                ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _submitRetry(int questionIdx, int answer) async {
+    try {
+      final result =
+          await ref.read(missionsRepositoryProvider).retryQuizQuestionWithAd(
+                widget.quiz['id'] as String,
+                questionIdx,
+                answer,
+              );
+      if (!mounted) return;
+
+      if (result['success'] == true) {
+        FloatingRewardOverlay.show(
+          context,
+          amount: (result['amount'] as num?)?.toInt() ?? 0,
+          type: RewardType.coins,
+        );
+      } else {
+        RivalaSnackbar.info(context, 'ads.quiz_retry_missed'.tr());
+      }
+    } on Exception catch (_) {
+      if (mounted) RivalaSnackbar.error(context, 'ads.credit_failed'.tr());
+    } finally {
+      if (mounted) _exitToQuizzes();
+    }
+  }
+
+  void _exitToQuizzes() {
+    ref.invalidate(activeQuizzesProvider);
+    if (mounted) context.pop(); // play screen
   }
 }
 

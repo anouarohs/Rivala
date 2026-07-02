@@ -787,6 +787,11 @@
   "missions": {
     "title": "Missions",
     "claim_cta": "CLAIM",
+    "quiz_done_title": "Quiz complete!",
+    "quiz_score": "Score: {score} / {total}",
+    "quiz_done_cta": "AWESOME!",
+    "quiz_finish": "FINISH",
+    "quiz_continue": "CONTINUE",
     "tab_missions": "MISSIONS",
     "tab_quizzes": "QUIZZES",
     "empty": "No missions available at the moment.",
@@ -1316,7 +1321,10 @@
     "watch_for_free_shot": "▶ Free shot (ad)",
     "daily_double_prompt": "Daily bonus claimed — watch an ad to double it?",
     "daily_double_cta": "DOUBLE",
-    "watch_to_double_quest": "▶ ×2 (AD)"
+    "watch_to_double_quest": "▶ ×2 (AD)",
+    "quiz_retry_cta": "▶ Retry 1 question (ad) · half credit",
+    "quiz_retry_title": "SECOND CHANCE",
+    "quiz_retry_missed": "Missed again — next time!"
   },
   "stand_visibility": {
     "title": "Estimated visibility",

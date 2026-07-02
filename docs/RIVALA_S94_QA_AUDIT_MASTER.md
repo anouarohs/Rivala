@@ -168,3 +168,27 @@ GROUP BY user_id ORDER BY coins_owed DESC;
 ```
 Si des lignes existent → migration de backfill idempotente via `credit_coins`
 + table de réconciliation loggée (jamais de backfill silencieux).
+
+---
+
+## QA inline — cellules critiques de la matrice TOKENOMICS §4 (2026-07-02)
+> L'agent QA de fond a heurté la limite de session (58 tool-uses perdus, reset
+> 20h50) → fallback inline sur les cellules à plus haut risque, citées :
+1. **Quiz retry — parité formule client/serveur** ✅ : les colonnes
+   `reward_*_coins` existent (0011:73-76) et arrivent au client via
+   `select('*')` (missions_repository:49) ; le client évalue `_tierReward
+   (score+1)` avec les mêmes bornes que 0150 (`+1 = total` ≡ `>= total`
+   puisqu'une question ratée garantit `score < total`). Une pub ne se lance
+   jamais si le palier n'est pas franchissable (miroir du `no_gain` serveur).
+2. **0151 — fuite du hash placeholder impossible** ✅ : `PERFORM
+   append_mining_block_v2` vit dans `BEGIN…EXCEPTION` (0151:176-183) → la
+   sémantique savepoint de PL/pgSQL annule l'INSERT `pending:` sur toute
+   erreur ; l'échec atterrit dans `mining_block_failures`. Aucun chemin où le
+   placeholder persiste.
+3. **Concurrence daily×2 / caps** ✅ : `try_consume_ad_game_bonus` est un
+   upsert-incrément verrouillé par PK — deux doubles concurrents sérialisent,
+   le second reçoit `cap_reached` (0144).
+4. Gating ad-free (6 surfaces), `_isLoading` finally-guarded, invalidations
+   post-octroi : vérifiés à la construction (commits v18.3.18→35).
+→ **Aucun défaut trouvé sur les cellules critiques.** La passe complète 288
+cas reste re-lançable à la prochaine fenêtre d'agents.

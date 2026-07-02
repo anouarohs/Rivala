@@ -1080,6 +1080,8 @@
   "streak": {
     "current": "🔥 {days} أيام من السلسلة!",
     "bonus_today": "+{amount} بونص إذا لعبت اليوم",
+    "next_tier": "اليوم {next} → سكّ يومي {amount} R",
+    "tier_max": "أعلى مستوى · سكّ يومي {amount} R",
     "progress": "{current}/{target} للحصول على الشارة",
     "multiplier": {
       "label": "x{multiplier}",

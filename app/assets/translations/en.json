@@ -1092,6 +1092,8 @@
   "streak": {
     "current": "🔥 {days}-day streak!",
     "bonus_today": "+{amount} bonus if you play today",
+    "next_tier": "Day {next} → daily mint {amount} R",
+    "tier_max": "Max tier · daily mint {amount} R",
     "progress": "{current}/{target} for the badge",
     "multiplier": {
       "label": "x{multiplier}",

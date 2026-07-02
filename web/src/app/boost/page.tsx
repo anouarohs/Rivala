@@ -77,7 +77,7 @@ export default function BoostPage() {
   const [duration, setDuration] = useState<"24h" | "7d" | "30d">("24h");
   const [creative, setCreative] = useState({
     title: "Mes picks du jour",
-    headline: "Rejoins mon canal social pour suivre mes picks verifies.",
+    headline: "Rejoins mon canal social pour suivre mes picks vérifiés.",
     cta_text: "VOIR PROFIL",
     cta_url: "",
     bg_color: "#0D1924",
@@ -95,18 +95,26 @@ export default function BoostPage() {
       // Catalog (base prices, sort, description) + the effective pricing
       // view (S73.3 — applies season + event multipliers). The view is a
       // public SELECT so anon + authenticated both read it.
-      const [{ data: catalog }, { data: dynamicPricing }] = await Promise.all([
-        supabase
-          .from("stand_slots")
-          .select("*")
-          .eq("is_active", true)
-          .order("sort_order", { ascending: true }),
-        supabase.from("v_effective_stand_price").select("*"),
-      ]);
+      // try/finally: an unreachable Supabase must degrade to an empty
+      // catalog, never an infinite spinner.
+      try {
+        const [{ data: catalog }, { data: dynamicPricing }] =
+          await Promise.all([
+            supabase
+              .from("stand_slots")
+              .select("*")
+              .eq("is_active", true)
+              .order("sort_order", { ascending: true }),
+            supabase.from("v_effective_stand_price").select("*"),
+          ]);
 
-      setSlots(catalog || []);
-      setEffective((dynamicPricing as EffectivePrice[] | null) || []);
-      setLoading(false);
+        setSlots(catalog || []);
+        setEffective((dynamicPricing as EffectivePrice[] | null) || []);
+      } catch (err) {
+        console.error("[boost] catalog fetch failed:", err);
+      } finally {
+        setLoading(false);
+      }
     }
 
     fetchSlots();
@@ -177,25 +185,25 @@ export default function BoostPage() {
           <div className="flex items-center gap-2 text-primary">
             <Rocket className="w-5 h-5" />
             <span className="text-xs font-black tracking-widest uppercase">
-              Boost Visibility
+              Booste ta visibilité
             </span>
           </div>
           <h1 className="text-4xl md:text-5xl font-black italic tracking-tight">
             RIVALA STANDS
           </h1>
           <p className="text-muted-foreground text-lg max-w-2xl">
-            Achetez de la visibilite pour votre profil et attirez plus de
-            followers sur vos prochains pronos.
+            Achète de la visibilité pour ton profil et attire plus de
+            followers sur tes prochains picks.
           </p>
           <p className="text-sm text-muted-foreground max-w-3xl">
-            Les stands tipsters ne peuvent renvoyer que vers vos canaux sociaux
-            personnels. Les futurs stands partenaires bookmaker seront geres
-            manuellement par Rivala en mode B2B et clairement etiquetes.
+            Les stands tipsters ne peuvent renvoyer que vers tes canaux sociaux
+            personnels. Les futurs stands partenaires seront gérés
+            manuellement par Rivala en mode B2B et clairement étiquetés.
           </p>
           {!hasSupabaseConfig && (
             <div className="max-w-3xl rounded-2xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm text-warning">
-              Configuration preview: les variables Supabase publiques sont absentes dans cet environnement,
-              donc la reservation de stand est desactivee localement jusqu&apos;a configuration.
+              Aperçu de configuration : les variables Supabase publiques sont absentes dans cet environnement,
+              donc la réservation de stand est désactivée localement jusqu&apos;à configuration.
             </div>
           )}
           {globalSurge && (
@@ -205,7 +213,7 @@ export default function BoostPage() {
                 <span>SURGE ACTIF · {globalSurge.event_name_fr || globalSurge.event_name_en || globalSurge.event_code}</span>
               </div>
               <p className="text-amber-200/80 text-xs mt-1">
-                Les prix des stands sont temporairement majores tant que cet evenement est en cours.
+                Les prix des stands sont temporairement majorés tant que cet événement est en cours.
               </p>
             </div>
           )}
@@ -215,7 +223,7 @@ export default function BoostPage() {
           <div className="space-y-10">
             <section className="space-y-4">
               <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                <Target className="w-4 h-4" /> 1. Choisissez un emplacement
+                <Target className="w-4 h-4" /> 1. Choisis ton emplacement
               </h2>
               <div className="grid grid-cols-1 gap-3">
                 {slots.map((slot) => (
@@ -250,7 +258,7 @@ export default function BoostPage() {
 
             <section className="space-y-4">
               <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                <Zap className="w-4 h-4" /> 2. Duree du boost
+                <Zap className="w-4 h-4" /> 2. Durée du boost
               </h2>
               <div className="flex gap-4">
                 {[
@@ -317,12 +325,12 @@ export default function BoostPage() {
 
             <section className="space-y-6">
               <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                <Rocket className="w-4 h-4" /> 3. Personnalisez votre stand
+                <Rocket className="w-4 h-4" /> 3. Personnalise ton stand
               </h2>
               <div className="space-y-4">
                 <div className="space-y-2">
                   <label className="text-xs text-muted-foreground uppercase font-bold">
-                    Titre principal (40 chars)
+                    Titre principal (40 caractères)
                   </label>
                   <input
                     type="text"
@@ -337,7 +345,7 @@ export default function BoostPage() {
 
                 <div className="space-y-2">
                   <label className="text-xs text-muted-foreground uppercase font-bold">
-                    Accroche (60 chars)
+                    Accroche (60 caractères)
                   </label>
                   <input
                     type="text"
@@ -378,10 +386,9 @@ export default function BoostPage() {
 
             {selectedEffective && selectedEffective.surge_active && (
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-amber-200/90">
-                Tu paieras le prix surge: $
-                {selectedEffective.effective_price_usd}
+                Tu paieras le prix surge : {selectedEffective.effective_price_usd}&nbsp;$
                 {selectedEffective.event_name_fr && (
-                  <> · raison: {selectedEffective.event_name_fr}</>
+                  <> · raison : {selectedEffective.event_name_fr}</>
                 )}
               </div>
             )}
@@ -404,7 +411,7 @@ export default function BoostPage() {
 
           <div className="lg:sticky lg:top-8 h-fit space-y-6">
             <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-widest text-center">
-              Apercu en direct (Mobile App)
+              Aperçu en direct (app mobile)
             </h2>
 
             <div className="relative mx-auto w-[320px] h-[640px] bg-black rounded-[3rem] border-8 border-[#1a1a1a] shadow-2xl overflow-hidden">
@@ -432,7 +439,7 @@ export default function BoostPage() {
                     <div className="flex gap-4">
                       <div className="flex-1 space-y-1">
                         <span className="text-[8px] font-black text-primary tracking-widest bg-primary/10 px-2 py-0.5 rounded">
-                          SPONSORISE
+                          SPONSORISÉ
                         </span>
                         <div className="text-sm font-black text-white leading-tight mt-2 break-words">
                           {creative.title}

@@ -15,6 +15,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/club_crest_premium.dart';
 import 'package:rivala/shared/widgets/count_up.dart';
+import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 /// v18.2.4 — "TON CLUB" companion card (foot-social premium).
@@ -132,12 +133,21 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
         // ignore: unused_result
         ..refresh(powerStateProvider);
       if (!mounted) return;
+      // v18.3.33 §3 — claim burst: heavy haptic + floating +N R roll-up on
+      // top of the block-mined receipt snackbar (web3 lexicon).
+      unawaited(HapticFeedback.heavyImpact());
+      final totalMinted =
+          claim.cycleComplete ? claim.reward + claim.cycleBonus : claim.reward;
+      FloatingRewardOverlay.show(
+        context,
+        amount: totalMinted,
+        type: RewardType.coins,
+      );
       if (claim.cycleComplete) {
-        unawaited(HapticFeedback.heavyImpact());
         RivalaSnackbar.success(
           context,
           'power.triple_complete'.tr(
-            namedArgs: {'amount': '${claim.reward + claim.cycleBonus}'},
+            namedArgs: {'amount': '$totalMinted'},
           ),
         );
       } else {
@@ -759,11 +769,13 @@ class _NextTrainingRow extends StatelessWidget {
         if (ready) {
           return _ClaimButton(busy: busy, onClaim: onClaim, reward: state.nextReward);
         }
-        // Cooldown: countdown chip + secondary "voir log" hint
+        // Cooldown: breathing mining ring + countdown (TOKENOMICS_V1 §3).
         final remaining = state.nextSlotAt
             .difference(DateTime.now())
             .inSeconds
             .clamp(0, 86400);
+        // 8h POWER cycle → ring fills as the next block approaches.
+        final ringProgress = (1 - remaining / 28800).clamp(0.0, 1.0);
         return Container(
           padding: const EdgeInsets.symmetric(
             horizontal: 14,
@@ -778,11 +790,7 @@ class _NextTrainingRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.fitness_center,
-                color: AppColors.primary,
-                size: 18,
-              ),
+              _MiningRingMini(progress: ringProgress),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -874,7 +882,7 @@ class _ClaimButton extends StatelessWidget {
                     color: AppColors.background,
                   ),
                 )
-              : const Icon(Icons.play_arrow_rounded, size: 18),
+              : const Icon(Icons.token_outlined, size: 18),
           label: Text(
             busy
                 ? 'home.club.training_cta_loading'.tr()
@@ -899,8 +907,96 @@ class _ClaimButton extends StatelessWidget {
           ),
         ),
       ),
+    )
+        // v18.3.33 §3 — ready-state pulse: the block is mineable NOW.
+        .animate(onPlay: (c) => c.repeat(reverse: true))
+        .scaleXY(begin: 1.0, end: 1.015, duration: 1200.ms)
+        .shimmer(duration: 2400.ms, color: Colors.white24);
+  }
+}
+
+/// v18.3.33 — TOKENOMICS_V1 §3: mini mining ring. Circular progress of the
+/// 8h POWER cycle with a breathing teal glow (4s cycle, BRAND canon). The
+/// ring fills as the next block approaches; direction-neutral (RTL-safe).
+class _MiningRingMini extends StatelessWidget {
+  const _MiningRingMini({required this.progress});
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Breathing glow layer.
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.45),
+                  blurRadius: 14,
+                  spreadRadius: -2,
+                ),
+              ],
+            ),
+          )
+              .animate(onPlay: (c) => c.repeat(reverse: true))
+              .fade(begin: 0.35, end: 1.0, duration: 2000.ms),
+          // Progress ring.
+          CustomPaint(
+            size: const Size(40, 40),
+            painter: _RingPainter(progress: progress),
+          ),
+          // Center glyph.
+          const Icon(
+            Icons.token_outlined,
+            size: 15,
+            color: AppColors.primary,
+          ),
+        ],
+      ),
     );
   }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.progress});
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.width / 2) - 3;
+
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = AppColors.surface3;
+    canvas.drawCircle(center, radius, track);
+
+    if (progress <= 0) return;
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..color = AppColors.primary;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -1.5707963267948966, // start at 12 o'clock
+      6.283185307179586 * progress.clamp(0.0, 1.0),
+      false,
+      arc,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _StatsRow extends StatelessWidget {

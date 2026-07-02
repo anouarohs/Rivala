@@ -195,3 +195,17 @@ This audit pass shipped these code fixes (migrations `0130`–`0131`, 3 Edge Fun
 2. **This week:** Firebase, Sentry, IAP products, swap AdMob test→prod IDs, fill `TEAM_ID`/SHA-256/`YOUR_PROJECT_REF`.
 3. **Two calls are yours and urgent:** approve the **economy rebalance** (DECISION-1) and the **referral anti-farm** (DECISION-2 — *launch blocker*, now live).
 4. **Submit to Apple by ~D-7** (review lag). Screenshots + privacy + ASO are the long content lift.
+
+---
+
+## §8 — S97 de-WC2026 (2026-07-02) — 3 nouvelles actions humaines
+Le lancement glisse après la WC2026 → tout le user-facing est passé evergreen
+(voir `RIVALA_S97_IA_REMAP.md`). Trois choses ne peuvent PAS être faites depuis
+le code :
+1. 👤 **SKUs IAP stores** : `rivala.coins.10000.wc2026` + `rivala.pass.wc2026`
+   à renommer/remplacer dans App Store Connect + Play Console (les IDs sont
+   immuables côté store — créer les nouveaux SKUs evergreen, désactiver les WC).
+2. 👤 **Battle pass** : créer la ligne `battle_passes` de la vraie saison
+   (fenêtre `starts_at`/`ends_at`) quand la date de launch est fixée.
+3. 👤 **Flag `wc2026_mode`** : confirmer OFF en prod (le multiplicateur streak
+   "match du Maroc" est gated dessus).

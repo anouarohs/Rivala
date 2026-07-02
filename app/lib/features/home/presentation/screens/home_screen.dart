@@ -10,7 +10,6 @@ import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
 import 'package:rivala/features/home/presentation/widgets/featured_picks_rail.dart';
-import 'package:rivala/features/home/presentation/widgets/featured_match_hero_card.dart';
 import 'package:rivala/features/home/presentation/widgets/active_predictions_rail.dart';
 import 'package:rivala/features/home/presentation/widgets/active_rooms_row.dart';
 import 'package:rivala/features/home/presentation/widgets/country_war_section.dart';
@@ -72,6 +71,8 @@ class HomeScreen extends ConsumerWidget {
         },
         child: CustomScrollView(
           slivers: [
+            // ═══ FIRST VIEWPORT (S97 §2) — identity → THE match → my picks →
+            // ONE promo. Never more than one promo above the fold. ═══
             const SliverToBoxAdapter(child: RivalaAppBar()),
             // App Review surface: when notification authorization is denied
             // or provisional, show a localized banner so users know
@@ -82,33 +83,15 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () => context.push('/profile/settings'),
               ),
             ),
+            // THE match hero — single hero on the screen (S97 killed the
+            // duplicate FeaturedMatchHeroCard, which selected the same match).
             const SliverToBoxAdapter(child: HomeHero()),
-            // v18.3.1 — Derby of the Day combo (flagship #1). The daily
-            // active skill habit anchor — placed high so it's the first
-            // "do something today" surface after the hero. Hides itself
-            // when no match qualifies (SizedBox.shrink).
-            const SliverToBoxAdapter(child: DerbyOfTheDayCard()),
-            const SliverToBoxAdapter(child: TotwBanner()),
-            SliverToBoxAdapter(
-              child: ArenaStreakBanner(
-                onTap: () => context.push('/missions'),
-              ),
-            ),
-            // v18.2.4 — MyClubCard replaces HomePowerChip on the home.
-            // Foot-social premium framing ("FC {username}", tribunes,
-            // training countdown, stat tiles). HomePowerChip import kept
-            // for rollback if needed; remove in v18.3.x once card is
-            // validated in production.
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16, 4, 16, 4),
-                child: MyClubCard(),
-              ),
-            ),
-            const SliverToBoxAdapter(child: FeaturedMatchHeroCard()),
+            // My skin in the game, immediately under the hero.
             const SliverToBoxAdapter(child: ActivePredictionsRail()),
+            // The ONE above-the-fold promo: Derby of the Day (flagship daily
+            // skill anchor). Hides itself when no match qualifies.
+            const SliverToBoxAdapter(child: DerbyOfTheDayCard()),
             const SliverPadding(padding: EdgeInsets.only(top: 12)),
-            const SliverToBoxAdapter(child: CountryWarSection()),
             liveAsync.when(
               loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
               error: (_, __) =>
@@ -188,12 +171,31 @@ class HomeScreen extends ConsumerWidget {
                 );
               },
             ),
+            // ═══ Below the fold — coherent zones (S97 §2) ═══
+            // Pick nudge, right after browsing the match list.
             const SliverToBoxAdapter(child: UnderdogBanner()),
+            // Tipster zone: weekly event + leaders + their picks.
+            const SliverToBoxAdapter(child: TotwBanner()),
             const SliverToBoxAdapter(child: TopTipsterBar()),
             const SliverToBoxAdapter(child: FeaturedPicksRail()),
+            // Social zone: rooms + country war + live activity.
             const SliverToBoxAdapter(child: ActiveRoomsRow()),
-            const SliverToBoxAdapter(child: MiniGameBanner()),
+            const SliverToBoxAdapter(child: CountryWarSection()),
             const SliverToBoxAdapter(child: ActivityFeed()),
+            // My club & rewards zone: identity card, streak, farming games.
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: MyClubCard(),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: ArenaStreakBanner(
+                onTap: () => context.push('/missions'),
+              ),
+            ),
+            const SliverToBoxAdapter(child: MiniGameBanner()),
+            // Sponsor stand closes the scroll.
             const SliverToBoxAdapter(child: StandHeroBanner()),
             const SliverPadding(padding: EdgeInsets.only(bottom: 150)),
           ],

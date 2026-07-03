@@ -452,6 +452,7 @@
   },
   "leaderboard": {
     "title": "الترتيب",
+    "entry_stats": "نسبة الفوز {wr}% · {picks} توقعاً",
     "weekly": "أسبوعي",
     "global": "عام",
     "empty": "جاري حساب الترتيب حالياً...",

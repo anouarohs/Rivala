@@ -116,7 +116,8 @@ class TipsterRepository {
             avatar_url,
             country_code,
             role,
-            division
+            division,
+            premium_until
           )
         ''')
         .eq('scope', scope)

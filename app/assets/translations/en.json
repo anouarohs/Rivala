@@ -767,6 +767,7 @@
   },
   "leaderboard": {
     "title": "Leaderboard",
+    "entry_stats": "WR {wr}% · {picks} PICKS",
     "weekly": "WEEKLY",
     "global": "GLOBAL",
     "empty": "Leaderboard is being calculated...",

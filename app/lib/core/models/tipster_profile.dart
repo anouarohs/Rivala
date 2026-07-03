@@ -293,6 +293,7 @@ class LeaderboardEntry {
     this.countryCode,
     this.division,
     this.role,
+    this.premiumUntil,
     this.badgeKey,
     this.period,
   });
@@ -308,6 +309,9 @@ class LeaderboardEntry {
       countryCode: json['country_code'] as String?,
       division: json['division'] as String?,
       role: json['role'] as String?,
+      premiumUntil: json['premium_until'] != null
+          ? DateTime.tryParse(json['premium_until'] as String)
+          : null,
       points: (json['points'] as num?)?.toDouble() ?? 0.0,
       winRate: (json['win_rate_lifetime'] as num?)?.toDouble() ?? 0.0,
       picksCount: json['total_picks'] as int? ?? 0,
@@ -325,11 +329,18 @@ class LeaderboardEntry {
   final String? countryCode;
   final String? division;
   final String? role;
+  final DateTime? premiumUntil;
   final double points;
   final double winRate;
   final int picksCount;
   final String? badgeKey;
   final String? period; // 'weekly' | 'monthly' | 'season'
+
+  /// v18.3.37 — identity truths for [IdentityRow]. Verified comes from the
+  /// role flipped by the 0142 promotion engine; premium = premium_until
+  /// (the B10 lesson: NEVER role=='premium').
+  bool get isVerified => role == 'verified_tipster';
+  bool get isPremium => premiumUntil?.isAfter(DateTime.now()) ?? false;
 
   String get flag {
     if (countryCode == null || countryCode!.isEmpty) return '';

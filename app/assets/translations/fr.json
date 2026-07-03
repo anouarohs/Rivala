@@ -771,6 +771,7 @@
   },
   "leaderboard": {
     "title": "Classement",
+    "entry_stats": "WR {wr}% · {picks} PICKS",
     "weekly": "HEBDO",
     "global": "GÉNÉRAL",
     "empty": "Calcul du classement en cours...",

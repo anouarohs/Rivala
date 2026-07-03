@@ -19,6 +19,7 @@ import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/division_badge_widget.dart';
 import 'package:rivala/shared/widgets/empty_state_premium.dart';
+import 'package:rivala/shared/widgets/identity_row.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
@@ -366,47 +367,30 @@ class _LeaderboardTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            RivalaAvatar(
-              size: 44,
-              avatarId: entry.avatarId,
-              seed: entry.username,
-              division: entry.division ?? 'rookie',
-            ),
-            const SizedBox(width: 14),
+            // v18.3.37 S94-P1 — unified identity: avatar + name + verified/
+            // premium badge + real flag + division, one canonical rendering.
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        entry.displayName,
-                        style: BrandTypography.display(
-                          color: AppColors.foreground,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                      ),
-                      if ((entry.countryCode ?? '').isNotEmpty) ...[
-                        const SizedBox(width: 6),
-                        CountryFlag(code: entry.countryCode!, size: 12),
-                      ],
-                      const SizedBox(width: 8),
-                      DivisionBadgeWidget(
-                        division: entry.division ?? 'rookie',
-                        size: 16,
-                      ),
-                    ],
+              child: IdentityRow(
+                displayName: entry.displayName,
+                seed: entry.username,
+                avatarId: entry.avatarId,
+                countryCode: entry.countryCode,
+                division: entry.division ?? 'rookie',
+                isVerified: entry.isVerified,
+                isPremium: entry.isPremium,
+                subtitle: Text(
+                  'leaderboard.entry_stats'.tr(
+                    namedArgs: {
+                      'wr': entry.winRate.toStringAsFixed(0),
+                      'picks': '${entry.picksCount}',
+                    },
                   ),
-                  Text(
-                    'WR ${entry.winRate.toStringAsFixed(0)}% · ${entry.picksCount} PRONOS',
-                    style: const TextStyle(
-                      color: AppColors.mutedForeground,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  style: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
                   ),
-                ],
+                ),
               ),
             ),
             Column(

@@ -182,7 +182,19 @@ class HeroMatchCardV18 extends StatelessWidget {
                       awayCode: _crestCode(match.awayTeamName),
                       accent: accent,
                     ),
-                    const SizedBox(height: 20),
+                    // v18.3.38 #15 — live momentum bar (Captain bonus).
+                    // Honest heuristic from score+minute; live only, never
+                    // faked on scheduled matches.
+                    if (isLive) ...[
+                      const SizedBox(height: 14),
+                      _MomentumBar(
+                        match: match,
+                        homeColor: homeColor,
+                        awayColor: awayColor,
+                      ),
+                      const SizedBox(height: 14),
+                    ] else
+                      const SizedBox(height: 20),
                     _PredictCta(onPressed: onPredict, isLive: isLive),
                   ],
                 ),
@@ -191,6 +203,98 @@ class HeroMatchCardV18 extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+// ─── Momentum bar (v18.3.38 #15) ──────────────────────────────────────
+/// "Who's on top" visual for LIVE matches: the score lead weighted by how
+/// deep into the match we are (a late lead is more decisive). This is an
+/// honest heuristic from public score+minute data — NOT odds and NOT a
+/// probability claim (LAW-13). Clamped so neither side ever hits 0.
+class _MomentumBar extends StatelessWidget {
+  const _MomentumBar({
+    required this.match,
+    required this.homeColor,
+    required this.awayColor,
+  });
+
+  final RivalaMatch match;
+  final Color homeColor;
+  final Color awayColor;
+
+  double get _homeShare {
+    final diff = (match.homeScore ?? 0) - (match.awayScore ?? 0);
+    final t = ((match.minute ?? 0) / 90).clamp(0.0, 1.0);
+    final share = 0.5 + diff * 0.15 * (0.5 + 0.5 * t);
+    return share.clamp(0.08, 0.92);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'home.momentum'.tr(),
+              style: BrandTypography.mono(
+                fontSize: 8,
+                fontWeight: FontWeight.w900,
+                color: AppColors.mutedForeground.withValues(alpha: 0.8),
+                letterSpacing: 1.6,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0.5, end: _homeShare),
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeOutCubic,
+          builder: (context, share, _) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: SizedBox(
+                height: 5,
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: (share * 1000).round(),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              homeColor,
+                              homeColor.withValues(alpha: 0.55),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Expanded(
+                      flex: ((1 - share) * 1000).round(),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              awayColor.withValues(alpha: 0.55),
+                              awayColor,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }

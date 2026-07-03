@@ -581,6 +581,17 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
         type: RewardType.coins,
       );
 
+      // v18.3.38 B15 — a streak shield burned to save the streak (grace-day):
+      // make the save VISIBLE so the shield purchase/derby reward feels real.
+      if (result['shield_used'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text('streak.shield_used_toast'.tr()),
+          ),
+        );
+      }
+
       // ▶ ad → 2x daily bonus (B11): offer right after the auto-claim.
       _offerDailyDouble(user.id);
     }

@@ -1085,6 +1085,7 @@
     "bonus_today": "+{amount} بونص إذا لعبت اليوم",
     "next_tier": "اليوم {next} → سكّ يومي {amount} R",
     "tier_max": "أعلى مستوى · سكّ يومي {amount} R",
+    "shield_used_toast": "احترق الدرع — سلسلتك في أمان!",
     "progress": "{current}/{target} للحصول على الشارة",
     "multiplier": {
       "label": "x{multiplier}",

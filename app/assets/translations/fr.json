@@ -1101,6 +1101,7 @@
     "bonus_today": "+{amount} bonus si tu joues aujourd'hui",
     "next_tier": "J{next} → mint quotidien {amount} R",
     "tier_max": "Palier max · mint quotidien {amount} R",
+    "shield_used_toast": "Bouclier consommé — ta streak est sauvée !",
     "progress": "{current}/{target} pour le badge",
     "multiplier": {
       "label": "x{multiplier}",

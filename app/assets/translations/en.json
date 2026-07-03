@@ -1097,6 +1097,7 @@
     "bonus_today": "+{amount} bonus if you play today",
     "next_tier": "Day {next} → daily mint {amount} R",
     "tier_max": "Max tier · daily mint {amount} R",
+    "shield_used_toast": "Shield burned — your streak is safe!",
     "progress": "{current}/{target} for the badge",
     "multiplier": {
       "label": "x{multiplier}",

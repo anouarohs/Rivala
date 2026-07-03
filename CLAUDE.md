@@ -32,7 +32,11 @@ hash-chained in `mining_blocks` for a future tokenization/airdrop.
    (infos are baseline noise, ~1000+).
 2. **`flutter test` DOES run** — via the junction **`C:\RivalaNoSpace`** (a no-space
    symlink to this repo; it exists) which sidesteps the `objective_c` native-asset
-   bug on spaced paths: `cd /c/RivalaNoSpace/app && flutter test`. (Also CI Ubuntu.)
+   bug on spaced paths. **PowerShell ONLY** (Git Bash canonicalizes the junction
+   back to the spaced path and the bug returns):
+   `Set-Location C:\RivalaNoSpace\app; & C:\RivalaNoSpace\flutter\bin\flutter.bat test`
+   — suite is GREEN 309/309 since v18.3.40. (Also CI Ubuntu; golden tests are
+   Windows-only by design.)
    **Use the repo's automated gate scripts** instead of doing it by hand:
    `scripts/verify_i18n.py` / `i18n_audit.py` (fr/en/ar parity),
    `scripts/audit_migrations.py` (migration-number-collision + DDL check — this

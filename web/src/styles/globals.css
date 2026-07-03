@@ -22,3 +22,77 @@ body {
   padding: 1.5rem;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
+
+/* ── Site-wide ambient layer (anti-generic-dark-dashboard) ──────────────
+   Mirror of the app's AuroraBg: glass surfaces need color variance
+   behind them or backdrop-filter collapses into flat gray. Two slow
+   teal/cyan radials + a faint gold one, fixed so content scrolls over. */
+.rivala-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 45% at 18% 8%, rgba(20, 231, 184, 0.07), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 25%, rgba(31, 213, 255, 0.05), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 105%, rgba(245, 197, 24, 0.04), transparent 70%);
+  animation: aurora-drift 24s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, -2.5%, 0) scale(1.06);
+  }
+}
+
+/* Film grain via SVG feTurbulence data-URI — kills the flat digital
+   look at ~3% opacity without any asset download. */
+.rivala-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rivala-aurora {
+    animation: none;
+  }
+}
+
+/* ── S100 signature kit ─────────────────────────────────────────────── */
+
+/* Floodlight card: the house surface recipe — near-black base, 1px
+   teal→cyan→transparent gradient border (border-box trick), soft depth.
+   Replaces flat `border-white/5 bg-surface-2` on featured surfaces. */
+.floodlight-card {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(hsl(213 56% 6.2% / 0.92), hsl(213 56% 6.2% / 0.92)) padding-box,
+    linear-gradient(
+        135deg,
+        rgba(20, 231, 184, 0.45),
+        rgba(31, 213, 255, 0.14) 35%,
+        rgba(255, 255, 255, 0.04) 65%,
+        rgba(255, 255, 255, 0.09)
+      )
+      border-box;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Speed Slant: the one consistent -8° skew for anything live/hot/
+   streaking. Upright = settled fact, slanted = happening now. */
+.speed-slant {
+  transform: skewX(-8deg);
+}
+.speed-slant > * {
+  display: inline-block;
+}

@@ -67,6 +67,11 @@ class ArenaCard extends StatelessWidget {
       ArenaCardLevel.heavy => 1.0,
     };
 
+    // S100 Floodlight Material — when no explicit borderColor is given,
+    // the flat white-alpha stroke is replaced by the signature 1px
+    // teal→cyan→transparent gradient border (painted below). Callers
+    // that pass a semantic border (gold/live/division) keep it solid.
+    final useSignatureBorder = borderColor == null;
     final effectiveBorder = borderColor ?? Colors.white.withValues(alpha: 0.07);
     final effectiveGlow = glowColor;
 
@@ -81,10 +86,12 @@ class ArenaCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surface2.withValues(alpha: bgOpacity),
                 borderRadius: BorderRadius.circular(radius),
-                border: Border.all(
-                  color: effectiveBorder,
-                  width: borderWidth,
-                ),
+                border: useSignatureBorder
+                    ? null
+                    : Border.all(
+                        color: effectiveBorder,
+                        width: borderWidth,
+                      ),
                 // Liquid glass effect — multi-stop gradient simulating
                 // light refraction through frosted glass (v1/v2 aesthetic).
                 // Subtle enough to not distract, premium enough to feel iOS 26.
@@ -105,6 +112,20 @@ class ArenaCard extends StatelessWidget {
               ),
               child: child,
             ),
+            // S100 — signature 1px gradient border (Floodlight Material):
+            // teal top-left → cyan → transparent, replacing the flat
+            // white-alpha stroke that read "generic dark dashboard".
+            if (useSignatureBorder)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _FloodlightBorderPainter(
+                      radius: radius,
+                      strokeWidth: borderWidth,
+                    ),
+                  ),
+                ),
+              ),
             // D1.014 — Specular top-edge highlight. A soft diagonal
             // streak that catches the eye like a real glass card under
             // overhead light. Pure decoration  IgnorePointer + 16px
@@ -188,4 +209,48 @@ class ArenaCard extends StatelessWidget {
     }
     return container;
   }
+}
+
+/// S100 Floodlight Material — 1px gradient border stroke.
+/// Teal at the lit top-left corner fading through cyan to nothing by
+/// ~60% of the diagonal, with a whisper of white catching the bottom-
+/// right edge. Single drawRRect with a shader: zero layout cost.
+class _FloodlightBorderPainter extends CustomPainter {
+  const _FloodlightBorderPainter({
+    required this.radius,
+    required this.strokeWidth,
+  });
+
+  final double radius;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          AppColors.primary.withValues(alpha: 0.45),
+          AppColors.accent.withValues(alpha: 0.14),
+          Colors.white.withValues(alpha: 0.04),
+          Colors.white.withValues(alpha: 0.09),
+        ],
+        stops: const [0.0, 0.35, 0.65, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        rect.deflate(strokeWidth / 2),
+        Radius.circular(radius - strokeWidth / 2),
+      ),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _FloodlightBorderPainter oldDelegate) =>
+      oldDelegate.radius != radius || oldDelegate.strokeWidth != strokeWidth;
 }

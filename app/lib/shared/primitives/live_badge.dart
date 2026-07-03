@@ -87,78 +87,84 @@ class _LiveBadgeState extends State<LiveBadge>
         label: widget.minute != null
             ? '${widget.label} ${widget.minute} minutes'
             : widget.label,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.live.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: AppColors.live.withValues(alpha: 0.32),
-              width: 1,
+        // S100 "Speed Slant" — the one consistent -8° skew for anything
+        // live/in-motion. Upright = settled fact, slanted = happening now.
+        child: Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.skewX(-8 * 3.14159 / 180),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.live.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: AppColors.live.withValues(alpha: 0.32),
+                width: 1,
+              ),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: dot + 8,
-                height: dot + 8,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, _) => Container(
-                        width: dot,
-                        height: dot,
-                        transform: Matrix4.identity()
-                          ..scale(_scale.value, _scale.value),
-                        transformAlignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color:
-                                AppColors.live.withValues(alpha: _fade.value),
-                            width: 1.4,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: dot + 8,
+                  height: dot + 8,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, _) => Container(
+                          width: dot,
+                          height: dot,
+                          transform: Matrix4.identity()
+                            ..scale(_scale.value, _scale.value),
+                          transformAlignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color:
+                                  AppColors.live.withValues(alpha: _fade.value),
+                              width: 1.4,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Container(
-                      width: dot,
-                      height: dot,
-                      decoration: const BoxDecoration(
-                        color: AppColors.live,
-                        shape: BoxShape.circle,
+                      Container(
+                        width: dot,
+                        height: dot,
+                        decoration: const BoxDecoration(
+                          color: AppColors.live,
+                          shape: BoxShape.circle,
+                        ),
                       ),
+                    ],
+                  ),
+                ),
+                if (widget.showLabel) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    widget.label,
+                    style: BrandTypography.mono(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.live,
+                      letterSpacing: 0.8,
                     ),
-                  ],
-                ),
-              ),
-              if (widget.showLabel) ...[
-                const SizedBox(width: 6),
-                Text(
-                  widget.label,
-                  style: BrandTypography.mono(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.live,
-                    letterSpacing: 0.8,
                   ),
-                ),
-              ],
-              if (widget.minute != null) ...[
-                const SizedBox(width: 6),
-                Text(
-                  "${widget.minute}'",
-                  style: BrandTypography.mono(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.foreground,
+                ],
+                if (widget.minute != null) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    "${widget.minute}'",
+                    style: BrandTypography.mono(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.foreground,
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

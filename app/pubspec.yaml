@@ -107,6 +107,8 @@ flutter:
 
     - assets/icons/
     - assets/flags/svg/
+    # S100 signature kit — film grain overlay (Floodlight Material)
+    - assets/textures/
     - assets/lottie/
     - assets/translations/
     - assets/sounds/

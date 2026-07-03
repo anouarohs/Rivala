@@ -102,7 +102,7 @@ function FeatureCard({
     <motion.div
       whileHover={{ y: -4, borderColor: "rgba(20,231,184,0.3)" }}
       transition={{ duration: 0.2 }}
-      className="relative flex h-full flex-col gap-4 overflow-hidden rounded-2xl border border-white/5 bg-surface-2 p-7"
+      className="floodlight-card relative flex h-full flex-col gap-4 overflow-hidden p-7"
     >
       <div
         className="absolute bottom-6 left-0 top-6 w-[3px] rounded-r-full"
@@ -302,7 +302,7 @@ export default function HomePage() {
               className="glass-card absolute left-1 top-6 w-[290px]"
             >
               <div className="mb-3 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-micro font-bold uppercase tracking-[0.16em] text-loss">
+                <span className="speed-slant inline-flex items-center gap-1.5 font-mono text-micro font-bold uppercase tracking-[0.16em] text-loss">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-loss" />
                   Live · 78&apos;
                 </span>

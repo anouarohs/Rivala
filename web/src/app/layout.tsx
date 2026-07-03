@@ -92,6 +92,10 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-body bg-background text-foreground antialiased`}
       >
+        {/* Site-wide ambient depth: stadium aurora + film grain (see
+            globals.css) — the same layering the app gets from AuroraBg. */}
+        <div className="rivala-aurora" aria-hidden />
+        <div className="rivala-grain" aria-hidden />
         {children}
       </body>
     </html>

@@ -20,6 +20,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
 import 'package:rivala/shared/widgets/badge_rail.dart';
 import 'package:rivala/shared/widgets/country_flag.dart';
+import 'package:rivala/shared/primitives/team_crest.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/verification_badge.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
@@ -201,17 +202,16 @@ class _MessageBubble extends ConsumerWidget {
                           ],
                           if (clubBadgeUrl != null) ...[
                             const SizedBox(width: 5),
-                            CachedNetworkImage(
-                              imageUrl: clubBadgeUrl,
-                              width: 16,
-                              height: 16,
-                              memCacheWidth: 80,
-                              maxWidthDiskCache: 160,
-                              fadeInDuration: const Duration(milliseconds: 200),
-                              placeholder: (_, __) =>
-                                  const SizedBox(width: 16, height: 16),
-                              errorWidget: (_, __, ___) =>
-                                  const SizedBox(width: 16, height: 16),
+                            // v18.3.39 S94 — was a raw CachedNetworkImage (no
+                            // fallback = broken 16px gap on error). Now the
+                            // shared TeamCrest: real logo → painter monogram
+                            // fallback, consistent with the hero card.
+                            TeamCrest(
+                              code: _clubMonogram(message.authorClub),
+                              logoUrl: clubBadgeUrl,
+                              primaryColor: AppColors.surface3,
+                              size: 16,
+                              showHalo: false,
                             ),
                           ],
                           if ((message.authorCountry ?? '').isNotEmpty) ...[
@@ -870,6 +870,15 @@ Future<String?> _pickReportReason(BuildContext context) {
       ),
     ),
   );
+}
+
+/// v18.3.39 — 2-3 letter monogram for the TeamCrest painter fallback.
+String _clubMonogram(String? name) {
+  final n = (name ?? '').trim();
+  if (n.isEmpty) return 'FC';
+  final words = n.split(' ').where((w) => w.isNotEmpty).toList();
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return n.substring(0, n.length.clamp(0, 3)).toUpperCase();
 }
 
 Future<bool> _confirmBlock(BuildContext context, String? username) async {

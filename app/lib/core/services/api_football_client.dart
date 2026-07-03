@@ -36,16 +36,9 @@ class ApiFootballClient {
 
   // ── Public API ────────────────────────────────────────────────────────
 
-  /// Fetch WC2026 fixtures (league=1, season=2026).
-  /// Returns raw JSON list of fixture objects from API-Football.
-  Future<List<Map<String, dynamic>>> getWc2026Fixtures() async {
-    return _cachedGet(
-      cacheKey: 'apifb:wc2026:fixtures',
-      ttl: _fixturesTtl,
-      endpoint: '/fixtures',
-      params: {'league': '1', 'season': '2026'},
-    );
-  }
+  // v18.3.39 S97 — getWc2026Fixtures() removed (dead code, zero callers).
+  // Fixtures flow server-side through the sync-fixtures EF, which already
+  // tracks 19 evergreen leagues (UCL/EPL/La Liga/Botola/CAN/Saudi PL/…).
 
   /// Fetch live fixtures (all leagues, status=LIVE).
   Future<List<Map<String, dynamic>>> getLiveFixtures() async {

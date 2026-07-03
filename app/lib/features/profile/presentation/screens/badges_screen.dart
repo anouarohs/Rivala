@@ -54,7 +54,13 @@ class BadgesScreen extends ConsumerWidget {
       body: asyncBadges.when(
         data: (badges) {
           final earned = badges.where((b) => b.isEarned).toList();
-          final locked = badges.where((b) => !b.isEarned).toList();
+          // v18.3.39 S97 — hide LOCKED wc2026_* badges pre-launch (the WC hook
+          // is dead evergreen). Earned ones remain as historical collectibles;
+          // we just don't taunt users with a locked World-Cup goal that has no
+          // active window.
+          final locked = badges
+              .where((b) => !b.isEarned && !b.code.startsWith('wc2026'))
+              .toList();
 
           return CustomScrollView(
             slivers: [

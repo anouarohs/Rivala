@@ -8,11 +8,11 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Classement | Rivala",
   description:
-    "Le classement des meilleurs tipsters football du moment. ROI, win rate, streak — découvre qui domine cette semaine.",
+    "Le classement des meilleurs tipsters football du moment. Win rate, abonnés, divisions — découvre qui domine cette semaine.",
   openGraph: {
     title: "Classement | Rivala",
     description:
-      "Découvre les tipsters qui dominent la semaine sur Rivala — football social prediction MENA + Europe.",
+      "Découvre les tipsters qui dominent la semaine sur Rivala — la prédiction football sociale, MENA + Europe.",
     type: "website",
     images: [{ url: "/og-image.png", width: 1200, height: 630 }],
   },
@@ -67,15 +67,149 @@ async function getTopTipsters(): Promise<LeaderEntry[]> {
   }));
 }
 
-function rankColor(rank: number): string {
-  if (rank === 1) return "text-warning";
-  if (rank === 2) return "text-foreground";
-  if (rank === 3) return "text-warning/70";
-  return "text-muted-foreground";
+/** Real SVG flag via the flagcdn CDN — same "no hand-drawn assets" doctrine
+ *  as the app's CountryFlag (S92). Renders nothing when the code is absent. */
+function Flag({ code }: { code: string | null }) {
+  if (!code) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`https://flagcdn.com/w40/${code.toLowerCase()}.png`}
+      alt={code.toUpperCase()}
+      width={18}
+      height={13}
+      loading="lazy"
+      className="h-[13px] w-[18px] rounded-[2px] object-cover ring-1 ring-white/10"
+    />
+  );
+}
+
+/** Teal check-seal — mirrors the app's VerificationBadgeInline. */
+function VerifiedSeal({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-label="Vérifié"
+      className="shrink-0"
+    >
+      <path
+        d="M12 2l2.4 2.1 3.1-.4 1 3 2.9 1.3-.7 3.1 2 2.4-2 2.4.7 3.1-2.9 1.3-1 3-3.1-.4L12 25l-2.4-2.1-3.1.4-1-3-2.9-1.3.7-3.1-2-2.4 2-2.4-.7-3.1 2.9-1.3 1-3 3.1.4L12 2z"
+        fill="#14E7B8"
+        transform="scale(0.92) translate(1 -0.5)"
+      />
+      <path
+        d="M8.5 12.2l2.3 2.3 4.7-4.8"
+        stroke="#050E12"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function Avatar({
+  entry,
+  sizeClass,
+}: {
+  entry: LeaderEntry;
+  sizeClass: string;
+}) {
+  if (entry.avatar_url) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={entry.avatar_url}
+        alt=""
+        className={`${sizeClass} rounded-full object-cover`}
+      />
+    );
+  }
+  return (
+    <div
+      className={`${sizeClass} flex items-center justify-center rounded-full bg-surface-3 font-display font-bold text-foreground`}
+    >
+      {(entry.display_name || entry.username)[0]?.toUpperCase()}
+    </div>
+  );
+}
+
+const PODIUM = [
+  {
+    // rank 1 — gold
+    ring: "ring-warning/70",
+    glow: "shadow-[0_0_40px_rgba(255,184,48,0.18)]",
+    label: "text-warning",
+    border: "border-warning/30",
+  },
+  {
+    // rank 2 — silver
+    ring: "ring-white/40",
+    glow: "",
+    label: "text-foreground/80",
+    border: "border-white/15",
+  },
+  {
+    // rank 3 — bronze
+    ring: "ring-orange-300/40",
+    glow: "",
+    label: "text-orange-300/80",
+    border: "border-orange-300/20",
+  },
+] as const;
+
+function PodiumCard({ entry, rank }: { entry: LeaderEntry; rank: number }) {
+  const s = PODIUM[rank - 1];
+  const first = rank === 1;
+  return (
+    <Link
+      href={`/u/${entry.username}`}
+      className={`group flex flex-col items-center rounded-2xl border ${s.border} bg-surface-2 px-4 ${
+        first ? "py-8 sm:-mt-4" : "py-6"
+      } ${s.glow} animate-slide-up transition-colors hover:bg-surface-3`}
+      style={{ animationDelay: `${rank * 80}ms`, animationFillMode: "both" }}
+    >
+      <span className={`font-mono text-caption font-bold ${s.label}`}>
+        #{rank}
+      </span>
+      <div className={`mt-3 rounded-full ring-2 ${s.ring} p-0.5`}>
+        <Avatar entry={entry} sizeClass={first ? "h-20 w-20" : "h-14 w-14"} />
+      </div>
+      <div className="mt-3 flex max-w-full items-center gap-1.5">
+        <span className="truncate font-display text-body font-bold text-foreground">
+          {entry.display_name || entry.username}
+        </span>
+        {entry.is_verified && <VerifiedSeal />}
+      </div>
+      <div className="mt-1 flex items-center gap-1.5">
+        <Flag code={entry.country_code} />
+        <span className="font-mono text-micro text-muted-foreground">
+          @{entry.username}
+        </span>
+      </div>
+      <span
+        className={`mt-3 font-mono font-bold text-profit ${
+          first ? "text-h2" : "text-h3"
+        }`}
+      >
+        {entry.win_rate_lifetime != null
+          ? `${Math.round(entry.win_rate_lifetime)}%`
+          : "—"}
+      </span>
+      <span className="font-mono text-micro text-muted-foreground/60">
+        win rate
+      </span>
+    </Link>
+  );
 }
 
 export default async function LeaderboardPage() {
   const tipsters = await getTopTipsters();
+  const podium = tipsters.slice(0, 3);
+  const rest = tipsters.slice(3);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -96,7 +230,17 @@ export default async function LeaderboardPage() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-3xl px-6 py-10">
+      <section className="relative mx-auto max-w-3xl px-6 py-10">
+        {/* Ambient podium glow */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-72"
+          style={{
+            background:
+              "radial-gradient(ellipse 60% 100% at 50% 0%, rgba(20,231,184,0.07), transparent)",
+          }}
+        />
+
         <div className="mb-8">
           <h1
             className="font-display font-bold text-foreground"
@@ -112,61 +256,66 @@ export default async function LeaderboardPage() {
         {tipsters.length === 0 ? (
           <div className="rounded-2xl border border-white/5 bg-surface-2 p-12 text-center">
             <p className="font-body text-body text-muted-foreground">
-              Aucun tipster classé pour le moment.
+              Aucun tipster classé pour le moment. Sois le premier à entrer
+              dans l&apos;arène.
             </p>
           </div>
         ) : (
-          <div className="space-y-2">
-            {tipsters.map((t, i) => (
-              <Link
-                key={t.user_id}
-                href={`/u/${t.username}`}
-                className="group flex items-center gap-4 rounded-xl border border-white/5 bg-surface-2 px-4 py-3 transition-colors hover:border-primary/30 hover:bg-surface-3"
-              >
-                <span
-                  className={`w-10 text-center font-mono text-h3 font-bold ${rankColor(
-                    i + 1,
-                  )}`}
-                >
-                  {i + 1}
-                </span>
-                {t.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={t.avatar_url}
-                    alt=""
-                    width={40}
-                    height={40}
-                    className="h-10 w-10 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-3 font-bold text-foreground">
-                    {(t.display_name || t.username)[0]?.toUpperCase()}
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate font-display text-body font-bold text-foreground">
-                      {t.display_name || t.username}
-                    </span>
-                    {t.is_verified && (
-                      <span className="text-primary" aria-label="Verified">
-                        ✓
-                      </span>
-                    )}
-                  </div>
-                  <span className="font-mono text-micro text-muted-foreground">
-                    @{t.username} · {t.followers_count} followers
-                  </span>
+          <>
+            {/* Podium — #2 · #1 · #3 on desktop, stacked 1-2-3 on mobile */}
+            {podium.length === 3 && (
+              <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-start">
+                <div className="sm:order-2">
+                  <PodiumCard entry={podium[0]} rank={1} />
                 </div>
-                <span className="font-mono text-h3 font-bold text-profit">
-                  {t.win_rate_lifetime != null
-                    ? `${Math.round(t.win_rate_lifetime)}%`
-                    : "—"}
-                </span>
-              </Link>
-            ))}
-          </div>
+                <div className="sm:order-1 sm:mt-6">
+                  <PodiumCard entry={podium[1]} rank={2} />
+                </div>
+                <div className="sm:order-3 sm:mt-6">
+                  <PodiumCard entry={podium[2]} rank={3} />
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              {(podium.length === 3 ? rest : tipsters).map((t, i) => {
+                const rank = podium.length === 3 ? i + 4 : i + 1;
+                return (
+                  <Link
+                    key={t.user_id}
+                    href={`/u/${t.username}`}
+                    className="group flex animate-slide-up items-center gap-4 rounded-xl border border-white/5 bg-surface-2 px-4 py-3 transition-colors hover:border-primary/30 hover:bg-surface-3"
+                    style={{
+                      animationDelay: `${Math.min(i, 12) * 40 + 300}ms`,
+                      animationFillMode: "both",
+                    }}
+                  >
+                    <span className="w-10 text-center font-mono text-h3 font-bold text-muted-foreground">
+                      {rank}
+                    </span>
+                    <Avatar entry={t} sizeClass="h-10 w-10" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate font-display text-body font-bold text-foreground">
+                          {t.display_name || t.username}
+                        </span>
+                        {t.is_verified && <VerifiedSeal size={13} />}
+                        <Flag code={t.country_code} />
+                      </div>
+                      <span className="font-mono text-micro text-muted-foreground">
+                        @{t.username} · {t.followers_count} abonnés
+                      </span>
+                    </div>
+                    <span className="font-mono text-h3 font-bold text-profit">
+                      {t.win_rate_lifetime != null
+                        ? `${Math.round(t.win_rate_lifetime)}%`
+                        : "—"}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </>
         )}
 
         <div className="mt-12 rounded-2xl border border-primary/20 bg-primary/5 p-8 text-center">

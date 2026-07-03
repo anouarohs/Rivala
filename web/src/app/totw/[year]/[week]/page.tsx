@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { GlyphTrophy } from "@/components/Glyph";
+
 import { getSupabaseServer } from "@/lib/supabase";
 
 export const revalidate = 300; // ISR — 5 minutes
@@ -158,8 +160,9 @@ export default async function TotwArchivePage({
         {winner ? (
           <div className="mt-8 rounded-3xl border-2 border-warning/40 bg-gradient-to-br from-warning/10 via-surface-2 to-surface-3 p-8 shadow-[0_0_60px_rgba(245,197,24,0.15)]">
             <div className="mb-4 flex justify-center">
-              <span className="rounded-full border border-warning/60 bg-warning/15 px-4 py-1 font-mono text-caption font-bold text-warning">
-                🏆 GAGNANT
+              <span className="flex items-center gap-1.5 rounded-full border border-warning/60 bg-warning/15 px-4 py-1 font-mono text-caption font-bold text-warning">
+                <GlyphTrophy width={14} height={14} />
+                GAGNANT
               </span>
             </div>
             <div className="flex flex-col items-center gap-3">

@@ -179,7 +179,7 @@ export default function BoostPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#050E12] text-foreground p-4 md:p-8">
+    <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
       <div className="max-w-6xl mx-auto space-y-8">
         <header className="space-y-3">
           <div className="flex items-center gap-2 text-primary">

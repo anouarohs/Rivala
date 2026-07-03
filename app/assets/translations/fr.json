@@ -1083,10 +1083,11 @@
   },
   "stat_card": {
     "win_rate": "TAUX VICTOIRE",
-    "total_picks": "PRONOS",
+    "total_picks": "PICKS",
     "streak": "STREAK",
     "rank": "RANG",
-    "coins_balance": "SOLDE"
+    "coins_balance": "SOLDE",
+    "form": "FORME"
   },
   "reward": {
     "coins_earned": "+{amount} coins",

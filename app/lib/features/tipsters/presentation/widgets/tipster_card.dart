@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import 'package:rivala/features/tipsters/presentation/widgets/follow_button.dart
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
 import 'package:rivala/shared/widgets/country_flag.dart';
+import 'package:rivala/shared/widgets/verification_badge.dart';
 
 class TipsterCard extends StatelessWidget {
   const TipsterCard({
@@ -135,26 +137,16 @@ class _Header extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (tipster.isVerified)
-                    Container(
-                      margin: const EdgeInsetsDirectional.only(start: 6),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.divElite.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(
-                          color: AppColors.divElite.withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Text(
-                        'VERIFIED',
-                        style: BrandTypography.mono(
-                          fontSize: 7,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.divElite,
-                          letterSpacing: 0.8,
-                        ),
+                  // v18.3.37 S94-P1 — the bespoke gold 'VERIFIED' box was one
+                  // of the 3 divergent verified visuals the audit flagged
+                  // (and hardcoded EN on all locales). Same shared inline
+                  // badge as leaderboard + chat now.
+                  if (tipster.isVerified || tipster.isPremium)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 6),
+                      child: VerificationBadgeInline(
+                        isVerified: tipster.isVerified,
+                        isPremium: tipster.isPremium,
                       ),
                     ),
                 ],
@@ -217,19 +209,19 @@ class _Stats extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _Stat(
-            label: 'WIN RATE',
+            label: 'stat_card.win_rate'.tr(),
             value: tipster.winRateDisplay,
             color: AppColors.profit,
           ),
           const _Divider(),
           _Stat(
-            label: 'PICKS',
+            label: 'stat_card.total_picks'.tr(),
             value: '${tipster.totalPicks}',
             color: AppColors.foreground,
           ),
           const _Divider(),
           _Stat(
-            label: 'STREAK',
+            label: 'stat_card.streak'.tr(),
             value: '${tipster.currentStreak}',
             color: AppColors.warning,
           ),
@@ -252,7 +244,7 @@ class _WldRow extends StatelessWidget {
     return Row(
       children: [
         Text(
-          'FORM',
+          'stat_card.form'.tr(),
           style: BrandTypography.mono(
             fontSize: 8,
             fontWeight: FontWeight.w900,

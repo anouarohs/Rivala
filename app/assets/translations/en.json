@@ -1082,7 +1082,8 @@
     "total_picks": "PICKS",
     "streak": "STREAK",
     "rank": "RANK",
-    "coins_balance": "BALANCE"
+    "coins_balance": "BALANCE",
+    "form": "FORM"
   },
   "reward": {
     "coins_earned": "+{amount} coins",

@@ -1070,7 +1070,8 @@
     "total_picks": "التوقعات",
     "streak": "السلسلة",
     "rank": "الترتيب",
-    "coins_balance": "الرصيد"
+    "coins_balance": "الرصيد",
+    "form": "الأداء"
   },
   "reward": {
     "coins_earned": "+{amount} عملة",

@@ -15,6 +15,7 @@ class ChatMessage {
     this.authorUsername,
     this.authorAvatarUrl,
     this.authorRole,
+    this.authorPremiumUntil,
     this.authorCountry,
     this.authorClub,
     this.replyToContent,
@@ -44,6 +45,9 @@ class ChatMessage {
       authorUsername: json['author_username'] as String?,
       authorAvatarUrl: json['author_avatar_url'] as String?,
       authorRole: json['author_role'] as String?,
+      authorPremiumUntil: json['author_premium_until'] != null
+          ? DateTime.tryParse(json['author_premium_until'] as String)
+          : null,
       authorCountry: json['author_country'] as String?,
       authorClub: json['author_club'] as String?,
       replyToContent: json['reply_to_content'] as String?,
@@ -72,8 +76,16 @@ class ChatMessage {
   final String? authorUsername;
   final String? authorAvatarUrl;
   final String? authorRole;
+  final DateTime? authorPremiumUntil;
   final String? authorCountry;
   final String? authorClub;
+
+  /// v18.3.37 — identity truths (S94 coherence): verified comes from the
+  /// role flipped by the 0142 promotion engine; premium = premium_until
+  /// (the B10 lesson: never role=='premium').
+  bool get authorIsVerified => authorRole == 'verified_tipster';
+  bool get authorIsPremium =>
+      authorPremiumUntil?.isAfter(DateTime.now()) ?? false;
 
   // Reply context (populated when replyToId != null)
   final String? replyToContent;
@@ -108,6 +120,7 @@ class ChatMessage {
       authorUsername: authorUsername,
       authorAvatarUrl: authorAvatarUrl,
       authorRole: authorRole,
+      authorPremiumUntil: authorPremiumUntil,
       authorCountry: authorCountry,
       authorClub: authorClub,
       replyToContent: replyToContent,

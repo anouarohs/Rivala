@@ -901,6 +901,7 @@
     }
   },
   "chat": {
+    "default_username": "مستخدم",
     "transverse": "المجتمع",
     "regional": "المناطق",
     "country": "الدول",

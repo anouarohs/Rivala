@@ -115,6 +115,7 @@ class ChatRepository {
             username,
             avatar_url,
             role,
+            premium_until,
             country_code,
             division,
             club:club_id (
@@ -146,6 +147,7 @@ class ChatRepository {
         'author_username': profile?['username'],
         'author_avatar_url': profile?['avatar_url'],
         'author_role': profile?['role'],
+        'author_premium_until': profile?['premium_until'],
         'author_country': profile?['country_code'],
         'author_club': club?['short_name'] ?? club?['name'],
         'metadata': _mergeAuthorMetadata(
@@ -204,6 +206,7 @@ class ChatRepository {
             username,
             avatar_url,
             role,
+            premium_until,
             country_code,
             division,
             club:club_id (
@@ -221,6 +224,7 @@ class ChatRepository {
             'author_username': profile?['username'],
             'author_avatar_url': profile?['avatar_url'],
             'author_role': profile?['role'],
+            'author_premium_until': profile?['premium_until'],
             'author_country': profile?['country_code'],
             'author_club': club?['short_name'] ?? club?['name'],
             'metadata': _mergeAuthorMetadata(

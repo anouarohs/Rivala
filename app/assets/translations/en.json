@@ -913,6 +913,7 @@
     }
   },
   "chat": {
+    "default_username": "User",
     "transverse": "Community",
     "regional": "Regions",
     "country": "Countries",

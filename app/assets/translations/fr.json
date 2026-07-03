@@ -917,6 +917,7 @@
     }
   },
   "chat": {
+    "default_username": "Utilisateur",
     "transverse": "Communauté",
     "regional": "Régions",
     "country": "Pays",

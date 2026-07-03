@@ -21,6 +21,7 @@ import 'package:rivala/shared/dopamine/haptic.dart';
 import 'package:rivala/shared/widgets/badge_rail.dart';
 import 'package:rivala/shared/widgets/country_flag.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
+import 'package:rivala/shared/widgets/verification_badge.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -169,7 +170,8 @@ class _MessageBubble extends ConsumerWidget {
                             ),
                           ),
                           Text(
-                            message.authorUsername ?? 'Utilisateur',
+                            message.authorUsername ??
+                                'chat.default_username'.tr(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: BrandTypography.body(
@@ -178,6 +180,17 @@ class _MessageBubble extends ConsumerWidget {
                               fontSize: 13,
                             ),
                           ),
+                          // v18.3.37 S94-P1 — the SAME verified/premium
+                          // visual as leaderboard/tipster (identity
+                          // coherence): shared VerificationBadgeInline.
+                          if (message.authorIsVerified ||
+                              message.authorIsPremium) ...[
+                            const SizedBox(width: 4),
+                            VerificationBadgeInline(
+                              isVerified: message.authorIsVerified,
+                              isPremium: message.authorIsPremium,
+                            ),
+                          ],
                           // v17.BADGE-RAIL — X-style stackable badges next to name.
                           if (message.userId.isNotEmpty) ...[
                             const SizedBox(width: 6),
@@ -1162,7 +1175,7 @@ class ChatReplyPreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  message.authorUsername ?? 'Utilisateur',
+                  message.authorUsername ?? 'chat.default_username'.tr(),
                   style:
                       const TextStyle(color: AppColors.primary, fontSize: 11),
                 ),

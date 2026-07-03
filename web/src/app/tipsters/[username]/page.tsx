@@ -1,16 +1,10 @@
 import { Metadata } from "next";
-import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 
-// ─── Supabase client (server-side) ───────────────────────────────────────────
-
-const supabaseUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "http://127.0.0.1:54321";
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-
-function getSupabase() {
-  return createClient(supabaseUrl, supabaseAnonKey);
-}
+import { Flag } from "@/components/Flag";
+import { GlyphFlame } from "@/components/Glyph";
+import { VerifiedSeal } from "@/components/VerifiedSeal";
+import { getSupabaseServer } from "@/lib/supabase";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -35,7 +29,7 @@ interface TipsterData {
 async function getTipsterByUsername(
   username: string,
 ): Promise<TipsterData | null> {
-  const supabase = getSupabase();
+  const supabase = getSupabaseServer();
 
   const { data, error } = await supabase
     .from("tipster_profiles")
@@ -94,7 +88,7 @@ export async function generateMetadata({
   const tipster = await getTipsterByUsername(username);
 
   if (!tipster) {
-    return { title: "Tipster not found — Rivala" };
+    return { title: "Tipster introuvable | Rivala" };
   }
 
   const winRate = tipster.win_rate_lifetime
@@ -104,7 +98,7 @@ export async function generateMetadata({
   const title = `@${tipster.username} · ${winRate} win rate · Rivala`;
   const description = tipster.pitch
     ? tipster.pitch
-    : `${tipster.display_name} — ${tipster.total_picks} picks, ${tipster.picks_won} wins. Follow on Rivala.`;
+    : `${tipster.display_name} — ${tipster.total_picks} picks, ${tipster.picks_won} gagnés. Suis-le sur Rivala.`;
 
   return {
     title,
@@ -120,7 +114,7 @@ export async function generateMetadata({
           url: `/api/og/tipster?username=${tipster.username}`,
           width: 1200,
           height: 630,
-          alt: `@${tipster.username} stats on Rivala`,
+          alt: `Stats de @${tipster.username} sur Rivala`,
         },
       ],
     },
@@ -141,19 +135,19 @@ export default async function TipsterPage({ params }: PageProps) {
 
   if (!tipster) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-[#050E12]">
+      <main className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-white font-space-grotesk">
-            Tipster not found
+          <h1 className="font-display text-h2 font-bold text-foreground">
+            Tipster introuvable
           </h1>
-          <p className="text-gray-400 mt-2">
-            This profile may have been deactivated.
+          <p className="mt-2 font-body text-body text-muted-foreground">
+            Ce profil a peut-être été désactivé.
           </p>
           <Link
             href="/"
-            className="mt-6 inline-block px-6 py-3 bg-[#14E7B8] text-black font-bold rounded-xl"
+            className="mt-6 inline-block rounded-xl bg-primary px-6 py-3 font-display font-bold text-background hover:bg-primary/90"
           >
-            Back to Rivala
+            Retour sur Rivala
           </Link>
         </div>
       </main>
@@ -165,91 +159,112 @@ export default async function TipsterPage({ params }: PageProps) {
     : "—";
 
   const deepLink = `rivala://tipster/${tipster.user_id}`;
-  // Store URLs intentionally not rendered yet: app is pre-launch (kickoff
-  // 2026-06-10). Rendering placeholder IDs would fail Apple/Google review
-  // and embarrass the brand on every share. The buttons below show the
-  // official Rivala-branded SVG badges in a "Coming soon" disabled state.
+  // Store URLs intentionally not rendered yet: the app is pre-launch
+  // (evergreen positioning, S97 — no dated promises on any surface).
+  // Rendering placeholder store IDs would fail Apple/Google review and
+  // embarrass the brand on every share, so the official badges sit in a
+  // disabled "bientôt" state until the founder ships real SKUs.
 
   return (
-    <main className="min-h-screen bg-[#050E12] text-white">
+    <main className="min-h-screen bg-background text-foreground">
       {/* Hero Section */}
-      <div className="max-w-md mx-auto px-6 py-12">
+      <div className="mx-auto max-w-md px-6 py-12">
         {/* Header */}
-        <div className="text-center mb-8">
-          <p className="text-[#14E7B8] font-mono text-sm tracking-wider mb-2">
+        <div className="mb-8 text-center">
+          <Link
+            href="/"
+            className="font-display text-sm font-bold tracking-wider text-primary"
+          >
             RIVALA
+          </Link>
+          <p className="mt-1 font-mono text-micro text-muted-foreground/60">
+            rivala.app
           </p>
-          <p className="text-gray-500 text-xs">rivala.app</p>
         </div>
 
         {/* Profile Card */}
-        <div className="bg-[#071018] border border-[#14E7B8]/20 rounded-3xl p-8 text-center">
+        <div className="animate-slide-up rounded-3xl border border-primary/20 bg-surface-2 p-8 text-center">
           {/* Avatar */}
-          <div className="w-20 h-20 mx-auto rounded-full bg-[#0D1924] border-2 border-[#14E7B8]/40 flex items-center justify-center mb-4">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary/40 bg-surface-3">
             {tipster.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={tipster.avatar_url}
                 alt={tipster.username}
-                className="w-full h-full rounded-full object-cover"
+                className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <span className="text-2xl font-bold text-[#14E7B8]">
+              <span className="font-display text-2xl font-bold text-primary">
                 {tipster.username[0]?.toUpperCase()}
               </span>
             )}
           </div>
 
           {/* Username */}
-          <h1 className="text-2xl font-bold font-space-grotesk">
+          <h1 className="flex items-center justify-center gap-2 font-display text-2xl font-bold">
             @{tipster.username}
+            {tipster.is_verified && <VerifiedSeal size={20} />}
           </h1>
           {tipster.display_name !== tipster.username && (
-            <p className="text-gray-400 text-sm mt-1">{tipster.display_name}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {tipster.display_name}
+            </p>
           )}
 
-          {/* Division Badge */}
-          {tipster.division && (
-            <span className="inline-block mt-3 px-3 py-1 text-xs font-mono font-bold rounded-full border border-[#14E7B8]/40 text-[#14E7B8] bg-[#14E7B8]/10">
-              {tipster.division.toUpperCase()}
-            </span>
-          )}
-
-          {/* Verified Badge */}
-          {tipster.is_verified && (
-            <span className="inline-block ml-2 mt-3 px-3 py-1 text-xs font-mono font-bold rounded-full border border-blue-400/40 text-blue-400 bg-blue-400/10">
-              VERIFIED ✓
-            </span>
-          )}
+          {/* Division + country */}
+          <div className="mt-3 flex items-center justify-center gap-2">
+            {tipster.division && (
+              <span className="inline-block rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-mono text-xs font-bold text-primary">
+                {tipster.division.toUpperCase()}
+              </span>
+            )}
+            {tipster.country_code && (
+              <Flag code={tipster.country_code} size={20} />
+            )}
+          </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-3 gap-4 mt-8 p-4 bg-[#0D1924] rounded-2xl">
+          <div className="mt-8 grid grid-cols-3 gap-4 rounded-2xl bg-surface-3 p-4">
             <div>
-              <p className="text-xl font-bold font-mono text-white">
+              <p className="font-mono text-xl font-bold text-profit">
                 {winRate}
               </p>
-              <p className="text-[10px] font-mono text-gray-500 mt-1">
+              <p className="mt-1 font-mono text-[10px] text-muted-foreground">
                 WIN RATE
               </p>
             </div>
             <div>
-              <p className="text-xl font-bold font-mono text-white">
-                {tipster.current_streak > 0
-                  ? `🔥${tipster.current_streak}`
-                  : "—"}
+              <p className="flex items-center justify-center gap-1 font-mono text-xl font-bold text-foreground">
+                {tipster.current_streak > 0 ? (
+                  <>
+                    <GlyphFlame
+                      width={16}
+                      height={16}
+                      className="text-warning"
+                    />
+                    {tipster.current_streak}
+                  </>
+                ) : (
+                  "—"
+                )}
               </p>
-              <p className="text-[10px] font-mono text-gray-500 mt-1">STREAK</p>
+              <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                STREAK
+              </p>
             </div>
             <div>
-              <p className="text-xl font-bold font-mono text-white">
+              <p className="font-mono text-xl font-bold text-foreground">
                 {tipster.total_picks}
               </p>
-              <p className="text-[10px] font-mono text-gray-500 mt-1">PICKS</p>
+              <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                PICKS
+              </p>
             </div>
           </div>
 
           {/* Pitch */}
           {tipster.pitch && (
-            <p className="mt-6 text-sm text-gray-300 italic">
+            <p className="mt-6 text-sm italic text-secondary-foreground">
               &laquo; {tipster.pitch} &raquo;
             </p>
           )}
@@ -259,43 +274,45 @@ export default async function TipsterPage({ params }: PageProps) {
         <div className="mt-8 space-y-3">
           <a
             href={deepLink}
-            className="block w-full py-4 bg-[#14E7B8] text-black font-bold text-center rounded-2xl font-space-grotesk text-lg hover:bg-[#12d4a8] transition-colors"
+            className="block w-full rounded-2xl bg-primary py-4 text-center font-display text-lg font-bold text-background transition-colors hover:bg-primary/90"
           >
             Suivre @{tipster.username} sur Rivala
           </a>
 
-          <div className="flex gap-3 items-center justify-center opacity-70">
+          <div className="flex items-center justify-center gap-3 opacity-70">
             <div
               aria-disabled="true"
-              className="flex-1 flex items-center justify-center cursor-not-allowed"
-              title="App Store launch · June 10, 2026"
+              className="flex flex-1 cursor-not-allowed items-center justify-center"
+              title="Bientôt sur l'App Store"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/store/app-store-badge.svg"
-                alt="Download on the App Store (coming soon)"
+                alt="Bientôt sur l'App Store"
                 className="h-12 w-auto"
               />
             </div>
             <div
               aria-disabled="true"
-              className="flex-1 flex items-center justify-center cursor-not-allowed"
-              title="Google Play launch · June 10, 2026"
+              className="flex flex-1 cursor-not-allowed items-center justify-center"
+              title="Bientôt sur Google Play"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/store/google-play-badge.svg"
-                alt="Get it on Google Play (coming soon)"
+                alt="Bientôt sur Google Play"
                 className="h-12 w-auto"
               />
             </div>
           </div>
-          <p className="text-center text-[10px] font-mono uppercase tracking-widest text-[#14E7B8]/60 mt-2">
-            Stores · June 10 · 2026
+          <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-widest text-primary/60">
+            Bientôt sur les stores
           </p>
         </div>
 
         {/* Footer */}
         <div className="mt-12 text-center">
-          <p className="text-gray-600 text-xs">
+          <p className="text-xs text-muted-foreground/60">
             Rivala · Coins virtuels uniquement · Pas de paris
           </p>
         </div>

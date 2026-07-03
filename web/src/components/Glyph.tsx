@@ -34,6 +34,14 @@ export function GlyphBolt(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function GlyphFlame(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props} role="img" aria-label="Streak">
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3 1.072-2.143 2.5-3.5 4.5-4.5-.5 2.5.5 4 2 5.5 1.5 1.5 2 3 2 4.5a5.5 5.5 0 1 1-11 0c0-1 .5-2.5 1-3.5z" />
+    </svg>
+  );
+}
+
 export function GlyphTrophy(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} {...props} role="img" aria-label="Tipsters">

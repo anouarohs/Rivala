@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Flag as FlagSvg } from "@/components/Flag";
+import { VerifiedSeal } from "@/components/VerifiedSeal";
 import { getSupabaseServer } from "@/lib/supabase";
 
 export const revalidate = 60;
@@ -67,48 +69,12 @@ async function getTopTipsters(): Promise<LeaderEntry[]> {
   }));
 }
 
-/** Real SVG flag via the flagcdn CDN — same "no hand-drawn assets" doctrine
- *  as the app's CountryFlag (S92). Renders nothing when the code is absent. */
+/** Self-hosted SVG flag (mirrored from the app bundle, 255 countries) —
+ *  same "real assets, never hand-drawn" doctrine as the app's CountryFlag
+ *  (S92). Renders nothing when the code is absent. */
 function Flag({ code }: { code: string | null }) {
   if (!code) return null;
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`https://flagcdn.com/w40/${code.toLowerCase()}.png`}
-      alt={code.toUpperCase()}
-      width={18}
-      height={13}
-      loading="lazy"
-      className="h-[13px] w-[18px] rounded-[2px] object-cover ring-1 ring-white/10"
-    />
-  );
-}
-
-/** Teal check-seal — mirrors the app's VerificationBadgeInline. */
-function VerifiedSeal({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-label="Vérifié"
-      className="shrink-0"
-    >
-      <path
-        d="M12 2l2.4 2.1 3.1-.4 1 3 2.9 1.3-.7 3.1 2 2.4-2 2.4.7 3.1-2.9 1.3-1 3-3.1-.4L12 25l-2.4-2.1-3.1.4-1-3-2.9-1.3.7-3.1-2-2.4 2-2.4-.7-3.1 2.9-1.3 1-3 3.1.4L12 2z"
-        fill="#14E7B8"
-        transform="scale(0.92) translate(1 -0.5)"
-      />
-      <path
-        d="M8.5 12.2l2.3 2.3 4.7-4.8"
-        stroke="#050E12"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <FlagSvg code={code} size={18} className="shrink-0" />;
 }
 
 function Avatar({

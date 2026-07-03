@@ -157,7 +157,7 @@ function PodiumCard({ entry, rank }: { entry: LeaderEntry; rank: number }) {
         </span>
       </div>
       <span
-        className={`mt-3 font-mono font-bold text-profit ${
+        className={`score-numerals mt-3 font-bold text-profit ${
           first ? "text-h2" : "text-h3"
         }`}
       >
@@ -272,7 +272,7 @@ export default async function LeaderboardPage() {
                         @{t.username} · {t.followers_count} abonnés
                       </span>
                     </div>
-                    <span className="font-mono text-h3 font-bold text-profit">
+                    <span className="score-numerals text-h3 font-bold text-profit">
                       {t.win_rate_lifetime != null
                         ? `${Math.round(t.win_rate_lifetime)}%`
                         : "—"}

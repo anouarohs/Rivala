@@ -31,7 +31,13 @@ const config: Config = {
         // variables in layout.tsx — referencing 'Space Grotesk' by name
         // resolved to a never-loaded family (the whole site silently fell
         // back to system sans). Always go through the variables.
-        display: ['var(--font-space-grotesk)', 'Space Grotesk', 'sans-serif'],
+        // S100 — Archivo variable leads display (italics + width axes =
+        // the 2026 sports grammar); Space Grotesk demoted to fallback.
+        display: [
+          'var(--font-archivo)',
+          'var(--font-space-grotesk)',
+          'sans-serif',
+        ],
         body: ['var(--font-inter)', 'Inter', 'sans-serif'],
         mono: ['var(--font-jetbrains-mono)', 'JetBrains Mono', 'monospace'],
         arabic: ['IBM Plex Sans Arabic', 'sans-serif'],

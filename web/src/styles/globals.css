@@ -96,3 +96,12 @@ body {
 .speed-slant > * {
   display: inline-block;
 }
+
+/* Scoreboard numerals — the Apple Sports move: condensed-heavy digits.
+   Archivo variable, weight up / width down, tabular so columns hold. */
+.score-numerals {
+  font-family: var(--font-archivo), sans-serif;
+  font-variation-settings: 'wght' 760, 'wdth' 78;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}

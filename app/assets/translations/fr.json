@@ -1341,5 +1341,9 @@
     "ctr_label": "CTR moyen",
     "loading": "Calcul de l'estimation…",
     "unavailable": "Estimation indisponible — données insuffisantes pour ce slot"
+  },
+  "tournament": {
+    "banner_live": "Coupe de l'arène — En direct",
+    "banner_title": "Domine l'arène"
   }
 }

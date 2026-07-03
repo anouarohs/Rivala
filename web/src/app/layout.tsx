@@ -1,11 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import {
+  Archivo,
+  Inter,
+  JetBrains_Mono,
+  Space_Grotesk,
+} from "next/font/google";
 
 import "../styles/globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+});
+
+// S100 — Archivo VARIABLE (wght + wdth axes, italics): the sports-
+// editorial display engine. Condensed-heavy = scoreboard numerals,
+// expanded black = swagger caps, italic = the Speed Slant grammar.
+const archivo = Archivo({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 const spaceGrotesk = Space_Grotesk({
@@ -90,7 +105,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className="dark">
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-body bg-background text-foreground antialiased`}
+        className={`${inter.variable} ${archivo.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-body bg-background text-foreground antialiased`}
       >
         {/* Site-wide ambient depth: stadium aurora + film grain (see
             globals.css) — the same layering the app gets from AuroraBg. */}

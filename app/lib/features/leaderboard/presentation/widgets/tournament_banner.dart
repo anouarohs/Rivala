@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -106,25 +107,27 @@ class _TournamentBannerState extends State<TournamentBanner> {
                         .animate(onPlay: (c) => c.repeat())
                         .fade(duration: 1.seconds, curve: Curves.easeInOut),
                     const SizedBox(width: 8),
-                    Text(
-                      'WEEKLY ARENA CUP — LIVE'.toUpperCase(),
-                      style: BrandTypography.mono(
-                        color: Colors.redAccent,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 2,
+                    // S100 Speed Slant + speed type: live = in motion.
+                    Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.skewX(-8 * 3.14159 / 180),
+                      child: Text(
+                        'tournament.banner_live'.tr().toUpperCase(),
+                        style: BrandTypography.speed(
+                          color: Colors.redAccent,
+                          fontSize: 11,
+                          letterSpacing: 1.6,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  "DOMINEZ L'ARÈNE",
-                  style: BrandTypography.display(
+                  'tournament.banner_title'.tr().toUpperCase(),
+                  style: BrandTypography.swagger(
                     color: AppColors.foreground,
                     fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1,
                   ),
                 ),
                 const Text(

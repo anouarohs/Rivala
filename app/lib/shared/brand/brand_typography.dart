@@ -127,6 +127,61 @@ class BrandTypography {
     return locale.languageCode == 'ar' ? arabic(bodyMedium) : bodyMedium;
   }
 
+  // ── S100 — Archivo variable: sports-editorial display roles ───────────
+  //
+  // 2026 sports type grammar (see docs/RIVALA_S100_SIGNATURE_KIT.md):
+  // condensed = intensity, extended = swagger, italic = motion. Archivo's
+  // wght×wdth axes + italics do all three from one bundled file. These
+  // roles COMPLEMENT Anton (hero scores) — they do not replace it.
+
+  /// Speed headline — condensed bold ITALIC. For anything live/hot/
+  /// streaking: live banners, momentum labels, hot-streak headlines.
+  /// Pairs with the -8° Speed Slant on containers.
+  static TextStyle speed({
+    double fontSize = 14,
+    Color? color,
+    double letterSpacing = 0.4,
+  }) {
+    return TextStyle(
+      fontFamily: 'Archivo',
+      fontStyle: FontStyle.italic,
+      fontWeight: FontWeight.w800,
+      fontVariations: const [
+        FontVariation('wght', 800),
+        FontVariation('wdth', 75),
+      ],
+      fontFeatures: const [FontFeature.tabularFigures()],
+      fontSize: fontSize,
+      height: 1.05,
+      letterSpacing: letterSpacing,
+      color: color ?? AppColors.foreground,
+      fontFamilyFallback: _arabicFallback,
+    );
+  }
+
+  /// Swagger caps — EXPANDED black. For section/brand moments only
+  /// (division names, tournament titles, promotion screens). Use
+  /// sparingly: extended caps lose their power when everywhere.
+  static TextStyle swagger({
+    double fontSize = 18,
+    Color? color,
+    double letterSpacing = 1.2,
+  }) {
+    return TextStyle(
+      fontFamily: 'Archivo',
+      fontWeight: FontWeight.w900,
+      fontVariations: const [
+        FontVariation('wght', 880),
+        FontVariation('wdth', 118),
+      ],
+      fontSize: fontSize,
+      height: 1.05,
+      letterSpacing: letterSpacing,
+      color: color ?? AppColors.foreground,
+      fontFamilyFallback: _arabicFallback,
+    );
+  }
+
   // ── v15 D1.002 — Semantic text style factories ────────────────────────
   //
   // Use these instead of inlining `fontFamily: 'SpaceGrotesk'` at call

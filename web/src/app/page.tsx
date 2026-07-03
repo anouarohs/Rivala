@@ -317,7 +317,7 @@ export default function HomePage() {
                     Maroc
                   </span>
                 </div>
-                <span className="font-mono text-score font-bold text-foreground">
+                <span className="score-numerals text-score font-bold text-foreground">
                   2
                 </span>
               </div>
@@ -329,7 +329,7 @@ export default function HomePage() {
                     Brésil
                   </span>
                 </div>
-                <span className="font-mono text-score font-bold text-muted-foreground">
+                <span className="score-numerals text-score font-bold text-muted-foreground">
                   1
                 </span>
               </div>

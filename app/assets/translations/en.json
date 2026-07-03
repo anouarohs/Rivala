@@ -1341,5 +1341,9 @@
     "ctr_label": "Average CTR",
     "loading": "Calculating estimate…",
     "unavailable": "Estimate unavailable — insufficient data for this slot"
+  },
+  "tournament": {
+    "banner_live": "Arena Cup — Live",
+    "banner_title": "Rule the arena"
   }
 }

@@ -136,6 +136,16 @@ flutter:
         - asset: assets/fonts/Anton-Regular.ttf
           weight: 400
 
+    # S100 — Archivo VARIABLE (wght 100-900 × wdth 62-125 + italics, OFL).
+    # The sports-editorial display engine: condensed-bold-italic = "speed",
+    # expanded-black caps = "swagger". Drives BrandTypography.speed()/
+    # swagger() via FontVariation. See docs/RIVALA_S100_SIGNATURE_KIT.md §3.
+    - family: Archivo
+      fonts:
+        - asset: assets/fonts/Archivo-Variable.ttf
+        - asset: assets/fonts/Archivo-Italic-Variable.ttf
+          style: italic
+
     - family: SpaceGrotesk
       fonts:
         - asset: assets/fonts/SpaceGrotesk-Medium.ttf

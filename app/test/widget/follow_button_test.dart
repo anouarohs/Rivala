@@ -41,13 +41,17 @@ void main() {
     });
 
     testWidgets('isFullWidth respects parent width constraint', (tester) async {
+      // Center loosens the harness's tight full-screen constraints so the
+      // SizedBox width actually applies.
       await pumpApp(
         tester,
-        child: SizedBox(
-          width: 240,
-          child: FollowButton(
-            tipster: _profile(followed: false),
-            isFullWidth: true,
+        child: Center(
+          child: SizedBox(
+            width: 240,
+            child: FollowButton(
+              tipster: _profile(followed: false),
+              isFullWidth: true,
+            ),
           ),
         ),
       );

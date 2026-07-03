@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rivala/core/preferences/age_gate.dart';
 import 'package:rivala/features/onboarding/presentation/screens/age_gate_screen.dart';
 
@@ -12,6 +13,14 @@ import '../helpers/pump_app.dart';
 /// SystemNavigator.pop on Android refusal here (that would crash the
 /// test harness); instead we validate the buttons exist + the i18n
 /// keys resolve.
+///
+/// The screen's entrance animations use flutter_animate delays (up to
+/// 720ms), which arm real Timers that dispose() does NOT cancel — so
+/// every test must pump past them before teardown or the framework
+/// fails the '!timersPending' invariant.
+Future<void> _flushEntranceAnimations(WidgetTester tester) =>
+    tester.pump(const Duration(seconds: 2));
+
 void main() {
   testWidgets('age gate renders title + 2 CTAs', (tester) async {
     await pumpApp(tester, child: const AgeGateScreen());
@@ -20,10 +29,25 @@ void main() {
     expect(find.byType(AgeGateScreen), findsOneWidget);
     expect(find.byType(ElevatedButton), findsOneWidget); // confirm
     expect(find.byType(TextButton), findsOneWidget); // refuse
+
+    await _flushEntranceAnimations(tester);
   });
 
   testWidgets('confirm CTA calls AgeGateController.confirm', (tester) async {
-    await pumpApp(tester, child: const AgeGateScreen());
+    // The confirm handler ends with context.go('/'), and GoRouter.of
+    // asserts when no router is in scope — so we inject a headless one.
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, __) => const SizedBox.shrink()),
+      ],
+    );
+    await pumpApp(
+      tester,
+      child: InheritedGoRouter(
+        goRouter: router,
+        child: const AgeGateScreen(),
+      ),
+    );
 
     final btn = find.byType(ElevatedButton);
     expect(btn, findsOneWidget);
@@ -33,11 +57,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    // The screen tries to navigate via context.go('/'); in this harness
-    // the GoRouter is absent so nothing happens visibly. The state
-    // change is verified separately in age_gate_test.dart.
-    // We assert the button itself didn't throw.
+    // The headless router absorbs the go('/'); the state change itself
+    // is verified separately in age_gate_test.dart. We assert the tap
+    // path didn't throw.
     expect(tester.takeException(), isNull);
+
+    await _flushEntranceAnimations(tester);
+    router.dispose();
   });
 
   testWidgets('refuse CTA opens modal without crashing', (tester) async {
@@ -63,5 +89,7 @@ void main() {
 
     expect(capturedState, isNotNull);
     expect(capturedState!.confirmed, isFalse);
+
+    await _flushEntranceAnimations(tester);
   });
 }

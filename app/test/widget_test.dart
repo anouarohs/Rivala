@@ -19,6 +19,17 @@ void main() {
     );
 
     expect(find.text('RIVALA'), findsOneWidget);
-    expect(find.text('FOOTBALL · LIVE · RIVALS'), findsOneWidget);
+    // The tagline is localized ('app.tagline_caps' → "JOIN THE RIVALRY").
+    // This bare harness has no EasyLocalization, so .tr() falls back to
+    // the raw key; accept either so the test survives harness changes.
+    // fr/en/ar parity of the key itself is enforced by verify_i18n.py.
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            (w.data == 'JOIN THE RIVALRY' || w.data == 'app.tagline_caps'),
+      ),
+      findsOneWidget,
+    );
   });
 }

@@ -33,6 +33,9 @@ class ShimmerCard extends StatelessWidget {
             // is loading" with brand color rather than generic OS feel.
             duration: 1500.ms,
             color: AppColors.primary.withValues(alpha: 0.05),
+            // padding: 0 — the effect's default 0.5 halo inflates every
+            // skeleton by 1px on loose axes; we want pixel-exact cards.
+            padding: 0,
           ),
     );
   }

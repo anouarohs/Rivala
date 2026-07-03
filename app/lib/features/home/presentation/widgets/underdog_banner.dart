@@ -57,7 +57,8 @@ class UnderdogBanner extends ConsumerWidget {
                       ),
                     ),
                     alignment: Alignment.center,
-                    child: const Text('🌟', style: TextStyle(fontSize: 20)),
+                    child: const Icon(Icons.auto_awesome_rounded,
+                        size: 20, color: AppColors.profit),
                   ),
                   const SizedBox(width: 12),
                   // Content

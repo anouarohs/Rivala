@@ -68,21 +68,23 @@ class _BadgePill extends StatelessWidget {
         semanticsLabel: badge.name,
       );
     }
-    // Fallback: emoji pill (legacy path). Only hit when the registry
+    // Fallback: rarity-tinted medal glyph. Only hit when the registry
     // hasn't been updated for a new DB badge yet — never blocking.
-    return _LegacyEmojiPill(badge: badge, size: size);
+    return _LegacyGlyphPill(badge: badge, size: size);
   }
 }
 
-class _LegacyEmojiPill extends StatelessWidget {
-  const _LegacyEmojiPill({required this.badge, required this.size});
+class _LegacyGlyphPill extends StatelessWidget {
+  const _LegacyGlyphPill({required this.badge, required this.size});
   final RivalaBadge badge;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final color = _rarityColor(badge.rarity);
-    final emoji = badge.iconEmoji ?? '🏅';
+    // Premium fallback: a rarity-tinted Material medal glyph — never an OS
+    // emoji, even for a DB badge the RivalaBadge registry hasn't caught up
+    // to yet (S92 visual doctrine). Graceful, always on-brand.
     return Tooltip(
       message: badge.name,
       child: Container(
@@ -94,9 +96,10 @@ class _LegacyEmojiPill extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(color: color.withValues(alpha: 0.5), width: 0.8),
         ),
-        child: Text(
-          emoji,
-          style: TextStyle(fontSize: size * 0.6, height: 1),
+        child: Icon(
+          Icons.military_tech_rounded,
+          size: size * 0.62,
+          color: color,
         ),
       ),
     );

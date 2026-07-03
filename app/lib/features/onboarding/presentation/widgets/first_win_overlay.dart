@@ -8,6 +8,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/identity/rivala_icons.dart';
 
 /// S76.4 — First-win choreography overlay.
 ///
@@ -119,8 +120,8 @@ class _FirstWinOverlayState extends State<FirstWinOverlay> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Trophy
-                  const Text('🏆', style: TextStyle(fontSize: 80))
+                  // Trophy — premium tier-colored glyph (never emoji, S92).
+                  RivalaIcons.trophy(size: 88)
                       .animate()
                       .scale(
                         begin: const Offset(0.2, 0.2),

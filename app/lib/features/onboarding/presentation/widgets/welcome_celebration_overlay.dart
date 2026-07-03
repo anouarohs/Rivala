@@ -117,10 +117,11 @@ class _WelcomeCelebrationOverlayState extends State<WelcomeCelebrationOverlay> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Welcome emoji
-                  const Text(
-                    '🏟️',
-                    style: TextStyle(fontSize: 64),
+                  // Welcome glyph — bundled Material stadium (never emoji, S92).
+                  const Icon(
+                    Icons.stadium_rounded,
+                    size: 64,
+                    color: AppColors.primary,
                   ).animate().scale(
                         begin: const Offset(0.3, 0.3),
                         duration: 600.ms,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/identity/rivala_icons.dart';
 
 enum RewardType { coins, xp }
 
@@ -66,7 +67,12 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget>
 
     final color =
         widget.type == RewardType.coins ? AppColors.warning : AppColors.primary;
-    final icon = widget.type == RewardType.coins ? '💰' : '⭐';
+    // Premium glyphs — the branded R-Coin for coins, a bundled star for XP
+    // (never emoji, S92 visual doctrine).
+    final Widget iconWidget = widget.type == RewardType.coins
+        ? RivalaIcons.coin(size: 22)
+        : const Icon(Icons.auto_awesome_rounded,
+            size: 20, color: AppColors.primary);
     final label = widget.type == RewardType.coins
         ? 'reward.coins_earned'
             .tr(namedArgs: {'amount': widget.amount.toString()})
@@ -99,7 +105,7 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(icon, style: const TextStyle(fontSize: 20)),
+                  iconWidget,
                   const SizedBox(width: 8),
                   Text(
                     label,

@@ -27,9 +27,13 @@ const config: Config = {
         destructive: 'hsl(0 72% 51%)',
       },
       fontFamily: {
-        display: ['Space Grotesk', 'sans-serif'],
-        body: ['Inter', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        // next/font self-hosts under HASHED family names exposed as CSS
+        // variables in layout.tsx — referencing 'Space Grotesk' by name
+        // resolved to a never-loaded family (the whole site silently fell
+        // back to system sans). Always go through the variables.
+        display: ['var(--font-space-grotesk)', 'Space Grotesk', 'sans-serif'],
+        body: ['var(--font-inter)', 'Inter', 'sans-serif'],
+        mono: ['var(--font-jetbrains-mono)', 'JetBrains Mono', 'monospace'],
         arabic: ['IBM Plex Sans Arabic', 'sans-serif'],
       },
       fontSize: {

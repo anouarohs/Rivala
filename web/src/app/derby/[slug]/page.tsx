@@ -3,51 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Flag } from "@/components/Flag";
+import { DERBY_SLUGS } from "@/lib/derbies";
 import { getSupabaseServer } from "@/lib/supabase";
 
 export const revalidate = 300;
-
-// Derby slug → match metadata mapping (curated list).
-// Add new derbies here as they're scheduled.
-const DERBY_SLUGS: Record<
-  string,
-  {
-    title: string;
-    subtitle: string;
-    home: string;
-    away: string;
-    flagHome?: string;
-    flagAway?: string;
-  }
-> = {
-  "maroc-bresil": {
-    title: "MAROC × BRÉSIL",
-    subtitle: "L'affiche internationale",
-    home: "Morocco",
-    away: "Brazil",
-    // ISO codes rendered via <Flag> (real SVG — S92: never emoji flags).
-    flagHome: "ma",
-    flagAway: "br",
-  },
-  "wydad-raja": {
-    title: "WYDAD × RAJA",
-    subtitle: "Le derby de Casablanca",
-    home: "Wydad",
-    away: "Raja",
-  },
-  "psg-real": {
-    title: "PSG × REAL MADRID",
-    subtitle: "Champions League · Choc des géants",
-    home: "Paris SG",
-    away: "Real Madrid",
-  },
-  "el-clasico": {
-    title: "EL CLÁSICO",
-    subtitle: "Real Madrid × FC Barcelona",
-    home: "Real Madrid",
-    away: "FC Barcelona",
-  },
-};
 
 interface DerbyMatch {
   id: string;

@@ -19,6 +19,32 @@ export const alt = "Rivala — Live football, predictions, tipsters";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Brand fonts — static TTFs vendored from the official GitHub repos
+// (satori supports neither variable fonts nor system-ui).
+const spaceGrotesk = fetch(
+  new URL("../../../fonts/SpaceGrotesk-Bold.ttf", import.meta.url),
+).then((res) => res.arrayBuffer());
+const jetbrainsMono = fetch(
+  new URL("../../../fonts/JetBrainsMono-Bold.ttf", import.meta.url),
+).then((res) => res.arrayBuffer());
+
+async function brandFonts() {
+  return [
+    {
+      name: "Space Grotesk",
+      data: await spaceGrotesk,
+      weight: 700 as const,
+      style: "normal" as const,
+    },
+    {
+      name: "JetBrains Mono",
+      data: await jetbrainsMono,
+      weight: 700 as const,
+      style: "normal" as const,
+    },
+  ];
+}
+
 type OgMatch = {
   home_team_name: string;
   away_team_name: string;
@@ -55,7 +81,7 @@ const bg = {
   justifyContent: "center" as const,
   background: "linear-gradient(135deg, #050E12 0%, #071018 60%, #0D1924 100%)",
   color: "#E6EAEE",
-  fontFamily: "system-ui, sans-serif",
+  fontFamily: "'Space Grotesk'",
 };
 
 const accentStrip = {
@@ -77,6 +103,7 @@ const footer = {
   color: "#5A6470",
   fontSize: 18,
   letterSpacing: "0.2em",
+  fontFamily: "'JetBrains Mono'",
 };
 
 export default async function Image({ params }: { params: { id: string } }) {
@@ -107,7 +134,7 @@ export default async function Image({ params }: { params: { id: string } }) {
           <div style={footer}>JOIN THE RIVALRY</div>
         </div>
       ),
-      { ...size },
+      { ...size, fonts: await brandFonts() },
     );
   }
 
@@ -160,9 +187,10 @@ export default async function Image({ params }: { params: { id: string } }) {
             fontWeight: 800,
             letterSpacing: "0.15em",
             marginBottom: 28,
+            fontFamily: "'JetBrains Mono'",
           }}
         >
-          {isLive ? "● EN DIRECT" : isFinished ? "TERMINÉ" : kickoffLabel}
+          {isLive ? "EN DIRECT" : isFinished ? "TERMINÉ" : kickoffLabel}
         </div>
 
         {/* Scoreline */}
@@ -194,7 +222,7 @@ export default async function Image({ params }: { params: { id: string } }) {
               fontSize: 72,
               fontWeight: 900,
               color: hasScore ? "#E6EAEE" : "#5A6470",
-              fontFamily: "monospace",
+              fontFamily: "'JetBrains Mono'",
             }}
           >
             {hasScore
@@ -232,6 +260,6 @@ export default async function Image({ params }: { params: { id: string } }) {
         <div style={footer}>JOIN THE RIVALRY</div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: await brandFonts() },
   );
 }

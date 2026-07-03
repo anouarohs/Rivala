@@ -1,86 +1,138 @@
 import { ImageResponse } from "next/og";
 
-// v18.0.2 — Dynamic OG image for /derby/[slug].
+import { DERBY_SLUGS } from "@/lib/derbies";
+
+// v18.0.2 → v18.3.36 — Dynamic OG image for /derby/[slug].
+// Now uses the shared curated map (real title "MAROC × BRÉSIL" instead of an
+// uppercased raw slug) and the BRAND fonts (Space Grotesk / JetBrains Mono,
+// static TTFs vendored from the official GitHub repos — satori can't use
+// variable fonts or system-ui).
 
 export const runtime = "edge";
 export const alt = "Rivala derby preview";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+const spaceGrotesk = fetch(
+  new URL("../../../fonts/SpaceGrotesk-Bold.ttf", import.meta.url),
+).then((res) => res.arrayBuffer());
+const jetbrainsMono = fetch(
+  new URL("../../../fonts/JetBrainsMono-Bold.ttf", import.meta.url),
+).then((res) => res.arrayBuffer());
+
 export default async function Image({ params }: { params: { slug: string } }) {
-  const slug = (params.slug ?? "").replace(/-/g, " ").toUpperCase();
+  const meta = DERBY_SLUGS[params.slug];
+  const title = meta?.title ?? (params.slug ?? "").replace(/-/g, " ").toUpperCase();
+  const subtitle = meta?.subtitle ?? "";
+
   return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        background:
-          "radial-gradient(ellipse at center, #1A0A0A 0%, #050E12 100%)",
-        color: "#E6EAEE",
-        fontFamily: "system-ui, sans-serif",
-      }}
-    >
+    (
       <div
         style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 8,
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
           background:
-            "linear-gradient(90deg, #FF4757 0%, #E0455B 50%, #FF4757 100%)",
-        }}
-      />
-      <div
-        style={{
-          fontSize: 32,
-          color: "#FF4757",
-          letterSpacing: "0.32em",
-          marginBottom: 16,
-        }}
-      >
-        DERBY NIGHT
-      </div>
-      <div
-        style={{
-          fontSize: 80,
-          fontWeight: 900,
+            "radial-gradient(ellipse at center, #1A0A0A 0%, #050E12 100%)",
           color: "#E6EAEE",
-          textAlign: "center",
-          lineHeight: 1.05,
-          maxWidth: 1000,
-          marginBottom: 32,
+          fontFamily: "'Space Grotesk'",
         }}
       >
-        {slug || "RIVALRY"}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 8,
+            background:
+              "linear-gradient(90deg, #FF4757 0%, #E0455B 50%, #FF4757 100%)",
+          }}
+        />
+        <div
+          style={{
+            display: "flex",
+            fontSize: 30,
+            color: "#FF4757",
+            letterSpacing: "0.32em",
+            marginBottom: 18,
+            fontFamily: "'JetBrains Mono'",
+          }}
+        >
+          DERBY
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 84,
+            fontWeight: 700,
+            color: "#E6EAEE",
+            textAlign: "center",
+            lineHeight: 1.05,
+            maxWidth: 1000,
+            marginBottom: 14,
+          }}
+        >
+          {title || "RIVALRY"}
+        </div>
+        {subtitle ? (
+          <div
+            style={{
+              display: "flex",
+              fontSize: 28,
+              color: "#B8C2CC",
+              marginBottom: 30,
+            }}
+          >
+            {subtitle}
+          </div>
+        ) : null}
+        <div
+          style={{
+            display: "flex",
+            fontSize: 48,
+            fontWeight: 700,
+            color: "#14E7B8",
+            letterSpacing: "-0.04em",
+            textShadow: "0 0 30px rgba(20, 231, 184, 0.4)",
+          }}
+        >
+          RIVALA
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            bottom: 40,
+            display: "flex",
+            color: "#5A6470",
+            fontSize: 18,
+            letterSpacing: "0.2em",
+            fontFamily: "'JetBrains Mono'",
+          }}
+        >
+          JOIN THE RIVALRY
+        </div>
       </div>
-      <div
-        style={{
-          fontSize: 56,
-          fontStyle: "italic",
-          fontWeight: 900,
-          color: "#14E7B8",
-          letterSpacing: "-0.04em",
-        }}
-      >
-        RIVALA
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          bottom: 40,
-          color: "#5A6470",
-          fontSize: 18,
-          letterSpacing: "0.2em",
-        }}
-      >
-        JOIN THE RIVALRY
-      </div>
-    </div>,
-    { ...size },
+    ),
+    {
+      ...size,
+      fonts: [
+        {
+          name: "Space Grotesk",
+          data: await spaceGrotesk,
+          weight: 700,
+          style: "normal",
+        },
+        {
+          name: "JetBrains Mono",
+          data: await jetbrainsMono,
+          weight: 700,
+          style: "normal",
+        },
+      ],
+    },
   );
 }

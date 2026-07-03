@@ -21,7 +21,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Rivala - Le foot, en live, entre rivaux",
   description:
-    "Le reseau social foot ou les rivaux se mesurent. Predictions, live scores, chat et marketplace tipsters.",
+    "Le réseau social foot où les rivaux se mesurent. Prédictions, scores en direct, chat et marketplace tipsters.",
   keywords: [
     "football",
     "soccer",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Rivala - Le foot, en live, entre rivaux",
     description:
-      "Predictions sociales, scores en direct, chat football et marketplace tipsters. Coins virtuels uniquement.",
+      "Prédictions sociales, scores en direct, chat football et marketplace tipsters. Coins virtuels uniquement.",
     url: "https://rivala.app",
     siteName: "Rivala",
     locale: "fr_FR",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Rivala - Le foot, en live, entre rivaux",
     description:
-      "Predictions sociales, scores en direct, chat football et marketplace tipsters.",
+      "Prédictions sociales, scores en direct, chat football et marketplace tipsters.",
     images: ["/og-image.png"],
     site: "@rivalapp",
   },

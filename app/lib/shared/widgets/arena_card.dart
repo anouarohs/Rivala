@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 
 /// Rivala premium glass card — iOS 26 liquid glass aesthetic.
 /// Three levels of depth via [level] param.
@@ -200,11 +201,14 @@ class ArenaCard extends StatelessWidget {
     }
 
     if (enableEntryAnimation) {
-      return container.animate().fadeIn(duration: 350.ms).slideY(
+      // S102 #17 — entry motion from the token system (Kowalski entry
+      // curve, never ease-in), not ad-hoc milliseconds.
+      final tokens = RivalaTokens.of(context);
+      return container.animate().fadeIn(duration: tokens.enter).slideY(
             begin: 0.04,
             end: 0,
-            duration: 350.ms,
-            curve: Curves.easeOutCubic,
+            duration: tokens.enter,
+            curve: tokens.curveEnter,
           );
     }
     return container;

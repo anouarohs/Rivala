@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 
 class AppTheme {
   AppTheme._();
@@ -23,6 +24,9 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
+      // S102 #17 — design tokens (motion Kowalski + radii) via extension:
+      // widgets read RivalaTokens.of(context), tests inject variants.
+      extensions: const [RivalaTokens.standard],
       // v15 PP-024 — iOS-style bounce on all platforms for premium feel.
       // Overrides Android's default clamping scroll physics globally.
       scrollbarTheme: const ScrollbarThemeData(

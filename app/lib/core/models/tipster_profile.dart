@@ -342,24 +342,6 @@ class LeaderboardEntry {
   bool get isVerified => role == 'verified_tipster';
   bool get isPremium => premiumUntil?.isAfter(DateTime.now()) ?? false;
 
-  String get flag {
-    if (countryCode == null || countryCode!.isEmpty) return '';
-    return countryCode!.toUpperCase().replaceAllMapped(
-          RegExp('[A-Z]'),
-          (m) => String.fromCharCode(m.group(0)!.codeUnitAt(0) + 127397),
-        );
-  }
-
-  String get rankMedal {
-    switch (rank) {
-      case 1:
-        return '🥇';
-      case 2:
-        return '🥈';
-      case 3:
-        return '🥉';
-      default:
-        return '#$rank';
-    }
-  }
+  // S102 GAP-7 — dead emoji-flag + rankMedal getters purged (zero usages;
+  // flags render via CountryFlag SVG, ranks via IdentityRow/PremiumChip).
 }

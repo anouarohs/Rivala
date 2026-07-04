@@ -11,6 +11,7 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/store/presentation/widgets/booster_selector.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
+import 'package:rivala/shared/primitives/minted_stub.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
@@ -240,7 +241,22 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
               style: const TextStyle(color: AppColors.mutedForeground),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            // S102 P1 — Minted Stub, "committed" variant: the stake ledger
+            // line in teal, WITHOUT a hash strip. No block exists at pick
+            // time (mining happens at settlement) so the stub never claims
+            // one — proof language stays cryptographically true.
+            Center(
+              child: MintedStub(
+                amount: -_stake,
+                blockHash: '',
+                label: 'wallet.reason.pick_stake'.tr(),
+                accentColor: AppColors.primary,
+                timestamp: DateTime.now(),
+                width: 240,
+              ),
+            ),
+            const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: () async {
                 // 1. Trigger backend mission

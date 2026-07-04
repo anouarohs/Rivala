@@ -40,6 +40,28 @@ class WalletRepository {
         .map((row) => CoinTransaction.fromJson(row as Map<String, dynamic>))
         .toList(growable: false);
   }
+
+  /// SHA-256 block hash of the `mining_blocks` row minted for transaction
+  /// [txId], or null when no block exists (debits, IAP, stakes awaiting
+  /// settlement). Single indexed lookup on `coin_tx_id` (0115/0123 wire
+  /// every auto-mined block to its ledger row); RLS is own-only.
+  ///
+  /// Fail-soft: the Minted Stub simply hides its proof strip on null —
+  /// a network blip must never break the wallet detail sheet.
+  Future<String?> getBlockHashForTransaction(String txId) async {
+    try {
+      final row = await _client
+          .from('mining_blocks')
+          .select('block_hash')
+          .eq('coin_tx_id', txId)
+          .maybeSingle();
+      return row?['block_hash'] as String?;
+    } on PostgrestException {
+      return null;
+    } on Object {
+      return null;
+    }
+  }
 }
 
 final walletRepositoryProvider = Provider<WalletRepository>((ref) {
@@ -51,6 +73,15 @@ final walletRepositoryProvider = Provider<WalletRepository>((ref) {
 final recentCoinTransactionsProvider =
     FutureProvider.autoDispose<List<CoinTransaction>>((ref) {
   return ref.watch(walletRepositoryProvider).getRecentTransactions();
+});
+
+/// Block hash backing one ledger row (S102 P1 — Minted Stub in the wallet
+/// transaction detail sheet). Null = no block minted for this transaction.
+/// AutoDispose family keyed by transaction id: opening a detail sheet costs
+/// exactly one indexed lookup, closing it releases the snapshot.
+final txBlockHashProvider =
+    FutureProvider.autoDispose.family<String?, String>((ref, txId) {
+  return ref.watch(walletRepositoryProvider).getBlockHashForTransaction(txId);
 });
 
 /// Paginator providing cursor-based access to historic transactions.

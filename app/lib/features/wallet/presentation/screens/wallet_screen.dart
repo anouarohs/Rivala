@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
@@ -10,6 +11,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/wallet/data/wallet_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/minted_stub.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
@@ -221,12 +223,16 @@ class _TransactionTile extends StatelessWidget {
     final numberFormat = intl.NumberFormat.decimalPattern(locale);
     final amountColor = tx.isCredit ? AppColors.profit : AppColors.loss;
     final amountPrefix = tx.isCredit ? '+' : '';
-    final reasonKey = 'wallet.reason.${tx.reason}';
-    final reasonTranslated = reasonKey.tr();
-    final reasonLabel =
-        reasonTranslated == reasonKey ? tx.reason : reasonTranslated;
+    final reasonLabel = _reasonLabelFor(tx);
 
-    return Container(
+    // S102 P1 — tapping a ledger row opens the Minted Stub detail sheet
+    // (the row's mining-block proof when one exists).
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        _showTransactionDetailSheet(context, tx);
+      },
+      child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface2,
@@ -281,6 +287,83 @@ class _TransactionTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+      ),
+    );
+  }
+}
+
+/// Localized reason label with raw-code fallback (shared by the ledger
+/// tile and the detail sheet).
+String _reasonLabelFor(CoinTransaction tx) {
+  final reasonKey = 'wallet.reason.${tx.reason}';
+  final reasonTranslated = reasonKey.tr();
+  return reasonTranslated == reasonKey ? tx.reason : reasonTranslated;
+}
+
+/// S102 P1 — transaction detail sheet: the Minted Stub over surface2 with
+/// a drag handle. The block hash is fetched lazily (one indexed lookup on
+/// `mining_blocks.coin_tx_id`); while absent the stub renders the ledger
+/// line without the proof strip — never a fabricated hash.
+void _showTransactionDetailSheet(BuildContext context, CoinTransaction tx) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: AppColors.surface2,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => _TransactionDetailSheet(tx: tx),
+  );
+}
+
+class _TransactionDetailSheet extends ConsumerWidget {
+  const _TransactionDetailSheet({required this.tx});
+
+  final CoinTransaction tx;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hashAsync = ref.watch(txBlockHashProvider(tx.id));
+    final hash = hashAsync.valueOrNull ?? '';
+    final hasBlock = hash.isNotEmpty;
+    final reasonLabel = _reasonLabelFor(tx);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 10, 24, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Drag handle
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceHover,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 20),
+            // The stub appears instantly from data we already hold; the
+            // proof strip crossfades in once the block hash lands.
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: MintedStub(
+                key: ValueKey<bool>(hasBlock),
+                amount: tx.amount,
+                blockHash: hash,
+                // Header says "block mined" ONLY when a block truly backs
+                // this row; otherwise the transaction's own label leads.
+                label: hasBlock ? null : reasonLabel,
+                reason: hasBlock ? reasonLabel : null,
+                // Ledger color language: credits mint gold, debits keep
+                // the loss red of the row that opened this sheet.
+                accentColor: tx.isCredit ? null : AppColors.loss,
+                timestamp: tx.createdAt,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

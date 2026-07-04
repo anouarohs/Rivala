@@ -16,6 +16,8 @@ class AuroraBg extends StatefulWidget {
     super.key,
     this.intensity = 1.0,
     this.timeOfDay = AuroraTime.night,
+    this.color1,
+    this.color2,
   });
 
   /// 0..1 multiplier on every gradient alpha. Use 0.5 for muted screens
@@ -25,6 +27,13 @@ class AuroraBg extends StatefulWidget {
   /// `night` uses teal+cyan+gold aurora (default).
   /// `day` uses cyan+teal lighter blend.
   final AuroraTime timeOfDay;
+
+  /// S102 Step 4 — Arena Wash. When provided, the first two radials lerp
+  /// 60% from the brand palette toward these colors (e.g. the two club
+  /// primaries on Match detail) while staying anchored to teal/cyan so
+  /// the wash never turns garish. Null = pure brand aurora (default).
+  final Color? color1;
+  final Color? color2;
 
   @override
   State<AuroraBg> createState() => _AuroraBgState();
@@ -75,6 +84,8 @@ class _AuroraBgState extends State<AuroraBg>
               phase: t,
               intensity: widget.intensity,
               isDay: widget.timeOfDay == AuroraTime.day,
+              color1: widget.color1,
+              color2: widget.color2,
             ),
           );
         },
@@ -88,11 +99,15 @@ class _AuroraPainter extends CustomPainter {
     required this.phase,
     required this.intensity,
     required this.isDay,
+    this.color1,
+    this.color2,
   });
 
   final double phase;
   final double intensity;
   final bool isDay;
+  final Color? color1;
+  final Color? color2;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -115,19 +130,28 @@ class _AuroraPainter extends CustomPainter {
     final cyanAlpha = (isDay ? 0.08 : 0.10) * intensity;
     final goldAlpha = (isDay ? 0.02 : 0.04) * intensity;
 
+    // Arena Wash: lerp the brand radials 60% toward the club colors when
+    // provided — anchored to teal/cyan so the base DNA still reads.
+    final washTeal = color1 == null
+        ? AppColors.primary
+        : Color.lerp(AppColors.primary, color1, 0.6)!;
+    final washCyan = color2 == null
+        ? AppColors.accent
+        : Color.lerp(AppColors.accent, color2, 0.6)!;
+
     canvas.drawCircle(
       tealCenter,
       tealRadius,
       Paint()
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 80)
-        ..color = AppColors.primary.withValues(alpha: tealAlpha),
+        ..color = washTeal.withValues(alpha: tealAlpha),
     );
     canvas.drawCircle(
       cyanCenter,
       cyanRadius,
       Paint()
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 60)
-        ..color = AppColors.accent.withValues(alpha: cyanAlpha),
+        ..color = washCyan.withValues(alpha: cyanAlpha),
     );
     canvas.drawCircle(
       goldCenter,
@@ -140,5 +164,9 @@ class _AuroraPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_AuroraPainter old) =>
-      old.phase != phase || old.intensity != intensity || old.isDay != isDay;
+      old.phase != phase ||
+      old.intensity != intensity ||
+      old.isDay != isDay ||
+      old.color1 != color1 ||
+      old.color2 != color2;
 }

@@ -21,12 +21,20 @@ class MintedStub extends StatelessWidget {
     this.reason,
     this.timestamp,
     this.width = 300,
+    this.accentColor,
+    this.label,
   });
 
-  /// Coins minted by this event (positive).
+  /// Signed coin delta of this ledger event. Positive renders with a `+`
+  /// prefix (minted); negative renders as-is (committed stake / sink).
   final int amount;
 
   /// The real block hash (full or prefix) from `mining_blocks`.
+  ///
+  /// Pass an empty string when NO block exists for this event (debits,
+  /// stakes awaiting settlement): the barcode proof strip + tear line are
+  /// then hidden entirely — the stub shows the ledger line only. Never
+  /// fake a hash (proof language must stay cryptographically true).
   final String blockHash;
 
   /// Localized reason line (e.g. wallet.reason.* already localized).
@@ -35,22 +43,30 @@ class MintedStub extends StatelessWidget {
   final DateTime? timestamp;
   final double width;
 
+  /// Amount color. Null = gold (minted). Use teal for the "committed"
+  /// stake variant, loss red for plain debits in the wallet ledger.
+  final Color? accentColor;
+
+  /// Header label override. Null = `stub.minted_label` — only keep the
+  /// default when a real block backs this stub ([blockHash] non-empty).
+  final String? label;
+
   String get _hashPrefix =>
       blockHash.length >= 16 ? blockHash.substring(0, 16) : blockHash;
 
   @override
   Widget build(BuildContext context) {
-    return ClipPath(
-      clipper: _TicketClipper(notchRadius: 8, tearLineFromBottom: 56),
-      child: Container(
-        width: width,
-        decoration: BoxDecoration(
-          color: AppColors.surface3,
-          border: Border.all(color: AppColors.borderTranslucent),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+    final hasProof = blockHash.isNotEmpty;
+    final accent = accentColor ?? AppColors.goldBrand;
+    final ticket = Container(
+      width: width,
+      decoration: BoxDecoration(
+        color: AppColors.surface3,
+        border: Border.all(color: AppColors.borderTranslucent),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
             // ── Upper section: the mint ─────────────────────────────
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
@@ -58,7 +74,7 @@ class MintedStub extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'stub.minted_label'.tr().toUpperCase(),
+                    (label ?? 'stub.minted_label'.tr()).toUpperCase(),
                     style: BrandTypography.mono(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
@@ -71,10 +87,10 @@ class MintedStub extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '+$amount',
+                        amount >= 0 ? '+$amount' : '$amount',
                         style: BrandTypography.speed(
                           fontSize: 34,
-                          color: AppColors.goldBrand,
+                          color: accent,
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -85,7 +101,7 @@ class MintedStub extends StatelessWidget {
                           style: BrandTypography.mono(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.goldBrand.withValues(alpha: 0.7),
+                            color: accent.withValues(alpha: 0.7),
                             letterSpacing: 1,
                           ),
                         ),
@@ -117,15 +133,16 @@ class MintedStub extends StatelessWidget {
               ),
             ),
 
-            // ── Tear line ───────────────────────────────────────────
-            SizedBox(
-              height: 1,
-              width: double.infinity,
-              child: CustomPaint(painter: _DashedLinePainter()),
-            ),
+            // ── Tear line + proof strip: only when a block exists ───
+            if (hasProof) ...[
+              SizedBox(
+                height: 1,
+                width: double.infinity,
+                child: CustomPaint(painter: _DashedLinePainter()),
+              ),
 
-            // ── Lower strip: the cryptographic proof ────────────────
-            Padding(
+              // ── Lower strip: the cryptographic proof ──────────────
+              Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
               child: Row(
                 children: [
@@ -165,9 +182,22 @@ class MintedStub extends StatelessWidget {
                 ],
               ),
             ),
+            ],
           ],
         ),
-      ),
+      );
+
+    // No block minted (yet) → no notches, no tear line: the stub renders
+    // as a plain rounded ledger line instead of a fake proof ticket.
+    if (!hasProof) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: ticket,
+      );
+    }
+    return ClipPath(
+      clipper: const _TicketClipper(notchRadius: 8, tearLineFromBottom: 56),
+      child: ticket,
     );
   }
 }

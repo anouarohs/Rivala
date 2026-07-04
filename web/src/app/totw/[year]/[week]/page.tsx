@@ -224,7 +224,7 @@ export default async function TotwArchivePage({
                   href={`/u/${n.username}`}
                   className="flex items-center gap-4 rounded-xl border border-white/5 bg-surface-2 p-4 hover:border-primary/30 hover:bg-surface-3"
                 >
-                  <span className="w-8 text-center font-mono text-h3 font-bold text-muted-foreground">
+                  <span className="score-numerals w-8 text-center text-h3 font-bold text-muted-foreground">
                     {n.position}
                   </span>
                   {n.avatar_url ? (

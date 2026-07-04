@@ -198,13 +198,16 @@ export default async function MatchPage({
             <div className="flex flex-col items-center">
               {isLive || isFinished ? (
                 <span
-                  className="font-mono font-bold text-foreground"
+                  className="score-numerals font-bold text-foreground"
                   style={{ fontSize: "clamp(3rem, 8vw, 5rem)", lineHeight: 1 }}
                 >
                   {match.home_score ?? 0} - {match.away_score ?? 0}
                 </span>
               ) : (
-                <span className="font-mono text-3xl font-bold text-muted-foreground">
+                <span
+                  className="font-display text-3xl font-bold italic text-muted-foreground"
+                  style={{ fontVariationSettings: "'wdth' 78, 'wght' 800" }}
+                >
                   VS
                 </span>
               )}

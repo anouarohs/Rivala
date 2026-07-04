@@ -23,6 +23,7 @@ import 'package:rivala/features/chat/presentation/widgets/voice_room_action.dart
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
@@ -142,8 +143,12 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       },
     );
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold. Muted
+    // intensity: chat is a dense reading surface, the backdrop should
+    // whisper behind the bubbles, not compete with them.
+    return ArenaScaffold(
+      extendBodyBehindAppBar: false,
+      auroraIntensity: 0.5,
       appBar: ChatRoomAppBar(
         room: room,
         onlineCount: state.onlineCount,

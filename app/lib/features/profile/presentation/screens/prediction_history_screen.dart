@@ -8,6 +8,7 @@ import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/predict/presentation/widgets/amplify_action_button.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
 class PredictionHistoryScreen extends ConsumerWidget {
@@ -17,10 +18,12 @@ class PredictionHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final historyAsync = ref.watch(myPredictionHistoryProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold; the
+    // app bar goes transparent so the backdrop reads through the chrome.
+    return ArenaScaffold(
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           onPressed: () => context.pop(),

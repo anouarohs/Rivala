@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/admin/data/moderation_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class AdminDashboardScreen extends ConsumerWidget {
@@ -12,8 +13,9 @@ class AdminDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final reportsAsync = ref.watch(pendingReportsProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold.
+    return ArenaScaffold(
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(

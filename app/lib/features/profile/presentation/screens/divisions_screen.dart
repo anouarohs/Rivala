@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 
 class DivisionsScreen extends StatelessWidget {
   const DivisionsScreen({required this.currentDivision, super.key});
@@ -19,10 +21,12 @@ class DivisionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold; the
+    // app bar goes transparent so the backdrop reads through the chrome.
+    return ArenaScaffold(
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.foreground, size: 20),
@@ -126,10 +130,11 @@ class _DivisionStep extends StatelessWidget {
                     children: [
                       Text(
                         division['name'] as String,
-                        style: TextStyle(
-                          color: isReached ? color : AppColors.mutedForeground,
+                        // S100 Scoreboard Numerals — division names are the
+                        // brand moment: Archivo swagger (expanded black).
+                        style: BrandTypography.swagger(
                           fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                          color: isReached ? color : AppColors.mutedForeground,
                           letterSpacing: 1,
                         ),
                       ),

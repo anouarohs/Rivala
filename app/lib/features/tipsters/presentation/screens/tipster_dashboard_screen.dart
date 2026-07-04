@@ -92,9 +92,9 @@ class TipsterDashboardScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(
                   '${netMonthly >= 0 ? '+' : ''}$netMonthly',
-                  style: BrandTypography.mono(
+                  // S100 Scoreboard Numerals — hero net-monthly number.
+                  style: BrandTypography.speed(
                     fontSize: 36,
-                    fontWeight: FontWeight.bold,
                     color: netColor,
                   ),
                 ),
@@ -345,9 +345,9 @@ class _StatBlock extends StatelessWidget {
       children: [
         Text(
           value,
-          style: BrandTypography.mono(
+          // S100 Scoreboard Numerals — follower-count KPIs.
+          style: BrandTypography.speed(
             fontSize: 20,
-            fontWeight: FontWeight.bold,
             color: color,
           ),
         ),

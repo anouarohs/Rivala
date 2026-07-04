@@ -243,11 +243,11 @@ class _CoinPackCard extends ConsumerWidget {
                         const SizedBox(height: 6),
                         Text(
                           '${_formatNumber(pack.totalCoins)} COINS',
-                          style: BrandTypography.mono(
+                          // S100 Scoreboard Numerals — coin amount is the
+                          // hero number of the pack card.
+                          style: BrandTypography.speed(
                             color: AppColors.warning,
                             fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.6,
                           ),
                         ),
                         if (pack.hasBonus) ...[
@@ -429,10 +429,10 @@ class _CoinPackInfoSheet extends ConsumerWidget {
                             const SizedBox(height: 4),
                             Text(
                               '${_formatNumber(pack.totalCoins)} COINS',
-                              style: BrandTypography.mono(
+                              // S100 Scoreboard Numerals — coin amount.
+                              style: BrandTypography.speed(
                                 color: AppColors.warning,
                                 fontSize: 22,
-                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -710,10 +710,10 @@ class _BadgePackCard extends ConsumerWidget {
               const SizedBox(width: 4),
               Text(
                 _formatNumber(priceCoins),
-                style: BrandTypography.mono(
+                // S100 Scoreboard Numerals — coin price.
+                style: BrandTypography.speed(
                   color: AppColors.warning,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -1025,10 +1025,10 @@ class _BoosterCard extends ConsumerWidget {
                   const SizedBox(width: 4),
                   Text(
                     _formatNumber((item['price_coins'] as num? ?? 0).toInt()),
-                    style: BrandTypography.mono(
+                    // S100 Scoreboard Numerals — coin price.
+                    style: BrandTypography.speed(
                       color: AppColors.warning,
                       fontSize: 15,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -1402,9 +1402,10 @@ class StoreCoinsDisplayState extends ConsumerState<StoreCoinsDisplay> {
                 duration: const Duration(milliseconds: 600),
                 builder: (context, value, _) => Text(
                   _formatNumber(value),
-                  style: BrandTypography.mono(
+                  // S100 Scoreboard Numerals — the store coin pill is a
+                  // hero balance (same recipe as CoinBalanceChip).
+                  style: BrandTypography.speed(
                     color: AppColors.warning,
-                    fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
                 ),

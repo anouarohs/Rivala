@@ -18,6 +18,7 @@ import 'package:rivala/features/live/presentation/widgets/match_h2h_widget.dart'
 import 'package:rivala/features/live/presentation/widgets/match_timeline_widget.dart';
 import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/live_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
@@ -31,8 +32,10 @@ import 'package:rivala/shared/widgets/shimmer_card.dart';
 ///   - [MatchDetailLoadingScaffold] full-screen spinner
 ///   - [MatchDetailErrorView]    full-screen retry surface
 ///
-/// All other internal helpers (ScoreRow, TeamBlock, StatusBadge, LiveBadge,
+/// All other internal helpers (ScoreRow, TeamBlock, StatusBadge,
 /// FinishedBadge, ScheduledBadge, SectionTitle, InfoCard) stay file-private.
+/// The live indicator converged on the shared [LiveBadge] primitive
+/// (dot + expanding ring + Speed Slant) in S100 lot 2.
 
 class MatchDetailPredictBar extends StatelessWidget {
   const MatchDetailPredictBar({super.key, required this.match, required this.ref});
@@ -228,68 +231,14 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (match.isLive) return _LiveStatusBadge(minute: match.minute);
+    // S100 lot 2 convergence — the shared LiveBadge primitive (dot +
+    // expanding ring + Speed Slant container) replaces the file-private
+    // _LiveStatusBadge duplicate.
+    if (match.isLive) return LiveBadge(minute: match.minute);
     if (match.isFinished) return const _FinishedBadge();
     return _ScheduledBadge(
         label:
             DateFormat('EEE d MMM · HH:mm').format(match.kickoffAt.toLocal()));
-  }
-}
-
-class _LiveStatusBadge extends StatefulWidget {
-  const _LiveStatusBadge({this.minute});
-  final int? minute;
-  @override
-  State<_LiveStatusBadge> createState() => _LiveStatusBadgeState();
-}
-
-class _LiveStatusBadgeState extends State<_LiveStatusBadge>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(vsync: this, duration: 800.ms)
-      ..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // S100 Speed Slant — the one -8° skew on the live-indicator CONTAINER
-    // (numeric minute + latin "LIVE" only; never skew Arabic copy).
-    return Transform(
-      alignment: Alignment.center,
-      transform: Matrix4.skewX(-8 * 3.14159 / 180),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-            color: AppColors.loss.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.loss.withValues(alpha: 0.3))),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FadeTransition(
-                opacity: Tween<double>(begin: 0.4, end: 1).animate(_ctrl),
-                child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                        color: AppColors.loss, shape: BoxShape.circle))),
-            const SizedBox(width: 10),
-            Text(widget.minute != null ? "${widget.minute}' LIVE" : 'LIVE',
-                style: BrandTypography.speed(
-                    color: AppColors.loss, fontSize: 11, letterSpacing: 1)),
-          ],
-        ),
-      ),
-    );
   }
 }
 

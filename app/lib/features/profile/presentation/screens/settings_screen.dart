@@ -8,6 +8,7 @@ import 'package:rivala/core/constants/legal_versions.dart';
 import 'package:rivala/core/preferences/user_preferences.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/rivala_dialog.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -34,10 +35,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold; the
+    // app bar goes transparent so the backdrop reads through the chrome.
+    return ArenaScaffold(
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           alignment: AlignmentDirectional.centerStart,

@@ -8,6 +8,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/cosmetics_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/primitives/premium_chip.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
@@ -31,10 +32,12 @@ class _CosmeticLadderScreenState extends ConsumerState<CosmeticLadderScreen> {
   Widget build(BuildContext context) {
     final catalog = ref.watch(cosmeticsCatalogProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold; the
+    // app bar goes transparent so the backdrop reads through the chrome.
+    return ArenaScaffold(
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         title: Text(
           'cosmetics.title'.tr(),
           style: BrandTypography.display(

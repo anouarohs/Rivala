@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/store/data/iap_catalog.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/rivala_glass.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -70,8 +71,9 @@ class _PremiumPaywallScreenState extends ConsumerState<PremiumPaywallScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold; the
+    // gold radial stays on top as the premium accent layer.
+    return ArenaScaffold(
       body: Stack(
         children: [
           Positioned.fill(

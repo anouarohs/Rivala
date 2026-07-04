@@ -136,11 +136,11 @@ class StatMuseStatCard extends StatelessWidget {
                       : '$v';
               return '$valuePrefix$formatted$valueSuffix';
             },
-            style: BrandTypography.display(
+            // S100 Scoreboard Numerals — stat KPIs are Archivo speed
+            // (condensed-heavy italic, tabular figures baked in).
+            style: BrandTypography.speed(
               fontSize: bigSize,
-              fontWeight: FontWeight.w900,
               color: accentColor,
-              height: 1.0,
             ),
           ),
           if (trend != null) ...[

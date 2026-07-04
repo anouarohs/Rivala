@@ -414,9 +414,9 @@ class _Stat extends StatelessWidget {
         const SizedBox(height: 5),
         Text(
           value,
-          style: BrandTypography.mono(
+          // S100 Scoreboard Numerals — win rate / picks / streak KPIs.
+          style: BrandTypography.speed(
             fontSize: 16,
-            fontWeight: FontWeight.w700,
             color: color,
           ),
         ),

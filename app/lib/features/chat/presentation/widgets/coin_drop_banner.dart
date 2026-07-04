@@ -115,6 +115,17 @@ class _CoinDropBannerState extends State<CoinDropBanner> {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 10),
+                        // S100 Scoreboard Numerals — the drop amount is the
+                        // hero number of the banner (the sentence keeps the
+                        // full localized context).
+                        Text(
+                          '+${widget.drop.rewardCoins}',
+                          style: BrandTypography.speed(
+                            fontSize: 20,
+                            color: AppColors.goldBrand,
+                          ),
+                        ),
                       ],
                     ),
                   ),

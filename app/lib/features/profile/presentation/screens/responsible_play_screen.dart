@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/services/responsible_play_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/rivala_dialog.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -32,10 +33,12 @@ class _ResponsiblePlayScreenState extends ConsumerState<ResponsiblePlayScreen> {
     final exclusionUntil = service.selfExclusionUntil;
     final sessionCapMin = service.sessionDailyCapMinutes;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold; the
+    // app bar goes transparent so the backdrop reads through the chrome.
+    return ArenaScaffold(
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new,

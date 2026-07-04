@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { PhoneMockup } from "@/components/PhoneMockup";
+
 const APPLE_URL = "https://apps.apple.com/app/rivala";
 const GOOGLE_URL =
   "https://play.google.com/store/apps/details?id=com.rivala.app";
@@ -38,13 +40,20 @@ export default function InstallPage() {
       />
 
       {target === "desktop" ? (
-        <div className="relative max-w-md space-y-6">
+        <div className="relative flex max-w-4xl flex-col items-center gap-12 lg:flex-row lg:text-left">
+          {/* S102 — the real product next to the store badges: people
+              install what they can already see running. */}
+          <div className="hidden shrink-0 lg:block">
+            <PhoneMockup />
+          </div>
+          <div className="max-w-md space-y-6">
           <p className="font-display text-h3 font-bold text-primary">RIVALA</p>
           <h1 className="font-display text-h1 font-bold text-foreground">
             INSTALLER RIVALA
           </h1>
           <p className="font-body text-body text-muted-foreground">
-            Ouvre ce lien sur ton téléphone, ou choisis ton store :
+            Prédis. Mine. Règne. Ouvre ce lien sur ton téléphone, ou choisis
+            ton store :
           </p>
           <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <a href={APPLE_URL} aria-label="Télécharger Rivala sur l'App Store">
@@ -71,6 +80,7 @@ export default function InstallPage() {
           <p className="font-body text-micro text-muted-foreground/50">
             Coins virtuels uniquement · Pas d&apos;argent réel · 18+
           </p>
+          </div>
         </div>
       ) : (
         <div className="relative text-center">

@@ -1345,5 +1345,9 @@
   "tournament": {
     "banner_live": "Coupe de l'arène — En direct",
     "banner_title": "Domine l'arène"
+  },
+  "stub": {
+    "minted_label": "Bloc miné",
+    "chain_note": "Scellé.\nPour toujours."
   }
 }

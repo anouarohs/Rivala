@@ -1345,5 +1345,9 @@
   "tournament": {
     "banner_live": "كأس الأرينا — مباشر",
     "banner_title": "سيطر على الأرينا"
+  },
+  "stub": {
+    "minted_label": "تم تعدين الكتلة",
+    "chain_note": "مختوم.\nللأبد."
   }
 }

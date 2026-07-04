@@ -1345,5 +1345,9 @@
   "tournament": {
     "banner_live": "Arena Cup — Live",
     "banner_title": "Rule the arena"
+  },
+  "stub": {
+    "minted_label": "Block mined",
+    "chain_note": "Sealed.\nForever."
   }
 }

@@ -5,9 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/core/utils/number_format.dart';
-import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
+import 'package:rivala/shared/primitives/coin_odometer.dart';
 
 class CoinBalanceChip extends ConsumerWidget {
   const CoinBalanceChip({super.key});
@@ -38,20 +37,13 @@ class CoinBalanceChip extends ConsumerWidget {
               children: [
                 RivalaIcons.coin(size: 16),
                 const SizedBox(width: 5),
-                TweenAnimationBuilder<int>(
-                  tween: IntTween(begin: 0, end: balance),
-                  duration: const Duration(milliseconds: 600),
-                  builder: (context, animatedBalance, _) {
-                    return Text(
-                      NumberFormatRivala.compactCoins(animatedBalance),
-                      // S100 Scoreboard Numerals — the top-bar coin pill is
-                      // a hero number: Archivo speed, tabular figures.
-                      style: BrandTypography.speed(
-                        fontSize: 13,
-                        color: AppColors.warning,
-                      ),
-                    );
-                  },
+                // S102 — odometer: rolls prev→new + glow bloom on gain
+                // (was a 0→balance count-up on every rebuild).
+                CoinOdometer(
+                  value: balance,
+                  fontSize: 13,
+                  color: AppColors.warning,
+                  compact: true,
                 ),
               ],
             ),

@@ -11,6 +11,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/wallet/data/wallet_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/coin_odometer.dart';
 import 'package:rivala/shared/primitives/minted_stub.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
@@ -103,8 +104,6 @@ class _BalanceHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toString();
-    final numberFormat = intl.NumberFormat.decimalPattern(locale);
     final balance = balanceAsync.valueOrNull ?? 0;
 
     return Container(
@@ -140,14 +139,12 @@ class _BalanceHeader extends StatelessWidget {
                       size: 28,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      numberFormat.format(balance),
-                      // S100 Scoreboard Numerals — hero balance in Archivo
-                      // condensed-heavy (tabular figures baked in).
-                      style: BrandTypography.speed(
-                        color: AppColors.foreground,
-                        fontSize: 28,
-                      ),
+                    // S102 — hero balance rolls prev→new with a glow bloom
+                    // on every mined gain (Scoreboard Numerals baked in).
+                    CoinOdometer(
+                      value: balance,
+                      fontSize: 28,
+                      color: AppColors.foreground,
                     ),
                   ],
                 ),

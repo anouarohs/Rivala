@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
+import 'package:rivala/core/branding/club_brand_colors.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/match_event.dart';
 import 'package:rivala/core/preferences/user_preferences.dart';
@@ -35,7 +36,13 @@ class MatchDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final streamAsync = ref.watch(watchMatchProvider(matchId));
 
+    // S102 Arena Wash — peek the loaded match to tint the aurora with the
+    // two clubs' colors; null until loaded → the default stadium aurora.
+    final peek = streamAsync.valueOrNull;
+
     return ArenaScaffold(
+      washColor1: peek == null ? null : clubPrimary(peek.homeTeamName),
+      washColor2: peek == null ? null : clubPrimary(peek.awayTeamName),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

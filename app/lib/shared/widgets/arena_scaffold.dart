@@ -17,6 +17,8 @@ class ArenaScaffold extends StatelessWidget {
     this.showBackButton = false,
     this.showFieldPattern = true,
     this.auroraIntensity = 0.85,
+    this.washColor1,
+    this.washColor2,
   });
 
   final Widget body;
@@ -34,6 +36,12 @@ class ArenaScaffold extends StatelessWidget {
   /// into generic gray, which is why the aurora ships on by default.
   final double auroraIntensity;
 
+  /// S102 Arena Wash — optional team colors that tint the two lead aurora
+  /// radials (lerped toward brand teal). Null = the default teal/cyan/gold
+  /// stadium aurora. Set on the match hub so every match reads uniquely.
+  final Color? washColor1;
+  final Color? washColor2;
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -46,7 +54,11 @@ class ArenaScaffold extends StatelessWidget {
         // 2. Stadium aurora — slow-drifting teal/cyan/gold radials.
         if (auroraIntensity > 0)
           Positioned.fill(
-            child: AuroraBg(intensity: auroraIntensity),
+            child: AuroraBg(
+              intensity: auroraIntensity,
+              color1: washColor1,
+              color2: washColor2,
+            ),
           ),
 
         // 3. Football Pattern Layer

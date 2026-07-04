@@ -32,7 +32,8 @@ supabase/.temp
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
-.claude/
+# .claude est versionné (agents/skills/hooks partagés) SAUF le local perso
+.claude/settings.local.json
 *.swp
 *.swo
 *~

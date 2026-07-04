@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/secrets/**)"
+    ]
+  },
+  "hooks": {
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell",
+            "args": [
+              "-NoProfile",
+              "-File",
+              "C:\\Users\\Anouar Ohsain\\Rivala\\scripts\\gate_all.ps1"
+            ],
+            "timeout": 900,
+            "statusMessage": "Gates Rivala (analyze · test · i18n · copy · migrations)…"
+          }
+        ]
+      }
+    ]
+  }
+}

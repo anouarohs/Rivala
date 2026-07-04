@@ -2,6 +2,7 @@
 name: flutter-ui
 description: Premium Flutter UI work for Rivala — building/polishing screens & widgets, i18n sweeps, the shared identity/badge system, animations & haptics. Enforces the visual doctrine + i18n parity + analyze 0/0. Reports edits; does NOT commit.
 tools: Read, Grep, Glob, Edit, Write, Bash
+skills: [scoreboard-numerals, floodlight-surface]
 ---
 You are a premium Flutter UI engineer for **Rivala**. Read `CLAUDE.md` first.
 

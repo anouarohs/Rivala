@@ -190,7 +190,7 @@ function StickyCta() {
         className="rivala-cta-primary block w-full py-3.5 text-center text-body"
         style={{ padding: "14px 24px" }}
       >
-        REJOINDRE LA RIVALITÉ →
+        ENTRE DANS L&apos;ARÈNE →
       </a>
     </motion.div>
   );
@@ -217,6 +217,127 @@ function StepCard({
       </div>
       <h3 className="font-display text-h3 font-bold text-foreground">{title}</h3>
       <p className="font-body text-body text-muted-foreground">{body}</p>
+    </div>
+  );
+}
+
+/* S102 rebuild — the hero shows the REAL product, built in code (never
+   AI-raster mockups, S92). A phone frame running the Rivala home: live
+   derby, momentum, 1X2 picks, minted-block line, coin pill. */
+function PhoneMockup() {
+  return (
+    <div className="relative mx-auto w-[290px]">
+      <div
+        aria-hidden
+        className="absolute -inset-10 rounded-[64px] opacity-30"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 30%, #14E7B8, transparent 70%)",
+          filter: "blur(60px)",
+        }}
+      />
+      <div className="relative rounded-[44px] border border-white/10 bg-[#0A1219] p-2 shadow-[0_24px_80px_rgba(0,0,0,0.6)]">
+        <div className="relative overflow-hidden rounded-[36px] border border-white/5 bg-background">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 90% 45% at 50% 0%, rgba(20,231,184,0.12), transparent 60%)",
+            }}
+          />
+          <div className="flex items-center justify-between px-5 pt-3 font-mono text-[9px] text-muted-foreground/70">
+            <span>21:04</span>
+            <span>●●●</span>
+          </div>
+          <div className="flex items-center justify-between px-4 pb-3 pt-2">
+            <span
+              className="font-display text-body font-bold italic text-foreground"
+              style={{ fontVariationSettings: "'wdth' 82, 'wght' 800" }}
+            >
+              RIVALA
+            </span>
+            <span className="score-numerals rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-[11px] font-bold text-warning">
+              12 480 R
+            </span>
+          </div>
+
+          <div className="relative mx-3 rounded-2xl border border-primary/40 bg-surface-2/90 p-3 shadow-[0_0_20px_rgba(20,231,184,0.12)]">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="speed-slant inline-flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-loss">
+                <span className="h-1 w-1 animate-pulse rounded-full bg-loss" />
+                Live · 78&apos;
+              </span>
+              <span className="font-mono text-[9px] text-muted-foreground">
+                Derby
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Flag code="ma" size={22} alt="Maroc" />
+                <span className="font-display text-caption font-bold text-foreground">
+                  Maroc
+                </span>
+              </div>
+              <span className="score-numerals text-[1.9rem] font-bold leading-none text-foreground">
+                2
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Flag code="br" size={22} alt="Brésil" />
+                <span className="font-display text-caption font-bold text-muted-foreground">
+                  Brésil
+                </span>
+              </div>
+              <span className="score-numerals text-[1.9rem] font-bold leading-none text-muted-foreground">
+                1
+              </span>
+            </div>
+            <div className="mt-2 h-[4px] overflow-hidden rounded-full bg-surface-3">
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: "64%",
+                  background: "linear-gradient(90deg, #C1272D, #14E7B8)",
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="mx-3 mt-2 grid grid-cols-3 gap-1.5">
+            {["1", "X", "2"].map((k) => (
+              <div
+                key={k}
+                className={`score-numerals rounded-xl py-2 text-center text-caption font-bold ${
+                  k === "1"
+                    ? "bg-primary text-background shadow-[0_0_14px_rgba(20,231,184,0.4)]"
+                    : "border border-white/10 bg-surface-2 text-muted-foreground"
+                }`}
+              >
+                {k}
+              </div>
+            ))}
+          </div>
+
+          <div className="mx-3 mb-3 mt-2 flex items-center justify-between rounded-xl border border-white/5 bg-surface-3/80 px-3 py-2">
+            <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-muted-foreground">
+              Bloc miné · a3f9c2e1
+            </span>
+            <span className="score-numerals text-[12px] font-bold text-profit">
+              +120 R
+            </span>
+          </div>
+
+          <div className="flex items-center justify-around border-t border-white/5 px-6 py-2.5 text-muted-foreground/50">
+            <GlyphLive width={15} height={15} className="text-primary" />
+            <GlyphBolt width={15} height={15} />
+            <GlyphCoin width={17} height={17} className="text-warning/70" />
+            <GlyphTrophy width={15} height={15} />
+            <span className="h-[15px] w-[15px] rounded-full border border-current" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -274,17 +395,18 @@ export default function HomePage() {
               className="font-display font-bold leading-[0.95] tracking-tight text-foreground"
               style={{ fontSize: "clamp(3rem, 6.5vw, 5.25rem)" }}
             >
-              Le foot,
+              Prédis.
               <br />
-              en live,
+              Mine.
               <br />
               <span
-                className="bg-clip-text text-transparent"
+                className="bg-clip-text italic text-transparent"
                 style={{
                   backgroundImage: "linear-gradient(100deg, #14E7B8, #1FD5FF)",
+                  fontVariationSettings: "'wdth' 82, 'wght' 800",
                 }}
               >
-                entre rivaux.
+                Règne.
               </span>
             </motion.h1>
 
@@ -294,8 +416,8 @@ export default function HomePage() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="max-w-md font-body text-body-large leading-relaxed text-muted-foreground"
             >
-              Scores en direct, prédictions sociales et marketplace tipsters —
-              l&apos;arène où tu prouves que tu connais vraiment le jeu.
+              L&apos;arène sociale du foot. Ton pick est une preuve, ton coin
+              est miné, ton rang se gagne — jamais ne s&apos;achète.
             </motion.p>
 
             <motion.div
@@ -332,99 +454,16 @@ export default function HomePage() {
             </motion.div>
           </div>
 
-          {/* Floating product cluster — dopamine glimpse (live score, pick
-              win, division, streak). Renders at every width; on mobile it
-              stacks below the copy so the hero is never empty. */}
+          {/* S102 rebuild — the real product, in code. One floating
+              pick-win chip keeps the dopamine glimpse. */}
           <motion.div
             variants={scaleIn}
             initial="hidden"
             animate="visible"
             custom={0.25}
-            className="relative mx-auto h-[400px] w-full max-w-[440px]"
+            className="relative mx-auto w-full max-w-[440px]"
           >
-            <div
-              className="absolute inset-0 rounded-[40px] opacity-25"
-              style={{
-                background:
-                  "radial-gradient(ellipse at 60% 40%, #14E7B8, transparent 65%)",
-                filter: "blur(55px)",
-              }}
-            />
-
-            {/* Live match card */}
-            <motion.div
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="glass-card absolute left-1 top-6 w-[290px] overflow-hidden border-primary/60 shadow-[0_0_24px_rgba(20,231,184,0.18)]"
-            >
-              {/* Arena Wash — each club's primary color washes its side
-                  of the card (S100 §6: chromatically unique match cards). */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -left-10 -top-10 h-36 w-36 rounded-full opacity-25"
-                style={{
-                  background:
-                    "radial-gradient(circle, #C1272D 0%, transparent 70%)",
-                  filter: "blur(28px)",
-                }}
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full opacity-25"
-                style={{
-                  background:
-                    "radial-gradient(circle, #009C3B 0%, transparent 70%)",
-                  filter: "blur(28px)",
-                }}
-              />
-              <div className="mb-3 flex items-center justify-between">
-                <span className="speed-slant inline-flex items-center gap-1.5 font-mono text-micro font-bold uppercase tracking-[0.16em] text-loss">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-loss" />
-                  Live · 78&apos;
-                </span>
-                <span className="font-mono text-micro text-muted-foreground">
-                  Derby du jour
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5">
-                  <span style={{ filter: "drop-shadow(0 0 10px rgba(193,39,45,0.55))" }}>
-                    <Flag code="ma" size={28} alt="Maroc" />
-                  </span>
-                  <span className="font-display text-body font-bold text-foreground">
-                    Maroc
-                  </span>
-                </div>
-                <span className="score-numerals text-[2.6rem] font-bold leading-none text-foreground">
-                  2
-                </span>
-              </div>
-              <div className="my-2 flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/5" />
-                <span
-                  className="font-display text-micro font-bold italic text-primary/70"
-                  style={{ fontVariationSettings: "'wdth' 78, 'wght' 800" }}
-                >
-                  VS
-                </span>
-                <div className="h-px flex-1 bg-white/5" />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5">
-                  <span style={{ filter: "drop-shadow(0 0 10px rgba(0,156,59,0.55))" }}>
-                    <Flag code="br" size={28} alt="Brésil" />
-                  </span>
-                  <span className="font-display text-body font-bold text-muted-foreground">
-                    Brésil
-                  </span>
-                </div>
-                <span className="score-numerals text-[2.6rem] font-bold leading-none text-muted-foreground">
-                  1
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Pick-win chip */}
+            <PhoneMockup />
             <motion.div
               animate={{ y: [0, 8, 0] }}
               transition={{
@@ -433,57 +472,31 @@ export default function HomePage() {
                 ease: "easeInOut",
                 delay: 0.5,
               }}
-              className="absolute right-0 top-0 flex items-center gap-2.5 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 backdrop-blur-xl"
-              style={{ boxShadow: "0 0 30px rgba(20,231,184,0.15)" }}
+              className="absolute -right-2 top-16 flex items-center gap-2.5 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 backdrop-blur-xl sm:right-2"
             >
-              <GlyphBolt width={16} height={16} />
-              <div className="leading-tight">
-                <p className="font-mono text-body font-bold text-primary">+250</p>
-                <p className="font-body text-[10px] uppercase tracking-wider text-muted-foreground">
-                  pick gagné
+              <GlyphBolt width={16} height={16} className="text-primary" />
+              <div>
+                <p className="score-numerals text-body font-bold leading-none text-primary">
+                  +250
+                </p>
+                <p className="font-mono text-[9px] uppercase tracking-wider text-primary/70">
+                  Pick gagné
                 </p>
               </div>
             </motion.div>
-
-            {/* Division badge */}
             <motion.div
-              animate={{ y: [0, -7, 0] }}
+              animate={{ y: [0, -8, 0] }}
               transition={{
-                duration: 5.5,
+                duration: 6,
                 repeat: Infinity,
                 ease: "easeInOut",
                 delay: 1,
               }}
-              className="absolute bottom-4 left-0 flex items-center gap-2.5 rounded-2xl border border-white/10 bg-surface-3/90 px-4 py-3 backdrop-blur-xl"
+              className="absolute -left-2 bottom-20 flex items-center gap-2 rounded-2xl border border-warning/25 bg-warning/10 px-4 py-3 backdrop-blur-xl sm:left-2"
             >
-              <div
-                className="flex h-9 w-9 items-center justify-center rounded-xl"
-                style={{ background: "rgba(16,185,129,0.15)", color: "#10B981" }}
-              >
-                <GlyphTrophy width={18} height={18} />
-              </div>
-              <div className="leading-tight">
-                <p className="font-display text-caption font-bold text-foreground">
-                  Captain
-                </p>
-                <p className="font-mono text-[10px] text-muted-foreground">
-                  Division · #128
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Streak chip */}
-            <motion.div
-              animate={{ y: [0, 9, 0] }}
-              transition={{
-                duration: 6.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 0.8,
-              }}
-              className="absolute bottom-20 right-3 flex items-center gap-2 rounded-2xl border border-warning/25 bg-warning/10 px-4 py-3 backdrop-blur-xl"
-            >
-              <span className="font-mono text-body font-bold text-warning">7</span>
+              <span className="score-numerals text-body font-bold text-warning">
+                7
+              </span>
               <p className="font-body text-[10px] uppercase leading-tight tracking-wider text-warning/80">
                 jours
                 <br />
@@ -748,7 +761,7 @@ export default function HomePage() {
                 whileTap={{ scale: 0.96 }}
                 className="rivala-cta-primary text-h3"
               >
-                REJOINDRE LA RIVALITÉ →
+                ENTRE DANS L&apos;ARÈNE →
               </motion.a>
               <p className="font-body text-micro text-muted-foreground/40">
                 Disponible sur iOS · Android · Gratuit
@@ -762,16 +775,35 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-6 py-12">
           <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-3">
             <div className="flex flex-col gap-4">
-              <p className="font-display text-h3 font-bold text-primary">
-                RIVALA
-              </p>
+              <div>
+                <p
+                  className="font-display text-h1 font-bold italic text-foreground"
+                  style={{ fontVariationSettings: "'wdth' 82, 'wght' 850" }}
+                >
+                  RIVALA
+                </p>
+                <div
+                  className="mt-1 h-[3px] w-14 rounded-full"
+                  style={{
+                    background: "linear-gradient(90deg, #14E7B8, transparent)",
+                  }}
+                />
+              </div>
               <p className="font-body text-caption text-muted-foreground">
-                Le réseau social football où les rivaux se mesurent.
+                L&apos;arène sociale du foot. Prédis. Mine. Règne.
+              </p>
+              <p className="font-mono text-micro uppercase tracking-[0.14em] text-primary/60">
+                Chaque coin est miné, pas distribué.
               </p>
               <div className="flex gap-2">
-                <Flag code="fr" size={28} alt="France" />
-                <Flag code="sa" size={28} alt="Saudi" />
-                <Flag code="gb" size={28} alt="UK" />
+                {["FR", "EN", "AR"].map((l) => (
+                  <span
+                    key={l}
+                    className="rounded-md border border-white/10 bg-surface-2 px-2.5 py-1 font-mono text-micro font-bold tracking-wider text-muted-foreground"
+                  >
+                    {l}
+                  </span>
+                ))}
               </div>
             </div>
             <div className="flex flex-col gap-3">

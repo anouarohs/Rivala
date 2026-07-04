@@ -299,8 +299,28 @@ export default function HomePage() {
             <motion.div
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="glass-card absolute left-1 top-6 w-[290px]"
+              className="glass-card absolute left-1 top-6 w-[290px] overflow-hidden"
             >
+              {/* Arena Wash — each club's primary color washes its side
+                  of the card (S100 §6: chromatically unique match cards). */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -left-10 -top-10 h-36 w-36 rounded-full opacity-25"
+                style={{
+                  background:
+                    "radial-gradient(circle, #C1272D 0%, transparent 70%)",
+                  filter: "blur(28px)",
+                }}
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full opacity-25"
+                style={{
+                  background:
+                    "radial-gradient(circle, #009C3B 0%, transparent 70%)",
+                  filter: "blur(28px)",
+                }}
+              />
               <div className="mb-3 flex items-center justify-between">
                 <span className="speed-slant inline-flex items-center gap-1.5 font-mono text-micro font-bold uppercase tracking-[0.16em] text-loss">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-loss" />
@@ -402,6 +422,41 @@ export default function HomePage() {
               </p>
             </motion.div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Fact ticker — product truths in tribal voice. NO fake live
+          counters pre-launch (dark pattern); swap items for Realtime
+          presence numbers once prod exists. */}
+      <section
+        className="rivala-ticker border-y border-primary/15 bg-surface-2/60 py-3"
+        aria-label="Rivala en bref"
+      >
+        <div className="rivala-ticker-track">
+          {[0, 1].map((dup) => (
+            <div
+              key={dup}
+              aria-hidden={dup === 1}
+              className="flex shrink-0 items-center"
+            >
+              {[
+                "Chaque coin est miné, pas distribué",
+                "Ton rang ne s'achète pas. Jamais.",
+                "La chaîne n'oublie rien",
+                "Prédis. Joue. Règne.",
+                "Coins virtuels — aucun argent réel",
+                "7 divisions · 19 ligues · 3 langues",
+              ].map((fact) => (
+                <span
+                  key={fact}
+                  className="flex items-center font-mono text-caption font-bold uppercase tracking-[0.14em] text-primary/80"
+                >
+                  <span className="px-6">{fact}</span>
+                  <span className="h-1 w-1 rounded-full bg-primary/40" />
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </section>
 
@@ -582,15 +637,15 @@ export default function HomePage() {
                 <span className="text-primary">Chaque derby a son arène.</span>
               </h2>
               <p className="max-w-lg font-body text-body-large text-muted-foreground">
-                Les grands championnats, les derbys, ta communauté.
+                Chaque prédiction compte. Chaque coin est miné, pas distribué.
                 <br />
-                Ton arène est prête.
+                Prouve que tu connais le foot — ta chaîne ne ment pas.
               </p>
               <motion.a
                 href="https://apps.apple.com/app/rivala"
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
-                className="rounded-2xl bg-primary px-10 py-4 font-display text-h3 font-bold text-background shadow-[0_0_40px_rgba(20,231,184,0.2)] transition-colors hover:bg-primary/90"
+                className="rivala-cta-primary text-h3"
               >
                 REJOINDRE LA RIVALITÉ →
               </motion.a>

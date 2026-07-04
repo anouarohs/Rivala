@@ -242,12 +242,21 @@ class _PowerCardState extends State<_PowerCard>
                             : ready
                                 ? '+${s.nextReward}'
                                 : '$hh:$mm:$ss',
-                        style: BrandTypography.display(
-                          fontSize: complete ? 16 : 22,
-                          fontWeight: FontWeight.w800,
-                          color: accent,
-                          letterSpacing: complete ? 1.6 : 2.0,
-                        ),
+                        // S100 Scoreboard Numerals — countdown/reward in
+                        // Archivo speed (tabular, no per-second jitter);
+                        // the "cycle done" WORD keeps the display role.
+                        style: complete
+                            ? BrandTypography.display(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: accent,
+                                letterSpacing: 1.6,
+                              )
+                            : BrandTypography.speed(
+                                fontSize: 22,
+                                color: accent,
+                                letterSpacing: 1.0,
+                              ),
                       ),
                     ),
                   ),

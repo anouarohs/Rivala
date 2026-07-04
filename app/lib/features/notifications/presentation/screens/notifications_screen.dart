@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -14,10 +15,12 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notificationsAsync = ref.watch(notificationsStreamProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold; the
+    // app bar goes transparent so the backdrop reads through the chrome.
+    return ArenaScaffold(
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           onPressed: () => context.pop(),

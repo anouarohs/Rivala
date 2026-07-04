@@ -123,10 +123,10 @@ class _PodiumPedestal extends StatelessWidget {
                 ),
                 child: Text(
                   '#$rank',
-                  style: BrandTypography.mono(
+                  // S100 Scoreboard Numerals — podium rank.
+                  style: BrandTypography.speed(
                     color: Colors.black,
                     fontSize: 10,
-                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
@@ -171,10 +171,10 @@ class _PodiumPedestal extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 '${entry.points.toStringAsFixed(0)} PTS',
-                style: BrandTypography.mono(
+                // S100 Scoreboard Numerals — podium points.
+                style: BrandTypography.speed(
                   color: color,
                   fontSize: isCenter ? 10 : 8,
-                  fontWeight: FontWeight.w900,
                 ),
               ),
             ],

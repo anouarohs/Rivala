@@ -159,9 +159,9 @@ class _ActivePickCard extends StatelessWidget {
                   if (outcome == null && potentialReward > 0)
                     Text(
                       '+$potentialReward',
-                      style: BrandTypography.mono(
+                      // S100 Scoreboard Numerals — potential reward amount.
+                      style: BrandTypography.speed(
                         fontSize: 9,
-                        fontWeight: FontWeight.bold,
                         color: AppColors.primary,
                       ),
                     ),

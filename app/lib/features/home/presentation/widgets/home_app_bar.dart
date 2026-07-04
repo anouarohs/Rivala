@@ -215,9 +215,9 @@ class CoinBalanceChip extends StatelessWidget {
                 CountUp(
                   value: balance,
                   formatter: NumberFormatRivala.compactCoins,
-                  style: BrandTypography.mono(
+                  // S100 Scoreboard Numerals — top-bar coin pill.
+                  style: BrandTypography.speed(
                     fontSize: 13,
-                    fontWeight: FontWeight.w700,
                     color: AppColors.warning,
                   ),
                 ),

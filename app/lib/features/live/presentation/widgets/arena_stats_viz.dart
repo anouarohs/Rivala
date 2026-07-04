@@ -132,11 +132,10 @@ class ArenaStatsViz extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
       ),
+      // S100 Scoreboard Numerals — possession % badge.
       child: Text(text,
-          style: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 10,
-              fontWeight: FontWeight.bold)),
+          style: BrandTypography.speed(
+              color: AppColors.primary, fontSize: 10)),
     );
   }
 }
@@ -171,9 +170,9 @@ class _XgRow extends StatelessWidget {
               children: [
                 Text(
                   homeXg.toStringAsFixed(2),
-                  style: BrandTypography.mono(
+                  // S100 Scoreboard Numerals — xG value.
+                  style: BrandTypography.speed(
                     fontSize: 22,
-                    fontWeight: FontWeight.w900,
                     color: AppColors.primary,
                   ),
                 ),
@@ -213,9 +212,9 @@ class _XgRow extends StatelessWidget {
               children: [
                 Text(
                   awayXg.toStringAsFixed(2),
-                  style: BrandTypography.mono(
+                  // S100 Scoreboard Numerals — xG value.
+                  style: BrandTypography.speed(
                     fontSize: 22,
-                    fontWeight: FontWeight.w900,
                     color: AppColors.accent,
                   ),
                 ),
@@ -248,10 +247,10 @@ class _PossessionSide extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        // S100 Scoreboard Numerals — possession KPI.
         Text('$value%',
-            style: BrandTypography.mono(
+            style: BrandTypography.speed(
               fontSize: 24,
-              fontWeight: FontWeight.w900,
               color: color,
             )),
         Text(label,
@@ -286,9 +285,9 @@ class _ComparisonBar extends StatelessWidget {
             children: [
               Text(
                 '$homeValue',
-                style: BrandTypography.mono(
+                // S100 Scoreboard Numerals — stat value.
+                style: BrandTypography.speed(
                   fontSize: 13,
-                  fontWeight: FontWeight.w900,
                   color: AppColors.primary,
                 ),
               ),
@@ -301,9 +300,9 @@ class _ComparisonBar extends StatelessWidget {
                   )),
               Text(
                 '$awayValue',
-                style: BrandTypography.mono(
+                // S100 Scoreboard Numerals — stat value.
+                style: BrandTypography.speed(
                   fontSize: 13,
-                  fontWeight: FontWeight.w900,
                   color: AppColors.accent,
                 ),
               ),

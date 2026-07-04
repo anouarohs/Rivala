@@ -69,10 +69,10 @@ class DailyTasksRing extends ConsumerWidget {
                     ),
                     Text(
                       '$completed/$total',
-                      style: BrandTypography.mono(
+                      // S100 Scoreboard Numerals — daily tasks counter.
+                      style: BrandTypography.speed(
                         color: AppColors.foreground,
                         fontSize: 12,
-                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ],

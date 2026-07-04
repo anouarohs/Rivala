@@ -469,10 +469,10 @@ class _UhdProgressBar extends StatelessWidget {
             const SizedBox.shrink(),
             Text(
               label,
-              style: BrandTypography.mono(
+              // S100 Scoreboard Numerals — progress counter.
+              style: BrandTypography.speed(
                 color: AppColors.primary,
                 fontSize: 10,
-                fontWeight: FontWeight.w900,
               ),
             ),
           ],
@@ -547,10 +547,10 @@ class _UhdRewardChip extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             '+$value',
-            style: BrandTypography.mono(
+            // S100 Scoreboard Numerals — reward amount.
+            style: BrandTypography.speed(
               color: color,
               fontSize: 12,
-              fontWeight: FontWeight.w900,
             ),
           ),
         ],

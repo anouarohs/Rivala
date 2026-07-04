@@ -125,11 +125,11 @@ class _ScoreRow extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // S100 — hero match score is Anton (v13 signature), not
+                  // mono: the "wow" numeric role per BrandTypography.
                   Text(showScore ? (match.homeScore?.toString() ?? '0') : '-',
-                      style: BrandTypography.mono(
-                          color: AppColors.foreground,
-                          fontSize: 52,
-                          fontWeight: FontWeight.w900)),
+                      style: BrandTypography.display1(
+                          color: AppColors.foreground, fontSize: 52)),
                   const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16),
                       child: Text(':',
@@ -138,10 +138,8 @@ class _ScoreRow extends StatelessWidget {
                               fontSize: 32,
                               fontWeight: FontWeight.w900))),
                   Text(showScore ? (match.awayScore?.toString() ?? '0') : '-',
-                      style: BrandTypography.mono(
-                          color: AppColors.foreground,
-                          fontSize: 52,
-                          fontWeight: FontWeight.w900)),
+                      style: BrandTypography.display1(
+                          color: AppColors.foreground, fontSize: 52)),
                 ],
               ),
               if (match.isLive && match.homeScoreHt != null)
@@ -263,30 +261,33 @@ class _LiveStatusBadgeState extends State<_LiveStatusBadge>
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-          color: AppColors.loss.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.loss.withValues(alpha: 0.3))),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FadeTransition(
-              opacity: Tween<double>(begin: 0.4, end: 1).animate(_ctrl),
-              child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                      color: AppColors.loss, shape: BoxShape.circle))),
-          const SizedBox(width: 10),
-          Text(widget.minute != null ? "${widget.minute}' LIVE" : 'LIVE',
-              style: const TextStyle(
-                  color: AppColors.loss,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1)),
-        ],
+    // S100 Speed Slant — the one -8° skew on the live-indicator CONTAINER
+    // (numeric minute + latin "LIVE" only; never skew Arabic copy).
+    return Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.skewX(-8 * 3.14159 / 180),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+            color: AppColors.loss.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.loss.withValues(alpha: 0.3))),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FadeTransition(
+                opacity: Tween<double>(begin: 0.4, end: 1).animate(_ctrl),
+                child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                        color: AppColors.loss, shape: BoxShape.circle))),
+            const SizedBox(width: 10),
+            Text(widget.minute != null ? "${widget.minute}' LIVE" : 'LIVE',
+                style: BrandTypography.speed(
+                    color: AppColors.loss, fontSize: 11, letterSpacing: 1)),
+          ],
+        ),
       ),
     );
   }

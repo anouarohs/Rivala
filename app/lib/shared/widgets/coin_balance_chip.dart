@@ -44,9 +44,10 @@ class CoinBalanceChip extends ConsumerWidget {
                   builder: (context, animatedBalance, _) {
                     return Text(
                       NumberFormatRivala.compactCoins(animatedBalance),
-                      style: BrandTypography.mono(
+                      // S100 Scoreboard Numerals — the top-bar coin pill is
+                      // a hero number: Archivo speed, tabular figures.
+                      style: BrandTypography.speed(
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
                         color: AppColors.warning,
                       ),
                     );

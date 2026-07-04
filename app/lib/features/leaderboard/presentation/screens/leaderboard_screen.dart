@@ -273,10 +273,10 @@ class _StickyMyRankBar extends StatelessWidget {
                     ),
                     Text(
                       '#${entry.rank}',
-                      style: BrandTypography.mono(
+                      // S100 Scoreboard Numerals — my rank, hero number.
+                      style: BrandTypography.speed(
                         color: AppColors.primary,
                         fontSize: 20,
-                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ],
@@ -356,11 +356,11 @@ class _LeaderboardTile extends StatelessWidget {
               width: 40,
               child: Text(
                 '#${entry.rank}',
-                style: BrandTypography.mono(
+                // S100 Scoreboard Numerals — entry rank.
+                style: BrandTypography.speed(
                   color: entry.rank <= 10
                       ? AppColors.primary
                       : AppColors.mutedForeground.withValues(alpha: 0.3),
-                  fontWeight: FontWeight.w900,
                   fontSize: 16,
                 ),
               ),
@@ -397,9 +397,9 @@ class _LeaderboardTile extends StatelessWidget {
               children: [
                 Text(
                   entry.points.toStringAsFixed(0),
-                  style: BrandTypography.mono(
+                  // S100 Scoreboard Numerals — entry points.
+                  style: BrandTypography.speed(
                     color: AppColors.primary,
-                    fontWeight: FontWeight.w900,
                     fontSize: 18,
                   ),
                 ),

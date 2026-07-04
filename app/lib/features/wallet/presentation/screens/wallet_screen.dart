@@ -10,6 +10,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/wallet/data/wallet_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 
 /// Read-only wallet screen over `coin_transactions` (RLS-gated to auth.uid()).
@@ -41,10 +42,12 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     final txAsync = ref.watch(recentCoinTransactionsProvider);
     final balanceAsync = ref.watch(coinBalanceProvider);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold; the
+    // app bar goes transparent so the backdrop reads through the chrome.
+    return ArenaScaffold(
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           onPressed: () => context.pop(),
@@ -137,10 +140,11 @@ class _BalanceHeader extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       numberFormat.format(balance),
-                      style: BrandTypography.display(
+                      // S100 Scoreboard Numerals — hero balance in Archivo
+                      // condensed-heavy (tabular figures baked in).
+                      style: BrandTypography.speed(
                         color: AppColors.foreground,
                         fontSize: 28,
-                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ],

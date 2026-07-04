@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/search/data/search_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
@@ -60,8 +61,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final resultsAsync =
         hasQuery ? ref.watch(searchResultsProvider(_query)) : null;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    // S100 Floodlight Material — aurora + grain via ArenaScaffold.
+    return ArenaScaffold(
       body: SafeArea(
         child: Column(
           children: [

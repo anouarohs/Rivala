@@ -32,11 +32,28 @@ body {
   inset: 0;
   z-index: -2;
   pointer-events: none;
+  /* S102 GAP-3: doubled from 0.07/0.05/0.04 — at laptop brightness the
+     old values were invisible and the glass collapsed into flat gray.
+     App parity: AuroraBg runs teal 0.16/cyan 0.10/gold 0.04. */
   background:
-    radial-gradient(ellipse 55% 45% at 18% 8%, rgba(20, 231, 184, 0.07), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 85% 25%, rgba(31, 213, 255, 0.05), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 50% 105%, rgba(245, 197, 24, 0.04), transparent 70%);
+    radial-gradient(ellipse 55% 45% at 18% 8%, rgba(20, 231, 184, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 25%, rgba(31, 213, 255, 0.10), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 105%, rgba(245, 197, 24, 0.06), transparent 70%);
   animation: aurora-drift 24s ease-in-out infinite alternate;
+}
+
+/* Stadium floodlight cone — hero sections only (not site-wide): a more
+   intense top-center light source so the fold visibly breathes. */
+.rivala-floodlight-hero {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 60% 50% at 50% -10%,
+    rgba(20, 231, 184, 0.16),
+    transparent 65%
+  );
 }
 
 @keyframes aurora-drift {

@@ -34,6 +34,16 @@ export function GlyphBolt(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function GlyphCoin(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props} role="img" aria-label="R-Coins">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5.5" opacity="0.5" />
+      <path d="M10 9.5h2.2a1.6 1.6 0 0 1 0 3.2H10zM10 9.5V15M12.4 12.7 14 15" />
+    </svg>
+  );
+}
+
 export function GlyphFlame(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} {...props} role="img" aria-label="Streak">

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Flag } from "@/components/Flag";
-import { GlyphBolt, GlyphLive, GlyphTrophy } from "@/components/Glyph";
+import { GlyphBolt, GlyphCoin, GlyphLive, GlyphTrophy } from "@/components/Glyph";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -168,11 +168,67 @@ function StoreButton({
   );
 }
 
+/* S102 — sticky bottom CTA, mobile only, appears after 400px scroll.
+   The #1 mobile conversion pattern; desktop keeps the in-flow CTAs. */
+function StickyCta() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 400);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <motion.div
+      initial={false}
+      animate={{ y: visible ? 0 : 96, opacity: visible ? 1 : 0 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-x-0 bottom-0 z-50 px-4 pb-4 md:hidden"
+    >
+      <a
+        href="https://apps.apple.com/app/rivala"
+        className="rivala-cta-primary block w-full py-3.5 text-center text-body"
+        style={{ padding: "14px 24px" }}
+      >
+        REJOINDRE LA RIVALITÉ →
+      </a>
+    </motion.div>
+  );
+}
+
+function StepCard({
+  n,
+  icon,
+  title,
+  body,
+}: {
+  n: string;
+  icon: ReactNode;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div className="floodlight-card relative flex flex-col items-center gap-3 p-8 text-center">
+      <span className="score-numerals absolute left-4 top-3 text-h2 font-bold text-primary/25">
+        {n}
+      </span>
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        {icon}
+      </div>
+      <h3 className="font-display text-h3 font-bold text-foreground">{title}</h3>
+      <p className="font-body text-body text-muted-foreground">{body}</p>
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
     <main className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <StickyCta />
       <section className="relative flex min-h-screen flex-col justify-center overflow-hidden">
         <FieldPattern />
+        {/* S102 — stadium floodlight cone: the fold must visibly breathe. */}
+        <div className="rivala-floodlight-hero" aria-hidden />
 
         {/* Layered ambient glows for depth (teal + cyan). */}
         <div
@@ -299,7 +355,7 @@ export default function HomePage() {
             <motion.div
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="glass-card absolute left-1 top-6 w-[290px] overflow-hidden"
+              className="glass-card absolute left-1 top-6 w-[290px] overflow-hidden border-primary/60 shadow-[0_0_24px_rgba(20,231,184,0.18)]"
             >
               {/* Arena Wash — each club's primary color washes its side
                   of the card (S100 §6: chromatically unique match cards). */}
@@ -332,24 +388,37 @@ export default function HomePage() {
               </div>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5">
-                  <Flag code="ma" size={28} alt="Maroc" />
+                  <span style={{ filter: "drop-shadow(0 0 10px rgba(193,39,45,0.55))" }}>
+                    <Flag code="ma" size={28} alt="Maroc" />
+                  </span>
                   <span className="font-display text-body font-bold text-foreground">
                     Maroc
                   </span>
                 </div>
-                <span className="score-numerals text-score font-bold text-foreground">
+                <span className="score-numerals text-[2.6rem] font-bold leading-none text-foreground">
                   2
                 </span>
               </div>
-              <div className="my-2 h-px bg-white/5" />
+              <div className="my-2 flex items-center gap-3">
+                <div className="h-px flex-1 bg-white/5" />
+                <span
+                  className="font-display text-micro font-bold italic text-primary/70"
+                  style={{ fontVariationSettings: "'wdth' 78, 'wght' 800" }}
+                >
+                  VS
+                </span>
+                <div className="h-px flex-1 bg-white/5" />
+              </div>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5">
-                  <Flag code="br" size={28} alt="Brésil" />
+                  <span style={{ filter: "drop-shadow(0 0 10px rgba(0,156,59,0.55))" }}>
+                    <Flag code="br" size={28} alt="Brésil" />
+                  </span>
                   <span className="font-display text-body font-bold text-muted-foreground">
                     Brésil
                   </span>
                 </div>
-                <span className="score-numerals text-score font-bold text-muted-foreground">
+                <span className="score-numerals text-[2.6rem] font-bold leading-none text-muted-foreground">
                   1
                 </span>
               </div>
@@ -458,6 +527,38 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* S102 — comment ça marche, 3 pas (Prédis → Mine → Grimpe) */}
+      <section className="relative mx-auto max-w-5xl px-6 py-16">
+        <InViewWrapper>
+          <h2 className="mb-2 text-center font-display text-h1 font-bold text-foreground">
+            Trois gestes. Une arène.
+          </h2>
+          <p className="mb-10 text-center font-body text-body text-muted-foreground">
+            Chaque prédiction compte. Chaque coin est miné, pas distribué.
+          </p>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <StepCard
+              n="01"
+              icon={<GlyphBolt width={26} height={26} />}
+              title="Prédis"
+              body="Lock ton pick avant le coup d'envoi. Skill pur — ton rang ne s'achète pas."
+            />
+            <StepCard
+              n="02"
+              icon={<GlyphCoin width={26} height={26} />}
+              title="Mine"
+              body="Chaque victoire grave des R-Coins dans ta chaîne. Archivés. Pour toujours."
+            />
+            <StepCard
+              n="03"
+              icon={<GlyphTrophy width={26} height={26} />}
+              title="Grimpe"
+              body="7 divisions te séparent du sommet. Les rivaux ne dorment jamais."
+            />
+          </div>
+        </InViewWrapper>
       </section>
 
       <section className="border-y border-white/5 bg-surface-2">

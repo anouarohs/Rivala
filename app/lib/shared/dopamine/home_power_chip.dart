@@ -9,6 +9,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/power_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/led_matrix_text.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 /// v18.0.6 — POWER chip. Premium minimalist single-tile design:
@@ -236,28 +237,35 @@ class _PowerCardState extends State<_PowerCard>
                       ),
                       padding: const EdgeInsetsDirectional.fromSTEB(
                           22, 10, 22, 10),
-                      child: Text(
-                        complete
-                            ? 'power.cycle_done'.tr()
-                            : ready
-                                ? '+${s.nextReward}'
-                                : '$hh:$mm:$ss',
-                        // S100 Scoreboard Numerals — countdown/reward in
-                        // Archivo speed (tabular, no per-second jitter);
-                        // the "cycle done" WORD keeps the display role.
-                        style: complete
-                            ? BrandTypography.display(
+                      // S102 — three display roles on one board:
+                      //   cooldown  → stadium LED matrix (the "next block"
+                      //               tick belongs to the arena screen)
+                      //   ready     → Archivo speed (a reward moment)
+                      //   complete  → display type (a WORD, not a tick)
+                      child: complete
+                          ? Text(
+                              'power.cycle_done'.tr(),
+                              style: BrandTypography.display(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
                                 color: accent,
                                 letterSpacing: 1.6,
-                              )
-                            : BrandTypography.speed(
-                                fontSize: 22,
-                                color: accent,
-                                letterSpacing: 1.0,
                               ),
-                      ),
+                            )
+                          : ready
+                              ? Text(
+                                  '+${s.nextReward}',
+                                  style: BrandTypography.speed(
+                                    fontSize: 22,
+                                    color: accent,
+                                    letterSpacing: 1.0,
+                                  ),
+                                )
+                              : LedMatrixText(
+                                  '$hh:$mm:$ss',
+                                  color: accent,
+                                  dotSize: 2.8,
+                                ),
                     ),
                   ),
                 ),

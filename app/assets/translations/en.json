@@ -19,7 +19,7 @@
   },
   "power": {
     "title": "POWER",
-    "subtitle": "Charge your Rivala in 3 daily slots.",
+    "subtitle": "The more you play, the more you mine. Every block is sealed — nothing is given.",
     "slot_label": "Slot {n} / {total}",
     "next_reward": "Next reward · +{n} R-Coins",
     "cooldown_subtitle": "Next charge unlocks in",

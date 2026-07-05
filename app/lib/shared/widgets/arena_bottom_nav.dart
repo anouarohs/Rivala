@@ -52,12 +52,16 @@ class ArenaBottomNav extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  _buildTab(context, 0, Icons.home_rounded, 'Home'),
-                  _buildTab(context, 1, Icons.emoji_events_rounded, 'Explore'),
-                  const Spacer(flex: 2), // Space for center button
-                  _buildTab(context, 3, Icons.chat_bubble_rounded, 'Chat'),
+                  // v18.3.44 — i18n labels (were hardcoded EN 'Home'/'Explore'
+                  // /'Chat'/'Profile' rendered in caps → language mixing on
+                  // every screen; keys nav.* already existed).
+                  _buildTab(context, 0, Icons.home_rounded, 'nav.home'.tr()),
                   _buildTab(
-                      context, 4, Icons.account_circle_rounded, 'Profile'),
+                      context, 1, Icons.emoji_events_rounded, 'nav.explore'.tr()),
+                  const Spacer(flex: 2), // Space for center button
+                  _buildTab(context, 3, Icons.chat_bubble_rounded, 'nav.chat'.tr()),
+                  _buildTab(context, 4, Icons.account_circle_rounded,
+                      'nav.profile'.tr()),
                 ],
               ),
             ),

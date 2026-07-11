@@ -97,6 +97,34 @@ hash-chained in `mining_blocks` for a future tokenization/airdrop.
 - Windows shell: paths have spaces; use the Bash tool with quoted absolute paths;
   `cd` only inside a compound command.
 
+## WHAT CLAUDE GETS WRONG (leçons payées — ne pas repayer)
+- **RLS : 2 politiques PERMISSIVES = OR.** Une seule politique canonique
+  ANDée par action, sinon chacune annule l'autre (le trou chat, 0153).
+- **`pumpAndSettle` sur une animation infinie (aurora/shimmer/repeat) ne
+  converge jamais** → pumps bornés. `flutter_animate` : `dispose()` fait
+  `_delayed?.ignore()` qui n'annule PAS le Timer → pomper au-delà des delays.
+- **`.tr()` dans une expression `const`** = erreur de compile → dé-const
+  localement (jamais tout le sous-arbre).
+- **PS 5.1 sans BOM lit l'UTF-8 en ANSI** → scripts .ps1 en ASCII pur.
+- **`npm run build` pendant que le dev server tourne corrompt `.next`**
+  (ChunkLoadError) → stop, rm -rf .next, restart.
+- **L'onglet preview est throttlé** (pas d'IntersectionObserver ni rAF) →
+  vérifier par computed styles/DOM, jamais par screenshot du contenu animé.
+- **Un subagent peut être coupé par la limite APRÈS ses edits** → toujours
+  inspecter `git status`, gater l'arbre inline, ne rien perdre.
+- **copy_audit ne voit que ce qu'on lui apprend** — les littéraux Dart de
+  labels sont scannés depuis v18.3.45 ; tout nouveau pattern de fuite i18n
+  doit être ajouté au script, pas juste corrigé.
+
+## DISCIPLINE TOKEN (agents + sessions)
+- Subagents : rapports DENSES (tableaux, fichier:ligne), zéro prose ; lire
+  par tranches (offset/limit) ; périmètre STRICT et disjoint ; gates avant
+  rendu ; jamais de commit.
+- Un audit rendu = un doc condensé committé (la session suivante lit le doc,
+  ne refait pas l'audit).
+- Compaction : conserver HEAD courant, fichiers modifiés non commités,
+  décisions founder en attente, et le prochain lot — le reste est dans docs/.
+
 ## DOC INDEX
 **Legacy operating guides (read for the LAWs + conventions):** `RIVALA_CLAUDE.md`
 (LAW-01→33, quality gates, reusable patterns, human-blockers — **stale from migration

@@ -101,6 +101,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # S102 flagship — cloth-warp fragment shader (match hero backdrop)
+  shaders:
+    - shaders/cloth_warp.frag
   assets:
     - assets/images/
     - assets/images/avatars/

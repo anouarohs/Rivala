@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/branding/club_brand_colors.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
@@ -18,6 +19,7 @@ import 'package:rivala/features/live/presentation/widgets/match_h2h_widget.dart'
 import 'package:rivala/features/live/presentation/widgets/match_timeline_widget.dart';
 import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/cloth_warp_bg.dart';
 import 'package:rivala/shared/primitives/live_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
@@ -93,13 +95,31 @@ class MatchDetailHeroScorePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    // S102 flagship — the cloth-warp shader breathes behind the hero,
+    // tinted by the two clubs (same registry as the Arena Wash). It
+    // degrades to a static two-color gradient on old devices — see
+    // ClothWarpBg's prudent-fallback contract.
+    return Stack(
       children: [
-        const SizedBox(height: 24),
-        _ScoreRow(match: match),
-        const SizedBox(height: 24),
-        _StatusBadge(match: match),
-        const SizedBox(height: 32),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: RepaintBoundary(
+              child: ClothWarpBg(
+                colorA: clubPrimary(match.homeTeamName),
+                colorB: clubPrimary(match.awayTeamName),
+              ),
+            ),
+          ),
+        ),
+        Column(
+          children: [
+            const SizedBox(height: 24),
+            _ScoreRow(match: match),
+            const SizedBox(height: 24),
+            _StatusBadge(match: match),
+            const SizedBox(height: 32),
+          ],
+        ),
       ],
     );
   }

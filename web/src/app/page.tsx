@@ -607,9 +607,10 @@ export default function HomePage() {
               "radial-gradient(ellipse at center, rgba(20,231,184,0.05) 0%, transparent 70%)",
           }}
         />
-        <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
+        <div className="rivala-floodlight-hero" aria-hidden />
+        <div className="relative z-10 mx-auto max-w-3xl px-6 text-center">
           <InViewWrapper>
-            <div className="flex flex-col items-center gap-8">
+            <div className="floodlight-card flex flex-col items-center gap-8 px-8 py-14 sm:px-16">
               <div className="rounded-full border border-primary/30 bg-primary/10 px-4 py-2">
                 <span className="font-body text-caption font-semibold text-primary">
                   CHAQUE MATCH COMPTE
@@ -643,8 +644,18 @@ export default function HomePage() {
               >
                 ENTRE DANS L&apos;ARÈNE →
               </motion.a>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <StoreButton
+                  store="apple"
+                  href="https://apps.apple.com/app/rivala"
+                />
+                <StoreButton
+                  store="google"
+                  href="https://play.google.com/store/apps/details?id=com.rivala.app"
+                />
+              </div>
               <p className="font-body text-micro text-muted-foreground/40">
-                Disponible sur iOS · Android · Gratuit
+                Gratuit · Coins virtuels uniquement · 18+
               </p>
             </div>
           </InViewWrapper>

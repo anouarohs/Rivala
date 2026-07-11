@@ -131,10 +131,10 @@ class _TradeHistoryItem extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _HistoryStat(label: 'SHARES', value: shares.toStringAsFixed(1)),
-                _HistoryStat(label: 'BUY', value: buyPrice.toStringAsFixed(1)),
+                _HistoryStat(label: 'trade.shares'.tr(), value: shares.toStringAsFixed(1)),
+                _HistoryStat(label: 'trade.buy'.tr(), value: buyPrice.toStringAsFixed(1)),
                 _HistoryStat(
-                    label: 'SELL', value: sellPrice.toStringAsFixed(1)),
+                    label: 'trade.sell'.tr(), value: sellPrice.toStringAsFixed(1)),
               ],
             ),
           ],

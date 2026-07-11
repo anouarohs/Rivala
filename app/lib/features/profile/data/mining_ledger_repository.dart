@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -80,21 +81,29 @@ class MiningBlock {
 
   /// Display-friendly label for the action. Maps the wire action_type to
   /// a human bucket the user understands; raw codes stay in actionType.
-  String get actionLabel => switch (actionType) {
-        'power_claim' => 'POWER',
-        'wheel_spin' || 'wheel_spin_paid' => 'WHEEL',
-        'scratch_reveal' => 'SCRATCH',
-        'shootout_goal' => 'SHOOTOUT',
-        'pick_win' => 'PICK',
-        'quiz_completed' => 'QUIZ',
-        'daily_login' => 'DAILY',
-        'welcome_bonus' => 'WELCOME',
-        'first_win_bonus' => 'FIRST WIN',
-        'referral_referrer' || 'referral_referred' => 'REFERRAL',
-        'ad_watched' => 'AD BOOST',
-        'bp_tier_claim' => 'BATTLE PASS',
-        _ => 'BLOCK',
-      };
+  String get actionLabel {
+    // v18.3.44 — routes through the EXISTING localized keys
+    // profile.match_log.actions.* (fr/en/ar) instead of a hardcoded EN
+    // map that bypassed i18n (caught by the hardened copy_audit).
+    final key = switch (actionType) {
+      'wheel_spin' || 'wheel_spin_paid' => 'wheel_spin',
+      'referral_referrer' || 'referral_referred' => 'referral',
+      'power_claim' ||
+      'scratch_reveal' ||
+      'shootout_goal' ||
+      'pick_win' ||
+      'quiz_completed' ||
+      'daily_login' ||
+      'welcome_bonus' ||
+      'first_win_bonus' ||
+      'ad_watched' ||
+      'network_boost' ||
+      'bp_tier_claim' =>
+        actionType,
+      _ => 'unknown',
+    };
+    return 'profile.match_log.actions.$key'.tr();
+  }
 }
 
 /// Streams the aggregate mining stats for the signed-in user via

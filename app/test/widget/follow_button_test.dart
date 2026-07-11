@@ -27,8 +27,9 @@ void main() {
         tester,
         child: Center(child: FollowButton(tipster: _profile(followed: false))),
       );
-      expect(find.text('FOLLOW'), findsOneWidget);
-      expect(find.text('FOLLOWING'), findsNothing);
+      // Bare harness has no EasyLocalization → .tr() renders raw keys.
+      expect(find.text('tipsters.follow_cta'), findsOneWidget);
+      expect(find.text('tipsters.following'), findsNothing);
     });
 
     testWidgets('shows FOLLOWING when isFollowedByMe is true', (tester) async {
@@ -36,8 +37,8 @@ void main() {
         tester,
         child: Center(child: FollowButton(tipster: _profile(followed: true))),
       );
-      expect(find.text('FOLLOWING'), findsOneWidget);
-      expect(find.text('FOLLOW'), findsNothing);
+      expect(find.text('tipsters.following'), findsOneWidget);
+      expect(find.text('tipsters.follow_cta'), findsNothing);
     });
 
     testWidgets('isFullWidth respects parent width constraint', (tester) async {

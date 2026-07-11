@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
@@ -179,8 +180,8 @@ class _ReportCard extends ConsumerWidget {
                     foregroundColor: Colors.white,
                     visualDensity: VisualDensity.compact,
                   ),
-                  child: const Text(
-                    'DELETE',
+                  child: Text(
+                    'common.delete'.tr().toUpperCase(),
                     style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
                   ),
                 ),

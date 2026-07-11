@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,16 +120,17 @@ class TipsterRoiPanel extends ConsumerWidget {
               ),
 
               const SizedBox(height: 10),
-              const Row(
+              // Non-const: the followers label resolves via .tr().
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _LegendDot(color: AppColors.primary, label: 'Win rate'),
-                  SizedBox(width: 14),
-                  _LegendDot(color: AppColors.warning, label: 'ROI'),
-                  SizedBox(width: 14),
+                  const _LegendDot(color: AppColors.primary, label: 'Win rate'),
+                  const SizedBox(width: 14),
+                  const _LegendDot(color: AppColors.warning, label: 'ROI'),
+                  const SizedBox(width: 14),
                   _LegendDot(
                     color: AppColors.mutedForeground,
-                    label: 'Followers',
+                    label: 'tipsters.followers_label'.tr(),
                   ),
                 ],
               ),

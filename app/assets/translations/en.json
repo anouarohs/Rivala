@@ -94,7 +94,8 @@
     "close": "Close",
     "share_bonus": "Share (+{bonus} coins)",
     "coins_unit": "coins",
-    "offline_banner": "Offline mode - limited connectivity"
+    "offline_banner": "Offline mode - limited connectivity",
+    "see_all": "See all"
   },
   "settings": {
     "title": "Settings",
@@ -590,7 +591,9 @@
       }
     },
     "not_found_title": "Tipster not found",
-    "not_found_subtitle": "This profile may have been deactivated."
+    "not_found_subtitle": "This profile may have been deactivated.",
+    "follow_cta": "FOLLOW",
+    "followers_label": "FOLLOWERS"
   },
   "stand": {
     "surge": {
@@ -911,7 +914,10 @@
       "dangerous_attacks": "Dangerous Attacks",
       "xg_home": "EXPECTED · HOME",
       "xg_away": "EXPECTED · AWAY"
-    }
+    },
+    "side_home": "HOME",
+    "side_away": "AWAY",
+    "side_draw": "DRAW"
   },
   "chat": {
     "default_username": "User",
@@ -1349,5 +1355,10 @@
   "stub": {
     "minted_label": "Block mined",
     "chain_note": "Sealed.\nForever."
+  },
+  "trade": {
+    "shares": "SHARES",
+    "buy": "BUY",
+    "sell": "SELL"
   }
 }

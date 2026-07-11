@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -92,7 +93,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
                   );
                 },
                 child: Text(
-                  isFollowed ? 'FOLLOWING' : 'FOLLOW',
+                  isFollowed ? 'tipsters.following'.tr() : 'tipsters.follow_cta'.tr(),
                   // Key on the label so AnimatedSwitcher actually swaps.
                   key: ValueKey<bool>(isFollowed),
                   style: BrandTypography.display(

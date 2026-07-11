@@ -94,7 +94,8 @@
     "close": "Fermer",
     "share_bonus": "Partager (+{bonus} coins)",
     "coins_unit": "coins",
-    "offline_banner": "Mode hors-ligne — connexion limitée"
+    "offline_banner": "Mode hors-ligne — connexion limitée",
+    "see_all": "Voir tout"
   },
   "settings": {
     "title": "Parametres",
@@ -484,7 +485,7 @@
         "description": "Notif prioritaire instantanée + badge Top supporter + part des coins gagnés sur ses séries."
       }
     },
-    "following": "ABONNE",
+    "following": "ABONNÉ",
     "verified": "VERIFIE",
     "sponsored": "SPONSORISE",
     "partner": "PARTENAIRE",
@@ -594,7 +595,9 @@
       }
     },
     "not_found_title": "Tipster introuvable",
-    "not_found_subtitle": "Ce profil a peut-etre ete desactive."
+    "not_found_subtitle": "Ce profil a peut-etre ete desactive.",
+    "follow_cta": "SUIVRE",
+    "followers_label": "ABONNÉS"
   },
   "stand": {
     "surge": {
@@ -915,7 +918,10 @@
       "dangerous_attacks": "Attaques dangereuses",
       "xg_home": "ATTENDUS · DOMICILE",
       "xg_away": "ATTENDUS · EXTÉRIEUR"
-    }
+    },
+    "side_home": "DOM",
+    "side_away": "EXT",
+    "side_draw": "NUL"
   },
   "chat": {
     "default_username": "Utilisateur",
@@ -1349,5 +1355,10 @@
   "stub": {
     "minted_label": "Bloc miné",
     "chain_note": "Scellé.\nPour toujours."
+  },
+  "trade": {
+    "shares": "PARTS",
+    "buy": "ACHAT",
+    "sell": "VENTE"
   }
 }

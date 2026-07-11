@@ -196,7 +196,7 @@ class TipsterDashboardScreen extends ConsumerWidget {
               children: [
                 _StatBlock(
                   value: '${data.totalFollowers}',
-                  label: 'FOLLOWERS',
+                  label: 'tipsters.followers_label'.tr(),
                 ),
                 _StatBlock(
                   value: '${data.notifyFollowers}',

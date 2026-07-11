@@ -492,7 +492,7 @@ class MatchDetailErrorView extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.background),
-                child: const Text('Retry')),
+                child: Text('common.retry'.tr())),
             const Spacer(),
           ],
         ),

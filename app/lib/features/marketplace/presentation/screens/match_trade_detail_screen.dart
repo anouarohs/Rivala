@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -96,17 +97,17 @@ class _MatchTradeDetailScreenState
             Row(
               children: [
                 _OutcomeTab(
-                    label: 'HOME',
+                    label: 'match.side_home'.tr(),
                     outcome: 'home',
                     active: _targetOutcome == 'home',
                     onTap: () => setState(() => _targetOutcome = 'home')),
                 _OutcomeTab(
-                    label: 'DRAW',
+                    label: 'match.side_draw'.tr(),
                     outcome: 'draw',
                     active: _targetOutcome == 'draw',
                     onTap: () => setState(() => _targetOutcome = 'draw')),
                 _OutcomeTab(
-                    label: 'AWAY',
+                    label: 'match.side_away'.tr(),
                     outcome: 'away',
                     active: _targetOutcome == 'away',
                     onTap: () => setState(() => _targetOutcome = 'away')),

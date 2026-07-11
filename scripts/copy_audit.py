@@ -122,6 +122,78 @@ ASO_TABLE_ROW_RE = re.compile(
     r"^\|\s*([A-Za-z][A-Za-z ()/]+?)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*`([^`]+)`\s*\|\s*$"
 )
 
+# ── v18.3.44 — hardcoded EN UI labels in Dart (the nav-bar bug class) ──
+# The bottom nav shipped 'Home'/'Explore'/'Chat'/'Profile' hardcoded EN
+# on a fr/ar app and this script never saw it (it only scanned JSONs).
+# This audit greps app/lib for string literals in UI-LABEL positions
+# (Text('…'), label:, title:, hintText:, tooltip:) whose value exactly
+# matches a curated dictionary of common English UI words. Exact-match
+# against the dictionary keeps false positives ~zero; brand tokens that
+# are deliberately locale-neutral are excluded.
+DART_LIB_DIR = REPO_ROOT / "app" / "lib"
+
+DART_LABEL_POSITION_RE = re.compile(
+    r"(?:\bText\(\s*|\blabel:\s*|\btitle:\s*|\bhintText:\s*|\btooltip:\s*)'([^']{2,40})'"
+)
+
+# Exact-match dictionary (case-insensitive). Add words as bugs are found.
+EN_UI_WORDS = {
+    "home", "explore", "chat", "profile", "settings", "search", "login",
+    "log in", "sign in", "sign up", "logout", "log out", "cancel", "next",
+    "back", "done", "continue", "submit", "save", "delete", "edit",
+    "share", "loading", "welcome", "retry", "error", "success", "confirm",
+    "follow", "following", "followers", "unfollow", "play", "play now",
+    "see all", "leaderboard", "wallet", "store", "notifications",
+    "missions", "history", "close", "skip", "send", "claim", "buy",
+}
+
+# Deliberate locale-neutral brand tokens — never flagged.
+BRAND_NEUTRAL = {"rivala", "r-coins", "r-coin", "vs", "live", "power", "x"}
+
+
+def audit_dart_labels() -> List[str]:
+    """Flag hardcoded English UI labels in Dart widget label positions."""
+    issues: List[str] = []
+    if not DART_LIB_DIR.exists():
+        return issues
+    for path in sorted(DART_LIB_DIR.rglob("*.dart")):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for line_no, line in enumerate(text.splitlines(), 1):
+            stripped = line.strip()
+            if stripped.startswith("//"):
+                continue
+            if ".tr(" in line:  # already localized on this line
+                continue
+            for m in DART_LABEL_POSITION_RE.finditer(line):
+                value = m.group(1).strip().rstrip(" ✓✗…").strip()
+                lower = value.lower()
+                if lower in BRAND_NEUTRAL:
+                    continue
+                if lower in EN_UI_WORDS:
+                    rel = path.relative_to(REPO_ROOT)
+                    issues.append(
+                        f"{rel}:{line_no}  hardcoded EN label '{value}' "
+                        f"(wire an i18n key + .tr())"
+                    )
+            # Second net: ALL-CAPS dictionary words as standalone quoted
+            # literals ANYWHERE (catches ternaries feeding a Text(), e.g.
+            # isFollowed ? 'FOLLOWING' : 'FOLLOW'). ALL-CAPS exact matches
+            # are never map keys/asset paths, so noise stays ~zero.
+            for m in re.finditer(r"'([A-Z][A-Z ✓✗]{1,20})'", line):
+                value = m.group(1).strip().rstrip(" ✓✗…").strip()
+                lower = value.lower()
+                if lower in BRAND_NEUTRAL or lower not in EN_UI_WORDS:
+                    continue
+                rel = path.relative_to(REPO_ROOT)
+                issues.append(
+                    f"{rel}:{line_no}  hardcoded EN label '{value}' "
+                    f"(wire an i18n key + .tr())"
+                )
+    return sorted(set(issues))
+
 # ──────────────────────────────────────────────────────────────────────
 # Helpers
 # ──────────────────────────────────────────────────────────────────────
@@ -271,6 +343,7 @@ def main() -> int:
     parity = audit_parity(locales)
     mojibake = audit_mojibake(locales)
     banned = audit_banned(locales)
+    dart_labels = audit_dart_labels()
     asometa = audit_aso_metadata() if args.asometa else []
 
     leaf_summary = ", ".join(
@@ -281,6 +354,7 @@ def main() -> int:
     report(parity, "PARITY DRIFT")
     report(mojibake, "MOJIBAKE")
     report(banned, "BANNED SUBSTRING")
+    report(dart_labels, "HARDCODED EN UI LABELS (Dart)")
     if args.asometa:
         report(asometa, "ASO METADATA")
 
@@ -291,6 +365,8 @@ def main() -> int:
         fail_codes.append(2)
     if banned:
         fail_codes.append(3)
+    if dart_labels:
+        fail_codes.append(6)
     if asometa and any("OVER LIMIT" in m for m in asometa):
         fail_codes.append(4)
     if asometa and args.strict and asometa:

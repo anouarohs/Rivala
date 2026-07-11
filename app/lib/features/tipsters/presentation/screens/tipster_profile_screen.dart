@@ -277,7 +277,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                 endIndent: 10),
             Expanded(
                 child: _StatisticTile(
-                    label: 'FOLLOWERS',
+                    label: 'tipsters.followers_label'.tr(),
                     value: '${tipster.followersCount}',
                     color: Colors.blueAccent)),
           ],
@@ -407,7 +407,9 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2))
                   : Text(
-                      (tipster.isFollowedByMe ? 'FOLLOWING ✓' : 'FOLLOW')
+                      (tipster.isFollowedByMe
+                              ? 'tipsters.following'.tr()
+                              : 'tipsters.follow_cta'.tr())
                           .toUpperCase(),
                       style: const TextStyle(
                           fontWeight: FontWeight.w900,

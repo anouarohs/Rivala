@@ -86,7 +86,7 @@ class ArenaStatsViz extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         _PossessionSide(
-            label: 'HOME',
+            label: 'match.side_home'.tr(),
             value: stats.homePossession,
             color: AppColors.primary),
         RepaintBoundary(
@@ -117,7 +117,7 @@ class ArenaStatsViz extends StatelessWidget {
           ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
         ),
         _PossessionSide(
-            label: 'AWAY',
+            label: 'match.side_away'.tr(),
             value: stats.awayPossession,
             color: AppColors.mutedForeground),
       ],

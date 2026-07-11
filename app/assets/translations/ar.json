@@ -94,7 +94,8 @@
     "close": "إغلاق",
     "share_bonus": "مشاركة (+{bonus} كوينز)",
     "coins_unit": "كوينز",
-    "offline_banner": "وضع عدم الاتصال — اتصال محدود"
+    "offline_banner": "وضع عدم الاتصال — اتصال محدود",
+    "see_all": "عرض الكل"
   },
   "settings": {
     "title": "الإعدادات",
@@ -669,7 +670,7 @@
         "description": "تنبيه فوري بأولوية + شارة الداعم المميّز + حصة من الكوينز المكتسبة في سلاسل النصر."
       }
     },
-    "following": "FOLLOWING",
+    "following": "متابَع",
     "verified": "VERIFIED",
     "sponsored": "SPONSORED",
     "partner": "PARTNER",
@@ -779,7 +780,9 @@
       }
     },
     "not_found_title": "تيبستر غير موجود",
-    "not_found_subtitle": "ربما تم تعطيل هذا الملف."
+    "not_found_subtitle": "ربما تم تعطيل هذا الملف.",
+    "follow_cta": "متابعة",
+    "followers_label": "المتابعون"
   },
   "stand": {
     "surge": {
@@ -899,7 +902,10 @@
       "dangerous_attacks": "هجمات خطرة",
       "xg_home": "أهداف متوقعة · أصحاب الأرض",
       "xg_away": "أهداف متوقعة · الضيوف"
-    }
+    },
+    "side_home": "الأرض",
+    "side_away": "الضيوف",
+    "side_draw": "تعادل"
   },
   "chat": {
     "default_username": "مستخدم",
@@ -1349,5 +1355,10 @@
   "stub": {
     "minted_label": "تم تعدين الكتلة",
     "chain_note": "مختوم.\nللأبد."
+  },
+  "trade": {
+    "shares": "الحصص",
+    "buy": "شراء",
+    "sell": "بيع"
   }
 }

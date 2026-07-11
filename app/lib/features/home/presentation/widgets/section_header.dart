@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -56,7 +57,7 @@ class SectionHeader extends StatelessWidget {
             GestureDetector(
               onTap: effectiveAction,
               child: Text(
-                actionLabel ?? 'See all',
+                actionLabel ?? 'common.see_all'.tr(),
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 12,

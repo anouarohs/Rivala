@@ -204,3 +204,18 @@ DateTime _parseSupabaseDate(Object? rawValue) {
   }
   return DateTime.fromMillisecondsSinceEpoch(0);
 }
+
+/// v18.3.47 — the signed-in user's profiles.role ('user', 'verified_tipster',
+/// 'sponsor', 'founder'...). Used to gate the lounge composer (S104 C07-C08:
+/// the composer was hidden for EVERYONE, verified included — write-dead).
+final myRoleProvider = FutureProvider.autoDispose<String?>((ref) async {
+  final uid = ref.watch(currentUserIdProvider);
+  if (uid == null) return null;
+  final row = await ref
+      .watch(supabaseClientProvider)
+      .from('profiles')
+      .select('role')
+      .eq('id', uid)
+      .maybeSingle();
+  return row?['role'] as String?;
+});

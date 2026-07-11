@@ -1029,7 +1029,8 @@
       "banner_subtitle": "Reagis {emoji} avant {max} rivaux pour prendre {coins} coins.",
       "toast_claimed": "Coin drop ! +{coins} coins",
       "toast_full": "Coin drop complet."
-    }
+    },
+    "lounge_restricted": "Écriture réservée aux tipsters vérifiés, sponsors et fondateurs."
   },
   "store": {
     "title": "BOUTIQUE RIVALA",

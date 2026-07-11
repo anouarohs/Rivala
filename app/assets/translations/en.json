@@ -1025,7 +1025,8 @@
       "banner_subtitle": "React {emoji} before {max} rivals to grab {coins} coins.",
       "toast_claimed": "Coin drop! +{coins} coins",
       "toast_full": "Coin drop is full."
-    }
+    },
+    "lounge_restricted": "Writing is reserved for verified tipsters, sponsors and founders."
   },
   "store": {
     "title": "ARENA STORE",

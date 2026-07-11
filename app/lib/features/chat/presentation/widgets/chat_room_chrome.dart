@@ -106,14 +106,14 @@ class ChatLoungeRestrictedBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       color: AppColors.warning.withValues(alpha: 0.08),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.lock_outline, color: AppColors.warning, size: 16),
-          SizedBox(width: 8),
+          const Icon(Icons.lock_outline, color: AppColors.warning, size: 16),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Écriture réservée aux tipsters vérifiés, sponsors et fondateurs.',
-              style: TextStyle(color: AppColors.warning, fontSize: 12),
+              'chat.lounge_restricted'.tr(),
+              style: const TextStyle(color: AppColors.warning, fontSize: 12),
             ),
           ),
         ],

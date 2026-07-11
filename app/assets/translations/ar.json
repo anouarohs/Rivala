@@ -1013,7 +1013,8 @@
       "banner_subtitle": "تفاعل {emoji} قبل {max} منافس وخذ {coins} كوينز.",
       "toast_claimed": "كوين دروب! +{coins} كوينز",
       "toast_full": "الكوين دروب امتلأ."
-    }
+    },
+    "lounge_restricted": "الكتابة مخصصة للمحللين الموثقين والرعاة والمؤسسين."
   },
   "store": {
     "title": "متجر ريفالا",

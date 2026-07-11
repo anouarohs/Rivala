@@ -39,6 +39,12 @@ class ChatRoomScreen extends ConsumerStatefulWidget {
 }
 
 class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
+  /// Lounge write roles (mirrors RLS policy 0153).
+  bool get _canWriteLounge {
+    final role = ref.watch(myRoleProvider).valueOrNull;
+    return role == 'verified_tipster' || role == 'sponsor' || role == 'founder';
+  }
+
   final _scrollController = ScrollController();
   final _inputController = TextEditingController();
   final _inputFocus = FocusNode();
@@ -220,8 +226,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
               roomId: room.id,
             ),
 
-          // Lounge write restriction banner
-          if (room.isLounge) const ChatLoungeRestrictedBanner(),
+          // Lounge: banner ONLY for roles that can't write (S104 C07 —
+          // it used to show for everyone, verified included).
+          if (room.isLounge && !_canWriteLounge)
+            const ChatLoungeRestrictedBanner(),
 
           // Reply preview
           if (_replyTo != null)
@@ -230,8 +238,9 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
               onClose: () => setState(() => _replyTo = null),
             ),
 
-          // Input bar (hidden for archived rooms)
-          if (!room.isArchived && !room.isLounge)
+          // Input bar (hidden for archived rooms; lounge = verified
+          // roles only — un-bricked in S104, the RLS 0153 backs it up)
+          if (!room.isArchived && (!room.isLounge || _canWriteLounge))
             ChatComposer(
               controller: _inputController,
               focusNode: _inputFocus,

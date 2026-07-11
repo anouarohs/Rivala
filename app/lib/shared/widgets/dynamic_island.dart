@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// S75.v11 — Dynamic Island (iOS 26 morphing notch).
@@ -64,10 +65,11 @@ class DynamicIsland extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isExpanded = state != DynamicIslandState.idle;
+    final tokens = RivalaTokens.of(context);
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutBack,
+      duration: tokens.sheet,
+      curve: tokens.bounce,
       // v18.0.4 — widened from 200 -> 240 to fit "PSG 2-1 RMA 67'" on
       // small phones without ellipsis kicking in. Still narrow enough
       // to leave breathing room around the iOS notch.

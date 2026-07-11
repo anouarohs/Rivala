@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// In-app notification banner system (S75.1).
@@ -103,6 +104,7 @@ class _BannerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
+    final tokens = RivalaTokens.of(context);
 
     return Positioned(
       top: 0,
@@ -193,8 +195,8 @@ class _BannerWidget extends StatelessWidget {
             ),
           )
               .animate()
-              .slideY(begin: -1.2, duration: 350.ms, curve: Curves.easeOutCubic)
-              .fadeIn(duration: 250.ms),
+              .slideY(begin: -1.2, duration: tokens.sheet, curve: tokens.curveSheet)
+              .fadeIn(duration: tokens.enter),
         ),
       ),
     );

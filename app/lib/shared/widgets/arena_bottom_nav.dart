@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:rivala/core/services/audio_haptic_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
@@ -169,7 +170,7 @@ class ArenaBottomNav extends ConsumerWidget {
               const SizedBox(height: 4),
               // Active indicator line
               AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
+                duration: RivalaTokens.of(context).enter,
                 width: isSelected ? 16 : 0,
                 height: 2,
                 decoration: BoxDecoration(

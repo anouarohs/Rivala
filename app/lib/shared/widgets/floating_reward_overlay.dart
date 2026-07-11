@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
 
@@ -120,7 +121,7 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget>
             ),
           )
               .animate()
-              .fadeIn(duration: 200.ms)
+              .fadeIn(duration: RivalaTokens.of(context).enter)
               .scale(
                 duration: 300.ms,
                 curve: Curves.elasticOut,

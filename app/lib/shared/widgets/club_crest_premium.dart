@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 
 /// v18.2.11 P1.7 — Premium crest wrapper (StatMuse-grade).
 ///
@@ -221,7 +222,7 @@ class _PressScaleState extends State<_PressScale> {
         onTap: widget.onTap,
         child: AnimatedScale(
           scale: _pressed ? 0.95 : 1.0,
-          duration: const Duration(milliseconds: 120),
+          duration: RivalaTokens.of(context).feedback,
           curve: Curves.easeOutCubic,
           child: widget.child,
         ),

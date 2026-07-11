@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 
@@ -46,7 +47,10 @@ class ArenaShareSheet extends StatelessWidget {
                 const Icon(Icons.shield_outlined,
                         color: AppColors.primary, size: 48)
                     .animate()
-                    .scale(duration: 600.ms, curve: Curves.easeOutBack),
+                    .scale(
+                      duration: RivalaTokens.of(context).celebrate,
+                      curve: RivalaTokens.of(context).bounce,
+                    ),
                 const SizedBox(height: 16),
                 Text(
                   title.toUpperCase(),

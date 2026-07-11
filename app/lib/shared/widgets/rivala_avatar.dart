@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// The primary avatar widget for Rivala, implementing the "Premium Identity" system.
@@ -148,7 +149,7 @@ class RivalaAvatar extends StatelessWidget {
           fit: BoxFit.cover,
           memCacheWidth: cachePx,
           memCacheHeight: cachePx,
-          fadeInDuration: const Duration(milliseconds: 220),
+          fadeInDuration: RivalaTokens.of(context).enter,
           errorWidget: (context, _, __) => _buildPlaceholder(),
           placeholder: (context, _) => Container(
             color: AppColors.surface3,

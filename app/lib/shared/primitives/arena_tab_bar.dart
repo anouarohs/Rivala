@@ -22,6 +22,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/goal_post_icon.dart';
 import 'package:rivala/shared/widgets/pulse_ripple.dart';
@@ -240,7 +241,7 @@ class _TabSlot extends StatelessWidget {
                     AnimatedAlign(
                       duration: disableEffects
                           ? Duration.zero
-                          : const Duration(milliseconds: 200),
+                          : RivalaTokens.of(context).enter,
                       alignment: Alignment.topCenter,
                       child: Container(
                         margin: const EdgeInsets.only(top: 0),

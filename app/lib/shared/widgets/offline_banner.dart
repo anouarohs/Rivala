@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/services/connectivity_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// D5.030 - Persistent offline banner.
@@ -30,9 +31,10 @@ class OfflineBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final online = ref.watch(isOnlineProvider);
+    final tokens = RivalaTokens.of(context);
     return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
+      duration: tokens.enter,
+      curve: tokens.curveEnter,
       child: online
           ? const SizedBox(width: double.infinity, height: 0)
           : Material(

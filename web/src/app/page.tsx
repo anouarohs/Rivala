@@ -5,7 +5,13 @@ import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Flag } from "@/components/Flag";
-import { GlyphBolt, GlyphCoin, GlyphLive, GlyphTrophy } from "@/components/Glyph";
+import {
+  GlyphBolt,
+  GlyphCheck,
+  GlyphCoin,
+  GlyphLive,
+  GlyphTrophy,
+} from "@/components/Glyph";
 import { PhoneMockup } from "@/components/PhoneMockup";
 
 const fadeUp = {
@@ -529,7 +535,9 @@ export default function HomePage() {
                   "Curation opérateur pour garder une vitrine premium",
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-3">
-                    <span className="text-lg text-primary">✓</span>
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                      <GlyphCheck width={12} height={12} />
+                    </span>
                     <span className="font-body text-caption text-muted-foreground">
                       {item}
                     </span>
@@ -548,10 +556,7 @@ export default function HomePage() {
           </InViewWrapper>
 
           <InViewWrapper delay={0.15} variant="scale">
-            <div
-              className="relative overflow-hidden rounded-2xl border bg-background p-8"
-              style={{ borderColor: "rgba(212,175,55,0.3)" }}
-            >
+            <div className="floodlight-card relative overflow-hidden p-8">
               <div
                 className="absolute right-4 top-4 rounded-full px-3 py-1 font-mono text-xs font-bold"
                 style={{
@@ -565,8 +570,11 @@ export default function HomePage() {
               <p className="mb-1 font-display text-h3 font-bold text-foreground">
                 STAND TIPSTER
               </p>
-              <p className="mb-6 font-mono text-4xl font-bold text-primary">
-                Dès <span className="text-3xl">49&nbsp;$</span>
+              <p className="mb-6 font-body text-body text-muted-foreground">
+                Dès{" "}
+                <span className="score-numerals text-4xl font-bold text-primary">
+                  49&nbsp;$
+                </span>
                 <span className="font-body text-caption font-normal text-muted-foreground">
                   /mois
                 </span>

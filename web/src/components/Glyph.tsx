@@ -26,6 +26,14 @@ export function GlyphLive(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function GlyphCheck(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props} role="img" aria-label="Inclus">
+      <path d="M4 12.5l5 5L20 6.5" />
+    </svg>
+  );
+}
+
 export function GlyphBolt(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} {...props} role="img" aria-label="Predictions">

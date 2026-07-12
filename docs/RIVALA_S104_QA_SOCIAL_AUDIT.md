@@ -17,7 +17,7 @@
 | # | Trouvaille (sév) | Options |
 |---|---|---|
 | 3 | ✅ **RÉSOLU** (0155, f9bbfc6) : moteur trust_score = ROI odds-weighted + shrinkage bayésien + confidence(volume×ancienneté) − signalements multiplicatifs. Cron 03:13 avant promote 0142. 9 poids tunables via feature_flags. **Reste founder** : calibrer les défauts (seed recherche) sur données réelles — `UPDATE feature_flags`, zéro migration. Doc RIVALA_S104_TRUST_SCORE.md |
-| 4 | **Anti-farm referral 2/3 inerte** : `device_installations` et `signup_ip_hash` jamais écrits → same-device A→B→A payé ; seule la vélocité 5/24h throttle (C33-C35, P1) | écrire le device-id au login (client) + IP hash au signup (EF). + exclure `referral_signup_bonus` de l'auto-mine (0123) |
+| 4 | **Anti-farm referral** : 🔶 **IP réactivée** (544c460 : signup_ip_hash peuplé server-side dans l'EF apply-referral → check ip_cluster de 0132 vivant, burner-farm même-IP throttlé). Reste `device_installations` (same_device hard check) = fingerprint CLIENT Flutter → founder-gated (touche onboarding). + exclure `referral_signup_bonus` de l'auto-mine (0123) — P2 |
 | 5 | **Leaderboard = SUM sans normalisation** : le grinder gros-volume-favoris dépasse le skill malgré ×0.7 (C22, P2) | cap de picks comptés/période ou blend bayésien — formule = décision produit |
 
 ## ✏️ PETITS RESTES (P2, mécaniques)

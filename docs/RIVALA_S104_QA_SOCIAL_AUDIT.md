@@ -22,10 +22,12 @@
 
 ## ✏️ PETITS RESTES (P2, mécaniques)
 
-- `assign-leaderboard-stands` lit la table inexistante `tipster_of_the_week`
-  (:261) + scopes country/league jamais écrits → slots morts (C26).
-- Lounge « write-dead » : composer caché pour TOUS y compris vérifiés
-  (`chat_room_screen.dart:234`) + bannière FR hardcodée (`chat_room_chrome.dart:115`).
+- ✅ **CORRIGÉ** (e8fea03) : `assign-leaderboard-stands` lisait la table
+  inexistante `tipster_of_the_week` → lit `totw_weeks.winner_user_id`. Les
+  scopes country/league restent non écrits mais dégradent proprement
+  (stands vacants, pas de crash) — scopes = feature future.
+- ✅ **CORRIGÉ** (a2007b4) : Lounge « write-dead » — composer visible pour
+  verified/sponsor/founder (myRoleProvider) + bannière localisée ×3.
 - Bypass payé sans plafond/minute pendant la fenêtre (trigger 0098:53) —
   le ceiling 16/10s de 0153 le couvre désormais côté RLS.
 - SSV rewarded-ad du bypass = stub longueur≥8 (ADX-035 différé).

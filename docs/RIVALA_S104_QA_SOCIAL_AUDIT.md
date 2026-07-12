@@ -16,7 +16,7 @@
 
 | # | Trouvaille (sév) | Options |
 |---|---|---|
-| 3 | **Promotion vérifié inatteignable** : gate `trust_score>=60` (0142:70) mais la colonne est figée à DEFAULT 50 — rien ne l'écrit jamais → 0 promotion, l'économie verified (badge/lounge/amplify) reste morte (C16, P1) | (a) baisser le gate à 50 ; (b) shipper `recompute_trust_score()` (WR+volume+ancienneté+ratio de signalements) sur le cron 0142. Choix = qui devient vérifié |
+| 3 | ✅ **RÉSOLU** (0155, f9bbfc6) : moteur trust_score = ROI odds-weighted + shrinkage bayésien + confidence(volume×ancienneté) − signalements multiplicatifs. Cron 03:13 avant promote 0142. 9 poids tunables via feature_flags. **Reste founder** : calibrer les défauts (seed recherche) sur données réelles — `UPDATE feature_flags`, zéro migration. Doc RIVALA_S104_TRUST_SCORE.md |
 | 4 | **Anti-farm referral 2/3 inerte** : `device_installations` et `signup_ip_hash` jamais écrits → same-device A→B→A payé ; seule la vélocité 5/24h throttle (C33-C35, P1) | écrire le device-id au login (client) + IP hash au signup (EF). + exclure `referral_signup_bonus` de l'auto-mine (0123) |
 | 5 | **Leaderboard = SUM sans normalisation** : le grinder gros-volume-favoris dépasse le skill malgré ×0.7 (C22, P2) | cap de picks comptés/période ou blend bayésien — formule = décision produit |
 

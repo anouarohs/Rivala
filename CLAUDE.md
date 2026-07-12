@@ -27,6 +27,17 @@ hash-chained in `mining_blocks` for a future tokenization/airdrop.
 - Supabase: 137+ migrations (`supabase/migrations/NNNN_*.sql`), 27 Edge Functions
   (`supabase/functions/*/index.ts`, Deno/TypeScript), RLS everywhere, Realtime.
 
+## VOIR L'APP MOBILE (le founder n'a pas de device)
+L'app Flutter **se compile en web et boote** (prouvé S104). C'est la fenêtre
+sur le mobile réel : `powershell -File scripts/serve_mobile_web.ps1` → build
+profile + serveur sur `http://127.0.0.1:8899`. Profile saute l'assert release
+(dart-defines Supabase absents) et pointe sur le fallback local : les écrans
+de DONNÉES sont vides mais toute la langue visuelle se rend (splash,
+onboarding, home, nav, signatures Floodlight/cloth/division/LED/odometer).
+⚠️ Le screenshot du preview throttlé **time out sur le canvas Flutter** (comme
+framer-motion) — vérifier par `javascript_tool` (flutter-view/flt-glass-pane
+présents = rendu OK), jamais par capture. Dans un vrai Chrome/Edge c'est net.
+
 ## NON-NEGOTIABLE GATES (before any commit)
 1. **`cd app && flutter analyze --no-fatal-infos`** must be **0 errors / 0 warnings**
    (infos are baseline noise, ~1000+).

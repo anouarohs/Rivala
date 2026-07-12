@@ -28,6 +28,29 @@ interface ApplyBody {
 
 const log = makeLogger("apply-referral");
 
+/// v18.3.48 — S104 B17 : populate the referee's signup_ip_hash so the
+/// 0132 ip_cluster anti-farm check (dead until now — the column was never
+/// written) catches burner farms signing up from one café IP. The apply
+/// happens shortly after signup, so the request IP ≈ the signup IP.
+/// One-way SHA-256, salted for privacy (IPv4 space is brute-forceable
+/// unsalted). Comparison is equality-only, so any stable hash works.
+/// Set a real secret in Supabase (IP_HASH_SALT) to rotate; the fallback
+/// pepper is not a secret, just raises the casual-reversal bar.
+async function ipHash(req: Request): Promise<string | null> {
+  const fwd = req.headers.get("x-forwarded-for");
+  const ip = (fwd ? fwd.split(",")[0] : "").trim();
+  if (!ip) return null;
+  const salt = Deno.env.get("IP_HASH_SALT") ?? "rivala-ref-v1";
+  const bytes = new TextEncoder().encode(`${salt}:${ip}`);
+  const buf = await crypto.subtle.digest("SHA-256", bytes);
+  const view = new Uint8Array(buf);
+  let hex = "";
+  for (let i = 0; i < view.length; i++) {
+    hex += view[i].toString(16).padStart(2, "0");
+  }
+  return hex;
+}
+
 Deno.serve(async (req: Request) => {
   const cors = handleCors(req);
   if (cors) return cors;
@@ -111,6 +134,23 @@ Deno.serve(async (req: Request) => {
     return errorResponse("INSERT_FAILED", HttpStatus.InternalServerError, {
       reason: insertErr.message,
     });
+  }
+
+  // 4. Best-effort: stamp the referee's signup_ip_hash (only if unset) so
+  // the 0132 ip_cluster anti-farm check has data. NEVER blocks the
+  // referral — a missing/failed hash just leaves the velocity gate as the
+  // sole guard (the pre-B17 behaviour).
+  try {
+    const hash = await ipHash(req);
+    if (hash) {
+      await admin
+        .from("profiles")
+        .update({ signup_ip_hash: hash })
+        .eq("id", userId)
+        .is("signup_ip_hash", null);
+    }
+  } catch (e) {
+    log.warn("ip_hash_skip", { err: e instanceof Error ? e.message : "?" });
   }
 
   log.info("applied", {

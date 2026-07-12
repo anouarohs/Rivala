@@ -257,19 +257,29 @@ async function pushTipsterOtw(
   out: WinnerSpec[],
 ): Promise<void> {
   if (!slotMap.has("leaderboard_tipster_otw")) return;
+  // v18.3.47 — was reading the non-existent table `tipster_of_the_week`
+  // (S104 C26). The real winner lives on `totw_weeks.winner_user_id`
+  // once the week is announced (0064:381).
   const { data, error } = await admin
-    .from("tipster_of_the_week")
-    .select("tipster_id, week_iso, score")
+    .from("totw_weeks")
+    .select("winner_user_id, year_iso, week_iso, winner_total_weight")
+    .eq("status", "announced")
+    .not("winner_user_id", "is", null)
+    .order("year_iso", { ascending: false })
     .order("week_iso", { ascending: false })
     .limit(1);
   if (error || !data || data.length === 0) return;
   const row = data[0];
   out.push({
     slotCode: "leaderboard_tipster_otw",
-    userId: row.tipster_id as string,
+    userId: row.winner_user_id as string,
     rank: 1,
     criterion: "tipster_otw",
-    metadata: { week_iso: row.week_iso, score: row.score },
+    metadata: {
+      year_iso: row.year_iso,
+      week_iso: row.week_iso,
+      total_weight: row.winner_total_weight,
+    },
   });
 }
 

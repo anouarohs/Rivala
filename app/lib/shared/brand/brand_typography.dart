@@ -174,6 +174,9 @@ class BrandTypography {
         FontVariation('wght', 880),
         FontVariation('wdth', 118),
       ],
+      // Tabular so a swagger label carrying a number (division tier,
+      // tournament count) never jitters — S105 premium craft §9.
+      fontFeatures: const [FontFeature.tabularFigures()],
       fontSize: fontSize,
       height: 1.05,
       letterSpacing: letterSpacing,

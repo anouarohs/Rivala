@@ -38,6 +38,11 @@ class HeroMatchCardV18 extends StatelessWidget {
     required this.onPredict,
   });
 
+  /// Injectable clock for the countdown — golden tests pin it so the
+  /// remaining-time digits are deterministic (S109).
+  @visibleForTesting
+  static DateTime Function() clockNow = DateTime.now;
+
   final RivalaMatch match;
   final VoidCallback onTap;
   final VoidCallback onPredict;
@@ -57,11 +62,12 @@ class HeroMatchCardV18 extends StatelessWidget {
     if (brand != null) return brand.primary;
     if (name.isEmpty) return AppColors.primary;
     final hash = name.codeUnits.fold<int>(0, (s, c) => s + c);
+    // S109 — ultra purple removed from the fallback palette (S92: no
+    // purple outside Ultra division + wheel; a violet crest is a tell).
     const palette = [
       Color(0xFF14E7B8), // teal
       Color(0xFF1FD5FF), // cyan
       Color(0xFFD4AF37), // gold
-      Color(0xFF7C3AED), // ultra purple
       Color(0xFFE0455B), // loss rose
       Color(0xFF18C866), // profit green
     ];
@@ -107,11 +113,12 @@ class HeroMatchCardV18 extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           child: Stack(
             children: [
-              // 1. Stadium image OR gradient fallback
+              // 1. Vector stadium bowl, tinted by the two clubs (S109)
               Positioned.fill(
                 child: _StadiumBackdrop(
-                  imageUrl: match.homeTeamLogo,
                   accent: accent,
+                  homeColor: homeColor,
+                  awayColor: awayColor,
                 ),
               ),
               // 2. Linear gradient darkener (top transparent → bottom solid bg)
@@ -130,14 +137,13 @@ class HeroMatchCardV18 extends StatelessWidget {
                   ),
                 ),
               ),
-              // 3. Heavy glass blur (BackdropFilter)
-              if (!MediaQuery.of(context).disableAnimations)
-                Positioned.fill(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                    child: const ColoredBox(color: Color(0x06FFFFFF)),
-                  ),
-                ),
+              // 3. (S109) The heavy BackdropFilter glass was REMOVED: a
+              // sigma-14 backdrop blur kills every painted feature (a 5px
+              // floodlight dot loses ~99% intensity — proven by three
+              // golden passes). Softness is baked into the bowl painter
+              // itself (maskFilter blurs), matching the v13 spec's
+              // blur(2px) stadium image. Also frees the heavy-glass
+              // budget slot on Home.
               // 4. Specular top-left highlight
               Specular(
                 borderRadius: BorderRadius.circular(20),
@@ -300,28 +306,136 @@ class _MomentumBar extends StatelessWidget {
 }
 
 // ─── Stadium backdrop ─────────────────────────────────────────────────
+/// S109 — vector floodlit stadium bowl. The v13 spec calls for a stadium
+/// photo backdrop; no licensed / on-doctrine raster exists, so the bowl
+/// is PAINTED (S92: vector over AI-raster): tiered stand bands with
+/// luminance steps, floodlight beams, pitch glow — each club tints its
+/// side (Arena Wash). The 14px glass above reads it as a depth plate.
 class _StadiumBackdrop extends StatelessWidget {
-  const _StadiumBackdrop({required this.imageUrl, required this.accent});
-  final String? imageUrl;
+  const _StadiumBackdrop({
+    required this.accent,
+    required this.homeColor,
+    required this.awayColor,
+  });
   final Color accent;
+  final Color homeColor;
+  final Color awayColor;
 
   @override
   Widget build(BuildContext context) {
-    // Until per-match stadium imagery is wired, render a stylised
-    // radial accent gradient (already in v13 token spec — `bgHero`).
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment.topRight,
-          radius: 1.4,
-          colors: [
-            accent.withValues(alpha: 0.18),
-            AppColors.background,
-          ],
-        ),
+    return CustomPaint(
+      painter: _StadiumBowlPainter(
+        homeColor: homeColor,
+        awayColor: awayColor,
       ),
+      child: const SizedBox.expand(),
     );
   }
+}
+
+class _StadiumBowlPainter extends CustomPainter {
+  const _StadiumBowlPainter({
+    required this.homeColor,
+    required this.awayColor,
+  });
+  final Color homeColor;
+  final Color awayColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final full = Rect.fromLTWH(0, 0, w, h);
+
+    // 1. Night sky base.
+    canvas.drawRect(
+      full,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF0A1A22), AppColors.background],
+        ).createShader(full),
+    );
+
+    // 2. Arena wash — each club tints its side of the sky. Intensities
+    // are deliberately HOT: the 14px glass above dilutes everything
+    // (first golden pass rendered the bowl invisible).
+    for (final (alignX, color) in [(-0.9, homeColor), (0.9, awayColor)]) {
+      canvas.drawRect(
+        full,
+        Paint()
+          ..shader = RadialGradient(
+            center: Alignment(alignX, -0.6),
+            radius: 1.1,
+            colors: [color.withValues(alpha: 0.30), Colors.transparent],
+          ).createShader(full),
+      );
+    }
+
+    // 3. Floodlit stand ring — ONE broad luminous band whose top arc
+    // crosses the upper-middle of the card. Under a 14px backdrop blur
+    // only large luminance masses survive; tiered hairline bands do not
+    // (proven by the first two golden passes).
+    final standRect = Rect.fromCenter(
+      center: Offset(w / 2, h * 1.35),
+      width: w * 1.7,
+      height: h * 1.8,
+    );
+    canvas.drawOval(
+      standRect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = h * 0.34
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4)
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF3A5568).withValues(alpha: 0.85),
+            const Color(0xFF16262F).withValues(alpha: 0.4),
+          ],
+        ).createShader(full),
+    );
+
+    // 4. Floodlight row along the stand rim — hard dots that the blur
+    // above turns into soft stadium-light halos.
+    final lightPaint = Paint()..color = Colors.white;
+    const lights = [0.10, 0.24, 0.40, 0.60, 0.76, 0.90];
+    for (final fx in lights) {
+      // Rim height follows the ellipse arc: lower at the edges.
+      final dx = (fx - 0.5).abs() * 2; // 0 center → 1 edge
+      final fy = 0.30 + dx * dx * 0.22;
+      canvas.drawCircle(
+        Offset(w * fx, h * fy),
+        w * 0.014,
+        lightPaint,
+      );
+      canvas.drawCircle(
+        Offset(w * fx, h * fy),
+        w * 0.05,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.5)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+      );
+    }
+
+    // 5. Pitch glow rising from the bottom of the bowl.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(w / 2, h * 1.06),
+        width: w,
+        height: h * 0.5,
+      ),
+      Paint()
+        ..color = AppColors.pitchGrass.withValues(alpha: 0.26)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _StadiumBowlPainter old) =>
+      old.homeColor != homeColor || old.awayColor != awayColor;
 }
 
 // ─── Top row : tag + league ───────────────────────────────────────────
@@ -371,14 +485,22 @@ class _KickoffChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: accent.withValues(alpha: 0.34)),
       ),
-      child: Text(
-        '⏱ $formatted',
-        style: BrandTypography.mono(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: accent,
-          letterSpacing: 0.8,
-        ),
+      // S109 — glyph icon, not an OS emoji (cheap-o-mètre #8).
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.schedule_rounded, size: 12, color: accent),
+          const SizedBox(width: 5),
+          Text(
+            formatted,
+            style: BrandTypography.mono(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: accent,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -540,7 +662,8 @@ class _CountdownState extends State<_Countdown> {
   void _tick() {
     if (!mounted) return;
     setState(() {
-      _remaining = widget.kickoffAt.difference(DateTime.now());
+      _remaining =
+          widget.kickoffAt.difference(HeroMatchCardV18.clockNow());
       if (_remaining.isNegative) _remaining = Duration.zero;
     });
   }
@@ -688,13 +811,13 @@ class _PredictCta extends StatelessWidget {
   }
 }
 
-/// v18.0.5 — Quick-bet odds chips (1 / X / 2).
+/// S109 — 1 / X / 2 pick affordance row.
 ///
-/// SofaScore-pattern row of 3 surfaces showing the current odds. The
-/// values are stable placeholders (1.85 / 3.40 / 4.20) until the live
-/// odds provider is wired (post-launch v18.1 — odds_market table seeded
-/// from API-Football). Tapping a chip is purely visual today; the lock
-/// flow runs through the bottom CTA.
+/// Was "quick-bet odds chips" with FABRICATED placeholder odds
+/// (1.85 / 3.40 / 4.20) displayed as if real — a LAW-13 "faux
+/// compteurs" violation. The chips keep the SofaScore-pattern
+/// affordance (tap → prediction sheet via the bottom CTA flow) but
+/// show NO numbers until the real odds provider is wired.
 class _OddsRow extends StatelessWidget {
   const _OddsRow();
 
@@ -702,26 +825,25 @@ class _OddsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: const [
-        Expanded(child: _OddsChip(label: '1', value: '1.85')),
+        Expanded(child: _OddsChip(label: '1')),
         SizedBox(width: 8),
-        Expanded(child: _OddsChip(label: 'X', value: '3.40')),
+        Expanded(child: _OddsChip(label: 'X')),
         SizedBox(width: 8),
-        Expanded(child: _OddsChip(label: '2', value: '4.20')),
+        Expanded(child: _OddsChip(label: '2')),
       ],
     );
   }
 }
 
 class _OddsChip extends StatelessWidget {
-  const _OddsChip({required this.label, required this.value});
+  const _OddsChip({required this.label});
 
   final String label;
-  final String value;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 56,
+      height: 44,
       decoration: BoxDecoration(
         color: AppColors.surface3.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(14),
@@ -730,28 +852,15 @@ class _OddsChip extends StatelessWidget {
           width: 1,
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            style: BrandTypography.mono(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: AppColors.foregroundSecondary,
-              letterSpacing: 1.5,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: BrandTypography.mono(
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-              color: AppColors.foreground,
-            ),
-          ),
-        ],
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: BrandTypography.mono(
+          fontSize: 15,
+          fontWeight: FontWeight.w900,
+          color: AppColors.foreground,
+          letterSpacing: 1.5,
+        ),
       ),
     );
   }

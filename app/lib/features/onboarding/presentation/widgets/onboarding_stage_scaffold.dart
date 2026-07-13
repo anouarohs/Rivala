@@ -4,6 +4,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 
 class OnboardingStageScaffold extends StatelessWidget {
   const OnboardingStageScaffold({
@@ -179,6 +180,9 @@ class OnboardingStageScaffold extends StatelessWidget {
   }
 }
 
+/// S111 — now a thin alias over [RivalaButton] so every onboarding stage
+/// (language/club/username) inherits the canonical button in one place.
+/// Kept as a named widget because ~6 stages call it by name.
 class OnboardingPrimaryButton extends StatelessWidget {
   const OnboardingPrimaryButton({
     required this.label,
@@ -191,29 +195,6 @@ class OnboardingPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 56,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.background,
-          disabledBackgroundColor: AppColors.surfaceHover,
-          disabledForegroundColor: AppColors.mutedForeground,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        child: Text(
-          label,
-          style: BrandTypography.display(
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            letterSpacing: 0.9,
-          ),
-        ),
-      ),
-    );
+    return RivalaButton(label: label, onPressed: onPressed);
   }
 }

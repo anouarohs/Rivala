@@ -7,10 +7,12 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 
 /// S76.2 — Tutorial pick screen.
 ///
@@ -129,30 +131,12 @@ class TutorialPickScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 20),
                       // Pulsing CTA
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            unawaited(HapticFeedback.mediumImpact());
-                            context.go('/match/${heroMatch.id}');
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.background,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          child: Text(
-                            'onboarding.tutorial_cta'.tr(),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
+                      RivalaButton(
+                        label: 'onboarding.tutorial_cta'.tr(),
+                        onPressed: () {
+                          unawaited(HapticFeedback.mediumImpact());
+                          context.go('/match/${heroMatch.id}');
+                        },
                       ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(
                             begin: const Offset(1, 1),
                             end: const Offset(1.03, 1.03),
@@ -168,19 +152,15 @@ class TutorialPickScreen extends ConsumerWidget {
               const Spacer(flex: 3),
 
               // Skip button
-              TextButton(
+              RivalaButton(
+                label: 'onboarding.tutorial_skip'.tr(),
+                variant: RivalaButtonVariant.ghost,
+                tone: AppColors.mutedForeground,
+                size: RivalaButtonSize.small,
                 onPressed: () => context.go('/'),
-                child: Text(
-                  'onboarding.tutorial_skip'.tr(),
-                  style: TextStyle(
-                    color: AppColors.mutedForeground.withValues(alpha: 0.7),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
               ).animate().fadeIn(delay: 1.seconds),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.x6),
             ],
           ),
         ),

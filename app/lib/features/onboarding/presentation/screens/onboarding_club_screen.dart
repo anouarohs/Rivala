@@ -7,11 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/onboarding/data/onboarding_repository.dart';
 import 'package:rivala/features/onboarding/presentation/providers/onboarding_state.dart';
 import 'package:rivala/features/onboarding/presentation/widgets/onboarding_stage_scaffold.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 class OnboardingClubScreen extends ConsumerStatefulWidget {
@@ -48,19 +50,15 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
       bottomAction: Row(
         children: [
           Expanded(
-            child: TextButton(
+            child: RivalaButton(
+              label: 'common.skip'.tr(),
+              variant: RivalaButtonVariant.ghost,
+              tone: AppColors.mutedForeground,
+              size: RivalaButtonSize.medium,
               onPressed: () => _confirmSkip(context, ref),
-              child: Text(
-                'common.skip'.tr(),
-                style: const TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'Inter',
-                ),
-              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.x3),
           Expanded(
             flex: 2,
             child: OnboardingPrimaryButton(
@@ -280,16 +278,13 @@ class _OnboardingClubScreenState extends ConsumerState<OnboardingClubScreen> {
                 onPressed: () => Navigator.of(ctx).pop(false),
               ),
             ),
-            const SizedBox(height: 8),
-            TextButton(
+            const SizedBox(height: AppSpacing.x2),
+            RivalaButton(
+              label: 'onboarding.club.skip_modal_later'.tr(),
+              variant: RivalaButtonVariant.ghost,
+              tone: AppColors.mutedForeground,
+              size: RivalaButtonSize.medium,
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(
-                'onboarding.club.skip_modal_later'.tr(),
-                style: const TextStyle(
-                  color: AppColors.mutedForeground,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             ),
           ],
         ),

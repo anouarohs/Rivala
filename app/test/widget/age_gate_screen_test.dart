@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/preferences/age_gate.dart';
 import 'package:rivala/features/onboarding/presentation/screens/age_gate_screen.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -25,10 +26,10 @@ void main() {
   testWidgets('age gate renders title + 2 CTAs', (tester) async {
     await pumpApp(tester, child: const AgeGateScreen());
 
-    // Title is visible (from age_gate.title key).
+    // Title is visible (from age_gate.title key). S111 — the CTAs are
+    // now the canonical RivalaButton (confirm primary + refuse ghost).
     expect(find.byType(AgeGateScreen), findsOneWidget);
-    expect(find.byType(ElevatedButton), findsOneWidget); // confirm
-    expect(find.byType(TextButton), findsOneWidget); // refuse
+    expect(find.byType(RivalaButton), findsNWidgets(2));
 
     await _flushEntranceAnimations(tester);
   });
@@ -49,7 +50,7 @@ void main() {
       ),
     );
 
-    final btn = find.byType(ElevatedButton);
+    final btn = find.widgetWithText(RivalaButton, 'age_gate.confirm_cta');
     expect(btn, findsOneWidget);
 
     // Tap and let the async confirm flush.
@@ -69,7 +70,7 @@ void main() {
   testWidgets('refuse CTA opens modal without crashing', (tester) async {
     await pumpApp(tester, child: const AgeGateScreen());
 
-    await tester.tap(find.byType(TextButton));
+    await tester.tap(find.widgetWithText(RivalaButton, 'age_gate.refuse_cta'));
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
     expect(tester.takeException(), isNull);

@@ -8,9 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/preferences/age_gate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_dialog.dart';
 
 /// D8.008 / D8.009 / D8.010 — Age gate 18+ first launch.
@@ -76,29 +78,14 @@ class _AgeGateScreenState extends ConsumerState<AgeGateScreen> {
           ),
           const SizedBox(height: 24),
           if (Platform.isAndroid)
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  SystemNavigator.pop();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.destructive,
-                  foregroundColor: AppColors.foreground,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: Text(
-                  'age_gate.exit_app'.tr(),
-                  style: BrandTypography.display(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
+            RivalaButton(
+              label: 'age_gate.exit_app'.tr(),
+              variant: RivalaButtonVariant.danger,
+              size: RivalaButtonSize.medium,
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                SystemNavigator.pop();
+              },
             )
           else
             // iOS: cannot programmatically exit. The modal is non-
@@ -193,44 +180,18 @@ class _AgeGateScreenState extends ConsumerState<AgeGateScreen> {
                       height: 1.5,
                     ),
                   ).animate().fadeIn(delay: 460.ms),
-                  const SizedBox(height: 48),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _exiting ? null : _confirm,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.background,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                      child: Text(
-                        'age_gate.confirm_cta'.tr(),
-                        style: BrandTypography.display(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ),
+                  const SizedBox(height: AppSpacing.x12),
+                  RivalaButton(
+                    label: 'age_gate.confirm_cta'.tr(),
+                    onPressed: _exiting ? null : _confirm,
                   ).animate().fadeIn(delay: 600.ms),
-                  const SizedBox(height: 12),
-                  TextButton(
+                  const SizedBox(height: AppSpacing.x3),
+                  RivalaButton(
+                    label: 'age_gate.refuse_cta'.tr(),
+                    variant: RivalaButtonVariant.ghost,
+                    tone: AppColors.mutedForeground,
+                    size: RivalaButtonSize.medium,
                     onPressed: _exiting ? null : _refuse,
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.mutedForeground,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: Text(
-                      'age_gate.refuse_cta'.tr(),
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
                   ).animate().fadeIn(delay: 720.ms),
                   const Spacer(),
                   Padding(

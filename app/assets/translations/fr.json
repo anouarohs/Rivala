@@ -95,7 +95,8 @@
     "share_bonus": "Partager (+{bonus} coins)",
     "coins_unit": "coins",
     "offline_banner": "Mode hors-ligne — connexion limitée",
-    "see_all": "Voir tout"
+    "see_all": "Voir tout",
+    "free": "GRATUIT"
   },
   "settings": {
     "title": "Parametres",
@@ -844,8 +845,8 @@
     }
   },
   "wheel": {
-    "title": "THE RIVAL WHEEL",
-    "tagline": "TENTE TA CHANCE, RÉCLAME TA GLOIRE",
+    "title": "LA ROUE RIVALE",
+    "tagline": "1 lancer gratuit / 72h · Relance : {cost} coins",
     "spin_free": "LANCER GRATUITEMENT",
     "spin_paid": "LANCER POUR {amount} COINS",
     "next_free": "PROCHAIN LANCER : {time}",
@@ -854,16 +855,32 @@
     "magnificent": "MAGNIFIQUE !",
     "win_coins": "+{amount} COINS",
     "claim": "RÉCUPÉRER",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "cost_badge": "{cost} COINS",
+    "spin_cta": "LANCER LA ROUE",
+    "respin_cta": "RELANCER · {cost} COINS",
+    "prize_xp": "XP BOOST x2",
+    "prize_energy": "ÉNERGIE",
+    "prize_mystery": "MYSTÈRE",
+    "share_jackpot": "JACKPOT ! +{amount} R-Coins sur Rivala ! Entre dans l'arène : https://rivala.app",
+    "share_win": "Gros gain à la Roue Rivale : +{amount} R-Coins ! Entre dans l'arène : https://rivala.app"
   },
   "shootout": {
-    "title": "SHOOTOUT UHD",
+    "title": "TIRS AU BUT",
     "free_left": "TIRS GRATUITS : {count}/5",
-    "goal": "BUT ! ⚽",
-    "save": "ARRÊT ! 🧤",
-    "miss": "RATE ! 🥅",
+    "goal": "BUT ! +{coins} coins",
+    "save": "ARRÊT !",
+    "miss": "POTEAU !",
     "continue": "CONTINUER",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "again_cta": "TIRER ENCORE",
+    "stats_cta": "VOIR MES STATS",
+    "stat_shots": "Tirs",
+    "stat_goals": "Buts",
+    "stat_accuracy": "Précision",
+    "extra_cta": "TIR SUPPLÉMENTAIRE — {cost} coins",
+    "shoot_cta": "TIRER",
+    "free_left_header": "{count} tirs gratuits restants"
   },
   "match": {
     "goal": {
@@ -1361,5 +1378,20 @@
     "shares": "PARTS",
     "buy": "ACHAT",
     "sell": "VENTE"
+  },
+  "scratch": {
+    "title": "CARTE À GRATTER",
+    "subtitle": "Gratte les 3 cases pour révéler ton gain",
+    "hero_title": "GRATTE & GAGNE",
+    "hero_subtitle": "Jusqu'à 5000 coins !",
+    "swipe_hint": "SWIPE POUR RÉVÉLER",
+    "coins_label": "COINS",
+    "cooldown_error": "Reviens dans quelques heures pour un grattage gratuit !",
+    "available_in": "Dispo dans {time}",
+    "no_luck": "Pas de chance...",
+    "jackpot_sub": "JACKPOT ! Légendaire !",
+    "won_sub": "Bien joué ! Reviens dans 4h.",
+    "lost_sub": "Reviens bientôt pour une nouvelle carte.",
+    "paid_cta": "{cost} coins"
   }
 }

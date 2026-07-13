@@ -375,9 +375,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
     return switch (result.prizeType) {
       'jackpot' => 'wheel.jackpot'.tr(),
       'coins' => 'wheel.winner'.tr(),
-      'xp_boost' => 'XP BOOST x2',
-      'energy' => 'ENERGY',
-      'item' => 'MYSTERY',
+      'xp_boost' => 'wheel.prize_xp'.tr(),
+      'energy' => 'wheel.prize_energy'.tr(),
+      'item' => 'wheel.prize_mystery'.tr(),
       _ => 'wheel.winner'.tr(),
     };
   }
@@ -484,9 +484,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
   Widget _buildHeader(bool isFree) {
     return Column(
       children: [
-        const Text(
-          'LA ROUE RIVALE',
-          style: TextStyle(
+        Text(
+          'wheel.title'.tr(),
+          style: const TextStyle(
             fontFamily: 'Anton',
             fontWeight: FontWeight.bold,
             fontSize: 32,
@@ -496,7 +496,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
         ),
         const SizedBox(height: 8),
         Text(
-          '1 spin gratuit / 72h · Relance : 100 coins',
+          'wheel.tagline'.tr(namedArgs: {'cost': '100'}),
           style: BrandTypography.mono(
             fontSize: 11,
             color: Colors.white.withValues(alpha: 0.5),
@@ -519,7 +519,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
             ),
           ),
           child: Text(
-            isFree ? 'GRATUIT' : '100 COINS',
+            isFree
+                ? 'common.free'.tr()
+                : 'wheel.cost_badge'.tr(namedArgs: {'cost': '100'}),
             style: BrandTypography.mono(
               fontSize: 11,
               fontWeight: FontWeight.w900,
@@ -654,7 +656,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                             elevation: 0,
                           ),
                           child: Text(
-                            'LANCER LA ROUE',
+                            'wheel.spin_cta'.tr(),
                             style: BrandTypography.display(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -696,7 +698,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                                 ),
                               ),
                               child: Text(
-                                'RELANCER · 100 COINS',
+                                'wheel.respin_cta'
+                                    .tr(namedArgs: {'cost': '100'}),
                                 style: BrandTypography.display(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
@@ -713,7 +716,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                   foregroundColor: AppColors.warning,
                 ),
                 child: Text(
-                  'RELANCER · 100 COINS',
+                  'wheel.respin_cta'.tr(namedArgs: {'cost': '100'}),
                   style: BrandTypography.display(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
@@ -733,11 +736,10 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
     if (!mounted) return;
     final amount = result.prizeValue;
     final isJackpot = result.prizeType == 'jackpot';
+    // S107 — i18n + LAW-13: no slot-machine emoji, no "tente ta chance".
     final text = isJackpot
-        ? 'JACKPOT 🎰 +$amount R-Coins sur Rivala ! '
-            'Rejoins l\'arène : https://rivala.app'
-        : 'Gros gain au Rival Wheel : +$amount R-Coins ! '
-            'Tente ta chance : https://rivala.app';
+        ? 'wheel.share_jackpot'.tr(namedArgs: {'amount': '$amount'})
+        : 'wheel.share_win'.tr(namedArgs: {'amount': '$amount'});
     await RivalaShareAction.share(
       context,
       ref,

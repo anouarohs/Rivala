@@ -95,7 +95,8 @@
     "share_bonus": "Share (+{bonus} coins)",
     "coins_unit": "coins",
     "offline_banner": "Offline mode - limited connectivity",
-    "see_all": "See all"
+    "see_all": "See all",
+    "free": "FREE"
   },
   "settings": {
     "title": "Settings",
@@ -840,8 +841,8 @@
     }
   },
   "wheel": {
-    "title": "RIVAL WHEEL",
-    "tagline": "SPIN · WIN · REPEAT",
+    "title": "THE RIVAL WHEEL",
+    "tagline": "1 free spin / 72h · Respin: {cost} coins",
     "spin_free": "SPIN FOR FREE",
     "spin_paid": "SPIN FOR {amount} COINS",
     "next_free": "NEXT FREE SPIN IN: {time}",
@@ -850,16 +851,32 @@
     "magnificent": "MAGNIFICENT!",
     "win_coins": "+{amount} COINS",
     "claim": "CLAIM",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "cost_badge": "{cost} COINS",
+    "spin_cta": "SPIN THE WHEEL",
+    "respin_cta": "SPIN AGAIN · {cost} COINS",
+    "prize_xp": "XP BOOST x2",
+    "prize_energy": "ENERGY",
+    "prize_mystery": "MYSTERY",
+    "share_jackpot": "JACKPOT! +{amount} R-Coins on Rivala! Enter the arena: https://rivala.app",
+    "share_win": "Big win on the Rival Wheel: +{amount} R-Coins! Enter the arena: https://rivala.app"
   },
   "shootout": {
-    "title": "SHOOTOUT",
+    "title": "PENALTY SHOOTOUT",
     "free_left": "FREE SHOTS: {count}/5",
-    "goal": "GOAL! ⚽",
-    "save": "SAVED! 🧤",
-    "miss": "MISSED! 🥅",
+    "goal": "GOAL! +{coins} coins",
+    "save": "SAVED!",
+    "miss": "OFF THE POST!",
     "continue": "CONTINUE",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "again_cta": "SHOOT AGAIN",
+    "stats_cta": "SEE MY STATS",
+    "stat_shots": "Shots",
+    "stat_goals": "Goals",
+    "stat_accuracy": "Accuracy",
+    "extra_cta": "EXTRA SHOT — {cost} coins",
+    "shoot_cta": "SHOOT",
+    "free_left_header": "{count} free shots left"
   },
   "match": {
     "goal": {
@@ -1361,5 +1378,20 @@
     "shares": "SHARES",
     "buy": "BUY",
     "sell": "SELL"
+  },
+  "scratch": {
+    "title": "SCRATCH CARD",
+    "subtitle": "Scratch the 3 cells to reveal your prize",
+    "hero_title": "SCRATCH & WIN",
+    "hero_subtitle": "Up to 5000 coins!",
+    "swipe_hint": "SWIPE TO REVEAL",
+    "coins_label": "COINS",
+    "cooldown_error": "Come back in a few hours for a free scratch!",
+    "available_in": "Free in {time}",
+    "no_luck": "No luck this time...",
+    "jackpot_sub": "JACKPOT! Legendary!",
+    "won_sub": "Well played! Back in 4h.",
+    "lost_sub": "Come back soon for a new card.",
+    "paid_cta": "{cost} coins"
   }
 }

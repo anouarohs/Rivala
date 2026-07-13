@@ -147,7 +147,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
       if (!mounted) return;
       setState(() {
         _error = e.code == 'SCRATCH_COOLDOWN_ACTIVE'
-            ? 'Reviens dans quelques heures pour un grattage gratuit !'
+            ? 'scratch.cooldown_error'.tr()
             : e.code == 'SCRATCH_INSUFFICIENT_COINS'
                 ? 'errors.wheel.insufficientCoins'.tr()
                 : 'common.error_generic'.tr();
@@ -257,7 +257,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                   const SizedBox(height: 24),
                   // Header
                   Text(
-                    'SCRATCH CARD',
+                    'scratch.title'.tr(),
                     style: BrandTypography.display(
                       fontWeight: FontWeight.bold,
                       fontSize: 26,
@@ -267,7 +267,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Gratte les 3 cases pour révéler ton gain',
+                    'scratch.subtitle'.tr(),
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.white.withValues(alpha: 0.6),
@@ -394,9 +394,9 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'GRATTE & GAGNE',
-            style: TextStyle(
+          Text(
+            'scratch.hero_title'.tr(),
+            style: const TextStyle(
               fontFamily: 'Anton',
               fontWeight: FontWeight.bold,
               fontSize: 28,
@@ -406,7 +406,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Jusqu\'a 5000 coins !',
+            'scratch.hero_subtitle'.tr(),
             style: BrandTypography.mono(
               fontSize: 12,
               color: AppColors.warning.withValues(alpha: 0.8),
@@ -450,7 +450,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                               ),
                             )
                           : Text(
-                              'GRATUIT',
+                              'common.free'.tr(),
                               style: BrandTypography.display(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
@@ -472,7 +472,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                     ),
                   ),
                   child: Text(
-                    '200 coins',
+                    'scratch.paid_cta'.tr(namedArgs: {'cost': '200'}),
                     style: BrandTypography.mono(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
@@ -513,14 +513,17 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
 
   // D3.024: format remaining cooldown as "Xh Ym" or "Xm".
   String _formatCooldown(Duration d) {
+    final String time;
     if (d.inHours > 0) {
       final h = d.inHours;
       final m = d.inMinutes.remainder(60);
-      return 'Dispo dans ${h}h${m > 0 ? ' ${m}m' : ''}';
+      time = '${h}h${m > 0 ? ' ${m}m' : ''}';
+    } else if (d.inMinutes > 0) {
+      time = '${d.inMinutes}m';
+    } else {
+      time = '<1m';
     }
-    final m = d.inMinutes;
-    if (m > 0) return 'Dispo dans ${m}m';
-    return 'Dispo dans <1m';
+    return 'scratch.available_in'.tr(namedArgs: {'time': time});
   }
 
   Widget _buildScratchCard() {
@@ -530,7 +533,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
     return Column(
       children: [
         Text(
-          'SWIPE POUR REVELER',
+          'scratch.swipe_hint'.tr(),
           style: BrandTypography.display(
             fontWeight: FontWeight.bold,
             fontSize: 13,
@@ -605,7 +608,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'COINS',
+                      'scratch.coins_label'.tr(),
                       style: BrandTypography.mono(
                         color: Colors.white.withValues(alpha: 0.5),
                         fontSize: 11,
@@ -638,8 +641,8 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
         children: [
           Text(
             result.coinsWon > 0
-                ? '+${result.coinsWon} COINS !'
-                : 'Pas de chance...',
+                ? '+${result.coinsWon} ${'scratch.coins_label'.tr()} !'
+                : 'scratch.no_luck'.tr(),
             // S106 speed rollout — the win banner is a scoreboard moment.
             style: BrandTypography.speed(
               fontSize: 20,
@@ -648,11 +651,12 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
           ),
           const SizedBox(height: 8),
           Text(
+            // S107 — i18n + LAW-13: no near-miss copy on a chance surface.
             result.tier == 'jackpot'
-                ? 'JACKPOT ! Tu es incroyable !'
+                ? 'scratch.jackpot_sub'.tr()
                 : result.coinsWon > 0
-                    ? 'Bien joué ! Reviens dans 4h.'
-                    : 'La prochaine sera la bonne !',
+                    ? 'scratch.won_sub'.tr()
+                    : 'scratch.lost_sub'.tr(),
             style: TextStyle(
               fontSize: 12,
               color: Colors.white.withValues(alpha: 0.6),

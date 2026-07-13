@@ -286,9 +286,10 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
 
   void _showResultSheet(ShootoutResult result) {
     final outcomeText = switch (result.outcome) {
-      'goal' => 'BUT ! +${result.coinsWon} coins',
-      'save' => 'ARRET !',
-      'miss' => 'POTEAU !',
+      'goal' =>
+        'shootout.goal'.tr(namedArgs: {'coins': '${result.coinsWon}'}),
+      'save' => 'shootout.save'.tr(),
+      'miss' => 'shootout.miss'.tr(),
       _ => '',
     };
     final outcomeColor = switch (result.outcome) {
@@ -323,7 +324,8 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
             const SizedBox(height: 16),
             if (result.remainingFree > 0)
               Text(
-                'Tirs restants : ${result.remainingFree}/5',
+                'shootout.free_left'
+                    .tr(namedArgs: {'count': '${result.remainingFree}'}),
                 style: BrandTypography.mono(
                   fontSize: 14,
                   color: AppColors.mutedForeground,
@@ -346,7 +348,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
                   ),
                 ),
                 child: Text(
-                  result.remainingFree > 0 ? 'TIRER ENCORE' : 'VOIR MES STATS',
+                  result.remainingFree > 0
+                      ? 'shootout.again_cta'.tr()
+                      : 'shootout.stats_cta'.tr(),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
@@ -436,9 +440,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
     final freeShots = statsAsync?.valueOrNull?.freeShotsToday ?? 5;
     return Column(
       children: [
-        const Text(
-          'PENALTY SHOOTOUT',
-          style: TextStyle(
+        Text(
+          'shootout.title'.tr(),
+          style: const TextStyle(
             fontFamily: 'Anton',
             fontWeight: FontWeight.bold,
             fontSize: 32,
@@ -448,7 +452,8 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
         ),
         const SizedBox(height: 6),
         Text(
-          '$freeShots tirs gratuits restants',
+          'shootout.free_left_header'
+              .tr(namedArgs: {'count': '$freeShots'}),
           style: BrandTypography.mono(
             fontSize: 11,
             color: Colors.white.withValues(alpha: 0.5),
@@ -468,11 +473,14 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        ShootoutStatChip(label: 'Tirs', value: '$totalShots'),
+        ShootoutStatChip(
+            label: 'shootout.stat_shots'.tr(), value: '$totalShots'),
         const SizedBox(width: 12),
-        ShootoutStatChip(label: 'Buts', value: '$totalGoals'),
+        ShootoutStatChip(
+            label: 'shootout.stat_goals'.tr(), value: '$totalGoals'),
         const SizedBox(width: 12),
-        ShootoutStatChip(label: 'Précision', value: '$accuracy%'),
+        ShootoutStatChip(
+            label: 'shootout.stat_accuracy'.tr(), value: '$accuracy%'),
       ],
     );
   }
@@ -697,7 +705,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'TIR SUPPLÉMENTAIRE — 50 coins',
+                  'shootout.extra_cta'.tr(namedArgs: {'cost': '50'}),
                   style: BrandTypography.mono(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -717,7 +725,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      'TIRER',
+                      'shootout.shoot_cta'.tr(),
                       style: BrandTypography.display(
                         fontWeight: FontWeight.bold,
                         fontSize: 12,

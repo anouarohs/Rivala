@@ -95,7 +95,8 @@
     "share_bonus": "مشاركة (+{bonus} كوينز)",
     "coins_unit": "كوينز",
     "offline_banner": "وضع عدم الاتصال — اتصال محدود",
-    "see_all": "عرض الكل"
+    "see_all": "عرض الكل",
+    "free": "مجاني"
   },
   "settings": {
     "title": "الإعدادات",
@@ -1107,8 +1108,8 @@
     }
   },
   "wheel": {
-    "title": "عجلة المنافس",
-    "tagline": "جرب حظك، استلم مجدك",
+    "title": "عجلة المنافسة",
+    "tagline": "لفة مجانية كل 72 ساعة · إعادة: {cost} كوينز",
     "spin_free": "لف مجاناً",
     "spin_paid": "لف مقابل {amount} كوين",
     "next_free": "اللفة القادمة: {time}",
@@ -1117,16 +1118,32 @@
     "magnificent": "رائع!",
     "win_coins": "+{amount} كوين",
     "claim": "استلام",
-    "loading": "جارٍ التحميل…"
+    "loading": "جارٍ التحميل…",
+    "cost_badge": "{cost} كوينز",
+    "spin_cta": "أدر العجلة",
+    "respin_cta": "أعد الإدارة · {cost} كوينز",
+    "prize_xp": "مضاعف XP ×2",
+    "prize_energy": "طاقة",
+    "prize_mystery": "غموض",
+    "share_jackpot": "جاكبوت! +{amount} R-Coins على Rivala! ادخل الساحة: https://rivala.app",
+    "share_win": "ربح كبير في عجلة المنافسة: +{amount} R-Coins! ادخل الساحة: https://rivala.app"
   },
   "shootout": {
-    "title": "ضربات الجزاء",
-    "free_left": "ركلات مجانية: {count}/5",
-    "goal": "هدف! ⚽",
-    "save": "محفوظ! 🧤",
-    "miss": "فائت! 🥅",
+    "title": "ركلات الترجيح",
+    "free_left": "تسديدات مجانية: {count}/5",
+    "goal": "هدف! +{coins} كوينز",
+    "save": "تصدٍّ!",
+    "miss": "القائم!",
     "continue": "متابعة",
-    "loading": "جارٍ التحميل…"
+    "loading": "جارٍ التحميل…",
+    "again_cta": "سدد مجددًا",
+    "stats_cta": "عرض إحصائياتي",
+    "stat_shots": "تسديدات",
+    "stat_goals": "أهداف",
+    "stat_accuracy": "الدقة",
+    "extra_cta": "تسديدة إضافية — {cost} كوينز",
+    "shoot_cta": "سدد",
+    "free_left_header": "{count} تسديدات مجانية متبقية"
   },
   "arena": {
     "nav_label": "الساحة",
@@ -1361,5 +1378,20 @@
     "shares": "الحصص",
     "buy": "شراء",
     "sell": "بيع"
+  },
+  "scratch": {
+    "title": "بطاقة الخدش",
+    "subtitle": "اخدش الخانات الثلاث لتكشف جائزتك",
+    "hero_title": "اخدش واربح",
+    "hero_subtitle": "حتى 5000 كوينز!",
+    "swipe_hint": "اسحب للكشف",
+    "coins_label": "كوينز",
+    "cooldown_error": "عد بعد ساعات قليلة لخدشة مجانية!",
+    "available_in": "متاح خلال {time}",
+    "no_luck": "لا حظ هذه المرة...",
+    "jackpot_sub": "جاكبوت! أسطوري!",
+    "won_sub": "أحسنت! عد بعد 4 ساعات.",
+    "lost_sub": "عد قريبًا لبطاقة جديدة.",
+    "paid_cta": "{cost} كوينز"
   }
 }

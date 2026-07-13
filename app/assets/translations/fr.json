@@ -1392,6 +1392,7 @@
     "jackpot_sub": "JACKPOT ! Légendaire !",
     "won_sub": "Bien joué ! Reviens dans 4h.",
     "lost_sub": "Reviens bientôt pour une nouvelle carte.",
-    "paid_cta": "{cost} coins"
+    "paid_cta": "{cost} coins",
+    "foil_hint": "GRATTE-MOI"
   }
 }

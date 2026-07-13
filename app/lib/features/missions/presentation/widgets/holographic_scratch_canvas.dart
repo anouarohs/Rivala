@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -120,6 +123,7 @@ class _HolographicScratchCanvasState extends State<HolographicScratchCanvas> {
                       painter: _ScratchFoilPainter(
                         touchPoints: value,
                         brushSize: widget.brushSize,
+                        hintText: 'scratch.foil_hint'.tr(),
                       ),
                     );
                   },
@@ -133,9 +137,14 @@ class _HolographicScratchCanvasState extends State<HolographicScratchCanvas> {
 }
 
 class _ScratchFoilPainter extends CustomPainter {
-  _ScratchFoilPainter({required this.touchPoints, required this.brushSize});
+  _ScratchFoilPainter({
+    required this.touchPoints,
+    required this.brushSize,
+    required this.hintText,
+  });
   final List<Offset?> touchPoints;
   final double brushSize;
+  final String hintText;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -144,25 +153,27 @@ class _ScratchFoilPainter extends CustomPainter {
       Paint(),
     );
 
+    // S108 — brand foil: teal→cyan→gold family only. foilViolet removed
+    // (S92: no purple outside Ultra division + wheel — the rainbow foil
+    // was the "garish" tell on the founder screenshots).
     final foilPaint = Paint()
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: <Color>[
           AppColors.foilTeal,
-          AppColors.foilViolet,
-          AppColors.goldBrand,
           AppColors.foilCyan,
+          AppColors.goldBrand,
           AppColors.foilTeal,
         ],
-        stops: <double>[0.0, 0.3, 0.55, 0.8, 1.0],
+        stops: <double>[0.0, 0.35, 0.65, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(
       Rect.fromLTWH(0, 0, size.width, size.height),
       foilPaint,
     );
 
-    final stripePaint = Paint()..color = Colors.white.withValues(alpha: 0.18);
+    final stripePaint = Paint()..color = Colors.white.withValues(alpha: 0.10);
     const stripeSpacing = 14.0;
     for (var x = -size.height;
         x < size.width + size.height;
@@ -175,9 +186,9 @@ class _ScratchFoilPainter extends CustomPainter {
     }
 
     final tp = TextPainter(
-      text: const TextSpan(
-        text: 'SCRATCH ME',
-        style: TextStyle(
+      text: TextSpan(
+        text: hintText,
+        style: const TextStyle(
           color: Color(0x66FFFFFF),
           fontSize: 24,
           fontWeight: FontWeight.w900,
@@ -185,7 +196,7 @@ class _ScratchFoilPainter extends CustomPainter {
           letterSpacing: 4,
         ),
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: ui.TextDirection.ltr,
     );
     tp.layout();
     tp.paint(

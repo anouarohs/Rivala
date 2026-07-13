@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
+import 'package:rivala/shared/identity/rivala_logo.dart';
 
 void main() {
   testWidgets('Rivala logo renders brand wordmark and tagline', (

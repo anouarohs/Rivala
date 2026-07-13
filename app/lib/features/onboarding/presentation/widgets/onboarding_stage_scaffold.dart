@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
+import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 

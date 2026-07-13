@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/auth/data/auth_notifier.dart';
 import 'package:rivala/features/auth/presentation/widgets/login_panels.dart';
-import 'package:rivala/features/auth/presentation/widgets/rivala_logo.dart';
+import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 

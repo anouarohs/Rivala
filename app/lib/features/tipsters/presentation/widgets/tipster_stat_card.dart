@@ -8,6 +8,7 @@ import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:share_plus/share_plus.dart';
@@ -146,19 +147,13 @@ class _StatCardVisual extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
               child: Column(
                 children: [
-                  // TOP: Logo + URL
+                  // TOP: the real brand wordmark (this card leaves the
+                  // app — it must carry the canonical logo, S108).
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
-                        'RIVALA',
-                        style: BrandTypography.display(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary.withValues(alpha: 0.8),
-                          letterSpacing: 2,
-                        ),
-                      ),
+                      const RivalaLogo(size: 16),
                       const SizedBox(width: 8),
                       Text(
                         'rivala.app',

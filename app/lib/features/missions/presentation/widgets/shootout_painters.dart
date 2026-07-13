@@ -43,8 +43,8 @@ class ShootoutStatChip extends StatelessWidget {
         children: [
           Text(
             value,
-            style: BrandTypography.mono(
-              fontWeight: FontWeight.bold,
+            // S106 speed rollout — live game KPI (Tirs/Buts/Précision).
+            style: BrandTypography.speed(
               fontSize: 16,
               color: Colors.white,
             ),

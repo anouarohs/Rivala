@@ -307,8 +307,8 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
             const SizedBox(height: 12),
             Text(
               _getPrizeValueText(result),
-              style: BrandTypography.mono(
-                fontWeight: FontWeight.bold,
+              // S106 speed rollout — the wheel prize is a scoreboard moment.
+              style: BrandTypography.speed(
                 fontSize: 36,
                 color: prizeColor,
               ),

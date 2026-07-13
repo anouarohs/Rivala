@@ -640,8 +640,8 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
             result.coinsWon > 0
                 ? '+${result.coinsWon} COINS !'
                 : 'Pas de chance...',
-            style: BrandTypography.mono(
-              fontWeight: FontWeight.bold,
+            // S106 speed rollout — the win banner is a scoreboard moment.
+            style: BrandTypography.speed(
               fontSize: 20,
               color: color,
             ),

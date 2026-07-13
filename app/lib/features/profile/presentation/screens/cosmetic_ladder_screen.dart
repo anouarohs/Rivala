@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/features/profile/data/cosmetics_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/primitives/premium_chip.dart';
@@ -98,13 +99,19 @@ class _CosmeticLadderScreenState extends ConsumerState<CosmeticLadderScreen> {
           ),
         ),
         actions: [
-          TextButton(
+          RivalaButton(
+            label: 'cosmetics.cancel'.tr(),
+            variant: RivalaButtonVariant.ghost,
+            tone: AppColors.mutedForeground,
+            size: RivalaButtonSize.small,
+            expand: false,
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('cosmetics.cancel'.tr()),
           ),
-          TextButton(
+          RivalaButton(
+            label: 'cosmetics.buy'.tr(),
+            size: RivalaButtonSize.small,
+            expand: false,
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('cosmetics.buy'.tr()),
           ),
         ],
       ),

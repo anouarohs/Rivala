@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/services/power_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
@@ -429,25 +430,11 @@ class _TrophyTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            ElevatedButton(
+            RivalaButton(
+              label: 'common.close'.tr(),
+              size: RivalaButtonSize.medium,
+              expand: false,
               onPressed: () => Navigator.of(context).pop(),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.background,
-                minimumSize: const Size(160, 44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: Text(
-                'common.close'.tr(),
-                style: BrandTypography.display(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.background,
-                  letterSpacing: 0.8,
-                ),
-              ),
             ),
           ],
         ),

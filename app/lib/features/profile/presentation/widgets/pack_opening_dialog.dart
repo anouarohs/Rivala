@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 
@@ -126,21 +127,12 @@ class _PackOpeningDialogState extends ConsumerState<PackOpeningDialog>
               // The Revealed Item
               _ItemRevealSequence(avatar: _revealedAvatar!),
               const SizedBox(height: 60),
-              ElevatedButton(
+              RivalaButton(
+                label: 'JOIN THE ARENA',
+                variant: RivalaButtonVariant.secondary,
+                size: RivalaButtonSize.medium,
+                expand: false,
                 onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.1),
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.1))),
-                ),
-                child: const Text('JOIN THE ARENA',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w900, letterSpacing: 1)),
               ).animate().fadeIn(delay: 2.seconds),
             ],
           ],

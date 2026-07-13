@@ -8,8 +8,10 @@ import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/amplified_pick.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 
 /// Bottom sheet that lets a tipster pay coins to amplify a public pending
 /// pick. Three tiers (1h / 6h / 24h) → server-side debit + ledger row.
@@ -112,47 +114,18 @@ class _AmplifyPickSheetState extends ConsumerState<AmplifyPickSheet> {
                         : () => setState(() => _selected = duration),
                   ),
                 ),
-              const SizedBox(height: 8),
-              FilledButton(
-                onPressed:
-                    selected == null || _busy ? null : () => _confirm(selected),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.background,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  disabledBackgroundColor:
-                      AppColors.primary.withValues(alpha: 0.35),
-                  disabledForegroundColor:
-                      AppColors.background.withValues(alpha: 0.7),
-                ),
-                child: _busy
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.background,
-                        ),
-                      )
-                    : Directionality(
-                        textDirection: ui.TextDirection.ltr,
-                        child: Text(
-                          selected == null
-                              ? 'predict.amplify.button_amplify'.tr()
-                              : 'predict.amplify.cta_amplify'.tr(
-                                  namedArgs: {
-                                    'coins': '${selected.costCoins}',
-                                  },
-                                ),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.6,
-                          ),
-                        ),
+              const SizedBox(height: AppSpacing.x2),
+              RivalaButton(
+                label: selected == null
+                    ? 'predict.amplify.button_amplify'.tr()
+                    : 'predict.amplify.cta_amplify'.tr(
+                        namedArgs: {'coins': '${selected.costCoins}'},
                       ),
+                isLoading: _busy,
+                size: RivalaButtonSize.medium,
+                onPressed: selected == null || _busy
+                    ? null
+                    : () => _confirm(selected),
               ),
             ],
           ),

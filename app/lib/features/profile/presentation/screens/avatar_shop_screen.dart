@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -183,29 +184,17 @@ class AvatarShopScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 48),
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.background,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16))),
-                onPressed: () async {
-                  await ref.read(avatarRepositoryProvider).unlockAvatar(
-                      userId: userId, avatarId: avatar.id, price: avatar.price);
-                  if (context.mounted) {
-                    ref.invalidate(ownedAvatarsProvider(userId));
-                    ref.invalidate(profileProvider(
-                        userId)); // Update active avatar if it was changed or just to sync
-                    Navigator.pop(context);
-                  }
-                },
-                child: Text('avatar_shop.confirm_purchase'.tr(),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w900, letterSpacing: 1)),
-              ),
+            RivalaButton(
+              label: 'avatar_shop.confirm_purchase'.tr(),
+              onPressed: () async {
+                await ref.read(avatarRepositoryProvider).unlockAvatar(
+                    userId: userId, avatarId: avatar.id, price: avatar.price);
+                if (context.mounted) {
+                  ref.invalidate(ownedAvatarsProvider(userId));
+                  ref.invalidate(profileProvider(userId));
+                  Navigator.pop(context);
+                }
+              },
             ),
             const SizedBox(height: 16),
           ],

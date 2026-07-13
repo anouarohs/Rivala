@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
 import 'package:rivala/features/profile/presentation/widgets/referral_leaderboard_card.dart';
 import 'package:rivala/features/profile/presentation/widgets/referral_progress_ring.dart';
@@ -174,23 +176,13 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
                       color: AppColors.foreground, fontSize: 14),
                 ),
               ),
-              const SizedBox(width: 8),
-              ElevatedButton(
+              const SizedBox(width: AppSpacing.x2),
+              RivalaButton(
+                label: 'APPLIQUER',
+                isLoading: _isSubmitting,
+                size: RivalaButtonSize.medium,
+                expand: false,
                 onPressed: _isSubmitting ? null : _applyCode,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.foreground,
-                  foregroundColor: AppColors.background,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                ),
-                child: _isSubmitting
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: AppColors.background))
-                    : const Text('APPLIQUER'),
               ),
             ],
           ),
@@ -239,9 +231,13 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
               content: Text('profile.referral.apply_success_body'.tr(
                   namedArgs: {'coins': '${response['bonus_received']}'})),
               actions: [
-                TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text('profile.referral.apply_success_cta'.tr())),
+                RivalaButton(
+                  label: 'profile.referral.apply_success_cta'.tr(),
+                  variant: RivalaButtonVariant.ghost,
+                  size: RivalaButtonSize.small,
+                  expand: false,
+                  onPressed: () => Navigator.pop(context),
+                ),
               ],
             ),
           ),

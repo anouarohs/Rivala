@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/services/responsible_play_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/rivala_dialog.dart';
@@ -315,27 +316,11 @@ class _OutlineButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          side: BorderSide(
-            color: AppColors.destructive.withValues(alpha: 0.5),
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          foregroundColor: AppColors.destructive,
-        ),
-        child: Text(
-          label,
-          style: BrandTypography.display(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+    return RivalaButton(
+      label: label,
+      variant: RivalaButtonVariant.outline,
+      tone: AppColors.destructive,
+      onPressed: onTap,
     );
   }
 }

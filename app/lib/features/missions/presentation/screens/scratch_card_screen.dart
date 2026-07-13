@@ -15,6 +15,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/missions/data/scratch_repository.dart';
 import 'package:rivala/features/missions/presentation/widgets/holographic_scratch_canvas.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/identity/rivala_icons.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 
@@ -359,20 +360,11 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
       ),
       child: Column(
         children: [
-          // Premium R-Coin instead of emoji
+          // S107 — the real minted R-Coin (S106 premium painter), not a
+          // flat gold disc with an Anton letter.
           Container(
-            width: 80,
-            height: 80,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const RadialGradient(
-                center: Alignment(-0.3, -0.3),
-                colors: [
-                  AppColors.goldMid,
-                  AppColors.goldBrand,
-                  AppColors.goldDeep
-                ],
-              ),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.warning.withValues(alpha: 0.4),
@@ -381,17 +373,7 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
                 ),
               ],
             ),
-            child: const Center(
-              child: Text(
-                'R',
-                style: TextStyle(
-                  fontFamily: 'Anton',
-                  fontSize: 48,
-                  color: AppColors.goldShadow,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
+            child: RivalaIcons.coin(size: 80),
           ),
           const SizedBox(height: 20),
           Text(

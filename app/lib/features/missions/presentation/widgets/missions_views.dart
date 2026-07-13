@@ -18,6 +18,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_streak_banner.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/shared/widgets/empty_state_premium.dart';
 
@@ -284,25 +285,11 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
                   ),
                 ),
                 if (isCompleted && !isClaimed)
-                  ElevatedButton(
+                  RivalaButton(
+                    label: 'missions.claim_cta'.tr(),
+                    size: RivalaButtonSize.small,
+                    expand: false,
                     onPressed: _isClaiming ? null : () => _claim(context, ref),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.background,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      'missions.claim_cta'.tr(),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 10,
-                        letterSpacing: 1,
-                      ),
-                    ),
                   )
                       .animate(onPlay: (controller) => controller.repeat())
                       .shimmer(
@@ -315,26 +302,14 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
                     !(mission['reward_doubled'] as bool? ?? false) &&
                     ((mission['reward_coins'] as int?) ?? 0) > 0 &&
                     !ref.watch(isAdFreeProvider))
-                  ElevatedButton(
+                  RivalaButton(
+                    label: 'ads.watch_to_double_quest'.tr(),
+                    tone: AppColors.accent,
+                    leadingIcon: Icons.play_circle_fill_rounded,
+                    size: RivalaButtonSize.small,
+                    expand: false,
                     onPressed:
                         _isClaiming ? null : () => _doubleWithAd(context, ref),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.accent,
-                      foregroundColor: AppColors.background,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      'ads.watch_to_double_quest'.tr(),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 10,
-                        letterSpacing: 1,
-                      ),
-                    ),
                   ),
               ],
             ),

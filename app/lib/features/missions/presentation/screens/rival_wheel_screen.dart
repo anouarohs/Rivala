@@ -318,51 +318,35 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
             const SizedBox(height: 24),
             Row(
               children: [
+                // Icon action (not a labelled CTA) → an IconButton, framed.
                 if (result.prizeType == 'jackpot' || result.prizeValue >= 500)
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: SizedBox(
+                    padding: const EdgeInsetsDirectional.only(end: AppSpacing.x2),
+                    child: Container(
                       width: 48,
                       height: 48,
-                      child: OutlinedButton(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        border: Border.all(color: prizeColor),
+                      ),
+                      child: IconButton(
                         onPressed: () => _shareWheelWin(result),
-                        style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          side: BorderSide(color: prizeColor),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: Icon(Icons.ios_share_rounded,
+                        icon: Icon(Icons.ios_share_rounded,
                             color: prizeColor, size: 20),
                       ),
                     ),
                   ),
                 Expanded(
-                  child: SizedBox(
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        Navigator.pop(ctx);
-                        // v16 MG-006 / PRC-012 — RewardedInterstitial AFTER reward shown.
-                        // Best-effort fire-and-forget; never block UX on ad failure.
-                        unawaited(_maybeShowResultInterstitial());
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: prizeColor,
-                        foregroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(
-                        'common.continue'.tr(),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
+                  child: RivalaButton(
+                    label: 'common.continue'.tr(),
+                    tone: prizeColor,
+                    size: RivalaButtonSize.medium,
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      // v16 MG-006 / PRC-012 — RewardedInterstitial AFTER
+                      // reward shown. Fire-and-forget; never block on ad.
+                      unawaited(_maybeShowResultInterstitial());
+                    },
                   ),
                 ),
               ],

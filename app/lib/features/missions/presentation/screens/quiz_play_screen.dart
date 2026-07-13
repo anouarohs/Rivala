@@ -8,10 +8,12 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/missions/data/missions_repository.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class QuizPlayScreen extends ConsumerStatefulWidget {
@@ -94,32 +96,16 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(24),
-            child: SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed:
-                    _selectedAnswers.containsKey(_currentIdx) && !_isSubmitting
-                        ? _handleContinue
-                        : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black,
-                  disabledBackgroundColor: AppColors.surface3,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                ),
-                child: _isSubmitting
-                    ? const CircularProgressIndicator(color: Colors.black)
-                    : Text(
-                        _currentIdx == total - 1
-                            ? 'missions.quiz_finish'.tr()
-                            : 'missions.quiz_continue'.tr(),
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
-              ),
+            padding: const EdgeInsets.all(AppSpacing.x6),
+            child: RivalaButton(
+              label: _currentIdx == total - 1
+                  ? 'missions.quiz_finish'.tr()
+                  : 'missions.quiz_continue'.tr(),
+              isLoading: _isSubmitting,
+              onPressed:
+                  _selectedAnswers.containsKey(_currentIdx) && !_isSubmitting
+                      ? _handleContinue
+                      : null,
             ),
           ),
         ],
@@ -212,40 +198,26 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
             ),
             const SizedBox(height: 32),
             if (canRetry) ...[
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    context.pop(); // dialog
-                    unawaited(_startRetryFlow(firstWrongIdx));
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    foregroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: Text('ads.quiz_retry_cta'.tr()),
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
+              RivalaButton(
+                label: 'ads.quiz_retry_cta'.tr(),
+                tone: AppColors.accent,
+                leadingIcon: Icons.play_circle_fill_rounded,
+                size: RivalaButtonSize.medium,
                 onPressed: () {
-                  ref.invalidate(activeQuizzesProvider);
                   context.pop(); // dialog
-                  context.pop(); // play screen
+                  unawaited(_startRetryFlow(firstWrongIdx));
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-                child: Text('missions.quiz_done_cta'.tr()),
               ),
+              const SizedBox(height: AppSpacing.x2),
+            ],
+            RivalaButton(
+              label: 'missions.quiz_done_cta'.tr(),
+              size: RivalaButtonSize.medium,
+              onPressed: () {
+                ref.invalidate(activeQuizzesProvider);
+                context.pop(); // dialog
+                context.pop(); // play screen
+              },
             ),
           ],
         ),

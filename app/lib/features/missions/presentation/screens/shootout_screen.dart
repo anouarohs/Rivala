@@ -666,30 +666,15 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
       child: Column(
         children: [
           if (showAdShot) ...[
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: (_isShooting || _isLoading)
-                    ? null
-                    : () => _shootWithAd(5),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accent,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  'ads.watch_for_free_shot'.tr(),
-                  style: BrandTypography.display(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
+            RivalaButton(
+              label: 'ads.watch_for_free_shot'.tr(),
+              tone: AppColors.accent,
+              leadingIcon: Icons.play_circle_fill_rounded,
+              size: RivalaButtonSize.medium,
+              onPressed:
+                  (_isShooting || _isLoading) ? null : () => _shootWithAd(5),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.x2),
           ],
           Container(
             width: double.infinity,

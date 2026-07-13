@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class StorePackOpeningDialog extends StatefulWidget {
@@ -254,46 +256,19 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
                     Row(
                       children: [
                         Expanded(
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.foreground,
-                              side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.12),
-                              ),
-                              minimumSize: const Size(0, 46),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
+                          child: RivalaButton(
+                            label: 'store.close'.tr(),
+                            variant: RivalaButtonVariant.secondary,
+                            size: RivalaButtonSize.medium,
                             onPressed: () => Navigator.of(context).pop(),
-                            child: Text(
-                              'store.close'.tr(),
-                              style: BrandTypography.display(
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.x3),
                         Expanded(
-                          child: FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.background,
-                              minimumSize: const Size(0, 46),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
+                          child: RivalaButton(
+                            label: 'store.share_pack'.tr(),
+                            size: RivalaButtonSize.medium,
                             onPressed: _copyPackSummary,
-                            child: Text(
-                              'store.share_pack'.tr(),
-                              style: BrandTypography.display(
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
                           ),
                         ),
                       ],

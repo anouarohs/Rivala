@@ -9,6 +9,8 @@ import 'package:rivala/core/models/coin_pack.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/iap_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/store/data/iap_repository.dart';
 import 'package:rivala/features/store/data/store_repository.dart';
@@ -122,27 +124,19 @@ class _RestoreFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Center(
-      child: TextButton.icon(
+      child: RivalaButton(
+        label: 'store.restore.cta'.tr(),
+        leadingIcon: Icons.restore_rounded,
+        variant: RivalaButtonVariant.ghost,
+        tone: AppColors.mutedForeground,
+        size: RivalaButtonSize.small,
+        expand: false,
         onPressed: () async {
           await HapticFeedback.selectionClick();
           await ref.read(iapServiceProvider).restorePurchases();
           if (!context.mounted) return;
           RivalaSnackbar.success(context, 'store.restore.success'.tr());
         },
-        icon: const Icon(
-          Icons.restore_rounded,
-          color: AppColors.mutedForeground,
-          size: 18,
-        ),
-        label: Text(
-          'store.restore.cta'.tr(),
-          style: const TextStyle(
-            color: AppColors.mutedForeground,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Inter',
-          ),
-        ),
       ),
     );
   }
@@ -467,27 +461,12 @@ class _CoinPackInfoSheet extends ConsumerWidget {
                       fontFamily: 'Inter',
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.background,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      onPressed: () => _onBuy(context, ref),
-                      child: Text(
+                  const SizedBox(height: AppSpacing.x4),
+                  RivalaButton(
+                    label:
                         'store.buy_for'.tr(namedArgs: {'price': pack.price}),
-                        style: BrandTypography.display(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.7,
-                        ),
-                      ),
-                    ),
+                    size: RivalaButtonSize.medium,
+                    onPressed: () => _onBuy(context, ref),
                   ),
                 ],
               ),
@@ -718,28 +697,11 @@ class _BadgePackCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.background,
-                minimumSize: const Size.fromHeight(40),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: () => _purchase(context, ref, rarity, localizedName),
-              child: Text(
-                'store.unlock'.tr(),
-                style: BrandTypography.display(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
+          const SizedBox(height: AppSpacing.x2),
+          RivalaButton(
+            label: 'store.unlock'.tr(),
+            size: RivalaButtonSize.small,
+            onPressed: () => _purchase(context, ref, rarity, localizedName),
           ),
           const SizedBox(height: 8),
           Text(
@@ -1033,25 +995,11 @@ class _BoosterCard extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.background,
-                  minimumSize: const Size(0, 38),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+              const SizedBox(height: AppSpacing.x2),
+              RivalaButton(
+                label: 'store.unlock'.tr(),
+                size: RivalaButtonSize.small,
                 onPressed: () => _purchase(context, ref),
-                child: Text(
-                  'store.unlock'.tr(),
-                  style: BrandTypography.display(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                    letterSpacing: 0.5,
-                  ),
-                ),
               ),
             ],
           ),

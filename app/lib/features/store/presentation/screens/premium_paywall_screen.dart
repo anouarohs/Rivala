@@ -4,9 +4,11 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/store/data/iap_catalog.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_glass.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -516,29 +518,14 @@ class _BottomCta extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: busy ? null : onSubscribe,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.goldBrand,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: Text(
-                'paywall.cta_trial'.tr(),
-                style: BrandTypography.display(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
+          // S111 — gold premium CTA via the canonical button (tone gold).
+          RivalaButton(
+            label: 'paywall.cta_trial'.tr(),
+            onPressed: busy ? null : onSubscribe,
+            isLoading: busy,
+            tone: AppColors.goldBrand,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.x2),
           Text(
             'paywall.cta_disclaimer'.tr(),
             textAlign: TextAlign.center,
@@ -549,35 +536,29 @@ class _BottomCta extends StatelessWidget {
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.x2),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              TextButton(
+              RivalaButton(
+                label: 'paywall.restore'.tr(),
+                variant: RivalaButtonVariant.ghost,
+                tone: AppColors.mutedForeground,
+                size: RivalaButtonSize.small,
+                expand: false,
                 onPressed: busy ? null : onRestore,
-                child: Text(
-                  'paywall.restore'.tr(),
-                  style: const TextStyle(
-                    color: AppColors.mutedForeground,
-                    fontSize: 12,
-                    fontFamily: 'Inter',
-                  ),
-                ),
               ),
               const Text(
                 ' · ',
                 style: TextStyle(color: AppColors.mutedForeground),
               ),
-              TextButton(
+              RivalaButton(
+                label: 'paywall.manage'.tr(),
+                variant: RivalaButtonVariant.ghost,
+                tone: AppColors.mutedForeground,
+                size: RivalaButtonSize.small,
+                expand: false,
                 onPressed: onManage,
-                child: Text(
-                  'paywall.manage'.tr(),
-                  style: const TextStyle(
-                    color: AppColors.mutedForeground,
-                    fontSize: 12,
-                    fontFamily: 'Inter',
-                  ),
-                ),
               ),
             ],
           ),

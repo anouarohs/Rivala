@@ -7,6 +7,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/store/data/battle_pass_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
@@ -659,31 +660,11 @@ class _RewardLine extends StatelessWidget {
           size: 16,
           color: AppColors.goldBrand,
         ),
-      _State.claimable => SizedBox(
-          height: 30,
-          child: ElevatedButton(
-            onPressed: onClaim,
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: 12,
-                vertical: 0,
-              ),
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.background,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              elevation: 0,
-            ),
-            child: Text(
-              'battle_pass.claim_cta'.tr(),
-              style: BrandTypography.display(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.4,
-              ),
-            ),
-          ),
+      _State.claimable => RivalaButton(
+          label: 'battle_pass.claim_cta'.tr(),
+          size: RivalaButtonSize.small,
+          expand: false,
+          onPressed: onClaim,
         ),
     };
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rivala/features/store/presentation/screens/premium_paywall_screen.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -20,10 +21,8 @@ void main() {
     await _pumpPastEntrance(tester);
 
     expect(find.byType(PremiumPaywallScreen), findsOneWidget);
-    // Subscribe CTA
-    expect(find.byType(ElevatedButton), findsOneWidget);
-    // Restore + Manage TextButtons
-    expect(find.byType(TextButton), findsAtLeastNWidgets(2));
+    // S111 — subscribe CTA + restore + manage are all RivalaButton now.
+    expect(find.byType(RivalaButton), findsAtLeastNWidgets(3));
   });
 
   testWidgets('plan radios toggle selection', (tester) async {
@@ -42,7 +41,10 @@ void main() {
     await pumpApp(tester, child: const PremiumPaywallScreen());
     await _pumpPastEntrance(tester);
 
-    await tester.tap(find.byType(ElevatedButton), warnIfMissed: false);
+    await tester.tap(
+      find.widgetWithText(RivalaButton, 'paywall.cta_trial'),
+      warnIfMissed: false,
+    );
     await tester.pump();
 
     // RivalaSnackbar.info is shown via ScaffoldMessenger; we just

@@ -344,7 +344,7 @@ class LoginHeroStatCard extends StatelessWidget {
                 height: 20,
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(999),
                 ),
               ),
               const SizedBox(width: 12),

@@ -175,7 +175,7 @@ class _RecruiterRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
             color: AppColors.primary.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(99),
+            borderRadius: BorderRadius.circular(999),
             border: Border.all(
               color: AppColors.primary.withValues(alpha: 0.35),
             ),

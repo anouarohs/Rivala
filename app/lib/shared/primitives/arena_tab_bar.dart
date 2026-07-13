@@ -254,7 +254,7 @@ class _TabSlot extends StatelessWidget {
                               AppColors.primary,
                             ],
                           ),
-                          borderRadius: BorderRadius.circular(99),
+                          borderRadius: BorderRadius.circular(999),
                           boxShadow: active
                               ? [
                                   BoxShadow(

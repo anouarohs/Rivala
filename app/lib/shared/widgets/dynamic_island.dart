@@ -77,7 +77,7 @@ class DynamicIsland extends StatelessWidget {
       height: 32,
       decoration: BoxDecoration(
         color: Colors.black,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(999),
         boxShadow: isExpanded
             ? [
                 BoxShadow(

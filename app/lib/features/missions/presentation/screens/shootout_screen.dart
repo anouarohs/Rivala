@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -96,12 +97,12 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _ballAnimation = AlignmentTween(
-      begin: const Alignment(0, 1),
+    _ballAnimation = const _BallisticAlignment(
+      begin: Alignment(0, 1),
       end: Alignment.center,
     ).animate(CurvedAnimation(
       parent: _ballController,
-      curve: Curves.easeIn,
+      curve: Curves.easeOutSine,
     ));
   }
 
@@ -142,13 +143,13 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
       // An ad-granted shot was consumed server-side → refresh the gate.
       ref.invalidate(_shootoutAdShotsLeftProvider);
 
-      // Animate ball to target zone
-      _ballAnimation = AlignmentTween(
+      // Animate ball to target zone — ballistic arc (S108).
+      _ballAnimation = _BallisticAlignment(
         begin: const Alignment(0, 1),
         end: _zoneToAlignment(zone),
       ).animate(CurvedAnimation(
         parent: _ballController,
-        curve: Curves.easeIn,
+        curve: Curves.easeOutSine,
       ));
       _ballController.reset();
       unawaited(_ballController.forward());
@@ -560,14 +561,22 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
                   ),
                 ),
 
-                // Ball (animated)
+                // Ball — ballistic arc + spin + perspective shrink (the
+                // ball flies AWAY from the camera into the goal, S108).
                 if (_isShooting)
                   AnimatedBuilder(
                     animation: _ballController,
                     builder: (context, child) {
+                      final t = _ballController.value;
                       return Align(
                         alignment: _ballAnimation.value,
-                        child: child,
+                        child: Transform.rotate(
+                          angle: t * 3 * math.pi,
+                          child: Transform.scale(
+                            scale: 1.0 - 0.38 * Curves.easeOut.transform(t),
+                            child: child,
+                          ),
+                        ),
                       );
                     },
                     child: Container(
@@ -751,3 +760,27 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
 // features/missions/presentation/widgets/shootout_painters.dart in v18.0.17
 // (pure cut, no behavioural change). Public classes now: ShootoutStatChip,
 // ShootoutGoalFramePainter, ShootoutPitchPerspectivePainter, ShootoutGoalkeeper.
+
+/// S108 — ballistic ball flight: quadratic bezier in Alignment space.
+/// The ball rises above the straight line to the target (never above the
+/// crossbar) then dips into the zone — replaces the flat linear tween
+/// that read as "the ball slides on the floor".
+class _BallisticAlignment extends Animatable<Alignment> {
+  const _BallisticAlignment({required this.begin, required this.end});
+
+  final Alignment begin;
+  final Alignment end;
+
+  @override
+  Alignment transform(double t) {
+    // Control point: lifted above the straight midpoint, clamped under
+    // the crossbar region so top-corner shots don't fly over the goal.
+    final cx = (begin.x + end.x) / 2;
+    final cy = math.max((begin.y + end.y) / 2 - 0.35, -0.95);
+    final mt = 1 - t;
+    return Alignment(
+      mt * mt * begin.x + 2 * mt * t * cx + t * t * end.x,
+      mt * mt * begin.y + 2 * mt * t * cy + t * t * end.y,
+    );
+  }
+}

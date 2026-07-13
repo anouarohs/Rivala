@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
@@ -83,101 +85,205 @@ class _RCoinPainter extends StatelessWidget {
 }
 
 class _CoinCustomPainter extends CustomPainter {
+  // v18.3.49 — premium mint, rebuilt to coin_hero_face.png:
+  // metallic sweep edge + inner knurl · sweep-lit bevel rim · warm radial
+  // face (goldHi→brand→elite→deep) · struck groove pair · ANGULAR beveled
+  // R monogram (extruded shadow + bright bevel frame + inset darker face)
+  // · specular ellipse + soft sheen. Vector-only (scalable, on-doctrine).
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width / 2;
+    final circle = Rect.fromCircle(center: c, radius: r);
 
-    // Outer rim (dark gold)
-    final rimPaint = Paint()..color = AppColors.goldShadow;
-    canvas.drawCircle(center, radius, rimPaint);
-
-    // Coin face gradient (gold radial)
-    final facePaint = Paint()
-      ..shader = const RadialGradient(
-        center: Alignment(-0.3, -0.3),
-        radius: 1.0,
-        colors: [
-          AppColors.goldMid,
-          AppColors.goldBrand,
-          AppColors.goldDeep,
-        ],
-        stops: [0.0, 0.55, 1.0],
-      ).createShader(Rect.fromCircle(center: center, radius: radius * 0.93));
-    canvas.drawCircle(center, radius * 0.93, facePaint);
-
-    // Inner ring (subtle)
-    final ringPaint = Paint()
-      ..color = const Color(0x28000000)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-    canvas.drawCircle(center, radius * 0.78, ringPaint);
-
-    // Dotted inner ring
-    final dotRingPaint = Paint()
-      ..color = const Color(0x33FFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.6;
-    canvas.drawCircle(center, radius * 0.78, dotRingPaint);
-
-    // R letter (debossed dark)
-    final rPath = _buildRPath(center, radius * 0.45);
-    final rShadowPaint = Paint()..color = AppColors.goldShadow;
-    canvas.drawPath(rPath, rShadowPaint);
-
-    // R letter (highlight offset)
-    final rHighlightPath = _buildRPath(
-      Offset(center.dx, center.dy - 0.5),
-      radius * 0.45,
+    // 1. Milled edge — metallic sweep disc (face covers the center).
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = SweepGradient(
+          transform: GradientRotation(-math.pi / 2),
+          colors: const [
+            AppColors.goldHi,
+            AppColors.goldDeep,
+            AppColors.goldBrand,
+            AppColors.goldShadow,
+            AppColors.goldElite,
+            AppColors.goldDeep,
+            AppColors.goldHi,
+          ],
+          stops: const [0.0, 0.18, 0.38, 0.55, 0.72, 0.88, 1.0],
+        ).createShader(circle),
     );
-    final rHighlightPaint = Paint()..color = const Color(0x42FFE36A);
-    canvas.drawPath(rHighlightPath, rHighlightPaint);
 
-    // Top gloss highlight
-    final glossPath = Path()
-      ..moveTo(center.dx - radius * 0.6, center.dy - radius * 0.5)
-      ..quadraticBezierTo(
-        center.dx,
-        center.dy - radius * 0.9,
-        center.dx + radius * 0.6,
-        center.dy - radius * 0.5,
-      )
-      ..close();
-    final glossPaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          Color(0x8CFFFFFF),
-          Color(0x00FFFFFF),
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawPath(glossPath, glossPaint);
+    // 2. Knurl — fine dark ticks INSIDE the edge (never past the rim).
+    if (r >= 13) {
+      final tick = Paint()
+        ..color = AppColors.goldShadow.withValues(alpha: 0.55)
+        ..strokeWidth = math.max(r * 0.028, 0.6);
+      const n = 56;
+      for (var i = 0; i < n; i++) {
+        final a = (i / n) * 2 * math.pi;
+        final o = Offset(math.cos(a), math.sin(a));
+        canvas.drawLine(c + o * (r * 0.905), c + o * (r * 0.985), tick);
+      }
+    }
+
+    // 3. Bevel rim — sweep-lit ring (the 3D coin edge reflection).
+    canvas.drawCircle(
+      c,
+      r * 0.865,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.075
+        ..shader = SweepGradient(
+          transform: GradientRotation(-math.pi / 2 - math.pi / 5),
+          colors: const [
+            AppColors.goldHi,
+            AppColors.goldShadow,
+            AppColors.goldElite,
+            AppColors.goldShadow,
+            AppColors.goldHi,
+          ],
+          stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+        ).createShader(circle),
+    );
+
+    // 4. Face — rich warm radial, light from top-left.
+    final faceR = r * 0.83;
+    final faceRect = Rect.fromCircle(center: c, radius: faceR);
+    canvas.drawCircle(
+      c,
+      faceR,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.35, -0.38),
+          radius: 1.30,
+          colors: [
+            AppColors.goldHi,
+            AppColors.goldBrand,
+            AppColors.goldElite,
+            AppColors.goldDeep,
+          ],
+          stops: [0.0, 0.20, 0.52, 0.98],
+        ).createShader(faceRect),
+    );
+
+    // 5. Struck groove pair — dark cut + light catch just inside it.
+    canvas.drawCircle(
+      c,
+      faceR * 0.87,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(r * 0.018, 0.7)
+        ..color = const Color(0x38000000),
+    );
+    canvas.drawCircle(
+      c,
+      faceR * 0.83,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(r * 0.012, 0.5)
+        ..color = const Color(0x2EFFFFFF),
+    );
+
+    // 6. The R — angular beveled monogram (hero-coin geometry).
+    final rH = r * 1.02;
+    final ext = math.max(r * 0.045, 0.8); // extrusion depth
+    final rBounds = Rect.fromCenter(center: c, width: rH, height: rH);
+    // 6a. extruded shadow (light comes from top-left).
+    canvas.drawPath(
+      _buildRPath(c + Offset(ext, ext), rH),
+      Paint()..color = AppColors.goldShadow.withValues(alpha: 0.9),
+    );
+    // 6b. bevel frame — bright diagonal gradient on the full monogram.
+    canvas.drawPath(
+      _buildRPath(c, rH),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFF3C4), AppColors.goldBrand],
+        ).createShader(rBounds),
+    );
+    // 6c. inset face — slightly darker plateau = the faceted 3D read.
+    canvas.drawPath(
+      _buildRPath(c, rH * 0.84),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.goldBrand, AppColors.goldElite],
+        ).createShader(rBounds),
+    );
+
+    // 7. Specular ellipse — the key 3D highlight, tilted top-left.
+    canvas.save();
+    canvas.translate(c.dx - r * 0.30, c.dy - r * 0.36);
+    canvas.rotate(-math.pi / 5);
+    final spec = Paint()..color = Colors.white.withValues(alpha: 0.20);
+    if (r >= 10) {
+      spec.maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.06);
+    }
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: r * 0.44, height: r * 0.24),
+      spec,
+    );
+    canvas.restore();
+
+    // 8. Soft sheen — broad top-left glow, no hard edge.
+    canvas.drawCircle(
+      c,
+      faceR,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.55, -0.60),
+          radius: 0.95,
+          colors: [
+            Colors.white.withValues(alpha: 0.13),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(faceRect),
+    );
   }
 
-  Path _buildRPath(Offset center, double scale) {
-    // Simplified R glyph path
-    final path = Path();
-    final x = center.dx - scale * 0.5;
-    final y = center.dy - scale;
+  // Angular chamfered R matching coin_hero_face.png — straight segments
+  // only (no curves): chamfered bowl, kicked leg, hexagonal counter.
+  // [height] is the monogram height; width = height * 0.80.
+  Path _buildRPath(Offset center, double height) {
+    final w = height * 0.80;
+    final h = height;
+    final left = center.dx - w / 2;
+    final top = center.dy - h / 2;
+    double x(double f) => left + f * w;
+    double y(double f) => top + f * h;
 
-    // Vertical stroke
-    path.addRect(Rect.fromLTWH(x, y, scale * 0.22, scale * 2));
+    final outer = Path()
+      ..moveTo(x(0.16), y(0.0)) // top edge (after top-left chamfer)
+      ..lineTo(x(0.78), y(0.0))
+      ..lineTo(x(1.0), y(0.17)) // chamfer into bowl right
+      ..lineTo(x(1.0), y(0.40))
+      ..lineTo(x(0.86), y(0.54)) // chamfer bowl bottom-right
+      ..lineTo(x(0.62), y(0.54)) // bowl bottom → leg root
+      ..lineTo(x(1.0), y(1.0)) // leg outer edge
+      ..lineTo(x(0.70), y(1.0)) // leg foot
+      ..lineTo(x(0.30), y(0.64)) // leg inner edge back to stem
+      ..lineTo(x(0.30), y(1.0)) // stem right edge down
+      ..lineTo(x(0.0), y(1.0)) // stem foot
+      ..lineTo(x(0.0), y(0.13)) // stem left edge up
+      ..close(); // top-left chamfer
 
-    // Top arc (head of R)
-    path.addRRect(RRect.fromRectAndRadius(
-      Rect.fromLTWH(x, y, scale * 0.9, scale * 0.85),
-      Radius.circular(scale * 0.42),
-    ));
+    // Hexagonal counter — the angular hole in the bowl.
+    final counter = Path()
+      ..moveTo(x(0.30), y(0.16))
+      ..lineTo(x(0.68), y(0.16))
+      ..lineTo(x(0.80), y(0.26))
+      ..lineTo(x(0.80), y(0.36))
+      ..lineTo(x(0.68), y(0.42))
+      ..lineTo(x(0.30), y(0.42))
+      ..close();
 
-    // Leg of R (diagonal)
-    path.moveTo(x + scale * 0.45, y + scale * 0.85);
-    path.lineTo(x + scale * 1.0, y + scale * 2);
-    path.lineTo(x + scale * 0.7, y + scale * 2);
-    path.lineTo(x + scale * 0.3, y + scale * 0.85);
-    path.close();
-
-    return path;
+    return Path.combine(PathOperation.difference, outer, counter);
   }
 
   @override

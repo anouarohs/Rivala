@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/arena_share_sheet.dart';
 import 'package:rivala/shared/widgets/badge_rail.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/widgets/error_state_widget.dart';
 import 'package:rivala/shared/widgets/report_sheet.dart';
 import 'package:rivala/shared/widgets/verification_badge.dart';
 
@@ -148,9 +150,12 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
               ),
         loading: () => const Center(
             child: CircularProgressIndicator(color: AppColors.primary)),
-        error: (e, __) => Center(
-            child: Text('Error: $e',
-                style: const TextStyle(color: AppColors.loss))),
+        // S106 — branded error state (was a raw `Error: $e` leak).
+        error: (e, __) => ErrorStateWidget.network(
+          detail: kDebugMode ? '$e' : null,
+          onRetry: () =>
+              ref.invalidate(tipsterProfileProvider(widget.userId)),
+        ),
       ),
     );
   }

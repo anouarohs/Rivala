@@ -22,6 +22,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/primitives/cloth_warp_bg.dart';
 import 'package:rivala/shared/primitives/live_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/error_state_widget.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
 
 /// Match detail visual module — extracted from match_detail_screen.dart
@@ -490,32 +491,22 @@ class MatchDetailErrorView extends StatelessWidget {
   final VoidCallback onRetry;
   @override
   Widget build(BuildContext context) {
+    // S106 — branded error state (was a hardcoded 'Connection Error').
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          children: [
-            IconButton(
-                alignment: Alignment.centerLeft,
+      child: Column(
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: IconButton(
+                padding: const EdgeInsets.all(16),
                 icon: const Icon(Icons.arrow_back_ios_new,
                     color: AppColors.foreground),
                 onPressed: () => context.pop()),
-            const Spacer(),
-            const Icon(Icons.wifi_off,
-                color: AppColors.mutedForeground, size: 40),
-            const SizedBox(height: 16),
-            const Text('Connection Error',
-                style: TextStyle(color: AppColors.foreground, fontSize: 16)),
-            const SizedBox(height: 12),
-            ElevatedButton(
-                onPressed: onRetry,
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.background),
-                child: Text('common.retry'.tr())),
-            const Spacer(),
-          ],
-        ),
+          ),
+          Expanded(
+            child: ErrorStateWidget.network(onRetry: onRetry),
+          ),
+        ],
       ),
     );
   }

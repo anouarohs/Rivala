@@ -10,6 +10,7 @@ import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_premium.dart';
+import 'package:rivala/shared/widgets/error_state_widget.dart';
 
 /// S75.v11 — Chat Rooms Screen (Salons).
 ///
@@ -230,25 +231,10 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
     );
   }
 
+  // S106 — branded error state (was an ad-hoc red icon + plain retry).
   Widget _buildError() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.error_outline, color: AppColors.loss, size: 40),
-          const SizedBox(height: 12),
-          Text(
-            'common.error'.tr(),
-            style: const TextStyle(color: AppColors.mutedForeground),
-          ),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: () => ref.invalidate(groupedRoomsProvider),
-            child: Text('common.retry'.tr(),
-                style: const TextStyle(color: AppColors.primary)),
-          ),
-        ],
-      ),
+    return ErrorStateWidget.network(
+      onRetry: () => ref.invalidate(groupedRoomsProvider),
     );
   }
 

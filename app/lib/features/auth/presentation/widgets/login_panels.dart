@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 /// Login screen panels module — extracted from login_screen.dart in
@@ -161,45 +162,13 @@ class LoginSignInCard extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
-                // CTA button
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: isLoading ? null : onSubmit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.background,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: AppColors.background,
-                            ),
-                          )
-                        : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'ENTER THE ARENA',
-                                style: BrandTypography.display(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1.8,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              const Icon(Icons.arrow_forward_rounded, size: 18),
-                            ],
-                          ),
-                  ),
+                // CTA button — S111 canonical (was 56h/radius-16 ad-hoc
+                // ElevatedButton). The first hero action a user ever sees.
+                RivalaButton(
+                  label: 'ENTER THE ARENA',
+                  onPressed: isLoading ? null : onSubmit,
+                  isLoading: isLoading,
+                  trailingIcon: Icons.arrow_forward_rounded,
                 ),
 
                 const SizedBox(height: 14),
@@ -230,19 +199,11 @@ class LoginSignInCard extends StatelessWidget {
 
                 // DEV BYPASS — signs in as a local dev user so all providers work
                 if (kDebugMode)
-                  Center(
-                    child: TextButton(
-                      onPressed: () => _devBypassLogin(context),
-                      child: Text(
-                        'DEV: BYPASS LOGIN (GUEST)',
-                        style: TextStyle(
-                          color: AppColors.primary.withValues(alpha: 0.6),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ),
+                  RivalaButton(
+                    label: 'DEV: BYPASS LOGIN (GUEST)',
+                    onPressed: () => _devBypassLogin(context),
+                    variant: RivalaButtonVariant.ghost,
+                    size: RivalaButtonSize.small,
                   ),
               ],
             ),

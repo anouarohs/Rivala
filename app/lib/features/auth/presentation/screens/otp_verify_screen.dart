@@ -6,11 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/auth/data/auth_notifier.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 
 class OtpVerifyScreen extends ConsumerStatefulWidget {
   const OtpVerifyScreen({
@@ -222,56 +224,24 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: isLoading ? null : _submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.background,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: isLoading
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.background,
-                                ),
-                              )
-                            : Text(
-                                'auth.verify_otp'.tr(),
-                                style: BrandTypography.display(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                      ),
+                    const SizedBox(height: AppSpacing.x6),
+                    // S111 — canonical RivalaButton (was 52h/radius-14).
+                    RivalaButton(
+                      label: 'auth.verify_otp'.tr(),
+                      onPressed: isLoading ? null : _submit,
+                      isLoading: isLoading,
                     ),
-                    const SizedBox(height: 14),
-                    TextButton(
+                    const SizedBox(height: AppSpacing.x3),
+                    RivalaButton(
+                      label: _resendCountdown == 0
+                          ? 'auth.resend_otp'.tr()
+                          : '${'auth.resend_otp'.tr()} (${_resendCountdown}s)',
                       onPressed: _resendCountdown == 0
                           ? () => _handleResend(email)
                           : null,
-                      child: Text(
-                        _resendCountdown == 0
-                            ? 'auth.resend_otp'.tr()
-                            : '${'auth.resend_otp'.tr()} (${_resendCountdown}s)',
-                        style: TextStyle(
-                          color: _resendCountdown == 0
-                              ? AppColors.accent
-                              : AppColors.mutedForeground,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
+                      variant: RivalaButtonVariant.ghost,
+                      tone: AppColors.accent,
+                      size: RivalaButtonSize.medium,
                     ),
                   ],
                 ),

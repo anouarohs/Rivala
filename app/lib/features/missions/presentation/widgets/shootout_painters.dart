@@ -174,8 +174,9 @@ class ShootoutPitchPerspectivePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Premium goalkeeper sprite — jersey + arms + head + shorts + gloves +
-/// jersey number, rendered via the file-private [_GoalkeeperPainter].
+/// Abstract keeper silhouette — monochrome teal, sticker-premium (S106).
+/// No skin tone, no hair, no glove blobs: an iconic lit figure in a
+/// ready-to-dive spread, rendered via the file-private [_GoalkeeperPainter].
 class ShootoutGoalkeeper extends StatelessWidget {
   const ShootoutGoalkeeper({super.key});
 
@@ -195,93 +196,84 @@ class _GoalkeeperPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // Body (jersey) — neon teal gradient
-    final jerseyPaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          AppColors.jerseyTealHi,
-          AppColors.jerseyTealMid,
-          AppColors.jerseyTealLo,
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-
-    // Body torso (rounded rect)
-    final torsoPath = Path()
-      ..addRRect(RRect.fromRectAndCorners(
-        Rect.fromLTWH(w * 0.18, h * 0.32, w * 0.64, h * 0.45),
-        topLeft: const Radius.circular(8),
-        topRight: const Radius.circular(8),
-        bottomLeft: const Radius.circular(4),
-        bottomRight: const Radius.circular(4),
-      ));
-    canvas.drawPath(torsoPath, jerseyPaint);
-
-    // Arms (extended sideways for ready-to-dive pose)
-    final armPaint = Paint()
-      ..color = AppColors.jerseyTealMid
-      ..strokeWidth = w * 0.18
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(
-      Offset(w * 0.18, h * 0.42),
-      Offset(0, h * 0.55),
-      armPaint,
-    );
-    canvas.drawLine(
-      Offset(w * 0.82, h * 0.42),
-      Offset(w, h * 0.55),
-      armPaint,
+    // Ambient halo — the keeper reads as a floodlit figure.
+    canvas.drawCircle(
+      Offset(w / 2, h * 0.42),
+      w * 0.52,
+      Paint()
+        ..color = AppColors.jerseyTealMid.withValues(alpha: 0.18)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.28),
     );
 
-    // Head (skin tone)
-    final headPaint = Paint()..color = AppColors.skinTone;
-    canvas.drawCircle(Offset(w / 2, h * 0.18), w * 0.20, headPaint);
+    // ONE monochrome gradient for the whole silhouette (top-lit teal).
+    final shader = const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        AppColors.jerseyTealHi,
+        AppColors.jerseyTealMid,
+        AppColors.jerseyTealLo,
+      ],
+    ).createShader(Rect.fromLTWH(0, 0, w, h));
+    final body = Paint()..shader = shader;
 
-    // Hair (dark)
-    final hairPaint = Paint()..color = AppColors.hairBlack;
-    canvas.drawArc(
-      Rect.fromCircle(center: Offset(w / 2, h * 0.18), radius: w * 0.20),
-      3.14,
-      3.14,
-      true,
-      hairPaint,
-    );
-
-    // Shorts + lower legs
-    final shortsPaint = Paint()..color = AppColors.jetBlack;
+    // Head + neck
+    canvas.drawCircle(Offset(w / 2, h * 0.13), w * 0.16, body);
     canvas.drawRect(
-      Rect.fromLTWH(w * 0.22, h * 0.74, w * 0.56, h * 0.10),
-      shortsPaint,
+      Rect.fromLTWH(w * 0.44, h * 0.19, w * 0.12, h * 0.08),
+      body,
     );
 
-    final legPaint = Paint()
-      ..color = AppColors.skinTone
+    // Torso
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.26, h * 0.26, w * 0.48, h * 0.34),
+        Radius.circular(w * 0.10),
+      ),
+      body,
+    );
+
+    // Arms spread up-out — the dive-ready pose.
+    final arm = Paint()
+      ..shader = shader
+      ..strokeWidth = w * 0.15
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(
+      Offset(w * 0.30, h * 0.32),
+      Offset(w * 0.04, h * 0.14),
+      arm,
+    );
+    canvas.drawLine(
+      Offset(w * 0.70, h * 0.32),
+      Offset(w * 0.96, h * 0.14),
+      arm,
+    );
+
+    // Legs slightly apart, planted.
+    final leg = Paint()
+      ..shader = shader
       ..strokeWidth = w * 0.14
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
     canvas.drawLine(
-      Offset(w * 0.36, h * 0.84),
-      Offset(w * 0.36, h * 0.96),
-      legPaint,
+      Offset(w * 0.42, h * 0.58),
+      Offset(w * 0.33, h * 0.94),
+      leg,
     );
     canvas.drawLine(
-      Offset(w * 0.64, h * 0.84),
-      Offset(w * 0.64, h * 0.96),
-      legPaint,
+      Offset(w * 0.58, h * 0.58),
+      Offset(w * 0.67, h * 0.94),
+      leg,
     );
 
-    // Gloves (large, gold)
-    final glovePaint = Paint()..color = AppColors.goldMid;
-    canvas.drawCircle(Offset(0, h * 0.55), w * 0.15, glovePaint);
-    canvas.drawCircle(Offset(w, h * 0.55), w * 0.15, glovePaint);
-
-    // Jersey number "1" (centered on torso)
+    // Jersey number "1" — white, the only second color.
     final tp = TextPainter(
-      text: const TextSpan(
+      text: TextSpan(
         text: '1',
         style: TextStyle(
-          color: AppColors.jetBlack,
-          fontSize: 18,
+          color: Colors.white,
+          fontSize: h * 0.22,
           fontWeight: FontWeight.w900,
           fontFamily: 'Anton',
         ),
@@ -289,7 +281,7 @@ class _GoalkeeperPainter extends CustomPainter {
       textDirection: ui.TextDirection.ltr,
     );
     tp.layout();
-    tp.paint(canvas, Offset((w - tp.width) / 2, h * 0.48));
+    tp.paint(canvas, Offset((w - tp.width) / 2, h * 0.30));
   }
 
   @override

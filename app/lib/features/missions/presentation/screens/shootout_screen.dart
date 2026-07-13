@@ -12,12 +12,14 @@ import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/missions/data/shootout_exception.dart';
 import 'package:rivala/features/missions/data/shootout_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/features/missions/presentation/widgets/shootout_painters.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 
 /// v18.3.24 B11 — remaining ad-granted shootout shots today. Gates the
 /// "▶ free shot (ad)" CTA so it only shows when a capped shot is available.
@@ -332,32 +334,19 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
                   color: AppColors.mutedForeground,
                 ),
               ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  _resetForNextShot();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: outcomeColor,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  result.remainingFree > 0
-                      ? 'shootout.again_cta'.tr()
-                      : 'shootout.stats_cta'.tr(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
+            const SizedBox(height: AppSpacing.x5),
+            // S110 — canonical RivalaButton, toned by the outcome (goal =
+            // profit, save = loss, miss = warning).
+            RivalaButton(
+              label: result.remainingFree > 0
+                  ? 'shootout.again_cta'.tr()
+                  : 'shootout.stats_cta'.tr(),
+              onPressed: () {
+                Navigator.pop(ctx);
+                _resetForNextShot();
+              },
+              tone: outcomeColor,
+              size: RivalaButtonSize.medium,
             ),
           ],
         ),

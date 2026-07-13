@@ -14,12 +14,14 @@ import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/missions/data/wheel_exception.dart';
 import 'package:rivala/features/missions/data/wheel_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/features/missions/presentation/widgets/wheel_painters.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_share_action.dart';
 
 /// v18.3.24 B11 — remaining ad-granted free spins today for the Rival Wheel.
@@ -630,99 +632,43 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: _isLoading
-                  ? const Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    )
-                  : isFree
-                      ? ElevatedButton(
-                          onPressed: _startSpin,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.black,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(26),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: Text(
-                            'wheel.spin_cta'.tr(),
-                            style: BrandTypography.display(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        )
-                      : showAdSpin
-                          ? ElevatedButton(
-                              onPressed: _startSpinWithAd,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.accent,
-                                foregroundColor: Colors.black,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(26),
-                                ),
-                                elevation: 0,
-                              ),
-                              child: Text(
-                                'ads.watch_for_free_spin'
-                                    .tr(namedArgs: {'left': '$adSpinsLeft'}),
-                                style: BrandTypography.display(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-                            )
-                          : OutlinedButton(
-                              onPressed: _startSpin,
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.warning,
-                                side: const BorderSide(
-                                  color: AppColors.warning,
-                                  width: 1.5,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(26),
-                                ),
-                              ),
-                              child: Text(
-                                'wheel.respin_cta'
-                                    .tr(namedArgs: {'cost': '100'}),
-                                style: BrandTypography.display(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-            ),
-            if (showAdSpin && !_isLoading) ...[
-              const SizedBox(height: 6),
-              TextButton(
+            // S110 — canonical RivalaButton (was a 4-way ternary of ad-hoc
+            // ElevatedButton/OutlinedButton, radius 26). isFree = teal
+            // primary; ad-spin = cyan-toned primary; else = gold respin.
+            if (_isLoading)
+              RivalaButton(
+                label: 'wheel.spin_cta'.tr(),
+                onPressed: null,
+                isLoading: true,
+              )
+            else if (isFree)
+              RivalaButton(
+                label: 'wheel.spin_cta'.tr(),
                 onPressed: _startSpin,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.warning,
-                ),
-                child: Text(
-                  'wheel.respin_cta'.tr(namedArgs: {'cost': '100'}),
-                  style: BrandTypography.display(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                    letterSpacing: 0.3,
-                  ),
-                ),
+              )
+            else if (showAdSpin)
+              RivalaButton(
+                label: 'ads.watch_for_free_spin'
+                    .tr(namedArgs: {'left': '$adSpinsLeft'}),
+                onPressed: _startSpinWithAd,
+                tone: AppColors.accent,
+                leadingIcon: Icons.play_circle_fill_rounded,
+              )
+            else
+              RivalaButton(
+                label: 'wheel.respin_cta'.tr(namedArgs: {'cost': '100'}),
+                onPressed: _startSpin,
+                variant: RivalaButtonVariant.outline,
+                tone: AppColors.warning,
+              ),
+            if (showAdSpin && !_isLoading) ...[
+              const SizedBox(height: AppSpacing.x2),
+              RivalaButton(
+                label: 'wheel.respin_cta'.tr(namedArgs: {'cost': '100'}),
+                onPressed: _startSpin,
+                variant: RivalaButtonVariant.ghost,
+                tone: AppColors.warning,
+                size: RivalaButtonSize.small,
               ),
             ],
           ],

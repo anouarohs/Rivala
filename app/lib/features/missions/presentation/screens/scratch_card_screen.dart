@@ -12,12 +12,14 @@ import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/missions/data/scratch_repository.dart';
 import 'package:rivala/features/missions/presentation/widgets/holographic_scratch_canvas.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 
 /// v18.3.24 B11 — remaining ad-granted scratch cooldown-skips today. Gates the
 /// "▶ free scratch (ad)" CTA so it only shows when a capped skip is available.
@@ -395,97 +397,45 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
               letterSpacing: 1,
             ),
           ),
-          const SizedBox(height: 24),
-          // CTA buttons
+          const SizedBox(height: AppSpacing.x6),
+          // S110 — canonical RivalaButton. Free = teal primary (shows the
+          // cooldown timer as its disabled label); paid = gold outline;
+          // ad-skip = cyan-toned primary.
           Row(
             children: [
               Expanded(
-                child: ElevatedButton(
+                child: RivalaButton(
+                  label: isOnCooldown
+                      ? _formatCooldown(displayCooldown)
+                      : 'common.free'.tr(),
                   onPressed: (_isLoading || isOnCooldown)
                       ? null
                       : () => _startScratch(isFree: true),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        isOnCooldown ? AppColors.surface3 : AppColors.primary,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: _isLoading
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.black,
-                          ),
-                        )
-                      : isOnCooldown
-                          ? Text(
-                              _formatCooldown(displayCooldown),
-                              style: BrandTypography.mono(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                                color: AppColors.mutedForeground,
-                              ),
-                            )
-                          : Text(
-                              'common.free'.tr(),
-                              style: BrandTypography.display(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
+                  isLoading: _isLoading,
+                  size: RivalaButtonSize.medium,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.x3),
               Expanded(
-                child: OutlinedButton(
+                child: RivalaButton(
+                  label: 'scratch.paid_cta'.tr(namedArgs: {'cost': '200'}),
                   onPressed:
                       _isLoading ? null : () => _startScratch(isFree: false),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.warning,
-                    side: const BorderSide(color: AppColors.warning),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    'scratch.paid_cta'.tr(namedArgs: {'cost': '200'}),
-                    style: BrandTypography.mono(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
+                  variant: RivalaButtonVariant.outline,
+                  tone: AppColors.warning,
+                  size: RivalaButtonSize.medium,
                 ),
               ),
             ],
           ),
           if (showAdSkip) ...[
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _startScratchWithAd,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accent,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  'ads.watch_to_skip_cooldown'.tr(),
-                  style: BrandTypography.display(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
+            const SizedBox(height: AppSpacing.x3),
+            RivalaButton(
+              label: 'ads.watch_to_skip_cooldown'.tr(),
+              onPressed: _isLoading ? null : _startScratchWithAd,
+              tone: AppColors.accent,
+              leadingIcon: Icons.play_circle_fill_rounded,
+              size: RivalaButtonSize.medium,
             ),
           ],
         ],

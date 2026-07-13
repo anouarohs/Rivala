@@ -7,11 +7,13 @@ import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/prediction.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/store/presentation/widgets/booster_selector.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/primitives/minted_stub.dart';
+import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
@@ -256,8 +258,11 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                 width: 240,
               ),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
+            const SizedBox(height: AppSpacing.x5),
+            RivalaButton(
+              label: 'common.share_bonus'.tr(namedArgs: {'bonus': '50'}),
+              leadingIcon: Icons.share,
+              size: RivalaButtonSize.medium,
               onPressed: () async {
                 // 1. Trigger backend mission
                 await ref
@@ -271,23 +276,17 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                   context.pop(prediction); // pop sheet
                 }
               },
-              icon: const Icon(Icons.share, size: 18),
-              label: Text('common.share_bonus'.tr(namedArgs: {'bonus': '50'})),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.background,
-                minimumSize: const Size(double.infinity, 44),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
             ),
-            TextButton(
+            const SizedBox(height: AppSpacing.x2),
+            RivalaButton(
+              label: 'common.close'.tr(),
+              variant: RivalaButtonVariant.ghost,
+              tone: AppColors.mutedForeground,
+              size: RivalaButtonSize.medium,
               onPressed: () {
                 context.pop();
                 context.pop(prediction);
               },
-              child: Text('common.close'.tr(),
-                  style: const TextStyle(color: AppColors.mutedForeground)),
             ),
           ],
         ),
@@ -1306,48 +1305,22 @@ class _ConfirmButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final disabled = isLoading || isLocked;
 
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
-        onPressed: disabled
-            ? null
-            : () {
-                HapticFeedback.mediumImpact();
-                onConfirm();
-              },
-        style: ElevatedButton.styleFrom(
-          backgroundColor:
-              isLocked ? AppColors.surfaceHover : AppColors.primary,
-          foregroundColor:
-              isLocked ? AppColors.mutedForeground : AppColors.background,
-          disabledBackgroundColor: isLocked
-              ? AppColors.surfaceHover
-              : AppColors.primary.withValues(alpha: 0.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          elevation: 0,
-        ),
-        child: isLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.background,
-                ),
-              )
-            : Text(
-                isLocked
-                    ? 'predict.submit_disabled'.tr()
-                    : 'predict.submit'.tr(),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-      ),
+    // S111 — canonical RivalaButton. Locked = secondary (disabled look);
+    // active = teal primary. mediumImpact preserved (pick-lock = a domain
+    // event per HAPTIC_TAXONOMY, stronger than the button's press feedback).
+    return RivalaButton(
+      label:
+          isLocked ? 'predict.submit_disabled'.tr() : 'predict.submit'.tr(),
+      onPressed: disabled
+          ? null
+          : () {
+              HapticFeedback.mediumImpact();
+              onConfirm();
+            },
+      isLoading: isLoading,
+      variant: isLocked
+          ? RivalaButtonVariant.secondary
+          : RivalaButtonVariant.primary,
     );
   }
 }

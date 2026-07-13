@@ -234,14 +234,15 @@ class _ScratchCardScreenState extends ConsumerState<ScratchCardScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            // v18.2.5 — premium scratch hero background, subtle 10%
-            // opacity so it doesn't compete with the foil layer.
+            // S106 — stadium 3D card background (scratch_hero.png was a
+            // CASINO scene: poker chips + slot machines = LAW-13 risk).
+            // Subtle 10% opacity so it doesn't compete with the foil layer.
             Positioned.fill(
               child: IgnorePointer(
                 child: Opacity(
                   opacity: 0.10,
                   child: Image.asset(
-                    'assets/scratch/scratch_hero.png',
+                    'assets/scratch/scratch_card_3d.png',
                     fit: BoxFit.cover,
                     alignment: Alignment.topCenter,
                     errorBuilder: (_, __, ___) => const SizedBox.shrink(),

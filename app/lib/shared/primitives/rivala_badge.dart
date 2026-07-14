@@ -16,6 +16,7 @@
 // streak_7/30/100/365 with rarity tiering doing the visual lift.
 
 import 'package:flutter/material.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/primitives/badge_frame.dart';
 
 class _BadgeSpec {
@@ -23,14 +24,22 @@ class _BadgeSpec {
     required this.glyph,
     required this.rarity,
     required this.category,
+    this.hero,
   });
 
   final String glyph;
   final BadgeRarity rarity;
   final BadgeCategory category;
+
+  /// S112 — premium rendered badge (assets/badges/badge_<code>_hero.png)
+  /// used at detail/celebration sizes instead of the vector glyph. The
+  /// founder shipped 14 of these; the vector [BadgeFrame] stays the
+  /// fallback + the small-size representation.
+  final String? hero;
 }
 
 const String _glyphRoot = 'assets/badges/glyphs';
+const String _heroRoot = 'assets/badges';
 
 const Map<String, _BadgeSpec> _registry = {
   // ── RANK (5 + icon_reached) ─────────────────────────────────────────
@@ -75,7 +84,8 @@ const Map<String, _BadgeSpec> _registry = {
   'streak_365': _BadgeSpec(
       glyph: '$_glyphRoot/flame.svg',
       rarity: BadgeRarity.legendary,
-      category: BadgeCategory.streak),
+      category: BadgeCategory.streak,
+      hero: '$_heroRoot/badge_streak_365_hero.png'),
   // v18.0.6 — POWER mining triple-cycle badge
   'power_triple': _BadgeSpec(
       glyph: '$_glyphRoot/bolt.svg',
@@ -98,11 +108,13 @@ const Map<String, _BadgeSpec> _registry = {
   'exact_score_master': _BadgeSpec(
       glyph: '$_glyphRoot/target.svg',
       rarity: BadgeRarity.rare,
-      category: BadgeCategory.performance),
+      category: BadgeCategory.performance,
+      hero: '$_heroRoot/badge_exact_score_master_hero.png'),
   'derby_night': _BadgeSpec(
       glyph: '$_glyphRoot/swords.svg',
       rarity: BadgeRarity.rare,
-      category: BadgeCategory.performance),
+      category: BadgeCategory.performance,
+      hero: '$_heroRoot/badge_derby_night_hero.png'),
   'hot_streak_5': _BadgeSpec(
       glyph: '$_glyphRoot/bolt.svg',
       rarity: BadgeRarity.rare,
@@ -110,7 +122,8 @@ const Map<String, _BadgeSpec> _registry = {
   'hot_streak_10': _BadgeSpec(
       glyph: '$_glyphRoot/bolt.svg',
       rarity: BadgeRarity.epic,
-      category: BadgeCategory.performance),
+      category: BadgeCategory.performance,
+      hero: '$_heroRoot/badge_hot_streak_10_hero.png'),
   'quiz_brain': _BadgeSpec(
       glyph: '$_glyphRoot/brain.svg',
       rarity: BadgeRarity.rare,
@@ -148,7 +161,8 @@ const Map<String, _BadgeSpec> _registry = {
   'signup_og': _BadgeSpec(
       glyph: '$_glyphRoot/sparkle.svg',
       rarity: BadgeRarity.common,
-      category: BadgeCategory.event),
+      category: BadgeCategory.event,
+      hero: '$_heroRoot/badge_signup_og_hero.png'),
   'founder': _BadgeSpec(
       glyph: '$_glyphRoot/crown.svg',
       rarity: BadgeRarity.common,
@@ -164,11 +178,13 @@ const Map<String, _BadgeSpec> _registry = {
   'wc2026_pioneer': _BadgeSpec(
       glyph: '$_glyphRoot/globe.svg',
       rarity: BadgeRarity.common,
-      category: BadgeCategory.event),
+      category: BadgeCategory.event,
+      hero: '$_heroRoot/badge_wc2026_pioneer_hero.png'),
   'wc2026_participant': _BadgeSpec(
       glyph: '$_glyphRoot/globe.svg',
       rarity: BadgeRarity.seasonal,
-      category: BadgeCategory.event),
+      category: BadgeCategory.event,
+      hero: '$_heroRoot/badge_wc2026_participant_hero.png'),
   'wc2026_morocco_win': _BadgeSpec(
       glyph: '$_glyphRoot/flag.svg',
       rarity: BadgeRarity.seasonal,
@@ -182,7 +198,8 @@ const Map<String, _BadgeSpec> _registry = {
   'premium_holder': _BadgeSpec(
       glyph: '$_glyphRoot/sparkle.svg',
       rarity: BadgeRarity.rare,
-      category: BadgeCategory.monetary),
+      category: BadgeCategory.monetary,
+      hero: '$_heroRoot/badge_premium_holder_hero.png'),
   'adfree_holder': _BadgeSpec(
       glyph: '$_glyphRoot/shield.svg',
       rarity: BadgeRarity.rare,
@@ -190,11 +207,13 @@ const Map<String, _BadgeSpec> _registry = {
   'battle_pass_holder': _BadgeSpec(
       glyph: '$_glyphRoot/trophy.svg',
       rarity: BadgeRarity.epic,
-      category: BadgeCategory.monetary),
+      category: BadgeCategory.monetary,
+      hero: '$_heroRoot/badge_battle_pass_holder_hero.png'),
   'founding_supporter': _BadgeSpec(
       glyph: '$_glyphRoot/diamond.svg',
       rarity: BadgeRarity.epic,
-      category: BadgeCategory.monetary),
+      category: BadgeCategory.monetary,
+      hero: '$_heroRoot/badge_founding_supporter_hero.png'),
 
   // ── NATION_CLUB (4) — flag glyph, common rarity ─────────────────────
   'nation_morocco': _BadgeSpec(
@@ -218,7 +237,8 @@ const Map<String, _BadgeSpec> _registry = {
   'tipster_verified': _BadgeSpec(
       glyph: '$_glyphRoot/check.svg',
       rarity: BadgeRarity.epic,
-      category: BadgeCategory.tipsterStand),
+      category: BadgeCategory.tipsterStand,
+      hero: '$_heroRoot/badge_tipster_verified_hero.png'),
   'stand_owner': _BadgeSpec(
       glyph: '$_glyphRoot/store.svg',
       rarity: BadgeRarity.rare,
@@ -236,15 +256,18 @@ const Map<String, _BadgeSpec> _registry = {
   'recruiter_5': _BadgeSpec(
       glyph: '$_glyphRoot/users.svg',
       rarity: BadgeRarity.rare,
-      category: BadgeCategory.social),
+      category: BadgeCategory.social,
+      hero: '$_heroRoot/badge_recruiter_5_hero.png'),
   'recruiter_25': _BadgeSpec(
       glyph: '$_glyphRoot/users.svg',
       rarity: BadgeRarity.epic,
-      category: BadgeCategory.social),
+      category: BadgeCategory.social,
+      hero: '$_heroRoot/badge_recruiter_25_hero.png'),
   'viral_share_10': _BadgeSpec(
       glyph: '$_glyphRoot/share.svg',
       rarity: BadgeRarity.rare,
-      category: BadgeCategory.social),
+      category: BadgeCategory.social,
+      hero: '$_heroRoot/badge_viral_share_10_hero.png'),
   'referrer_century': _BadgeSpec(
       glyph: '$_glyphRoot/link.svg',
       rarity: BadgeRarity.legendary,
@@ -260,6 +283,7 @@ class RivalaBadge extends StatelessWidget {
     this.size = 64,
     this.locked = false,
     this.semanticsLabel,
+    this.heroAsset,
   });
 
   factory RivalaBadge.fromCode(
@@ -290,6 +314,7 @@ class RivalaBadge extends StatelessWidget {
       size: size,
       locked: locked,
       semanticsLabel: semanticsLabel ?? code,
+      heroAsset: spec.hero,
     );
   }
 
@@ -300,6 +325,10 @@ class RivalaBadge extends StatelessWidget {
   final bool locked;
   final String? semanticsLabel;
 
+  /// Premium rendered badge PNG (when the code has one). Rendered at
+  /// detail/celebration sizes; the vector [BadgeFrame] stays the fallback.
+  final String? heroAsset;
+
   /// Returns true if [code] is registered.
   static bool knows(String code) => _registry.containsKey(code);
 
@@ -308,7 +337,7 @@ class RivalaBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BadgeFrame(
+    final frame = BadgeFrame(
       glyphAsset: glyphAsset,
       rarity: rarity,
       category: category,
@@ -316,5 +345,48 @@ class RivalaBadge extends StatelessWidget {
       locked: locked,
       semanticsLabel: semanticsLabel,
     );
+
+    // S112 — unlocked + a rendered hero + a display size → show the real
+    // premium 3D badge render. Small chips / locked states keep the vector
+    // frame (the detailed render is illegible tiny + shouldn't spoil locks).
+    if (heroAsset != null && !locked && size >= 48) {
+      final radius = size * 0.16;
+      // Premium halo — gold for the top tiers, teal otherwise (no purple).
+      final glow = switch (rarity) {
+        BadgeRarity.legendary || BadgeRarity.epic => AppColors.goldBrand,
+        BadgeRarity.seasonal => AppColors.accent,
+        _ => AppColors.primary,
+      };
+      return Semantics(
+        label: semanticsLabel,
+        image: true,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            boxShadow: [
+              BoxShadow(
+                color: glow.withValues(alpha: 0.28),
+                blurRadius: size * 0.22,
+                spreadRadius: -size * 0.04,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: Image.asset(
+              heroAsset!,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (_, __, ___) => frame,
+            ),
+          ),
+        ),
+      );
+    }
+    return frame;
   }
 }

@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
 
 import '../helpers/load_fonts.dart';

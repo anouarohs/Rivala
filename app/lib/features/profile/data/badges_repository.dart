@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/shared/primitives/rivala_badge.dart' as primitives;
 
 /// v17.BADGE — extended with category / displayPriority / iconEmoji / isShowcased
 /// to power the rail widget (X/Twitter-style stackable verification badges).
@@ -142,9 +144,52 @@ final badgesRepositoryProvider = Provider<BadgesRepository>((ref) {
 });
 
 final userBadgesProvider =
-    FutureProvider.family<List<RivalaBadge>, String>((ref, userId) {
+    FutureProvider.family<List<RivalaBadge>, String>((ref, userId) async {
+  // S112 — LOCAL_VIEW demo: no real session → serve the demo catalog
+  // DIRECTLY (the Supabase client pointed at the dev fallback never
+  // throws on web, it hangs — so don't even try). With a session, try
+  // the network but never hang the screen past 4s.
+  if (kLocalView) {
+    final session =
+        ref.read(supabaseClientProvider).auth.currentSession;
+    if (session == null) return _demoCatalog();
+    try {
+      return await ref
+          .watch(badgesRepositoryProvider)
+          .getAllBadgesWithStatus(userId)
+          .timeout(const Duration(seconds: 4));
+    } catch (_) {
+      return _demoCatalog();
+    }
+  }
   return ref.watch(badgesRepositoryProvider).getAllBadgesWithStatus(userId);
 });
+
+/// Demo catalog built from the client badge registry — display only.
+List<RivalaBadge> _demoCatalog() {
+  const heroEarned = {
+    'battle_pass_holder', 'derby_night', 'exact_score_master',
+    'founding_supporter', 'hot_streak_10', 'premium_holder',
+    'recruiter_25', 'recruiter_5', 'signup_og', 'streak_365',
+    'tipster_verified', 'viral_share_10', 'wc2026_participant',
+    'wc2026_pioneer',
+  };
+  String pretty(String code) => code
+      .split('_')
+      .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
+      .join(' ');
+  return [
+    for (final code in primitives.RivalaBadge.allCodes)
+      RivalaBadge(
+        id: 'demo_$code',
+        code: code,
+        name: pretty(code),
+        rarity: heroEarned.contains(code) ? 'epic' : 'common',
+        isEarned: heroEarned.contains(code),
+        earnedAt: heroEarned.contains(code) ? DateTime(2026, 6, 1) : null,
+      ),
+  ];
+}
 
 /// v17.BADGE-RAIL — top 6 showcased badges, used by profile + chat avatars.
 final userBadgeRailProvider =

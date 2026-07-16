@@ -17,9 +17,11 @@
 $ErrorActionPreference = 'Stop'
 $port = 8899
 
-Write-Host '=== Build web (profile, ~2-3 min) ===' -ForegroundColor Cyan
+Write-Host '=== Build web (profile + LOCAL_VIEW, ~2-3 min) ===' -ForegroundColor Cyan
+# LOCAL_VIEW=true : saute l'age-gate pour que TOUS les ecrans soient
+# navigables sans backend (verification visuelle). Jamais en prod.
 Set-Location C:\RivalaNoSpace\app
-& C:\RivalaNoSpace\flutter\bin\flutter.bat build web --profile --no-wasm-dry-run
+& C:\RivalaNoSpace\flutter\bin\flutter.bat build web --profile --no-wasm-dry-run --dart-define=LOCAL_VIEW=true
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host 'BUILD ÉCHOUÉ.' -ForegroundColor Red

@@ -111,29 +111,32 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Logo glow container
+                  // S112 — the REAL brand hero: the pro-rendered metallic
+                  // wordmark (assets/branding/wordmark_v18.png, gold→teal
+                  // beveled 3D). No more hand-drawn logo on the #1 brand
+                  // surface; the vector RivalaLogo stays for dense bars.
                   Container(
-                    width: 120,
-                    height: 120,
+                    width: 210,
+                    height: 210,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          AppColors.primary.withValues(alpha: 0.16),
-                          AppColors.primary.withValues(alpha: 0.04),
-                          Colors.transparent,
-                        ],
-                      ),
+                      borderRadius: BorderRadius.circular(48),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.22),
-                          blurRadius: 60,
-                          spreadRadius: 4,
+                          color: AppColors.primary.withValues(alpha: 0.25),
+                          blurRadius: 70,
+                          spreadRadius: 2,
                         ),
                       ],
                     ),
-                    child: const Center(
-                      child: RivalaLogo(size: 28),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(48),
+                      child: Image.asset(
+                        'assets/branding/wordmark_v18.png',
+                        fit: BoxFit.cover,
+                        filterQuality: FilterQuality.medium,
+                        errorBuilder: (_, __, ___) =>
+                            const Center(child: RivalaLogo(size: 28)),
+                      ),
                     ),
                   )
                       .animate()

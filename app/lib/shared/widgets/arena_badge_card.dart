@@ -27,7 +27,8 @@ class ArenaBadgeCard extends StatelessWidget {
       case 'rare':
         return AppColors.primary;
       case 'epic':
-        return Colors.purpleAccent;
+        // S112 — doctrine: no purple outside Ultra/wheel. Epic = cyan.
+        return AppColors.accent;
       case 'legendary':
         return Colors.amber;
       case 'seasonal':

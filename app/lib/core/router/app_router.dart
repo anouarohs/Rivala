@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/providers/premium_provider.dart';
@@ -93,11 +94,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       final splashing = state.matchedLocation == '/splash';
       final onAgeGate = state.matchedLocation == '/age-gate';
 
+      // S112 — local viewing mode: skip the age gate so the backend-less
+      // web build can reach every screen for visual verification.
       // D8.008 - Age gate before everything else. Self-attestation is
       // device-local (SharedPreferences) so we read it synchronously
       // without an async call. Once cleared, never asked again on this
       // device unless app data is wiped.
-      final ageConfirmed = prefs.getBool('age_confirmed') ?? false;
+      final ageConfirmed = kLocalView || (prefs.getBool('age_confirmed') ?? false);
       if (!ageConfirmed && !onAgeGate && !splashing) {
         return '/age-gate';
       }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
@@ -20,7 +21,10 @@ class BadgesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userId = ref.watch(currentUserProvider)?.id;
+    // S112 — LOCAL_VIEW: no session → demo user id so the screen still
+    // renders (the provider falls back to the demo catalog).
+    final userId =
+        ref.watch(currentUserProvider)?.id ?? (kLocalView ? 'demo' : null);
     if (userId == null) return const Scaffold();
 
     final asyncBadges = ref.watch(userBadgesProvider(userId));
@@ -201,7 +205,8 @@ class _BadgeItem extends StatelessWidget {
       case 'rare':
         return AppColors.primary;
       case 'epic':
-        return Colors.purpleAccent;
+        // S112 — doctrine: no purple outside Ultra/wheel. Epic = cyan.
+        return AppColors.accent;
       case 'legendary':
         return Colors.amber;
       case 'seasonal':

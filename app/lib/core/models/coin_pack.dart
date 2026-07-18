@@ -53,9 +53,13 @@ class CoinPack {
   /// The underlying store product, needed to build a [PurchaseParam].
   final ProductDetails productDetails;
 
-  /// Display order coming from `coin_packs.ordering`. Lower = shown first.
+  /// Display order coming from `coin_packs.sort_order`. Lower = shown first.
   final int ordering;
 
+  /// S114 — no `is_popular` / `is_best_value` column exists on `coin_packs`
+  /// (0007:46-55 + 0071 only added the label_* trio), so these are always
+  /// false today and the merchandising ribbons never show. Restoring them
+  /// needs a migration, not a client change.
   final bool isPopular;
   final bool isBestValue;
 

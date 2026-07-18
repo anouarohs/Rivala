@@ -35,7 +35,10 @@ class IapRepository {
         .from('coin_packs')
         .select()
         .eq('is_active', true)
-        .order('ordering');
+        // S114 — the column is `sort_order` (0007:53). `ordering` never
+        // existed, so PostgREST answered 400 and this whole method threw:
+        // the coin storefront rendered empty on every device.
+        .order('sort_order');
 
     final packRows = List<Map<String, dynamic>>.from(rows);
     if (packRows.isEmpty) return const <CoinPack>[];
@@ -77,7 +80,7 @@ class IapRepository {
           currencyCode: details.currencyCode,
           rawPrice: details.rawPrice.toDouble(),
           productDetails: details,
-          ordering: ((row['ordering'] as num?) ?? 0).toInt(),
+          ordering: ((row['sort_order'] as num?) ?? 0).toInt(),
           isPopular: (row['is_popular'] as bool?) ?? false,
           isBestValue: (row['is_best_value'] as bool?) ?? false,
         ),

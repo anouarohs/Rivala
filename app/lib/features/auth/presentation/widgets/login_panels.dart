@@ -244,13 +244,13 @@ class LoginSignInCard extends StatelessWidget {
         'username': 'dev_user',
         'display_name': 'Dev Tester',
         'country_code': 'MA',
-        // v18.0.4 — column is coins_balance (not coins). The wrong key
-        // was making PostgREST throw PGRST204 schema cache errors on
-        // every dev-login bypass.
-        'coins_balance': 5000,
-        'streak_days': 7,
-        'division': 'captain',
-        'role': 'member',
+        // v18.3.49 (S114 D1) — ce dev-login s'octroyait coins_balance/
+        // streak_days/division/role. C'est exactement l'abus que la
+        // migration 0156 ferme (GRANT au niveau colonne) : ces clés
+        // renvoient désormais 42501. Le dev-user part donc à 0 comme
+        // n'importe quel compte. Pour tester un solde ou une division,
+        // passer par le serveur (credit_coins / une RPC), pas par un upsert
+        // client — c'est précisément le contournement qu'on vient de fermer.
       });
     }
 

@@ -110,7 +110,14 @@ class AuthRepository {
       'country_code': country,
       if (clubId != null) 'club_id': clubId,
       if (favoriteLeagueId != null) 'favorite_league_id': favoriteLeagueId,
-      'coins_balance': 500, // signup_bonus_coins from feature_flags
+      // v18.3.49 (S114 D1) — `coins_balance` n'est plus écrivable par le
+      // client (GRANT au niveau colonne, migration 0156) : le client frappait
+      // sa propre monnaie, hors credit_coins donc hors chaîne mining_blocks.
+      // Le bonus d'inscription n'est PAS déplacé côté serveur, il est
+      // supprimé (décision founder S114) — payer l'existence d'un compte est
+      // un faucet farmable. Le compte démarre à 0 et gagne ses premiers coins
+      // par la boucle gratuite ; l'accueil deviendra une échelle payée sur des
+      // signaux vérifiables (voir RIVALA_S114_ONBOARDING_ECONOMY_BRAINSTORM).
       'updated_at': DateTime.now().toIso8601String(),
     });
   }

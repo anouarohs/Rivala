@@ -16,6 +16,7 @@
 // streak_7/30/100/365 with rarity tiering doing the visual lift.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/primitives/badge_frame.dart';
 
@@ -40,6 +41,7 @@ class _BadgeSpec {
 
 const String _glyphRoot = 'assets/badges/glyphs';
 const String _heroRoot = 'assets/badges';
+const String _v2Root = 'assets/badges/v2';
 
 const Map<String, _BadgeSpec> _registry = {
   // ── RANK (5 + icon_reached) ─────────────────────────────────────────
@@ -284,6 +286,7 @@ class RivalaBadge extends StatelessWidget {
     this.locked = false,
     this.semanticsLabel,
     this.heroAsset,
+    this.vectorAsset,
   });
 
   factory RivalaBadge.fromCode(
@@ -315,6 +318,8 @@ class RivalaBadge extends StatelessWidget {
       locked: locked,
       semanticsLabel: semanticsLabel ?? code,
       heroAsset: spec.hero,
+      // S114 — Claude Design V2 vector badge (earned + locked variants).
+      vectorAsset: '$_v2Root/badge_$code${locked ? '_locked' : ''}.svg',
     );
   }
 
@@ -328,6 +333,11 @@ class RivalaBadge extends StatelessWidget {
   /// Premium rendered badge PNG (when the code has one). Rendered at
   /// detail/celebration sizes; the vector [BadgeFrame] stays the fallback.
   final String? heroAsset;
+
+  /// S114 — Claude Design V2 vector badge (assets/badges/v2). Crisp at
+  /// every size and ~4.5 KB, so it serves the grid; the 3D [heroAsset]
+  /// takes over at detail size.
+  final String? vectorAsset;
 
   /// Returns true if [code] is registered.
   static bool knows(String code) => _registry.containsKey(code);
@@ -346,10 +356,16 @@ class RivalaBadge extends StatelessWidget {
       semanticsLabel: semanticsLabel,
     );
 
+    // S114 — 3-tier ladder:
+    //   detail (>=96) + unlocked + 3D render  → the spectacular raster
+    //   everything else                       → the V2 vector badge (crisp
+    //                                            at any size, ~4.5 KB, has
+    //                                            a real locked variant)
+    //   asset missing                          → the legacy BadgeFrame
     // S112 — unlocked + a rendered hero + a display size → show the real
     // premium 3D badge render. Small chips / locked states keep the vector
     // frame (the detailed render is illegible tiny + shouldn't spoil locks).
-    if (heroAsset != null && !locked && size >= 48) {
+    if (heroAsset != null && !locked && size >= 96) {
       final radius = size * 0.16;
       // Premium halo — gold for the top tiers, teal otherwise (no purple).
       final glow = switch (rarity) {
@@ -384,6 +400,20 @@ class RivalaBadge extends StatelessWidget {
               errorBuilder: (_, __, ___) => frame,
             ),
           ),
+        ),
+      );
+    }
+
+    // Tier 2 — the V2 vector badge (grid + locked states + small chips).
+    if (vectorAsset != null) {
+      return Semantics(
+        label: semanticsLabel,
+        image: true,
+        child: SvgPicture.asset(
+          vectorAsset!,
+          width: size,
+          height: size,
+          placeholderBuilder: (_) => frame,
         ),
       );
     }

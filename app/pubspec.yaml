@@ -118,6 +118,10 @@ flutter:
     # v18 D2.001 — Claude Design synced assets (see scripts/sync_design_assets.ps1)
     - assets/badges/
     - assets/badges/glyphs/
+    # S114 — Claude Design V2.0 : 51 badges vectoriels x2 etats (earned/
+    # locked), rgba-free, flutter_svg-strict. Sert la grille ; les 14
+    # rendus 3D (badge_*_hero.png) servent le detail plein ecran.
+    - assets/badges/v2/
     # v18.0.2 — Uniform-style club + NT crests (see scripts/gen_club_crests.py)
     - assets/clubs/svg/
     - assets/divisions/

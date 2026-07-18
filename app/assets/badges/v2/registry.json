@@ -1,0 +1,308 @@
+[
+ {
+  "code": "div_rookie",
+  "glyph": "target",
+  "rarity": "common",
+  "cat": "rank"
+ },
+ {
+  "code": "div_starter",
+  "glyph": "bolt",
+  "rarity": "common",
+  "cat": "rank"
+ },
+ {
+  "code": "div_captain",
+  "glyph": "shield",
+  "rarity": "rare",
+  "cat": "rank"
+ },
+ {
+  "code": "div_ultra",
+  "glyph": "rocket",
+  "rarity": "epic",
+  "cat": "rank"
+ },
+ {
+  "code": "div_elite",
+  "glyph": "crown",
+  "rarity": "epic",
+  "cat": "rank"
+ },
+ {
+  "code": "div_legend",
+  "glyph": "trophy",
+  "rarity": "legendary",
+  "cat": "rank"
+ },
+ {
+  "code": "icon_reached",
+  "glyph": "diamond",
+  "rarity": "legendary",
+  "cat": "rank"
+ },
+ {
+  "code": "streak_7",
+  "glyph": "flame",
+  "rarity": "common",
+  "cat": "streak"
+ },
+ {
+  "code": "streak_30",
+  "glyph": "flame",
+  "rarity": "rare",
+  "cat": "streak"
+ },
+ {
+  "code": "streak_100",
+  "glyph": "flame",
+  "rarity": "epic",
+  "cat": "streak"
+ },
+ {
+  "code": "streak_365",
+  "glyph": "flame",
+  "rarity": "legendary",
+  "cat": "streak"
+ },
+ {
+  "code": "power_triple",
+  "glyph": "bolt",
+  "rarity": "rare",
+  "cat": "streak"
+ },
+ {
+  "code": "first_prediction",
+  "glyph": "target",
+  "rarity": "common",
+  "cat": "perf"
+ },
+ {
+  "code": "first_win",
+  "glyph": "check",
+  "rarity": "common",
+  "cat": "perf"
+ },
+ {
+  "code": "first_quiz",
+  "glyph": "brain",
+  "rarity": "common",
+  "cat": "perf"
+ },
+ {
+  "code": "exact_score_master",
+  "glyph": "target",
+  "rarity": "rare",
+  "cat": "perf"
+ },
+ {
+  "code": "derby_night",
+  "glyph": "swords",
+  "rarity": "rare",
+  "cat": "perf"
+ },
+ {
+  "code": "hot_streak_5",
+  "glyph": "bolt",
+  "rarity": "rare",
+  "cat": "perf"
+ },
+ {
+  "code": "hot_streak_10",
+  "glyph": "bolt",
+  "rarity": "epic",
+  "cat": "perf"
+ },
+ {
+  "code": "quiz_brain",
+  "glyph": "brain",
+  "rarity": "rare",
+  "cat": "perf"
+ },
+ {
+  "code": "quiz_regular",
+  "glyph": "calendar-check",
+  "rarity": "rare",
+  "cat": "perf"
+ },
+ {
+  "code": "top_country_week",
+  "glyph": "medal",
+  "rarity": "epic",
+  "cat": "perf"
+ },
+ {
+  "code": "top_league_week",
+  "glyph": "medal",
+  "rarity": "epic",
+  "cat": "perf"
+ },
+ {
+  "code": "top_country_month",
+  "glyph": "crown",
+  "rarity": "legendary",
+  "cat": "perf"
+ },
+ {
+  "code": "top_country_season",
+  "glyph": "crown",
+  "rarity": "legendary",
+  "cat": "perf"
+ },
+ {
+  "code": "roi_75",
+  "glyph": "trending-up",
+  "rarity": "legendary",
+  "cat": "perf"
+ },
+ {
+  "code": "marquee_winner",
+  "glyph": "sparkle",
+  "rarity": "epic",
+  "cat": "perf"
+ },
+ {
+  "code": "signup_og",
+  "glyph": "sparkle",
+  "rarity": "common",
+  "cat": "event"
+ },
+ {
+  "code": "founder",
+  "glyph": "crown",
+  "rarity": "common",
+  "cat": "event"
+ },
+ {
+  "code": "founder_plus",
+  "glyph": "crown",
+  "rarity": "legendary",
+  "cat": "event"
+ },
+ {
+  "code": "season_zero",
+  "glyph": "sparkle",
+  "rarity": "common",
+  "cat": "event"
+ },
+ {
+  "code": "wc2026_pioneer",
+  "glyph": "globe",
+  "rarity": "common",
+  "cat": "event"
+ },
+ {
+  "code": "wc2026_participant",
+  "glyph": "globe",
+  "rarity": "seasonal",
+  "cat": "event"
+ },
+ {
+  "code": "wc2026_morocco_win",
+  "glyph": "flag",
+  "rarity": "seasonal",
+  "cat": "event"
+ },
+ {
+  "code": "wc2026_finalist",
+  "glyph": "trophy",
+  "rarity": "seasonal",
+  "cat": "event"
+ },
+ {
+  "code": "premium_holder",
+  "glyph": "sparkle",
+  "rarity": "rare",
+  "cat": "money"
+ },
+ {
+  "code": "adfree_holder",
+  "glyph": "shield",
+  "rarity": "rare",
+  "cat": "money"
+ },
+ {
+  "code": "battle_pass_holder",
+  "glyph": "trophy",
+  "rarity": "epic",
+  "cat": "money"
+ },
+ {
+  "code": "founding_supporter",
+  "glyph": "diamond",
+  "rarity": "epic",
+  "cat": "money"
+ },
+ {
+  "code": "nation_morocco",
+  "glyph": "flag",
+  "rarity": "common",
+  "cat": "nation"
+ },
+ {
+  "code": "nation_algeria",
+  "glyph": "flag",
+  "rarity": "common",
+  "cat": "nation"
+ },
+ {
+  "code": "nation_tunisia",
+  "glyph": "flag",
+  "rarity": "common",
+  "cat": "nation"
+ },
+ {
+  "code": "nation_france",
+  "glyph": "flag",
+  "rarity": "common",
+  "cat": "nation"
+ },
+ {
+  "code": "tipster_verified",
+  "glyph": "check",
+  "rarity": "epic",
+  "cat": "tipster"
+ },
+ {
+  "code": "stand_owner",
+  "glyph": "store",
+  "rarity": "rare",
+  "cat": "tipster"
+ },
+ {
+  "code": "stand_legend",
+  "glyph": "store",
+  "rarity": "legendary",
+  "cat": "tipster"
+ },
+ {
+  "code": "partner_badge",
+  "glyph": "handshake",
+  "rarity": "legendary",
+  "cat": "tipster"
+ },
+ {
+  "code": "recruiter_5",
+  "glyph": "users",
+  "rarity": "rare",
+  "cat": "social"
+ },
+ {
+  "code": "recruiter_25",
+  "glyph": "users",
+  "rarity": "epic",
+  "cat": "social"
+ },
+ {
+  "code": "viral_share_10",
+  "glyph": "share",
+  "rarity": "rare",
+  "cat": "social"
+ },
+ {
+  "code": "referrer_century",
+  "glyph": "link",
+  "rarity": "legendary",
+  "cat": "social"
+ }
+]

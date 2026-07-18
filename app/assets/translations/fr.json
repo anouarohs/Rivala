@@ -863,7 +863,10 @@
     "prize_energy": "ÉNERGIE",
     "prize_mystery": "MYSTÈRE",
     "share_jackpot": "JACKPOT ! +{amount} R-Coins sur Rivala ! Entre dans l'arène : https://rivala.app",
-    "share_win": "Gros gain à la Roue Rivale : +{amount} R-Coins ! Entre dans l'arène : https://rivala.app"
+    "share_win": "Gros gain à la Roue Rivale : +{amount} R-Coins ! Entre dans l'arène : https://rivala.app",
+    "seg_xp": "XP x2",
+    "seg_energy": "ENERGIE",
+    "seg_jackpot": "JACKPOT"
   },
   "shootout": {
     "title": "TIRS AU BUT",

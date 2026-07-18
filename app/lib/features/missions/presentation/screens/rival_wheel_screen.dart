@@ -19,6 +19,7 @@ import 'package:rivala/features/missions/data/wheel_exception.dart';
 import 'package:rivala/features/missions/data/wheel_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/features/missions/presentation/widgets/wheel_painters.dart';
+import 'package:rivala/features/missions/presentation/widgets/wheel_segments.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
 import 'package:rivala/shared/widgets/rivala_button.dart';
@@ -157,11 +158,19 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
 
       // Calculate target rotation: N full rotations + segment offset
       const fullRotations = 7;
-      // Each segment = 45°. We want the pointer (top) to land on the segment.
-      // Segment 0 is at 0°, segment 1 at 45°, etc.
-      final segmentAngle = result.segmentIndex * 45.0;
-      // Add some randomness within the segment (±15°)
-      final jitter = (math.Random().nextDouble() - 0.5) * 30;
+      // S114 — the arc per segment is derived from the SERVER table, not from
+      // a hard-coded 45°. With 9 server segments (0112) and a face that drew
+      // 8, `segmentIndex == 8` used to compute 8×45° = 360°: the pointer did a
+      // clean extra turn and parked on segment 0, so 2 % of spins showed the
+      // player a prize that wasn't the one credited.
+      final segments = ref.read(wheelSegmentsProvider).valueOrNull ??
+          kWheelFallbackSegments;
+      final degreesPerSegment = 360.0 / segments.length;
+      final segmentAngle = result.segmentIndex * degreesPerSegment;
+      // Keep the jitter inside the segment whatever its width, so the pointer
+      // never drifts into a neighbour and contradicts the ledger.
+      final jitter =
+          (math.Random().nextDouble() - 0.5) * (degreesPerSegment * 0.6);
       final targetDeg = (360.0 * fullRotations) + segmentAngle + jitter;
 
       _spinController.reset();
@@ -556,7 +565,11 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                 angle: _spinAnimation.value * 2 * math.pi,
                 child: CustomPaint(
                   size: Size(size, size),
-                  painter: RivalWheelPainter(),
+                  // S114 — same server table that decides the stop angle.
+                  painter: RivalWheelPainter(
+                    segments: ref.watch(wheelSegmentsProvider).valueOrNull ??
+                        kWheelFallbackSegments,
+                  ),
                 ),
               ),
             ),

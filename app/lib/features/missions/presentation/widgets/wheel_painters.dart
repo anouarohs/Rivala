@@ -3,35 +3,34 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/features/missions/presentation/widgets/wheel_segments.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 
 /// Wheel of fortune visual module — extracted from rival_wheel_screen.dart
 /// in v18.0.20 (pure cut, no behavioural change).
 ///
 /// Public surface (consumed by _RivalWheelScreenState):
-///   - [RivalWheelPainter]  paints the 8-segment wheel
+///   - [RivalWheelPainter]  paints the server-declared wheel face
 ///   - [WheelPointerPainter] paints the descending pointer arrow
 ///
-/// _Seg (data class) stays file-private.
+/// S114 — the segment list moved to [WheelSegment]/`wheelSegmentsProvider`:
+/// the face is server-driven, so it can no longer drift from the payouts.
 
 class RivalWheelPainter extends CustomPainter {
-  // Segment config: [label, bgColor, textColor]
-  static const _segments = [
-    _Seg('+50', AppColors.surface2, AppColors.primary),
-    _Seg('+100', AppColors.surface2, AppColors.accent),
-    _Seg('XP x2', AppColors.surface2, AppColors.neonPurple),
-    _Seg('ENERGY', AppColors.surface2, AppColors.profit),
-    _Seg('+250', AppColors.warning, AppColors.background),
-    _Seg('MYSTERY', AppColors.surface1, AppColors.warning),
-    _Seg('+500', AppColors.warning, AppColors.background),
-    _Seg('JACKPOT', AppColors.primary, AppColors.background),
-  ];
+  /// S114 — the face is built from the server table (see [WheelSegment]).
+  /// Nothing here assumes a segment COUNT any more: the geometry is derived
+  /// from `segments.length`, which is what makes the old
+  /// `segmentIndex * 45°` misalignment unrepresentable.
+  RivalWheelPainter({required this.segments});
+
+  final List<WheelSegment> segments;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (segments.isEmpty) return;
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
-    const segAngle = math.pi * 2 / 8;
+    final segAngle = math.pi * 2 / segments.length;
 
     final paint = Paint()..style = PaintingStyle.fill;
     final borderPaint = Paint()
@@ -39,12 +38,12 @@ class RivalWheelPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < segments.length; i++) {
       final startAngle = i * segAngle - (math.pi / 2) - (segAngle / 2);
-      final seg = _segments[i];
+      final seg = segments[i];
 
       // Fill segment
-      paint.color = seg.bg;
+      paint.color = seg.background;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         startAngle,
@@ -63,7 +62,7 @@ class RivalWheelPainter extends CustomPainter {
       );
 
       // Label
-      _drawSegmentLabel(canvas, center, radius, i, seg);
+      _drawSegmentLabel(canvas, center, radius, i, seg, segAngle);
     }
 
     // Outer gold rim (premium feel)
@@ -94,19 +93,20 @@ class RivalWheelPainter extends CustomPainter {
     Offset center,
     double radius,
     int index,
-    _Seg seg,
+    WheelSegment seg,
+    double segAngle,
   ) {
-    const segAngle = math.pi * 2 / 8;
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(index * segAngle);
 
+    final label = seg.label;
     final tp = TextPainter(
       text: TextSpan(
-        text: seg.label,
+        text: label,
         style: BrandTypography.mono(
-          color: seg.textColor,
-          fontSize: seg.label.length > 4 ? 13 : 15,
+          color: seg.foreground,
+          fontSize: label.length > 4 ? 13 : 15,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -118,14 +118,8 @@ class RivalWheelPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _Seg {
-  const _Seg(this.label, this.bg, this.textColor);
-  final String label;
-  final Color bg;
-  final Color textColor;
+  bool shouldRepaint(covariant RivalWheelPainter oldDelegate) =>
+      oldDelegate.segments != segments;
 }
 
 /// Gold triangle pointer at the top of the wheel.

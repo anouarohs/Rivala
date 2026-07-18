@@ -1126,7 +1126,10 @@
     "prize_energy": "طاقة",
     "prize_mystery": "غموض",
     "share_jackpot": "جاكبوت! +{amount} R-Coins على Rivala! ادخل الساحة: https://rivala.app",
-    "share_win": "ربح كبير في عجلة المنافسة: +{amount} R-Coins! ادخل الساحة: https://rivala.app"
+    "share_win": "ربح كبير في عجلة المنافسة: +{amount} R-Coins! ادخل الساحة: https://rivala.app",
+    "seg_xp": "×2 خبرة",
+    "seg_energy": "طاقة",
+    "seg_jackpot": "الجائزة الكبرى"
   },
   "shootout": {
     "title": "ركلات الترجيح",

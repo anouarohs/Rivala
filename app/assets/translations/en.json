@@ -859,7 +859,10 @@
     "prize_energy": "ENERGY",
     "prize_mystery": "MYSTERY",
     "share_jackpot": "JACKPOT! +{amount} R-Coins on Rivala! Enter the arena: https://rivala.app",
-    "share_win": "Big win on the Rival Wheel: +{amount} R-Coins! Enter the arena: https://rivala.app"
+    "share_win": "Big win on the Rival Wheel: +{amount} R-Coins! Enter the arena: https://rivala.app",
+    "seg_xp": "XP x2",
+    "seg_energy": "ENERGY",
+    "seg_jackpot": "JACKPOT"
   },
   "shootout": {
     "title": "PENALTY SHOOTOUT",

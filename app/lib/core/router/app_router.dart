@@ -566,7 +566,12 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
         await WelcomeCelebrationOverlay.show(
           context,
           username: username,
-          coinsAwarded: 50,
+          // S114 (D6) — was a hard-coded 50 celebrating a bonus the server
+          // never granted (the 500 was minted client-side and is now gone).
+          // 0 hides the coin chip: the welcome stays, the lie doesn't. When
+          // the verified-signal ladder lands, pass the amount actually
+          // credited (see RIVALA_S114_ONBOARDING_ECONOMY_BRAINSTORM.md).
+          coinsAwarded: 0,
         );
       }
     }

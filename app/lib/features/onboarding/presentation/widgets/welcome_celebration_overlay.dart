@@ -155,6 +155,12 @@ class _WelcomeCelebrationOverlayState extends State<WelcomeCelebrationOverlay> {
                     ),
                   ).animate().fadeIn(delay: 400.ms),
 
+                  // S114 — the chip is shown only when coins were REALLY
+                  // credited. It used to celebrate a hard-coded "+50" while
+                  // the server granted nothing at all (D6): the signup bonus
+                  // was minted client-side and is now removed entirely, so a
+                  // fixed amount here would be a plain lie to the player.
+                  if (widget.coinsAwarded > 0) ...[
                   const SizedBox(height: 32),
 
                   // Coins reward card
@@ -205,6 +211,7 @@ class _WelcomeCelebrationOverlayState extends State<WelcomeCelebrationOverlay> {
                         begin: const Offset(0.8, 0.8),
                         curve: Curves.easeOutBack,
                       ),
+                  ],
 
                   const SizedBox(height: 40),
 

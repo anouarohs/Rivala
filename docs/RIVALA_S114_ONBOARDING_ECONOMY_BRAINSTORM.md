@@ -31,14 +31,44 @@ vole des **parts de token**.
 raison** (`iap_purchase`, `admin_adjust`, `cosmetic_purchase`…). Le pattern est
 établi et éprouvé.
 
-> **Doctrine proposée : les coins d'onboarding sont DÉPENSABLES mais NON MINÉS.**
-> On ajoute les nouvelles raisons (`verify_email`, `verify_phone`,
-> `verify_telegram`, `profile_complete`) à la skip-list.
+> **DÉCIDÉ (founder) : les coins d'onboarding sont DÉPENSABLES, NON MINÉS à
+> l'octroi, puis CONVERTIS rétroactivement si le compte est encore vivant à J30.**
+> On ajoute les nouvelles raisons (`verify_email`, `verify_telegram`,
+> `profile_complete`, `first_prediction`) à la skip-list de `0130:69-77`.
 
 Conséquence : un fermier récolte de la monnaie de jeu sur un compte jetable —
 sans droit à l'airdrop, et sans rien à en faire (les cosmétiques d'un compte
 poubelle ne valent rien). **L'incitation au farm s'effondre**, et le vrai joueur
 garde son accueil intact. On n'a pas à choisir entre générosité et intégrité.
+
+### 2.1 La conversion à J30 — pourquoi c'est le meilleur verrou disponible
+
+Le téléphone étant écarté (§6), c'est **la conversion différée qui porte
+l'anti-sybil**, et elle le fait mieux qu'un numéro : pour transformer des coins
+d'onboarding en parts de token, un fermier devrait maintenir des milliers de
+comptes **réellement actifs pendant 30 jours**. Le coût n'est plus un numéro
+jetable à 0,20 € — c'est de l'engagement soutenu, précisément ce qu'on ne peut
+pas automatiser à bas prix. Un numéro se rachète ; 30 jours de rétention, non.
+
+Primitives déjà en place, rien à inventer :
+- `profiles.last_seen_at` (`0004:68`) — le signal d'activité ;
+- **pg_cron déjà activé** (`0088:13`) — le planificateur ;
+- la skip-list par raison (`0130:69-77`) — le non-minage à l'octroi.
+
+Mécanique : les crédits d'onboarding créent une ligne `coin_transactions`
+normale (donc dépensable et auditable) mais aucun `mining_blocks`. Un job
+quotidien repasse sur les comptes qui atteignent J30 avec une activité réelle et
+mine alors les blocs correspondants.
+
+⚠️ **La chaîne est séquentielle** (`prev_hash`) : un bloc converti s'ajoute à la
+hauteur **courante**, jamais inséré rétroactivement dans l'historique. Son
+`created_at` est celui de la conversion — c'est honnête et ça préserve
+l'intégrité du chaînage.
+
+⚠️ Définir « encore actif » sur `last_seen_at` seul est faible (une ouverture
+suffit). À arbitrer à l'implémentation : exiger un minimum d'engagement réel
+(N prédictions, ou une activité sur X jours distincts) plutôt qu'une simple
+présence.
 
 ## 3. Ce qui est vraiment vérifiable (la ligne rouge)
 
@@ -65,18 +95,29 @@ l'OAuth X, pas une case à cocher.
 Ancrages : **1c ≈ $0,0071** (S91 §2.1, $9.99 = 1 400c) · le nouveau joueur gagne
 **~176 c/jour** (S102, persona Casual-dropout).
 
+**DÉCIDÉ (founder) : pas de vérification téléphone** — le coût SMS et la friction
+MENA (prépayé) ne valent pas le signal, d'autant que la conversion J30 (§2.1)
+porte désormais l'anti-farm.
+
 | Palier | Coins | ≈ USD | Pourquoi ce montant |
 |---|---|---|---|
 | Compte créé | **0** | — | l'existence est gratuite — c'est le correctif de D2/D6 |
 | Email confirmé | **50** | $0,36 | signal faible, prix faible ; débloque la 1ʳᵉ dopamine |
 | Profil complété | **50** | $0,36 | pousse à l'investissement identitaire (pseudo, club, avatar) |
-| Téléphone vérifié | **250** | $1,78 | le seul signal à coût d'acquisition réel → le gros du montant |
-| Telegram lié | **100** | $0,71 | vérifiable, et alimente le canal communautaire |
+| Telegram lié | **100** | $0,71 | vérifiable (widget signé + bot), alimente le canal communautaire |
 | 1ʳᵉ prédiction posée | **50** | $0,36 | entrée dans la boucle de skill, le vrai produit |
-| **Identité complète** | **500** | **$3,55** | ≈ 3 jours de jeu casual — généreux sans être absurde |
+| **Identité complète** | **250** | **$1,78** | ≈ 1,5 jour de jeu casual |
+| ~~Téléphone vérifié~~ | ~~250~~ | — | **écarté** (décision founder) |
 
-On retombe sur le 500 historique, mais **chaque coin a acheté un signal**, et
-aucun n'entre dans la chaîne d'airdrop.
+L'accueil est donc **deux fois plus sobre que le 500 historique** — mais chaque
+coin achète un signal vérifiable, aucun n'entre dans la chaîne d'airdrop avant
+J30, et le joueur enchaîne immédiatement sur la boucle gratuite (roue, tirs au
+but, scratch, escalator) qui lui donne bien plus que ça dès la première semaine.
+
+**Conséquence à surveiller** : à 250, le premier cosmétique (1 000c, `0135`)
+reste à ~4 jours de jeu. C'est volontaire — l'aspiration est le moteur — mais si
+la sim montre un décrochage D1/D3, le levier de correction est le palier
+`first_prediction`, pas un bonus d'existence.
 
 Puis la boucle prend le relais, comme demandé : roue gratuite, tirs au but
 gratuits (5/jour réels — cf. D12), scratch gratuit, escalator de connexion
@@ -94,15 +135,17 @@ J1 :
 - D1/D7 des comptes vérifiés vs non vérifiés — c'est ça qui dit si l'échelle
   achète de la rétention ou juste de l'émission.
 
-## 6. Ce qui reste à trancher (founder)
+## 6. Arbitrages founder — TRANCHÉS
 
-1. **Le téléphone est-il dedans ?** C'est le meilleur verrou anti-sybil, mais il
-   coûte du SMS et ajoute de la friction — en MENA, sur du prépayé, c'est un vrai
-   taux d'abandon. Sans lui, l'échelle plafonne à 250 et le farm redevient
-   nettement moins cher.
-2. **La doctrine « onboarding non miné » est-elle acceptée ?** C'est un arbitrage
-   de tokenomics : le joueur voit les mêmes coins, mais ils ne pèsent pas dans
-   l'airdrop. C'est ce qui permet d'être généreux sans corrompre le ledger.
+1. **Téléphone : NON.** Coût SMS + friction MENA écartés. L'échelle plafonne à
+   250 et l'anti-sybil bascule sur la conversion J30 (§2.1), qui est plus chère
+   à contourner qu'un numéro jetable.
+2. **Non-minés, puis convertis après rétention : OUI.** Les coins d'onboarding
+   n'entrent dans `mining_blocks` que si le compte est encore vivant à J30.
+
+Reste à arbitrer **à l'implémentation** (technique, pas produit) : le critère
+exact de « encore actif » à J30 — `last_seen_at` seul est trop faible, il faut
+un vrai seuil d'engagement (§2.1).
 
 ## 7. Ce que ça n'est pas
 

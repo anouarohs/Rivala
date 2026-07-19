@@ -13,11 +13,11 @@ import 'package:rivala/core/services/power_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/dopamine/mining_hero.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/club_crest_premium.dart';
 import 'package:rivala/shared/widgets/count_up.dart';
 import 'package:rivala/shared/widgets/floating_reward_overlay.dart';
-import 'package:rivala/shared/widgets/rivala_progress_ring.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 /// v18.2.4 — "TON CLUB" companion card (foot-social premium).
@@ -28,9 +28,9 @@ import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 ///   • Header: "FC {username} · DIV. {division} · #rang"
 ///   • Stade visual: 3 horizontal bands (pelouse / tribune low / tribune
 ///     high) that fill based on lifetime mined blocks
-///   • Next training countdown (consume PowerState, reuses 3-slot 8h)
+///   • S114 — the MINING HERO (tap coin = rewarded ad → full claim; skip
+///     link = half rate; energy bar = 8h slot cooldown; never vanishes)
 ///   • 3 stat tiles (Tribunes / Aujourd'hui / Coins lifetime)
-///   • Ad-boost CTA "TRAINING INTENSIF (+100%)"
 ///   • Tap card → /profile/match-log
 ///
 /// Reads:
@@ -82,6 +82,14 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
     final division = (profile?['division'] as String?) ?? 'rookie';
     final divLabel = _divisionLabel(division);
     final dashboard = dashboardAsync.valueOrNull ?? MiningDashboard.empty;
+    // S114 (D5) — the skip-ad link is LABELLED from the server flag; the
+    // fallback mirrors the seeded value (0117:53). Display only: the server
+    // applies the real rate itself inside claim_power_slot.
+    final skipAdFactor = double.tryParse(
+          ref.watch(featureFlagProvider('power_skip_ad_factor')).valueOrNull ??
+              '',
+        ) ??
+        0.5;
 
     return GestureDetector(
       onTap: () => context.push('/profile/match-log'),
@@ -106,9 +114,10 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
               statsAsync: statsAsync,
             ),
             const SizedBox(height: 14),
-            _NextTrainingRow(
+            _PowerHeroSection(
               powerAsync: powerAsync,
               busy: _claimBusy,
+              skipAdFactor: skipAdFactor,
               onClaim: _claim,
             ),
             const SizedBox(height: 12),
@@ -709,156 +718,119 @@ class _StadePlaceholder extends StatelessWidget {
   }
 }
 
-class _NextTrainingRow extends StatelessWidget {
-  const _NextTrainingRow({
+/// S114 Lot 3 — the MINING HERO wired into the LIVE home surface.
+///
+/// Replaces `_NextTrainingRow` + `_ClaimButton`, whose three states were
+/// three different widgets (and whose error state VANISHED — the exact
+/// failure MiningHero was built to end). One hero, always rendered:
+///   • ready         → coin pulses, TAP = rewarded ad → full claim; a
+///                     "skip ad" link claims immediately at the server's
+///                     `power_skip_ad_factor` rate (honest D5 flow)
+///   • cooldown      → energy bar = progress through the 8h slot,
+///                     label = live countdown + slot position
+///   • cycle done    → full bar, label = next-cycle countdown
+///   • loading/error → calm dimmed coin, never a blank hole
+class _PowerHeroSection extends StatelessWidget {
+  const _PowerHeroSection({
     required this.powerAsync,
     required this.busy,
+    required this.skipAdFactor,
     required this.onClaim,
   });
 
   final AsyncValue<PowerState> powerAsync;
   final bool busy;
-  final Future<void> Function() onClaim;
+
+  /// Server flag `power_skip_ad_factor` (0117:53, fallback 0.5) — used only
+  /// to LABEL the skip link; the server applies the real rate itself.
+  final double skipAdFactor;
+  final Future<void> Function({bool withAd}) onClaim;
 
   @override
   Widget build(BuildContext context) {
-    return powerAsync.when(
-      loading: () => const SizedBox(
-        height: 38,
-        child: Center(
-          child: SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.primary,
-            ),
-          ),
+    final state = powerAsync.valueOrNull;
+
+    // Loading / error → the calm hero. It never vanishes (S112 doctrine).
+    if (state == null) {
+      return Center(
+        child: MiningHero(
+          energy: 0.02,
+          ready: false,
+          coinSize: 116,
+          label: powerAsync.isLoading
+              ? 'common.loading'.tr()
+              : 'power.cooldown_cta'.tr(),
         ),
-      ),
-      error: (_, __) => const SizedBox.shrink(),
-      data: (state) {
-        final ready = state.kind == PowerStateKind.ready;
-        final cycleComplete = state.kind == PowerStateKind.cycleComplete;
-        if (cycleComplete) {
-          return Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 10,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: AppColors.warning.withValues(alpha: 0.4),
-              ),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.celebration,
-                  color: AppColors.warning,
-                  size: 18,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'home.club.triple_complete'.tr(),
-                    style: BrandTypography.mono(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.warning,
-                      letterSpacing: 0.9,
-                    ),
-                  ),
-                ),
-                Text(
-                  'home.club.triple_complete_next'.tr(),
-                  style: BrandTypography.mono(
-                    fontSize: 10,
-                    color: AppColors.mutedForeground,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
-        if (ready) {
-          return _ClaimButton(busy: busy, onClaim: onClaim, reward: state.nextReward);
-        }
-        // Cooldown: breathing mining ring + countdown (TOKENOMICS_V1 §3).
-        final remaining = state.nextSlotAt
-            .difference(DateTime.now())
-            .inSeconds
-            .clamp(0, 86400);
-        // 8h POWER cycle → ring fills as the next block approaches.
-        final ringProgress = (1 - remaining / 28800).clamp(0.0, 1.0);
-        return Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 10,
+      );
+    }
+
+    final ready = state.kind == PowerStateKind.ready;
+    final complete = state.kind == PowerStateKind.cycleComplete;
+    final remaining =
+        state.nextSlotAt.difference(DateTime.now()).inSeconds.clamp(0, 86400);
+    // 8h POWER slot → the bar fills as the next block approaches (same
+    // approximation the old ring used).
+    final energy = complete || ready
+        ? 1.0
+        : (1 - remaining / 28800).clamp(0.02, 1.0).toDouble();
+
+    final hh = (state.cycleEndsAt.difference(DateTime.now()).inSeconds ~/ 3600)
+        .clamp(0, 99)
+        .toString()
+        .padLeft(2, '0');
+    final mm =
+        ((state.cycleEndsAt.difference(DateTime.now()).inSeconds ~/ 60) % 60)
+            .clamp(0, 59)
+            .toString()
+            .padLeft(2, '0');
+
+    final label = complete
+        ? 'power.next_cycle_in'.tr(namedArgs: {'time': '$hh:$mm'})
+        : ready
+            ? 'power.next_reward'.tr(namedArgs: {'n': '${state.nextReward}'})
+            : _fmtCountdown(remaining);
+
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MiningHero(
+            energy: energy,
+            ready: ready && !busy,
+            coinSize: 116,
+            label: label,
+            onCharge: () => onClaim(withAd: true),
           ),
-          decoration: BoxDecoration(
-            color: AppColors.surface2.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: AppColors.border.withValues(alpha: 0.4),
-            ),
-          ),
-          child: Row(
-            children: [
-              RivalaProgressRing(
-                progress: ringProgress,
-                child: const Icon(
-                  Icons.token_outlined,
-                  size: 15,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'home.club.next_training'.tr(),
-                      style: BrandTypography.mono(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.mutedForeground,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _fmtCountdown(remaining),
-                      style: BrandTypography.mono(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.foreground,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                'home.club.slot_count'.tr(
-                  namedArgs: {
-                    'current': '${state.slotIndex + 1}',
-                    'total': '${state.slotsTotal}',
-                  },
-                ),
+          if (ready) ...[
+            const SizedBox(height: 2),
+            TextButton(
+              onPressed: busy ? null : () => onClaim(withAd: false),
+              child: Text(
+                'power.skip_ad'.tr(namedArgs: {
+                  'half': '${(state.nextReward * skipAdFactor).round()}',
+                }),
                 style: BrandTypography.mono(
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
                   color: AppColors.mutedForeground,
                 ),
               ),
-            ],
-          ),
-        );
-      },
+            ),
+          ] else if (!complete) ...[
+            const SizedBox(height: 6),
+            Text(
+              'home.club.slot_count'.tr(namedArgs: {
+                'current': '${state.slotIndex + 1}',
+                'total': '${state.slotsTotal}',
+              }),
+              style: BrandTypography.mono(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: AppColors.mutedForeground,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -870,74 +842,6 @@ class _NextTrainingRow extends StatelessWidget {
   }
 }
 
-class _ClaimButton extends StatelessWidget {
-  const _ClaimButton({
-    required this.busy,
-    required this.onClaim,
-    required this.reward,
-  });
-  final bool busy;
-  final Future<void> Function() onClaim;
-  final int reward;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.40),
-            blurRadius: 18,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        child: ElevatedButton.icon(
-          onPressed: busy ? null : onClaim,
-          icon: busy
-              ? const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.background,
-                  ),
-                )
-              : const Icon(Icons.token_outlined, size: 18),
-          label: Text(
-            busy
-                ? 'home.club.training_cta_loading'.tr()
-                : 'home.club.training_cta'.tr(
-                    namedArgs: {'reward': '$reward'},
-                  ),
-            style: BrandTypography.display(
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-              color: AppColors.background,
-              letterSpacing: 0.8,
-            ),
-          ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.background,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-        ),
-      ),
-    )
-        // v18.3.33 §3 — ready-state pulse: the block is mineable NOW.
-        .animate(onPlay: (c) => c.repeat(reverse: true))
-        .scaleXY(begin: 1.0, end: 1.015, duration: 1200.ms)
-        .shimmer(duration: 2400.ms, color: Colors.white24);
-  }
-}
 
 class _StatsRow extends StatelessWidget {
   const _StatsRow({required this.statsAsync});

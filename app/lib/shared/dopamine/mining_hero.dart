@@ -202,12 +202,20 @@ class _MiningHeroState extends State<MiningHero>
                     color: ready ? AppColors.primary : AppColors.mutedForeground,
                   ),
                   const SizedBox(width: AppSpacing.x2),
-                  Text(
-                    widget.label,
-                    style: BrandTypography.speed(
-                      fontSize: 15,
-                      color:
-                          ready ? AppColors.primary : AppColors.mutedForeground,
+                  // S114 — Flexible + ellipsis: the state line takes real
+                  // i18n strings now ("Next reward · +20 R-Coins", Arabic),
+                  // and an unbounded Text overflowed the 1.5×coin bar.
+                  Flexible(
+                    child: Text(
+                      widget.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: BrandTypography.speed(
+                        fontSize: 15,
+                        color: ready
+                            ? AppColors.primary
+                            : AppColors.mutedForeground,
+                      ),
                     ),
                   ),
                 ],

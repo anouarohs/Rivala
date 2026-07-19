@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/services/ads_service.dart';
 import 'package:rivala/core/services/power_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
@@ -21,7 +22,8 @@ import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 /// v18.2.4 — "TON CLUB" companion card (foot-social premium).
 ///
-/// Hero home widget that replaces [HomePowerChip]. Aggregates the
+/// Hero home widget (superseded HomePowerChip, deleted S114 as dead code —
+/// it still carried a hard-coded `adWatched: true`). Aggregates the
 /// foot-themed identity of the user:
 ///   • Header: "FC {username} · DIV. {division} · #rang"
 ///   • Stade visual: 3 horizontal bands (pelouse / tribune low / tribune
@@ -123,11 +125,25 @@ class _MyClubCardState extends ConsumerState<MyClubCard> {
     );
   }
 
-  Future<void> _claim() async {
+  Future<void> _claim({bool withAd = true}) async {
     setState(() => _claimBusy = true);
     unawaited(HapticFeedback.mediumImpact());
     try {
-      final claim = await ref.read(powerServiceProvider).claim();
+      // S114 (D5) — the ×1.0 ad multiplier is EARNED, never declared. This
+      // call used to hit the service default `adWatched: true` without any
+      // ad ever playing: 3 slots/day paid full rate, zero monetized views.
+      // Now: watch through → full reward; dismissed early, no fill, or web
+      // → the server applies power_skip_ad_factor (×0.5) as designed. The
+      // claim itself is never blocked — ads accelerate farming, they don't
+      // gate it (S91 doctrine).
+      var adWatched = false;
+      if (withAd) {
+        final earned = await ref.read(adsServiceProvider).showRewardedFlow();
+        if (!mounted) return;
+        adWatched = earned == true;
+      }
+      final claim =
+          await ref.read(powerServiceProvider).claim(adWatched: adWatched);
       ref
         ..invalidate(coinBalanceProvider)
         ..invalidate(myMiningStatsProvider)

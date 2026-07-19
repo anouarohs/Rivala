@@ -135,6 +135,39 @@ class AdsService {
     return completer.future;
   }
 
+  /// S114 (D5) — full rewarded flow: load, show, await dismissal.
+  ///
+  /// Returns:
+  ///   • `true`  — the user EARNED the reward (watched through);
+  ///   • `false` — an ad was shown but dismissed before the reward;
+  ///   • `null`  — no ad could be shown at all (web, no fill, offline).
+  ///
+  /// This is the only honest source for a server `ad_watched` parameter.
+  /// Callers must never fabricate the boolean — the server pays the full
+  /// multiplier on its word (`claim_power_slot`, 0130:260).
+  Future<bool?> showRewardedFlow() async {
+    if (kIsWeb) return null; // google_mobile_ads has no web runtime.
+    final ad = await loadRewarded();
+    if (ad == null) return null;
+
+    final dismissed = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        if (!dismissed.isCompleted) dismissed.complete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        if (!dismissed.isCompleted) dismissed.complete();
+      },
+    );
+
+    var earned = false;
+    unawaited(ad.show(onUserEarnedReward: (_, __) => earned = true));
+    await dismissed.future;
+    return earned;
+  }
+
   /// Loads a rewarded-interstitial ad. Same shape as [loadRewarded].
   Future<RewardedInterstitialAd?> loadRewardedInterstitial() async {
     final completer = Completer<RewardedInterstitialAd?>();

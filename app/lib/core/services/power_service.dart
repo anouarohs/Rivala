@@ -55,7 +55,9 @@ class PowerState {
       },
       slotIndex: (json['slot_index'] as num?)?.toInt() ?? 0,
       slotsTotal: (json['slots_total'] as num?)?.toInt() ?? 3,
-      nextReward: (json['next_reward'] as num?)?.toInt() ?? 25,
+      // Fallback mirrors the live calibration (0133:25 → [20,40,75]),
+      // not the superseded 0117 values — a fallback must not over-promise.
+      nextReward: (json['next_reward'] as num?)?.toInt() ?? 20,
       streakDays: (json['streak_days'] as num?)?.toInt() ?? 0,
       cycleStartedAt: _parseTs(json['cycle_started_at']),
       cycleEndsAt: _parseTs(json['cycle_ends_at']) ?? DateTime.now(),
@@ -154,7 +156,12 @@ class PowerService {
 
   /// Claim the next available POWER slot. [adWatched]=false applies the
   /// skip-ad penalty (~50% of the full reward).
-  Future<PowerClaim> claim({bool adWatched = true}) async {
+  // S114 (D5) — the default was `true`: every caller silently self-certified
+  // an ad view it never showed, and the server paid the full multiplier on
+  // that word (0130:260). `false` is the only safe default — a caller must
+  // PROVE the view via AdsService.showRewardedFlow() to pass `true`; without
+  // it the server applies `power_skip_ad_factor` (0.5, 0117:53) as designed.
+  Future<PowerClaim> claim({bool adWatched = false}) async {
     final client = _ref.read(supabaseClientProvider);
     final userId = client.auth.currentUser?.id;
     if (userId == null) throw StateError('not_authenticated');

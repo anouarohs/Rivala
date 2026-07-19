@@ -57,7 +57,13 @@ class AvatarRepository {
   AvatarRepository(this._client);
   final SupabaseClient _client;
 
-  /// Fetch the list of all available avatars in the system
+  /// Fetch the list of all available avatars in the system.
+  ///
+  /// S114 (D11) — the prices below are a DISPLAY MIRROR of the server
+  /// catalog (`cosmetics`, seeded in migration 0157 with these exact
+  /// values). The server debits its catalog price and ignores the client's;
+  /// before 0157, `referee` displayed FREE but the price floor debited 500.
+  /// Change a price → change it in a migration first, then here.
   List<AvatarMetadata> getAvailableAvatars() {
     return [
       // MENA

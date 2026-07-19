@@ -22,10 +22,7 @@ class ArenaStreakBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(currentUserProfileProvider).valueOrNull;
-    final bonusRaw =
-        ref.watch(featureFlagProvider('streak_daily_bonus')).valueOrNull;
     final streak = _resolveStreak(profile);
-    final bonus = int.tryParse(bonusRaw ?? '') ?? 50;
     final isActive = streak > 0;
 
     // v18.3.33 TOKENOMICS_V1 §3 — daily-mint escalator (0138): progress ring
@@ -35,6 +32,11 @@ class ArenaStreakBanner extends ConsumerWidget {
     final escalator = _parseEscalator(escalatorRaw);
     final (tierProgress, nextTierDay, nextTierAmount) =
         _escalatorState(streak, escalator);
+    // S114 (D8) — the banner used to advertise `streak_daily_bonus` (50), a
+    // flag NO server function reads: day 1 really pays 10 (×5 over-promise),
+    // day 30 pays 200. The truth is the escalator tier for the CURRENT
+    // streak, mirroring the server's CASE exactly (0152:135-141).
+    final bonus = _currentTierAmount(streak, escalator);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -141,10 +143,24 @@ class ArenaStreakBanner extends ConsumerWidget {
     return 0;
   }
 
-  /// Parses the daily_login_escalator flag ({day_1:10, day_3:25, …}) into
-  /// day→amount, with the 0138 defaults as fallback.
+  /// S114 (D8) — what today's login mints at this streak, mirroring the
+  /// server's tier selection (0152:135-141): highest breakpoint ≤ streak,
+  /// else the day-1 amount.
+  static int _currentTierAmount(int streak, Map<int, int> escalator) {
+    if (escalator.isEmpty) return 10;
+    final days = escalator.keys.toList()..sort();
+    var amount = escalator[days.first]!;
+    for (final d in days) {
+      if (streak >= d) amount = escalator[d]!;
+    }
+    return amount;
+  }
+
+  /// Parses the daily_login_escalator flag ({day_1:10, day_3:30, …}) into
+  /// day→amount. The fallback mirrors the SEEDED values (0073:8) — the old
+  /// one invented 25/60/100 where the server pays 30/80/150 (D15).
   static Map<int, int> _parseEscalator(String? raw) {
-    const fallback = {1: 10, 3: 25, 7: 60, 14: 100, 30: 200};
+    const fallback = {1: 10, 3: 30, 7: 80, 14: 150, 30: 200};
     if (raw == null || raw.isEmpty) return fallback;
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;

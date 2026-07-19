@@ -54,10 +54,22 @@ final _scratchSkipsLeftProvider = FutureProvider.autoDispose<int>((ref) async {
 });
 
 // D3.024: scratch cooldown provider — reads last_free_scratch_at from
-// scratch_stats and exposes remaining cooldown duration (24h window).
+// scratch_stats and exposes remaining cooldown duration.
+// S114 (D10) — the window is the SERVER's `scratch_free_cooldown_hours`
+// (12, seeded 0073:12 and read by scratch-card-engine:56), no longer a
+// hard-coded 24: the client greyed the button 12h too long, costing every
+// player one free scratch per day.
 final scratchCooldownProvider = StreamProvider<Duration>((ref) {
   final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return Stream.value(Duration.zero);
+
+  final cooldownHours = int.tryParse(
+        ref
+                .watch(featureFlagProvider('scratch_free_cooldown_hours'))
+                .valueOrNull ??
+            '',
+      ) ??
+      12;
 
   return ref
       .watch(supabaseClientProvider)
@@ -71,15 +83,16 @@ final scratchCooldownProvider = StreamProvider<Duration>((ref) {
         final dt = DateTime.tryParse(lastFree);
         if (dt == null) return Duration.zero;
         final remaining =
-            dt.add(const Duration(hours: 24)).difference(DateTime.now());
+            dt.add(Duration(hours: cooldownHours)).difference(DateTime.now());
         return remaining.isNegative ? Duration.zero : remaining;
       });
 });
 
 /// S75.6 — Scratch Card Screen.
 ///
-/// 3-cell reveal card. Free every 4h, paid 200 coins.
-/// Result is server-computed (LAW-39).
+/// 3-cell reveal card. Free every `scratch_free_cooldown_hours` (server
+/// flag, 12h), paid `scratch_paid_cost` (200). Result is server-computed
+/// (LAW-39).
 class ScratchCardScreen extends ConsumerStatefulWidget {
   const ScratchCardScreen({super.key});
 

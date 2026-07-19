@@ -16,17 +16,18 @@ l'est pas.
 | **D1b** | **Trou jumeau non vu au premier audit** : la policy INSERT (`0121:37-39`) a un `WITH CHECK` mais **aucune restriction de colonne non plus** → auto-`INSERT` d'un solde à la création du profil. Fermer UPDATE seul n'aurait rien fermé. | `0121:37-39` | ✅ **FERMÉ `6f1a82d`** (`0156`) |
 | **D2** | Le client **frappe sa propre monnaie** : `upsert profiles {'coins_balance': 500}` à l'inscription — hors `credit_coins`, hors `coin_transactions`, donc **hors chaîne `mining_blocks`** | `auth_repository.dart:113` ; dev-login `login_panels.dart:250` (5000) | ✅ **FERMÉ `6f1a82d`** |
 | **D3** | Boutique de coins morte : `.order('ordering')` sur une colonne inexistante → 400 → méthode qui lève → 0 pack affiché | `iap_repository.dart` vs `0007:46-55` | ✅ **CORRIGÉ `6a16644`** |
-| **D5** | POWER : `claim(adWatched: true)` en dur, **aucune pub jamais diffusée**, serveur paie ×1.0 sur parole du client | `home_power_chip.dart:83` (TODO assumé `:80-82`) ; `0130:260` | ❌ **OUVERT — le P0 restant** |
+| **D5** | POWER : `claim(adWatched: true)` en dur, **aucune pub jamais diffusée**, serveur paie ×1.0 sur parole du client. **Précision au correctif** : la ligne citée était du code mort (HomePowerChip, 0 import) — le chemin vivant était `my_club_card.dart` → `claim()` sans argument → **défaut `adWatched = true` du service**. Le défaut était le bug. | `power_service.dart:157` ; `0130:260` | ✅ **FERMÉ `a18d7f6`** — `showRewardedFlow()` (earned réel), défaut `false`, skip = ×`power_skip_ad_factor` ; HomePowerChip supprimé ; UX deux chemins câblée `938e2e8` |
 
 ⚠️ **`0156` n'a pas été appliquée sur une vraie base** (pas de connexion Postgres
 en session). Elle est relue et cohérente avec le schéma cumulé, mais le
 comportement exact du `SET` d'`ON CONFLICT` généré par PostgREST reste le point
 le moins certain — **à valider sur un environnement de staging avant prod**.
 
-**D5 est désormais le seul P0 ouvert**, et c'est une décision founder : brancher
-une vraie pub récompensée, et faire **vérifier l'impression côté serveur** au
-lieu de croire un booléen client (le serveur doit contrôler contre un ledger
-d'impressions, comme `ad_reward_claims` le fait déjà ailleurs).
+**Tous les P0 sont fermés.** Durcissement restant (P2, founder-gated) : la
+vérification d'impression **côté serveur** (SSV AdMob ou ledger type
+`ad_reward_claims`) — aujourd'hui le client est honnête par construction
+(`showRewardedFlow` est la seule source du booléen), mais un client modifié
+peut toujours mentir ; seul le serveur peut le rendre impossible.
 
 ## Divergences d'affichage — le client ment au joueur
 

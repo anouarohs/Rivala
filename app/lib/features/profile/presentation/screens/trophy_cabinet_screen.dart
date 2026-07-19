@@ -169,20 +169,14 @@ class TrophyCabinetScreen extends ConsumerWidget {
         unlocked: false,
         hintWhenLocked: t('battle_pass_hint_locked'),
       ),
-      _Trophy(
-        asset: 'assets/badges/badge_wc2026_participant_hero.png',
-        title: t('wc2026_participant_title'),
-        hint: t('wc2026_participant_hint'),
-        unlocked: false,
-        hintWhenLocked: t('wc2026_participant_hint_locked'),
-      ),
-      _Trophy(
-        asset: 'assets/badges/badge_wc2026_pioneer_hero.png',
-        title: t('wc2026_pioneer_title'),
-        hint: t('wc2026_pioneer_hint'),
-        unlocked: false,
-        hintWhenLocked: t('wc2026_pioneer_hint_locked'),
-      ),
+      // S115 (D14) — the two WC2026 trophies are REMOVED, not filtered:
+      // they were hard-coded `unlocked: false` for an event that is over,
+      // so they could never be anything but dead locked tiles — and their
+      // locked hints carried banned gambling lexicon (« Pari », "Bet",
+      // LAW-13) plus WC2026 copy (banned on user surfaces since the S97
+      // evergreen remap). badges_screen.dart:66 already hides the matching
+      // locked badges; earned ones (none can exist post-WC) would still
+      // show there.
     ];
   }
 }

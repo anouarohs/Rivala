@@ -13,13 +13,16 @@ class AppConstants {
   static const String supabaseAnonKeyKey = 'SUPABASE_ANON_KEY';
   static const String apiFootballKeyKey = 'API_FOOTBALL_KEY';
 
-  // Coins
-  static const int signupBonusCoins = 500;
-  static const int dailyLoginCoins = 10;
-  static const int minPredictionStake = 10;
-  static const int maxPredictionStake = 1000;
+  // S115 — the dead coin constants are GONE, not commented out.
+  // `signupBonusCoins = 500` had zero readers but contradicted the founder
+  // decision that killed the signup bonus (S114 D2, migration 0156): a
+  // booby trap waiting for the next person to "wire it up". Economy values
+  // live in `feature_flags`, never in client constants.
 
-  // XP Thresholds
+  // ⚠️ D13-adjacent — these XP thresholds feed profile_panels.dart:154 for
+  // the division-progress display, but the SERVER promotes on WINS +
+  // WIN-RATE (0032:203-218), not XP. The display is directionally wrong;
+  // fixing it means showing wins + win-rate progress (Lot 6 / D13).
   static const Map<String, int> divisionThresholds = {
     'rookie': 0,
     'starter': 1000,

@@ -69,7 +69,7 @@ class MissionsListUhd extends ConsumerWidget {
               ),
               if (isWcMode) ...[
                 const SliverPadding(padding: EdgeInsets.only(top: 24)),
-                const SliverToBoxAdapter(child: _WorldCupPromoBanner()),
+                const SliverToBoxAdapter(child: _QuestPromoBanner()),
               ],
               const SliverPadding(padding: EdgeInsets.only(top: 24)),
               SliverPadding(
@@ -109,8 +109,14 @@ class MissionsListUhd extends ConsumerWidget {
   }
 }
 
-class _WorldCupPromoBanner extends StatelessWidget {
-  const _WorldCupPromoBanner();
+/// S115 (D14) — was `_WorldCupPromoBanner`: "QUEST TO 2026" + "double coins
+/// on qualification matches" — WC2026 copy is banned on user surfaces since
+/// the S97 evergreen remap, and that double-coins rule NEVER existed
+/// server-side. The evergreen banner promises only what the server really
+/// does: daily missions (0149) + the ad-boost double (`reward_doubled`,
+/// 0147, capped by ad_quest_double_cap).
+class _QuestPromoBanner extends StatelessWidget {
+  const _QuestPromoBanner();
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +163,7 @@ class _WorldCupPromoBanner extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'QUEST TO 2026'.toUpperCase(),
+                      'missions.promo_title'.tr(),
                       style: BrandTypography.display(
                         color: Colors.white,
                         fontSize: 20,
@@ -168,9 +174,9 @@ class _WorldCupPromoBanner extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Exclusive WC missions are active. Earn special badges and double coins on qualification matches.',
-                  style: TextStyle(
+                Text(
+                  'missions.promo_body'.tr(),
+                  style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
                     fontWeight: FontWeight.normal,
@@ -635,7 +641,11 @@ class _QuizCardUhd extends StatelessWidget {
           ),
           if (!isCompleted)
             Text(
-              'CLAIM ${quiz['reward_perfect_coins']} COINS',
+              // S115 (D16) — "CLAIM {n} COINS" promised the PERFECT tier as
+              // if guaranteed; partial scores pay less (0033:113-116).
+              // "UP TO" is the truthful framing (+ was hard-coded EN).
+              'missions.quiz_reward_up_to'
+                  .tr(namedArgs: {'n': '${quiz['reward_perfect_coins']}'}),
               style: const TextStyle(
                 color: AppColors.primary,
                 fontSize: 10,

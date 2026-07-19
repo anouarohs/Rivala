@@ -109,13 +109,47 @@ BANNED_UNLESS_NEGATED = [
     "ربح مضمون",
 ]
 
+# S115 — gambling-verb lexicon, word-boundary regexes, negation-aware.
+# Taught to the script after it MISSED live violations on core surfaces:
+# EN predict sheet said "YOUR WAGER", AR said رهانك ("your bet"), the FR
+# Derby CTA said « PARIER DES COINS » — LAW-13 reds sitting in translation
+# VALUES that the substring lists above never covered. Word-boundary
+# regexes so 'Paris' (the city / PSG) and 'better' stay clean; the same
+# look-back negation window keeps disclaimers legal ("not a betting
+# service", « pas un service de paris », ليست خدمة مراهنات).
+BANNED_WORD_UNLESS_NEGATED = [
+    r"\bpari\b",             # fr — « un pari »
+    r"\bparier\b",           # fr — the verb that leaked on the Derby CTA
+    r"\bparie[sz]?\b",       # fr — je parie / tu paries / pariez
+    r"\bmiser\b",            # fr — unambiguous verb (« mise » alone is not:
+                             #      « mise à jour » would false-positive)
+    r"\bparis\s+sportifs?\b",  # fr — plural form the \bpari\b regex misses
+    r"\bbet(s|ting)?\b",     # en — the predict-sheet leak family
+    r"\bwager(s|ed)?\b",     # en — 'YOUR WAGER' was live copy
+    r"\bgambl(e|ing)\b",     # en
+    r"رهان",                  # ar — رهانك / الرهان (bet). NB: bare راهن is
+    r"مراهن",                 # ar — مراهنة/مراهنات. (الراهن = "current" —
+                             #      excluded on purpose, would false-positive)
+]
+
 # Tokens that, when they precede a banned-unless-negated term within a
 # short window (≤ 3 words), neutralize the violation. Comprehensive across
 # en/fr/ar.
 NEGATION_TOKENS_RE = re.compile(
-    r"\b(no|not|never|without|sans|pas\s+de|n['’]\s*est\s+pas|ne\s+\w+\s+pas|ليس|ليست|بدون|لا)\b",
+    # S115 — Arabic tokens must ALSO match with the و- conjunction prefix
+    # (وليست خدمة مراهنات) : \b sees و+ل as one word, so bare ليست never
+    # matched and the AR disclaimer was flagged as a violation.
+    r"\b(no|not|never|without|sans|pas\s+de|n['’]\s*est\s+pas|ne\s+\w+\s+pas)\b"
+    r"|(?:و?(?:ليس|ليست|بدون|لا))",
     re.IGNORECASE,
 )
+
+# S115 — per-key exemptions: places where naming gambling is the point.
+# A moderation REPORT REASON must be able to say "gambling advertisement";
+# rewriting it would break the report taxonomy, not improve compliance.
+BANNED_SCAN_EXEMPT_KEYS = {
+    "chat.report_reason.gambling_ad",
+}
 
 # ASO_METADATA.md column claims look like  | Field | Limit | Length | `value` |
 ASO_TABLE_ROW_RE = re.compile(
@@ -264,6 +298,8 @@ def audit_banned(locales: Dict[str, Dict[str, str]]) -> List[str]:
     issues: List[str] = []
     for name, keys in locales.items():
         for k, v in keys.items():
+            if k in BANNED_SCAN_EXEMPT_KEYS:
+                continue
             hit = _scan_banned(v)
             if hit:
                 issues.append(f"{name}.json :: {k}  ->  {hit}")
@@ -290,6 +326,17 @@ def _scan_banned(s: str) -> str | None:
         if NEGATION_TOKENS_RE.search(prefix):
             continue
         return f"contains promotional {term!r} (no negation in preceding window)"
+    # S115 — gambling-verb lexicon: word-boundary regexes with the same
+    # negation window as the substring list above.
+    for pattern in BANNED_WORD_UNLESS_NEGATED:
+        m = re.search(pattern, s, re.IGNORECASE)
+        if m is None:
+            continue
+        window_start = max(0, m.start() - 25)
+        prefix = s[window_start:m.start()]
+        if NEGATION_TOKENS_RE.search(prefix):
+            continue
+        return f"contains gambling lexicon /{pattern}/ ({m.group(0)!r})"
     return None
 
 

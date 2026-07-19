@@ -50,7 +50,7 @@
     "claim_cta": "Récolter",
     "claimed": "+{amount} R-Coins récoltés !",
     "no_pass_title": "Aucun pass actif",
-    "no_pass_subtitle": "Le prochain pass démarre le 10 juin 2026.",
+    "no_pass_subtitle": "Le prochain pass arrive. Ta progression, elle, est déjà gravée.",
     "error_title": "Pass indisponible",
     "error_subtitle": "Réessaie dans quelques instants.",
     "error_tier_not_reached": "Tu n'as pas encore atteint ce palier.",
@@ -279,16 +279,16 @@
       "closed": "Coup d'envoi passé — reviens demain pour le prochain derby.",
       "won": "Combo gagné ! +{coins} coins + bouclier de série 🏆",
       "lost": "Pas cette fois. Nouveau derby demain.",
-      "stake_cta": "PARIER DES COINS SUR CE PICK →",
+      "stake_cta": "ENGAGE TES COINS SUR CE PICK →",
       "streak_chip": "🔥 SÉRIE {count} · {mult}",
       "dd_button": "DOUBLE OU RIEN ×2 · {cost} 🪙",
       "dd_armed": "×2 ARMÉ — récompense doublée si correct",
-      "dd_confirm_title": "Doubler la mise ?",
-      "dd_confirm_body": "Ça coûte {cost} coins et double ta récompense Derby si ton pronostic est correct. Sinon, la mise est perdue.",
+      "dd_confirm_title": "Doubler ton défi ?",
+      "dd_confirm_body": "Ça coûte {cost} coins et double ta récompense Derby si ton pronostic est correct. Sinon, les coins engagés sont perdus.",
       "dd_confirm_cta": "DOUBLER",
       "dd_cancel": "ANNULER",
       "dd_success": "Mise doublée ! ×2 si tu gagnes 🔥",
-      "dd_error": "Impossible de doubler la mise."
+      "dd_error": "Impossible de doubler ton défi."
     }
   },
   "auth": {
@@ -417,7 +417,7 @@
     },
     "success": {
       "title": "Pick Validé !",
-      "subtitle": "{stake} coins misés. Bonne chance !",
+      "subtitle": "{stake} coins engagés. Que le meilleur gagne.",
       "shared": "Partagé avec succès !"
     },
     "amplify": {
@@ -684,7 +684,7 @@
         "viral_share_10_hint": "10 partages confirmés",
         "exact_score_title": "SCORE EXACT",
         "exact_score_hint": "Trouve un score exact",
-        "exact_score_hint_locked": "Pari score exact gagné — verrou skill",
+        "exact_score_hint_locked": "Prono score exact gagné — verrou skill",
         "derby_night_title": "DERBY NIGHT",
         "derby_night_hint": "Joue un grand derby",
         "derby_night_hint_locked": "Pick gagné sur un classique européen",
@@ -696,13 +696,7 @@
         "premium_hint_locked": "Souscris au Pass Premium",
         "battle_pass_title": "BATTLE PASS",
         "battle_pass_hint": "Battle Pass de la saison",
-        "battle_pass_hint_locked": "Active le Battle Pass courant",
-        "wc2026_participant_title": "WC2026",
-        "wc2026_participant_hint": "Participe à la Coupe du Monde",
-        "wc2026_participant_hint_locked": "Pari pendant la WC2026",
-        "wc2026_pioneer_title": "WC2026 PIONNIER",
-        "wc2026_pioneer_hint": "Top 1000 WC2026",
-        "wc2026_pioneer_hint_locked": "Top 1000 du classement WC2026"
+        "battle_pass_hint_locked": "Active le Battle Pass courant"
       }
     },
     "stats": {
@@ -854,7 +848,10 @@
         "title": "Partage ton code",
         "desc": "Invite un ami avec ton code parrainage."
       }
-    }
+    },
+    "promo_title": "QUÊTES DU JOUR",
+    "promo_body": "Les quêtes du jour sont ouvertes. Accomplis-les, mine tes R-Coins — et double ta récolte avec un boost.",
+    "quiz_reward_up_to": "JUSQU'À {n} COINS"
   },
   "wheel": {
     "title": "LA ROUE RIVALE",
@@ -934,7 +931,7 @@
       "empty_title": "Sois le premier à pronostiquer",
       "empty_subtitle": "Aucun pronostic encore — ton pick lance le mouvement",
       "viewer_majority": "Tu es dans la majorité — {pct}% de la communauté est avec toi",
-      "viewer_contrarian": "Pari osé ! Seulement {pct}% de la communauté te suit"
+      "viewer_contrarian": "Choix osé ! Seulement {pct}% de la communauté te suit"
     },
     "chat_preview": {
       "title": "CHAT DU MATCH",
@@ -1204,7 +1201,7 @@
       "INVALID_JSON": "Requête invalide.",
       "MATCH_ID_REQUIRED": "Un match est requis.",
       "INVALID_PICK_TYPE": "Ce type de pronostic n'est pas supporté.",
-      "INVALID_STAKE": "La mise doit être entre {min} et {max} coins.",
+      "INVALID_STAKE": "Ton défi doit être entre {min} et {max} coins.",
       "PICK_VALUE_INVALID": "Valeur de pronostic invalide.",
       "BOOSTER_NOT_FOUND": "Ce booster n'est pas dans ton inventaire.",
       "BOOSTER_WRONG_TYPE": "Cet objet n'est pas un booster.",
@@ -1263,7 +1260,7 @@
       "signup_bonus": "Bloc genesis · Bienvenue",
       "daily_login": "Mint quotidien",
       "prediction_win": "Pronostic gagne",
-      "pick_stake": "Mise de pronostic",
+      "pick_stake": "Coins engagés sur un prono",
       "pick_refund": "Remboursement pronostic",
       "quiz_reward": "Bloc miné · Quiz",
       "mission_reward": "Bloc miné · Mission",

@@ -50,7 +50,7 @@
     "claim_cta": "Claim",
     "claimed": "+{amount} R-Coins claimed!",
     "no_pass_title": "No active pass",
-    "no_pass_subtitle": "The next pass starts June 10, 2026.",
+    "no_pass_subtitle": "The next pass is on its way. Your progress is already on the chain.",
     "error_title": "Pass unavailable",
     "error_subtitle": "Try again in a few moments.",
     "error_tier_not_reached": "You haven't reached this tier yet.",
@@ -279,12 +279,12 @@
       "closed": "Kickoff passed — come back tomorrow for the next derby.",
       "won": "Combo won! +{coins} coins + streak shield 🏆",
       "lost": "Not this time. New derby tomorrow.",
-      "stake_cta": "STAKE COINS ON THIS PICK →",
+      "stake_cta": "COMMIT COINS ON THIS PICK →",
       "streak_chip": "🔥 STREAK {count} · {mult}",
       "dd_button": "DOUBLE OR NOTHING ×2 · {cost} 🪙",
       "dd_armed": "×2 ARMED — reward doubles if correct",
       "dd_confirm_title": "Double down?",
-      "dd_confirm_body": "Costs {cost} coins and doubles your Derby reward if your pick is correct. Otherwise the stake is lost.",
+      "dd_confirm_body": "Costs {cost} coins and doubles your Derby reward if your pick is correct. Otherwise the committed coins are gone.",
       "dd_confirm_cta": "DOUBLE DOWN",
       "dd_cancel": "CANCEL",
       "dd_success": "Doubled! ×2 if you win 🔥",
@@ -378,10 +378,10 @@
     "title": "Make Your Pick",
     "type_title": "Pick Type",
     "choice_title": "Your Choice",
-    "stake_title": "YOUR WAGER",
+    "stake_title": "YOUR CHALLENGE",
     "booster_title": "MULTIPLIER",
-    "stake": "YOUR WAGER",
-    "stake_label": "YOUR WAGER",
+    "stake": "YOUR CHALLENGE",
+    "stake_label": "YOUR CHALLENGE",
     "booster": "MULTIPLIER",
     "multiplier": "MULTIPLIER",
     "potential_reward": "POTENTIAL REWARD",
@@ -417,7 +417,7 @@
     },
     "success": {
       "title": "Pick Locked In!",
-      "subtitle": "{stake} coins wagered. Good luck!",
+      "subtitle": "{stake} coins committed. May the sharpest win.",
       "shared": "Shared successfully!"
     },
     "amplify": {
@@ -692,13 +692,7 @@
         "premium_hint_locked": "Subscribe to the Premium Pass",
         "battle_pass_title": "BATTLE PASS",
         "battle_pass_hint": "Season Battle Pass",
-        "battle_pass_hint_locked": "Activate the current Battle Pass",
-        "wc2026_participant_title": "WC2026",
-        "wc2026_participant_hint": "Play during the World Cup",
-        "wc2026_participant_hint_locked": "Bet during WC2026",
-        "wc2026_pioneer_title": "WC2026 PIONEER",
-        "wc2026_pioneer_hint": "Top 1000 WC2026",
-        "wc2026_pioneer_hint_locked": "Top 1000 of the WC2026 leaderboard"
+        "battle_pass_hint_locked": "Activate the current Battle Pass"
       }
     },
     "stats": {
@@ -850,7 +844,10 @@
         "title": "Share your code",
         "desc": "Invite a friend with your referral code."
       }
-    }
+    },
+    "promo_title": "DAILY QUESTS",
+    "promo_body": "Daily quests are open. Complete them, mine your R-Coins — then double your harvest with a boost.",
+    "quiz_reward_up_to": "UP TO {n} COINS"
   },
   "wheel": {
     "title": "THE RIVAL WHEEL",
@@ -1204,7 +1201,7 @@
       "INVALID_JSON": "Invalid request.",
       "MATCH_ID_REQUIRED": "A match is required.",
       "INVALID_PICK_TYPE": "This pick type is not supported.",
-      "INVALID_STAKE": "Stake must be between {min} and {max} coins.",
+      "INVALID_STAKE": "Your challenge must be between {min} and {max} coins.",
       "PICK_VALUE_INVALID": "Invalid pick value.",
       "BOOSTER_NOT_FOUND": "This booster is not in your inventory.",
       "BOOSTER_WRONG_TYPE": "This item is not a booster.",
@@ -1263,7 +1260,7 @@
       "signup_bonus": "Genesis block · Welcome",
       "daily_login": "Daily mint",
       "prediction_win": "Prediction win",
-      "pick_stake": "Prediction stake",
+      "pick_stake": "Pick commitment",
       "pick_refund": "Prediction refund",
       "quiz_reward": "Block mined · Quiz",
       "mission_reward": "Block mined · Mission",

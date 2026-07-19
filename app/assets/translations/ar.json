@@ -50,7 +50,7 @@
     "claim_cta": "استلام",
     "claimed": "+{amount} R-Coins تم استلامها!",
     "no_pass_title": "لا يوجد باس فعّال",
-    "no_pass_subtitle": "ينطلق الباس التالي في 10 يونيو 2026.",
+    "no_pass_subtitle": "الجواز التالي في الطريق. تقدمك مسجّل بالفعل.",
     "error_title": "الباس غير متاح",
     "error_subtitle": "حاول بعد لحظات.",
     "error_tier_not_reached": "لم تصل إلى هذا المستوى بعد.",
@@ -243,11 +243,11 @@
     },
     "success": {
       "title": "تم تسجيل توقعك!",
-      "subtitle": "تم خصم {stake} كوينز من رصيدك.",
+      "subtitle": "تم رصد {stake} كوينز على توقعك.",
       "shared": "تمت المشاركة بنجاح!"
     },
-    "stake": "رهانك",
-    "stake_label": "رهانك",
+    "stake": "تحديك",
+    "stake_label": "تحديك",
     "booster": "المضاعف",
     "multiplier": "المضاعف",
     "potential_reward": "المكافأة المحتملة",
@@ -374,13 +374,7 @@
         "premium_hint_locked": "اشترك في الباس بريميوم",
         "battle_pass_title": "Battle Pass",
         "battle_pass_hint": "باس الموسم الحالي",
-        "battle_pass_hint_locked": "فعّل الباس الحالي",
-        "wc2026_participant_title": "مونديال 2026",
-        "wc2026_participant_hint": "شارك في كأس العالم",
-        "wc2026_participant_hint_locked": "توقعات خلال WC2026",
-        "wc2026_pioneer_title": "رائد WC2026",
-        "wc2026_pioneer_hint": "أفضل 1000 في WC2026",
-        "wc2026_pioneer_hint_locked": "ضمن أفضل 1000 في تصنيف WC2026"
+        "battle_pass_hint_locked": "فعّل الباس الحالي"
       }
     },
     "stats": {
@@ -560,16 +554,16 @@
       "closed": "انطلقت المباراة — عُد غداً للديربي القادم.",
       "won": "فوز بالكومبو! +{coins} كوينز + درع السلسلة 🏆",
       "lost": "ليس هذه المرة. ديربي جديد غداً.",
-      "stake_cta": "راهن بالكوينز على هذا التوقع ←",
+      "stake_cta": "ضع كوينز على هذا التوقع ←",
       "streak_chip": "🔥 سلسلة {count} · {mult}",
       "dd_button": "ضاعِف أو لا شيء ×2 · {cost} 🪙",
       "dd_armed": "×2 مُفعّل — المكافأة تتضاعف إذا أصبت",
-      "dd_confirm_title": "مضاعفة الرهان؟",
-      "dd_confirm_body": "يكلّف {cost} كوين ويضاعف مكافأة الديربي إذا كان توقعك صحيحاً. وإلا تخسر الرهان.",
+      "dd_confirm_title": "مضاعفة التحدي؟",
+      "dd_confirm_body": "يكلّف {cost} كوين ويضاعف مكافأة الديربي إذا كان توقعك صحيحًا. وإلا تخسر الكوينز.",
       "dd_confirm_cta": "ضاعِف",
       "dd_cancel": "إلغاء",
       "dd_success": "تمت المضاعفة! ×2 إذا فزت 🔥",
-      "dd_error": "تعذّرت مضاعفة الرهان."
+      "dd_error": "تعذّرت مضاعفة التحدي."
     }
   },
   "auth": {
@@ -854,7 +848,10 @@
         "title": "شارك كودك",
         "desc": "ادعُ صديقًا بكود الإحالة الخاص بك."
       }
-    }
+    },
+    "promo_title": "مهام اليوم",
+    "promo_body": "مهام اليوم مفتوحة. أنجزها وعدّن عملات R — ثم ضاعف حصادك مع التعزيز.",
+    "quiz_reward_up_to": "حتى {n} عملة"
   },
   "quizzes": {
     "hero_title": "تحدي الاختبار اليومي",
@@ -899,7 +896,7 @@
       "empty_title": "كن أول من يتوقع",
       "empty_subtitle": "لا توجد توقعات بعد — توقعك يطلق الموجة",
       "viewer_majority": "أنت مع الأغلبية — {pct}% من المجتمع يوافقك",
-      "viewer_contrarian": "رهان جريء! فقط {pct}% من المجتمع معك"
+      "viewer_contrarian": "اختيار جريء! فقط {pct}% من المجتمع معك"
     },
     "chat_preview": {
       "title": "دردشة المباراة",
@@ -1204,7 +1201,7 @@
       "INVALID_JSON": "طلب غير صالح.",
       "MATCH_ID_REQUIRED": "يجب تحديد مباراة.",
       "INVALID_PICK_TYPE": "هذا النوع من التوقعات غير مدعوم.",
-      "INVALID_STAKE": "يجب أن تكون الرهانات بين {min} و {max} كوينز.",
+      "INVALID_STAKE": "يجب أن يكون التحدي بين {min} و {max} كوينز.",
       "PICK_VALUE_INVALID": "قيمة التوقع غير صالحة.",
       "BOOSTER_NOT_FOUND": "هذا البوستر ليس في مخزونك.",
       "BOOSTER_WRONG_TYPE": "هذا العنصر ليس بوستر.",
@@ -1263,7 +1260,7 @@
       "signup_bonus": "كتلة البداية · ترحيب",
       "daily_login": "سكّ يومي",
       "prediction_win": "فوز بالتوقع",
-      "pick_stake": "رهان التوقع",
+      "pick_stake": "كوينز التوقع",
       "pick_refund": "استرداد التوقع",
       "quiz_reward": "كتلة مُعدّنة · كويز",
       "mission_reward": "كتلة مُعدّنة · مهمة",

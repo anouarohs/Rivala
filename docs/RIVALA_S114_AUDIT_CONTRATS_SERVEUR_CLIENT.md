@@ -36,11 +36,11 @@ Ordre = coût pour la confiance, pas difficulté.
 | # | Système | Affiché | Versé / réel | Réf. |
 |---|---|---|---|---|
 | D6 | Inscription | « +50 coins de bienvenue » | **0** (aucun trigger serveur n'existe ; `coins_balance` DEFAULT 0) | `app_router.dart:569` vs `0038:9` |
-| D7 | Parrainage | 500 au parrain / 200 au filleul | **250 / 100**, et le 2ᵉ tombe à l'application du code, pas à la 1ʳᵉ victoire | `referral_card.dart:72` vs `0132:139`, `0049:241` |
-| D8 | Streak | bonus **50** | escalator réel **10 → 200** selon le jour (J1 = 10, soit ×5 de trop) | `arena_streak_banner.dart:25-27` vs `0152:135-141` |
+| ~~D7~~ | ~~Parrainage~~ | ~~500/200~~ | ✅ **CORRIGÉ `4608a1e`** (`0158`) — montants en flags (250/100 semés = versement actuel, retunables), triggers les lisent, client aussi ; timing véridique ; + passe LAW-27 complète de la carte (12 clés ×3, faux code purgé, fuite `Error: $e` fermée) | `0158` |
+| ~~D8~~ | ~~Streak~~ | ~~bonus 50~~ | ✅ **CORRIGÉ `06c4534`** — `streak_daily_bonus` abandonné (aucun lecteur serveur), le bandeau affiche le palier de l'escalator pour le streak courant, miroir du CASE serveur ; fallback D15 aligné sur les seeds | `arena_streak_banner.dart` |
 | ~~D9~~ | ~~Roue~~ | ~~`+50 / +100 / +250 / MYSTERY`~~ | ✅ **CORRIGÉ `5274fa1`** — la face ET l'angle d'arrêt descendent de la table serveur ; le 9ᵉ segment existe, le 45° en dur est devenu inexprimable | `wheel_segments.dart` |
-| D10 | Scratch | cooldown **24 h** | flag **12 h** → 1 gratuit/jour perdu | `scratch_card_screen.dart:74` vs `0073:12` |
-| D11 | Avatar `referee` | **gratuit (0)** | débité **500** par `cosmetic_price_floor` | `avatar_repository.dart:68` vs `0135:146-148` |
+| ~~D10~~ | ~~Scratch~~ | ~~24 h~~ | ✅ **CORRIGÉ `06c4534`** — cooldown lu depuis `scratch_free_cooldown_hours` (fallback = seed 12) | `scratch_card_screen.dart` |
+| ~~D11~~ | ~~Avatar `referee`~~ | ~~gratuit → 500~~ | ✅ **CORRIGÉ `06c4534`** (`0157`) — les 10 ids hérités seedés dans `cosmetics` aux prix affichés ; le plancher ne mord plus. **BONUS trouvé en l'écrivant : `open_pack` (0049:179) débitait le `p_cost` CLIENT tel quel — coffre mythique gratuit pour un client modifié. Fermé (catalogue + plancher), signature intacte.** | `0157` |
 | D13 | Divisions | icon = **500** victoires ; aucun taux de réussite | icon = **300** ; **chaque palier exige un win-rate** (30→60 %) jamais montré | `divisions_screen.dart:19` vs `0032:203-218` |
 | D14 | Missions | « double coins on qualification matches » | **règle inexistante côté serveur** (+ copy WC2026 interdite S97) | `missions_views.dart:160,171-172` |
 
@@ -86,15 +86,26 @@ flags que `app/lib` lit, **aucun** n'est un prix ou une récompense.
 
 1. ✅ **D1 + D1b + D2** — `0156` : `WITH CHECK` + GRANT au niveau colonne sur
    UPDATE **et** INSERT, mint client supprimé. *(à valider en staging)*
-2. ✅ **D3** — boutique de coins ressuscitée.
-3. ✅ **D9** — roue pilotée par le serveur.
-4. ⏭️ **D6/D7/D8/D10/D11** — aligner le reste de l'affichage sur le serveur. Ce
-   lot recoupe exactement l'intégration visuelle en cours (scratch, streak,
-   parrainage, avatars). **D6 est déjà résolu par construction** : il n'y a plus
-   de bonus d'inscription à mentir dessus — reste à retirer la célébration
-   « +50 » de `app_router.dart:569`.
-5. ⏭️ **D5** — le dernier P0. Décision founder.
-6. ⏭️ **D12/D13/D14** — fuite shootout, seuils divisions + win-rate, copy WC2026.
+2. ✅ **D3** — boutique de coins ressuscitée (`6a16644`).
+3. ✅ **D9** — roue pilotée par le serveur (`5274fa1`).
+4. ✅ **D6** — célébration conditionnelle (`9098714`).
+5. ✅ **D5** — flux pub honnête + hero câblé (`a18d7f6`, `938e2e8`).
+6. ✅ **D8/D10/D11/D15/D17** — scratch 12 h, streak escalator, avatars
+   catalogués + exploit `open_pack` fermé (`06c4534`, `0157`).
+7. ✅ **D7** — parrainage en flags, copie véridique ×3 (`4608a1e`, `0158`).
+
+**Restent (P2, aucune promesse fausse — des manques d'affichage / decisions) :**
+- **D12** — fuite serveur shootout : le cap `shootout_free_cap_per_day`=3 ne
+  mord jamais (min() sur un compteur qui part de 5). ⚠️ Le fermer est un
+  **nerf** (5 → 3 tirs gratuits réels) : décision founder — soit corriger le
+  moteur, soit assumer 5 et mettre le flag à 5 + affichage déjà à 5.
+- **D13** — divisions : icon 500 vs 300, et l'exigence de **win-rate 30→60 %**
+  jamais montrée (UI à concevoir → Lot 6 écrans).
+- **D14** — copy WC2026 interdite (S97) + règle « double coins » inventée dans
+  `missions_views.dart:160-172` (+ EN en dur).
+- Durcissement pub : vérification d'impression **côté serveur** (SSV).
+- Deux boutiques cosmétiques à unifier (`avatar_shop_screen` ignore le
+  catalogue `cosmetics` — les prix sont désormais cohérents, reste l'archi).
 
 ---
 *Méthode : chaque ligne est citée `fichier:ligne`. Les P0 ont été re-vérifiés

@@ -34,6 +34,25 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
   Widget build(BuildContext context) {
     if (!widget.isOwnProfile) return const SizedBox.shrink();
 
+    // S114 (D7) — the pitch used to hard-code « 500 / 200 » in French while
+    // the server paid 250/100, and claimed the referee is paid at first win
+    // when they're really paid at code application. Amounts now descend
+    // from the same flags the server reads (0158); fallbacks = the seeds.
+    final rewardReferrer = int.tryParse(
+          ref
+                  .watch(featureFlagProvider('referral_reward_referrer_coins'))
+                  .valueOrNull ??
+              '',
+        ) ??
+        250;
+    final rewardReferee = int.tryParse(
+          ref
+                  .watch(featureFlagProvider('referral_reward_referee_coins'))
+                  .valueOrNull ??
+              '',
+        ) ??
+        100;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -51,26 +70,31 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.people_alt_outlined,
+              const Icon(Icons.people_alt_outlined,
                   color: AppColors.primary, size: 24),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Text(
-                'Parrainage',
-                style: TextStyle(
+                'profile.referral.title'.tr(),
+                style: const TextStyle(
                     color: AppColors.foreground,
                     fontWeight: FontWeight.bold,
                     fontSize: 18),
               ),
-              Spacer(),
-              _Badge(label: 'COINS GRATUITS', color: Colors.amber),
+              const Spacer(),
+              _Badge(
+                  label: 'profile.referral.badge'.tr(), color: Colors.amber),
             ],
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Partage ton code avec tes amis. Tu gagnes 500 Coins, ton ami reçoit 200 Coins dès son premier pick gagné.',
-            style: TextStyle(color: AppColors.mutedForeground, fontSize: 13),
+          Text(
+            'profile.referral.pitch'.tr(namedArgs: {
+              'referrer': '$rewardReferrer',
+              'referee': '$rewardReferee',
+            }),
+            style: const TextStyle(
+                color: AppColors.mutedForeground, fontSize: 13),
           ),
           const SizedBox(height: 20),
 
@@ -87,14 +111,16 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('TON CODE',
-                        style: TextStyle(
+                    Text('profile.referral.your_code'.tr(),
+                        style: const TextStyle(
                             color: AppColors.mutedForeground,
                             fontSize: 10,
                             fontWeight: FontWeight.bold)),
                     const SizedBox(height: 2),
                     Text(
-                      widget.referralCode ?? 'PIONNIER-001',
+                      // S114 — never display a FAKE code (the old
+                      // 'PIONNIER-001' placeholder read as real, LAW-28).
+                      widget.referralCode ?? '—',
                       style: const TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w900,
@@ -111,7 +137,8 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
                     unawaited(HapticFeedback.lightImpact());
                     Clipboard.setData(
                         ClipboardData(text: widget.referralCode ?? ''));
-                    RivalaSnackbar.success(context, 'Code copié ! 📋');
+                    RivalaSnackbar.success(
+                        context, 'profile.referral.code_copied'.tr());
                   },
                 ),
                 IconButton(
@@ -150,9 +177,9 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
           const SizedBox(height: 12),
 
           // Enter Code Section
-          const Text(
-            'Tu as été parrainé ?',
-            style: TextStyle(
+          Text(
+            'profile.referral.been_referred'.tr(),
+            style: const TextStyle(
                 color: AppColors.foreground,
                 fontWeight: FontWeight.w600,
                 fontSize: 14),
@@ -164,7 +191,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
                 child: TextField(
                   controller: _codeController,
                   decoration: InputDecoration(
-                    hintText: 'Code promo / parrainage',
+                    hintText: 'profile.referral.code_hint'.tr(),
                     filled: true,
                     fillColor: AppColors.surface3,
                     border: OutlineInputBorder(
@@ -178,7 +205,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
               ),
               const SizedBox(width: AppSpacing.x2),
               RivalaButton(
-                label: 'APPLIQUER',
+                label: 'profile.referral.apply_cta'.tr(),
                 isLoading: _isSubmitting,
                 size: RivalaButtonSize.medium,
                 expand: false,
@@ -194,17 +221,16 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
   Future<void> _shareReferral() async {
     final code = widget.referralCode;
     if (code == null || code.isEmpty) {
-      RivalaSnackbar.warning(context, 'Code de parrainage indisponible');
+      RivalaSnackbar.warning(
+          context, 'profile.referral.code_unavailable'.tr());
       return;
     }
     await RivalaShareAction.share(
       context,
       ref,
-      subject: 'Rejoins-moi sur Rivala',
-      text: 'Rejoins-moi sur Rivala — pronos foot live, R-Coins gratuits. '
-          'Utilise mon code $code et on gagne tous les deux : '
-          'https://rivala.app/r/$code',
-      errorFallback: 'Partage impossible',
+      subject: 'profile.referral.share_subject'.tr(),
+      text: 'profile.referral.share_text'.tr(namedArgs: {'code': code}),
+      errorFallback: 'profile.referral.share_failed'.tr(),
     );
   }
 
@@ -244,9 +270,11 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
         );
         _codeController.clear();
       }
-    } on Exception catch (e) {
+    } on Exception {
+      // S114 — the raw `Error: $e` leak exposed Postgres exception text to
+      // the player (LAW-27 + ugly). Generic, localized failure instead.
       if (mounted) {
-        RivalaSnackbar.error(context, 'Error: $e');
+        RivalaSnackbar.error(context, 'common.error_generic'.tr());
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);

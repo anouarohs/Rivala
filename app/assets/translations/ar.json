@@ -394,7 +394,19 @@
       "boost_cta": "ادعُ أصدقاءك: كل تجنيد مؤكّد يعزّز تعدين POWER بنسبة +3٪.",
       "apply_success_title": "تم! 🎉",
       "apply_success_body": "تم تطبيق الكود. حصلت على {coins} عملة!",
-      "apply_success_cta": "رائع"
+      "apply_success_cta": "رائع",
+      "title": "الإحالة",
+      "badge": "عملات R مجانية",
+      "pitch": "شارك رمزك. صديقك يعدّن {referee} من عملات R فورًا — وأنت تعدّن {referrer} عند فوزه بأول توقع.",
+      "your_code": "رمزك",
+      "code_copied": "تم نسخ الرمز",
+      "code_unavailable": "الرمز غير متاح حاليًا",
+      "share_subject": "انضم إليّ في ريفالا",
+      "share_text": "انضم إليّ في ريفالا — توقعات كرة القدم مباشرة. استخدم رمزي {code} ونعدّن معًا عملات R: https://rivala.app/r/{code}",
+      "share_failed": "تعذّرت المشاركة",
+      "been_referred": "هل تمت إحالتك؟",
+      "code_hint": "رمز الإحالة",
+      "apply_cta": "تفعيل"
     },
     "division_panel": {
       "status": "الدرجة",

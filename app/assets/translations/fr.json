@@ -716,7 +716,19 @@
       "boost_cta": "Invite tes amis : chaque recrue confirmée booste ton mining POWER de +3%.",
       "apply_success_title": "Succès ! 🎉",
       "apply_success_body": "Code appliqué. Tu as reçu {coins} Coins !",
-      "apply_success_cta": "SUPER"
+      "apply_success_cta": "SUPER",
+      "title": "Parrainage",
+      "badge": "R-COINS GRATUITS",
+      "pitch": "Partage ton code. Ton ami mine {referee} R-Coins direct — toi, {referrer} dès son premier pick gagné.",
+      "your_code": "TON CODE",
+      "code_copied": "Code copié",
+      "code_unavailable": "Code indisponible pour l'instant",
+      "share_subject": "Rejoins-moi sur Rivala",
+      "share_text": "Rejoins-moi sur Rivala — pronos foot en live. Utilise mon code {code} et on mine tous les deux des R-Coins : https://rivala.app/r/{code}",
+      "share_failed": "Partage impossible",
+      "been_referred": "Tu as été parrainé ?",
+      "code_hint": "Code parrainage",
+      "apply_cta": "APPLIQUER"
     },
     "division_panel": {
       "status": "DIVISION",

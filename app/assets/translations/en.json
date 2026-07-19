@@ -712,7 +712,19 @@
       "boost_cta": "Invite friends: each confirmed recruit boosts your POWER mining by +3%.",
       "apply_success_title": "Success! 🎉",
       "apply_success_body": "Code applied. You received {coins} Coins!",
-      "apply_success_cta": "AWESOME"
+      "apply_success_cta": "AWESOME",
+      "title": "Referrals",
+      "badge": "FREE R-COINS",
+      "pitch": "Share your code. Your friend mines {referee} R-Coins instantly — you mine {referrer} when they win their first pick.",
+      "your_code": "YOUR CODE",
+      "code_copied": "Code copied",
+      "code_unavailable": "Code not available yet",
+      "share_subject": "Join me on Rivala",
+      "share_text": "Join me on Rivala — live football predictions. Use my code {code} and we both mine R-Coins: https://rivala.app/r/{code}",
+      "share_failed": "Could not share",
+      "been_referred": "Got a referral code?",
+      "code_hint": "Referral code",
+      "apply_cta": "APPLY"
     },
     "division_panel": {
       "status": "DIVISION STATUS",

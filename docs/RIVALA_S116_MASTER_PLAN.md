@@ -294,6 +294,64 @@ web (c'est sa surface de démo).
 
 ---
 
+## 2bis. CE QUE LE PROTOTYPE MONTRE VRAIMENT (regardé, pas lu)
+
+Le prototype **ne se rend pas tel quel** : il charge `./support.js` +
+`_ds/…/_ds_bundle.js` et centre son artboard dans un canvas de 7 700 px.
+Sans ces deux scripts la page est vide, et les captures ratent l'artboard.
+**Recette qui marche** (les captures de la pane preview time-out
+systématiquement dans cette session) :
+
+```bash
+# servir le proto AVEC support.js + _ds/ à côté de app.html et assets/
+chrome.exe --headless=new --disable-gpu --hide-scrollbars \
+  --virtual-time-budget=12000 --window-size=820,7900 \
+  --screenshot=out.png http://127.0.0.1:8899/_proto/app.html
+# puis découper la bande utile avec PIL (l'artboard est centré)
+```
+
+**Contenu réel du livrable** : **un seul écran** (le home) + une
+bibliothèque d'assets. Il n'y a PAS de prototype des autres pages — la
+refonte des hubs ne pourra pas s'appuyer dessus, seulement sur son langage.
+
+### Ce qu'il fait mieux que nous — à reprendre
+- **Un header dense et calme** : logo · icône stats · chip streak 🔥12 ·
+  chip solde 12 480 avec bouton `+`. Trois chips, pas quinze widgets.
+- **Rangées de match live exemplaires** : drapeau + compétition + **tag de
+  rivalité** (« LE CLASSIQUE », « DERBY DE CASA ») + 🔥 + minute en rouge,
+  crests réels, score en gros mono teal, fine ligne de progression du match.
+  Ancrage MENA assumé (Botola, Raja/Wydad) — à garder.
+- **Sections courtes avec `TOUT VOIR →`** : un motif unique, répété.
+- **Respiration.** C'est LA leçon : notre home empile 16 widgets, le sien en
+  montre 4 et se lit d'un coup d'œil.
+
+### Ce qu'il fait moins bien — à ne pas reprendre
+- **Mining = « TAPE POUR MINER », +135/500, énergie 86/100** → tap-to-earn,
+  alors que notre mécanique réelle est POWER 3 slots × 8 h ad-gated
+  (blocage n°1 de l'audit S114). Reprendre la **carte**, pas la mécanique.
+- **Le coin porte le mark « clash »** → confirmé à l'écran : un gros nœud
+  papillon doré qui ne dit pas « R-Coin » (cf. Passe 1, rejeté).
+- **Sa barre d'onglets** : `HOME · MATCHS · [FAB mining] · ARENA · PROFIL`
+  — elle **supprime purement le chat**, qui est une feature livrée (salons,
+  RLS, modération). Et elle met le mining au centre : exactement le
+  read-casino que la recherche identifie comme risque de review 5.3.4.
+  → On garde notre barre : `Accueil · Jeux · [ARÈNE] · Social · Profil`.
+- **Sa roue** grave 8 segments et des valeurs fausses (`+50 +100 +250 +500
+  ×2 REJOUE BADGE MEGA +1000`) — le serveur en a 9 avec d'autres montants.
+
+### Spécifications d'animation livrées (chiffrées — à implémenter tel quel)
+```
+COIN  tap      scale .93 · 120ms · cubic-bezier(.3,1.6,.5,1)
+               → shockwave .3→2.2 · 600ms
+               → « +N » floatUp -72px · 900ms · #F5C518
+      idle     breathe 3.4s + halo glowPulse 2.6s rgba(245,197,24,.22)
+ODOMETER       colonne 0-9 · translateY(-d×20px) · .55s cubic-bezier(.2,.8,.2,1)
+WHEEL spin     rotation 360×5 + (360 − seg×45) · 4.2s cubic-bezier(.12,.8,.14,1)
+      pointer  tick ±9° · .22s infinite pendant le spin · ancre 50%/22%
+      résultat modal popIn + confettis or + crédit via odometer
+```
+⚠️ `seg×45` est à recalculer en `360/N` (9 segments côté serveur, cf. Passe 3).
+
 ## 3bis. ONBOARDING CIBLE (chiffré, à appliquer en Passe 9)
 
 **4 écrans maximum, ~35 s.** Au-delà de 5 écrans : **−15 % de complétion par

@@ -61,8 +61,11 @@ class ShootoutRepository {
         .maybeSingle();
 
     if (response == null)
+      // S116 (D12) — a first-time player has the SERVER cap
+      // (shootout_free_cap_per_day = 3, 0073:16), not the legacy 5 that the
+      // broken min() used to hand out. A fallback must never over-promise.
       return ShootoutStats(
-          freeShotsToday: 5, totalShotsLifetime: 0, totalGoalsLifetime: 0);
+          freeShotsToday: 3, totalShotsLifetime: 0, totalGoalsLifetime: 0);
     return ShootoutStats.fromJson(response);
   }
 

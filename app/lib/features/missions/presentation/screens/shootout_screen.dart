@@ -427,7 +427,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
   }
 
   Widget _buildHeader(AsyncValue<ShootoutStats>? statsAsync) {
-    final freeShots = statsAsync?.valueOrNull?.freeShotsToday ?? 5;
+    // S116 (D12) — fallback aligned on the server cap (3), not the legacy 5
+    // the broken min() used to hand out.
+    final freeShots = statsAsync?.valueOrNull?.freeShotsToday ?? 3;
     return Column(
       children: [
         Text(
@@ -653,7 +655,7 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
   }
 
   Widget _buildPaidCTA(AsyncValue<ShootoutStats>? statsAsync) {
-    final freeShots = statsAsync?.valueOrNull?.freeShotsToday ?? 5;
+    final freeShots = statsAsync?.valueOrNull?.freeShotsToday ?? 3;
     if (freeShots > 0) return const SizedBox.shrink();
 
     final isAdFree = ref.watch(isAdFreeProvider);

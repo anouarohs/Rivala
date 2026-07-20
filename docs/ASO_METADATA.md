@@ -21,8 +21,8 @@ character-counted source of truth for App Store Connect + Play Console fields.
 | Application ID Android | `app.rivala.rivala` (placeholder)      |
 | Primary category     | Sports                                   |
 | Secondary category   | Social Networking                        |
-| Age rating iOS       | 12+ (Infrequent/Mild Mature/Suggestive Themes — UGC chat)       |
-| Content rating Play  | Teen (UGC, social interaction, simulated gambling — coins are virtual but visual surfaces resemble odds) |
+| Age rating iOS       | **18+** (Frequent/Intense Simulated Gambling + developer-assigned minimum age) — voir `RIVALA_S117_AGE_RATING.md` |
+| Content rating Play  | **Mature 17+ / 18+** (IARC : simulated gambling déclaré fréquent, UGC chat non modéré en temps réel) |
 | Privacy policy URL   | `https://rivala.app/privacy`             |
 | Support URL          | `https://rivala.app/support`             |
 | Marketing URL        | `https://rivala.app`                     |

@@ -56,11 +56,60 @@ perdre le dropout coûte 40 % de la base.
    L'Arène absorbe donc `/explore` ; Social ne garde que le chat, ce qui
    **borne le périmètre de modération** pour un founder seul.
 
-### ✅ RETENU — A
+### ❌ RÉVISÉ — mes deux arguments principaux étaient faux
+
+Une critique externe commandée après coup a démonté le raisonnement
+ci-dessus. Je consigne l'erreur plutôt que de la réécrire.
+
+**1. L'argument Apple 5.3.4 ne s'applique pas.** Texte verbatim de la
+guideline : *« Apps that offer **real money gaming** … must have necessary
+licensing »*. Rivala n'a **aucun cash-out** → 5.3.4 et 5.3.3 sont **hors
+champ**. J'ai bâti une décision d'architecture sur une règle qui ne nous
+concerne pas. Et la position d'un onglet n'est de toute façon **pas un
+input de review** (les inputs sont le binaire, les métadonnées, les
+captures, la catégorie, le questionnaire d'âge). Aucun rejet documenté pour
+ordre d'onglets n'existe.
+
+**2. L'argument RTL était une tautologie.** « Seul l'onglet central garde sa
+place » est vrai de *n'importe quelle* barre à 5 items, et l'immobilité
+n'est pas un bénéfice. Pire, ça se retourne : en lecture arabe la position
+forte est le **bord droit**, pas le centre — je plaçais donc la destination
+reine dans la position la plus faible. Le bon argument existait et je ne
+l'ai pas utilisé : le centre est la seule zone neutre pouce-gauche /
+pouce-droit **et** LTR / RTL.
+
+**3. L'élévation de l'onglet est un mensonge d'affordance.** HIG : *« tabs
+are for navigation, not actions »*. Un onglet surélevé au centre promet
+« crée quelque chose » (Instagram `+`) et livre une liste. Le composant
+Material qui portait cet idiome — la bottom app bar — est **déprécié en
+M3**. Sur iOS 26, une barre custom sacrifie le `minimize-on-scroll` et le
+Liquid Glass natifs.
+
+**4. L'Arène à 3 segments est bien un fourre-tout** — 4 objets à
+architectures d'information incompatibles (flux temporel / annuaire de
+personnes / marketplace B2B / table de classement) compressés en 3 slots.
+La compression *est* l'aveu. Plus troncature arabe et inversion d'ordre en
+RTL.
+
+### ✅ RETENU (révisé) — barre PLATE
 
 ```
-Accueil · Jeux · [ ARÈNE ] · Social · Profil
+Accueil · Pronos · Jeux · Social · Profil
 ```
+
+- **Aucune élévation, aucun FAB.** L'accent sur Pronos passe par la couleur
+  teal et une **pastille de compteur** (« 3 ouverts »). On récupère le
+  comportement natif iOS 26 et on cesse de mentir sur l'affordance.
+- **L'Arène est démantelée.** *Pronos* devient un onglet plat : date rail +
+  sections par compétition + cluster « Ferme bientôt ». Le **classement**
+  n'est pas une destination mais une conséquence → bandeau persistant en
+  tête de Pronos, écran plein au tap. **Tipsters + Stands** fusionnent en un
+  objet « Experts », atteint depuis Pronos et le profil — jamais depuis la
+  racine (les stands sont du B2B à faible volume).
+- **Le premier prono se fait sur Accueil**, pas dans Pronos : carte hero du
+  match du jour avec 1/X/2 en cibles directes. Ce qui achève de démolir mon
+  argument initial : si l'action primaire vit sur Accueil, Pronos est une
+  destination de parcours, pas un bouton à mettre au centre.
 
 **Structure interne de l'Arène** (3 segments, pas un empilement) :
 `Matchs à pronostiquer | Mes picks | Tipsters & Stands`, le classement

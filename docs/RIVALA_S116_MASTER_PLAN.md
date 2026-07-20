@@ -120,25 +120,55 @@ domicile permanent, atteignable en un geste.
 iOS recommande **5 onglets maximum**. Le founder décrit **6 hubs**. Il faut
 donc en fusionner deux — proprement, pas arbitrairement.
 
-### Proposition (⚠️ à valider par le founder avant exécution — décision structurelle)
+### Architecture retenue (⚠️ à valider par le founder — décision structurelle)
+
+```
+Accueil  ·  Jeux  ·  [ ARÈNE ]  ·  Social  ·  Profil
+                     ↑ centre, surélevée
+```
 
 | # | Onglet | Contenu | D'où ça vient |
 |---|---|---|---|
-| 1 | **Accueil** | Fil : actu foot (API) + tes matchs du jour + tes pronos en cours + résultats live | absorbe le **hub NEWS** + désencombre le home actuel |
-| 2 | **Arène** | LE hub pronostics : matchs à pronostiquer, tes picks, classement, divisions | **nouveau** — les pronos n'avaient pas d'onglet |
-| 3 | **Jeux** (centre) | Mining POWER, roue, scratch, tirs au but, quiz, missions, derby | l'actuel `/missions`, renommé et assumé comme hub |
-| 4 | **Social** | Salons de chat + tipsters + stands (2 segments) | fusionne `/chat` et `/explore` |
-| 5 | **Profil** | Identité, badges, trophées, wallet, boutique, réglages | l'actuel `/profile` |
+| 1 | **Accueil** | Fil : actu foot + tes matchs du jour + tes pronos en cours + live | absorbe le **hub NEWS**, désencombre le home |
+| 2 | **Jeux** | Mining POWER, roue, scratch, tirs au but, quiz, missions, derby | l'actuel `/missions`, assumé comme hub |
+| 3 | **ARÈNE** *(centre)* | Pronostics + **tipsters + stands** + classement + divisions | **nouveau** — absorbe `/explore` |
+| 4 | **Social** | Salons de chat + quêtes sociales | l'actuel `/chat`, périmètre resserré |
+| 5 | **Profil** | Identité, badges, trophées, wallet, boutique, réglages | inchangé |
 
-**Pourquoi cette fusion et pas une autre** : chat et tipsters sont tous deux
-du **social** (des humains qu'on suit / à qui on parle) — les réunir crée un
-hub cohérent au lieu de deux onglets à moitié vides. À l'inverse, l'actu et
-les pronos ne peuvent PAS fusionner : l'un est passif (on lit), l'autre est
-actif (on engage des coins) — les mélanger recrée le fourre-tout actuel.
+**Ce qui a changé après recherche** (ma première proposition mettait Jeux au
+centre et fusionnait tipsters dans Social — les deux étaient inférieurs) :
 
-**Alternative si le founder préfère 6 onglets** : possible techniquement
-(`StatefulShellRoute` n'impose rien), mais casse la convention iOS et réduit
-les libellés à ~5 caractères. À trancher par lui.
+1. **Arène au centre, pas Jeux — argument de conformité.** Mettre
+   roue/scratch/mining au centre visuel fait lire l'app comme un **casino**
+   par un reviewer App Store (5.3.4). L'Arène au centre est à la fois la
+   vérité produit *et* la meilleure défense en review.
+2. **Le centre survit au miroir RTL.** En arabe la barre s'inverse
+   (`Profil · Social · ARÈNE · Jeux · Accueil`) : **seul l'onglet central
+   reste à sa place**. La mémoire musculaire de l'action primaire est la
+   seule à traverser le mirroring sans coût.
+3. **Tipsters/stands vont dans l'Arène, pas dans Social.** C'est la doctrine
+   maison : *prédiction + tipster + leaderboard = un seul cœur de skill*.
+   Bonus opérationnel : Social ne garde que le chat → **périmètre de
+   modération borné** pour un solo founder.
+4. **L'actu n'est pas un onglet, c'est un segment d'Accueil.** OneFootball
+   peut se payer Home = news parce que c'est un média ; Rivala est une app
+   de prono. Un onglet Actu = un onglet impossible à alimenter à coût nul.
+5. **5 est un plafond, pas un objectif.** Sofascore a *supprimé* son onglet
+   Leagues (oct. 2025) au profit d'un bouton + personnalisation. Aucun
+   leader ne donne d'onglet aux mini-jeux — sauf Sofascore dont le « jeu »
+   EST le cœur de skill (fantasy), pas du farming.
+6. **Règle anti-fourre-tout, appliquée dans chaque onglet** : pas de nouvel
+   onglet pour une nouvelle feature — un switcher en haut + épinglage + un
+   panneau de raccourcis ordonnable. Le home à 16 widgets devient **3-4
+   modules fixes + un panneau « Quick Links » que l'utilisateur ordonne**.
+7. **iOS 26** : activer `minimize on scroll` + une **accessory view**
+   au-dessus de la tab bar pour le ticker du match suivi. Gratuit, très
+   haut de gamme (FotMob a porté Liquid Glass en nov. 2025).
+
+**Règle de nommage permanente** : aucune structure de navigation ne porte le
+nom d'un événement. Sofascore a eu un onglet « FIFA2025 » qui a pourri à la
+fin du tournoi ; Rivala vient précisément de purger WC2026. Un slot
+« Événement » générique piloté par flag serveur, jamais un onglet nommé.
 
 ### Nommage (LAW-13)
 « Paris » est un mot **interdit** dans l'UI. Le hub 2 s'appelle **Arène**
@@ -214,11 +244,32 @@ Le cœur produit, qui n'avait pas d'écran à lui.
 - Trophées/badges : niveau `seasonal` animé + rendus 3D en détail plein écran.
 
 ### PASSE 9 — Hub Accueil / Fil d'actu (le hub NEWS)
-Le seul hub **entièrement à construire**.
-- Choisir la source (recherche en cours : NewsAPI / GNews / RSS / API-Football).
-- Edge Function d'agrégation + cache + table `news_items` + RLS.
-- Fil : actu + tes matchs + tes pronos en cours + live.
-- ⚠️ Licences : republier titres/images a des règles — vérifier avant.
+Le seul hub **entièrement à construire**. Source tranchée par la recherche :
+
+**RSS ingéré côté serveur (Edge Function + pg_cron) — coût 0 €/mois**, avec
+Newsdata.io en bouche-trou arabe (gratuit 200 req/j, **usage commercial
+autorisé**, délai 12 h — acceptable pour de l'actu ; 25 €/mois si besoin).
+
+*Pourquoi pas les autres* : **NewsAPI.org et GNews interdisent l'usage
+commercial** en gratuit, et NewsAPI saute directement à **449 $/mois** ;
+Sportmonks News = 69 €/mois minimum, **top-6 européennes seulement, zéro
+arabe**, post-match généré par IA ; **API-Football n'a aucun endpoint news**.
+
+**Contraintes de licence — à traiter comme des règles produit, pas des
+détails** : republier un article entier exige une licence ; le régime le
+moins risqué est **titre + extrait court + lien**. Donc schéma minimal
+imposé : `title`, `deck` (≤ 200 car.), `source_name`, `source_url`,
+`image_url` **hotlinké — jamais réhébergé**, `published_at`. Jamais de corps
+complet, jamais de réécriture IA du titre. Tap = ouverture chez l'éditeur en
+in-app browser. Table `news_sources` avec `license_note` + **kill switch par
+source**. Les flux embarquent des métadonnées personnelles (auteurs, emails)
+→ surface RGPD à ne pas stocker.
+
+⚠️ **Le seul vrai risque du plan** : aucun RSS public documenté chez Kooora /
+Yallakora / FilGoal. **Vérifier à la main** `/rss`, `/feed`, `/rss.xml` sur
+ces domaines + Goal.com Arabic + beIN Arabic. Si l'arabe n'a pas de flux
+exploitable, Newsdata.io payant devient obligatoire.
+
 - **Créer aussi le cron `sync-live-scores` manquant** (même chantier data).
 
 ### PASSE 10 — Purge des données mockées (S109)
@@ -243,15 +294,67 @@ web (c'est sa surface de démo).
 
 ---
 
+## 3bis. ONBOARDING CIBLE (chiffré, à appliquer en Passe 9)
+
+**4 écrans maximum, ~35 s.** Au-delà de 5 écrans : **−15 % de complétion par
+écran supplémentaire**. Complétion saine = 60-80 % ; **< 40 % = friction
+pathologique**. Et **77 % des utilisateurs churnent dans les 3 jours** —
+mais la catégorie sport/finance/santé a **la meilleure rétention J1 (26 %)** :
+avantage catégoriel à ne pas gaspiller.
+
+Séquence : **langue (fr/en/ar) → 3 équipes/compétitions favorites → 1ᵉʳ
+prono offert immédiatement → compte APRÈS le premier prono.**
+
+Le choix des favoris fait d'une pierre deux coups : c'est l'onboarding *et*
+le remplissage du fil — **c'est le remède documenté à l'écran vide** (le
+pattern de Sofascore et OneFootball). Permissions en **priming différé, au
+moment de l'intention** : la notification se demande à la validation du
+prono (« on te prévient au coup d'envoi »), **jamais au lancement**.
+
 ## 4. RÉFÉRENCES D'INSPIRATION (à consulter à chaque passe visuelle)
 - **Data/sport** : SofaScore, FotMob, OneFootball, StatMuse.
 - **Fantasy/social** : Sorare, Dream11, Kickbase, FUT Companion.
-- **Web3/mining grand public** : Notcoin, Hamster Kombat, Pi (juice + rétention
-  — mais étudier AUSSI leurs effondrements de DAU).
+- **Web3/mining grand public — l'avertissement chiffré** : Hamster Kombat
+  **300 M MAU → 41 M en 3 mois (−85 %)**, DAU **31 M → < 1 M**, capitalisation
+  **560 M$ → 30 M$** ; TapSwap 60 M users → valorisation 220 k$ ; Notcoin
+  **−80 %**, Catizen **−93 %** ; rétention des jeux Telegram **5-20 %**.
+  Cause établie : **les utilisateurs optimisaient la liquidation, pas
+  l'engagement** — le « to-earn » n'a jamais produit de raison de rouvrir
+  l'app une fois la récompense encaissée. Ce qui a marché chez eux :
+  la boucle **sociale/virale** (squads, parrainage) et la promesse de statut.
+  → **Règle Rivala : le mining reste une MÉMOIRE d'accomplissement, jamais le
+  motif d'ouverture.** Le rang inachetable par le skill est déjà la bonne
+  intuition — ne pas la diluer.
+- **Material 3 Expressive** (46 études, 18 000+ participants, 3 ans) :
+  éléments clés repérés jusqu'à **4× plus vite**, **87 % de préférence chez
+  les 18-24 ans**, et les seniors repèrent aussi vite que les jeunes quand le
+  design est expressif. Leviers : couleur, forme, taille, mouvement,
+  containment + motion à ressort.
+- **Apple Sports** : métaphore **spatiale plutôt que tabulaire** (le terrain
+  avec les positions réelles, pas une liste), iconographie > texte, onglets
+  par phase pour les brackets, et **omission délibérée** — chaque élément doit
+  mériter sa place. Live Activities : l'app gagne sans être ouverte.
+- **Principe live non négociable** : les données live doivent *se sentir*
+  live — divulgation progressive (score + statut + dernier événement en
+  surface, le reste à un tap), changement de valeur signalé par
+  **micro-animation + couleur**, jamais par un refresh muet.
 - **iOS premium** : Linear, Apple Sports, Robinhood (profondeur, chiffres,
   motion sobre).
 - **Interne** : `claude_design_v11` (le prototype que le founder préfère),
   `RIVALA_Final_Design_v18`, `docs/rivala_master_blueprint.md`.
+
+## 4bis. LES 5 ERREURS À NE PAS REPRODUIRE (vues chez les concurrents)
+
+1. **Un onglet par feature.** Sofascore a dû *supprimer* son onglet Leagues
+   (oct. 2025). Chaque onglet ajouté dilue les autres.
+2. **Enterrer une boucle qui compte.** OneFootball range ses quiz/jeux dans
+   *Profile*. Règle : si une boucle mérite d'exister, elle mérite une entrée
+   de premier niveau ; sinon on la supprime. Pas de troisième voie.
+3. **La récompense comme seule raison d'ouvrir** → la courbe Hamster Kombat.
+4. **La parité de surfaces cassée** (écarts mobile/web, filtres morts).
+   Solo founder : moins de surfaces, toutes correctes.
+5. **La navigation nommée d'après un événement** — elle pourrit à la fin de
+   la compétition.
 
 ## 5. CE QUI RESTERA AU FOUNDER (et à lui seul)
 Domaine · projet Supabase prod + application des migrations · clé API-Football

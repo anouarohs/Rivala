@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/dopamine/dopamine_specs.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
 
 /// S112 — the MINING HERO: the big gold coin the founder kept missing
@@ -47,13 +48,15 @@ class _MiningHeroState extends State<MiningHero>
   @override
   void initState() {
     super.initState();
+    // S116 Passe 2 — timings from DopamineSpecs (Claude Design library),
+    // no longer invented per surface.
     _breathe = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2400),
+      duration: DopamineSpecs.coinBreathe,
     )..repeat(reverse: true);
     _shock = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 460),
+      duration: DopamineSpecs.coinShockwave,
     );
   }
 
@@ -95,7 +98,8 @@ class _MiningHeroState extends State<MiningHero>
                 final breath = reduce ? 0.0 : _breathe.value;
                 final glow = 0.28 + 0.14 * breath;
                 final idleScale = reduce ? 1.0 : (1.0 + 0.03 * breath);
-                final pressScale = _pressed ? 0.93 : 1.0;
+                final pressScale =
+                    _pressed ? DopamineSpecs.coinTapScale : 1.0;
                 return Stack(
                   alignment: Alignment.center,
                   children: [
@@ -140,8 +144,8 @@ class _MiningHeroState extends State<MiningHero>
                     // the coin
                     AnimatedScale(
                       scale: idleScale * pressScale,
-                      duration: const Duration(milliseconds: 320),
-                      curve: Curves.elasticOut,
+                      duration: DopamineSpecs.coinTap,
+                      curve: DopamineSpecs.coinTapCurve,
                       child: Opacity(
                         opacity: ready ? 1 : 0.5,
                         child: RivalaIcons.coin(size: size),
@@ -237,8 +241,14 @@ class _ShockRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.height / 2);
-    final base = size.width * 0.28;
-    final r = base + (size.width * 0.5 - base) * Curves.easeOut.transform(t);
+    // S116 Passe 2 — the ring expands .3 → 2.2 of the coin radius (design
+    // spec). It used to stop at half the widget width, so it died just
+    // inside the halo instead of visibly escaping the coin.
+    final coinRadius = size.width / 2 / 1.7; // widget box is 1.7× the coin
+    final scale = DopamineSpecs.coinShockFrom +
+        (DopamineSpecs.coinShockTo - DopamineSpecs.coinShockFrom) *
+            Curves.easeOut.transform(t);
+    final r = coinRadius * scale;
     canvas.drawCircle(
       c,
       r,

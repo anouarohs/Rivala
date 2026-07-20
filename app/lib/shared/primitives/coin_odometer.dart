@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/dopamine/dopamine_specs.dart';
 import 'package:rivala/core/utils/number_format.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 
@@ -24,7 +25,8 @@ class CoinOdometer extends StatefulWidget {
     this.color,
     this.compact = false,
     this.haptics = true,
-    this.duration = const Duration(milliseconds: 650),
+    // S116 Passe 2 — design spec: .55s cubic-bezier(.2,.8,.2,1).
+    this.duration = DopamineSpecs.odometerRoll,
   });
 
   final int value;
@@ -81,7 +83,7 @@ class _CoinOdometerState extends State<CoinOdometer> {
       key: ValueKey<int>(_to),
       tween: Tween<double>(begin: _from.toDouble(), end: _to.toDouble()),
       duration: widget.duration,
-      curve: Curves.easeOutCubic,
+      curve: DopamineSpecs.odometerCurve,
       builder: (context, animated, _) {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 320),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/dopamine/dopamine_specs.dart';
 import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
@@ -128,8 +129,13 @@ class _FloatingRewardWidgetState extends State<_FloatingRewardWidget>
                 begin: Offset.zero,
                 end: const Offset(1, 1),
               )
+              // S116 Passe 2 — design spec: floatUp -72px · 900ms.
               .moveY(
-                  begin: 0, end: -80, duration: 800.ms, curve: Curves.easeOut)
+                begin: 0,
+                end: DopamineSpecs.rewardFloatDy,
+                duration: DopamineSpecs.rewardFloat,
+                curve: Curves.easeOut,
+              )
               .fadeOut(delay: 500.ms, duration: 300.ms),
         ),
       ),

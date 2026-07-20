@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/dopamine/dopamine_specs.dart';
 
 class GlowPulse extends StatefulWidget {
   const GlowPulse({
     required this.child,
     this.color = AppColors.primary,
     this.radius = 18,
-    this.duration = const Duration(milliseconds: 1500),
+    // S116 Passe 2 — design spec: halo glowPulse 2.6s. Deliberately not the
+    // same period as the coin's 3.4s breathe, so the two never lock into a
+    // single beat.
+    this.duration = DopamineSpecs.haloPulse,
     this.enabled = true,
     super.key,
   });

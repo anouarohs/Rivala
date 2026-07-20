@@ -247,6 +247,22 @@ class _CoinCustomPainter extends CustomPainter {
     );
   }
 
+  /// S116 Passe 1 — the coin's R is ITALIC, like the brand wordmark.
+  ///
+  /// The founder asked repeatedly for the coin and the main logo to be
+  /// coherent. They were not: `wordmark_v18.png` sets RIVALA in a slanted,
+  /// bevelled letterform while the coin's R stood upright — the same letter
+  /// drawn two different ways. Claude Design proposed solving this with an
+  /// abstract two-triangle "clash" mark shared by both, but rendered
+  /// (test/golden/goldens/coin_branding_v2.png) it reads as a bowtie, dies
+  /// below 24 px and evokes neither football nor Rivala — so the coherence
+  /// is built on the founder's own validated wordmark instead.
+  ///
+  /// Shear anchored on the BASELINE: the foot stays put, the top leans
+  /// right, which is what italic actually is (a slid letter, not a rotated
+  /// one — rotating would tilt the bowl and break the chamfers).
+  static const double _kItalicSlant = 0.20; // ≈ 11.3°, matches the wordmark
+
   // Angular chamfered R matching coin_hero_face.png — straight segments
   // only (no curves): chamfered bowl, kicked leg, hexagonal counter.
   // [height] is the monogram height; width = height * 0.80.
@@ -283,7 +299,20 @@ class _CoinCustomPainter extends CustomPainter {
       ..lineTo(x(0.30), y(0.42))
       ..close();
 
-    return Path.combine(PathOperation.difference, outer, counter);
+    final glyph = Path.combine(PathOperation.difference, outer, counter);
+
+    // Shear about the baseline: x' = x + slant * (yBottom - y).
+    // Matrix4 applies x' = x + m01·y + m03, so m01 = -slant and the
+    // translation carries slant·yBottom.
+    final yBottom = y(1.0);
+    final italic = Matrix4.identity()
+      ..setEntry(0, 1, -_kItalicSlant)
+      ..setEntry(0, 3, _kItalicSlant * yBottom);
+    // Re-centre horizontally: the shear pushes the glyph right by half its
+    // height on average, which would knock the monogram off the coin's axis.
+    italic.setEntry(0, 3, italic.entry(0, 3) - _kItalicSlant * h / 2);
+
+    return glyph.transform(italic.storage);
   }
 
   @override

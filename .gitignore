@@ -116,3 +116,6 @@ stitch_rivala_v18_ui_refactor/
 
 # Python module cache from generators
 scripts/__pycache__/
+
+# Artefacts temporaires de capture (S116)
+web-screenshot.png

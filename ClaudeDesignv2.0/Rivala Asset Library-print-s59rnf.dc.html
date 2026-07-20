@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style data-omelette-print-defaults>
+@media print {
+  @page { margin: 0.5in; }
+  h1, h2, h3, h4, h5, h6 { break-after: avoid; }
+  figure, table, pre, blockquote, img, svg, tr, [class~="card" i] { break-inside: avoid; }
+  img, svg { max-width: 100%; }
+  p { orphans: 3; widows: 3; }
+}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/rivala-design-system-ca15d3d8-6a4c-4718-8fa2-925a3d95a852/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/rivala-design-system-ca15d3d8-6a4c-4718-8fa2-925a3d95a852/prototype/tokens.css">
+  <script src="_ds/rivala-design-system-ca15d3d8-6a4c-4718-8fa2-925a3d95a852/_ds_bundle.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin:0; background:#02070A; }
+    a { color:#14E7B8; text-decoration:none; } a:hover { color:#1FD5FF; }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes sweepRot { to { transform: rotate(360deg); } }
+    @keyframes shimmerSlide { from { transform:translateX(-130%) rotate(24deg);} to { transform:translateX(230%) rotate(24deg);} }
+    @keyframes flameFlick { 0% { transform:scale(1) rotate(-3deg);} 50% { transform:scale(1.12) rotate(2deg);} 100% { transform:scale(.96) rotate(-2deg);} }
+  </style>
+</helmet>
+<div style="min-height:100vh; background:#050E12; background-image:url('assets/textures/pattern_field.svg'); background-size:56px 97px; color:#E6EAEE; font-family:Inter,sans-serif; padding:0 0 80px;">
+<div style="max-width:1120px; margin:0 auto; padding:36px 28px 0;">
+
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:18px;">
+      <img src="assets/branding/logo_lockup.svg" alt="Rivala" style="height:30px;">
+      <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:2px; color:#8B95A1; border:1px solid #1A2A37; border-radius:4px; padding:5px 10px;">ASSET LIBRARY · S113</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:14px; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;">
+      <span style="color:#14E7B8;">{{ totalFiles }} FICHIERS SVG</span>
+      <a href="Rivala App.dc.html" style="border:1px solid rgba(20,231,184,.4); border-radius:999px; padding:7px 14px; background:rgba(20,231,184,.08);">▶ PROTOTYPE APP</a>
+    </div>
+  </div>
+  <div style="margin-top:10px; font-family:Inter; font-size:13px; color:#8B95A1; max-width:720px;">Tous les assets sont des SVG autonomes prêts à copier dans le repo Flutter — specs d'intégration dans <span style="font-family:'JetBrains Mono',monospace; color:#D4DAE1;">SPECS.md</span> et <span style="font-family:'JetBrains Mono',monospace; color:#D4DAE1;">MAPPING.md</span>.</div>
+
+  <!-- 01 BRANDING -->
+  <div style="margin-top:44px; display:flex; align-items:baseline; gap:12px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#14E7B8;">01</span><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px;">Branding</span><span style="font-family:Inter; font-size:12px; color:#5A6470;">mark « Clash » — deux rivaux face à face</span></div>
+  <div style="margin-top:16px; display:grid; grid-template-columns:repeat(5, 1fr); gap:12px;">
+    <sc-for list="{{ branding }}" as="b" hint-placeholder-count="5">
+      <div style="border-radius:16px; background:rgba(7,16,24,.72); border:1px solid rgba(255,255,255,.07); padding:18px 12px; text-align:center; display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;">
+        <div style="height:76px; display:flex; align-items:center; justify-content:center;"><img src="{{ b.src }}" alt="{{ b.label }}" style="max-height:{{ b.h }}px; max-width:100%;"></div>
+        <div><div style="font-family:Inter; font-size:11px; font-weight:600; color:#D4DAE1;">{{ b.label }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#5A6470; margin-top:3px;">{{ b.file }}</div></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- 02 COIN -->
+  <div style="margin-top:44px; display:flex; align-items:baseline; gap:12px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#14E7B8;">02</span><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px;">Coin R</span><span style="font-family:Inter; font-size:12px; color:#5A6470;">le hero du mining</span></div>
+  <div style="margin-top:16px; display:grid; grid-template-columns:300px 1fr; gap:12px;">
+    <div style="border-radius:16px; background:rgba(7,16,24,.72); border:1px solid rgba(255,255,255,.07); padding:24px; display:flex; align-items:center; justify-content:center; gap:26px;">
+      <img src="assets/coin/coin_r.svg" alt="Coin R" style="width:120px; height:120px; filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));">
+      <div style="text-align:center;"><img src="assets/coin/coin_r_small.svg" alt="" style="width:24px; height:24px;"><div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#5A6470; margin-top:6px;">small 24px</div></div>
+    </div>
+    <div style="border-radius:16px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:18px 20px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:2; color:#8B95A1;">
+      <span style="color:#14E7B8;">TAP</span> scale .93 · 120ms · cubic-bezier(.3,1.6,.5,1) &nbsp;→&nbsp; shockwave .3→2.2 600ms &nbsp;→&nbsp; « +5 » floatUp −72px 900ms <span style="color:#F5C518;">#F5C518</span><br>
+      <span style="color:#14E7B8;">IDLE</span> breathe 3.4s + halo glowPulse 2.6s rgba(245,197,24,.22)<br>
+      <span style="color:#14E7B8;">COMPTEUR</span> odometer : colonne 0–9 · translateY(−d×20px) · .55s cubic-bezier(.2,.8,.2,1)
+    </div>
+  </div>
+
+  <!-- 03 WHEEL -->
+  <div style="margin-top:44px; display:flex; align-items:baseline; gap:12px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#14E7B8;">03</span><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px;">Rival Wheel</span><span style="font-family:Inter; font-size:12px; color:#5A6470;">8 segments · 45°</span></div>
+  <div style="margin-top:16px; display:grid; grid-template-columns:300px 1fr; gap:12px;">
+    <div style="border-radius:16px; background:rgba(7,16,24,.72); border:1px solid rgba(255,255,255,.07); padding:22px; display:flex; align-items:center; justify-content:center;">
+      <div style="position:relative; width:230px; height:244px;">
+        <img src="assets/wheel/wheel_rival.svg" alt="Rival Wheel" style="position:absolute; left:11px; top:20px; width:208px; height:208px; animation:spinSlow 30s linear infinite;">
+        <img src="assets/wheel/wheel_pointer.svg" alt="" style="position:absolute; left:50%; top:4px; width:26px; margin-left:-13px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));">
+      </div>
+    </div>
+    <div style="border-radius:16px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:18px 20px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:2; color:#8B95A1;">
+      <span style="color:#A46EF0;">SPIN</span> rotation = 360×5 + (360 − seg×45) · transition 4.2s cubic-bezier(.12,.8,.14,1)<br>
+      <span style="color:#A46EF0;">POINTER</span> tickPtr ±9° · .22s infinite pendant le spin · ancre 50%/22%<br>
+      <span style="color:#A46EF0;">SEGMENTS</span> <span style="color:#14E7B8;">+50 +100 +250 +500</span> · <span style="color:#1FD5FF;">×2</span> · <span style="color:#8B95A1;">REJOUE</span> · <span style="color:#A46EF0;">BADGE</span> · <span style="color:#FFE269;">MEGA +1000</span><br>
+      <span style="color:#A46EF0;">RÉSULTAT</span> modal popIn + confettis or + crédit odometer
+    </div>
+  </div>
+
+  <!-- 04 BADGES -->
+  <div style="margin-top:44px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#14E7B8;">04</span><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px;">Badges</span><span style="font-family:Inter; font-size:12px; color:#5A6470;">{{ badgeCount }} codes × 2 états · forme par catégorie, matière par rareté</span></div>
+  <div style="margin-top:14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <sc-for list="{{ catFilters }}" as="f" hint-placeholder-count="6">
+      <div onClick="{{ f.pick }}" style="border-radius:999px; padding:6px 13px; background:{{ f.bg }}; border:1px solid {{ f.bd }}; cursor:pointer;"><span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1px; color:{{ f.fg }};">{{ f.label }}</span></div>
+    </sc-for>
+    <div style="flex:1;"></div>
+    <div onClick="{{ toggleLocked }}" style="display:flex; align-items:center; gap:8px; border-radius:999px; padding:6px 13px; background:rgba(7,16,24,.72); border:1px solid #243A4B; cursor:pointer;">
+      <span style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:{{ lockToggleColor }};">{{ lockToggleLabel }}</span>
+      <span style="width:30px; height:16px; border-radius:99px; background:{{ lockTrack }}; position:relative; transition:background .2s;"><span style="position:absolute; top:2px; left:{{ lockKnob }}px; width:12px; height:12px; border-radius:50%; background:#E6EAEE; transition:left .2s;"></span></span>
+    </div>
+  </div>
+  <div style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;">
+    <sc-for list="{{ rarities }}" as="r" hint-placeholder-count="5">
+      <span style="display:flex; align-items:center; gap:5px;"><span style="width:9px; height:9px; border-radius:2px; background:{{ r.color }};"></span><span style="color:#8B95A1;">{{ r.label }}</span></span>
+    </sc-for>
+  </div>
+  <div style="margin-top:16px; display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:10px;">
+    <sc-for list="{{ badges }}" as="b" hint-placeholder-count="24">
+      <div onClick="{{ b.pick }}" style="border-radius:14px; background:{{ b.bg }}; border:1px solid {{ b.bd }}; padding:12px 6px 10px; text-align:center; cursor:pointer; transition:transform .15s ease, border-color .15s ease;" style-hover="transform:translateY(-3px); border-color:rgba(20,231,184,.4);">
+        <img src="{{ b.src }}" alt="{{ b.name }}" style="width:56px; height:56px;">
+        <div style="font-family:Inter; font-size:10px; font-weight:600; color:#D4DAE1; margin-top:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ b.name }}</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:8.5px; color:{{ b.rarColor }}; margin-top:2px; letter-spacing:.5px;">{{ b.rarity }}</div>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ sel }}" hint-placeholder-val="{{ false }}">
+    <div style="position:sticky; bottom:14px; margin-top:18px; border-radius:16px; background:rgba(7,16,24,.95); border:1px solid rgba(20,231,184,.35); padding:14px 18px; display:flex; align-items:center; gap:16px; box-shadow:0 8px 30px rgba(0,0,0,.5); backdrop-filter:blur(10px);">
+      <img src="{{ selSrc }}" alt="" style="width:52px; height:52px;">
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; align-items:center; gap:10px;"><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px;">{{ selName }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:700; color:{{ selRarColor }}; border:1px solid {{ selRarColor }}; border-radius:4px; padding:2px 7px;">{{ selRarity }}</span></div>
+        <div style="font-family:Inter; font-size:12px; color:#8B95A1; margin-top:3px;">{{ selDesc }}</div>
+      </div>
+      <div style="text-align:right; font-family:'JetBrains Mono',monospace; font-size:10.5px; line-height:1.9; color:#5A6470;">{{ selFile }}<br>{{ selFileLocked }}</div>
+      <span onClick="{{ closeSel }}" style="cursor:pointer; color:#5A6470; font-size:18px; padding:4px 8px;">✕</span>
+    </div>
+  </sc-if>
+
+  <!-- 05 CLUBS -->
+  <div style="margin-top:44px; display:flex; align-items:baseline; gap:12px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#14E7B8;">05</span><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px;">Clubs</span><span style="font-family:Inter; font-size:12px; color:#5A6470;">{{ clubCount }} clubs · vrais logos via CDN API-Football (fallback SVG local) · cercle black26 + cadre premium</span></div>
+  <div style="margin-top:16px; display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:10px;">
+    <sc-for list="{{ clubs }}" as="c" hint-placeholder-count="22">
+      <div style="border-radius:14px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:14px 6px 10px; text-align:center;">
+        <div style="position:relative; width:56px; height:56px; margin:0 auto;">
+          <div style="width:56px; height:56px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center;"><img src="{{ c.src }}" alt="{{ c.name }}" style="width:44px; height:44px;"></div>
+          <sc-if value="{{ c.premium }}" hint-placeholder-val="{{ false }}"><img src="assets/fx/frame_premium.svg" alt="" style="position:absolute; inset:-6px; width:68px; height:68px;"></sc-if>
+        </div>
+        <div style="font-family:Inter; font-size:10px; font-weight:600; color:#D4DAE1; margin-top:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ c.name }}</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:8.5px; color:#5A6470; margin-top:2px;">{{ c.slug }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- 06 FLAGS -->
+  <div style="margin-top:44px; display:flex; align-items:baseline; gap:12px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#14E7B8;">06</span><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px;">Drapeaux</span><span style="font-family:Inter; font-size:12px; color:#5A6470;">{{ flagCount }} pays · ratio 4:3 · radius 2px</span></div>
+  <div style="margin-top:16px; display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:10px;">
+    <sc-for list="{{ flags }}" as="f" hint-placeholder-count="17">
+      <div style="border-radius:14px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:14px 6px 10px; text-align:center;">
+        <img src="{{ f.src }}" alt="{{ f.name }}" style="width:44px; height:33px; border-radius:3px; object-fit:cover; box-shadow:0 2px 8px rgba(0,0,0,.4);">
+        <div style="font-family:Inter; font-size:10px; font-weight:600; color:#D4DAE1; margin-top:7px;">{{ f.name }}</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:8.5px; color:#5A6470; margin-top:2px;">{{ f.code }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- 07 FX -->
+  <div style="margin-top:44px; display:flex; align-items:baseline; gap:12px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#14E7B8;">07</span><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px;">FX & Textures</span></div>
+  <div style="margin-top:16px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+    <div style="border-radius:16px; background:rgba(7,16,24,.72); border:1px solid rgba(255,255,255,.07); padding:16px; text-align:center; overflow:hidden; position:relative; height:150px;">
+      <img src="assets/fx/fx_rays.svg" alt="" style="position:absolute; left:50%; top:50%; width:220px; margin:-110px 0 0 -110px; animation:spinSlow 16s linear infinite;">
+      <div style="position:absolute; left:0; right:0; bottom:12px; font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#5A6470;">fx_rays.svg · célébrations · rotation 16s</div>
+    </div>
+    <div style="border-radius:16px; background:rgba(7,16,24,.72); border:1px solid rgba(255,255,255,.07); padding:16px; text-align:center; position:relative; height:150px; display:flex; align-items:center; justify-content:center;">
+      <img src="assets/fx/frame_premium.svg" alt="" style="width:76px; height:76px;">
+      <div style="position:absolute; left:0; right:0; bottom:12px; font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#5A6470;">frame_premium.svg · overlay or + sheen</div>
+    </div>
+    <div style="border-radius:16px; border:1px solid rgba(255,255,255,.07); position:relative; height:150px; background:#050E12; background-image:url('assets/textures/pattern_field.svg'); background-size:56px 97px;">
+      <div style="position:absolute; left:0; right:0; bottom:12px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#5A6470;">pattern_field.svg · tuile 56×97 · fond hero</div>
+    </div>
+  </div>
+
+  <!-- 08 GLYPHS -->
+  <div style="margin-top:44px; display:flex; align-items:baseline; gap:12px;"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#14E7B8;">08</span><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px;">Glyphes</span><span style="font-family:Inter; font-size:12px; color:#5A6470;">{{ glyphCount }} icônes stroke currentColor — à inliner</span></div>
+  <div style="margin-top:16px; display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:10px;">
+    <sc-for list="{{ glyphs }}" as="g" hint-placeholder-count="22">
+      <div style="border-radius:14px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:14px 6px 10px; text-align:center;">
+        <img src="{{ g.src }}" alt="{{ g.name }}" style="width:26px; height:26px; filter:invert(.92) sepia(.08) saturate(.4);">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#8B95A1; margin-top:7px;">{{ g.name }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin-top:52px; border-top:1px solid #1A2A37; padding-top:18px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#5A6470;">
+    <span>RIVALA · ASSET LIBRARY S113 · {{ totalFiles }} SVG</span>
+    <span>SPECS.md · MAPPING.md · assets/badges/registry.json</span>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1180,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { registry: [], cat: 'all', locked: false, sel: null };
+  componentDidMount() {
+    fetch('assets/badges/registry.json').then(r => r.json()).then(registry => this.setState({ registry }));
+    this._errH = (e) => { const t = e.target; if (t && t.tagName === 'IMG' && this._fb && this._fb[t.src]) { const fb = this._fb[t.src]; delete this._fb[t.src]; t.src = fb; } };
+    document.addEventListener('error', this._errH, true);
+  }
+  componentWillUnmount() { document.removeEventListener('error', this._errH, true); }
+  CLUB_IDS = { psg: 85, marseille: 81, real_madrid: 541, barcelona: 529, atletico_madrid: 530, manchester_city: 50, liverpool: 40, arsenal: 42, chelsea: 49, bayern_munich: 157, borussia_dortmund: 165, juventus: 496, ac_milan: 489, inter_milan: 505, galatasaray: 645, raja: 976, wydad: 968, al_ahly: 1029, zamalek: 1040, esperance: 980, al_hilal: 2932, al_nassr: 2939 };
+  crest(slug) {
+    const local = 'assets/clubs/' + slug + '.svg';
+    const id = this.CLUB_IDS[slug];
+    if (!id) return local;
+    const url = 'https://media.api-sports.io/football/teams/' + id + '.png';
+    (this._fb || (this._fb = {}))[url] = local;
+    return url;
+  }
+  META = {
+    div_rookie:['Rookie','Bienvenue dans l\u2019ar\u00e8ne. Division de d\u00e9part.'],div_starter:['Starter','Atteindre la division Starter.'],div_captain:['Captain','Atteindre la division Captain.'],div_ultra:['Ultra','Atteindre la division Ultra.'],div_elite:['\u00c9lite','Atteindre la division \u00c9lite.'],div_legend:['Legend','Atteindre la division Legend.'],icon_reached:['Icon','Le sommet absolu du classement.'],
+    streak_7:['Semaine de Feu','7 jours de s\u00e9rie active.'],streak_30:['Mois Incandescent','30 jours de s\u00e9rie active.'],streak_100:['Centurion','100 jours de s\u00e9rie active.'],streak_365:['Ann\u00e9e \u00c9ternelle','365 jours de s\u00e9rie.'],power_triple:['Tripl\u00e9 Parfait','3 picks gagnants le m\u00eame jour.'],
+    first_prediction:['Premier Pick','Premi\u00e8re pr\u00e9diction plac\u00e9e.'],first_win:['Premi\u00e8re Victoire','Premier pick gagnant.'],first_quiz:['Premier Quiz','Premier quiz termin\u00e9.'],exact_score_master:['Score Exact','10 scores exacts pr\u00e9dits.'],derby_night:['Soir de Derby','Pick gagnant sur un derby.'],hot_streak_5:['S\u00e9rie Chaude','5 picks gagnants d\u2019affil\u00e9e.'],hot_streak_10:['En Fusion','10 picks gagnants d\u2019affil\u00e9e.'],quiz_brain:['Cerveau Foot','50 quiz parfaits.'],quiz_regular:['Quizzeur Assidu','Quiz compl\u00e9t\u00e9 7 jours de suite.'],top_country_week:['Top Pays \u00b7 Semaine','Top 10 pays sur une semaine.'],top_league_week:['Top Ligue \u00b7 Semaine','Top 10 ligue sur une semaine.'],top_country_month:['Top Pays \u00b7 Mois','N\u00b01 du pays sur un mois.'],top_country_season:['Top Pays \u00b7 Saison','N\u00b01 du pays sur une saison.'],roi_75:['ROI Master','ROI \u2265 75% sur 100 picks.'],marquee_winner:['Affiche Gagnante','Pick gagnant sur un match marquee.'],
+    signup_og:['OG','Inscrit avant le lancement.'],founder:['Fondateur','Membre de la premi\u00e8re heure.'],founder_plus:['Fondateur+','Soutien fondateur premium.'],season_zero:['Saison Z\u00e9ro','A jou\u00e9 la Saison Z\u00e9ro.'],wc2026_pioneer:['Pionnier WC26','Premier pick WC2026.'],wc2026_participant:['Mondial 2026','Participation \u00e0 l\u2019event WC2026.'],wc2026_morocco_win:['Dima Maghrib','Victoire du Maroc pr\u00e9dite (WC2026).'],wc2026_finalist:['Finaliste WC26','Finaliste du tournoi WC2026.'],
+    premium_holder:['Premium','Abonn\u00e9 Rivala Premium.'],adfree_holder:['Sans Pub','Exp\u00e9rience sans publicit\u00e9.'],battle_pass_holder:['Battle Pass','D\u00e9tenteur du Battle Pass.'],founding_supporter:['Soutien Fondateur','Financement initial soutenu.'],
+    nation_morocco:['Maroc','Repr\u00e9sente le Maroc.'],nation_algeria:['Alg\u00e9rie','Repr\u00e9sente l\u2019Alg\u00e9rie.'],nation_tunisia:['Tunisie','Repr\u00e9sente la Tunisie.'],nation_france:['France','Repr\u00e9sente la France.'],
+    tipster_verified:['Tipster V\u00e9rifi\u00e9','Identit\u00e9 et stats v\u00e9rifi\u00e9es.'],stand_owner:['Proprio de Stand','Stand tipster ouvert.'],stand_legend:['Stand L\u00e9gendaire','1000 abonn\u00e9s sur le stand.'],partner_badge:['Partenaire','Partenaire officiel Rivala.'],
+    recruiter_5:['Recruteur','5 rivaux parrain\u00e9s.'],recruiter_25:['Chasseur de T\u00eates','25 rivaux parrain\u00e9s.'],viral_share_10:['Viral','10 partages \u2192 inscriptions.'],referrer_century:['Centurion du R\u00e9seau','100 rivaux parrain\u00e9s.'],
+  };
+  RARITY = { common:['COMMUN','#8B95A1'], rare:['RARE','#14E7B8'], epic:['\u00c9PIQUE','#5BE0FF'], legendary:['L\u00c9GENDAIRE','#FFE269'], seasonal:['SAISONNIER','#1FD5FF'] };
+  CLUBS = [['psg','PSG'],['marseille','Marseille'],['real_madrid','Real Madrid',1],['barcelona','Barcelona'],['atletico_madrid','Atlético'],['manchester_city','Man City'],['liverpool','Liverpool'],['arsenal','Arsenal'],['chelsea','Chelsea'],['bayern_munich','Bayern'],['borussia_dortmund','Dortmund'],['juventus','Juventus'],['ac_milan','AC Milan'],['inter_milan','Inter'],['galatasaray','Galatasaray'],['raja','Raja CA',1],['wydad','Wydad AC'],['al_ahly','Al Ahly'],['zamalek','Zamalek'],['esperance','Espérance'],['al_hilal','Al Hilal'],['al_nassr','Al Nassr']];
+  FLAGS = [['ma','Maroc'],['dz','Algérie'],['tn','Tunisie'],['eg','Égypte'],['fr','France'],['gb','Royaume-Uni'],['es','Espagne'],['it','Italie'],['de','Allemagne'],['pt','Portugal'],['br','Brésil'],['sa','Arabie S.'],['qa','Qatar'],['ae','Émirats'],['sn','Sénégal'],['ci','Côte d\u2019Ivoire'],['cm','Cameroun']];
+  GLYPHS = ['bolt','brain','calendar-check','check','crown','diamond','flag','flame','globe','handshake','link','medal','rocket','share','shield','sparkle','store','swords','target','trending-up','trophy','users'];
+  renderVals() {
+    const s = this.state;
+    const CATS = [['all','TOUS'],['rank','RANG'],['streak','STREAK'],['perf','PERF'],['event','EVENT'],['money','PREMIUM'],['nation','NATION'],['tipster','TIPSTER'],['social','SOCIAL']];
+    const catFilters = CATS.map(([k,label]) => { const on = s.cat===k; return { label, pick:()=>this.setState({cat:k}), bg:on?'rgba(20,231,184,.12)':'rgba(7,16,24,.55)', bd:on?'rgba(20,231,184,.45)':'rgba(255,255,255,.07)', fg:on?'#14E7B8':'#8B95A1' }; });
+    const list = s.registry.filter(b => s.cat==='all' || b.cat===s.cat);
+    const badges = list.map(b => {
+      const meta = this.META[b.code]||[b.code,''];
+      const rar = this.RARITY[b.rarity]||['','#8B95A1'];
+      const on = s.sel===b.code;
+      return { name: meta[0], rarity: rar[0], rarColor: rar[1], src: 'assets/badges/badge_'+b.code+(s.locked?'_locked':'')+'.svg', pick:()=>this.setState({sel:b.code}), bg:on?'rgba(20,231,184,.08)':'rgba(7,16,24,.55)', bd:on?'rgba(20,231,184,.45)':'rgba(255,255,255,.07)' };
+    });
+    const selReg = s.registry.find(b=>b.code===s.sel);
+    const selMeta = this.META[s.sel]||['',''];
+    const selRar = selReg ? (this.RARITY[selReg.rarity]||['','#8B95A1']) : ['','#8B95A1'];
+    return {
+      totalFiles: 131, badgeCount: s.registry.length, clubCount: this.CLUBS.length, flagCount: this.FLAGS.length, glyphCount: this.GLYPHS.length,
+      branding: [
+        { src:'assets/branding/logo_mark.svg', label:'Mark', file:'logo_mark.svg · 48', h:56 },
+        { src:'assets/branding/logo_mark_mono.svg', label:'Mark mono', file:'logo_mark_mono.svg', h:56 },
+        { src:'assets/branding/logo_app_icon.svg', label:'App icon', file:'logo_app_icon.svg · 120', h:72 },
+        { src:'assets/branding/logo_wordmark.svg', label:'Wordmark', file:'logo_wordmark.svg', h:30 },
+        { src:'assets/branding/logo_lockup.svg', label:'Lockup', file:'logo_lockup.svg', h:34 },
+      ],
+      catFilters, badges,
+      rarities: Object.values(this.RARITY).map(([label,color])=>({label,color})),
+      toggleLocked: ()=>this.setState({locked:!s.locked}),
+      lockToggleLabel: s.locked?'\u00c9TAT · LOCKED':'\u00c9TAT · EARNED', lockToggleColor: s.locked?'#8B95A1':'#14E7B8',
+      lockTrack: s.locked?'#243A4B':'rgba(20,231,184,.5)', lockKnob: s.locked?16:2,
+      sel: !!s.sel, closeSel: ()=>this.setState({sel:null}),
+      selSrc: s.sel?'assets/badges/badge_'+s.sel+(s.locked?'_locked':'')+'.svg':'', selName: selMeta[0], selDesc: selMeta[1],
+      selRarity: selRar[0], selRarColor: selRar[1],
+      selFile: s.sel?'badge_'+s.sel+'.svg':'', selFileLocked: s.sel?'badge_'+s.sel+'_locked.svg':'',
+      clubs: this.CLUBS.map(([slug,name,premium])=>({ slug, name, premium:!!premium, src:this.crest(slug) })),
+      flags: this.FLAGS.map(([code,name])=>({ code, name, src:'assets/flags/'+code+'.svg' })),
+      glyphs: this.GLYPHS.map(name=>({ name, src:'assets/glyphs/'+name+'.svg' })),
+    };
+  }
+}
+</script>
+<script>
+(async () => {
+  if (!document.title || !document.title.trim()) document.title = "Rivala Asset Library";
+  // rAF raced with a short timeout: inside a cross-origin iframe (PrintMode),
+  // rAF can be throttled or paused even while the tab is focused, which would
+  // hang the scroll loop and never reach print(). Same pattern as
+  // buildExportSettleScript (export/shared.ts).
+  var raf = function () {
+    return Promise.race([
+      new Promise(function (r) { requestAnimationFrame(r); }),
+      new Promise(function (r) { setTimeout(r, 50); }),
+    ]);
+  };
+  var t0 = performance.now();
+  var mark = function (phase) {
+    var ms = Math.round(performance.now() - t0);
+    console.info('[autoprint]', phase, ms + 'ms');
+    try { parent.postMessage({ __omelette_autoprint: { phase: phase, ms: ms } }, '*'); } catch (e) {}
+  };
+  mark('start');
+  // Prepend so page-supplied @page / break rules (deck-stage's margin:0,
+  // author CSS) keep source-order precedence over the baseline.
+  const baseCss = document.createElement('style');
+  baseCss.textContent = "@media print {\n  figure, table { break-inside: avoid; }\n  *, *::before, *::after {\n    print-color-adjust: exact; -webkit-print-color-adjust: exact;\n    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;\n    animation-delay: -99s !important; animation-duration: .001s !important;\n    animation-iteration-count: 1 !important; animation-fill-mode: both !important;\n    animation-play-state: running !important; transition-duration: 0s !important;\n  }\n}";
+  document.head.prepend(baseCss);
+  if (document.readyState === 'loading') {
+    await new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true }));
+  }
+  let ds = document.querySelector('deck-stage');
+  // whenDefined never resolves when nothing registers the element, so only
+  // await it when a <deck-stage> tag exists (and race a timeout regardless).
+  if (ds && !customElements.get('deck-stage')) {
+    try {
+      await Promise.race([
+        customElements.whenDefined('deck-stage'),
+        new Promise((r) => setTimeout(r, 3000)),
+      ]);
+    } catch (e) {}
+    ds = document.querySelector('deck-stage');
+  }
+  // dc-runtime assigns window.DCLogic at init and mounts into #dc-root on
+  // DOMContentLoaded; settle on that subtree so React has rendered before
+  // print(). Non-DC pages fall through to weighing body.
+  const isDc = !ds && 'DCLogic' in window;
+  const settleRoot = ds || (isDc ? document.getElementById('dc-root') : null) || document.body;
+  if (settleRoot) {
+    // Weigh only content children — skip script/style/template so inline
+    // Babel/CSS doesn't register as stable "content" before the framework
+    // has mounted anything.
+    const MEDIA = 'img,svg,canvas,video,picture,iframe,embed,object';
+    const weigh = () => {
+      let text = 0, media = 0;
+      for (const c of settleRoot.children) {
+        const t = c.tagName;
+        if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEMPLATE') continue;
+        text += (c.textContent || '').trim().length;
+        media += c.querySelectorAll(MEDIA).length + (c.matches(MEDIA) ? 1 : 0);
+      }
+      return text + media * 100;
+    };
+    // "Non-zero and stable" alone is not sufficient to mean rendered: generic
+    // body can carry a static shell while async main content is pending, and
+    // #dc-root can carry the root DC's static text while child refs are still
+    // .sc-placeholder boxes. Gate generic on readyState 'complete', and never
+    // accept stability while a dc-runtime placeholder is present.
+    const isGeneric = settleRoot === document.body;
+    // A placeholder whose fetch failed (.sc-placeholder-error inside) keeps
+    // .sc-placeholder forever — don't wait on it. JS loop, not :has(), so an
+    // engine without :has() support can't throw out of the while and skip
+    // print() entirely.
+    var pendingPlaceholders = function () {
+      var all = settleRoot.querySelectorAll('.sc-placeholder'), n = 0;
+      for (var i = 0; i < all.length; i++)
+        if (!all[i].querySelector('.sc-placeholder-error')) n++;
+      return n;
+    };
+    const deadline = Date.now() + 15000;
+    let last = -1, stable = 0;
+    while (Date.now() < deadline) {
+      const n = weigh();
+      const ready =
+        (!isGeneric || document.readyState === 'complete') &&
+        pendingPlaceholders() === 0;
+      if (n > 0 && n === last && ready) { if (++stable >= 2) break; } else { stable = 0; }
+      last = n;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  mark('settle-done' + (settleRoot ? ' (errs=' + settleRoot.querySelectorAll('.sc-placeholder-error').length + ' pending=' + pendingPlaceholders() + ')' : ''));
+  // Project support.js may predate runtime default-seeding; push via bridge.
+  if (isDc && window.__dcSetProps && window.__dcRootName) {
+    try {
+      const dpEl = document.querySelector('script[data-dc-script]');
+      const meta = JSON.parse((dpEl && dpEl.getAttribute('data-props')) || '{}');
+      const bag = {};
+      for (const k in meta)
+        if (k[0] !== '$' && meta[k] && meta[k].default !== undefined)
+          bag[k] = meta[k].default;
+      if (Object.keys(bag).length) {
+        window.__dcSetProps(window.__dcRootName(), bag);
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    } catch (e) {}
+  }
+  // Reveal content gated on scroll or visibility before printing. Lazy <img>,
+  // IntersectionObserver fade-ins, and collapsed <details> don't render while
+  // off-screen, so a long page would print with them blank or closed. Open
+  // every <details>, force native-lazy images eager, and scroll the document
+  // through its full height to trip lazy-load + IO; then wait (bounded) for the
+  // newly-triggered images. Inert for deck-stage (slides aren't scroll-gated).
+  try {
+    for (const d of document.querySelectorAll('details')) d.open = true;
+    for (const img of document.querySelectorAll('img[loading="lazy"]'))
+      img.loading = 'eager';
+    const scroller = document.scrollingElement || document.documentElement;
+    const full = Math.max(scroller.scrollHeight, document.body.scrollHeight);
+    const step = window.innerHeight || 800;
+    var scrollDeadline = Date.now() + 4000;
+    for (let y = 0; y <= full && Date.now() < scrollDeadline; y += step) {
+      window.scrollTo(0, y);
+      await raf();
+    }
+    window.scrollTo(0, 0);
+    await Promise.race([
+      Promise.all(
+        [...document.images].map((img) =>
+          img.complete
+            ? null
+            : new Promise((res) => {
+                img.addEventListener('load', res, { once: true });
+                img.addEventListener('error', res, { once: true });
+              })
+        )
+      ),
+      new Promise((r) => setTimeout(r, 4000)),
+    ]);
+  } catch (e) {}
+  mark('scroll-done');
+  try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
+  mark('fonts-done');
+  // Jump every animation to its end state so print() never captures a slide
+  // mid-entrance. Ordering matters: the 0s-transition style must be live
+  // BEFORE data-deck-active is set so attribute-keyed transitions don't
+  // start a (now-0s) run from the pre-active base.
+  const st = document.createElement('style');
+  st.textContent = '*,*::before,*::after{animation-delay:-99s !important;animation-duration:.001s !important;animation-iteration-count:1 !important;animation-fill-mode:both !important;animation-play-state:running !important;transition-duration:0s !important}';
+  document.head.appendChild(st);
+  for (const d of document.querySelectorAll('deck-stage')) {
+    for (const c of d.children) {
+      const t = c.tagName;
+      if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEMPLATE') continue;
+      c.setAttribute('data-deck-active', '');
+    }
+  }
+  // Re-append deck-stage's @page last so no author @page can add a margin and
+  // spill each full-bleed slide onto two sheets. Backstop for old copies.
+  if (ds) {
+    let pg = document.getElementById('deck-stage-print-page');
+    if (!pg) {
+      pg = document.createElement('style');
+      pg.textContent = '@page{size:' + (+ds.getAttribute('width') || 1920) +
+        'px ' + (+ds.getAttribute('height') || 1080) + 'px;margin:0}';
+    }
+    document.body.appendChild(pg);
+  }
+  try {
+    const sweep = () => {
+      for (const a of document.getAnimations()) {
+        try { a.finish(); } catch (e) {
+          try { a.currentTime = (a.effect && a.effect.getComputedTiming().duration) || 0; a.pause(); } catch (e2) {}
+        }
+      }
+    };
+    sweep();
+    await raf();
+    sweep();
+    await raf();
+  } catch (e) {}
+  // A document that owns its print CSS (the doc-page starter injects the
+  // meta at runtime; hand-rolled print designs author it) gets no automatic
+  // page geometry and keeps its forced breaks: strip the injected default
+  // @page — write time cannot see a runtime-injected meta — skip the frame
+  // override below, and skip the fakepage-flattening further down. What
+  // still applies: the print baseline and break-hygiene defaults (no @page
+  // in either; low specificity, so the document's own print CSS wins) and
+  // the break-inside relaxation on >page elements (avoid on those cannot
+  // be honored whoever authored it).
+  var ownsPrint = !!document.querySelector('meta[name="omelette-owns-print" i]');
+  if (ownsPrint) {
+    var dst = document.querySelector('style[data-omelette-print-defaults]');
+    if (dst && dst.textContent) {
+      dst.textContent = dst.textContent.replace(/@page\b[^{}]*\{[^}]*\}/, '');
+    }
+  }
+  // Size the PDF page to the rendered design unless the file opted into
+  // standard paper via @page{size:letter|A4|…} or declared print ownership
+  // via the meta above. Decks own their own @page.
+  // Wrappers (body, …) lose padding+margin so the frame sits at (0,0); the
+  // frame itself loses only margin — its padding is INSIDE the measured
+  // rect and must stay, or content shifts and leaves a gap at bottom/right.
+  var __m = null;
+  try { __m = (() => {
+  var STAMP = true;
+  var docEl = document.documentElement;
+  var doc = { width: docEl.scrollWidth, height: docEl.scrollHeight };
+  // Name-presence check, case-insensitive — the same contract as the
+  // instant-PDF path's runtime check in deck-stage-export.ts. The name is
+  // a string literal here because that file interpolates this script into
+  // its print script, so importing a shared constant from it would be a
+  // cycle; measure.test.ts pins the literal so the two cannot drift apart
+  // silently.
+  var ownsPrint = !!document.querySelector('meta[name="omelette-owns-print" i]');
+
+  var ds = document.querySelector('deck-stage');
+  if (ds) {
+    var dw = Number(ds.getAttribute('width')) || 1920;
+    var dh = Number(ds.getAttribute('height')) || 1080;
+    var n = typeof ds.length === 'number' ? ds.length : ds.children.length;
+    var idx = typeof ds.index === 'number' ? ds.index : 0;
+    var frames = [];
+    for (var i = 0; i < n; i++) frames.push({ left: 0, top: 0, width: dw, height: dh });
+    return { kind: 'deck', source: 'declared', doc: doc, frames: frames,
+      authored: frames.map(function(){return{width:true,height:true}}),
+      deck: { width: dw, height: dh, slideCount: n, index: idx },
+      signals: { paperPage: false, pxPage: false, ownsPrint: ownsPrint } };
+  }
+
+  // Declared kind: a doc-page tag names the kind outright, so no signal
+  // heuristics run (like the deck branch above, signals report false —
+  // they describe inferred classifications only). The tag alone is not
+  // trusted: the element must have upgraded (shadowRoot present), so a
+  // leftover tag whose script was deleted falls through to the heuristics
+  // that handle plain markup.
+  var stageSx = window.scrollX || 0, stageSy = window.scrollY || 0;
+  var dp = document.querySelector('doc-page');
+  if (dp && dp.shadowRoot) {
+    // Crop to the sheet, not the host — the desk around it is screen-only
+    // chrome that must not land in PNG exports.
+    var sheet = dp.shadowRoot.querySelector('.sheet');
+    var sr = (sheet || dp).getBoundingClientRect();
+    return { kind: 'paper-doc', source: 'declared', doc: doc,
+      frames: [{ left: sr.left + stageSx, top: sr.top + stageSy,
+        width: sr.width, height: sr.height }],
+      authored: [{ width: false, height: false }],
+      signals: { paperPage: false, pxPage: false, ownsPrint: ownsPrint } };
+  }
+  var paperPage = false, pxPage = false;
+  var eachRule = function (fn) {
+    for (var s = 0; s < document.styleSheets.length; s++) {
+      var rs; try { rs = document.styleSheets[s].cssRules; } catch (e) { continue; }
+      for (var r = 0; r < rs.length; r++) {
+        fn(rs[r]);
+        if (rs[r].cssRules) for (var n = 0; n < rs[r].cssRules.length; n++) fn(rs[r].cssRules[n]);
+      }
+    }
+  };
+  eachRule(function (r) {
+    if (r.type !== 6) return;
+    var m = /\bsize\s*:\s*([^;}]+)/i.exec(r.cssText || '');
+    if (!m) return;
+    if (/\b(letter|a[3-5]|legal|ledger)\b/i.test(m[1])) paperPage = true;
+    if (/\d+(?:\.\d+)?px\b/i.test(m[1])) pxPage = true;
+  });
+  var signals = { paperPage: paperPage, pxPage: pxPage, ownsPrint: ownsPrint };
+
+  var pxVal = function (v) {
+    var m = /^(\d+(?:\.\d+)?)px$/.exec(v || ''); return m ? +m[1] : 0;
+  };
+  var authoredPx = function (el, prop) {
+    if (pxVal(el.style[prop])) return true;
+    var attr = el.getAttribute(prop);
+    if (attr && /^\d+$/.test(attr)) return true;
+    var hit = false;
+    eachRule(function (r) {
+      if (hit || r.type !== 1 || !r.style) return;
+      try { if (el.matches(r.selectorText) && pxVal(r.style[prop])) hit = true; } catch (e) {}
+    });
+    return hit;
+  };
+
+  var el = document.body, rootPxW = false;
+  for (;;) {
+    var kids = [];
+    for (var c = 0; c < el.children.length; c++) {
+      var t = el.children[c].tagName;
+      if (t !== 'SCRIPT' && t !== 'STYLE' && t !== 'TEMPLATE') kids.push(el.children[c]);
+    }
+    if (kids.length !== 1 || !(kids[0] instanceof HTMLElement)) break;
+    if (STAMP) el.setAttribute('data-om-frame-wrap', '');
+    el = kids[0];
+    rootPxW = authoredPx(el, 'width');
+    if (rootPxW) break;
+  }
+  if (!rootPxW) rootPxW = authoredPx(el, 'width');
+
+  // @page{size:letter} alone is a flowing doc; with a px-width root it's a
+  // fixed sheet pretending to be paper — fall through and size to render.
+  if (paperPage && !rootPxW) {
+    return { kind: 'paper-doc', source: 'inferred', doc: doc, signals: signals,
+      frames: [{ left: 0, top: 0, width: doc.width, height: doc.height }],
+      authored: [{ width: false, height: false }] };
+  }
+
+  var sx = window.scrollX || 0, sy = window.scrollY || 0;
+  var rectOf = function (e) {
+    var r = e.getBoundingClientRect();
+    var oy; try { oy = getComputedStyle(e).overflowY; } catch (err) {}
+    var h = oy === 'visible' ? Math.max(r.height, e.scrollHeight || 0) : r.height;
+    return { left: r.left + sx, top: r.top + sy, width: r.width, height: h };
+  };
+
+  // Multi-frame: off unless the page opts in via data-om-multi-frame on the
+  // stop element — the explicit opt-in is what guards against card grids
+  // and pricing tables that match the geometry but aren't separate
+  // canvases. Two ways to name the frames, explicit first:
+  // 1. Descendants marked data-om-frame-export (the social-frames starter
+  //    marks each asset frame; shells/panels around them are presentation,
+  //    so nesting is expected). Document order.
+  // 2. Fallback, no marked descendants: direct children with an authored px
+  //    width AND height (the original geometry heuristic).
+  // Frames may be different sizes (a gallery mixes 1080×1920 stories with
+  // 728×90 banners); data-om-frame-label rides along for export filenames.
+  if (el.hasAttribute('data-om-multi-frame')) {
+    var visOk = function (e) {
+      var cs; try { cs = getComputedStyle(e); } catch (err) { return false; }
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.position !== 'fixed';
+    };
+    // A frame's crop is its VISUAL box — never the scrollHeight-inflated
+    // rect that rectOf computes for page roots. Shadow-DOM hover controls
+    // (image-slot's Replace bar parks 29px below its host) and similar
+    // escaping UI contribute scrollable overflow to the frame, and the
+    // inflated height both squashes the nominal-size resize and drags
+    // content below the frame into the crop. Zoom-independent; bit every
+    // slot-bearing frame.
+    var frameRectOf = function (e) {
+      var r = e.getBoundingClientRect();
+      return { left: r.left + sx, top: r.top + sy, width: r.width, height: r.height };
+    };
+    var pushCand = function (list, e) {
+      if (!visOk(e)) return;
+      var rc = frameRectOf(e);
+      if (rc.width < 2 || rc.height < 2) return;
+      var lbl = e.getAttribute('data-om-frame-label');
+      if (lbl) rc.label = lbl;
+      list.push(rc);
+    };
+    var cands = [];
+    var marked = el.querySelectorAll('[data-om-frame-export]');
+    if (marked.length) {
+      for (var mk = 0; mk < marked.length; mk++) pushCand(cands, marked[mk]);
+    } else {
+      for (var k = 0; k < el.children.length; k++) {
+        var ch = el.children[k];
+        if (!authoredPx(ch, 'width') || !authoredPx(ch, 'height')) continue;
+        pushCand(cands, ch);
+      }
+    }
+    if (cands.length >= 2) {
+      return { kind: 'multi-frame', source: 'inferred', doc: doc, signals: signals,
+        frames: cands, authored: cands.map(function(){return{width:true,height:true}}) };
+    }
+  }
+
+  if (STAMP) el.setAttribute('data-om-frame', '');
+  return { kind: 'single-canvas', source: 'inferred', doc: doc, signals: signals,
+    frames: [rectOf(el)],
+    authored: [{ width: rootPxW, height: authoredPx(el, 'height') }] };
+})(); } catch (e) {}
+  var frame = null;
+  if (!ownsPrint && __m && __m.kind === 'single-canvas') {
+    var f = __m.frames && __m.frames[0];
+    if (f && f.width >= 200 && f.height >= 200) {
+      frame = f;
+      var fst = document.createElement('style');
+      fst.textContent = '@media print{@page{size:' + Math.ceil(f.width) + 'px ' +
+        Math.ceil(f.height) + 'px;margin:0}' +
+        'html,body,[data-om-frame-wrap]{padding:0!important;margin:0!important;background:none!important}' +
+        '[data-om-frame]{margin:0!important}}';
+      document.body.appendChild(fst);
+    }
+  }
+  // Relax break-inside on oversized elements. An element taller than a
+  // printable page can't honor break-inside: avoid — browsers either overflow
+  // it or push it whole to the next page, leaving a blank gap, then break it
+  // anyway at an arbitrary point. After the final layout (content revealed,
+  // animations jumped), find elements taller than a page that still compute
+  // break-inside: avoid and reset them to auto, so the browser breaks them at
+  // their children's boundaries instead (children keep their own avoid). PAGE_PX
+  // is a conservative portrait estimate at 96 CSS px/in — Letter/A4 usable
+  // height minus our 0.5in margins — so only clearly-oversized elements are
+  // touched and under-page elements still stay whole. Skipped for decks (slides
+  // are sized to the page) and for fixed-size canvases (frame set, or an author
+  // px-based @page) — runs as before for flowing docs on letter/A4.
+  try {
+    if (!ds && !frame && !(__m && __m.signals && __m.signals.pxPage)) {
+      const PAGE_PX = 1024;
+      // Our print defaults add a real @page margin only when the source has
+      // no @page of its own; computed style can't tell us (it reports screen
+      // media), so read the injected rule directly.
+      const defaults = document.querySelector('style[data-omelette-print-defaults]');
+      const pageInset = /@page\s*\{[^}]*margin/.test(defaults ? defaults.textContent || '' : '');
+      const SEL = 'section,article,figure,table,pre,blockquote,[class~="card" i],[class~="page" i],[class~="sheet" i]';
+      for (const el of document.body.querySelectorAll(SEL)) {
+        if (el instanceof HTMLElement && el.offsetHeight > PAGE_PX) {
+          el.setAttribute('data-om-oversized', '');
+          // Fake-paged docs simulate sheets with over-tall break-after:page
+          // boxes; honoring the break spills half-blank pages and ends a
+          // colored box mid-sheet. Flow them, and (only when we own the page
+          // inset) drop the redundant padding/background via the rule below.
+          const cs = getComputedStyle(el);
+          // An owns-print doc's forced breaks are intentional sheet
+          // boundaries, never fake-paged simulation — don't strip them.
+          // The break-inside relaxation above still applies: avoid on a
+          // >page element is impossible to honor whoever authored it.
+          if (
+            !ownsPrint &&
+            (cs.breakAfter === 'page' || cs.pageBreakAfter === 'always')
+          ) {
+            el.setAttribute('data-om-fakepage', '');
+          }
+        }
+      }
+      const ost = document.createElement('style');
+      ost.textContent = '@media print{' +
+        '[data-om-oversized]{break-inside:auto !important;page-break-inside:auto !important}' +
+        '[data-om-fakepage]{break-after:auto !important;page-break-after:auto !important}' +
+        (pageInset ? '[data-om-fakepage]{padding:0 !important;background:none !important}' : '') +
+        '}';
+      document.head.appendChild(ost);
+    }
+  } catch (e) {}
+  // macOS Preview renders Skia-PDF Luminosity soft-masks as opaque grey boxes;
+  // swap the CSS that triggers them for Preview-safe forms.
+  try {
+    for (const el of document.body.querySelectorAll('*')) {
+      const cs = getComputedStyle(el);
+
+      if (cs.boxShadow !== 'none' && cs.filter === 'none') {
+        const outs = [], kept = [];
+        for (const s of cs.boxShadow.split(/,(?![^(]*[)])/)) {
+          const t = s.trim();
+          const m = t.match(/^(rgba?[(][^)]+[)]) (-?[0-9.]+px) (-?[0-9.]+px) ([0-9.]+px) -?[0-9.]+px$/);
+          if (m && parseFloat(m[4]) > 0) outs.push('drop-shadow(' + m[2] + ' ' + m[3] + ' ' + m[4] + ' ' + m[1] + ')');
+          else kept.push(t);
+        }
+        if (outs.length) {
+          el.style.setProperty('filter', outs.join(' '), 'important');
+          el.style.setProperty('box-shadow', kept.join(', ') || 'none', 'important');
+        }
+      }
+
+      const mask = cs.maskImage && cs.maskImage !== 'none' ? cs.maskImage : cs.webkitMaskImage;
+      if (mask && mask !== 'none' && cs.filter === 'none') el.style.setProperty('filter', 'opacity(1)', 'important');
+    }
+  } catch (e) {}
+  mark('print-calling');
+  setTimeout(() => { try { window.print(); } catch (e) {} }, 200);
+})();
+</script>
+</body>
+</html>

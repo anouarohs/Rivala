@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/rivala-design-system-ca15d3d8-6a4c-4718-8fa2-925a3d95a852/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/rivala-design-system-ca15d3d8-6a4c-4718-8fa2-925a3d95a852/prototype/tokens.css">
+  <script src="_ds/rivala-design-system-ca15d3d8-6a4c-4718-8fa2-925a3d95a852/_ds_bundle.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { margin:0; background:#02070A; }
+    a { color:#14E7B8; text-decoration:none; } a:hover { color:#1FD5FF; }
+    *::-webkit-scrollbar { display:none; }
+    @keyframes sweepRot { to { transform: rotate(360deg); } }
+    @keyframes glowPulse { 0%,100% { opacity:.55; transform:scale(1);} 50% { opacity:1; transform:scale(1.06);} }
+    @keyframes flameFlick { 0% { transform:scale(1) rotate(-3deg);} 50% { transform:scale(1.12) rotate(2deg);} 100% { transform:scale(.96) rotate(-2deg);} }
+    @keyframes shock { from { transform:translate(-50%,-50%) scale(.3); opacity:.8; } to { transform:translate(-50%,-50%) scale(2.2); opacity:0; } }
+    @keyframes floatUp { 0% { transform:translateY(0) scale(1); opacity:1;} 100% { transform:translateY(-72px) scale(1.25); opacity:0;} }
+    @keyframes confFall { 0% { transform:translateY(-40px) rotate(0deg); opacity:1;} 90% { opacity:1;} 100% { transform:translateY(760px) rotate(680deg); opacity:0;} }
+    @keyframes popIn { 0% { transform:scale(.4); } 55% { transform:scale(1.35);} 100% { transform:scale(1);} }
+    @keyframes riseIn { from { transform:translateY(14px); opacity:0;} to { transform:translateY(0); opacity:1;} }
+    @keyframes pulseRing { 0% { transform:scale(.9); opacity:.7;} 100% { transform:scale(1.7); opacity:0;} }
+    @keyframes shimmerSlide { from { transform:translateX(-130%) rotate(24deg);} to { transform:translateX(230%) rotate(24deg);} }
+    @keyframes spinSlow { to { transform:rotate(360deg);} }
+    @keyframes tickPtr { 0%,100% { transform:rotate(0deg);} 50% { transform:rotate(-9deg);} }
+    @keyframes splashMark { 0% { transform:scale(.5); opacity:0;} 60% { transform:scale(1.08); opacity:1;} 100% { transform:scale(1); opacity:1;} }
+    @keyframes breathe { 0%,100% { transform:scale(1);} 50% { transform:scale(1.035);} }
+    @keyframes liveDot { 0%,100% { opacity:1;} 50% { opacity:.25;} }
+    @keyframes screenIn { from { opacity:0; transform:translateY(8px);} to { opacity:1; transform:translateY(0);} }
+    @keyframes countPop { 0% { transform:scale(1);} 40% { transform:scale(1.08);} 100% { transform:scale(1);} }
+  </style>
+</helmet>
+<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:28px 0; background:radial-gradient(ellipse 60% 40% at 50% 0%, rgba(20,231,184,.05), transparent), #02070A;">
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="440px,920px">
+<div style="height:100%; position:relative; overflow:hidden; background:#050E12; font-family:Inter,sans-serif; color:#E6EAEE;">
+  <div style="position:absolute; inset:0; background-image:url('assets/textures/pattern_field.svg'); background-size:56px 97px; pointer-events:none;"></div>
+  <div style="position:absolute; top:-120px; left:50%; transform:translateX(-50%); width:420px; height:300px; background:radial-gradient(ellipse, rgba(20,231,184,.10), transparent 70%); filter:blur(40px); pointer-events:none;"></div>
+
+  <!-- ═══════════ HOME ═══════════ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <div data-screen-label="Home" style="animation:screenIn .42s cubic-bezier(.2,.7,.3,1); position:relative; height:100%; overflow-y:auto; padding:58px 16px 120px; scrollbar-width:none;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <img src="assets/branding/logo_lockup.svg" alt="Rivala" style="height:21px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span onClick="{{ goRanks }}" title="Classement" style="width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#8B95A1; background:rgba(7,16,24,.85); border:1px solid rgba(255,255,255,.08);"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V13"></path><path d="M12 20V5"></path><path d="M19 20v-9"></path></svg></span>
+        <div onClick="{{ goStreak }}" style="display:flex; align-items:center; gap:5px; background:rgba(245,165,36,.10); border:1px solid rgba(245,165,36,.25); border-radius:999px; padding:5px 10px 5px 7px;">
+          <svg viewBox="0 0 24 24" width="15" height="15" style="animation:flameFlick 1.1s ease-in-out infinite alternate; filter:drop-shadow(0 0 4px rgba(245,165,36,.6));"><path d="M12 2.2c.6 3-1.4 4.8-2.9 6.5C7.7 10.3 7 12 7 13.7a5 5 0 0 0 10 0c0-1.5-.5-2.9-1.4-4-1 1.1-1.8 1.5-2.3 1.3-.9-.3-1-1.5-.7-2.8.3-1.9 0-4-.6-6Z" fill="#F5A524"/></svg>
+          <span style="font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px; color:#F5A524;">{{ streak }}</span>
+        </div>
+        <div onClick="{{ goStore }}" style="display:flex; align-items:center; gap:6px; background:rgba(7,16,24,.85); border:1px solid rgba(245,197,24,.3); border-radius:999px; padding:4px 6px 4px 6px; cursor:pointer;">
+          <img src="assets/coin/coin_r_small.svg" alt="" style="width:18px; height:18px;">
+          <div style="display:flex; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; color:#F5C518;">
+            <sc-for list="{{ coinCols }}" as="c" hint-placeholder-count="6">
+              <sc-if value="{{ c.digit }}" hint-placeholder-val="{{ true }}">
+                <span style="display:block; height:20px; overflow:hidden;"><span style="display:flex; flex-direction:column; transition:transform .55s cubic-bezier(.2,.8,.2,1); transform:translateY({{ c.y }}px);"><span style="height:20px; line-height:20px;">0</span><span style="height:20px; line-height:20px;">1</span><span style="height:20px; line-height:20px;">2</span><span style="height:20px; line-height:20px;">3</span><span style="height:20px; line-height:20px;">4</span><span style="height:20px; line-height:20px;">5</span><span style="height:20px; line-height:20px;">6</span><span style="height:20px; line-height:20px;">7</span><span style="height:20px; line-height:20px;">8</span><span style="height:20px; line-height:20px;">9</span></span></span>
+              </sc-if>
+              <sc-if value="{{ c.sep }}" hint-placeholder-val="{{ false }}"><span style="height:20px; line-height:20px; width:4px;"></span></sc-if>
+            </sc-for>
+          </div>
+          <span style="width:16px; height:16px; border-radius:50%; background:rgba(20,231,184,.15); color:#14E7B8; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1;">+</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINING HERO -->
+    <div style="margin-top:16px; position:relative; border-radius:24px; overflow:hidden; background:rgba(7,16,24,.72); border:1px solid rgba(255,255,255,.07); box-shadow:0 4px 16px rgba(0,0,0,.25); padding:18px 16px 16px; text-align:center;">
+      <div style="position:absolute; inset:0; background:linear-gradient(135deg, rgba(255,255,255,.04), transparent 55%); pointer-events:none;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1; white-space:nowrap;">MINING QUOTIDIEN</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#14E7B8; white-space:nowrap;">+{{ minedToday }} / 500</span>
+      </div>
+      <div onClick="{{ tapCoin }}" style="position:relative; width:170px; height:170px; margin:14px auto 6px; cursor:pointer; -webkit-tap-highlight-color:transparent;">
+        <div style="position:absolute; inset:-18px; border-radius:50%; background:radial-gradient(circle, rgba(245,197,24,.22), transparent 65%); animation:glowPulse 2.6s ease-in-out infinite;"></div>
+        <sc-for list="{{ shocks }}" as="s" hint-placeholder-count="0">
+          <div style="position:absolute; left:50%; top:50%; width:150px; height:150px; border:2px solid rgba(245,197,24,.85); border-radius:50%; animation:shock .6s ease-out forwards; pointer-events:none;"></div>
+        </sc-for>
+        <img src="assets/coin/coin_r.svg" alt="Coin R" draggable="false" style="width:170px; height:170px; position:relative; user-select:none; transition:transform .12s cubic-bezier(.3,1.6,.5,1); transform:scale({{ coinScale }}); animation:breathe 3.4s ease-in-out infinite; filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));">
+        <sc-for list="{{ tapFx }}" as="p" hint-placeholder-count="0">
+          <span style="position:absolute; left:{{ p.left }}%; top:{{ p.top }}%; font-family:'JetBrains Mono',monospace; font-weight:800; font-size:17px; color:#F5C518; text-shadow:0 0 10px rgba(245,197,24,.6); animation:floatUp .9s ease-out forwards; pointer-events:none;">+{{ p.val }}</span>
+        </sc-for>
+      </div>
+      <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:#E6EAEE;">TAPE POUR MINER</div>
+      <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14E7B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"></path></svg>
+        <div style="flex:1; height:7px; border-radius:99px; background:#0D1924; overflow:hidden; border:1px solid #1A2A37;">
+          <div style="height:100%; border-radius:99px; background:linear-gradient(90deg, #14E7B8, #1FD5FF); width:{{ energyPct }}%; transition:width .3s ease; box-shadow:0 0 8px rgba(20,231,184,.5);"></div>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#8B95A1;">{{ energy }}/100</span>
+      </div>
+    </div>
+
+    <!-- LIVE NOW -->
+    <div style="margin-top:20px; display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="width:7px; height:7px; border-radius:50%; background:#FF4757; animation:liveDot 1.2s infinite; box-shadow:0 0 8px rgba(255,71,87,.8);"></span>
+        <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#E6EAEE; white-space:nowrap;">EN DIRECT</span>
+      </div>
+      <span onClick="{{ goExplore }}" style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1px; color:#14E7B8; cursor:pointer; white-space:nowrap; flex:none;">TOUT VOIR →</span>
+    </div>
+    <sc-for list="{{ liveMatches }}" as="m" hint-placeholder-count="0">
+      <div onClick="{{ m.open }}" style="margin-top:12px; position:relative; border-radius:20px; padding:1.5px; overflow:hidden; cursor:pointer;">
+        <div style="position:absolute; left:-60%; top:-60%; width:220%; height:220%; background:conic-gradient(from 0deg, #14E7B8, #1FD5FF 30%, #A46EF0 55%, transparent 70%, #14E7B8); animation:sweepRot 3s linear infinite;"></div>
+        <div style="position:relative; border-radius:18.5px; background:linear-gradient(180deg, #0A1824, #071018); padding:12px 14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <img src="{{ m.flagSrc }}" alt="" style="width:15px; height:11px; border-radius:2px; object-fit:cover;">
+              <span style="font-family:Inter; font-size:10px; font-weight:600; letter-spacing:1.2px; color:#8B95A1;">{{ m.comp }}</span>
+              <sc-if value="{{ m.derby }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;">🔥</span></sc-if>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#FF4757;">{{ m.min }}</span>
+          </div>
+          <div style="margin-top:10px; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+              <img src="{{ m.homeCrest }}" alt="" style="flex:none; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); padding:2px; box-sizing:border-box;">
+              <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ m.homeN }}</span>
+            </div>
+            <div style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:17px; color:#14E7B8; white-space:nowrap;">{{ m.hs }}–{{ m.as }}</div>
+            <div style="display:flex; align-items:center; gap:7px; justify-content:flex-end; min-width:0;">
+              <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ m.awayN }}</span>
+              <img src="{{ m.awayCrest }}" alt="" style="flex:none; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); padding:2px; box-sizing:border-box;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+
+    <!-- WHEEL TEASER -->
+    <div onClick="{{ goWheel }}" style="margin-top:16px; display:flex; align-items:center; gap:14px; border-radius:20px; background:rgba(7,16,24,.72); border:1px solid rgba(164,110,240,.25); padding:12px 14px; cursor:pointer; position:relative; overflow:hidden;">
+      <div style="position:absolute; right:-30px; top:-30px; width:120px; height:120px; background:radial-gradient(circle, rgba(164,110,240,.18), transparent 70%);"></div>
+      <img src="assets/wheel/wheel_rival.svg" alt="" style="width:52px; height:52px; animation:spinSlow 14s linear infinite;">
+      <div style="flex:1;">
+        <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px;">RIVAL WHEEL</div>
+        <div style="font-family:Inter; font-size:12px; color:#8B95A1; margin-top:2px;">{{ spinsLeft }} spin gratuit disponible</div>
+      </div>
+      <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#A46EF0; background:rgba(164,110,240,.12); border:1px solid rgba(164,110,240,.3); border-radius:99px; padding:5px 10px;">SPIN →</span>
+    </div>
+
+    <!-- QUESTS -->
+    <div style="margin-top:20px; font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">QUÊTES DU JOUR</div>
+    <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+      <sc-for list="{{ quests }}" as="q" hint-placeholder-count="0">
+        <div style="display:flex; align-items:center; gap:12px; border-radius:16px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:10px 12px;">
+          <img src="{{ q.icon }}" alt="" style="width:34px; height:34px;">
+          <div style="flex:1; min-width:0;">
+            <div style="font-family:Inter; font-weight:600; font-size:13px;">{{ q.label }}</div>
+            <div style="margin-top:5px; height:5px; border-radius:99px; background:#0D1924; overflow:hidden;">
+              <div style="height:100%; background:{{ q.barColor }}; width:{{ q.pct }}%; border-radius:99px;"></div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <img src="assets/coin/coin_r_small.svg" alt="" style="width:14px; height:14px;">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#F5C518;">+{{ q.reward }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ═══════════ EXPLORE ═══════════ -->
+  <sc-if value="{{ isExplore }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Explore" style="animation:screenIn .42s cubic-bezier(.2,.7,.3,1); position:relative; height:100%; overflow-y:auto; padding:58px 16px 120px; scrollbar-width:none;">
+    <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px;">Explore</div>
+    <div style="margin-top:12px; display:flex; align-items:center; gap:8px; background:#0D1924; border:1px solid #1A2A37; border-radius:12px; padding:10px 12px;">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8B95A1" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <span style="font-family:Inter; font-size:13px; color:#8B95A1;">Club, ligue, tipster…</span>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;">
+      <sc-for list="{{ compChips }}" as="ch" hint-placeholder-count="0">
+        <div onClick="{{ ch.pick }}" style="display:flex; align-items:center; gap:6px; flex:none; border-radius:999px; padding:6px 12px; background:{{ ch.bg }}; border:1px solid {{ ch.bd }}; cursor:pointer;">
+          <img src="{{ ch.flag }}" alt="" style="width:14px; height:10px; border-radius:2px; object-fit:cover;">
+          <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:.8px; color:{{ ch.fg }}; white-space:nowrap;">{{ ch.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:18px; display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">TIPSTERS À SUIVRE</span>
+      <span style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:#D4AF37;">✓ VÉRIFIÉS</span>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;">
+      <sc-for list="{{ tipsterCards }}" as="t" hint-placeholder-count="0">
+        <div onClick="{{ t.open }}" style="flex:none; width:132px; border-radius:16px; background:rgba(7,16,24,.72); border:1px solid rgba(212,175,55,.22); padding:12px 10px; text-align:center; cursor:pointer;">
+          <div style="position:relative; width:42px; height:42px; margin:0 auto;">
+            <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #15242F, #0D1924); border:1.5px solid {{ t.ring }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; color:{{ t.ring }};">{{ t.initial }}</div>
+            <img src="assets/badges/badge_tipster_verified.svg" alt="" style="position:absolute; right:-4px; bottom:-3px; width:16px; height:16px;">
+          </div>
+          <div style="font-family:Inter; font-weight:700; font-size:11.5px; margin-top:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ t.name }}</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:700; color:#18C866; margin-top:2px;">ROI {{ t.roi }}</div>
+          <div style="margin-top:2px; font-family:'JetBrains Mono',monospace; font-size:9px; color:#5A6470;">{{ t.subs }} abonnés</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:18px; display:flex; align-items:center; gap:7px;">
+      <span style="width:7px; height:7px; border-radius:50%; background:#FF4757; animation:liveDot 1.2s infinite;"></span>
+      <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px;">LIVE · {{ liveCount }} MATCHS</span>
+    </div>
+    <div style="margin-top:10px; display:flex; flex-direction:column; gap:10px;">
+      <sc-for list="{{ exploreLive }}" as="m" hint-placeholder-count="0">
+        <div onClick="{{ m.open }}" style="position:relative; border-radius:18px; padding:1.5px; overflow:hidden; cursor:pointer;">
+          <div style="position:absolute; left:-60%; top:-60%; width:220%; height:220%; background:conic-gradient(from 0deg, #14E7B8, #1FD5FF 30%, #A46EF0 55%, transparent 70%, #14E7B8); animation:sweepRot 3s linear infinite;"></div>
+          <div style="position:relative; border-radius:16.5px; background:#0A1824; padding:10px 13px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;"><img src="{{ m.homeCrest }}" alt="" style="width:26px; height:26px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); padding:2px; box-sizing:border-box;"><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ m.homeN }}</span></div>
+            <div style="text-align:center;"><div style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:16px; color:#14E7B8;">{{ m.hs }}–{{ m.as }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#FF4757; font-weight:700;">{{ m.min }}</div></div>
+            <div style="display:flex; align-items:center; gap:8px; justify-content:flex-end; min-width:0;"><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ m.awayN }}</span><img src="{{ m.awayCrest }}" alt="" style="width:26px; height:26px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); padding:2px; box-sizing:border-box;"></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:18px; font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">À VENIR</div>
+    <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+      <sc-for list="{{ upcoming }}" as="m" hint-placeholder-count="0">
+        <div style="border-radius:16px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:10px 13px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;"><img src="{{ m.homeCrest }}" alt="" style="width:26px; height:26px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); padding:2px; box-sizing:border-box;"><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ m.homeN }}</span></div>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#8B95A1;">{{ m.time }}</span>
+          <div style="display:flex; align-items:center; gap:8px; justify-content:flex-end; min-width:0;"><span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ m.awayN }}</span><img src="{{ m.awayCrest }}" alt="" style="width:26px; height:26px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); padding:2px; box-sizing:border-box;"></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ═══════════ MATCH DETAIL ═══════════ -->
+  <sc-if value="{{ isMatch }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Match Detail" style="animation:screenIn .42s cubic-bezier(.2,.7,.3,1); position:relative; height:100%; overflow-y:auto; padding:58px 16px 120px; scrollbar-width:none;">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <span onClick="{{ goExplore }}" style="display:flex; align-items:center; gap:5px; font-family:Inter; font-size:12px; font-weight:600; color:#8B95A1; cursor:pointer;">← RETOUR</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <img src="{{ match.flagSrc }}" alt="" style="width:15px; height:11px; border-radius:2px; object-fit:cover;">
+        <span style="font-family:Inter; font-size:10px; font-weight:600; letter-spacing:1.2px; color:#8B95A1;">{{ match.comp }} 🔥</span>
+      </div>
+    </div>
+    <div style="margin-top:14px; position:relative; border-radius:24px; padding:1.5px; overflow:hidden;">
+      <div style="position:absolute; left:-60%; top:-60%; width:220%; height:220%; background:conic-gradient(from 0deg, #14E7B8, #1FD5FF 30%, #A46EF0 55%, transparent 70%, #14E7B8); animation:sweepRot 3s linear infinite;"></div>
+      <div style="position:relative; border-radius:22.5px; background:linear-gradient(180deg, #0B1B28, #071018); padding:18px 14px; text-align:center;">
+        <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,71,87,.12); border:1px solid rgba(255,71,87,.35); border-radius:999px; padding:4px 11px;">
+          <span style="width:6px; height:6px; border-radius:50%; background:#FF4757; animation:liveDot 1.2s infinite;"></span>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#FF4757;">LIVE {{ match.min }}</span>
+        </span>
+        <div style="margin-top:14px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <img src="{{ match.homeCrest }}" alt="" style="width:58px; height:58px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); padding:4px; box-sizing:border-box;">
+            <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px;">{{ match.homeN }}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-weight:800; font-size:44px; letter-spacing:2px;">
+            <span style="color:#E6EAEE; animation:{{ goalAnimH }};">{{ match.hs }}</span>
+            <span style="color:#243A4B; font-size:30px;">–</span>
+            <span style="color:#E6EAEE; animation:{{ goalAnimA }};">{{ match.as }}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <img src="{{ match.awayCrest }}" alt="" style="width:58px; height:58px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); padding:4px; box-sizing:border-box;">
+            <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px;">{{ match.awayN }}</span>
+          </div>
+        </div>
+        <sc-if value="{{ goalFlash }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:#14E7B8; letter-spacing:3px; animation:popIn .45s cubic-bezier(.2,1.6,.4,1);">⚽ BUUUT !</div>
+        </sc-if>
+        <sc-if value="{{ showDev }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ simGoal }}" style="margin-top:12px; display:inline-block; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:#8B95A1; border:1px dashed #243A4B; border-radius:99px; padding:4px 12px; cursor:pointer;">⚽ SIMULER BUT</div>
+        </sc-if>
+      </div>
+    </div>
+    <div style="margin-top:18px; font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">TON PICK · COINS VIRTUELS</div>
+    <div style="margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+      <sc-for list="{{ pickOptions }}" as="o" hint-placeholder-count="3">
+        <div onClick="{{ o.pick }}" style="border-radius:14px; padding:11px 6px; text-align:center; cursor:pointer; background:{{ o.bg }}; border:1.5px solid {{ o.bd }}; box-shadow:{{ o.glow }}; transition:all .2s ease;">
+          <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:{{ o.fg }};">{{ o.label }}</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#8B95A1; margin-top:2px;">×{{ o.mult }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:8px;">
+      <sc-for list="{{ amounts }}" as="a" hint-placeholder-count="3">
+        <div onClick="{{ a.pick }}" style="flex:1; border-radius:12px; padding:9px 0; text-align:center; cursor:pointer; background:{{ a.bg }}; border:1px solid {{ a.bd }};">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; color:{{ a.fg }};">{{ a.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div onClick="{{ confirmPick }}" style="margin-top:14px; border-radius:12px; padding:15px 0; text-align:center; cursor:pointer; background:{{ confirmBg }}; box-shadow:{{ confirmGlow }}; transition:all .2s ease;">
+      <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; letter-spacing:1.5px; color:{{ confirmFg }};">{{ confirmLabel }}</span>
+    </div>
+    <div style="margin-top:8px; text-align:center; font-family:Inter; font-size:10px; color:#5A6470;">Coins virtuels uniquement · Aucun argent réel · 18+</div>
+    <div style="margin-top:18px; font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">STATS LIVE</div>
+    <div style="margin-top:10px; border-radius:16px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+      <sc-for list="{{ matchStats }}" as="st" hint-placeholder-count="3">
+        <div>
+          <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;"><span style="color:#14E7B8;">{{ st.h }}</span><span style="font-family:Inter; font-weight:600; color:#8B95A1; letter-spacing:1px; font-size:10px;">{{ st.label }}</span><span style="color:#1FD5FF;">{{ st.a }}</span></div>
+          <div style="margin-top:4px; display:flex; height:4px; border-radius:99px; overflow:hidden; background:#0D1924;"><div style="width:{{ st.hp }}%; background:#14E7B8;"></div><div style="flex:1;"></div><div style="width:{{ st.ap }}%; background:#1FD5FF;"></div></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ═══════════ WHEEL ═══════════ -->
+  <sc-if value="{{ isWheel }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Rival Wheel" style="animation:screenIn .42s cubic-bezier(.2,.7,.3,1); position:relative; height:100%; overflow-y:auto; padding:58px 16px 120px; scrollbar-width:none; text-align:center;">
+    <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px;">Rival Wheel</div>
+    <div style="font-family:Inter; font-size:12px; color:#8B95A1; margin-top:3px;">1 spin gratuit / jour · Récompenses en coins virtuels</div>
+    <div style="position:relative; width:310px; height:330px; margin:18px auto 0;">
+      <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:340px; height:340px; background:radial-gradient(circle, rgba(164,110,240,.14), transparent 65%); filter:blur(20px);"></div>
+      <img src="assets/wheel/wheel_rival.svg" alt="Rival Wheel" style="position:absolute; left:15px; top:25px; width:280px; height:280px; transform:rotate({{ wheelDeg }}deg); transition:{{ wheelTransition }}; filter:drop-shadow(0 12px 30px rgba(0,0,0,.5));">
+      <img src="assets/wheel/wheel_pointer.svg" alt="" style="position:absolute; left:50%; top:6px; width:34px; margin-left:-17px; transform-origin:50% 22%; animation:{{ ptrAnim }}; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)); z-index:2;">
+    </div>
+    <div onClick="{{ spinWheel }}" style="margin:22px auto 0; width:220px; border-radius:12px; padding:15px 0; cursor:pointer; background:{{ spinBg }}; box-shadow:{{ spinGlow }}; transition:all .25s ease;">
+      <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; letter-spacing:2px; color:{{ spinFg }};">{{ spinLabel }}</span>
+    </div>
+    <div style="margin-top:10px; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#8B95A1;">SPINS RESTANTS · {{ spinsLeft }}</div>
+    <div style="margin-top:20px; display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:8px;">
+      <sc-for list="{{ wheelLegend }}" as="w" hint-placeholder-count="4">
+        <div style="border-radius:12px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:8px 4px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:800; color:{{ w.color }};">{{ w.label }}</div>
+          <div style="font-family:Inter; font-size:9px; color:#5A6470; letter-spacing:.5px; margin-top:2px;">{{ w.sub }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ═══════════ RANKS ═══════════ -->
+  <sc-if value="{{ isRanks }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Leaderboard" style="animation:screenIn .42s cubic-bezier(.2,.7,.3,1); position:relative; height:100%; overflow-y:auto; padding:58px 16px 120px; scrollbar-width:none;">
+    <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px;">Classement</div>
+    <div style="margin-top:12px; display:flex; gap:8px;">
+      <sc-for list="{{ lbTabs }}" as="t" hint-placeholder-count="3">
+        <div onClick="{{ t.pick }}" style="flex:1; text-align:center; border-radius:999px; padding:7px 0; background:{{ t.bg }}; border:1px solid {{ t.bd }}; cursor:pointer;">
+          <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1px; color:{{ t.fg }};">{{ t.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:22px; display:grid; grid-template-columns:1fr 1fr 1fr; align-items:end; gap:8px;">
+      <sc-for list="{{ podium }}" as="p" hint-placeholder-count="0">
+        <div style="text-align:center; order:{{ p.order }};">
+          <div style="position:relative; width:{{ p.size }}px; height:{{ p.size }}px; margin:0 auto;">
+            <div style="position:absolute; inset:-5px; border-radius:50%; background:radial-gradient(circle, {{ p.glow }}, transparent 70%);"></div>
+            <div style="position:relative; width:100%; height:100%; border-radius:50%; background:linear-gradient(135deg, #15242F, #0D1924); border:2px solid {{ p.ring }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:{{ p.fsize }}px; color:{{ p.ring }}; overflow:hidden;">{{ p.initial }}<div style="position:absolute; top:0; left:0; width:40%; height:200%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); animation:shimmerSlide 2.4s ease-in-out infinite;"></div></div>
+            <img src="{{ p.divBadge }}" alt="" style="position:absolute; right:-4px; bottom:-4px; width:22px; height:22px;">
+          </div>
+          <div style="margin-top:8px; display:flex; align-items:center; justify-content:center; gap:4px;"><img src="{{ p.flag }}" alt="" style="width:13px; height:9px; border-radius:1.5px; object-fit:cover;"><span style="font-family:Inter; font-weight:600; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:80px;">{{ p.name }}</span></div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#F5C518; margin-top:2px;">{{ p.coins }}</div>
+          <div style="margin:8px auto 0; width:70%; border-radius:8px 8px 0 0; background:linear-gradient(180deg, {{ p.podBg }}, transparent); height:{{ p.podH }}px; display:flex; align-items:flex-start; justify-content:center; padding-top:6px; font-family:'JetBrains Mono',monospace; font-weight:800; font-size:16px; color:{{ p.ring }};">{{ p.rank }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+      <sc-for list="{{ lbRows }}" as="r" hint-placeholder-count="0">
+        <div style="display:flex; align-items:center; gap:11px; border-radius:16px; background:{{ r.bg }}; border:1px solid {{ r.bd }}; padding:9px 13px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px; color:#8B95A1; width:20px;">{{ r.rank }}</span>
+          <div style="width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg, #15242F, #0D1924); border:1.5px solid {{ r.ring }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; color:{{ r.ring }};">{{ r.initial }}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:5px;"><img src="{{ r.flag }}" alt="" style="width:13px; height:9px; border-radius:1.5px; object-fit:cover;"><span style="font-family:Inter; font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.name }}</span></div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#5A6470; margin-top:1px;">{{ r.wl }}</div>
+          </div>
+          <img src="{{ r.divBadge }}" alt="" style="width:26px; height:26px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px; color:#F5C518;">{{ r.coins }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ═══════════ PROFILE ═══════════ -->
+  <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Profile" style="animation:screenIn .42s cubic-bezier(.2,.7,.3,1); position:relative; height:100%; overflow-y:auto; padding:58px 16px 120px; scrollbar-width:none;">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <div style="position:relative; width:64px; height:64px;">
+        <div style="position:absolute; inset:-4px; border-radius:50%; background:conic-gradient(#9B6BF0, #14E7B8, #9B6BF0); animation:spinSlow 6s linear infinite;"></div>
+        <div style="position:absolute; inset:-1px; border-radius:50%; background:#050E12;"></div>
+        <div style="position:relative; width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg, #15242F, #0D1924); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:26px; color:#B79DFF; overflow:hidden;">Y<div style="position:absolute; top:0; left:0; width:40%; height:200%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent); animation:shimmerSlide 2.4s ease-in-out infinite;"></div></div>
+      </div>
+      <div style="flex:1;">
+        <div style="display:flex; align-items:center; gap:7px;">
+          <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px;">Yassine_10</span>
+          <img src="assets/flags/ma.svg" alt="MA" style="width:17px; height:12px; border-radius:2px; object-fit:cover;">
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; margin-top:4px;">
+          <img src="assets/badges/badge_div_ultra.svg" alt="" style="width:19px; height:19px;">
+          <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1px; color:#B79DFF;">DIVISION ULTRA</span>
+        </div>
+      </div>
+      <img src="assets/branding/logo_mark.svg" alt="" style="width:26px; height:26px; opacity:.5;">
+    </div>
+    <div style="margin-top:14px; border-radius:16px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:11px 14px;">
+      <div style="display:flex; justify-content:space-between; font-family:Inter; font-size:10px; font-weight:600; letter-spacing:1px; color:#8B95A1;"><span>ULTRA</span><span>ÉLITE · 2 350 XP</span></div>
+      <div style="margin-top:7px; height:7px; border-radius:99px; background:#0D1924; overflow:hidden;"><div style="width:72%; height:100%; border-radius:99px; background:linear-gradient(90deg, #7C3AED, #9B6BF0, #D4AF37); box-shadow:0 0 10px rgba(155,107,240,.5);"></div></div>
+    </div>
+    <sc-if value="{{ showDev }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ simLevelUp }}" style="margin-top:10px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1px; color:#8B95A1; border:1px dashed #243A4B; border-radius:99px; padding:7px 0; cursor:pointer;">⬆ SIMULER LEVEL-UP</div>
+    </sc-if>
+    <div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+      <sc-for list="{{ profStats }}" as="s" hint-placeholder-count="3">
+        <div style="border-radius:16px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:12px 6px; text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:19px; color:{{ s.color }};">{{ s.val }}</div>
+          <div style="font-family:Inter; font-size:9px; font-weight:600; letter-spacing:1.5px; color:#8B95A1; margin-top:3px;">{{ s.label }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:20px; display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#E6EAEE;">BADGES · <span style="color:#14E7B8;">{{ earnedCount }}</span>/{{ totalBadges }}</span>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;">
+      <sc-for list="{{ badgeFilters }}" as="f" hint-placeholder-count="5">
+        <div onClick="{{ f.pick }}" style="flex:none; border-radius:999px; padding:5px 12px; background:{{ f.bg }}; border:1px solid {{ f.bd }}; cursor:pointer;">
+          <span style="font-family:Inter; font-size:10px; font-weight:600; letter-spacing:1px; color:{{ f.fg }}; white-space:nowrap;">{{ f.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:12px; display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
+      <sc-for list="{{ badgeGrid }}" as="b" hint-placeholder-count="0">
+        <div onClick="{{ b.open }}" style="text-align:center; cursor:pointer;">
+          <img src="{{ b.src }}" alt="{{ b.name }}" style="width:100%; max-width:64px; filter:{{ b.filter }}; transition:transform .15s ease;">
+          <div style="font-family:Inter; font-size:8.5px; font-weight:600; letter-spacing:.3px; color:{{ b.nameColor }}; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ b.name }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ═══════════ STORE ═══════════ -->
+  <sc-if value="{{ isStore }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Store" style="animation:screenIn .42s cubic-bezier(.2,.7,.3,1); position:relative; height:100%; overflow-y:auto; padding:58px 16px 120px; scrollbar-width:none;">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <span onClick="{{ goHome }}" style="display:flex; align-items:center; gap:5px; font-family:Inter; font-size:12px; font-weight:600; color:#8B95A1; cursor:pointer;">← RETOUR</span>
+      <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:17px;">Boutique</span>
+      <span style="width:60px;"></span>
+    </div>
+    <div style="margin-top:16px; position:relative; border-radius:20px; overflow:hidden; border:1.5px solid rgba(212,175,55,.5); background:linear-gradient(135deg, #14100A, #0A0F14); padding:16px; box-shadow:0 0 24px rgba(212,175,55,.12);">
+      <div style="position:absolute; top:0; left:0; width:40%; height:300%; background:linear-gradient(90deg, transparent, rgba(255,246,201,.08), transparent); animation:shimmerSlide 3.2s ease-in-out infinite;"></div>
+      <div style="display:flex; align-items:center; gap:13px; position:relative;">
+        <img src="assets/badges/badge_battle_pass_holder.svg" alt="" style="width:52px; height:52px;">
+        <div style="flex:1;">
+          <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; color:#FFE269;">BATTLE PASS · S1</div>
+          <div style="font-family:Inter; font-size:11px; color:#8B95A1; margin-top:2px;">50 paliers · badges exclusifs · ×2 mining</div>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:800; color:#0A0F14; background:linear-gradient(180deg, #FFE269, #C9971C); border-radius:99px; padding:7px 13px;">9,99 €</span>
+      </div>
+    </div>
+    <div style="margin-top:18px; font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">PACKS DE COINS</div>
+    <div style="margin-top:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <sc-for list="{{ packs }}" as="p" hint-placeholder-count="0">
+        <div style="position:relative; border-radius:18px; background:rgba(7,16,24,.72); border:1px solid {{ p.bd }}; padding:14px 10px; text-align:center; overflow:hidden;">
+          <sc-if value="{{ p.tag }}" hint-placeholder-val="{{ false }}">
+            <span style="position:absolute; top:8px; right:8px; font-family:'JetBrains Mono',monospace; font-size:8.5px; font-weight:800; letter-spacing:.5px; color:#050E12; background:{{ p.tagBg }}; border-radius:4px; padding:2.5px 6px;">{{ p.tagLabel }}</span>
+          </sc-if>
+          <img src="assets/coin/coin_r.svg" alt="" style="width:{{ p.size }}px; height:{{ p.size }}px; filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));">
+          <div style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:17px; color:#F5C518; margin-top:6px;">{{ p.coins }}</div>
+          <div style="font-family:Inter; font-size:10px; color:#5A6470; margin-top:1px;">{{ p.bonus }}</div>
+          <div style="margin-top:9px; border-radius:10px; background:rgba(20,231,184,.1); border:1px solid rgba(20,231,184,.3); padding:7px 0; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; color:#14E7B8;">{{ p.price }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:8px; text-align:center; font-family:Inter; font-size:10px; color:#5A6470;">Coins virtuels uniquement · Aucun argent réel · 18+</div>
+  </div>
+  </sc-if>
+
+  <!-- ═══════════ ARENA CHAT ═══════════ -->
+  <sc-if value="{{ isChat }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Arena Chat" style="animation:screenIn .42s cubic-bezier(.2,.7,.3,1); position:relative; height:100%; display:flex; flex-direction:column;">
+    <div style="padding:58px 16px 0; flex:none;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px;">Arena</div>
+        <div onClick="{{ goMatch }}" style="display:flex; align-items:center; gap:8px; background:rgba(7,16,24,.85); border:1px solid rgba(255,71,87,.3); border-radius:999px; padding:5px 12px 5px 8px; cursor:pointer;">
+          <img src="{{ match.homeCrest }}" alt="" style="width:18px; height:18px; border-radius:50%; background:rgba(0,0,0,.26);">
+          <span style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:13px; color:#14E7B8; white-space:nowrap;">{{ match.hs }}–{{ match.as }}</span>
+          <img src="{{ match.awayCrest }}" alt="" style="width:18px; height:18px; border-radius:50%; background:rgba(0,0,0,.26);">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:#FF4757;">{{ match.min }}</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <sc-for list="{{ chatTabs }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.pick }}" style="flex:1; text-align:center; border-radius:999px; padding:7px 0; background:{{ t.bg }}; border:1px solid {{ t.bd }}; cursor:pointer;">
+            <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1px; color:{{ t.fg }}; white-space:nowrap;">{{ t.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="flex:1; overflow-y:auto; padding:12px 16px 176px; scrollbar-width:none; display:flex; flex-direction:column; gap:12px;">
+      <sc-for list="{{ chatMsgs }}" as="m" hint-placeholder-count="0">
+        <sc-if value="{{ m.sys }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:center; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:1px; color:#14E7B8; background:rgba(20,231,184,.08); border:1px solid rgba(20,231,184,.25); border-radius:999px; padding:5px 14px; animation:riseIn .35s ease-out; white-space:nowrap;">{{ m.sysText }}</div>
+        </sc-if>
+        <sc-if value="{{ m.msg }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex; gap:9px; animation:riseIn .35s ease-out; flex-direction:{{ m.dir }};">
+            <div style="flex:none; width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg, #15242F, #0D1924); border:1.5px solid {{ m.ring }}; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; color:{{ m.ring }};">{{ m.initial }}</div>
+            <div style="max-width:78%; min-width:0;">
+              <div onClick="{{ m.openProfile }}" style="display:flex; align-items:center; gap:5px; cursor:pointer; flex-wrap:wrap; justify-content:{{ m.nameJustify }};">
+                <span style="font-family:Inter; font-weight:700; font-size:12px; color:{{ m.nameColor }};">{{ m.name }}</span>
+                <img src="{{ m.divBadge }}" alt="" style="width:14px; height:14px;">
+                <sc-if value="{{ m.roleChip }}" hint-placeholder-val="{{ false }}">
+                  <span style="display:inline-flex; align-items:center; gap:3px; font-family:'JetBrains Mono',monospace; font-size:8px; font-weight:800; letter-spacing:.5px; color:{{ m.roleFg }}; background:{{ m.roleBg }}; border:1px solid {{ m.roleBd }}; border-radius:4px; padding:1.5px 5px;">{{ m.roleLabel }}</span>
+                </sc-if>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#5A6470;">{{ m.time }}</span>
+              </div>
+              <sc-if value="{{ m.hasText }}" hint-placeholder-val="{{ true }}">
+                <div style="margin-top:4px; font-family:Inter; font-size:13.5px; line-height:1.45; color:#E6EAEE; background:{{ m.bubbleBg }}; border:1px solid {{ m.bubbleBd }}; border-radius:{{ m.bubbleRadius }}; padding:9px 12px;">{{ m.text }}</div>
+              </sc-if>
+              <sc-if value="{{ m.pickCard }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:4px; border-radius:14px; border:1.5px solid rgba(20,231,184,.5); background:linear-gradient(180deg, rgba(20,231,184,.08), rgba(7,16,24,.8)); padding:10px 12px; box-shadow:0 0 15px rgba(20,231,184,.10);">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <span style="font-family:Inter; font-size:9px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">PICK PARTAGÉ</span>
+                    <div style="display:flex; align-items:center; gap:4px;"><img src="{{ match.homeCrest }}" alt="" style="width:15px; height:15px; border-radius:50%;"><span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#5A6470;">VS</span><img src="{{ match.awayCrest }}" alt="" style="width:15px; height:15px; border-radius:50%;"></div>
+                  </div>
+                  <div style="margin-top:6px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:#14E7B8;">{{ m.pickLabel }}</div>
+                  <div style="margin-top:6px; display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#F5C518; white-space:nowrap;">{{ m.pickAmount }} <span style="color:#5A6470;">→</span> {{ m.pickPotential }}</span>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:#8B95A1; border:1px solid #243A4B; border-radius:4px; padding:2px 7px;">{{ m.pickMult }}</span>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+    <div style="position:absolute; left:0; right:0; bottom:96px; padding:10px 14px; background:linear-gradient(180deg, rgba(5,14,18,0), rgba(5,14,18,.9) 40%); z-index:15;">
+      <div style="display:flex; align-items:center; gap:8px; border-radius:999px; background:rgba(7,16,24,.92); border:1px solid rgba(20,231,184,.25); padding:6px 6px 6px 14px; box-shadow:0 0 20px rgba(20,231,184,.08);">
+        <input value="{{ chatInput }}" onChange="{{ chatOnChange }}" onKeyDown="{{ chatOnKey }}" placeholder="Chambre ton rival…" style="flex:1; min-width:0; background:none; border:none; outline:none; font-family:Inter; font-size:13.5px; color:#E6EAEE;">
+        <span onClick="{{ sharePick }}" title="Partager un pick" style="flex:none; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#F5C518; background:rgba(245,197,24,.08);"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.5 7a4.5 4.5 0 0 1-9 0Z"></path><path d="M12 14.5V19"></path><path d="M8 21h8"></path></svg></span>
+        <span onClick="{{ sendChat }}" style="flex:none; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; background:linear-gradient(135deg, #14E7B8, #0E9CC7); box-shadow:0 0 16px rgba(20,231,184,.35);"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#050E12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 14-7-4 7 4 7Z"></path></svg></span>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ═══════════ TIPSTER STAND ═══════════ -->
+  <sc-if value="{{ isTipster }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Tipster Stand" style="animation:screenIn .42s cubic-bezier(.2,.7,.3,1); position:relative; height:100%; overflow-y:auto; padding:58px 16px 120px; scrollbar-width:none;">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <span onClick="{{ goChat }}" style="display:flex; align-items:center; gap:5px; font-family:Inter; font-size:12px; font-weight:600; color:#8B95A1; cursor:pointer;">← ARENA</span>
+      <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">STAND TIPSTER</span>
+      <span style="width:56px;"></span>
+    </div>
+    <div style="margin-top:16px; text-align:center;">
+      <div style="position:relative; width:78px; height:78px; margin:0 auto;">
+        <div style="position:absolute; inset:-4px; border-radius:50%; background:conic-gradient(#D4AF37, #F0CE6B, #8A6A10, #D4AF37); animation:spinSlow 7s linear infinite;"></div>
+        <div style="position:absolute; inset:-1px; border-radius:50%; background:#050E12;"></div>
+        <div style="position:relative; width:78px; height:78px; border-radius:50%; background:linear-gradient(135deg, #15242F, #0D1924); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; color:#F0CE6B; overflow:hidden;">R<div style="position:absolute; top:0; left:0; width:40%; height:200%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); animation:shimmerSlide 2.4s ease-in-out infinite;"></div></div>
+        <img src="assets/badges/badge_tipster_verified.svg" alt="Tipster vérifié" style="position:absolute; right:-6px; bottom:-3px; width:26px; height:26px; filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));">
+      </div>
+      <div style="margin-top:10px; display:flex; align-items:center; justify-content:center; gap:6px;">
+        <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px;">@rachid_picks</span>
+        <img src="assets/flags/ma.svg" alt="MA" style="width:16px; height:11px; border-radius:2px; object-fit:cover;">
+      </div>
+      <div style="margin-top:6px; display:flex; align-items:center; justify-content:center; gap:6px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:800; letter-spacing:.5px; color:#D4AF37; background:rgba(212,175,55,.1); border:1px solid rgba(212,175,55,.4); border-radius:4px; padding:2.5px 8px; white-space:nowrap;">✓ TIPSTER VÉRIFIÉ</span>
+        <img src="assets/badges/badge_div_elite.svg" alt="" style="width:17px; height:17px;">
+        <span style="font-family:Inter; font-size:10px; font-weight:600; letter-spacing:1px; color:#F0CE6B;">ÉLITE</span>
+      </div>
+      <div style="margin-top:12px; display:flex; justify-content:center; gap:8px;">
+        <div onClick="{{ toggleFollow }}" style="border-radius:12px; padding:10px 26px; cursor:pointer; background:{{ followBg }}; border:1px solid {{ followBd }}; box-shadow:{{ followGlow }}; transition:all .2s ease;">
+          <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; letter-spacing:1.5px; color:{{ followFg }};">{{ followLabel }}</span>
+        </div>
+      </div>
+      <div style="margin-top:8px; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#8B95A1;">{{ followers }} ABONNÉS</div>
+    </div>
+    <div style="margin-top:16px; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;">
+      <sc-for list="{{ tipStats }}" as="s" hint-placeholder-count="4">
+        <div style="border-radius:14px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:11px 4px; text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:16px; color:{{ s.color }};">{{ s.val }}</div>
+          <div style="font-family:Inter; font-size:8.5px; font-weight:600; letter-spacing:1.2px; color:#8B95A1; margin-top:3px;">{{ s.label }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:14px; border-radius:14px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:10px 14px; display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-family:Inter; font-size:10px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">FORME</span>
+      <div style="display:flex; gap:5px;">
+        <sc-for list="{{ tipForm }}" as="f" hint-placeholder-count="10">
+          <span style="width:16px; height:16px; border-radius:5px; background:{{ f.bg }}; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:8.5px; font-weight:800; color:#050E12;">{{ f.l }}</span>
+        </sc-for>
+      </div>
+    </div>
+    <div style="margin-top:16px; position:relative; border-radius:20px; overflow:hidden; border:1.5px solid rgba(212,175,55,.5); background:linear-gradient(135deg, #14100A, #0A0F14); padding:15px 16px; box-shadow:0 0 24px rgba(212,175,55,.12);">
+      <div style="position:absolute; top:0; left:0; width:40%; height:300%; background:linear-gradient(90deg, transparent, rgba(255,246,201,.08), transparent); animation:shimmerSlide 3.2s ease-in-out infinite;"></div>
+      <div style="position:relative; display:flex; align-items:center; gap:12px;">
+        <img src="assets/badges/badge_stand_owner.svg" alt="" style="width:44px; height:44px;">
+        <div style="flex:1; min-width:0;">
+          <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:#FFE269;">LE STAND DE RACHID</div>
+          <div style="font-family:Inter; font-size:11px; color:#8B95A1; margin-top:2px;">Picks exclusifs avant match · analyse · {{ standMembers }} membres</div>
+        </div>
+      </div>
+      <div onClick="{{ joinStand }}" style="position:relative; margin-top:12px; border-radius:11px; padding:12px 0; text-align:center; cursor:pointer; background:{{ standBg }}; transition:all .2s ease;">
+        <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; letter-spacing:1.5px; color:{{ standFg }};">{{ standLabel }}</span>
+      </div>
+      <div style="position:relative; margin-top:7px; text-align:center; font-family:Inter; font-size:9.5px; color:#5A6470;">Coins virtuels uniquement · Aucun argent réel · 18+</div>
+    </div>
+    <div style="margin-top:18px; font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">BADGES SHOWCASE</div>
+    <div style="margin-top:10px; display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;">
+      <sc-for list="{{ tipShowcase }}" as="b" hint-placeholder-count="0">
+        <div onClick="{{ b.open }}" style="flex:none; width:76px; border-radius:14px; background:rgba(7,16,24,.55); border:1px solid rgba(255,255,255,.07); padding:10px 4px 8px; text-align:center; cursor:pointer;">
+          <img src="{{ b.src }}" alt="{{ b.name }}" style="width:44px; height:44px;">
+          <div style="font-family:Inter; font-size:8px; font-weight:600; color:#8B95A1; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ b.name }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:18px; display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-family:Inter; font-size:11px; font-weight:600; letter-spacing:1.5px; color:#8B95A1;">DERNIERS PICKS</span>
+      <span style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:#18C866;">ROI +38%</span>
+    </div>
+    <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+      <sc-for list="{{ tipPicks }}" as="p" hint-placeholder-count="0">
+        <div style="border-radius:14px; background:rgba(7,16,24,.55); border:1px solid {{ p.bd }}; padding:10px 12px; display:flex; align-items:center; gap:10px;">
+          <div style="display:flex; align-items:center;"><img src="{{ p.hCrest }}" alt="" style="width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1);"><img src="{{ p.aCrest }}" alt="" style="width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1); margin-left:-8px;"></div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-family:Inter; font-weight:600; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ p.label }}</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#5A6470; margin-top:1px;">{{ p.comp }} · {{ p.mult }}</div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace; font-weight:800; font-size:13px; color:{{ p.resColor }};">{{ p.res }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ═══════════ BOTTOM NAV ═══════════ -->
+  <div style="position:absolute; left:0; right:0; bottom:0; z-index:20; padding:10px 14px 24px; background:linear-gradient(180deg, rgba(5,14,18,0), rgba(5,14,18,.92) 30%); backdrop-filter:blur(25px); -webkit-backdrop-filter:blur(25px);">
+    <div style="display:grid; grid-template-columns:1fr 1fr auto 1fr 1fr; align-items:center; gap:4px; border-radius:22px; background:rgba(7,16,24,.82); border:1px solid rgba(255,255,255,.07); padding:8px 8px;">
+      <sc-for list="{{ navLeft }}" as="n" hint-placeholder-count="2">
+        <div onClick="{{ n.go }}" style="display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:2px 0;">
+          <span style="width:22px; height:22px; display:block; color:{{ n.color }}; transform:scale({{ n.scale }}); transition:transform .28s cubic-bezier(.2,1.7,.4,1), color .2s ease;">{{ n.iconEl }}</span>
+          <span style="font-family:Inter; font-size:8.5px; font-weight:600; letter-spacing:1.2px; color:{{ n.color }}; transition:color .2s ease;">{{ n.label }}</span>
+          <span style="width:4px; height:4px; border-radius:50%; background:{{ n.dot }}; transition:background .25s ease;"></span>
+        </div>
+      </sc-for>
+      <div onClick="{{ goWheel }}" style="position:relative; width:54px; height:54px; margin:-20px 6px 0; cursor:pointer;">
+        <div style="position:absolute; inset:0; border-radius:50%; border:2px solid rgba(20,231,184,.5); animation:pulseRing 1.8s ease-out infinite;"></div>
+        <div style="position:relative; width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg, #14E7B8, #0E9CC7); box-shadow:0 0 24px rgba(20,231,184,.4), 0 6px 14px rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center;">
+          <svg viewBox="0 0 48 48" width="26" height="26"><path d="M7 7 L29 21.5 L7 36 Z" fill="#050E12"></path><path d="M41 12 L19 26.5 L41 41 Z" fill="#062A22"></path></svg>
+        </div>
+      </div>
+      <sc-for list="{{ navRight }}" as="n" hint-placeholder-count="2">
+        <div onClick="{{ n.go }}" style="display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:2px 0;">
+          <span style="width:22px; height:22px; display:block; color:{{ n.color }}; transform:scale({{ n.scale }}); transition:transform .28s cubic-bezier(.2,1.7,.4,1), color .2s ease;">{{ n.iconEl }}</span>
+          <span style="font-family:Inter; font-size:8.5px; font-weight:600; letter-spacing:1.2px; color:{{ n.color }}; transition:color .2s ease;">{{ n.label }}</span>
+          <span style="width:4px; height:4px; border-radius:50%; background:{{ n.dot }}; transition:background .25s ease;"></span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- ═══════════ OVERLAYS ═══════════ -->
+  <sc-if value="{{ confettiOn }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; z-index:40; pointer-events:none; overflow:hidden;">
+      <sc-for list="{{ confetti }}" as="c" hint-placeholder-count="0">
+        <span style="position:absolute; top:-20px; left:{{ c.left }}%; width:{{ c.w }}px; height:{{ c.h }}px; border-radius:{{ c.r }}px; background:{{ c.color }}; animation:confFall {{ c.dur }}s cubic-bezier(.2,.6,.6,1) {{ c.delay }}s forwards; opacity:0;"></span>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ wheelResult }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; inset:0; z-index:45; background:rgba(2,7,10,.78); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center;">
+      <div style="position:relative; width:280px; border-radius:24px; background:rgba(7,16,24,.9); border:1px solid rgba(255,255,255,.1); padding:26px 20px; text-align:center; animation:popIn .5s cubic-bezier(.2,1.6,.4,1); overflow:hidden;">
+        <img src="assets/fx/fx_rays.svg" alt="" style="position:absolute; left:50%; top:30px; width:300px; margin-left:-150px; animation:spinSlow 14s linear infinite; opacity:.8;">
+        <img src="assets/coin/coin_r.svg" alt="" style="position:relative; width:84px; height:84px; filter:drop-shadow(0 8px 20px rgba(245,197,24,.35));">
+        <div style="position:relative; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; letter-spacing:2px; color:#8B95A1; margin-top:12px;">{{ resultTitle }}</div>
+        <div style="position:relative; font-family:'JetBrains Mono',monospace; font-weight:800; font-size:38px; color:#F5C518; margin-top:4px; text-shadow:0 0 20px rgba(245,197,24,.4);">{{ resultValue }}</div>
+        <div onClick="{{ claimResult }}" style="position:relative; margin-top:18px; border-radius:12px; padding:13px 0; cursor:pointer; background:linear-gradient(135deg, #14E7B8, #0E9CC7); box-shadow:0 0 24px rgba(20,231,184,.35);">
+          <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; letter-spacing:2px; color:#050E12;">RÉCLAMER</span>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ levelUp }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeLevelUp }}" style="position:absolute; inset:0; z-index:50; background:rgba(2,7,10,.85); backdrop-filter:blur(10px); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;">
+      <img src="assets/fx/fx_rays.svg" alt="" style="position:absolute; left:50%; top:42%; width:460px; margin-left:-230px; margin-top:-230px; animation:spinSlow 18s linear infinite; opacity:.55;">
+      <div style="position:relative; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; letter-spacing:5px; color:#D4AF37; animation:riseIn .5s ease-out;">DIVISION UP</div>
+      <img src="assets/badges/badge_div_elite.svg" alt="" style="position:relative; width:132px; height:132px; margin:16px 0; animation:popIn .6s cubic-bezier(.2,1.6,.4,1); filter:drop-shadow(0 12px 30px rgba(212,175,55,.4));">
+      <div style="position:relative; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; color:#E6EAEE; letter-spacing:2px; animation:popIn .6s cubic-bezier(.2,1.6,.4,1) .1s both;">ÉLITE</div>
+      <div style="position:relative; font-family:Inter; font-size:12.5px; color:#8B95A1; margin-top:8px; text-align:center; padding:0 40px; animation:riseIn .5s ease-out .3s both;">Tu passes Ultra → Élite. Nouveau cadre premium débloqué.</div>
+      <div onClick="{{ closeLevelUp }}" style="position:relative; margin-top:24px; border-radius:12px; padding:13px 42px; cursor:pointer; background:linear-gradient(180deg, #FFE269, #C9971C); box-shadow:0 0 28px rgba(212,175,55,.4); animation:riseIn .5s ease-out .4s both;">
+        <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; letter-spacing:2px; color:#0A0F14;">CONTINUER</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ badgeModal }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeBadge }}" style="position:absolute; inset:0; z-index:45; background:rgba(2,7,10,.78); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center;">
+      <div style="position:relative; width:270px; border-radius:24px; background:rgba(7,16,24,.92); border:1px solid rgba(255,255,255,.1); padding:26px 20px; text-align:center; animation:popIn .45s cubic-bezier(.2,1.6,.4,1); overflow:hidden;">
+        <sc-if value="{{ badgeModalEarned }}" hint-placeholder-val="{{ true }}">
+          <img src="assets/fx/fx_rays.svg" alt="" style="position:absolute; left:50%; top:14px; width:280px; margin-left:-140px; animation:spinSlow 16s linear infinite;">
+        </sc-if>
+        <img src="{{ badgeModalSrc }}" alt="" style="position:relative; width:96px; height:96px; filter:drop-shadow(0 10px 24px rgba(0,0,0,.5));">
+        <div style="position:relative; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:18px; margin-top:12px;">{{ badgeModalName }}</div>
+        <div style="position:relative; display:inline-block; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1.5px; color:{{ badgeModalRarityColor }}; border:1px solid {{ badgeModalRarityColor }}; border-radius:4px; padding:3px 9px; margin-top:8px; opacity:.9;">{{ badgeModalRarity }}</div>
+        <div style="position:relative; font-family:Inter; font-size:12px; line-height:1.5; color:#8B95A1; margin-top:10px;">{{ badgeModalDesc }}</div>
+        <div style="position:relative; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; color:{{ badgeModalStateColor }}; margin-top:12px; letter-spacing:1px;">{{ badgeModalState }}</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ splash }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Splash" style="position:absolute; inset:0; z-index:60; background:#050E12; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden;">
+      <div style="position:absolute; inset:0; background-image:url('assets/textures/pattern_field.svg'); background-size:56px 97px;"></div>
+      <div style="position:absolute; top:30%; left:50%; transform:translate(-50%,-50%); width:340px; height:340px; background:radial-gradient(circle, rgba(20,231,184,.14), transparent 65%); filter:blur(30px); animation:glowPulse 2.8s ease-in-out infinite;"></div>
+      <img src="assets/branding/logo_mark.svg" alt="" style="position:relative; width:92px; height:92px; animation:splashMark .9s cubic-bezier(.2,1.4,.4,1) both; filter:drop-shadow(0 0 30px rgba(20,231,184,.45));">
+      <img src="assets/branding/logo_wordmark.svg" alt="RIVALA" style="position:relative; height:30px; margin-top:26px; animation:riseIn .7s ease-out .45s both;">
+      <div style="position:relative; font-family:Inter; font-size:11px; font-weight:600; letter-spacing:4px; color:#8B95A1; margin-top:14px; animation:riseIn .7s ease-out .7s both;">LE FOOT, ENTRE RIVAUX</div>
+      <div style="position:absolute; bottom:46px; font-family:'JetBrains Mono',monospace; font-size:10px; color:#37424E; letter-spacing:1px;">v1.0 · SAISON ZÉRO</div>
+    </div>
+  </sc-if>
+</div>
+</x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:560,&quot;height&quot;:1000},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;explore&quot;,&quot;match&quot;,&quot;wheel&quot;,&quot;ranks&quot;,&quot;profile&quot;,&quot;store&quot;,&quot;chat&quot;,&quot;tipster&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Démo&quot;},&quot;showSplash&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Démo&quot;},&quot;showDevTools&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Démo&quot;},&quot;useRealLogos&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Assets&quot;}}">
+class Component extends DCLogic {
+  state = {
+    splash: true, screen: 'home', coins: 12480, minedToday: 135, energy: 86,
+    streak: 12, spinsLeft: 1, taps: 0, shocks: [], tapFx: [], coinPressed: false,
+    wheelDeg: 0, spinning: false, wheelResult: false, resultValue: '+250', resultCoins: 250,
+    confettiOn: false, confetti: [],
+    pick: null, amount: 250, pickPlaced: false,
+    hs: 2, as: 1, goalFlash: false, goalSide: null,
+    badgeModal: false, badgeSel: null, badgeFilter: 'all', compFilter: 'all',
+    lbTab: 'pays', registry: [],
+    chatRoom: 'match', chatInput: '', chatExtra: { match: [], maroc: [], botola: [] },
+    following: false, followers: 12437, joinedStand: false, standMembers: 1284,
+    anim: 1, levelUp: false,
+  };
+  CLUB_IDS = { psg: 85, marseille: 81, real_madrid: 541, barcelona: 529, atletico_madrid: 530, manchester_city: 50, liverpool: 40, arsenal: 42, chelsea: 49, bayern_munich: 157, borussia_dortmund: 165, juventus: 496, ac_milan: 489, inter_milan: 505, galatasaray: 645, raja: 976, wydad: 968, al_ahly: 1029, zamalek: 1040, esperance: 980, al_hilal: 2932, al_nassr: 2939 };
+  crest(slug) {
+    const local = 'assets/clubs/' + slug + '.svg';
+    const id = this.CLUB_IDS[slug];
+    if (!id || this.props.useRealLogos === false) return local;
+    const url = 'https://media.api-sports.io/football/teams/' + id + '.png';
+    (this._fb || (this._fb = {}))[url] = local;
+    return url;
+  }
+  componentDidMount() {
+    fetch('assets/badges/registry.json').then(r => r.json()).then(registry => this.setState({ registry }));
+    const skip = this.props.showSplash === false;
+    if (skip) this.setState({ splash: false });
+    else this._t = setTimeout(() => this.setState({ splash: false }), 2400);
+    if (this.props.startScreen) this.setState({ screen: this.props.startScreen });
+    this._errH = (e) => { const t = e.target; if (t && t.tagName === 'IMG' && this._fb && this._fb[t.src]) { const fb = this._fb[t.src]; delete this._fb[t.src]; t.src = fb; } };
+    document.addEventListener('error', this._errH, true);
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._g); clearTimeout(this._c); cancelAnimationFrame(this._raf); document.removeEventListener('error', this._errH, true); }
+  componentDidUpdate(pp, ps) { if (ps.screen !== this.state.screen) this.runCountUp(); }
+  runCountUp() {
+    cancelAnimationFrame(this._raf);
+    const t0 = performance.now(), dur = 760;
+    const tick = (t) => { const p = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - p, 3); this.setState({ anim: e }); if (p < 1) this._raf = requestAnimationFrame(tick); };
+    this.setState({ anim: 0 }, () => { this._raf = requestAnimationFrame(tick); });
+  }
+  // ── data ──
+  MATCHES = [
+    { id: 'psg-om', comp: 'LIGUE 1 · LE CLASSIQUE', flag: 'fr', h: ['PSG', 'psg'], a: ['Marseille', 'marseille'], live: true, derby: true, min: "67'", mult: [1.4, 4.2, 6.5] },
+    { id: 'raja-wydad', comp: 'BOTOLA · DERBY DE CASA', flag: 'ma', h: ['Raja CA', 'raja'], a: ['Wydad AC', 'wydad'], live: true, derby: true, min: "23'", hs: 0, as: 0, mult: [2.6, 2.9, 2.8] },
+    { id: 'ahly-zam', comp: 'ÉGYPTE · DERBY DU CAIRE', flag: 'eg', h: ['Al Ahly', 'al_ahly'], a: ['Zamalek', 'zamalek'], live: true, derby: true, min: "51'", hs: 1, as: 0, mult: [1.7, 3.1, 5.2] },
+  ];
+  UPCOMING = [
+    { h: ['Real Madrid', 'real_madrid'], a: ['Barcelona', 'barcelona'], time: '21:00' },
+    { h: ['Liverpool', 'liverpool'], a: ['Man City', 'manchester_city'], time: '18:30' },
+    { h: ['Espérance', 'esperance'], a: ['Al Hilal', 'al_hilal'], time: '20:00' },
+    { h: ['Galatasaray', 'galatasaray'], a: ['Inter', 'inter_milan'], time: 'DEM 19:45' },
+  ];
+  BADGE_META = {
+    div_rookie: ['Rookie', 'Bienvenue dans l\u2019ar\u00e8ne. Ta division de d\u00e9part.'], div_starter: ['Starter', 'Atteins la division Starter.'], div_captain: ['Captain', 'Atteins la division Captain.'], div_ultra: ['Ultra', 'Atteins la division Ultra.'], div_elite: ['\u00c9lite', 'Atteins la division \u00c9lite.'], div_legend: ['Legend', 'Atteins la division Legend.'], icon_reached: ['Icon', 'Le sommet absolu du classement.'],
+    streak_7: ['Semaine de Feu', '7 jours de s\u00e9rie active.'], streak_30: ['Mois Incandescent', '30 jours de s\u00e9rie active.'], streak_100: ['Centurion', '100 jours de s\u00e9rie active.'], streak_365: ['Ann\u00e9e \u00c9ternelle', '365 jours de s\u00e9rie. L\u00e9gendaire.'], power_triple: ['Tripl\u00e9 Parfait', '3 picks gagnants le m\u00eame jour.'],
+    first_prediction: ['Premier Pick', 'Place ta premi\u00e8re pr\u00e9diction.'], first_win: ['Premi\u00e8re Victoire', 'Gagne ton premier pick.'], first_quiz: ['Premier Quiz', 'Termine ton premier quiz.'], exact_score_master: ['Score Exact', '10 scores exacts pr\u00e9dits.'], derby_night: ['Soir de Derby', 'Pick gagnant sur un derby.'], hot_streak_5: ['S\u00e9rie Chaude', '5 picks gagnants d\u2019affil\u00e9e.'], hot_streak_10: ['En Fusion', '10 picks gagnants d\u2019affil\u00e9e.'], quiz_brain: ['Cerveau Foot', '50 quiz parfaits.'], quiz_regular: ['Quizzeur Assidu', 'Quiz compl\u00e9t\u00e9 7 jours de suite.'], top_country_week: ['Top Pays · Semaine', 'Top 10 de ton pays sur une semaine.'], top_league_week: ['Top Ligue · Semaine', 'Top 10 d\u2019une ligue sur une semaine.'], top_country_month: ['Top Pays · Mois', 'N°1 de ton pays sur un mois.'], top_country_season: ['Top Pays · Saison', 'N°1 de ton pays sur une saison.'], roi_75: ['ROI Master', 'ROI \u2265 75% sur 100 picks.'], marquee_winner: ['Affiche Gagnante', 'Pick gagnant sur un match marquee.'],
+    signup_og: ['OG', 'Inscrit avant le lancement officiel.'], founder: ['Fondateur', 'Membre de la premi\u00e8re heure.'], founder_plus: ['Fondateur+', 'Soutien fondateur premium.'], season_zero: ['Saison Z\u00e9ro', 'A jou\u00e9 la Saison Z\u00e9ro.'], wc2026_pioneer: ['Pionnier WC26', 'Premier pick Coupe du Monde 2026.'], wc2026_participant: ['Mondial 2026', 'A particip\u00e9 \u00e0 l\u2019event WC2026.'], wc2026_morocco_win: ['Dima Maghrib', 'Victoire du Maroc pr\u00e9dite en WC2026.'], wc2026_finalist: ['Finaliste WC26', 'Finaliste du tournoi de picks WC2026.'],
+    premium_holder: ['Premium', 'Abonn\u00e9 Rivala Premium.'], adfree_holder: ['Sans Pub', 'Exp\u00e9rience sans publicit\u00e9.'], battle_pass_holder: ['Battle Pass', 'D\u00e9tenteur du Battle Pass saison.'], founding_supporter: ['Soutien Fondateur', 'A soutenu le financement initial.'],
+    nation_morocco: ['Maroc', 'Repr\u00e9sente le Maroc. Dima Maghrib.'], nation_algeria: ['Alg\u00e9rie', 'Repr\u00e9sente l\u2019Alg\u00e9rie. One, two, three.'], nation_tunisia: ['Tunisie', 'Repr\u00e9sente la Tunisie.'], nation_france: ['France', 'Repr\u00e9sente la France.'],
+    tipster_verified: ['Tipster V\u00e9rifi\u00e9', 'Identit\u00e9 et stats v\u00e9rifi\u00e9es.'], stand_owner: ['Proprio de Stand', 'A ouvert son stand tipster.'], stand_legend: ['Stand L\u00e9gendaire', '1000 abonn\u00e9s sur son stand.'], partner_badge: ['Partenaire', 'Partenaire officiel Rivala.'],
+    recruiter_5: ['Recruteur', '5 rivaux parrain\u00e9s.'], recruiter_25: ['Chasseur de T\u00eates', '25 rivaux parrain\u00e9s.'], viral_share_10: ['Viral', '10 partages devenus des inscriptions.'], referrer_century: ['Centurion du R\u00e9seau', '100 rivaux parrain\u00e9s.'],
+  };
+  EARNED = ['div_rookie','div_starter','div_captain','div_ultra','streak_7','streak_30','first_prediction','first_win','first_quiz','exact_score_master','derby_night','hot_streak_5','quiz_regular','signup_og','season_zero','wc2026_pioneer','nation_morocco','premium_holder','recruiter_5'];
+  RARITY = { common: ['COMMUN', '#8B95A1'], rare: ['RARE', '#14E7B8'], epic: ['\u00c9PIQUE', '#5BE0FF'], legendary: ['L\u00c9GENDAIRE', '#FFE269'], seasonal: ['SAISONNIER', '#1FD5FF'] };
+  ROLES = { tipster: ['✓ TIPSTER', '#D4AF37'], founder: ['FOUNDER', '#E5E4E2'], premium: ['PRO', '#10B981'], sponsor: ['SPONSOR', '#F59E0B'] };
+  DIV_RING = { rookie: '#9BA6B1', starter: '#5B9BF8', captain: '#20C997', ultra: '#9B6BF0', elite: '#E8C65A', legend: '#F0435F', icon: '#F0CE6B' };
+  CHAT = {
+    match: [
+      { u: 'Rachid_Picks', div: 'elite', role: 'tipster', tipster: true, time: "64'", text: 'Le PSG domine le milieu. Prochain but avant la 75e, je le sens.' },
+      { u: 'Marseille_Sara', div: 'captain', role: 'premium', time: "65'", text: 'Jamais de la vie 😤 On revient toujours dans les Classiques.' },
+      { u: 'Amine_Dz', div: 'legend', role: 'founder', time: "66'", pick: { label: 'PSG GAGNE', amount: '500 R', potential: '700 R', mult: '\u00d71.4' } },
+      { sys: '\u26bd BUT · PSG · 67\u2019 · 2–1' },
+      { u: 'CasaBlanca7', div: 'captain', time: "67'", text: 'Il l\u2019avait dit 🔥🔥 Rachid ne rate jamais.' },
+      { u: 'KarimParis', div: 'elite', time: "68'", text: 'Le stade tremble. Quel match les rivaux !' },
+    ],
+    maroc: [
+      { u: 'CasaBlanca7', div: 'captain', time: '21:02', text: 'Derby de Casa samedi. Raja ou Wydad, tranchez ⚔️' },
+      { u: 'Rachid_Picks', div: 'elite', role: 'tipster', tipster: true, time: '21:04', text: 'Le derby se joue au milieu. Analyse complète sur mon stand.' },
+      { u: 'Yassine_10', div: 'ultra', role: 'premium', time: '21:05', text: 'Dima Raja 💚🦅' },
+      { sys: '\ud83c\udde6 SALON MAROC · 2 431 RIVAUX EN LIGNE' },
+      { u: 'AtlasLion91', div: 'starter', time: '21:07', text: 'WC2026 arrive, on vise le badge Dima Maghrib \ud83c\udff4' },
+    ],
+    botola: [
+      { u: 'TangerUltra', div: 'starter', time: '20:44', text: 'L\u2019IRT a besoin de points, gros match \u00e0 Tanger.' },
+      { u: 'Amine_Dz', div: 'legend', role: 'founder', time: '20:48', pick: { label: 'RAJA GAGNE', amount: '250 R', potential: '650 R', mult: '\u00d72.6' } },
+      { u: 'CasaBlanca7', div: 'captain', time: '20:52', text: 'Le champion invaincu ne perd pas \u00e0 domicile.' },
+    ],
+  };
+  TIPSTERS = [
+    { name: 'Rachid_Picks', div: 'elite', roi: '+38%', subs: '12,4k' },
+    { name: 'Amine_Dz', div: 'legend', roi: '+31%', subs: '9,1k' },
+    { name: 'TunisEagle', div: 'elite', roi: '+24%', subs: '5,7k' },
+    { name: 'KarimParis', div: 'captain', roi: '+18%', subs: '3,2k' },
+  ];
+  LB = [
+    ['Amine_Dz', 'dz', 'legend', '48 920', '182W · 61L'], ['Yassine_10', 'ma', 'ultra', '31 240', '134W · 58L'], ['KarimParis', 'fr', 'elite', '28 610', '121W · 66L'],
+    ['TunisEagle', 'tn', 'elite', '22 480', '98W · 51L'], ['LondonReds', 'gb', 'captain', '19 350', '88W · 47L'], ['CasaBlanca7', 'ma', 'captain', '17 900', '81W · 50L'],
+    ['DakarLion', 'sn', 'starter', '14 120', '66W · 43L'], ['MadridFalcon', 'es', 'starter', '11 780', '58W · 40L'],
+  ];
+  // ── helpers ──
+  nav(screen) { return () => this.setState({ screen, splash: false }); }
+  fireConfetti(gold) {
+    const colors = gold ? ['#FFE269', '#F5C518', '#C9971C', '#FFF6C9'] : ['#14E7B8', '#1FD5FF', '#A46EF0', '#FFE269', '#E6EAEE'];
+    const confetti = Array.from({ length: 42 }, (_, i) => ({ id: i + '-' + Date.now(), left: Math.random() * 100, w: 5 + Math.random() * 6, h: 8 + Math.random() * 7, r: Math.random() > .5 ? 99 : 2, color: colors[i % colors.length], dur: 2.1 + Math.random() * 1.6, delay: Math.random() * .5 }));
+    this.setState({ confettiOn: true, confetti });
+    clearTimeout(this._c); this._c = setTimeout(() => this.setState({ confettiOn: false }), 4200);
+  }
+  renderVals() {
+    const s = this.state, P = this.props;
+    const a = s.anim ?? 1;
+    const showDev = P.showDevTools !== false;
+    // odometer
+    const str = s.coins.toLocaleString('fr-FR').replace(/\u202f|\s/g, ' ');
+    const coinCols = str.split('').map((ch, i) => /\d/.test(ch) ? { k: i, digit: true, sep: false, y: -parseInt(ch) * 20 } : { k: i, digit: false, sep: true });
+    // coin tap
+    const tapCoin = (e) => {
+      if (s.energy <= 0) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * 100, py = ((e.clientY - rect.top) / rect.height) * 100;
+      const fx = { id: Date.now() + Math.random(), left: Math.max(8, Math.min(80, px - 5)), top: Math.max(0, py - 14), val: 5 };
+      const shock = { id: fx.id };
+      this.setState(st => ({ coins: st.coins + 5, minedToday: st.minedToday + 5, energy: Math.max(0, st.energy - 1), taps: st.taps + 1, coinPressed: true, tapFx: [...st.tapFx.slice(-7), fx], shocks: [...st.shocks.slice(-3), shock] }));
+      setTimeout(() => this.setState({ coinPressed: false }), 110);
+      setTimeout(() => this.setState(st => ({ tapFx: st.tapFx.filter(p => p.id !== fx.id), shocks: st.shocks.filter(p => p.id !== fx.id) })), 950);
+    };
+    // matches viewmodels
+    const mkMatch = (m) => ({ comp: m.comp, flagSrc: 'assets/flags/' + m.flag + '.svg', derby: !!m.derby, min: m.min, homeN: m.h[0], awayN: m.a[0], homeCrest: this.crest(m.h[1]), awayCrest: this.crest(m.a[1]), hs: m.id === 'psg-om' ? s.hs : (m.hs ?? 0), as: m.id === 'psg-om' ? s.as : (m.as ?? 0), open: () => this.setState({ screen: 'match' }) });
+    const liveMatches = this.MATCHES.slice(0, 2).map(mkMatch);
+    const exploreLive = this.MATCHES.map(mkMatch);
+    const upcoming = this.UPCOMING.map(m => ({ homeN: m.h[0], awayN: m.a[0], homeCrest: this.crest(m.h[1]), awayCrest: this.crest(m.a[1]), time: m.time }));
+    const match = mkMatch(this.MATCHES[0]);
+    // goal sim
+    const simGoal = () => {
+      const side = Math.random() > .45 ? 'h' : 'a';
+      this.setState(st => ({ hs: side === 'h' ? st.hs + 1 : st.hs, as: side === 'a' ? st.as + 1 : st.as, goalFlash: true, goalSide: side }));
+      this.fireConfetti(false);
+      clearTimeout(this._g); this._g = setTimeout(() => this.setState({ goalFlash: false, goalSide: null }), 1400);
+    };
+    const flip = 'popIn .5s cubic-bezier(.2,1.6,.4,1)';
+    // picks
+    const opts = [['1', match.homeN], ['X', 'Nul'], ['2', match.awayN]];
+    const pickOptions = opts.map(([k], i) => {
+      const sel = s.pick === k;
+      return { label: k, mult: this.MATCHES[0].mult[i].toFixed(1), pick: () => this.setState({ pick: k, pickPlaced: false }), bg: sel ? 'rgba(20,231,184,.12)' : 'rgba(7,16,24,.72)', bd: sel ? '#14E7B8' : 'rgba(255,255,255,.08)', fg: sel ? '#14E7B8' : '#E6EAEE', glow: sel ? '0 0 18px rgba(20,231,184,.25)' : 'none' };
+    });
+    const amounts = [100, 250, 500].map(v => { const sel = s.amount === v; return { label: v + ' R', pick: () => this.setState({ amount: v }), bg: sel ? 'rgba(31,213,255,.10)' : 'rgba(7,16,24,.55)', bd: sel ? 'rgba(31,213,255,.5)' : 'rgba(255,255,255,.07)', fg: sel ? '#1FD5FF' : '#8B95A1' }; });
+    const canConfirm = !!s.pick && !s.pickPlaced;
+    const confirmPick = () => { if (!canConfirm) return; this.setState(st => ({ pickPlaced: true, coins: st.coins - st.amount })); this.fireConfetti(false); };
+    // wheel
+    const SEG_REWARDS = [50, 0, 100, 0, 250, 0, 500, 1000];
+    const SEG_LABELS = ['+50', '\u00d72 BOOST', '+100', 'REJOUE', '+250', 'BADGE', '+500', 'MEGA +1000'];
+    const spinWheel = () => {
+      if (s.spinning || s.spinsLeft <= 0) return;
+      const seg = [0, 2, 4, 4, 6, 7][Math.floor(Math.random() * 6)];
+      const target = 360 * 5 + (360 - seg * 45) + Math.floor(s.wheelDeg / 360 + 1) * 360;
+      this.setState({ spinning: true, wheelDeg: target, spinsLeft: s.spinsLeft - 1, _seg: seg });
+      setTimeout(() => { this.setState({ spinning: false, wheelResult: true, resultValue: SEG_LABELS[seg], resultCoins: SEG_REWARDS[seg] }); this.fireConfetti(true); }, 4400);
+    };
+    const claimResult = () => this.setState(st => ({ wheelResult: false, coins: st.coins + st.resultCoins }));
+    // badges
+    const CATS = [['all', 'TOUS'], ['rank', 'RANG'], ['streak', 'STREAK'], ['perf', 'PERF'], ['event', 'EVENT'], ['money', 'PREMIUM'], ['nation', 'NATION'], ['tipster', 'TIPSTER'], ['social', 'SOCIAL']];
+    const badgeFilters = CATS.map(([k, label]) => { const sel = s.badgeFilter === k; return { label, pick: () => this.setState({ badgeFilter: k }), bg: sel ? 'rgba(20,231,184,.12)' : 'rgba(7,16,24,.55)', bd: sel ? 'rgba(20,231,184,.45)' : 'rgba(255,255,255,.07)', fg: sel ? '#14E7B8' : '#8B95A1' }; });
+    const reg = s.registry.filter(b => s.badgeFilter === 'all' || b.cat === s.badgeFilter);
+    const badgeGrid = reg.map(b => {
+      const earned = this.EARNED.includes(b.code);
+      const meta = this.BADGE_META[b.code] || [b.code, ''];
+      return { name: meta[0], src: 'assets/badges/badge_' + b.code + (earned ? '' : '_locked') + '.svg', filter: earned ? 'none' : 'grayscale(.2) brightness(.85)', nameColor: earned ? '#D4DAE1' : '#5A6470', open: () => this.setState({ badgeModal: true, badgeSel: b.code }) };
+    });
+    const earnedCount = this.EARNED.length, totalBadges = s.registry.length;
+    const selReg = s.registry.find(b => b.code === s.badgeSel) || {};
+    const selMeta = this.BADGE_META[s.badgeSel] || ['', ''];
+    const selEarned = this.EARNED.includes(s.badgeSel);
+    const selRar = this.RARITY[selReg.rarity] || ['', '#8B95A1'];
+    // leaderboard
+    const DIVC = this.DIV_RING;
+    const lbTabs = [['pays', 'MAROC 🇲🇦'], ['ligue', 'BOTOLA'], ['monde', 'MONDE']].map(([k, label]) => { const sel = s.lbTab === k; return { label, pick: () => this.setState({ lbTab: k }), bg: sel ? 'rgba(20,231,184,.12)' : 'rgba(7,16,24,.55)', bd: sel ? 'rgba(20,231,184,.45)' : 'rgba(255,255,255,.07)', fg: sel ? '#14E7B8' : '#8B95A1' }; });
+    const podium = this.LB.slice(0, 3).map((r, i) => ({
+      rank: i + 1, order: [2, 1, 3][i], name: r[0], initial: r[0][0], flag: 'assets/flags/' + r[1] + '.svg', coins: r[3],
+      divBadge: 'assets/badges/badge_div_' + (r[2] === 'icon' ? 'legend' : r[2]) + '.svg',
+      ring: DIVC[r[2]], glow: 'rgba(255,226,105,.18)', size: i === 0 ? 68 : 54, fsize: i === 0 ? 26 : 20,
+      podH: [64, 46, 34][i], podBg: i === 0 ? 'rgba(255,226,105,.22)' : 'rgba(139,149,161,.16)',
+    }));
+    const lbRows = this.LB.slice(3).map((r, i) => ({ rank: i + 4, name: r[0], initial: r[0][0], flag: 'assets/flags/' + r[1] + '.svg', coins: r[3], wl: r[4], ring: DIVC[r[2]], divBadge: 'assets/badges/badge_div_' + r[2] + '.svg', bg: r[0] === 'Yassine_10' ? 'rgba(20,231,184,.07)' : 'rgba(7,16,24,.55)', bd: r[0] === 'Yassine_10' ? 'rgba(20,231,184,.35)' : 'rgba(255,255,255,.07)' }));
+    // nav
+    const icons = {
+      home: React.createElement('svg', { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinejoin: 'round' }, React.createElement('rect', { x: 3.5, y: 3.5, width: 7, height: 7, rx: 2 }), React.createElement('rect', { x: 13.5, y: 3.5, width: 7, height: 7, rx: 2 }), React.createElement('rect', { x: 3.5, y: 13.5, width: 7, height: 7, rx: 2 }), React.createElement('rect', { x: 13.5, y: 13.5, width: 7, height: 7, rx: 2 })),
+      explore: React.createElement('svg', { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' }, React.createElement('circle', { cx: 11, cy: 11, r: 7 }), React.createElement('path', { d: 'm20 20-3.5-3.5' })),
+      chat: React.createElement('svg', { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: 'M21 12a8 8 0 0 1-8 8H4l2.4-2.9A8 8 0 1 1 21 12Z' }), React.createElement('path', { d: 'M8.5 12h.01M12 12h.01M15.5 12h.01' })),
+      ranks: React.createElement('svg', { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' }, React.createElement('path', { d: 'M5 20V13' }), React.createElement('path', { d: 'M12 20V5' }), React.createElement('path', { d: 'M19 20v-9' })),
+      profile: React.createElement('svg', { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' }, React.createElement('circle', { cx: 12, cy: 8, r: 4 }), React.createElement('path', { d: 'M4.5 20c1.5-3.4 4.2-5 7.5-5s6 1.6 7.5 5' })),
+    };
+    const mkNav = (k, label) => { const on = s.screen === k; return { label, iconEl: icons[k], color: on ? '#14E7B8' : '#8B95A1', go: this.nav(k), scale: on ? 1.16 : 1, dot: on ? '#14E7B8' : 'transparent' }; };
+    // quests + store + misc
+    const quests = [
+      { icon: 'assets/badges/badge_first_prediction.svg', label: '3 picks aujourd\u2019hui', cur: 2, max: 3, reward: 150, barColor: 'linear-gradient(90deg,#14E7B8,#1FD5FF)' },
+      { icon: 'assets/badges/badge_quiz_brain.svg', label: 'Quiz du jour parfait', cur: 0, max: 1, reward: 100, barColor: 'linear-gradient(90deg,#5BE0FF,#A46EF0)' },
+      { icon: 'assets/badges/badge_derby_night.svg', label: 'Pick sur un derby 🔥', cur: 1, max: 1, reward: 200, barColor: 'linear-gradient(90deg,#F5A524,#F5C518)' },
+    ].map(q => ({ ...q, pct: Math.round(q.cur / q.max * 100) }));
+    const packs = [
+      { coins: '1 000', bonus: 'Pack Starter', price: '0,99 €', size: 44, bd: 'rgba(255,255,255,.08)', tag: false },
+      { coins: '5 500', bonus: '+10% bonus', price: '4,99 €', size: 52, bd: 'rgba(255,255,255,.08)', tag: false },
+      { coins: '12 000', bonus: '+20% bonus', price: '9,99 €', size: 60, bd: 'rgba(20,231,184,.4)', tag: true, tagLabel: 'POPULAIRE', tagBg: '#14E7B8' },
+      { coins: '30 000', bonus: '+35% bonus', price: '19,99 €', size: 68, bd: 'rgba(245,197,24,.45)', tag: true, tagLabel: 'MEILLEUR', tagBg: '#F5C518' },
+    ];
+    const compChips = [['all', 'TOUS', 'ma'], ['botola', 'BOTOLA', 'ma'], ['l1', 'LIGUE 1', 'fr'], ['pl', 'PREMIER LEAGUE', 'gb'], ['liga', 'LA LIGA', 'es'], ['egypt', '\u00c9GYPTE', 'eg'], ['saudi', 'SAUDI PRO', 'sa']].map(([k, label, f]) => {
+      const sel = s.compFilter === k;
+      return { label, flag: 'assets/flags/' + f + '.svg', pick: () => this.setState({ compFilter: k }), bg: sel ? 'rgba(20,231,184,.12)' : 'rgba(7,16,24,.55)', bd: sel ? 'rgba(20,231,184,.45)' : 'rgba(255,255,255,.07)', fg: sel ? '#14E7B8' : '#8B95A1' };
+    });
+    // ── chat ──
+    const DIVC0 = this.DIV_RING;
+    const chatTabs = [['match', '\u26bd LE CLASSIQUE'], ['maroc', '\ud83c\uddf2\ud83c\udde6 MAROC'], ['botola', 'BOTOLA']].map(([k, label]) => { const sel = s.chatRoom === k; return { label, pick: () => this.setState({ chatRoom: k }), bg: sel ? 'rgba(20,231,184,.12)' : 'rgba(7,16,24,.55)', bd: sel ? 'rgba(20,231,184,.45)' : 'rgba(255,255,255,.07)', fg: sel ? '#14E7B8' : '#8B95A1' }; });
+    const mkMsg = (m) => {
+      if (m.sys) return { sys: true, msg: false, sysText: m.sys };
+      const me = m.u === 'Toi';
+      const role = this.ROLES[m.role];
+      const rc = role ? role[1] : null;
+      return {
+        sys: false, msg: true, name: m.u, initial: m.u[0], time: m.time,
+        dir: me ? 'row-reverse' : 'row', nameJustify: me ? 'flex-end' : 'flex-start',
+        ring: DIVC0[m.div] || '#8B95A1', nameColor: DIVC0[m.div] || '#E6EAEE',
+        divBadge: 'assets/badges/badge_div_' + m.div + '.svg',
+        roleChip: !!role, roleLabel: role ? role[0] : '', roleFg: rc, roleBd: rc ? rc + '66' : '', roleBg: rc ? rc + '14' : '',
+        hasText: !!m.text, text: m.text || '',
+        bubbleBg: me ? 'rgba(20,231,184,.10)' : 'rgba(7,16,24,.78)',
+        bubbleBd: me ? 'rgba(20,231,184,.35)' : 'rgba(255,255,255,.08)',
+        bubbleRadius: me ? '14px 4px 14px 14px' : '4px 14px 14px 14px',
+        pickCard: !!m.pick, pickLabel: m.pick ? m.pick.label : '', pickAmount: m.pick ? m.pick.amount : '', pickPotential: m.pick ? m.pick.potential : '', pickMult: m.pick ? m.pick.mult : '',
+        openProfile: m.tipster ? () => this.setState({ screen: 'tipster' }) : () => {},
+      };
+    };
+    const chatMsgs = [...this.CHAT[s.chatRoom], ...s.chatExtra[s.chatRoom]].map(mkMsg);
+    const pushMsg = (m) => this.setState(st => ({ chatExtra: { ...st.chatExtra, [st.chatRoom]: [...st.chatExtra[st.chatRoom], m] }, chatInput: '' }));
+    const sendChat = () => { const t = s.chatInput.trim(); if (!t) return; pushMsg({ u: 'Toi', div: 'ultra', role: 'premium', time: 'now', text: t }); };
+    const sharePick = () => pushMsg({ u: 'Toi', div: 'ultra', role: 'premium', time: 'now', pick: { label: s.pick ? (s.pick === '1' ? 'PSG GAGNE' : s.pick === '2' ? 'OM GAGNE' : 'MATCH NUL') : 'PSG GAGNE', amount: s.amount + ' R', potential: Math.round(s.amount * 1.4) + ' R', mult: '\u00d71.4' } });
+    // ── tipster ──
+    const tipsterCards = this.TIPSTERS.map(t => ({ name: t.name, initial: t.name[0], ring: DIVC0[t.div], roi: t.roi, subs: t.subs, open: () => this.setState({ screen: 'tipster' }) }));
+    const toggleFollow = () => this.setState(st => ({ following: !st.following, followers: st.followers + (st.following ? -1 : 1) }));
+    const joinStand = () => { if (!s.joinedStand) { this.setState(st => ({ joinedStand: true, standMembers: st.standMembers + 1, coins: st.coins - 49 })); this.fireConfetti(true); } };
+    const tipForm = ['W', 'W', 'L', 'W', 'W', 'D', 'W', 'W', 'W', 'L'].map(l => ({ l, bg: l === 'W' ? '#18C866' : l === 'L' ? '#D93636' : '#F5A524' }));
+    const tipShowcase = ['tipster_verified', 'stand_owner', 'roi_75', 'hot_streak_10', 'top_league_week'].map(code => ({ code, name: (this.BADGE_META[code] || [code])[0], src: 'assets/badges/badge_' + code + '.svg', open: () => this.setState({ badgeModal: true, badgeSel: code }) }));
+    const tipPicks = [
+      { h: 'psg', a: 'marseille', label: 'PSG gagne', comp: 'LIGUE 1', mult: '\u00d71.4', res: '+700 R', win: true },
+      { h: 'al_ahly', a: 'zamalek', label: 'Al Ahly gagne', comp: '\u00c9GYPTE', mult: '\u00d71.7', res: '+340 R', win: true },
+      { h: 'raja', a: 'wydad', label: 'Score exact 1\u20131', comp: 'BOTOLA', mult: '\u00d76.5', res: '\u2212250 R', win: false },
+      { h: 'real_madrid', a: 'barcelona', label: 'Plus de 2.5 buts', comp: 'LA LIGA', mult: '\u00d71.9', res: '+475 R', win: true },
+    ].map(p => ({ ...p, hCrest: this.crest(p.h), aCrest: this.crest(p.a), resColor: p.win ? '#18C866' : '#D93636', bd: p.win ? 'rgba(24,200,102,.25)' : 'rgba(217,54,54,.25)' }));
+    const wheelLegend = [
+      { label: '+50\u2013500', sub: 'COINS', color: '#14E7B8' }, { label: '\u00d72', sub: 'BOOST 24H', color: '#1FD5FF' },
+      { label: 'BADGE', sub: 'PACK', color: '#A46EF0' }, { label: 'MEGA', sub: '+1000', color: '#FFE269' },
+    ];
+    return {
+      splash: s.splash, isHome: s.screen === 'home' && !s.splash, isExplore: s.screen === 'explore', isMatch: s.screen === 'match', isWheel: s.screen === 'wheel', isRanks: s.screen === 'ranks', isProfile: s.screen === 'profile', isStore: s.screen === 'store', isChat: s.screen === 'chat', isTipster: s.screen === 'tipster',
+      goHome: this.nav('home'), goExplore: this.nav('explore'), goWheel: this.nav('wheel'), goStore: this.nav('store'), goStreak: this.nav('profile'), goRanks: this.nav('ranks'), goChat: this.nav('chat'), goMatch: this.nav('match'),
+      chatTabs, chatMsgs, chatInput: s.chatInput, sendChat, sharePick,
+      chatOnChange: (e) => this.setState({ chatInput: e.target.value }),
+      chatOnKey: (e) => { if (e.key === 'Enter') sendChat(); },
+      tipsterCards, toggleFollow, joinStand, tipForm, tipShowcase, tipPicks,
+      followers: (s.followers / 1000).toFixed(1).replace('.', ',') + 'k', standMembers: s.standMembers.toLocaleString('fr-FR'),
+      followLabel: s.following ? '\u2713 SUIVI' : 'SUIVRE', followFg: s.following ? '#14E7B8' : '#050E12',
+      followBg: s.following ? 'rgba(20,231,184,.10)' : 'linear-gradient(135deg, #14E7B8, #0E9CC7)',
+      followBd: s.following ? 'rgba(20,231,184,.45)' : 'transparent',
+      followGlow: s.following ? 'none' : '0 0 22px rgba(20,231,184,.3)',
+      standLabel: s.joinedStand ? '\u2713 MEMBRE DU STAND' : 'REJOINDRE · 49 R / MOIS',
+      standBg: s.joinedStand ? 'rgba(24,200,102,.15)' : 'linear-gradient(180deg, #FFE269, #C9971C)',
+      standFg: s.joinedStand ? '#18C866' : '#0A0F14',
+      tipStats: [{ val: Math.round(2547 * a).toLocaleString('fr-FR'), label: 'PICKS', color: '#E6EAEE' }, { val: Math.round(74 * a) + '%', label: 'WIN RATE', color: '#14E7B8' }, { val: Math.round(7 * a) + 'W', label: 'STREAK', color: '#F5A524' }, { val: 'TOP 1%', label: 'RANG', color: '#F0CE6B' }],
+      coinCols, tapCoin, coinScale: s.coinPressed ? .93 : 1, shocks: s.shocks, tapFx: s.tapFx,
+      energy: s.energy, energyPct: s.energy, minedToday: s.minedToday, streak: s.streak, spinsLeft: s.spinsLeft,
+      liveMatches, exploreLive, upcoming, liveCount: this.MATCHES.length, match, compChips,
+      goalAnimH: s.goalFlash && s.goalSide === 'h' ? flip : 'none', goalAnimA: s.goalFlash && s.goalSide === 'a' ? flip : 'none', goalFlash: s.goalFlash, simGoal, showDev,
+      pickOptions, amounts, confirmPick,
+      confirmLabel: s.pickPlaced ? '\u2713 PICK PLAC\u00c9 · ' + s.amount + ' R' : 'CONFIRMER LE PICK',
+      confirmBg: s.pickPlaced ? 'rgba(24,200,102,.15)' : canConfirm ? 'linear-gradient(135deg, #14E7B8, #0E9CC7)' : '#0D1924',
+      confirmFg: s.pickPlaced ? '#18C866' : canConfirm ? '#050E12' : '#5A6470',
+      confirmGlow: canConfirm ? '0 0 28px rgba(20,231,184,.35)' : 'none',
+      matchStats: [{ label: 'POSSESSION', h: '58%', a: '42%', hp: 29, ap: 21 }, { label: 'TIRS CADR\u00c9S', h: '7', a: '4', hp: 32, ap: 18 }, { label: 'CORNERS', h: '6', a: '3', hp: 30, ap: 15 }],
+      wheelDeg: s.wheelDeg, wheelTransition: s.spinning ? 'transform 4.2s cubic-bezier(.12,.8,.14,1)' : 'none',
+      ptrAnim: s.spinning ? 'tickPtr .22s ease-in-out infinite' : 'none',
+      spinWheel, spinLabel: s.spinning ? '\u2026' : s.spinsLeft > 0 ? 'SPIN' : 'DEMAIN',
+      spinBg: s.spinsLeft > 0 && !s.spinning ? 'linear-gradient(135deg, #A46EF0, #7C3AED)' : '#0D1924',
+      spinFg: s.spinsLeft > 0 && !s.spinning ? '#FFFFFF' : '#5A6470',
+      spinGlow: s.spinsLeft > 0 && !s.spinning ? '0 0 28px rgba(164,110,240,.4)' : 'none',
+      wheelResult: s.wheelResult, resultTitle: 'R\u00c9COMPENSE', resultValue: s.resultValue, claimResult, wheelLegend,
+      confettiOn: s.confettiOn, confetti: s.confetti,
+      levelUp: s.levelUp, closeLevelUp: () => this.setState({ levelUp: false }),
+      simLevelUp: () => { this.setState({ levelUp: true }); this.fireConfetti(true); },
+      lbTabs, podium, lbRows,
+      profStats: [{ val: Math.round(68 * a) + '%', label: 'WIN RATE', color: '#14E7B8' }, { val: Math.round(342 * a).toLocaleString('fr-FR'), label: 'PICKS', color: '#E6EAEE' }, { val: '' + Math.round(12 * a), label: 'STREAK', color: '#F5A524' }],
+      badgeFilters, badgeGrid, earnedCount, totalBadges,
+      badgeModal: s.badgeModal, closeBadge: () => this.setState({ badgeModal: false }),
+      badgeModalSrc: s.badgeSel ? 'assets/badges/badge_' + s.badgeSel + (selEarned ? '' : '_locked') + '.svg' : '',
+      badgeModalName: selMeta[0], badgeModalDesc: selMeta[1], badgeModalEarned: selEarned,
+      badgeModalRarity: selRar[0], badgeModalRarityColor: selRar[1],
+      badgeModalState: selEarned ? '\u2713 OBTENU · 12 MARS 2026' : '\ud83d\udd12 VERROUILL\u00c9', badgeModalStateColor: selEarned ? '#18C866' : '#5A6470',
+      navLeft: [mkNav('home', 'HOME'), mkNav('explore', 'EXPLORE')],
+      navRight: [(() => { const on = s.screen === 'chat' || s.screen === 'tipster'; return { ...mkNav('chat', 'ARENA'), color: on ? '#14E7B8' : '#8B95A1', scale: on ? 1.16 : 1, dot: on ? '#14E7B8' : 'transparent' }; })(), mkNav('profile', 'PROFIL')],
+      quests, packs,
+    };
+  }
+}
+</script>
+</body>
+</html>

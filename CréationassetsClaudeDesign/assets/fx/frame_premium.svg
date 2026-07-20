@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><title>Premium frame</title><defs>
+<linearGradient id="fpG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE269"></stop><stop offset=".5" stop-color="#C9971C"></stop><stop offset="1" stop-color="#8A6A10"></stop></linearGradient>
+<linearGradient id="fpS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF" stop-opacity="0"></stop><stop offset=".5" stop-color="#FFF" stop-opacity=".35"></stop><stop offset="1" stop-color="#FFF" stop-opacity="0"></stop></linearGradient>
+<clipPath id="fpC"><rect x="1.5" y="1.5" width="61" height="61" rx="18.5"></rect></clipPath></defs>
+<rect x="1.5" y="1.5" width="61" height="61" rx="18.5" fill="none" stroke="url(#fpG)" stroke-width="2.5"></rect>
+<rect x="5" y="5" width="54" height="54" rx="15" fill="none" stroke="#FFE269" stroke-width=".8" opacity=".4"></rect>
+<g clip-path="url(#fpC)"><rect x="26" y="-10" width="14" height="84" fill="url(#fpS)" transform="rotate(24 32 32)"></rect></g>
+<path d="M14 2.2 H50" stroke="#FFF6C9" stroke-width="1.4" opacity=".5"></path></svg>

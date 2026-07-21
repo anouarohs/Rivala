@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
+import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
@@ -389,9 +390,13 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
 
   @override
   Widget build(BuildContext context) {
+    // S116 — LOCAL_VIEW has no session; without a synthetic id the provider
+    // was never even subscribed, leaving the wheel in an indeterminate state.
     final user = ref.watch(currentUserProvider);
-    final eligibilityAsync =
-        user != null ? ref.watch(wheelEligibilityProvider(user.id)) : null;
+    final wheelUserId = user?.id ?? (kLocalView ? 'demo' : null);
+    final eligibilityAsync = wheelUserId != null
+        ? ref.watch(wheelEligibilityProvider(wheelUserId))
+        : null;
 
     final isFree = eligibilityAsync?.valueOrNull?.canSpinFree ?? false;
     // D3.025: cooldown enforced here — isFree is false when cooldown active,

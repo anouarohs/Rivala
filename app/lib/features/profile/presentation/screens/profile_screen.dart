@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
+import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
@@ -50,7 +51,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveUserId = widget.userId ?? ref.watch(currentUserProvider)?.id;
+    // S116 — same escape hatch as badges_screen: in LOCAL_VIEW there is no
+    // session, and this guard used to short-circuit BEFORE the provider ran,
+    // so the whole Profile tab rendered "not connected" and no amount of
+    // demo data downstream could ever show. A synthetic id lets the provider
+    // run and serve its demo payload.
+    final effectiveUserId = widget.userId ??
+        ref.watch(currentUserProvider)?.id ??
+        (kLocalView ? 'demo' : null);
 
     if (effectiveUserId == null) {
       return ArenaScaffold(

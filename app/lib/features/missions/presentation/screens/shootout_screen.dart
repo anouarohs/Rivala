@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
+import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/ads_service.dart';
@@ -366,9 +367,13 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
 
   @override
   Widget build(BuildContext context) {
+    // S116 — see rival_wheel_screen: a synthetic id in LOCAL_VIEW so the
+    // provider actually runs and can serve demo stats.
     final user = ref.watch(currentUserProvider);
-    final statsAsync =
-        user != null ? ref.watch(shootoutStatsProvider(user.id)) : null;
+    final shootoutUserId = user?.id ?? (kLocalView ? 'demo' : null);
+    final statsAsync = shootoutUserId != null
+        ? ref.watch(shootoutStatsProvider(shootoutUserId))
+        : null;
 
     return ArenaScaffold(
       showBackButton: true,

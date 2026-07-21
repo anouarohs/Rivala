@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/config/local_view.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -47,7 +49,12 @@ final isAuthenticatedProvider = Provider<bool>((ref) {
 
 final coinBalanceProvider = StreamProvider<int>((ref) {
   final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) return Stream.value(0);
+  // S116 — in LOCAL_VIEW a null user meant "0 coins" on ~6 surfaces (HUD,
+  // chips, prediction sheet, shops), which reads as a broken account rather
+  // than a demo. Serve the demo wallet instead.
+  if (userId == null) {
+    return Stream.value(kLocalView ? DemoFixtures.coinsBalance : 0);
+  }
 
   return ref
       .watch(supabaseClientProvider)
@@ -169,6 +176,13 @@ final featureFlagProvider =
     FutureProvider.family<String?, String>((ref, key) async {
   final supabase = ref.watch(supabaseClientProvider);
 
+  // S116 — three providers `await` a flag before they can render (wheel
+  // segments, wheel screen, shootout). Without a demo answer they hang on a
+  // skeleton no matter what else is wired, so this guard unblocks all three.
+  if (kLocalView && supabase.auth.currentSession == null) {
+    return DemoFixtures.featureFlags[key];
+  }
+
   try {
     final response = await supabase
         .from('feature_flags')
@@ -187,7 +201,11 @@ final featureFlagProvider =
 final currentProfileStreamProvider =
     StreamProvider<Map<String, dynamic>?>((ref) {
   final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) return Stream.value(null);
+  // S116 — a null profile cascades: my_club_card, prediction history and the
+  // whole premium/ad-free state derive from it.
+  if (userId == null) {
+    return Stream.value(kLocalView ? DemoFixtures.profileRow : null);
+  }
 
   return ref
       .watch(supabaseClientProvider)

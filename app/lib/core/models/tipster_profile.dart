@@ -313,8 +313,18 @@ class LeaderboardEntry {
           ? DateTime.tryParse(json['premium_until'] as String)
           : null,
       points: (json['points'] as num?)?.toDouble() ?? 0.0,
-      winRate: (json['win_rate_lifetime'] as num?)?.toDouble() ?? 0.0,
-      picksCount: json['total_picks'] as int? ?? 0,
+      // S116 — read `win_rate` / `picks_count`: those are the real columns of
+      // `leaderboard_snapshots` (0011:12-13) and exactly what the SELECT asks
+      // for (tipster_repository.dart:108-109). This factory used to read
+      // `win_rate_lifetime` / `total_picks` — keys absent from the response —
+      // so EVERY leaderboard row showed 0 % and 0 picks in production.
+      // The `_lifetime`/`total_` names are kept as a fallback because the
+      // tipster-profile payload does use them.
+      winRate: (json['win_rate'] as num?)?.toDouble() ??
+          (json['win_rate_lifetime'] as num?)?.toDouble() ??
+          0.0,
+      picksCount:
+          json['picks_count'] as int? ?? json['total_picks'] as int? ?? 0,
       badgeKey: json['badge_key'] as String?,
       period: json['period'] as String?,
     );

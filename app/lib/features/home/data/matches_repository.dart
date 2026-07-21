@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/match_commentary.dart';
 import 'package:rivala/core/models/match_h2h.dart';
@@ -122,12 +124,23 @@ final matchesRepositoryProvider = Provider<MatchesRepository>((ref) {
   return MatchesRepository(ref.watch(supabaseClientProvider));
 });
 
+// S116 — every match provider goes through `demoData`/`demoStream`, so in
+// LOCAL_VIEW (no backend) the home renders a full matchday instead of an
+// infinite skeleton. In release the dart-define is absent and these are
+// plain pass-throughs. See core/demo/demo_mode.dart for why a try/catch
+// would NOT have been enough (the local client hangs, it never throws).
 final upcomingMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
-  return ref.watch(matchesRepositoryProvider).getUpcomingFixtures();
+  return ref.demoData(
+    demo: () => DemoFixtures.upcomingMatches,
+    live: () => ref.watch(matchesRepositoryProvider).getUpcomingFixtures(),
+  );
 });
 
 final liveMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
-  return ref.watch(matchesRepositoryProvider).getLiveMatches();
+  return ref.demoData(
+    demo: () => DemoFixtures.liveMatches,
+    live: () => ref.watch(matchesRepositoryProvider).getLiveMatches(),
+  );
 });
 
 // v18.3.4: autoDispose — without it, every distinct match id viewed (match
@@ -135,18 +148,27 @@ final liveMatchesProvider = FutureProvider<List<RivalaMatch>>((ref) {
 // lifetime. Consumers already re-fetch on demand.
 final matchByIdProvider =
     FutureProvider.autoDispose.family<RivalaMatch?, String>((ref, id) {
-  return ref.watch(matchesRepositoryProvider).getMatchById(id);
+  return ref.demoData<RivalaMatch?>(
+    demo: () => DemoFixtures.matchById(id),
+    live: () => ref.watch(matchesRepositoryProvider).getMatchById(id),
+  );
 });
 
 /// Realtime stream provider for a single match
 final watchMatchProvider =
     StreamProvider.family<RivalaMatch, String>((ref, matchId) {
-  return ref.watch(matchesRepositoryProvider).watchMatch(matchId);
+  return ref.demoStream(
+    demo: () => DemoFixtures.matchById(matchId),
+    live: () => ref.watch(matchesRepositoryProvider).watchMatch(matchId),
+  );
 });
 
 /// Realtime stream for all live matches
 final watchLiveMatchesProvider = StreamProvider<List<RivalaMatch>>((ref) {
-  return ref.watch(matchesRepositoryProvider).watchLiveMatches();
+  return ref.demoStream(
+    demo: () => DemoFixtures.liveMatches,
+    live: () => ref.watch(matchesRepositoryProvider).watchLiveMatches(),
+  );
 });
 
 final matchH2HProvider =

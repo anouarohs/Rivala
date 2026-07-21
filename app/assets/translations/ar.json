@@ -915,7 +915,8 @@
     },
     "side_home": "الأرض",
     "side_away": "الضيوف",
-    "side_draw": "تعادل"
+    "side_draw": "تعادل",
+    "finished": "انتهت"
   },
   "chat": {
     "default_username": "مستخدم",

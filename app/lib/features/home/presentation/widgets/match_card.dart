@@ -2,9 +2,12 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
+// hide TextDirection: easy_localization re-exports intl's TextDirection,
+// which shadows dart:ui's and breaks `TextDirection.ltr` (CLAUDE.md gotcha).
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
@@ -94,6 +97,10 @@ class MatchCard extends StatelessWidget {
                           ],
                         ),
                       ),
+                      // S116 — live match progress line (minute/90, teal→gold
+                      // at stoppage). The prototype's live rows read as alive
+                      // partly because of this thin bar; a flat card doesn't.
+                      if (match.isLive) _MatchProgressLine(minute: match.minute),
                     ],
                   ),
                 ),
@@ -375,57 +382,141 @@ class _ScoreCenterUHD extends StatelessWidget {
     final showScore = match.isLive || match.isFinished;
     final homeScore = showScore ? '${match.homeScore ?? 0}' : '-';
     final awayScore = showScore ? '${match.awayScore ?? 0}' : '-';
+    // S116 — the score is the single most-looked-at number on the card.
+    // Live = brand teal (the prototype's premium tell); finished = calm
+    // white; upcoming = a dash. Never miroited in RTL: the score block is
+    // an LTR island so "2-1" never renders "1-2".
+    final scoreColor = match.isLive
+        ? AppColors.primary
+        : match.isFinished
+            ? Colors.white
+            : Colors.white24;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Column(
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _ScoreFlip(value: homeScore),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text(':',
-                    style: TextStyle(
-                        color: Colors.white24,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold)),
-              ),
-              _ScoreFlip(value: awayScore),
-            ],
-          ),
-          if (match.isLive)
-            Text(
-              "${match.minute}'",
-              style: BrandTypography.mono(
-                color: AppColors.mutedForeground,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-              ),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ScoreFlip(value: homeScore, color: scoreColor),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text('-',
+                      style: BrandTypography.speed(
+                        color: scoreColor.withValues(alpha: 0.4),
+                        fontSize: 26,
+                      )),
+                ),
+                _ScoreFlip(value: awayScore, color: scoreColor),
+              ],
             ),
-          if (!match.isLive && !match.isFinished)
-            Text(DateFormat('HH:mm').format(match.kickoffAt.toLocal()),
-                style: const TextStyle(
-                    color: Colors.white38,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 11)),
-          if (match.isFinished)
-            const Text('FINISHED',
-                style: TextStyle(
-                    color: Colors.white24,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 10,
-                    letterSpacing: 1)),
-        ],
+            const SizedBox(height: 4),
+            if (match.isLive) _LiveMinute(minute: match.minute ?? 0),
+            if (!match.isLive && !match.isFinished)
+              Text(DateFormat('HH:mm').format(match.kickoffAt.toLocal()),
+                  style: BrandTypography.mono(
+                      color: Colors.white38,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12)),
+            if (match.isFinished)
+              Text('match.finished'.tr(),
+                  style: BrandTypography.display(
+                      color: Colors.white24,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 10,
+                      letterSpacing: 1)),
+          ],
+        ),
       ),
     );
   }
 }
 
+/// Thin match-progress line under a live card. Fills teal to `minute/90`,
+/// tipping gold past 90' (stoppage/extra time). A RepaintBoundary keeps the
+/// gradient off the card's paint path.
+class _MatchProgressLine extends StatelessWidget {
+  const _MatchProgressLine({required this.minute});
+  final int? minute;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = (minute ?? 0).clamp(0, 130);
+    final frac = (m / 90).clamp(0.02, 1.0).toDouble();
+    final stoppage = m > 90;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: SizedBox(
+          height: 3,
+          child: Stack(
+            children: [
+              Container(color: Colors.white.withValues(alpha: 0.06)),
+              FractionallySizedBox(
+                widthFactor: frac,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: stoppage
+                          ? const [AppColors.primary, AppColors.goldBrand]
+                          : const [AppColors.primary, AppColors.accent],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Live minute with a pulsing red dot — the "this is happening now" energy
+/// the prototype gets from a red minute. Tabular so 89' → 90' doesn't jitter.
+class _LiveMinute extends StatelessWidget {
+  const _LiveMinute({required this.minute});
+  final int minute;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 5,
+          height: 5,
+          decoration: const BoxDecoration(
+            color: AppColors.loss,
+            shape: BoxShape.circle,
+          ),
+        )
+            .animate(onPlay: (c) => c.repeat(reverse: true))
+            .fadeIn(duration: 700.ms)
+            .then()
+            .fadeOut(duration: 700.ms),
+        const SizedBox(width: 5),
+        Text(
+          "$minute'",
+          style: BrandTypography.mono(
+            color: AppColors.loss,
+            fontWeight: FontWeight.w800,
+            fontSize: 13,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _ScoreFlip extends StatelessWidget {
-  const _ScoreFlip({required this.value});
+  const _ScoreFlip({required this.value, required this.color});
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -440,10 +531,11 @@ class _ScoreFlip extends StatelessWidget {
       child: Text(
         value,
         key: ValueKey(value),
-        style: BrandTypography.mono(
-          color: Colors.white,
+        // speed() = Archivo scoreboard face WITH tabular figures — the
+        // documented #1 signal of a premium data app (digits never jitter).
+        style: BrandTypography.speed(
+          color: color,
           fontSize: 32,
-          fontWeight: FontWeight.w900,
         ),
       ),
     );

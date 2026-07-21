@@ -950,7 +950,8 @@
     },
     "side_home": "DOM",
     "side_away": "EXT",
-    "side_draw": "NUL"
+    "side_draw": "NUL",
+    "finished": "TERMINÉ"
   },
   "chat": {
     "default_username": "Utilisateur",

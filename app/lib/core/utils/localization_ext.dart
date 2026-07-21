@@ -4,8 +4,19 @@ import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/match.dart';
 
 extension LocalizationContext on BuildContext {
-  /// Returns the current language code (e.g., 'fr', 'ar', 'en')
-  String get languageCode => locale.languageCode;
+  /// Returns the current language code (e.g., 'fr', 'ar', 'en').
+  ///
+  /// S116 — falls back to 'en' when the EasyLocalization provider is not in
+  /// the tree (goldens, isolated widget tests) instead of throwing a null
+  /// check. EN is the primary language, so the fallback is also the correct
+  /// production default — a widget should never crash for want of a locale.
+  String get languageCode {
+    try {
+      return locale.languageCode;
+    } on Object {
+      return 'en';
+    }
+  }
 
   /// Returns true if the current locale is Arabic (RTL)
   bool get isAr => languageCode == 'ar';

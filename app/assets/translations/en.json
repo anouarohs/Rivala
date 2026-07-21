@@ -946,7 +946,8 @@
     },
     "side_home": "HOME",
     "side_away": "AWAY",
-    "side_draw": "DRAW"
+    "side_draw": "DRAW",
+    "finished": "FINISHED"
   },
   "chat": {
     "default_username": "User",

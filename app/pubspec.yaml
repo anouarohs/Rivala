@@ -107,6 +107,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/avatars/
+    - assets/avatars/v2/
 
     - assets/icons/
     - assets/flags/svg/
@@ -115,6 +116,7 @@ flutter:
     # S116 Passe 2 — Claude Design V2 : rayons de celebration + cadre
     # premium (or), et la tuile hexagonale qui donne sa profondeur au fond.
     - assets/fx/
+    - assets/stadiums/
     - assets/game/
     - assets/lottie/
     - assets/translations/
@@ -129,6 +131,7 @@ flutter:
     # v18.0.2 — Uniform-style club + NT crests (see scripts/gen_club_crests.py)
     - assets/clubs/svg/
     - assets/divisions/
+    - assets/divisions/v2/
     - assets/coins/
     - assets/coins/v2/
     - assets/packs/

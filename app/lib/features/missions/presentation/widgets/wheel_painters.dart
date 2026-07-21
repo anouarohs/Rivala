@@ -19,19 +19,20 @@ import 'package:rivala/shared/dopamine/dopamine_specs.dart';
 /// S114 — the segment list moved to [WheelSegment]/`wheelSegmentsProvider`:
 /// the face is server-driven, so it can no longer drift from the payouts.
 ///
-/// S117 — the hand-painted rim/hub/pointer are replaced by the Claude Design
-/// V2 wheel assets. The delivered `wheel_rival.svg` is a full picture: it also
-/// engraves 8 wedges, 8 separators and 8 `<text>` prizes
-/// (`+50 / ×2 / +100 / REJOUE / +250 / BADGE / +500 / MEGA`). Both the COUNT
-/// (server declares 9) and the VALUES (server pays 25/50/100/250/500/10 +
-/// xp_boost + energy + jackpot) are wrong, and `flutter_svg` cannot be trusted
-/// with `<text>` anyway. So the asset was split into two CHROME-ONLY layers —
-/// `wheel_rival_frame.svg` (rim, bolts, bezel, 24 bulbs) and
-/// `wheel_rival_hub.svg` (vignette, gloss, hub, Rivala mark) — and everything
-/// that carries meaning (wedges, separators, accents, labels) is painted here
-/// from `segments`, i.e. from the server table.
-const String _kWheelFrameAsset = 'assets/wheel/v2/wheel_rival_frame.svg';
-const String _kWheelHubAsset = 'assets/wheel/v2/wheel_rival_hub.svg';
+/// S117/S118 — the chrome comes from the Claude Design assets, everything
+/// that carries MEANING is painted here from the server table.
+///
+/// The V2 deliverable shipped one monolithic `wheel_rival.svg` that also
+/// engraved 8 wedges and 8 `<text>` prizes (`+50 / ×2 / +100 / REJOUE /
+/// +250 / BADGE / +500 / MEGA`) — wrong COUNT (the server declares 9),
+/// wrong VALUES (25/50/100/250/500/10 + xp_boost + energy + jackpot), and
+/// two prize types that exist nowhere server-side. We had to split it by
+/// hand. **V4 ships that split natively** (`wheel_frame` / `wheel_hub` /
+/// `wheel_pointer`, chrome only, zero `<text>`), so the derived files are
+/// gone and these are the official ones: 24 triple-halo LEDs, 3-stop gold
+/// bezel, 2-tone chrome studs.
+const String _kWheelFrameAsset = 'assets/wheel/v2/wheel_frame.svg';
+const String _kWheelHubAsset = 'assets/wheel/v2/wheel_hub.svg';
 const String _kWheelPointerAsset = 'assets/wheel/v2/wheel_pointer.svg';
 
 /// Chrome tones transcribed from `wheel_rival.svg` (Claude Design V2). They

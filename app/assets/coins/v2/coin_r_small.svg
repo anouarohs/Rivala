@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="24" height="24"><title>Coin R small</title><defs>
-<linearGradient id="cRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE269"></stop><stop offset=".5" stop-color="#E8B923"></stop><stop offset="1" stop-color="#9E7A11"></stop></linearGradient>
-<radialGradient id="cFace" cx=".42" cy=".36" r=".8"><stop offset="0" stop-color="#F7CF3F"></stop><stop offset=".65" stop-color="#E0AE1D"></stop><stop offset="1" stop-color="#B88A12"></stop></radialGradient>
-<linearGradient id="cMark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A6410"></stop><stop offset="1" stop-color="#A87F14"></stop></linearGradient>
-<linearGradient id="cSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6C9" stop-opacity=".85"></stop><stop offset=".45" stop-color="#FFF6C9" stop-opacity="0"></stop></linearGradient></defs><circle cx="48" cy="48" r="46" fill="url(#cRim)"></circle><circle cx="48" cy="48" r="39" fill="url(#cFace)"></circle><circle cx="48" cy="48" r="39" fill="none" stroke="#FFE897" stroke-width="2" opacity=".7"></circle><g transform="translate(48 50) scale(1.32) translate(-24 -24)"><path d="M7 7 L29 21.5 L7 36 Z" fill="url(#cMark)"></path><path d="M41 12 L19 26.5 L41 41 Z" fill="url(#cMark)"></path></g><ellipse cx="34" cy="26" rx="20" ry="11" fill="url(#cSheen)" transform="rotate(-24 34 26)"></ellipse></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="24" height="24"><title>Coin R small v4</title><defs>
+<linearGradient id="c4rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0A8"></stop><stop offset=".28" stop-color="#F5C518"></stop><stop offset=".62" stop-color="#C9971C"></stop><stop offset="1" stop-color="#8A6A10"></stop></linearGradient>
+<radialGradient id="c4face" cx=".4" cy=".34" r=".82"><stop offset="0" stop-color="#FBD64E"></stop><stop offset=".6" stop-color="#E4B01E"></stop><stop offset="1" stop-color="#B08410"></stop></radialGradient>
+<linearGradient id="c4mark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E5B0C"></stop><stop offset="1" stop-color="#A87F14"></stop></linearGradient>
+<linearGradient id="c4sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF8D6" stop-opacity=".95"></stop><stop offset=".5" stop-color="#FFF8D6" stop-opacity="0"></stop></linearGradient></defs>
+<circle cx="48" cy="48" r="46" fill="url(#c4rim)"></circle>
+<circle cx="48" cy="48" r="39" fill="url(#c4face)"></circle>
+<circle cx="48" cy="48" r="39" fill="none" stroke="#FFE897" stroke-width="2.2" opacity=".8"></circle>
+<g transform="translate(48 50) scale(1.34) translate(-24 -24)"><path d="M7 7 L29 21.5 L7 36 Z" fill="url(#c4mark)"></path><path d="M41 12 L19 26.5 L41 41 Z" fill="url(#c4mark)"></path></g>
+<ellipse cx="33" cy="24" rx="20" ry="11" fill="url(#c4sheen)" transform="rotate(-24 33 24)"></ellipse></svg>

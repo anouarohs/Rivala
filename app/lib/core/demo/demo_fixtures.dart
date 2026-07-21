@@ -15,10 +15,13 @@
 //     it behind `if (kLocalView)` fallbacks — real data ALWAYS wins.
 //   • NEVER served in production. Nothing here is imported by a prod code path;
 //     the only legitimate consumers are `kLocalView` fallback branches.
-//   • Club crests: `homeTeamLogo` / `awayTeamLogo` are deliberately `null` so
-//     `TeamCrest` resolves the BUNDLED SVG via `clubCrestAsset(teamName)` and
-//     the demo renders offline. No trademarked raster is bundled here, and no
-//     CDN round-trip is required for a screenshot.
+//   • Club crests: S118 — `homeTeamLogo` / `awayTeamLogo` now carry the REAL
+//     API-Football CDN url (founder ask: "meme en local je dois voir les vrais
+//     logos club"). The local build has internet in the browser — only Supabase
+//     is absent — so the crests load. Nothing trademarked is bundled: it is a
+//     runtime fetch, cached. If a url 404s or the device is offline, TeamCrest
+//     falls back to the bundled SVG then to a painted monogram, so a wrong id
+//     can never blank a card.
 //   • LAW-13: zero gambling lexicon. Users make "pronos" / "défis" with virtual
 //     coins; never "pari", "mise", "cote", "bet", "رهان".
 //   • LAW-28: plausible magnitudes only, and every aggregate is internally
@@ -51,11 +54,23 @@ class _League {
 /// One club, with its three localized names. [fr] and [en] are kept latin so
 /// `clubCrestAsset()` resolves the bundled SVG crest.
 class _Club {
-  const _Club(this.fr, this.en, this.ar);
+  const _Club(this.fr, this.en, this.ar, [this.apiId]);
 
   final String fr;
   final String en;
   final String ar;
+
+  /// API-Football team id. Feeds the real crest CDN so the demo shows REAL
+  /// club badges — the founder's explicit ask ("meme en local je dois voir
+  /// les vrais logos club"). Ids from the design deliverable's CLUBS.md.
+  /// Null = no verified id; the app falls back to its bundled SVG crest,
+  /// then to a painted monogram, so a wrong id can never blank a card.
+  final int? apiId;
+
+  /// Trademarked crests are NEVER bundled — loaded at runtime, cached.
+  String? get crestUrl => apiId == null
+      ? null
+      : 'https://media.api-sports.io/football/teams/$apiId.png';
 }
 
 /// Static, dependency-free demo content. Every getter is deterministic within
@@ -119,60 +134,67 @@ abstract final class DemoFixtures {
 
   // ── Clubs ──────────────────────────────────────────────────────────────
 
-  static const _Club _raja = _Club('Raja CA', 'Raja CA', 'الرجاء الرياضي');
-  static const _Club _wydad = _Club('Wydad AC', 'Wydad AC', 'الوداد الرياضي');
+  static const _Club _raja = _Club('Raja CA', 'Raja CA', 'الرجاء الرياضي', 976);
+  static const _Club _wydad = _Club('Wydad AC', 'Wydad AC', 'الوداد الرياضي', 968);
   static const _Club _rsb =
-      _Club('RSB Berkane', 'RSB Berkane', 'نهضة بركان');
-  static const _Club _mas = _Club('MAS Fès', 'Maghreb Fez', 'المغرب الفاسي');
-  static const _Club _far = _Club('AS FAR', 'AS FAR', 'الجيش الملكي');
+      _Club('RSB Berkane', 'RSB Berkane', 'نهضة بركان', 970);
+  static const _Club _mas = _Club('MAS Fès', 'Maghreb Fez', 'المغرب الفاسي', 972);
+  static const _Club _far = _Club('AS FAR', 'AS FAR', 'الجيش الملكي', 967);
   static const _Club _psg = _Club(
     'Paris Saint-Germain',
     'Paris Saint-Germain',
     'باريس سان جيرمان',
+    85,
   );
   static const _Club _om = _Club(
     'Olympique de Marseille',
     'Olympique de Marseille',
     'أولمبيك مرسيليا',
+    81,
   );
   static const _Club _ol = _Club(
     'Olympique Lyonnais',
     'Olympique Lyonnais',
     'أولمبيك ليون',
+    80,
   );
-  static const _Club _lille = _Club('Lille', 'Lille', 'ليل');
-  static const _Club _arsenal = _Club('Arsenal', 'Arsenal', 'أرسنال');
-  static const _Club _chelsea = _Club('Chelsea', 'Chelsea', 'تشيلسي');
-  static const _Club _liverpool = _Club('Liverpool', 'Liverpool', 'ليفربول');
+  static const _Club _lille = _Club('Lille', 'Lille', 'ليل', 79);
+  static const _Club _arsenal = _Club('Arsenal', 'Arsenal', 'أرسنال', 42);
+  static const _Club _chelsea = _Club('Chelsea', 'Chelsea', 'تشيلسي', 49);
+  static const _Club _liverpool = _Club('Liverpool', 'Liverpool', 'ليفربول', 40);
   static const _Club _city = _Club(
     'Manchester City',
     'Manchester City',
     'مانشستر سيتي',
+    50,
   );
   static const _Club _united = _Club(
     'Manchester United',
     'Manchester United',
     'مانشستر يونايتد',
+    33,
   );
   static const _Club _newcastle = _Club(
     'Newcastle United',
     'Newcastle United',
     'نيوكاسل يونايتد',
+    34,
   );
   static const _Club _realMadrid =
-      _Club('Real Madrid', 'Real Madrid', 'ريال مدريد');
+      _Club('Real Madrid', 'Real Madrid', 'ريال مدريد', 541);
   static const _Club _barcelona =
-      _Club('FC Barcelona', 'FC Barcelona', 'برشلونة');
+      _Club('FC Barcelona', 'FC Barcelona', 'برشلونة', 529);
   static const _Club _atletico = _Club(
     'Atlético Madrid',
     'Atlético Madrid',
     'أتلتيكو مدريد',
+    530,
   );
-  static const _Club _sevilla = _Club('Sevilla', 'Sevilla', 'إشبيلية');
-  static const _Club _inter = _Club('Inter', 'Inter', 'إنتر ميلان');
-  static const _Club _juventus = _Club('Juventus', 'Juventus', 'يوفنتوس');
-  static const _Club _napoli = _Club('Napoli', 'Napoli', 'نابولي');
-  static const _Club _milan = _Club('AC Milan', 'AC Milan', 'ميلان');
+  static const _Club _sevilla = _Club('Sevilla', 'Sevilla', 'إشبيلية', 536);
+  static const _Club _inter = _Club('Inter', 'Inter', 'إنتر ميلان', 505);
+  static const _Club _juventus = _Club('Juventus', 'Juventus', 'يوفنتوس', 496);
+  static const _Club _napoli = _Club('Napoli', 'Napoli', 'نابولي', 492);
+  static const _Club _milan = _Club('AC Milan', 'AC Milan', 'ميلان', 489);
 
   // ── Matches ────────────────────────────────────────────────────────────
 
@@ -201,10 +223,12 @@ abstract final class DemoFixtures {
       homeTeamNameEn: home.en,
       homeTeamNameAr: home.ar,
       homeTeamId: 4000 + n * 2,
+      homeTeamLogo: home.crestUrl,
       awayTeamNameFr: away.fr,
       awayTeamNameEn: away.en,
       awayTeamNameAr: away.ar,
       awayTeamId: 4001 + n * 2,
+      awayTeamLogo: away.crestUrl,
       homeScore: homeScore,
       awayScore: awayScore,
       homeScoreHt: homeScoreHt,

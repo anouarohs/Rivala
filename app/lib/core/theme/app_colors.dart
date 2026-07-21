@@ -5,11 +5,20 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // Backgrounds
+  // Backgrounds — S118: aligned on the Claude Design V4 spec (COLORS.md).
+  //
+  // The old ladder was flat where it mattered most: `surface1` was the SAME
+  // hex as `background`, so a card sitting on the page did not lift off it
+  // AT ALL, and the two upper steps were darker than the design. Depth on a
+  // near-black UI comes almost entirely from this ladder — that flattening
+  // is a concrete cause of the "cheap" read the founder kept reporting.
+  //
+  // The V4 steps are ~+3 % luminance apart, which is the smallest gap that
+  // still separates two panels without looking like grey boxes.
   static const Color background = Color(0xFF050E12);
-  static const Color surface1 = Color(0xFF050E12);
-  static const Color surface2 = Color(0xFF071018);
-  static const Color surface3 = Color(0xFF0D1924);
+  static const Color surface1 = Color(0xFF0A141D);
+  static const Color surface2 = Color(0xFF0C1620);
+  static const Color surface3 = Color(0xFF12242B);
   static const Color surface = surface2;
   static const Color surfaceHover =
       Color(0xFF131F2C); // v18 D1.001 — match v13 exact

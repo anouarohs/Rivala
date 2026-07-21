@@ -44,7 +44,15 @@ const String _heroRoot = 'assets/badges';
 const String _v2Root = 'assets/badges/v2';
 
 const Map<String, _BadgeSpec> _registry = {
-  // ── RANK (5 + icon_reached) ─────────────────────────────────────────
+  // ── RANK (6 + icon_reached) ─────────────────────────────────────────
+  // S118 — `div_rookie` was MISSING while its two SVGs and its registry.json
+  // entry both shipped: `RivalaBadge.fromCode('div_rookie')` fell through to
+  // the unknown-code path, so the entry division — the one EVERY new player
+  // holds — rendered as a generic frame instead of its badge.
+  'div_rookie': _BadgeSpec(
+      glyph: '$_glyphRoot/target.svg',
+      rarity: BadgeRarity.common,
+      category: BadgeCategory.rank),
   'div_starter': _BadgeSpec(
       glyph: '$_glyphRoot/bolt.svg',
       rarity: BadgeRarity.common,

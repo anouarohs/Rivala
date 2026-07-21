@@ -60,11 +60,16 @@ class _Club {
   final String en;
   final String ar;
 
-  /// API-Football team id. Feeds the real crest CDN so the demo shows REAL
-  /// club badges — the founder's explicit ask ("meme en local je dois voir
-  /// les vrais logos club"). Ids from the design deliverable's CLUBS.md.
-  /// Null = no verified id; the app falls back to its bundled SVG crest,
-  /// then to a painted monogram, so a wrong id can never blank a card.
+  /// API-Football team id → real crest CDN (founder ask: "meme en local je
+  /// dois voir les vrais logos club").
+  ///
+  /// ⚠️ ONLY ids verified in the deliverable's CLUBS.md go here. An audit
+  /// caught three ids I had INVENTED for AS FAR / RSB Berkane / MAS Fès:
+  /// they returned HTTP 200 for a DIFFERENT club's badge, so no fallback
+  /// ever fired and the demo showed a real — but wrong — crest. A wrong
+  /// logo is worse than no logo. Unverified clubs stay null and fall back.
+  ///
+  /// Adding an id REQUIRES seeing the image, never guessing from a range.
   final int? apiId;
 
   /// Trademarked crests are NEVER bundled — loaded at runtime, cached.
@@ -137,9 +142,9 @@ abstract final class DemoFixtures {
   static const _Club _raja = _Club('Raja CA', 'Raja CA', 'الرجاء الرياضي', 976);
   static const _Club _wydad = _Club('Wydad AC', 'Wydad AC', 'الوداد الرياضي', 968);
   static const _Club _rsb =
-      _Club('RSB Berkane', 'RSB Berkane', 'نهضة بركان', 970);
-  static const _Club _mas = _Club('MAS Fès', 'Maghreb Fez', 'المغرب الفاسي', 972);
-  static const _Club _far = _Club('AS FAR', 'AS FAR', 'الجيش الملكي', 967);
+      _Club('RSB Berkane', 'RSB Berkane', 'نهضة بركان');
+  static const _Club _mas = _Club('MAS Fès', 'Maghreb Fez', 'المغرب الفاسي');
+  static const _Club _far = _Club('AS FAR', 'AS FAR', 'الجيش الملكي');
   static const _Club _psg = _Club(
     'Paris Saint-Germain',
     'Paris Saint-Germain',

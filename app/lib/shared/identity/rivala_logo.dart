@@ -76,7 +76,7 @@ class RivalaLogo extends StatelessWidget {
 /// facing off). Same geometry the R-Coin is struck from, which is what makes
 /// coin and logo read as one system.
 class RivalaMark extends StatelessWidget {
-  const RivalaMark({super.key, this.size = 32, this.mono = false});
+  const RivalaMark({super.key, this.size = 32, this.mono = false, this.color});
 
   final double size;
 
@@ -84,14 +84,25 @@ class RivalaMark extends StatelessWidget {
   /// fight the content (dark chips, print, watermarks).
   final bool mono;
 
+  /// Tint for the [mono] variant. Ignored by the gradient variant, which
+  /// carries its own teal→cyan.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
+    // S118 — the mono asset paints with `currentColor`, which flutter_svg
+    // does NOT resolve from the SVG's `color` attribute: without an explicit
+    // colorFilter it renders BLACK on our dark surfaces. Same trap that hit
+    // the lockup in S117; the gradient variant is unaffected (real hexes).
     return SvgPicture.asset(
       mono
           ? 'assets/branding/v2/logo_mark_mono.svg'
           : 'assets/branding/v2/logo_mark.svg',
       width: size,
       height: size,
+      colorFilter: mono
+          ? ColorFilter.mode(color ?? AppColors.foreground, BlendMode.srcIn)
+          : null,
       semanticsLabel: 'Rivala',
     );
   }

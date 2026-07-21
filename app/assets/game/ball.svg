@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><title>Ball</title><defs>
+<radialGradient id="blB" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".72" stop-color="#D9DEE4"></stop><stop offset="1" stop-color="#9AA6B2"></stop></radialGradient></defs>
+<circle cx="24" cy="24" r="21" fill="url(#blB)"></circle>
+<circle cx="24" cy="24" r="21" fill="none" stroke="#5A6470" stroke-opacity=".55" stroke-width="1"></circle>
+<path d="M24 17.5 L30.2 22 L27.8 29.3 L20.2 29.3 L17.8 22 Z" fill="#1A222C"></path>
+<g fill="none" stroke="#1A222C" stroke-width="1.5" stroke-linecap="round" opacity=".85">
+<path d="M24 17.5 L24 9.5"></path><path d="M30.2 22 L37.6 19.2"></path><path d="M27.8 29.3 L32.6 35.6"></path><path d="M20.2 29.3 L15.4 35.6"></path><path d="M17.8 22 L10.4 19.2"></path></g>
+<g fill="#1A222C" opacity=".9"><path d="M24 9.5 L29.5 5.9 A21 21 0 0 0 18.5 5.9 Z" transform="rotate(0 24 24)"></path><path d="M37.6 19.2 L44.2 19.6 A21 21 0 0 0 40.9 9.8 Z"></path><path d="M32.6 35.6 L36.4 41 A21 21 0 0 0 43 33.2 Z"></path><path d="M15.4 35.6 L11.6 41 A21 21 0 0 1 5 33.2 Z"></path><path d="M10.4 19.2 L3.8 19.6 A21 21 0 0 1 7.1 9.8 Z"></path></g>
+<ellipse cx="17" cy="13" rx="8" ry="5" fill="#FFFFFF" opacity=".55" transform="rotate(-28 17 13)"></ellipse></svg>

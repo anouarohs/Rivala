@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 44" width="36" height="44"><title>Wheel pointer</title><defs><linearGradient id="wpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE269"></stop><stop offset="1" stop-color="#C9971C"></stop></linearGradient></defs>
+<path d="M18 42 L4 14 Q2 9 6.5 6.5 Q18 0 29.5 6.5 Q34 9 32 14 Z" fill="url(#wpG)" stroke="#7A5C0E" stroke-width="1.5"></path>
+<circle cx="18" cy="13" r="4.5" fill="#0A141D" stroke="#FFE897" stroke-width="1"></circle></svg>

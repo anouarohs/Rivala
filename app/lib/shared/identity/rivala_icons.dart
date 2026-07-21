@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 
 /// RIVALA IDENTITY SYSTEM — v14 Premium Overhaul
@@ -13,13 +14,32 @@ import 'package:rivala/core/theme/app_colors.dart';
 class RivalaIcons {
   RivalaIcons._();
 
-  /// The R-Coin — gold 3D coin with embossed R. Used in:
+  /// The R-Coin — Claude Design V2 vector coin. Used in:
   /// - Center FAB (navbar)
   /// - Coin balance chips
   /// - Store/wallet headers
   /// - Reward overlays
+  ///
+  /// S117 — serves the DESIGN asset (`assets/coins/v2/coin_r.svg`), not the
+  /// hand-painted coin. Founder call, and it is his brand: the design coin
+  /// carries the same "clash" geometry as the brand mark, so coin and logo
+  /// finally read as one system. The painter is kept below only as the
+  /// decode placeholder, so a coin is never a blank hole mid-load.
+  ///
+  /// Two variants ship: the full coin, and a simplified one tuned for small
+  /// sizes — below ~28 px the detailed rim would turn to mud.
   static Widget coin({double size = 24, bool animated = false}) {
-    return _RCoinPainter(size: size, animated: animated);
+    final asset = size <= 28
+        ? 'assets/coins/v2/coin_r_small.svg'
+        : 'assets/coins/v2/coin_r.svg';
+    return SvgPicture.asset(
+      asset,
+      width: size,
+      height: size,
+      // Not decorative: the coin denotes the currency wherever it appears.
+      semanticsLabel: 'R-Coin',
+      placeholderBuilder: (_) => _RCoinPainter(size: size, animated: animated),
+    );
   }
 
   /// Streak flame — replaces 🔥 emoji everywhere.

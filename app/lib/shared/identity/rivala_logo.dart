@@ -1,23 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 
-/// S112 — RIVALA brand mark v2, faithful to the canonical `logo_v3.png`.
+/// The RIVALA wordmark — serves the Claude Design asset.
 ///
-/// The prior version stripped the football "to avoid an indie-game look",
-/// but the real brand asset (assets/branding/logo_v3.png) DOES carry an
-/// integrated ball + a speed cut — that removal was the drift the founder
-/// flagged ("le logo tu l'as mal fait"). This rebuilds the true mark,
-/// premium (a minimal shaded sphere, not a cartoon), vector-only:
-///
-///   - Anton italic 900 wordmark "RIVALA"
-///   - integrated football sphere on the trailing A (radial-shaded,
-///     restrained pentagon motif — reads premium, not toy)
-///   - a teal speed-slash under the mark (skewed motion accent)
-///   - optional teal gradient on the "LA" suffix when [accent]
+/// S117 — the hand-built version (Anton italic + painted football + speed
+/// slash) is gone: the founder judged the design deliverable clearly better,
+/// and it is his brand. [RivalaMark] and [RivalaLockup] below expose the
+/// other two brand lockups from the same set.
 class RivalaLogo extends StatelessWidget {
   const RivalaLogo({
     super.key,
@@ -42,71 +34,27 @@ class RivalaLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = color ?? AppColors.foreground;
-    final teal = AppColors.primary;
 
-    TextStyle wordStyle(Color c) => TextStyle(
-          fontFamily: 'Anton',
-          fontSize: size,
-          fontStyle: FontStyle.italic,
-          fontWeight: FontWeight.w900,
-          color: c,
-          letterSpacing: -size * 0.02,
-          height: 0.95,
-        );
-
-    Widget word = Text('RIVALA', style: wordStyle(base));
-    if (accent) {
-      word = ShaderMask(
-        shaderCallback: (rect) => LinearGradient(
-          colors: [base, base, teal, teal],
-          stops: const [0, 0.66, 0.80, 1],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ).createShader(rect),
-        child: Text('RIVALA', style: wordStyle(Colors.white)),
-      );
-    }
-
-    // The wordmark + the ball floating clear at the top-right shoulder
-    // (v3 spec: it rides above-right of the trailing A, not on top of it).
-    final ball = size * 0.46;
-    final mark = Stack(
-      clipBehavior: Clip.none,
-      children: [
-        word,
-        Positioned(
-          right: -ball * 0.62,
-          top: -ball * 0.52,
-          child: CustomPaint(
-            size: Size(ball, ball),
-            painter: _FootballMark(rim: accent ? teal : base),
-          ),
-        ),
-      ],
+    // S117 — serves the DESIGN wordmark (`assets/branding/v2/`), not the
+    // hand-built Anton + painted-ball mark. Founder call, and it is his
+    // brand. The asset is pure stroked paths (no `<text>`), so flutter_svg
+    // renders it exactly — an earlier read of "broken letterforms" was my
+    // misjudgement of a too-small render, not a real limitation.
+    //
+    // `currentColor` on the SVG means a single colorFilter re-tints the
+    // whole wordmark, so [color] keeps working for every call site.
+    final wordmark = SvgPicture.asset(
+      'assets/branding/v2/logo_wordmark.svg',
+      height: size,
+      colorFilter: ColorFilter.mode(base, BlendMode.srcIn),
+      semanticsLabel: 'Rivala',
     );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        mark,
-        if (accent) ...[
-          SizedBox(height: size * 0.10),
-          // Speed slash — a skewed teal → transparent motion cut.
-          Transform(
-            transform: Matrix4.skewX(-0.5),
-            child: Container(
-              width: size * 1.15,
-              height: size * 0.07,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(size * 0.04),
-                gradient: LinearGradient(
-                  colors: [teal, teal.withValues(alpha: 0)],
-                ),
-              ),
-            ),
-          ),
-        ],
+        wordmark,
         if (showTagline) ...[
           SizedBox(height: size * 0.18),
           Text(
@@ -124,66 +72,56 @@ class RivalaLogo extends StatelessWidget {
   }
 }
 
-/// A minimal, premium football sphere — radial shading (top-left light),
-/// one central pentagon + short seams. Restrained so it reads as a crafted
-/// mark, never a cartoon sticker.
-class _FootballMark extends CustomPainter {
-  const _FootballMark({required this.rim});
-  final Color rim;
+/// The brand mark alone — the "clash" of two opposing triangles (two rivals
+/// facing off). Same geometry the R-Coin is struck from, which is what makes
+/// coin and logo read as one system.
+class RivalaMark extends StatelessWidget {
+  const RivalaMark({super.key, this.size = 32, this.mono = false});
+
+  final double size;
+
+  /// Single-colour variant, for surfaces where the teal/cyan gradient would
+  /// fight the content (dark chips, print, watermarks).
+  final bool mono;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final r = size.width / 2;
-    final rect = Rect.fromCircle(center: c, radius: r);
-
-    // 1. Shaded white sphere.
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.42, -0.42),
-          radius: 1.05,
-          colors: [Color(0xFFFFFFFF), Color(0xFFDCE2E9), Color(0xFF9AA5B2)],
-          stops: [0.0, 0.6, 1.0],
-        ).createShader(rect),
-    );
-
-    // 2. Central pentagon (the ball motif), dark ink.
-    final ink = Paint()..color = const Color(0xFF0B1A22);
-    final pr = r * 0.34;
-    final pent = Path();
-    for (var i = 0; i < 5; i++) {
-      final a = -math.pi / 2 + i * 2 * math.pi / 5;
-      final p = c + Offset(math.cos(a), math.sin(a)) * pr;
-      i == 0 ? pent.moveTo(p.dx, p.dy) : pent.lineTo(p.dx, p.dy);
-    }
-    pent.close();
-    canvas.drawPath(pent, ink);
-
-    // 3. Short seams from each pentagon vertex to the rim.
-    final seam = Paint()
-      ..color = const Color(0x2A0B1A22)
-      ..strokeWidth = r * 0.055
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 5; i++) {
-      final a = -math.pi / 2 + i * 2 * math.pi / 5;
-      final dir = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(c + dir * pr, c + dir * (r * 0.94), seam);
-    }
-
-    // 4. Teal brand rim (thin) — ties the ball to the mark.
-    canvas.drawCircle(
-      c,
-      r - r * 0.03,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.06
-        ..color = rim.withValues(alpha: 0.9),
+  Widget build(BuildContext context) {
+    return SvgPicture.asset(
+      mono
+          ? 'assets/branding/v2/logo_mark_mono.svg'
+          : 'assets/branding/v2/logo_mark.svg',
+      width: size,
+      height: size,
+      semanticsLabel: 'Rivala',
     );
   }
+}
+
+/// Mark + wordmark side by side — the app-bar lockup.
+///
+/// Composed in Flutter rather than served from `logo_lockup.svg`: that file
+/// paints its wordmark with `currentColor`, and flutter_svg does not resolve
+/// the SVG `color` attribute — the text came out BLACK on our dark surfaces.
+/// Composing also lets the mark keep its teal→cyan gradient while the
+/// wordmark is tinted independently; a single colorFilter over the whole
+/// lockup would have flattened the gradient to one flat colour.
+class RivalaLockup extends StatelessWidget {
+  const RivalaLockup({super.key, this.height = 28, this.color});
+
+  final double height;
+  final Color? color;
 
   @override
-  bool shouldRepaint(covariant _FootballMark old) => old.rim != rim;
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        RivalaMark(size: height),
+        SizedBox(width: height * 0.28),
+        RivalaLogo(size: height * 0.86, color: color),
+      ],
+    );
+  }
 }
+

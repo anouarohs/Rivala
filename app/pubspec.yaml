@@ -115,6 +115,7 @@ flutter:
     # S116 Passe 2 — Claude Design V2 : rayons de celebration + cadre
     # premium (or), et la tuile hexagonale qui donne sa profondeur au fond.
     - assets/fx/
+    - assets/game/
     - assets/lottie/
     - assets/translations/
     - assets/sounds/
@@ -129,13 +130,16 @@ flutter:
     - assets/clubs/svg/
     - assets/divisions/
     - assets/coins/
+    - assets/coins/v2/
     - assets/packs/
     - assets/battle_pass/
     - assets/wheel/
+    - assets/wheel/v2/
     - assets/penalty/
     - assets/scratch/
     - assets/onboarding/
     - assets/branding/
+    - assets/branding/v2/
     - assets/store/
 
   fonts:

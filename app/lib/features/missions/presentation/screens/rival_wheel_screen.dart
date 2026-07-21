@@ -19,6 +19,7 @@ import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/missions/data/wheel_exception.dart';
 import 'package:rivala/features/missions/data/wheel_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/dopamine/dopamine_specs.dart';
 import 'package:rivala/features/missions/presentation/widgets/wheel_painters.dart';
 import 'package:rivala/features/missions/presentation/widgets/wheel_segments.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -84,16 +85,21 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
   // Track last haptic tick to avoid over-firing
   int _lastHapticDeg = -1;
 
+  /// Arc of ONE segment, from the server table. Drives the haptic ticks so a
+  /// 9-segment wheel clicks nine times per turn, not eight.
+  double _degreesPerSegment = 360.0 / kWheelFallbackSegments.length;
+
   @override
   void initState() {
     super.initState();
     _spinController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 4500),
+      // S117 — timing/curve now come from the Claude Design library.
+      duration: DopamineSpecs.wheelSpin,
     );
     _spinAnimation = CurvedAnimation(
       parent: _spinController,
-      curve: Curves.easeOutQuart,
+      curve: DopamineSpecs.wheelSpinCurve,
     );
     _confettiController = ConfettiController(
       // D3.027: cap win celebrations at 2s.
@@ -114,9 +120,9 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
 
   void _onSpinTick() {
     if (!mounted) return;
-    // Haptic every 45° of rotation
-    final currentDeg = (_spinAnimation.value * 360 * 8).toInt();
-    final tick = currentDeg ~/ 45;
+    // One haptic per segment boundary crossed — the peg passing the pointer.
+    final currentDeg = _spinAnimation.value * 360;
+    final tick = (currentDeg / _degreesPerSegment).floor();
     if (tick != _lastHapticDeg) {
       _lastHapticDeg = tick;
       HapticFeedback.lightImpact();
@@ -158,7 +164,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
       ref.invalidate(_wheelAdSpinsLeftProvider);
 
       // Calculate target rotation: N full rotations + segment offset
-      const fullRotations = 7;
+      const fullRotations = DopamineSpecs.wheelSpinTurns;
       // S114 — the arc per segment is derived from the SERVER table, not from
       // a hard-coded 45°. With 9 server segments (0112) and a face that drew
       // 8, `segmentIndex == 8` used to compute 8×45° = 360°: the pointer did a
@@ -167,7 +173,14 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
       final segments = ref.read(wheelSegmentsProvider).valueOrNull ??
           kWheelFallbackSegments;
       final degreesPerSegment = 360.0 / segments.length;
-      final segmentAngle = result.segmentIndex * degreesPerSegment;
+      _degreesPerSegment = degreesPerSegment;
+      // S117 — `360 − seg×arc`, exactly as the design library states it
+      // (dopamine_specs.dart:56). The face turns CLOCKWISE while the pointer
+      // stays at 12 o'clock, so parking segment i under it means rotating by
+      // MINUS its angular position; the old `+ segmentAngle` stopped on
+      // segment (n − i) and only agreed with the ledger when i == 0.
+      final segmentAngle =
+          (360.0 - result.segmentIndex * degreesPerSegment) % 360.0;
       // Keep the jitter inside the segment whatever its width, so the pointer
       // never drifts into a neighbour and contradicts the ledger.
       final jitter =
@@ -182,7 +195,7 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
       ).animate(
         CurvedAnimation(
           parent: _spinController,
-          curve: Curves.easeOutQuart,
+          curve: DopamineSpecs.wheelSpinCurve,
         ),
       );
 
@@ -559,61 +572,28 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
             ),
           ),
 
-          // Rotating wheel with 3D perspective tilt
+          // S117 — Claude Design V2 chrome (SVG frame + hub) with the
+          // server-driven face painted between the two layers. The 3D tilt
+          // now wraps the WHOLE assembly so rim, face and hub stay coplanar.
           RepaintBoundary(
             child: Transform(
               alignment: Alignment.center,
               transform: Matrix4.identity()
                 ..setEntry(3, 2, 0.001) // perspective
                 ..rotateX(0.18), // 10° tilt for 3D feel
-              child: Transform.rotate(
-                angle: _spinAnimation.value * 2 * math.pi,
-                child: CustomPaint(
-                  size: Size(size, size),
-                  // S114 — same server table that decides the stop angle.
-                  painter: RivalWheelPainter(
-                    segments: ref.watch(wheelSegmentsProvider).valueOrNull ??
-                        kWheelFallbackSegments,
-                  ),
-                ),
+              child: RivalWheelFace(
+                size: size,
+                turns: _spinAnimation.value,
+                segments: ref.watch(wheelSegmentsProvider).valueOrNull ??
+                    kWheelFallbackSegments,
               ),
             ),
           ),
 
-          // Center hub
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.background,
-              border: Border.all(color: AppColors.primary, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.3),
-                  blurRadius: 12,
-                ),
-              ],
-            ),
-            child: Center(
-              child: Text(
-                'R',
-                style: BrandTypography.display(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 24,
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
-          ),
-
-          // Pointer (top)
+          // Pointer (top) — sits outside the tilt, physically in front.
           Positioned(
             top: 0,
-            child: CustomPaint(
-              size: const Size(24, 20),
-              painter: WheelPointerPainter(),
-            ),
+            child: RivalWheelPointer(spinning: _isSpinning),
           ),
         ],
       ),
@@ -725,13 +705,11 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
   }
 }
 
-// ─── Custom Painters ─────────────────────────────────────────────────────────
-
-/// 8-segment wheel with Rivala design system colors.
-
 // ─── Wheel painters ─────────────────────────────────────────────────────
 
 // _RivalWheelPainter / _PointerPainter / _Seg helper class previously
 // inlined here extracted to
 // features/missions/presentation/widgets/wheel_painters.dart in v18.0.20.
-// Public classes now: RivalWheelPainter, WheelPointerPainter.
+// Public surface now: RivalWheelFace, RivalWheelPainter, RivalWheelPointer.
+// The wheel FACE is server-driven (segments.length), the chrome is the
+// Claude Design V2 SVG — see wheel_painters.dart for what was neutralised.

@@ -575,31 +575,9 @@ class _ShootoutScreenState extends ConsumerState<ShootoutScreen>
                         ),
                       );
                     },
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.5),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          ),
-                          BoxShadow(
-                            color: Colors.white.withValues(alpha: 0.3),
-                            blurRadius: 12,
-                            spreadRadius: -2,
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.sports_soccer,
-                        size: 28,
-                        color: AppColors.jetBlack,
-                      ),
-                    ),
+                    // S117 — Claude Design ball.svg (panels + specular), so
+                    // the spin actually reads. Trajectory untouched.
+                    child: const ShootoutBall(),
                   ),
               ],
             ),

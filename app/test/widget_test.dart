@@ -18,7 +18,15 @@ void main() {
       ),
     );
 
-    expect(find.text('RIVALA'), findsOneWidget);
+    // S117 — the wordmark is now the Claude Design SVG asset, not Anton
+    // text, so there is no Text('RIVALA') to find. It carries a semantics
+    // label instead, which is what a screen reader (and this test) should
+    // assert on — the brand must stay announced, whatever renders it.
+    expect(
+      find.bySemanticsLabel('Rivala'),
+      findsOneWidget,
+      reason: 'the wordmark must stay accessible after the asset swap',
+    );
     // The tagline is localized ('app.tagline_caps' → "JOIN THE RIVALRY").
     // This bare harness has no EasyLocalization, so .tr() falls back to
     // the raw key; accept either so the test survives harness changes.

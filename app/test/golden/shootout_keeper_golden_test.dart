@@ -9,7 +9,8 @@ import '../helpers/load_fonts.dart';
 void main() {
   setUpAll(loadRivalaFonts);
 
-  // S106 — abstract monochrome keeper silhouette (no skin/hair/glove blobs).
+  // S117 — Claude Design `assets/game/keeper.svg` + Rivala floodlight
+  // (teal halo + teal rim light) so the dark shorts/boots survive #050E12.
   // Windows-only golden (Skia AA per-platform).
   testWidgets('ShootoutGoalkeeper silhouette', skip: !Platform.isWindows,
       (tester) async {
@@ -36,6 +37,13 @@ void main() {
         ),
       ),
     );
+    // SvgPicture.asset resolves the bundle asynchronously: bounded pumps
+    // (never pumpAndSettle — the halo/rim are static but the doctrine is
+    // bounded pumps) so the golden captures the decoded vector, not the
+    // one-frame placeholder.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
     await expectLater(
       find.byType(Row).first,
       matchesGoldenFile('goldens/shootout_keeper.png'),

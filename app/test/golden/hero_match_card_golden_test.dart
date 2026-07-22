@@ -74,6 +74,9 @@ void main() {
     // Bounded pumps: ScoreGlow repeats forever (never pumpAndSettle);
     // momentum bar tween is 700ms.
     await tester.pump(const Duration(milliseconds: 750));
+    // S118 — second pump: flutter_svg decodes the stadium ambiance async,
+    // one frame is not always enough to get past its placeholder.
+    await tester.pump(const Duration(milliseconds: 250));
     await expectLater(
       find.byType(Column).first,
       matchesGoldenFile('goldens/hero_match_card.png'),

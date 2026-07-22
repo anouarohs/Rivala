@@ -20,6 +20,7 @@ import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 import 'package:rivala/core/branding/club_brand_colors.dart';
 import 'package:rivala/core/models/match.dart';
@@ -113,12 +114,13 @@ class HeroMatchCardV18 extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           child: Stack(
             children: [
-              // 1. Vector stadium bowl, tinted by the two clubs (S109)
+              // 1. Stadium ambiance (Claude Design V4) + club wash (S102)
               Positioned.fill(
                 child: _StadiumBackdrop(
                   accent: accent,
                   homeColor: homeColor,
                   awayColor: awayColor,
+                  isDerby: match.isDerby,
                 ),
               ),
               // 2. Linear gradient darkener (top transparent → bottom solid bg)
@@ -128,9 +130,15 @@ class HeroMatchCardV18 extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      stops: [0, 0.9],
+                      // S118 — the top of the veil was 30 % opaque, which
+                      // flattened the stadium ambiance into a plain dark
+                      // gradient (the same trap that killed the painted bowl
+                      // in S109). Opened to 10 % so the sky and floodlight
+                      // bloom read; the bottom stays heavy for text contrast.
+                      stops: [0, 0.55, 0.9],
                       colors: [
-                        Color(0x4D050E12), // 30%
+                        Color(0x1A050E12), // 10%
+                        Color(0x99050E12), // 60%
                         Color(0xF2050E12), // 95%
                       ],
                     ),
@@ -306,137 +314,73 @@ class _MomentumBar extends StatelessWidget {
 }
 
 // ─── Stadium backdrop ─────────────────────────────────────────────────
-/// S109 — vector floodlit stadium bowl. The v13 spec calls for a stadium
-/// photo backdrop; no licensed / on-doctrine raster exists, so the bowl
-/// is PAINTED (S92: vector over AI-raster): tiered stand bands with
-/// luminance steps, floodlight beams, pitch glow — each club tints its
-/// side (Arena Wash). The 14px glass above reads it as a depth plate.
+/// S118 — the Claude Design V4 stadium ambiance, washed with the two club
+/// colours. Supersedes the S109 hand-painted bowl (deleted): the asset
+/// ships a real sky gradient, floodlight bloom and stand texture that a
+/// painter can't match cheaply. The Arena Wash survives as an overlay, so
+/// every match still reads uniquely.
 class _StadiumBackdrop extends StatelessWidget {
   const _StadiumBackdrop({
     required this.accent,
     required this.homeColor,
     required this.awayColor,
+    required this.isDerby,
   });
   final Color accent;
   final Color homeColor;
   final Color awayColor;
+  final bool isDerby;
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _StadiumBowlPainter(
-        homeColor: homeColor,
-        awayColor: awayColor,
-      ),
-      child: const SizedBox.expand(),
+    // S118 — the Claude Design V4 stadium ambiance replaces the hand-painted
+    // bowl as the BASE layer: it carries a real sky gradient, floodlight
+    // bloom and stand texture that a painter can't match cheaply.
+    // MAPPING.md: "hero match (night ; derby si tag)".
+    //
+    // The S102 Arena Wash is NOT dropped — the ambiance is a fixed-colour
+    // asset, so the two club colours are re-applied over it as a soft wash.
+    // That keeps each match reading uniquely, which was the whole point of
+    // the wash, while gaining the asset's depth.
+    final ambiance =
+        isDerby ? 'assets/stadiums/stadium_derby.svg' : 'assets/stadiums/stadium_night.svg';
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        SvgPicture.asset(
+          ambiance,
+          fit: BoxFit.cover,
+          // Decorative: the match identity is carried by the crests and text.
+          excludeFromSemantics: true,
+          placeholderBuilder: (_) => const ColoredBox(color: AppColors.background),
+        ),
+        // Club wash — two radials pulled toward each side. Kept LOW on
+        // purpose: at .22 the two club hues drowned the ambiance and the
+        // card read as a flat coloured gradient. .14 tints without hiding.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(-0.85, -0.2),
+              radius: 1.1,
+              colors: [homeColor.withValues(alpha: 0.14), Colors.transparent],
+            ),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0.85, -0.2),
+              radius: 1.1,
+              colors: [awayColor.withValues(alpha: 0.14), Colors.transparent],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _StadiumBowlPainter extends CustomPainter {
-  const _StadiumBowlPainter({
-    required this.homeColor,
-    required this.awayColor,
-  });
-  final Color homeColor;
-  final Color awayColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final full = Rect.fromLTWH(0, 0, w, h);
-
-    // 1. Night sky base.
-    canvas.drawRect(
-      full,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF0A1A22), AppColors.background],
-        ).createShader(full),
-    );
-
-    // 2. Arena wash — each club tints its side of the sky. Intensities
-    // are deliberately HOT: the 14px glass above dilutes everything
-    // (first golden pass rendered the bowl invisible).
-    for (final (alignX, color) in [(-0.9, homeColor), (0.9, awayColor)]) {
-      canvas.drawRect(
-        full,
-        Paint()
-          ..shader = RadialGradient(
-            center: Alignment(alignX, -0.6),
-            radius: 1.1,
-            colors: [color.withValues(alpha: 0.30), Colors.transparent],
-          ).createShader(full),
-      );
-    }
-
-    // 3. Floodlit stand ring — ONE broad luminous band whose top arc
-    // crosses the upper-middle of the card. Under a 14px backdrop blur
-    // only large luminance masses survive; tiered hairline bands do not
-    // (proven by the first two golden passes).
-    final standRect = Rect.fromCenter(
-      center: Offset(w / 2, h * 1.35),
-      width: w * 1.7,
-      height: h * 1.8,
-    );
-    canvas.drawOval(
-      standRect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = h * 0.34
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4)
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            const Color(0xFF3A5568).withValues(alpha: 0.85),
-            const Color(0xFF16262F).withValues(alpha: 0.4),
-          ],
-        ).createShader(full),
-    );
-
-    // 4. Floodlight row along the stand rim — hard dots that the blur
-    // above turns into soft stadium-light halos.
-    final lightPaint = Paint()..color = Colors.white;
-    const lights = [0.10, 0.24, 0.40, 0.60, 0.76, 0.90];
-    for (final fx in lights) {
-      // Rim height follows the ellipse arc: lower at the edges.
-      final dx = (fx - 0.5).abs() * 2; // 0 center → 1 edge
-      final fy = 0.30 + dx * dx * 0.22;
-      canvas.drawCircle(
-        Offset(w * fx, h * fy),
-        w * 0.014,
-        lightPaint,
-      );
-      canvas.drawCircle(
-        Offset(w * fx, h * fy),
-        w * 0.05,
-        Paint()
-          ..color = Colors.white.withValues(alpha: 0.5)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-      );
-    }
-
-    // 5. Pitch glow rising from the bottom of the bowl.
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(w / 2, h * 1.06),
-        width: w,
-        height: h * 0.5,
-      ),
-      Paint()
-        ..color = AppColors.pitchGrass.withValues(alpha: 0.26)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _StadiumBowlPainter old) =>
-      old.homeColor != homeColor || old.awayColor != awayColor;
-}
 
 // ─── Top row : tag + league ───────────────────────────────────────────
 class _TopRow extends StatelessWidget {

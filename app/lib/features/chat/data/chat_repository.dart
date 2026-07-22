@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/models/chat_message_pin.dart';
 import 'package:rivala/core/models/chat_room.dart';
@@ -755,8 +757,14 @@ final chatRepositoryProvider = Provider<ChatRepository>((ref) {
 });
 
 /// All permanent chat rooms
+// S118 — demo wiring: the Social tab showed an empty room list in
+// LOCAL_VIEW. `groupedRoomsProvider` below derives from this one, so both
+// fill from a single branch.
 final permanentRoomsProvider = FutureProvider<List<ChatRoom>>((ref) {
-  return ref.watch(chatRepositoryProvider).getPermanentRooms();
+  return ref.demoData(
+    demo: () => DemoFixtures.chatRooms,
+    live: () => ref.watch(chatRepositoryProvider).getPermanentRooms(),
+  );
 });
 
 /// Rooms grouped by type for the RoomsScreen
@@ -773,7 +781,10 @@ final groupedRoomsProvider =
 /// Messages for a given room (initial fetch)
 final roomMessagesProvider =
     FutureProvider.family<List<ChatMessage>, String>((ref, roomId) {
-  return ref.watch(chatRepositoryProvider).getMessages(roomId);
+  return ref.demoData(
+    demo: () => DemoFixtures.messagesForRoom(roomId),
+    live: () => ref.watch(chatRepositoryProvider).getMessages(roomId),
+  );
 });
 
 /// Match-scoped chat room (S74.4 — embedded preview). autoDispose so

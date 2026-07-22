@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/errors/failure.dart';
 import 'package:rivala/core/models/follow_tier.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
@@ -530,28 +532,45 @@ final tipsterProfilePinsProvider = FutureProvider.family
   return ref.watch(tipsterRepositoryProvider).getProfilePins(tipsterId);
 });
 
+// S118 — demo wiring: the Explore tab and the Leaderboard are two of the
+// screens that stayed completely empty in LOCAL_VIEW. Both go through
+// `demoData`, so with no backend they render a full roster instead of an
+// endless skeleton. In release the dart-define is absent and these are
+// plain pass-throughs. See core/demo/demo_mode.dart.
 final verifiedTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
-  return ref.watch(tipsterRepositoryProvider).getTipsters(
-        filter: TipsterFilter.verified,
-      );
+  return ref.demoData(
+    demo: () => DemoFixtures.verifiedTipsters,
+    live: () => ref.watch(tipsterRepositoryProvider).getTipsters(
+          filter: TipsterFilter.verified,
+        ),
+  );
 });
 
 final top7dTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
-  return ref.watch(tipsterRepositoryProvider).getTipsters(
-        filter: TipsterFilter.top7d,
-      );
+  return ref.demoData(
+    demo: () => DemoFixtures.tipsters,
+    live: () => ref.watch(tipsterRepositoryProvider).getTipsters(
+          filter: TipsterFilter.top7d,
+        ),
+  );
 });
 
 final top30dTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
-  return ref.watch(tipsterRepositoryProvider).getTipsters(
-        filter: TipsterFilter.top30d,
-      );
+  return ref.demoData(
+    demo: () => DemoFixtures.tipsters,
+    live: () => ref.watch(tipsterRepositoryProvider).getTipsters(
+          filter: TipsterFilter.top30d,
+        ),
+  );
 });
 
 final trendingTipstersProvider = FutureProvider<List<TipsterProfile>>((ref) {
-  return ref.watch(tipsterRepositoryProvider).getTipsters(
-        filter: TipsterFilter.trending,
-      );
+  return ref.demoData(
+    demo: () => DemoFixtures.tipsters,
+    live: () => ref.watch(tipsterRepositoryProvider).getTipsters(
+          filter: TipsterFilter.trending,
+        ),
+  );
 });
 
 final tipstersByFilterProvider =
@@ -564,15 +583,23 @@ final tipstersByFilterProvider =
     countryCode = currentProfile?['country_code'] as String?;
   }
 
-  return ref.watch(tipsterRepositoryProvider).getTipsters(
-        filter: filter,
-        countryCode: countryCode,
-      );
+  return ref.demoData(
+    demo: () => filter == TipsterFilter.verified
+        ? DemoFixtures.verifiedTipsters
+        : DemoFixtures.tipsters,
+    live: () => ref.watch(tipsterRepositoryProvider).getTipsters(
+          filter: filter,
+          countryCode: countryCode,
+        ),
+  );
 });
 
 final leaderboardProvider =
     FutureProvider.family<List<LeaderboardEntry>, String>((ref, scope) {
-  return ref.watch(tipsterRepositoryProvider).getLeaderboard(scope: scope);
+  return ref.demoData(
+    demo: () => DemoFixtures.leaderboard,
+    live: () => ref.watch(tipsterRepositoryProvider).getLeaderboard(scope: scope),
+  );
 });
 
 final pastTournamentsProvider =

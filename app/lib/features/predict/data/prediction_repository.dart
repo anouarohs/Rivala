@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/models/amplified_pick.dart';
 import 'package:rivala/core/models/prediction.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
@@ -335,9 +337,15 @@ final myPicksForMatchProvider =
   return ref.watch(predictionRepositoryProvider).getMyPicksForMatch(matchId);
 });
 
+// S118 — demo wiring: feeds the "mes pronos en cours" rail on Home and the
+// full history screen. The fixture keeps the nested `matches` shape the UI
+// reads directly, so a flat mock would have crashed the row builder.
 final myPredictionHistoryProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) {
-  return ref.watch(predictionRepositoryProvider).getMyPredictionHistory();
+  return ref.demoData(
+    demo: () => DemoFixtures.predictionHistoryRows,
+    live: () => ref.watch(predictionRepositoryProvider).getMyPredictionHistory(),
+  );
 });
 
 /// Coin balance (one-shot, invalidated after submit).

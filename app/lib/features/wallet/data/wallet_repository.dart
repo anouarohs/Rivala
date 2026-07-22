@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/models/coin_transaction.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -70,9 +72,15 @@ final walletRepositoryProvider = Provider<WalletRepository>((ref) {
 
 /// Latest page of the authenticated user's coin ledger. AutoDispose so leaving
 /// the wallet tab releases the snapshot; pull-to-refresh triggers re-fetch.
+// S118 — demo wiring: an empty ledger made the wallet look broken rather
+// than new. The fixture ledger is computed forward from an opening balance,
+// so `balanceAfter` on the newest row always equals the HUD balance.
 final recentCoinTransactionsProvider =
     FutureProvider.autoDispose<List<CoinTransaction>>((ref) {
-  return ref.watch(walletRepositoryProvider).getRecentTransactions();
+  return ref.demoData(
+    demo: () => DemoFixtures.coinTransactions,
+    live: () => ref.watch(walletRepositoryProvider).getRecentTransactions(),
+  );
 });
 
 /// Block hash backing one ledger row (S102 P1 — Minted Stub in the wallet

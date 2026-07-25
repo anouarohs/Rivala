@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -94,14 +96,32 @@ final missionsRepositoryProvider = Provider<MissionsRepository>((ref) {
   return MissionsRepository(ref.watch(supabaseClientProvider));
 });
 
+// S118 — demo wiring: the Games hub fell straight through to its EMPTY
+// state in LOCAL_VIEW (verified on a golden), because the missions guard
+// returns `[]` on a null user. Both providers now serve fixtures instead,
+// so the hub shows a real daily/weekly board.
 final activeQuizzesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
-  return ref.watch(missionsRepositoryProvider).getActiveQuizzes();
+  return ref.demoData(
+    demo: () => DemoFixtures.quizzes,
+    live: () => ref.watch(missionsRepositoryProvider).getActiveQuizzes(),
+  );
 });
 
 final missionsWithProgressProvider = FutureProvider<List<Map<String, dynamic>>>((ref) {
   final user = ref.watch(currentUserProvider);
-  if (user == null) return [];
-  return ref.watch(missionsRepositoryProvider).getMissionsWithProgress(user.id);
+  // No session → demo board rather than an empty tab. `demoData` still
+  // guards the live path when a session exists.
+  if (user == null) {
+    return ref.demoData(
+      demo: () => DemoFixtures.missions,
+      live: () async => const <Map<String, dynamic>>[],
+    );
+  }
+  return ref.demoData(
+    demo: () => DemoFixtures.missions,
+    live: () =>
+        ref.watch(missionsRepositoryProvider).getMissionsWithProgress(user.id),
+  );
 });
 
 

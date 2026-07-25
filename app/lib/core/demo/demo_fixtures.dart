@@ -120,6 +120,8 @@ abstract final class DemoFixtures {
       'ab1e0000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
   static String _predId(int n) =>
       'b0b00000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
+  static String _standId(int n) =>
+      '57a2d000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
 
   // ── Competitions ───────────────────────────────────────────────────────
 
@@ -1098,6 +1100,85 @@ abstract final class DemoFixtures {
         _tipsters.where((t) => t.isFollowedByMe),
       );
 
+  // ── Stands (la vitrine B2B des tipsters) ───────────────────────────────
+
+  /// Active stands per zone. Derived FROM [_tipsters] so the banner can never
+  /// show a tipster who doesn't exist in the demo — the cross-reference is
+  /// coherent by construction, like every other fixture here.
+  ///
+  /// Shape matches the `get_active_stands` RPC exactly (snake_case keys, ISO
+  /// timestamps) because [Stand.fromJson] hard-casts every field.
+  static List<Map<String, dynamic>> standsForZone(String zone) {
+    if (zone != 'homepage_hero') return const <Map<String, dynamic>>[];
+    return <Map<String, dynamic>>[
+      _stand(
+        n: 1,
+        tipster: _tipsters[0],
+        slot: 'hero_primary',
+        zone: zone,
+        title: 'Verified tipster',
+        headline: '71% win rate over 312 picks. Tactical reads on Botola '
+            'and CAF Champions League — 3 calls a day, no noise.',
+        cta: 'Follow',
+        bg: '#0A141D',
+        runningHours: 18,
+        remainingHours: 30,
+      ),
+      _stand(
+        n: 2,
+        tipster: _tipsters[1],
+        slot: 'hero_secondary',
+        zone: zone,
+        title: 'Legend division',
+        headline: 'Ligue 1 Mobilis and Serie A. Every call published before '
+            'the official line-up drops.',
+        cta: 'See picks',
+        bg: '#12242B',
+        runningHours: 5,
+        remainingHours: 67,
+      ),
+    ];
+  }
+
+  static Map<String, dynamic> _stand({
+    required int n,
+    required TipsterProfile tipster,
+    required String slot,
+    required String zone,
+    required String title,
+    required String headline,
+    required String cta,
+    required String bg,
+    required int runningHours,
+    required int remainingHours,
+  }) {
+    return <String, dynamic>{
+      'id': _standId(n),
+      'slot_code': slot,
+      'zone': zone,
+      'tipster_id': tipster.userId,
+      'tipster_name': tipster.displayName,
+      // null on purpose: this file is PURE DATA and must not import a
+      // widget. `_StandAvatar` derives the DiceBear avatar from the name,
+      // exactly like the chat views do — the widget owns the identity layer.
+      'tipster_avatar': null,
+      'creative': <String, dynamic>{
+        // Advertiser-authored copy, NOT app chrome: in production a tipster
+        // types this themselves, so it ships as a literal exactly like the
+        // chat-message fixtures and is out of scope for LAW-27 parity.
+        // English = primary language.
+        'title': title,
+        'headline': headline,
+        'cta_text': cta,
+        'cta_url': '',
+        'bg_color': bg,
+      },
+      'starts_at':
+          _now.subtract(Duration(hours: runningHours)).toIso8601String(),
+      'ends_at': _now.add(Duration(hours: remainingHours)).toIso8601String(),
+    };
+  }
+
   // ── Salons ─────────────────────────────────────────────────────────────
 
   static final List<ChatRoom> _chatRooms = <ChatRoom>[
@@ -1616,4 +1697,200 @@ abstract final class DemoFixtures {
 
   /// Correct answers on the last quiz run, out of 5.
   static const int quizLastScore = 4;
+
+  // ── MISSIONS & QUIZ ────────────────────────────────────────────────
+  //
+  // Raw `Map` rows, in the exact shape `get_missions_with_progress_v2`
+  // returns — the Games hub reads these keys directly and HARD-casts four
+  // of them (`is_completed`/`coins_claimed` as bool, `progress`/`target`
+  // as int, missions_views.dart:213-216). A nullable or missing key there
+  // throws at build time, so every row below carries all four.
+  //
+  // Titles come through `getLocalizedName(mission, 'name')`, hence the
+  // `name_{fr,en,ar}` triplets. Copy follows the S101 lexicon: « prono »,
+  // « défi », « série » — never a gambling term (LAW-13).
+  static List<Map<String, dynamic>> get missions => [
+        _mission(
+          id: 'm-daily-pick',
+          code: 'daily_pick',
+          period: 'daily',
+          fr: 'Pose ton prono du jour',
+          en: 'Make your daily pick',
+          ar: 'ضع توقعك اليومي',
+          descFr: 'Un pronostic suffit pour valider la journée.',
+          descEn: 'One prediction is enough to bank the day.',
+          descAr: 'توقع واحد يكفي لإتمام اليوم.',
+          progress: 1,
+          target: 1,
+          coins: 50,
+          xp: 20,
+          done: true,
+          claimed: true,
+        ),
+        _mission(
+          id: 'm-daily-three',
+          code: 'daily_three_picks',
+          period: 'daily',
+          fr: 'Triple menace',
+          en: 'Triple threat',
+          ar: 'ثلاثية',
+          descFr: 'Pose 3 pronos aujourd\'hui.',
+          descEn: 'Place 3 predictions today.',
+          descAr: 'ضع 3 توقعات اليوم.',
+          progress: 2,
+          target: 3,
+          coins: 120,
+          xp: 40,
+        ),
+        _mission(
+          id: 'm-daily-power',
+          code: 'daily_power',
+          period: 'daily',
+          fr: 'Charge un créneau POWER',
+          en: 'Charge a POWER slot',
+          ar: 'اشحن خانة الطاقة',
+          descFr: 'Récupère ta récolte du jour.',
+          descEn: 'Collect today\'s harvest.',
+          descAr: 'اجمع حصاد اليوم.',
+          progress: 2,
+          target: 3,
+          coins: 80,
+          xp: 25,
+        ),
+        _mission(
+          id: 'm-daily-game',
+          code: 'daily_minigame',
+          period: 'daily',
+          fr: 'Tente ta chance à l\'Arène',
+          en: 'Play one Arena game',
+          ar: 'العب لعبة في الحلبة',
+          descFr: 'Roue, scratch ou tir au but.',
+          descEn: 'Wheel, scratch or shootout.',
+          descAr: 'العجلة أو البطاقة أو التسديد.',
+          progress: 1,
+          target: 1,
+          coins: 40,
+          xp: 15,
+          done: true,
+        ),
+        _mission(
+          id: 'm-week-streak',
+          code: 'weekly_streak',
+          period: 'weekly',
+          fr: 'Série de 7 jours',
+          en: '7-day streak',
+          ar: 'سلسلة 7 أيام',
+          descFr: 'Reviens chaque jour de la semaine.',
+          descEn: 'Come back every day this week.',
+          descAr: 'عد كل يوم هذا الأسبوع.',
+          progress: 5,
+          target: 7,
+          coins: 300,
+          xp: 120,
+        ),
+        _mission(
+          id: 'm-week-wins',
+          code: 'weekly_wins',
+          period: 'weekly',
+          fr: 'Gagne 5 pronos',
+          en: 'Win 5 predictions',
+          ar: 'اربح 5 توقعات',
+          descFr: 'La justesse paie plus que le volume.',
+          descEn: 'Being right pays more than playing more.',
+          descAr: 'الدقة تُكافأ أكثر من الكثرة.',
+          progress: 3,
+          target: 5,
+          coins: 400,
+          xp: 180,
+          doubled: true,
+        ),
+        _mission(
+          id: 'm-week-social',
+          code: 'weekly_social',
+          period: 'weekly',
+          fr: 'Fais vivre un salon',
+          en: 'Liven up a room',
+          ar: 'أنعش غرفة',
+          descFr: 'Poste 10 messages dans les salons.',
+          descEn: 'Post 10 messages in the rooms.',
+          descAr: 'انشر 10 رسائل في الغرف.',
+          progress: 10,
+          target: 10,
+          coins: 150,
+          xp: 60,
+          done: true,
+        ),
+      ];
+
+  static Map<String, dynamic> _mission({
+    required String id,
+    required String code,
+    required String period,
+    required String fr,
+    required String en,
+    required String ar,
+    required String descFr,
+    required String descEn,
+    required String descAr,
+    required int progress,
+    required int target,
+    required int coins,
+    required int xp,
+    bool done = false,
+    bool claimed = false,
+    bool doubled = false,
+  }) =>
+      {
+        'id': id,
+        'code': code,
+        'period_key': period,
+        'name_fr': fr,
+        'name_en': en,
+        'name_ar': ar,
+        'description_fr': descFr,
+        'description_en': descEn,
+        'description_ar': descAr,
+        'progress': progress,
+        'target': target,
+        'reward_coins': coins,
+        'reward_xp': xp,
+        'is_completed': done,
+        'coins_claimed': claimed,
+        'reward_doubled': doubled,
+      };
+
+  /// Quizzes for the Games hub. `quiz_answers` mirrors the join the UI reads
+  /// to show a past score; an empty list means "not played yet".
+  /// Active quizzes. KEY SHAPE: the `quizzes` table uses `title_*`
+  /// (0026_seed_engagement.sql), NOT `name_*` like `missions` — and
+  /// `_QuizCardUhd` reads `getLocalizedName(quiz, 'title')`. Getting this
+  /// wrong renders a card with a BLANK title, silently.
+  static List<Map<String, dynamic>> get quizzes => [
+        {
+          'id': 'q-derby',
+          'title_fr': 'Spécial Derby de Casa',
+          'title_en': 'Casablanca Derby special',
+          'title_ar': 'خاص ديربي الدار البيضاء',
+          'reward_perfect_coins': 200,
+          'quiz_answers': const <Map<String, dynamic>>[],
+        },
+        {
+          'id': 'q-botola',
+          'title_fr': 'Botola Pro — les bases',
+          'title_en': 'Botola Pro — the basics',
+          'title_ar': 'البطولة الاحترافية — الأساسيات',
+          'reward_perfect_coins': 150,
+          'quiz_answers': const [
+            {'score': 4, 'max_score': 5},
+          ],
+        },
+        {
+          'id': 'q-ucl',
+          'title_fr': 'Ligue des Champions',
+          'title_en': 'Champions League',
+          'title_ar': 'دوري الأبطال',
+          'reward_perfect_coins': 250,
+          'quiz_answers': const <Map<String, dynamic>>[],
+        },
+      ];
 }

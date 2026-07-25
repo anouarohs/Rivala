@@ -744,6 +744,17 @@
       "elite": "ELITE",
       "legend": "LEGEND",
       "icon": "ICON"
+    },
+    "division_requirement": "{count} WINS REQUIRED",
+    "division_requirement_start": "STARTING POINT",
+    "division_desc": {
+      "rookie": "Where the journey begins.",
+      "starter": "You are starting to read the game.",
+      "captain": "A leader on the pitch.",
+      "ultra": "The passion runs in your veins.",
+      "elite": "Only for the very best.",
+      "legend": "Write yourself into history.",
+      "icon": "The absolute summit. Untouchable."
     }
   },
   "avatar_shop": {

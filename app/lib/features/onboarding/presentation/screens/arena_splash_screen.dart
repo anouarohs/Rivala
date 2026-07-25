@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/services/app_health_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
+import 'package:rivala/shared/primitives/hologrid_backdrop.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
 
@@ -103,6 +104,15 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
             child: CustomPaint(
               painter: _EnergyPathPainter(),
             ).animate().fadeIn(duration: 1200.ms),
+          ),
+
+          // Layer 3b — S118 Claude Design v4 hologrid: the perspective floor
+          // anchored to the bottom edge. Opacity .7 here (hero surface, no
+          // text below the pills) so the horizon actually reads through the
+          // splash radial; the asset carries its own top fade, so NO extra
+          // darkener is added over it.
+          const Positioned.fill(
+            child: HologridBackdrop(opacity: 0.7),
           ),
 
           // Layer 4 — center content

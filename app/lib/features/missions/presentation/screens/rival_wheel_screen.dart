@@ -20,6 +20,7 @@ import 'package:rivala/features/missions/data/wheel_exception.dart';
 import 'package:rivala/features/missions/data/wheel_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/dopamine_specs.dart';
+import 'package:rivala/shared/primitives/hologrid_backdrop.dart';
 import 'package:rivala/features/missions/presentation/widgets/wheel_painters.dart';
 import 'package:rivala/features/missions/presentation/widgets/wheel_segments.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -438,6 +439,13 @@ class _RivalWheelScreenState extends ConsumerState<RivalWheelScreen>
                 ),
               ),
             ),
+            // S118 Claude Design v4 — hologrid floor. The wheel is a game
+            // stage: the grid gives it a ground to stand on. .7 because the
+            // hero PNG above sits at .12 and the CTA area is empty below.
+            const Positioned.fill(
+              child: HologridBackdrop(opacity: 0.7),
+            ),
+
             // Main content
             Column(
               children: [

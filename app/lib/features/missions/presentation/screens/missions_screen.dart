@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/features/missions/presentation/widgets/missions_views.dart';
+import 'package:rivala/shared/primitives/hologrid_backdrop.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 
@@ -61,10 +62,20 @@ class MissionsScreen extends ConsumerWidget {
             ],
           ),
         ),
-        body: const TabBarView(
+        body: const Stack(
           children: [
-            MissionsListUhd(),
-            QuizzesListUhd(),
+            // S118 Claude Design v4 — hologrid floor under the games hub.
+            // .55 (not .7): the mission cards scroll over it, so the grid
+            // stays an horizon and never fights the list copy.
+            Positioned.fill(
+              child: HologridBackdrop(opacity: 0.55, maxHeightFraction: 0.34),
+            ),
+            TabBarView(
+              children: [
+                MissionsListUhd(),
+                QuizzesListUhd(),
+              ],
+            ),
           ],
         ),
       ),

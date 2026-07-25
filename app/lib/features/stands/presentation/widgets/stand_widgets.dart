@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
@@ -7,6 +6,7 @@ import 'package:rivala/features/stands/presentation/widgets/social_links_bottom_
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
+import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class StandHeroBanner extends ConsumerStatefulWidget {
@@ -167,34 +167,28 @@ class _StandAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // S118 — delegate to the identity system instead of re-implementing it.
+    // A tipster who never uploaded an avatar used to get a bare letter on a
+    // flat square-ish disc; `RivalaAvatar` degrades url → DiceBear(seed) →
+    // branded initial, so the fallback is premium in production too, not just
+    // in the demo. The teal ring is kept as the stand's own accent.
     return Container(
       width: 60,
       height: 60,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.primary, width: 2),
-        image: url != null
-            ? DecorationImage(
-                image: CachedNetworkImageProvider(
-                  url!,
-                  maxWidth: 160,
-                ),
-                fit: BoxFit.cover,
-              )
-            : null,
         color: AppColors.surface3,
       ),
       alignment: Alignment.center,
-      child: url == null
-          ? Text(
-              name[0].toUpperCase(),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            )
-          : null,
+      child: ClipOval(
+        child: RivalaAvatar(
+          size: 56,
+          avatarUrl: url,
+          seed: name,
+          showFrame: false,
+        ),
+      ),
     );
   }
 }

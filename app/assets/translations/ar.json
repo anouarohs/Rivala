@@ -426,6 +426,17 @@
       "elite": "نخبة",
       "legend": "أسطورة",
       "icon": "أيقونة"
+    },
+    "division_requirement": "{count} انتصار مطلوب",
+    "division_requirement_start": "نقطة البداية",
+    "division_desc": {
+      "rookie": "هنا تبدأ الرحلة.",
+      "starter": "بدأت تقرأ المباراة جيدًا.",
+      "captain": "قائد داخل الملعب.",
+      "ultra": "الشغف يجري في عروقك.",
+      "elite": "للأفضل فقط.",
+      "legend": "اكتب اسمك في التاريخ.",
+      "icon": "القمة المطلقة. لا يُمس."
     }
   },
   "avatar_shop": {

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -9,14 +10,17 @@ class DivisionsScreen extends StatelessWidget {
   const DivisionsScreen({required this.currentDivision, super.key});
   final String currentDivision;
 
+  // S118 — the ladder is data only: names + descriptions are i18n keys
+  // (LAW-27), the crest is `assets/divisions/v2/blason_<id>.svg` and the
+  // rank emblem `sigil_<id>.svg` (Claude Design v4).
   static const List<Map<String, dynamic>> divisions = [
-    {'id': 'rookie', 'name': 'ROOKIE', 'desc': 'Le début de l''aventure.', 'wins': 0, 'color': AppColors.divRookie},
-    {'id': 'starter', 'name': 'STARTER', 'desc': 'Vous commencez à avoir du flair.', 'wins': 5, 'color': AppColors.divStarter},
-    {'id': 'captain', 'name': 'CAPTAIN', 'desc': 'Un leader sur le terrain.', 'wins': 15, 'color': AppColors.divCaptain},
-    {'id': 'ultra', 'name': 'ULTRA', 'desc': 'La passion coule dans vos veines.', 'wins': 35, 'color': AppColors.divUltra},
-    {'id': 'elite', 'name': 'ELITE', 'desc': 'Seulement pour les meilleurs.', 'wins': 75, 'color': AppColors.divElite},
-    {'id': 'legend', 'name': 'LEGEND', 'desc': 'Entrez dans l''histoire.', 'wins': 150, 'color': AppColors.divLegend},
-    {'id': 'icon', 'name': 'ICON', 'desc': 'Le sommet absolu. Intouchable.', 'wins': 500, 'color': AppColors.primary},
+    {'id': 'rookie', 'wins': 0, 'color': AppColors.divRookie},
+    {'id': 'starter', 'wins': 5, 'color': AppColors.divStarter},
+    {'id': 'captain', 'wins': 15, 'color': AppColors.divCaptain},
+    {'id': 'ultra', 'wins': 35, 'color': AppColors.divUltra},
+    {'id': 'elite', 'wins': 75, 'color': AppColors.divElite},
+    {'id': 'legend', 'wins': 150, 'color': AppColors.divLegend},
+    {'id': 'icon', 'wins': 500, 'color': AppColors.primary},
   ];
 
   @override
@@ -43,7 +47,7 @@ class DivisionsScreen extends StatelessWidget {
         ),
       ),
       body: ListView.builder(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
         itemCount: divisions.length,
         itemBuilder: (context, index) {
           final div = divisions[index];
@@ -84,30 +88,21 @@ class _DivisionStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = division['color'] as Color;
+    final id = division['id'] as String;
+    final wins = division['wins'] as int;
 
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Timeline part
+          // Timeline part — the crest IS the node (S118).
           Column(
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isReached ? color : AppColors.surface3,
-                  border: isCurrent ? Border.all(color: Colors.white, width: 2) : null,
-                  boxShadow: isCurrent ? [
-                    BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 2),
-                  ] : null,
-                ),
-                child: Icon(
-                  isReached ? Icons.check : Icons.lock_outline,
-                  color: isReached ? Colors.black : AppColors.mutedForeground,
-                  size: 16,
-                ),
+              _DivisionBlason(
+                id: id,
+                color: color,
+                isReached: isReached,
+                isCurrent: isCurrent,
               ),
               if (!isLast)
                 Expanded(
@@ -118,24 +113,28 @@ class _DivisionStep extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(width: 20),
+          const SizedBox(width: 16),
           // Content part
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 32),
+              padding: const EdgeInsets.only(top: 4, bottom: 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Text(
-                        division['name'] as String,
-                        // S100 Scoreboard Numerals — division names are the
-                        // brand moment: Archivo swagger (expanded black).
-                        style: BrandTypography.swagger(
-                          fontSize: 18,
-                          color: isReached ? color : AppColors.mutedForeground,
-                          letterSpacing: 1,
+                      Flexible(
+                        child: Text(
+                          'profile.division_names.$id'.tr(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          // S100 Scoreboard Numerals — division names are the
+                          // brand moment: Archivo swagger (expanded black).
+                          style: BrandTypography.swagger(
+                            fontSize: 18,
+                            color: isReached ? color : AppColors.mutedForeground,
+                            letterSpacing: 1,
+                          ),
                         ),
                       ),
                       if (isCurrent)
@@ -152,11 +151,14 @@ class _DivisionStep extends StatelessWidget {
                             style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                           ),
                         ),
+                      const Spacer(),
+                      // Rank sigil — the compact Claude Design v4 emblem.
+                      _DivisionSigil(id: id, isReached: isReached),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    division['desc'] as String,
+                    'profile.division_desc.$id'.tr(),
                     style: TextStyle(
                       color: isReached ? AppColors.foreground : AppColors.mutedForeground.withValues(alpha: 0.5),
                       fontSize: 13,
@@ -164,7 +166,10 @@ class _DivisionStep extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'profile.division_requirement'.tr(namedArgs: {'count': '${division['wins']}'}),
+                    wins == 0
+                        ? 'profile.division_requirement_start'.tr()
+                        : 'profile.division_requirement'
+                            .tr(namedArgs: {'count': '$wins'}),
                     style: TextStyle(
                       color: isReached ? color.withValues(alpha: 0.7) : AppColors.mutedForeground.withValues(alpha: 0.3),
                       fontSize: 11,
@@ -181,3 +186,112 @@ class _DivisionStep extends StatelessWidget {
   }
 }
 
+/// S118 — the division crest (`assets/divisions/v2/blason_<id>.svg`).
+/// The asset is self-coloured (gradient shield + tinted glyph), so it is
+/// rendered raw: NO tint, NO veil — a darkener here would kill it, the same
+/// way a 30% scrim flattened the match hero. Locked tiers are desaturated
+/// instead, which keeps the metal readable while reading clearly as locked.
+class _DivisionBlason extends StatelessWidget {
+  const _DivisionBlason({
+    required this.id,
+    required this.color,
+    required this.isReached,
+    required this.isCurrent,
+  });
+
+  final String id;
+  final Color color;
+  final bool isReached;
+  final bool isCurrent;
+
+  /// Luminance-preserving greyscale (ITU-R BT.601 weights).
+  static const List<double> _greyscale = <double>[
+    0.299, 0.587, 0.114, 0, 0, //
+    0.299, 0.587, 0.114, 0, 0, //
+    0.299, 0.587, 0.114, 0, 0, //
+    0, 0, 0, 1, 0, //
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final crest = SvgPicture.asset(
+      'assets/divisions/v2/blason_$id.svg',
+      width: 48,
+      height: 48,
+    );
+
+    return SizedBox(
+      width: 52,
+      height: 52,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (isCurrent)
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.45),
+                    blurRadius: 18,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+            ),
+          if (isReached)
+            crest
+          else
+            Opacity(
+              opacity: 0.5,
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.matrix(_greyscale),
+                child: crest,
+              ),
+            ),
+          if (!isReached)
+            Positioned(
+              right: 0,
+              bottom: 2,
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.background,
+                ),
+                child: const Icon(
+                  Icons.lock_outline,
+                  size: 11,
+                  color: AppColors.mutedForeground,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// S118 — the compact rank sigil (`assets/divisions/v2/sigil_<id>.svg`),
+/// trailing the division name. Full colour once earned, dimmed when locked.
+class _DivisionSigil extends StatelessWidget {
+  const _DivisionSigil({required this.id, required this.isReached});
+
+  final String id;
+  final bool isReached;
+
+  @override
+  Widget build(BuildContext context) {
+    final sigil = SvgPicture.asset(
+      'assets/divisions/v2/sigil_$id.svg',
+      width: 30,
+      height: 30,
+    );
+    return Opacity(
+      opacity: isReached ? 1 : 0.25,
+      child: sigil,
+    );
+  }
+}

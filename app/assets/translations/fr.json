@@ -748,6 +748,17 @@
       "elite": "ELITE",
       "legend": "LEGEND",
       "icon": "ICON"
+    },
+    "division_requirement": "{count} VICTOIRES REQUISES",
+    "division_requirement_start": "POINT DE DÉPART",
+    "division_desc": {
+      "rookie": "Le début de l’aventure.",
+      "starter": "Vous commencez à avoir du flair.",
+      "captain": "Un leader sur le terrain.",
+      "ultra": "La passion coule dans vos veines.",
+      "elite": "Seulement pour les meilleurs.",
+      "legend": "Entrez dans l’histoire.",
+      "icon": "Le sommet absolu. Intouchable."
     }
   },
   "avatar_shop": {

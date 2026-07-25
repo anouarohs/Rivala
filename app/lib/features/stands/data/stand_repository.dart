@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/models/stand_pricing.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 
@@ -162,7 +164,10 @@ final standsRepositoryProvider = Provider<StandsRepository>((ref) {
 
 final activeStandsProvider =
     FutureProvider.family<List<Stand>, String>((ref, zone) {
-  return ref.watch(standsRepositoryProvider).getActiveStands(zone);
+  return ref.demoData(
+    demo: () => DemoFixtures.standsForZone(zone).map(Stand.fromJson).toList(),
+    live: () => ref.watch(standsRepositoryProvider).getActiveStands(zone),
+  );
 });
 
 /// Lookup an effective stand price (slot + duration). autoDispose so

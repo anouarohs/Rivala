@@ -253,13 +253,18 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
       ...(grouped['transverse'] ?? <ChatRoom>[]),
     ];
 
-    // Apply search filter
+    // Apply search filter — S118: match against EVERY seeded locale, not
+    // just name_fr. Before, typing "morocco" or "المغرب" returned zero
+    // rooms because both fell through the FR-first chain, even though the
+    // room cards themselves rendered the localized name.
     List<ChatRoom> applySearch(List<ChatRoom> rooms) {
       if (_query.isEmpty) return rooms;
       final q = _query.toLowerCase();
       return rooms.where((r) {
-        final name = (r.nameFr ?? r.nameEn ?? r.scope).toLowerCase();
-        return name.contains(q);
+        for (final field in [r.nameFr, r.nameEn, r.nameAr, r.scope]) {
+          if (field != null && field.toLowerCase().contains(q)) return true;
+        }
+        return false;
       }).toList();
     }
 

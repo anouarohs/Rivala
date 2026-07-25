@@ -12,6 +12,7 @@ import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
@@ -212,7 +213,10 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                room.displayName,
+                // S118 — same fix as active_rooms_row: displayName is
+                // FR-first and leaks the French separator ('–' vs 'vs' vs
+                // 'ضد') to EN/AR users.
+                context.getLocalizedChatRoomName(room),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: BrandTypography.mono(

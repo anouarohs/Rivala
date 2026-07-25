@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -102,7 +103,11 @@ class ActiveRoomCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            room.displayName.toUpperCase(),
+            // S118 — displayName is hardcoded FR-first (chat_room.dart:61),
+            // so on the default EN locale the Home rail leaked French
+            // ("SALON GÉNÉRAL"). The locale-correct helper picks the right
+            // language and gracefully falls back.
+            context.getLocalizedChatRoomName(room).toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: BrandTypography.display(

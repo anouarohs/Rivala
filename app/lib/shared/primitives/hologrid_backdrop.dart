@@ -47,8 +47,14 @@ class HologridBackdrop extends StatelessWidget {
             final maxHeight = constraints.maxHeight.isFinite
                 ? constraints.maxHeight
                 : MediaQuery.sizeOf(context).height;
-            final height =
-                (width * heightFactor).clamp(96.0, maxHeight * maxHeightFraction);
+            // If the parent gives us less than 96 logical pixels of room, the
+            // grid can't read as a horizon — just don't render it. Without
+            // this guard, `clamp(96, upperBound)` throws `ArgumentError` as
+            // soon as `upperBound < 96` (Stack with a tight non-Positioned
+            // child = the trap that surfaced this).
+            final maxAllowed = maxHeight * maxHeightFraction;
+            if (maxAllowed < 96) return const SizedBox.shrink();
+            final height = (width * heightFactor).clamp(96.0, maxAllowed);
 
             return Align(
               alignment: Alignment.bottomCenter,

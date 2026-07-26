@@ -53,19 +53,12 @@ const VARIANTS: Record<"h18" | "d3", PushVariant> = {
   },
 };
 
-function localizedCopy(
-  variant: PushVariant,
-  langPref: string | null,
-): { title: string; body: string } {
-  switch ((langPref ?? "fr").toLowerCase()) {
-    case "ar":
-      return { title: variant.title_ar, body: variant.body_ar };
-    case "en":
-      return { title: variant.title_en, body: variant.body_en };
-    default:
-      return { title: variant.title_fr, body: variant.body_fr };
-  }
-}
+// S118 — the `localizedCopy` helper here used to pre-resolve per profile
+// language, but send-push-notification does that itself (indexes into the
+// 6 title/body locale fields with the profile's language_pref). Having two
+// resolvers was the very bug F6 called out: the pre-resolved copy was
+// passed under `title`/`body` keys the receiver didn't read, and every
+// notification row landed with NULL copy across all 6 columns.
 
 interface Profile {
   id: string;
@@ -120,13 +113,23 @@ async function dispatchPush(
   variant: PushVariant,
   notifKey: string,
 ): Promise<boolean> {
-  const copy = localizedCopy(variant, profile.language_pref);
   try {
+    // S118 (F6) — was passing pre-resolved `title: copy.title`, but
+    // send-push-notification expects the six raw locale fields
+    // (title_fr/en/ar + body_fr/en/ar). The old shape sent `undefined`
+    // through the resolver → FCM got empty push AND the notifications
+    // row was persisted with all 6 locale columns NULL, so the in-app
+    // inbox showed a blank card too. Passing the raw variant fields
+    // lets send-push resolve per profile and persist a real audit row.
     const res = await admin.functions.invoke("send-push-notification", {
       body: {
         user_id: profile.id,
-        title: copy.title,
-        body: copy.body,
+        title_fr: variant.title_fr,
+        title_en: variant.title_en,
+        title_ar: variant.title_ar,
+        body_fr: variant.body_fr,
+        body_en: variant.body_en,
+        body_ar: variant.body_ar,
         data: { kind: "reactivation", variant: variant.variant },
         type: notifKey,
       },

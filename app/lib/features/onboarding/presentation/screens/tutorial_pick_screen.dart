@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -74,7 +75,7 @@ class TutorialPickScreen extends ConsumerWidget {
                     children: [
                       // League
                       Text(
-                        heroMatch.leagueName.toUpperCase(),
+                        context.getLocalizedLeagueName(heroMatch).toUpperCase(),
                         style: BrandTypography.mono(
                           color: AppColors.mutedForeground,
                           fontSize: 10,
@@ -89,7 +90,7 @@ class TutorialPickScreen extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              heroMatch.homeTeamName,
+                              context.getLocalizedHomeTeamName(heroMatch),
                               textAlign: TextAlign.center,
                               style: BrandTypography.display(
                                 color: AppColors.foreground,
@@ -118,7 +119,7 @@ class TutorialPickScreen extends ConsumerWidget {
                           ),
                           Expanded(
                             child: Text(
-                              heroMatch.awayTeamName,
+                              context.getLocalizedAwayTeamName(heroMatch),
                               textAlign: TextAlign.center,
                               style: BrandTypography.display(
                                 color: AppColors.foreground,

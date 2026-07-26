@@ -41,25 +41,49 @@ class SearchTipsterResult {
   final bool isVerified;
 }
 
+/// S118 — carries the raw locale fields returned by `search_v1` (migration
+/// 0163 widened the projection). Widget layer resolves via `nameFor` etc.,
+/// which mirror `LocalizationContext.getLocalizedName`. Before this refactor
+/// `homeTeamName` was frozen at parse time to whatever `home_team_name`
+/// (the base column) happened to be, and league leaked FR-first — Arabic
+/// users saw the wrong copy AND typing Arabic never matched a row (the
+/// tsvector index skipped _ar until 0163).
 class SearchMatchResult {
   const SearchMatchResult({
     required this.id,
-    required this.homeTeamName,
-    required this.awayTeamName,
     required this.status,
+    this.homeTeamNameBase,
+    this.homeTeamNameEn,
+    this.homeTeamNameFr,
+    this.homeTeamNameAr,
+    this.awayTeamNameBase,
+    this.awayTeamNameEn,
+    this.awayTeamNameFr,
+    this.awayTeamNameAr,
+    this.leagueNameEn,
+    this.leagueNameFr,
+    this.leagueNameAr,
     this.homeTeamLogo,
     this.awayTeamLogo,
     this.homeScore,
     this.awayScore,
     this.kickoffAt,
-    this.leagueName,
   });
 
   factory SearchMatchResult.fromJson(Map<String, dynamic> json) {
     return SearchMatchResult(
       id: json['id'] as String,
-      homeTeamName: (json['home_team_name'] as String?) ?? '',
-      awayTeamName: (json['away_team_name'] as String?) ?? '',
+      homeTeamNameBase: json['home_team_name'] as String?,
+      homeTeamNameEn: json['home_team_name_en'] as String?,
+      homeTeamNameFr: json['home_team_name_fr'] as String?,
+      homeTeamNameAr: json['home_team_name_ar'] as String?,
+      awayTeamNameBase: json['away_team_name'] as String?,
+      awayTeamNameEn: json['away_team_name_en'] as String?,
+      awayTeamNameFr: json['away_team_name_fr'] as String?,
+      awayTeamNameAr: json['away_team_name_ar'] as String?,
+      leagueNameEn: json['league_name_en'] as String?,
+      leagueNameFr: json['league_name_fr'] as String?,
+      leagueNameAr: json['league_name_ar'] as String?,
       homeTeamLogo: json['home_team_logo'] as String?,
       awayTeamLogo: json['away_team_logo'] as String?,
       homeScore: (json['home_score'] as num?)?.toInt(),
@@ -68,23 +92,61 @@ class SearchMatchResult {
       kickoffAt: json['kickoff_at'] != null
           ? DateTime.tryParse(json['kickoff_at'] as String)
           : null,
-      leagueName: (json['league_name_fr'] as String?) ??
-          (json['league_name_en'] as String?),
     );
   }
 
   final String id;
-  final String homeTeamName;
-  final String awayTeamName;
+  final String? homeTeamNameBase;
+  final String? homeTeamNameEn;
+  final String? homeTeamNameFr;
+  final String? homeTeamNameAr;
+  final String? awayTeamNameBase;
+  final String? awayTeamNameEn;
+  final String? awayTeamNameFr;
+  final String? awayTeamNameAr;
+  final String? leagueNameEn;
+  final String? leagueNameFr;
+  final String? leagueNameAr;
   final String? homeTeamLogo;
   final String? awayTeamLogo;
   final int? homeScore;
   final int? awayScore;
   final String status;
   final DateTime? kickoffAt;
-  final String? leagueName;
 
   bool get isLive => status == 'live';
+
+  /// EN-first fallback chain, matching `LocalizationContext.getLocalizedName`.
+  String homeTeamNameFor(String languageCode) => _pick(languageCode,
+      ar: homeTeamNameAr,
+      fr: homeTeamNameFr,
+      en: homeTeamNameEn,
+      base: homeTeamNameBase);
+
+  String awayTeamNameFor(String languageCode) => _pick(languageCode,
+      ar: awayTeamNameAr,
+      fr: awayTeamNameFr,
+      en: awayTeamNameEn,
+      base: awayTeamNameBase);
+
+  String? leagueNameFor(String languageCode) {
+    final v = _pick(languageCode,
+        ar: leagueNameAr, fr: leagueNameFr, en: leagueNameEn, base: null);
+    return v.isEmpty ? null : v;
+  }
+
+  static String _pick(String code,
+      {String? ar, String? fr, String? en, String? base}) {
+    final byLocale = switch (code) {
+      'ar' => ar,
+      'fr' => fr,
+      _ => en,
+    };
+    if (byLocale != null && byLocale.isNotEmpty) return byLocale;
+    if (en?.isNotEmpty == true) return en!;
+    if (fr?.isNotEmpty == true) return fr!;
+    return base ?? '';
+  }
 }
 
 class SearchUserResult {

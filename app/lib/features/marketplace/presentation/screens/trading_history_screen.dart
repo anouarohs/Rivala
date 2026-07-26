@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
@@ -89,7 +90,13 @@ class _TradeHistoryItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${match['home_team_name'] ?? 'Unknown'} vs ${match['away_team_name'] ?? 'Unknown'}',
+                      // S118 (F8) — was reading only the base column, which is
+                      // whatever locale the ETL happened to write first. Both
+                      // helpers fall back to that base when localized columns
+                      // are absent.
+                      '${context.getLocalizedName(match, 'home_team_name')} '
+                          'vs '
+                          '${context.getLocalizedName(match, 'away_team_name')}',
                       style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w900,

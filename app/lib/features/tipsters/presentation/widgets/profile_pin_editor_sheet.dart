@@ -10,6 +10,7 @@ import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/errors/failure.dart';
 import 'package:rivala/core/models/tipster_profile_pin.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -401,14 +402,18 @@ class _PickTab extends ConsumerWidget {
               return ListView.separated(
                 itemCount: wins.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (_, i) {
+                itemBuilder: (context, i) {
                   final row = wins[i];
                   final id = row['id'] as String?;
                   if (id == null) return const SizedBox.shrink();
                   final match =
                       row['matches'] as Map<String, dynamic>? ?? const {};
+                  // S118 (F9) — same as trading history: was reading only the
+                  // base column, dropping the localized values that the join
+                  // actually returns.
                   final label =
-                      '${match['home_team_name'] ?? ''} · ${match['away_team_name'] ?? ''}';
+                      '${context.getLocalizedName(match, 'home_team_name')} · '
+                      '${context.getLocalizedName(match, 'away_team_name')}';
                   final pickType = row['pick_type'] as String?;
                   return _PickOption(
                     id: id,

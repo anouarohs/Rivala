@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/search/data/search_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -331,14 +332,17 @@ class _MatchTile extends StatelessWidget {
         child: Row(
           children: [
             // Home logo
-            _TeamLogo(url: match.homeTeamLogo, name: match.homeTeamName),
+            _TeamLogo(
+                url: match.homeTeamLogo,
+                name: match.homeTeamNameFor(context.languageCode)),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${match.homeTeamName} vs ${match.awayTeamName}',
+                    '${match.homeTeamNameFor(context.languageCode)} vs '
+                    '${match.awayTeamNameFor(context.languageCode)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -347,9 +351,9 @@ class _MatchTile extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (match.leagueName != null)
+                  if (match.leagueNameFor(context.languageCode) != null)
                     Text(
-                      match.leagueName!,
+                      match.leagueNameFor(context.languageCode)!,
                       style: const TextStyle(
                         color: AppColors.mutedForeground,
                         fontSize: 10,

@@ -6,6 +6,7 @@ import 'package:rivala/core/analytics/analytics_events.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
@@ -219,7 +220,7 @@ class _MatchMarketCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    match.leagueName.toUpperCase(),
+                    context.getLocalizedLeagueName(match).toUpperCase(),
                     style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 8,
@@ -228,7 +229,8 @@ class _MatchMarketCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${match.homeTeamName} vs ${match.awayTeamName}',
+                    '${context.getLocalizedHomeTeamName(match)} vs '
+                    '${context.getLocalizedAwayTeamName(match)}',
                     style: BrandTypography.display(
                       color: Colors.white,
                       fontSize: 14,

@@ -490,8 +490,8 @@ class _CoinBadge extends ConsumerWidget {
       children: [
         StreakMultiplierBadge(
           dense: true,
-          matchHomeTeamName: match.homeTeamName,
-          matchAwayTeamName: match.awayTeamName,
+          matchHomeTeamName: context.getLocalizedHomeTeamName(match),
+          matchAwayTeamName: context.getLocalizedAwayTeamName(match),
         ),
         const SizedBox(width: 6),
         Container(

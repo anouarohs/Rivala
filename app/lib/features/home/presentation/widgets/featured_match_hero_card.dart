@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -93,7 +94,7 @@ class _HeroCardContent extends ConsumerWidget {
                       // Home team
                       Expanded(
                           child: _TeamColumn(
-                        name: match.homeTeamName,
+                        name: context.getLocalizedHomeTeamName(match),
                         logo: match.homeTeamLogo,
                       )),
                       // Center: score or countdown
@@ -101,7 +102,7 @@ class _HeroCardContent extends ConsumerWidget {
                       // Away team
                       Expanded(
                           child: _TeamColumn(
-                        name: match.awayTeamName,
+                        name: context.getLocalizedAwayTeamName(match),
                         logo: match.awayTeamLogo,
                       )),
                     ],
@@ -132,7 +133,7 @@ class _LeagueBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        match.leagueName,
+        context.getLocalizedLeagueName(match),
         style: BrandTypography.mono(
           fontSize: 11,
           fontWeight: FontWeight.w500,

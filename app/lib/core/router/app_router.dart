@@ -16,6 +16,7 @@ import 'package:rivala/core/services/iap_service.dart';
 import 'package:rivala/core/services/notification_service.dart';
 import 'package:rivala/core/services/sound_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/admin/presentation/screens/admin_dashboard_screen.dart';
 import 'package:rivala/features/auth/presentation/screens/login_screen.dart';
 import 'package:rivala/features/auth/presentation/screens/otp_verify_screen.dart';
@@ -672,8 +673,8 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
         : DynamicIslandState.idle;
     final diData = liveMatches.isNotEmpty
         ? DynamicIslandData(
-            homeTeam: liveMatches.first.homeTeamName,
-            awayTeam: liveMatches.first.awayTeamName,
+            homeTeam: context.getLocalizedHomeTeamName(liveMatches.first),
+            awayTeam: context.getLocalizedAwayTeamName(liveMatches.first),
             homeScore: liveMatches.first.homeScore,
             awayScore: liveMatches.first.awayScore,
             minute: liveMatches.first.minute,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -79,14 +80,20 @@ class _ActivePickCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final matchData = pick['matches'] as Map<String, dynamic>?;
-    final homeTeam = (matchData?['home_team_name_fr'] ??
-        matchData?['home_team_name_en'] ??
-        matchData?['home_team_name'] ??
-        'Home') as String;
-    final awayTeam = (matchData?['away_team_name_fr'] ??
-        matchData?['away_team_name_en'] ??
-        matchData?['away_team_name'] ??
-        'Away') as String;
+    // S118 (F5) — was hardcoded FR-first even though the nested `matches`
+    // select carries all three locales (prediction_repository.dart:97-113).
+    // `getLocalizedName` respects the active locale and falls back to EN
+    // then to the base column, matching S118 doctrine.
+    final homeTeam = matchData == null
+        ? 'Home'
+        : context.getLocalizedName(matchData, 'home_team_name').isNotEmpty
+            ? context.getLocalizedName(matchData, 'home_team_name')
+            : 'Home';
+    final awayTeam = matchData == null
+        ? 'Away'
+        : context.getLocalizedName(matchData, 'away_team_name').isNotEmpty
+            ? context.getLocalizedName(matchData, 'away_team_name')
+            : 'Away';
     final pickValue = pick['pick_value'] as String? ?? '?';
     final potentialReward = pick['potential_reward'] as num? ?? 0;
     final outcome = pick['outcome'] as String?;

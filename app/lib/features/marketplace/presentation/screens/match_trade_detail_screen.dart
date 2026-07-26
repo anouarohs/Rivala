@@ -10,6 +10,7 @@ import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/sound_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/marketplace/data/marketplace_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -58,7 +59,7 @@ class _MatchTradeDetailScreenState
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(
-          'TRADER: ${widget.match.homeTeamName.toUpperCase()}',
+          'TRADER: ${context.getLocalizedHomeTeamName(widget.match).toUpperCase()}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: BrandTypography.display(
@@ -211,7 +212,8 @@ class _MatchTradeDetailScreenState
         metadata: {
           'match_id': widget.match.id,
           'match_title':
-              '${widget.match.homeTeamName} vs ${widget.match.awayTeamName}',
+              '${context.getLocalizedHomeTeamName(widget.match)} vs '
+              '${context.getLocalizedAwayTeamName(widget.match)}',
           'outcome': position['outcome'],
           'shares': position['shares_count'],
           'avg_price': position['avg_buy_price'],

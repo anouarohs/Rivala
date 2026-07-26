@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/home/presentation/widgets/hero_match_card_v18.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -124,7 +125,7 @@ class HeroFallback extends StatelessWidget {
         : DateFormat('HH:mm').format(heroMatch.kickoffAt.toLocal());
     final subLabel = isLive
         ? "${heroMatch.minute ?? 0}'"
-        : heroMatch.leagueName.toUpperCase();
+        : context.getLocalizedLeagueName(heroMatch).toUpperCase();
 
     return ArenaCard(
       padding: const EdgeInsets.all(24),
@@ -165,7 +166,7 @@ class HeroFallback extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                heroMatch.leagueName.toUpperCase(),
+                context.getLocalizedLeagueName(heroMatch).toUpperCase(),
                 style: BrandTypography.mono(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
@@ -177,7 +178,7 @@ class HeroFallback extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            heroMatch.homeTeamName,
+            context.getLocalizedHomeTeamName(heroMatch),
             style: BrandTypography.display(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -186,7 +187,7 @@ class HeroFallback extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            heroMatch.awayTeamName,
+            context.getLocalizedAwayTeamName(heroMatch),
             style: BrandTypography.display(
               fontSize: 16,
               fontWeight: FontWeight.w600,

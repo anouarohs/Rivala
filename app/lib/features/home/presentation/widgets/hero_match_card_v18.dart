@@ -24,6 +24,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 import 'package:rivala/core/branding/club_brand_colors.dart';
 import 'package:rivala/core/models/match.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/primitives/live_badge.dart';
@@ -398,7 +399,7 @@ class _TopRow extends StatelessWidget {
           _KickoffChip(match: match, accent: accent),
         const Spacer(),
         Text(
-          match.leagueName.toUpperCase(),
+          context.getLocalizedLeagueName(match).toUpperCase(),
           style: BrandTypography.mono(
             fontSize: 9,
             fontWeight: FontWeight.w700,
@@ -483,7 +484,7 @@ class _TeamsRow extends StatelessWidget {
             color: homeColor,
             secondaryColor: homeSecondary,
             logoUrl: match.homeTeamLogo,
-            name: match.homeTeamName,
+            name: context.getLocalizedHomeTeamName(match),
           ),
         ),
         Padding(
@@ -498,7 +499,7 @@ class _TeamsRow extends StatelessWidget {
             color: awayColor,
             secondaryColor: awaySecondary,
             logoUrl: match.awayTeamLogo,
-            name: match.awayTeamName,
+            name: context.getLocalizedAwayTeamName(match),
           ),
         ),
       ],

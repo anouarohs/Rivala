@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
 import 'package:rivala/shared/primitives/rivala_badge.dart' as primitives;
 
@@ -65,7 +66,7 @@ class _BadgePill extends StatelessWidget {
       return primitives.RivalaBadge.fromCode(
         badge.code,
         size: size,
-        semanticsLabel: badge.name,
+        semanticsLabel: badge.nameFor(context.languageCode),
       );
     }
     // Fallback: rarity-tinted medal glyph. Only hit when the registry
@@ -86,7 +87,7 @@ class _LegacyGlyphPill extends StatelessWidget {
     // emoji, even for a DB badge the RivalaBadge registry hasn't caught up
     // to yet (S92 visual doctrine). Graceful, always on-brand.
     return Tooltip(
-      message: badge.name,
+      message: badge.nameFor(context.languageCode),
       child: Container(
         width: size,
         height: size,

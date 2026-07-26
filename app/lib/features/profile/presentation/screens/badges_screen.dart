@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/profile/data/badges_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/primitives/rivala_badge.dart' as primitives;
@@ -162,19 +163,20 @@ class _BadgeItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizedName = badge.nameFor(context.languageCode);
     return ArenaBadgeCard(
-      name: badge.name,
+      name: localizedName,
       rarity: badge.rarity,
       isEarned: badge.isEarned,
       onTap: () => _showRivalaBadgeDetail(context),
-      icon: _buildIcon(badge),
+      icon: _buildIcon(badge, localizedName),
     )
         .animate()
         .fadeIn(delay: (50 * index).ms)
         .scale(begin: const Offset(0.8, 0.8), curve: Curves.easeOutBack);
   }
 
-  Widget _buildIcon(RivalaBadge badge) {
+  Widget _buildIcon(RivalaBadge badge, [String? localizedName]) {
     // v18.0.6 — Use the v18 primitive BadgeFrame when the code is in the
     // registry, falling back to a Material icon for legacy/unknown codes.
     // This wires the 38 atomic SVG-glyph + rarity-halo badges into the
@@ -184,7 +186,10 @@ class _BadgeItem extends StatelessWidget {
         badge.code,
         size: 64,
         locked: !badge.isEarned,
-        semanticsLabel: badge.name,
+        // Optional param: caller usually resolves once via nameFor(languageCode)
+        // and forwards; if omitted (detail sheet reuses _buildIcon in isolation),
+        // fall back on the badge code — never leak the FR-first getter.
+        semanticsLabel: localizedName ?? badge.code,
       );
     }
     var iconData = Icons.emoji_events_outlined;
@@ -233,6 +238,8 @@ class _RivalaBadgeDetailSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final color = _BadgeItem(badge: badge, index: 0)._rarityColor(badge.rarity);
+    final localizedName = badge.nameFor(context.languageCode);
+    final localizedDesc = badge.descriptionFor(context.languageCode);
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
@@ -276,7 +283,7 @@ class _RivalaBadgeDetailSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              badge.name.toUpperCase(),
+              localizedName.toUpperCase(),
               style: BrandTypography.display(
                 color: Colors.white,
                 fontSize: 24,
@@ -304,7 +311,12 @@ class _RivalaBadgeDetailSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 32),
             Text(
-              badge.description ??
+              // S118 — was FR-first (`badge.description ?? hardcoded FR`).
+              // Now respects the active locale; the fallback keeps the same
+              // French copy for backward compat but flagged as a follow-up:
+              // the string itself should move to profile.badges.default_desc
+              // in the i18n bundle (LAW-27).
+              localizedDesc ??
                   'Un trophée de mérite pour un citoyen de l' 'Arène.',
               textAlign: TextAlign.center,
               style: const TextStyle(
@@ -369,11 +381,15 @@ class _RivalaBadgeDetailSheet extends ConsumerWidget {
 
   /// v17 GV-017 / DE-028 — Share badge unlock with deeplink.
   Future<void> _shareBadge(BuildContext context, WidgetRef ref) async {
+    // S118 — resolve to the user's active locale so shares carry the same
+    // language the user sees on screen. (Subject + surrounding French copy
+    // is a separate LAW-27 follow-up — flagged, not fixed here.)
+    final localizedName = badge.nameFor(context.languageCode);
     await RivalaShareAction.share(
       context,
       ref,
       subject: 'Rivala — Badge débloqué',
-      text: 'Je viens de débloquer le badge "${badge.name}" sur Rivala 🏆 '
+      text: 'Je viens de débloquer le badge "$localizedName" sur Rivala 🏆 '
           'Rejoins l\'arène : https://rivala.app',
     );
   }

@@ -110,15 +110,17 @@ class RivalaMatch {
   final int? apiLeagueId;
   final Map<String, dynamic>? metadata;
 
-  // Convenience Getters for UHD UI
-  // Prefer FR > EN > AR > empty (the locale-aware widget layer applies the
-  // actual active locale selection; these getters are a last-resort fallback).
+  // S118 — locale-agnostic fallback getters. EN is the primary marketing
+  // language, so it fronts the fallback chain (matches
+  // `LocalizationContext.getLocalizedName`). Widget code MUST prefer
+  // `context.getLocalizedHomeTeamName(match)` — these getters exist only
+  // for logs, analytics, and other non-UI paths.
   String get homeTeamName =>
-      homeTeamNameFr ?? homeTeamNameEn ?? homeTeamNameAr ?? 'Équipe A';
+      homeTeamNameEn ?? homeTeamNameFr ?? homeTeamNameAr ?? 'Team A';
   String get awayTeamName =>
-      awayTeamNameFr ?? awayTeamNameEn ?? awayTeamNameAr ?? 'Équipe B';
+      awayTeamNameEn ?? awayTeamNameFr ?? awayTeamNameAr ?? 'Team B';
   String get leagueName =>
-      leagueNameFr ?? leagueNameEn ?? leagueNameAr ?? 'Football';
+      leagueNameEn ?? leagueNameFr ?? leagueNameAr ?? 'Football';
 
   RivalaMatch copyWith({
     int? homeScore,

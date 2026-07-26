@@ -5,13 +5,24 @@ import 'package:rivala/shared/primitives/rivala_badge.dart' as primitives;
 
 /// v17.BADGE — extended with category / displayPriority / iconEmoji / isShowcased
 /// to power the rail widget (X/Twitter-style stackable verification badges).
+///
+/// S118 — carries the three raw locale columns instead of resolving FR-first
+/// at parse time. That old shape leaked French to every English and Arabic
+/// user across the badge grid, detail sheet, share text, tooltips and
+/// semantics labels. Call sites resolve via [nameFor] / [descriptionFor],
+/// which mirror `LocalizationContext.getLocalizedName` (0 → active locale →
+/// EN → FR — EN is the primary marketing language).
 class RivalaBadge {
   RivalaBadge({
     required this.id,
     required this.code,
-    required this.name,
     required this.rarity,
-    this.description,
+    this.nameFr,
+    this.nameEn,
+    this.nameAr,
+    this.descriptionFr,
+    this.descriptionEn,
+    this.descriptionAr,
     this.iconUrl,
     this.isEarned = false,
     this.earnedAt,
@@ -31,9 +42,12 @@ class RivalaBadge {
     return RivalaBadge(
       id: json['id'] as String,
       code: json['code'] as String,
-      name: (json['name_fr'] ?? json['name_en'] ?? '') as String,
-      description:
-          (json['description_fr'] ?? json['description_en']) as String?,
+      nameFr: json['name_fr'] as String?,
+      nameEn: json['name_en'] as String?,
+      nameAr: json['name_ar'] as String?,
+      descriptionFr: json['description_fr'] as String?,
+      descriptionEn: json['description_en'] as String?,
+      descriptionAr: json['description_ar'] as String?,
       rarity: (json['rarity'] ?? 'common') as String,
       iconUrl: json['icon_url'] as String?,
       isEarned: isEarned,
@@ -48,8 +62,12 @@ class RivalaBadge {
 
   final String id;
   final String code;
-  final String name;
-  final String? description;
+  final String? nameFr;
+  final String? nameEn;
+  final String? nameAr;
+  final String? descriptionFr;
+  final String? descriptionEn;
+  final String? descriptionAr;
   final String rarity;
   final String? iconUrl;
   final bool isEarned;
@@ -59,6 +77,38 @@ class RivalaBadge {
   final String? colorHex;
   final int displayPriority;
   final bool isShowcased;
+
+  /// Returns the badge name for [languageCode] with EN → FR fallback.
+  /// EN is the primary marketing language, so it fronts the fallback chain
+  /// (matches `LocalizationContext.getLocalizedName`). Never returns null:
+  /// worst case the badge `code` bubbles up, so the UI is never blank.
+  String nameFor(String languageCode) {
+    final byLocale = switch (languageCode) {
+      'ar' => nameAr,
+      'fr' => nameFr,
+      _ => nameEn,
+    };
+    if (byLocale != null && byLocale.isNotEmpty) return byLocale;
+    return nameEn?.isNotEmpty == true
+        ? nameEn!
+        : nameFr?.isNotEmpty == true
+            ? nameFr!
+            : code;
+  }
+
+  /// Same fallback chain as [nameFor]. Returns null if no locale has copy —
+  /// the detail sheet then renders its own hardcoded fallback line.
+  String? descriptionFor(String languageCode) {
+    final byLocale = switch (languageCode) {
+      'ar' => descriptionAr,
+      'fr' => descriptionFr,
+      _ => descriptionEn,
+    };
+    if (byLocale != null && byLocale.isNotEmpty) return byLocale;
+    if (descriptionEn?.isNotEmpty == true) return descriptionEn;
+    if (descriptionFr?.isNotEmpty == true) return descriptionFr;
+    return null;
+  }
 }
 
 class BadgesRepository {
@@ -113,7 +163,9 @@ class BadgesRepository {
       return RivalaBadge(
         id: m['badge_id'] as String,
         code: m['code'] as String,
-        name: (m['name_fr'] ?? m['name_en'] ?? '') as String,
+        nameFr: m['name_fr'] as String?,
+        nameEn: m['name_en'] as String?,
+        nameAr: m['name_ar'] as String?,
         rarity: (m['rarity'] ?? 'common') as String,
         category: m['category'] as String?,
         iconEmoji: m['icon_emoji'] as String?,
@@ -183,7 +235,9 @@ List<RivalaBadge> _demoCatalog() {
       RivalaBadge(
         id: 'demo_$code',
         code: code,
-        name: pretty(code),
+        // Demo catalog only has one locale — the pretty english name;
+        // `nameFor` falls back on nameEn regardless of active locale.
+        nameEn: pretty(code),
         rarity: heroEarned.contains(code) ? 'epic' : 'common',
         isEarned: heroEarned.contains(code),
         earnedAt: heroEarned.contains(code) ? DateTime(2026, 6, 1) : null,

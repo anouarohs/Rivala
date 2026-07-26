@@ -1,54 +1,114 @@
-# RIVALA — DOC INDEX (the full map, so nothing is lost)
+# docs/ — Index (S118, HEAD `9f00725`)
 
-> Every doc in the repo, categorized. **Source-of-truth priority:** committed code
-> > `RIVALA_CLAUDE.md` > `CHANGELOG.md` > `ROADMAP.md` > `TODO.md` > audits.
-> Anything here older than the current migration count (137) may be stale — **code wins.**
+> Réécrit le 2026-07-26 après cleanup S118 : 121 docs → **42 actifs à la racine** + **78 archivés** dans `archive/` + **3 supprimés** (doublons stricts). Rapport de décision : [`RIVALA_S118_ETAT_DE_LARENE.md`](RIVALA_S118_ETAT_DE_LARENE.md) §6.
 
-## 0. Operating guides & agentic infra (read first)
-- **`CLAUDE.md`** (root) — current always-loaded agent context (gates, doctrine, gotchas). ← entry point.
-- **`RIVALA_CLAUDE.md`** (root) — legacy repo-truth guide: **LAW-01→33**, the 4 quality gates (LAW-32), reusable SQL/Flutter patterns, human-blocker table. Dated 2026-05-13 @ migration ~70 → **stale** on some facts (says `profiles.coins`; code = `coins_balance`).
-- **`BOOTSTRAP.md`** (root) — environment bootstrap.
-- **`.kiro/agents/rivala-cto.md`** — pre-existing CTO agent (references `RIVALA_CLAUDE.md`).
-- **`.claude/agents/*.md`** — new reusable subagents: qa-auditor, supabase-migration, flutter-ui, research-scout.
-- Automation: `scripts/` → `verify_i18n.py`/`i18n_audit.py` (parity), `audit_migrations.py` (collision/DDL), `copy_audit.py` (no-gambling), `fetch_premium_assets.py`, `gen_*` (crests/brand/web).
-
-## 1. Product vision & architecture
-- **`rivala_master_blueprint.md`** — the canonical vision: *"Enter the Arena"*, FotMob×Discord×FUT, ego>money, the design system + signature components.
-- `ARCHITECTURE.md` · `RIVALA_ARCHITECTURE_MAP.md` · `REPO_MAP.md` · `DB_SCHEMA.md` · `API_CONTRACTS.md` · `RIVALA_v17_3STAND_ARCHITECTURE.md`.
-
-## 2. Brand / design / UX
-- **`BRAND.md`** (canon: colors, fonts, no-purple, loss-red) · `BRAND_VOICE.md` · `HOOK_MODEL_RIVALA.md` (Trigger→Action→Reward→Investment) · `HAPTIC_TAXONOMY.md` · `RIVALA_v18_BADGE_STRATEGY.md` · `RIVALA_v18_ASSET_INVENTORY.md` · `CLAUDE_DESIGN_MASTER_PROMPT.md` · `RIVALA_v18_0_9_DESIGN_INSPIRATION_BRIEF.md` · `DESIGN_V10_AUDIT.md`.
-- **This session:** `RIVALA_S92_ASSET_STRATEGY_V2.md` · `RIVALA_S92_UI_MASTER_TRACKER.md` · `RIVALA_S95_PREMIUM_AGENTIC_PLAN.md` · `RIVALA_S88_UX_MATRIX_MASTER.md` · `RIVALA_S88_ASSET_STRATEGY_PREMIUM.md`.
-
-## 3. Economy & tokenomics
-- `RIVALA_v18_2_ECONOMY_WEB3_MASTER_MAP.md` · `PRICING_MATRIX.md` · `TIPSTER_ECONOMY_AUDIT.md`.
-- **This session:** `RIVALA_S90_ECONOMY_SIMULATION_QA.md` · `RIVALA_S91_FAIR_ECONOMY_BLUEPRINT.md` · `RIVALA_S93_MASTER_CTO_BRAINSTORM.md` (ad-monetized model).
-
-## 4. Audits, QA & CTO matrices
-- QA/sim: `PRE_LAUNCH_QA.md` · `RIVALA_v18_QA_MASSIVE.md` · `RIVALA_v17_50USER_SIMULATION.md` · **`RIVALA_S94_QA_AUDIT_MASTER.md`** (current, 12 launch-blockers).
-- Audits: `RIVALA_S88_MASTER_CTO_AUDIT.md` · `RIVALA_v18_AUDIT_MATRIX_FINAL.md` · `..._AUDIT_VERIFIED_DELTA.md` · `..._CTO_DESIGNER_AUDIT.md` · `..._AUDIT_MASTER_CTO_USER.md` · `..._COMPLETE_MAPPING_AUDIT.md` · `..._UI_AUDIT_CTO.md` · `RIVALA_v18_1_7_RLS_PERF_AUDIT.md` · `S74_MATCH_DETAIL_AUDIT.md` · `AUDIT_S74_7_STABILIZATION.md`.
-- CTO decision matrices: `RIVALA_v15_CTO_MATRIX_RESPONSES.md` · `v16_...` · `RIVALA_v18_MASTER_CTO_TABLE(_V2/_V3).md` · `RIVALA_S89_COMPETITIVE_POSITIONING_SKILLS.md`.
-
-## 5. Sprints & execution logs (history)
-- Planning: `SPRINT.md` · `SPRINT_V2.md` · `SPRINT_S79_MARKETING_SEO.md` · `RIVALA_v17_EXECUTION_LOG.md`.
-- Reports/closures: `RIVALA_v18_SPRINT_FINAL.md` · `RIVALA_v18_1_5_to_9_SPRINT_REPORT.md` · `_1_10_to_14_` · `_2_0_to_5_` · `RIVALA_v18_2_10_SPRINT_CLOSURE.md` · `RIVALA_v18_3_FLAGSHIP_CLUSTER_CLOSURE.md`.
-- Shipped-feature logs (cluster): `RIVALA_v18_0_2_SHIPPED.md` … `_0_3_VISUAL_UPGRADE` · `_0_8_BRAND_CANON` · `_0_9_INSPIRATION_REFACTOR` · `_0_10/11_HOME_SPLIT` · `_0_12/13_CHAT_SPLIT` · `_0_24_MEGA_SCREEN_QUEUE_CLOSED` · `RIVALA_v18_1_PREMIUM_UX_SHIPPED.md` · `RIVALA_v18_0_6_P01_POWER.md`.
-
-## 6. Launch / TODO / blockers
-- **`ROADMAP.md`** · **`TODO.md`** · `RIVALA_v18_TODO_BLOCKERS_FINAL.md` · `LAUNCH_CHECKLIST.md` · `STORE_SUBMISSION_RC1.md` · **`RIVALA_HUMAN_ACTIONS_REPORT.md`** (this session — the consolidated human blockers; cf. `RIVALA_CLAUDE.md §8`).
-
-## 7. Ops / runbooks / perf
-- `DEPLOYMENT_RUNBOOK.md` · `SENTRY_RUNBOOK.md` · `INCIDENT_RUNBOOK.md` · `WAR_ROOM_PLAYBOOK_2026-06-10.md` · `PERF_MONITORING.md` · `IMPELLER_VALIDATION.md` · `RUN_LOCAL.md` · `RLS_PATTERNS.md` · `REALTIME_PATTERNS.md` · `STABILIZATION_LOG.md` · `runtime/S0_COMPLETION_REPORT.md`.
-
-## 8. Marketing / ASO / store
-- `ASO_STRATEGY.md` · `ASO_METADATA.md` · `ASO_LISTINGS.md` · `SPRINT_S79_MARKETING_SEO.md`.
-
-## 9. Changelog & quickstart
-- **`CHANGELOG.md`** (Section-21 reports) · `QUICK_START_PROMPT.md` · `RIVALA_v18_0_6_MASTER_CTO_PROMPT.md`.
+**Loi première** : le code gagne sur la doc. Quand un doc contredit la migration `NNNN.sql` ou le `.dart`, ce sont ces derniers qui font foi. La doctrine LIVE, chargée en tête de chaque session, vit dans **[`CLAUDE.md`](../CLAUDE.md)** (racine du repo), pas ici.
 
 ---
-### Reconciliation notes (this session found)
-- **`flutter test` is NOT blocked** — run via the junction `C:\RivalaNoSpace` (exists).
-- **Append-only = LAW-23** (my migrations cited "LAW-06" loosely — the canonical is LAW-23; harmless but imprecise).
-- **`RIVALA_CLAUDE.md` is stale** (migration ~70): `coins`→`coins_balance`, role enum evolved, bundle-id drift (`app.rivala` vs native `app.rivala.mobile` vs web `com.rivala.app`). Per its own rule, code wins + it should be refreshed.
-- Extra gates exist and should be run: `copy_audit.py`, `verify_i18n.py`, `audit_migrations.py`.
+
+## 🚀 Commence par ici (nouvel arrivant, ou reprise après pause)
+
+| Doc | À quoi ça sert |
+|---|---|
+| [`../CLAUDE.md`](../CLAUDE.md) | **Contrat de travail** — stack, gates non-négociables, doctrine visuelle/économie, gotchas, chemin des scripts. Chargé auto par Claude Code à chaque session. |
+| [`rivala_master_blueprint.md`](rivala_master_blueprint.md) | **Vision produit canonique** — "Enter the Arena", FotMob × Discord × FUT, ego > argent. Écrit une fois, référence perpétuelle. |
+| [`RIVALA_S118_ETAT_DE_LARENE.md`](RIVALA_S118_ETAT_DE_LARENE.md) | **Rapport CTO S118 (2026-07-26)** — audit stack complet, timeline S100→S118, roadmap M+2sem/M+6sem/pré-launch, story Claude Design v2→v4. |
+| [`RIVALA_S116_MASTER_PLAN.md`](RIVALA_S116_MASTER_PLAN.md) | **Plan de refonte actuel en 13 passes** — le squelette de travail S116→S118. |
+| [`RIVALA_S117B_ADDENDUM.md`](RIVALA_S117B_ADDENDUM.md) | **Recentrage septembre + local-first** — décision founder de retarder le launch et de finir tout localement avant de connecter les services. |
+| [`RUN_LOCAL.md`](RUN_LOCAL.md) | Comment lancer l'app en local (Flutter web via `scripts/serve_mobile_web.ps1`). |
+
+---
+
+## 🎨 Brand, langue, doctrine visuelle
+
+| Doc | Contenu |
+|---|---|
+| [`BRAND.md`](BRAND.md) | Identité, ancres couleur (`#050E12`, `#14E7B8`), logo, restrictions (pas de purple hors Ultra/wheel). |
+| [`BRAND_VOICE.md`](BRAND_VOICE.md) | Tone of voice EN-first, FR/AR déclinés, interdits LAW-13 (pas de lexique gambling). |
+| [`RIVALA_S100_SIGNATURE_KIT.md`](RIVALA_S100_SIGNATURE_KIT.md) | Les 5 signatures visuelles : Floodlight Material, Speed Slant, Aurora, Scoreboard Numerals, Liquid Glass. |
+| [`RIVALA_S101_COPY_LEXICON.md`](RIVALA_S101_COPY_LEXICON.md) | Lexique copy dopamine (`streak`, `comeback`, formules FR-tu par moment). |
+| [`RIVALA_S105_PREMIUM_CRAFT.md`](RIVALA_S105_PREMIUM_CRAFT.md) | Contrat "premium craft" — bar de qualité par élément. |
+| [`RIVALA_S110_DESIGN_TOKEN_DOCTRINE.md`](RIVALA_S110_DESIGN_TOKEN_DOCTRINE.md) | Tokens & composants (radii, motion, `RivalaButton` canonique). |
+| [`RIVALA_S118_CLAUDE_DESIGN_V3_PROMPT.md`](RIVALA_S118_CLAUDE_DESIGN_V3_PROMPT.md) | Master prompt pour le prototype externe "Claude Design" — a produit v3.5 puis v4.0. |
+| [`HAPTIC_TAXONOMY.md`](HAPTIC_TAXONOMY.md) | Vocabulaire haptique par surface. |
+
+## 💰 Économie, tokenomics
+
+| Doc | Contenu |
+|---|---|
+| [`RIVALA_TOKENOMICS_V1.md`](RIVALA_TOKENOMICS_V1.md) | Hash-chain `mining_blocks`, halving, futur airdrop. |
+| [`RIVALA_S104_TRUST_SCORE.md`](RIVALA_S104_TRUST_SCORE.md) | Trust-score tipster (migration 0155 shippée) — poids par défaut à calibrer sur données réelles. |
+| [`PRICING_MATRIX.md`](PRICING_MATRIX.md) | Tiers IAP (à re-baser sur septembre — voir §5 du rapport S118). |
+
+## 🏗️ Architecture, schéma, contrats
+
+| Doc | Contenu | Statut |
+|---|---|---|
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Diagramme repo + services. | ⚠️ pré-refonte S100, à ré-écrire (voir S118 §6) |
+| [`REPO_MAP.md`](REPO_MAP.md) | Cartographie fichiers. | ⚠️ 393 fichiers → 700+ aujourd'hui |
+| [`RIVALA_ARCHITECTURE_MAP.md`](RIVALA_ARCHITECTURE_MAP.md) | Map fullstack. | ⚠️ 98 migrations → 162 aujourd'hui |
+| [`DB_SCHEMA.md`](DB_SCHEMA.md) | Schéma DB. | ⚠️ base à 49 migrations → 162 aujourd'hui |
+| [`API_CONTRACTS.md`](API_CONTRACTS.md) | RPC / EF contracts. | ⚠️ 25 EF → 29 aujourd'hui |
+| [`RLS_PATTERNS.md`](RLS_PATTERNS.md) | Patterns RLS (canonical AND, pas OR — leçon 0153). | ✅ à jour |
+| [`REALTIME_PATTERNS.md`](REALTIME_PATTERNS.md) | Patterns Realtime + streams. | ✅ à jour |
+
+## 🧪 QA, tests, matrices de vérité
+
+| Doc | Contenu |
+|---|---|
+| [`RIVALA_S109_DATA_TRUTH_MATRIX.md`](RIVALA_S109_DATA_TRUTH_MATRIX.md) | Matrice données réel-vs-mock, par repository. |
+| [`PRE_LAUNCH_QA.md`](PRE_LAUNCH_QA.md) | 50 items QA manuelle pré-launch (à re-baser sur septembre). |
+
+## 🚚 Runbooks, ops, launch
+
+| Doc | Contenu |
+|---|---|
+| [`DEPLOYMENT_RUNBOOK.md`](DEPLOYMENT_RUNBOOK.md) | Supabase / Vercel / stores. |
+| [`SENTRY_RUNBOOK.md`](SENTRY_RUNBOOK.md) | Sentry, backup contact TBD. |
+| [`INCIDENT_RUNBOOK.md`](INCIDENT_RUNBOOK.md) | Sev matrix, on-call. |
+| [`PERF_MONITORING.md`](PERF_MONITORING.md) | Budgets perf v15 — pas encore mesurés en prod. |
+| [`IMPELLER_VALIDATION.md`](IMPELLER_VALIDATION.md) | Runbook Impeller. |
+| [`ASO_STRATEGY.md`](ASO_STRATEGY.md) · [`ASO_METADATA.md`](ASO_METADATA.md) | Stores App Store / Play Store. |
+
+## 🧭 Décisions récentes (S115 → S118)
+
+| Doc | Contenu |
+|---|---|
+| [`RIVALA_S115_REMISE_EN_QUESTION_CTO.md`](RIVALA_S115_REMISE_EN_QUESTION_CTO.md) | Auto-remise en question CTO du projet à mi-S115. |
+| [`RIVALA_S115_REALITY_BOOTSTRAP_RUNBOOK.md`](RIVALA_S115_REALITY_BOOTSTRAP_RUNBOOK.md) | Runbook "contact réalité" — reconnexion Supabase, calibrage. |
+| [`RIVALA_S116_DECISIONS.md`](RIVALA_S116_DECISIONS.md) | Arbitrages founder du plan S116. |
+| [`RIVALA_S116_DEMO_WIRING_MAP.md`](RIVALA_S116_DEMO_WIRING_MAP.md) | Mapping providers → fixtures démo (pattern `demoData()`). |
+| [`RIVALA_S116_PRONOS_SCREEN_SPEC.md`](RIVALA_S116_PRONOS_SCREEN_SPEC.md) | Spec de l'écran Pronos v4. |
+| [`RIVALA_S117_AGE_RATING.md`](RIVALA_S117_AGE_RATING.md) | Age gate 18+ partout (fix S117 P0/DA-1). |
+
+## 👤 Founder-gated
+
+| Doc | Contenu |
+|---|---|
+| [`RIVALA_HUMAN_ACTIONS_REPORT.md`](RIVALA_HUMAN_ACTIONS_REPORT.md) | Blockers founder (Apple/Google/Supabase-prod accounts, etc.). |
+
+## 📝 Historique-tenu-à-jour
+
+| Doc | Contenu |
+|---|---|
+| [`CHANGELOG.md`](CHANGELOG.md) | Journal des changements. ⚠️ dernière entrée S88 — un catch-up S89→S118 est dans le rapport S118 §3. |
+
+---
+
+## 📜 Historique gelé — `archive/`
+
+Les 77 documents dans **[`archive/`](archive/)** sont des snapshots sprint clos (v15 → v18.3, S88 → S98 pré-refonte visuelle S100). Consultables pour archéologie ; ne pas re-consulter comme source de vérité. Le rapport [`RIVALA_S118_ETAT_DE_LARENE.md`](RIVALA_S118_ETAT_DE_LARENE.md) §6 justifie chaque archivage.
+
+**Structure** : `archive/*.md` (77 fichiers), plus `archive/runtime/S0_COMPLETION_REPORT.md`.
+
+## 🗑️ Supprimés (3)
+
+- `QUICK_START_PROMPT.md` — snippet opérationnel obsolète (mentionnait HEAD `9f55950`, sprint v18.0.6).
+- `RIVALA_v18_MASTER_CTO_TABLE.md` + `_V2.md` — V1 et V2 d'une trilogie remplacée intégralement par `V3` (elle-même archivée).
+
+---
+
+## Legacy hors index
+
+- **[`../RIVALA_CLAUDE.md`](../RIVALA_CLAUDE.md)** (racine) — guide "LAW-01 → LAW-33" originel, **stale from migration ~70** ; conserve les LAWs mais le reste est dépassé. Le vivant est `CLAUDE.md`.
+- **[`../BOOTSTRAP.md`](../BOOTSTRAP.md)** (racine) — bootstrap machine, encore utile côté clone/setup.

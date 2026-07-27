@@ -612,7 +612,12 @@ final pastTournamentsProvider =
 /// Active TOTW week (voting or freshly announced). autoDispose so
 /// leaving home frees the row state and a refresh re-hits the RPC.
 final currentTotwWeekProvider = FutureProvider.autoDispose<TotwWeek?>((ref) {
-  return ref.watch(tipsterRepositoryProvider).getCurrentTotwWeek();
+  // S119 — sans session le RPC renvoie null et la banniere disparaissait :
+  // encore un blanc sur l'accueil en LOCAL_VIEW.
+  return ref.demoData(
+    demo: () => DemoFixtures.totwWeek,
+    live: () => ref.watch(tipsterRepositoryProvider).getCurrentTotwWeek(),
+  );
 });
 
 /// 5 nominees for a given TOTW week id. Family so the vote screen,

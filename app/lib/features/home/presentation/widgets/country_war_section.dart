@@ -10,6 +10,8 @@ import 'package:rivala/core/analytics/analytics_service.dart';
 import 'package:rivala/core/models/country_war_entry.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/providers/profile_provider.dart';
+import 'package:rivala/core/config/local_view.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
@@ -38,6 +40,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final countryWarProvider = StreamProvider<List<CountryWarEntry>>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
+
+  // S119 — en LOCAL_VIEW sans session, `_fetchCountryWarEntries` échoue et le
+  // catch émet une liste vide : la section disparaissait. On sert la fixture
+  // sans ouvrir de canal Realtime (qui ne se connecterait pas de toute façon).
+  if (kLocalView && supabase.auth.currentSession == null) {
+    return Stream<List<CountryWarEntry>>.value(DemoFixtures.countryWar);
+  }
+
   final controller = StreamController<List<CountryWarEntry>>.broadcast();
 
   Future<void> refresh() async {

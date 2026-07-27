@@ -1,6 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -70,7 +73,9 @@ class UnderdogBanner extends ConsumerWidget {
                         Row(
                           children: [
                             Text(
-                              'UNDERDOG DU JOUR',
+                              // S119 — etait en dur en francais sur une UI
+                              // dont la langue primaire est l'anglais.
+                              'home.underdog_of_the_day'.tr(),
                               style: BrandTypography.mono(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
@@ -152,15 +157,22 @@ class UnderdogBanner extends ConsumerWidget {
 
 /// Provider that fetches today's underdog from the DB.
 final _underdogTodayProvider =
-    FutureProvider.autoDispose<Map<String, dynamic>?>((ref) async {
-  final supabase = ref.watch(supabaseClientProvider);
-  final today = DateTime.now().toIso8601String().substring(0, 10);
+    FutureProvider.autoDispose<Map<String, dynamic>?>((ref) {
+  // S119 — sans session la bannière disparaissait (encore un blanc sur
+  // l'accueil en LOCAL_VIEW).
+  return ref.demoData(
+    demo: () => DemoFixtures.underdogToday,
+    live: () async {
+      final supabase = ref.watch(supabaseClientProvider);
+      final today = DateTime.now().toIso8601String().substring(0, 10);
 
-  final response = await supabase
-      .from('underdog_daily')
-      .select()
-      .eq('awarded_at', today)
-      .maybeSingle();
+      final response = await supabase
+          .from('underdog_daily')
+          .select()
+          .eq('awarded_at', today)
+          .maybeSingle();
 
-  return response;
+      return response;
+    },
+  );
 });

@@ -22,8 +22,8 @@ class V4Glass {
   /// `rgba(13,24,34,.55)` · blur(14) saturate(1.4) · 1px white .10 · r16
   static const V4GlassRecipe card = V4GlassRecipe(
     fill: Color(0x8C0D1822), // 0.55 alpha
-    blurPx: 14,
-    saturate: 1.4,
+    blurPx: _contentBlurPx,
+    saturate: _contentSaturate,
     borderColor: Color(0x1AFFFFFF), // white .10
     radius: 16,
     specularAlpha: 0.08,
@@ -34,8 +34,8 @@ class V4Glass {
   /// `rgba(13,24,34,.55)` · blur(16) saturate(1.5) · 1px <rôle> .22 · r15
   static const V4GlassRecipe identity = V4GlassRecipe(
     fill: Color(0x8C0D1822),
-    blurPx: 16,
-    saturate: 1.5,
+    blurPx: _contentBlurPx,
+    saturate: _contentSaturate,
     borderColor: Color(0x38D4AF37), // or .22 par défaut (tipster)
     radius: 15,
     specularAlpha: 0.10,
@@ -45,8 +45,8 @@ class V4Glass {
   /// `rgba(13,24,34,.55)` · blur(18) saturate(1.6) · rond
   static const V4GlassRecipe bubble = V4GlassRecipe(
     fill: Color(0x8C0D1822),
-    blurPx: 18,
-    saturate: 1.6,
+    blurPx: _contentBlurPx,
+    saturate: _contentSaturate,
     borderColor: Color(0x1FFFFFFF), // white .12
     radius: 28, // 56/2 → rond
     specularAlpha: 0.16,
@@ -61,8 +61,8 @@ class V4Glass {
   /// `rgba(13,24,34,.56)` · blur(28) saturate(1.7) · r28 · lévitation
   static const V4GlassRecipe navPill = V4GlassRecipe(
     fill: Color(0x8F0D1822), // 0.56
-    blurPx: 28,
-    saturate: 1.7,
+    blurPx: _navBlurPx,
+    saturate: _navSaturate,
     borderColor: Color(0x1FFFFFFF), // white .12
     radius: 28,
     specularAlpha: 0.16,
@@ -78,7 +78,7 @@ class V4Glass {
   /// `rgba(5,14,18,.55)` · blur(10), **sans** saturate · 1px white .16 · r13
   static const V4GlassRecipe pickIdle = V4GlassRecipe(
     fill: Color(0x8C050E12),
-    blurPx: 10,
+    blurPx: _contentBlurPx,
     saturate: 1, // le proto n'en met pas ici
     borderColor: Color(0x29FFFFFF), // white .16
     radius: 13,
@@ -88,7 +88,7 @@ class V4Glass {
   /// Bouton de prono sélectionné : teal translucide + bordure teal pleine.
   static const V4GlassRecipe pickSelected = V4GlassRecipe(
     fill: Color(0x2914E7B8), // teal .16
-    blurPx: 10,
+    blurPx: _contentBlurPx,
     saturate: 1,
     borderColor: Color(0xFF14E7B8),
     radius: 13,
@@ -99,17 +99,48 @@ class V4Glass {
 
   /// `blur(px) saturate(s)` du CSS, porté en Flutter.
   ///
-  /// CSS exprime le flou en pixels de rayon, Flutter en sigma : le rapport
-  /// usuel est sigma ≈ px / 2. Passer [saturate] à 1 renvoie un flou nu (et
-  /// évite le coût de la matrice).
+  /// **CORRECTION S119.2 — la conversion précédente divisait par 2 et le
+  /// verre sortait deux fois moins flou que le prototype.** Dans
+  /// `filter: blur(<length>)`, la longueur EST l'écart-type de la gaussienne
+  /// (Filter Effects Level 1) : `sigma = blurPx`, sans facteur. Le ÷2 vient
+  /// de `box-shadow`, dont le blur-radius vaut 2σ — deux propriétés
+  /// différentes, confondues ici.
+  ///
+  /// PERFORMANCE — ces filtres sont volontairement **hoistés en statiques**
+  /// et réduits à DEUX identités. Le moteur Impeller ne mutualise plusieurs
+  /// `BackdropFilter.grouped` en un seul flou que si les filtres sont
+  /// *identiques* (`BackdropData.all_filters_equal`, impeller/canvas.h) :
+  /// six recettes distinctes = six passes de flou. Les remplissages, bordures,
+  /// rayons et ombres restent différenciés — seul le FILTRE doit converger.
   static ImageFilter filter({required double blurPx, double saturate = 1}) {
-    final blur = ImageFilter.blur(sigmaX: blurPx / 2, sigmaY: blurPx / 2);
-    if (saturate == 1) return blur;
-    return ImageFilter.compose(
-      outer: ColorFilter.matrix(saturationMatrix(saturate)),
-      inner: blur,
-    );
+    if (saturate == 1) {
+      return blurPx >= _navBlurPx ? _navPlain : _contentPlain;
+    }
+    return blurPx >= _navBlurPx ? _navFilter : _contentFilter;
   }
+
+  /// Sigma commun aux surfaces de contenu (cartes, identités, bulles).
+  static const double _contentBlurPx = 16;
+
+  /// Sigma de la chrome (nav) — plus profond, elle flotte au-dessus de tout.
+  static const double _navBlurPx = 28;
+
+  static const double _contentSaturate = 1.5;
+  static const double _navSaturate = 1.7;
+
+  static final ImageFilter _contentPlain =
+      ImageFilter.blur(sigmaX: _contentBlurPx, sigmaY: _contentBlurPx);
+  static final ImageFilter _navPlain =
+      ImageFilter.blur(sigmaX: _navBlurPx, sigmaY: _navBlurPx);
+
+  static final ImageFilter _contentFilter = ImageFilter.compose(
+    outer: ColorFilter.matrix(saturationMatrix(_contentSaturate)),
+    inner: _contentPlain,
+  );
+  static final ImageFilter _navFilter = ImageFilter.compose(
+    outer: ColorFilter.matrix(saturationMatrix(_navSaturate)),
+    inner: _navPlain,
+  );
 
   /// Matrice de saturation en luminance ITU-R BT.709 — les mêmes coefficients
   /// que ceux du moteur CSS, pour que le rendu corresponde au prototype.

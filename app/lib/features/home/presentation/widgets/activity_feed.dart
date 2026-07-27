@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/core/config/local_view.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
@@ -9,6 +11,14 @@ import 'package:rivala/shared/widgets/arena_card.dart';
 // Provider for Activity Events
 final activityFeedProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
+
+  // S119 — sans session, le stream Realtime ne rend jamais rien et le fil
+  // d'activité disparaissait : encore un blanc sur l'accueil en LOCAL_VIEW.
+  // `demoData` est asynchrone et ne convient pas à un StreamProvider ; ici
+  // on émet la fixture puis on laisse la place au flux réel s'il arrive.
+  if (kLocalView && supabase.auth.currentSession == null) {
+    return Stream<List<Map<String, dynamic>>>.value(DemoFixtures.activityFeed);
+  }
 
   return supabase
       .from('activity_events')
@@ -96,16 +106,20 @@ class _ActivityItem extends StatelessWidget {
     var color = AppColors.primary;
 
     switch (type) {
+      // S119 — `Colors.amber` (#FFC107) et `Colors.blue` (#2196F3) sont des
+      // hex Material hors de la palette Rivala. COLORS.md : l'OR est la
+      // valeur, le TEAL la marque, et une promotion de division porte la
+      // couleur de SA division — pas un bleu Material générique.
       case 'quiz_perfect':
         text = 'Perfect Quiz! Someone just hit 100%';
         icon = Icons.psychology;
-        color = Colors.amber;
+        color = AppColors.goldBrand;
         break;
       case 'division_up':
         text =
             'Promotion! ${meta['username'] ?? 'User'} is now ${meta['division'] ?? 'Elite'}';
         icon = Icons.trending_up;
-        color = Colors.blue;
+        color = AppColors.divStarter;
         break;
       case 'prediction_win':
         text = 'Big Win! ${meta['amount'] ?? ''} coins collected';

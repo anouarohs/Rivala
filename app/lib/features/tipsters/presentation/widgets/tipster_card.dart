@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 import 'package:rivala/features/tipsters/presentation/widgets/follow_button.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/tipster_level_badge.dart';
@@ -61,12 +62,21 @@ class TipsterCard extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
+          // S119 — ce verre était fait main : `blur(12)` SANS saturation, sur
+          // `surface2 .75`. C'est le hub Explore entier qui sortait terne
+          // pendant que la nav et l'accueil passaient au matériau v4.
+          // Recette `V4Glass.identity` (carte d'identité tipster) : la
+          // saturation est l'ingrédient qui manquait — sans elle tout ce qui
+          // passe derrière le verre se délave.
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            filter: V4Glass.filter(
+              blurPx: V4Glass.identity.blurPx,
+              saturate: V4Glass.identity.saturate,
+            ),
             child: Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppColors.surface2.withValues(alpha: 0.75),
+                color: V4Glass.identity.fill,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: borderColor),
                 gradient: LinearGradient(

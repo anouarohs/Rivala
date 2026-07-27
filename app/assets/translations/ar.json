@@ -599,7 +599,8 @@
     },
     "hero_gain_caption": "الربح المقدّر بالكوينز",
     "hero_gain_caption_stake": "الربح المقدّر مقابل {stake} كوينز",
-    "hero_pick_a11y": "توقّع {pick} — الربح المقدّر {gain} كوينز"
+    "hero_pick_a11y": "توقّع {pick} — الربح المقدّر {gain} كوينز",
+    "underdog_of_the_day": "مفاجأة اليوم"
   },
   "auth": {
     "welcome": "مرحباً بك في ريفالا",

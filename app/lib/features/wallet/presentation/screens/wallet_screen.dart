@@ -192,7 +192,10 @@ class _TransactionList extends StatelessWidget {
             title: 'wallet.empty_title'.tr(),
             subtitle: 'wallet.empty_subtitle'.tr(),
             ctaLabel: 'wallet.empty_cta'.tr(),
-            onCta: () => context.go('/predict'),
+            // S119 — `/predict` n'existe pas dans le router : le CTA de l'etat
+            // vide du portefeuille ne menait NULLE PART. L'accueil porte le
+            // hero de prono, c'est la bonne destination.
+            onCta: () => context.go('/'),
           ),
         ],
       );

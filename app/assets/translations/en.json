@@ -313,7 +313,8 @@
     },
     "hero_gain_caption": "Estimated coin gain",
     "hero_gain_caption_stake": "Estimated gain for {stake} coins",
-    "hero_pick_a11y": "Predict {pick} — estimated gain {gain} coins"
+    "hero_pick_a11y": "Predict {pick} — estimated gain {gain} coins",
+    "underdog_of_the_day": "UNDERDOG OF THE DAY"
   },
   "auth": {
     "welcome": "The Rivalry\nStarts Here",

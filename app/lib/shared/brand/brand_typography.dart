@@ -21,6 +21,7 @@ class BrandTypography {
   /// Hero title, splash wordmark. 32sp.
   static const TextStyle displayLarge = TextStyle(
     fontFamily: 'SpaceGrotesk',
+    fontFamilyFallback: _arabicFallback,
     fontWeight: FontWeight.w700,
     fontSize: 32,
     height: 1.1,
@@ -31,6 +32,7 @@ class BrandTypography {
   /// Section header, panel title. 22sp.
   static const TextStyle displayMedium = TextStyle(
     fontFamily: 'SpaceGrotesk',
+    fontFamilyFallback: _arabicFallback,
     fontWeight: FontWeight.w700,
     fontSize: 22,
     height: 1.2,
@@ -40,6 +42,7 @@ class BrandTypography {
   /// Card title. 16sp.
   static const TextStyle displaySmall = TextStyle(
     fontFamily: 'SpaceGrotesk',
+    fontFamilyFallback: _arabicFallback,
     fontWeight: FontWeight.w700,
     fontSize: 16,
     height: 1.3,
@@ -51,6 +54,7 @@ class BrandTypography {
   /// Default body copy. 14sp.
   static const TextStyle bodyMedium = TextStyle(
     fontFamily: 'Inter',
+    fontFamilyFallback: _arabicFallback,
     fontWeight: FontWeight.w400,
     fontSize: 14,
     height: 1.4,
@@ -60,6 +64,7 @@ class BrandTypography {
   /// Caption, footnote, secondary metadata. 12sp.
   static const TextStyle bodySmall = TextStyle(
     fontFamily: 'Inter',
+    fontFamilyFallback: _arabicFallback,
     fontWeight: FontWeight.w500,
     fontSize: 12,
     height: 1.35,
@@ -71,6 +76,7 @@ class BrandTypography {
   /// Hero numeric — coin balance, division progress, big KPI. 24sp.
   static const TextStyle monoLarge = TextStyle(
     fontFamily: 'JetBrainsMono',
+    fontFamilyFallback: _arabicFallback,
     fontWeight: FontWeight.w700,
     fontSize: 24,
     letterSpacing: 0.5,
@@ -81,6 +87,7 @@ class BrandTypography {
   /// Stat box value, leaderboard rank. 14sp.
   static const TextStyle monoMedium = TextStyle(
     fontFamily: 'JetBrainsMono',
+    fontFamilyFallback: _arabicFallback,
     fontWeight: FontWeight.w600,
     fontSize: 14,
     letterSpacing: 0.5,
@@ -91,6 +98,7 @@ class BrandTypography {
   /// Tag, badge label, timestamp. 10sp.
   static const TextStyle monoSmall = TextStyle(
     fontFamily: 'JetBrainsMono',
+    fontFamilyFallback: _arabicFallback,
     fontWeight: FontWeight.w600,
     fontSize: 10,
     letterSpacing: 1,
@@ -201,6 +209,7 @@ class BrandTypography {
   }) =>
       TextStyle(
         fontFamily: 'SpaceGrotesk',
+        fontFamilyFallback: _arabicFallback,
         fontSize: fontSize,
         fontWeight: fontWeight,
         color: color ?? AppColors.foreground,
@@ -217,6 +226,7 @@ class BrandTypography {
   }) =>
       TextStyle(
         fontFamily: 'Inter',
+        fontFamilyFallback: _arabicFallback,
         fontSize: fontSize,
         fontWeight: fontWeight,
         color: color ?? AppColors.foreground,
@@ -233,6 +243,7 @@ class BrandTypography {
   }) =>
       TextStyle(
         fontFamily: 'JetBrainsMono',
+        fontFamilyFallback: _arabicFallback,
         fontSize: fontSize,
         fontWeight: fontWeight,
         color: color ?? AppColors.foreground,
@@ -261,6 +272,7 @@ class BrandTypography {
   }) =>
       TextStyle(
         fontFamily: 'Anton',
+        fontFamilyFallback: _arabicFallback,
         fontSize: fontSize,
         fontWeight: FontWeight.w400,
         color: color ?? AppColors.foreground,
@@ -277,6 +289,7 @@ class BrandTypography {
   }) =>
       TextStyle(
         fontFamily: 'Anton',
+        fontFamilyFallback: _arabicFallback,
         fontSize: fontSize,
         fontWeight: FontWeight.w400,
         color: color ?? AppColors.foreground,
@@ -304,6 +317,7 @@ class BrandTypography {
   }) =>
       TextStyle(
         fontFamily: 'Anton',
+        fontFamilyFallback: _arabicFallback,
         fontSize: fontSize,
         fontWeight: FontWeight.w400,
         color: color ?? AppColors.foreground,
@@ -316,6 +330,7 @@ class BrandTypography {
   /// v18 spec calls this `label-caps` and uses it on every micro-label.
   static TextStyle labelCaps({Color? color}) => TextStyle(
         fontFamily: 'SpaceGrotesk',
+        fontFamilyFallback: _arabicFallback,
         fontSize: 10,
         fontWeight: FontWeight.w700,
         height: 1.2,

@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
@@ -418,27 +419,31 @@ class _ChatRoomCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: GestureDetector(
         onTap: () => context.push('/chat/room/${room.id}', extra: room),
-        child: Container(
-          padding: const EdgeInsets.all(12),
+        // S119 — le hub Social était le SEUL des cinq sans une seule surface
+        // de verre : neuf aplats `surface2 .75` et zéro `BackdropFilter`
+        // (relevé par la matrice de couverture). La carte de salon adopte
+        // la recette `V4Glass.card`, avec la bordure rouge « live » gardée
+        // en surcharge — le rouge signale le direct (COLORS.md).
+        child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.surface2.withValues(alpha: 0.75),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isLive
-                  ? AppColors.loss.withValues(alpha: 0.18)
-                  : AppColors.border.withValues(alpha: 0.5),
-            ),
+            borderRadius: BorderRadius.circular(V4Glass.card.radius),
             boxShadow: [
               BoxShadow(
                 color: isLive
-                    ? AppColors.loss.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.2),
+                    ? AppColors.loss.withValues(alpha: 0.10)
+                    : Colors.black.withValues(alpha: 0.22),
                 blurRadius: isLive ? 20 : 12,
                 offset: const Offset(0, 4),
               ),
             ],
           ),
-          child: Row(
+          child: V4GlassSurface(
+            recipe: V4Glass.card,
+            padding: const EdgeInsets.all(12),
+            borderColor: isLive
+                ? AppColors.loss.withValues(alpha: 0.35)
+                : null,
+            child: Row(
             children: [
               // Icon block
               _buildIcon(accent),
@@ -526,6 +531,7 @@ class _ChatRoomCard extends StatelessWidget {
                 size: 18,
               ),
             ],
+            ),
           ),
         ),
       ),

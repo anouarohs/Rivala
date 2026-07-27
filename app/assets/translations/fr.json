@@ -313,7 +313,8 @@
     },
     "hero_gain_caption": "Gain estimé en coins",
     "hero_gain_caption_stake": "Gain estimé pour {stake} coins engagés",
-    "hero_pick_a11y": "Prédire {pick} — gain estimé {gain} coins"
+    "hero_pick_a11y": "Prédire {pick} — gain estimé {gain} coins",
+    "underdog_of_the_day": "UNDERDOG DU JOUR"
   },
   "auth": {
     "welcome": "Bienvenue sur Rivala",

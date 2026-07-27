@@ -673,7 +673,11 @@ class _QuizHeroUhd extends StatelessWidget {
           colors: [AppColors.missionIndigoDark, AppColors.missionPurpleDeep],
         ),
         image: const DecorationImage(
-          image: AssetImage('images/quiz_hero.png'),
+          // S119 — meme bug de prefixe que `ultra_fan.png` : le fichier existe
+          // (assets/images/quiz_hero.png) mais sans `assets/` l'URL
+          // resolue est /assets/images/... -> 404, et le hero du Quiz
+          // n'a jamais rien affiche.
+          image: AssetImage('assets/images/quiz_hero.png'),
           fit: BoxFit.cover,
           opacity: 0.3,
         ),

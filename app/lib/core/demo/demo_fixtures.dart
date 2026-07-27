@@ -36,9 +36,11 @@ import 'package:rivala/core/models/amplified_pick.dart';
 import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/coin_transaction.dart';
+import 'package:rivala/core/models/country_war_entry.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/prediction.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/core/models/totw_week.dart';
 import 'package:rivala/features/home/data/derby_repository.dart';
 import 'package:rivala/features/missions/data/shootout_repository.dart';
 import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
@@ -439,6 +441,105 @@ abstract final class DemoFixtures {
 
   static RivalaMatch matchById(String id) =>
       _matches.firstWhere((m) => m.id == id, orElse: () => _matches.first);
+
+  /// Tipster de la semaine — la bannière de vote sur l'accueil.
+  /// Statut `voting` avec une clôture dans ~2 jours : c'est l'état qui
+  /// affiche le compte à rebours et le CTA, donc le plus utile à regarder.
+  static TotwWeek get totwWeek {
+    final closes = _now.add(const Duration(days: 2, hours: 6));
+    return TotwWeek(
+      weekId: 'totw-${_now.year}-w${_isoWeek(_now)}',
+      yearIso: _now.year,
+      weekIso: _isoWeek(_now),
+      status: TotwWeekStatus.voting,
+      votingOpenAt: _now.subtract(const Duration(days: 2)).toUtc(),
+      votingCloseAt: closes.toUtc(),
+    );
+  }
+
+  /// Numéro de semaine ISO-8601 (la semaine 1 est celle qui contient le
+  /// premier jeudi de l'année).
+  static int _isoWeek(DateTime d) {
+    final thursday = d.add(Duration(days: 4 - (d.weekday == 7 ? 7 : d.weekday)));
+    final firstJan = DateTime(thursday.year);
+    return ((thursday.difference(firstJan).inDays) / 7).floor() + 1;
+  }
+
+  /// L'outsider du jour — la bannière « il a battu les pronostics ».
+  /// Forme filaire de `underdog_daily` (underdog_banner.dart:27-31).
+  /// On prend un tipster existant : la bannière renvoie vers un profil réel.
+  static Map<String, dynamic> get underdogToday {
+    final t = _tipsters.last;
+    return <String, dynamic>{
+      'user_id': t.userId,
+      'username': t.username,
+      // Le widget lit `win_rate_7d` (underdog_banner.dart:31), pas
+      // `win_rate` — se tromper de clé rend un « — » silencieux.
+      'win_rate_7d': t.winRate7d,
+      'current_streak': t.currentStreak,
+      'awarded_at':
+          DateTime(_now.year, _now.month, _now.day).toIso8601String(),
+    };
+  }
+
+  /// Guerre des pays — le classement 24 h par nation sur l'accueil.
+  /// Les pays sont ceux des tipsters et des ligues déjà en fixtures, pour
+  /// que l'app raconte une seule histoire cohérente.
+  static List<CountryWarEntry> get countryWar => List<CountryWarEntry>.unmodifiable(
+        <CountryWarEntry>[
+          CountryWarEntry(
+            rank: 1, countryCode: 'MA', points24h: 184230, delta24h: 12480,
+            activeUsers: 3412, refreshedAt: _minsAgo(6),
+          ),
+          CountryWarEntry(
+            rank: 2, countryCode: 'DZ', points24h: 171905, delta24h: 9260,
+            activeUsers: 3118, refreshedAt: _minsAgo(6),
+          ),
+          CountryWarEntry(
+            rank: 3, countryCode: 'TN', points24h: 138470, delta24h: -2140,
+            activeUsers: 2260, refreshedAt: _minsAgo(6),
+          ),
+          CountryWarEntry(
+            rank: 4, countryCode: 'FR', points24h: 129880, delta24h: 6015,
+            activeUsers: 2087, refreshedAt: _minsAgo(6),
+          ),
+          CountryWarEntry(
+            rank: 5, countryCode: 'EG', points24h: 96540, delta24h: 3320,
+            activeUsers: 1544, refreshedAt: _minsAgo(6),
+          ),
+        ],
+      );
+
+  /// Fil d'activité de l'Arène. Forme filaire de `activity_events` :
+  /// `type` + `metadata` (activity_feed.dart:90-91). Les trois types rendus
+  /// par le widget sont couverts — un `default` muet n'apprend rien.
+  static List<Map<String, dynamic>> get activityFeed =>
+      List<Map<String, dynamic>>.unmodifiable(<Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': _txId(801),
+          'type': 'prediction_win',
+          'created_at': _minsAgo(4).toIso8601String(),
+          'metadata': <String, dynamic>{'amount': 1240, 'username': 'YassineTiki'},
+        },
+        <String, dynamic>{
+          'id': _txId(802),
+          'type': 'division_up',
+          'created_at': _minsAgo(18).toIso8601String(),
+          'metadata': <String, dynamic>{'username': 'ZakariaDZ', 'division': 'ICON'},
+        },
+        <String, dynamic>{
+          'id': _txId(803),
+          'type': 'quiz_perfect',
+          'created_at': _minsAgo(37).toIso8601String(),
+          'metadata': <String, dynamic>{'username': 'TunisEagle'},
+        },
+        <String, dynamic>{
+          'id': _txId(804),
+          'type': 'prediction_win',
+          'created_at': _minsAgo(52).toIso8601String(),
+          'metadata': <String, dynamic>{'amount': 380, 'username': 'AmineDz'},
+        },
+      ]);
 
   /// Picks amplifiés visibles sur l'accueil (`FeaturedPicksRail`).
   /// Dérivés des tipsters et des matchs déjà en fixtures : le rail montre

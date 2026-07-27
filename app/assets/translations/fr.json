@@ -1096,7 +1096,9 @@
       "toast_claimed": "Coin drop ! +{coins} coins",
       "toast_full": "Coin drop complet."
     },
-    "lounge_restricted": "Écriture réservée aux tipsters vérifiés, sponsors et fondateurs."
+    "lounge_restricted": "Écriture réservée aux tipsters vérifiés, sponsors et fondateurs.",
+    "room_not_found": "Salon indisponible",
+    "room_not_found_hint": "Ce salon n’existe plus ou a été fermé."
   },
   "store": {
     "title": "BOUTIQUE RIVALA",

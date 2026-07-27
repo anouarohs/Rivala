@@ -70,7 +70,24 @@ class HomeScreen extends ConsumerWidget {
             ..invalidate(activeStandsProvider('homepage_hero'))
             ..invalidate(currentTotwWeekProvider);
         },
-        child: CustomScrollView(
+        // S119.4 — un seul flou pour tout le contenu qui défile.
+        //
+        // L'accueil empile 10-15 surfaces de verre (cartes, bulles, boutons
+        // de prono). Sans groupe, c'est 10-15 captures du fond ET 10-15
+        // passes de flou — le poste le plus cher de l'écran sur un Android
+        // milieu de gamme, qui est le cœur de cible.
+        //
+        // `BackdropGroup` mutualise la capture, et comme les recettes ont
+        // été ramenées à deux identités de filtre en S119.2, le moteur
+        // mutualise aussi le FLOU (`all_filters_equal`). L'un sans l'autre
+        // n'aurait rien donné.
+        //
+        // La nav n'est PAS dans ce groupe, volontairement : elle flotte
+        // AU-DESSUS du contenu, et la doc interdit à deux backdrops qui se
+        // recouvrent de partager une clé — la zone commune ne serait
+        // filtrée qu'une fois et la pilule paraîtrait vide.
+        child: BackdropGroup(
+          child: CustomScrollView(
           slivers: [
             // ═══ FIRST VIEWPORT (S97 §2) — identity → THE match → my picks →
             // ONE promo. Never more than one promo above the fold. ═══
@@ -207,6 +224,7 @@ class HomeScreen extends ConsumerWidget {
             const SliverToBoxAdapter(child: StandHeroBanner()),
             const SliverPadding(padding: EdgeInsets.only(bottom: 150)),
           ],
+          ),
         ),
       ),
     );

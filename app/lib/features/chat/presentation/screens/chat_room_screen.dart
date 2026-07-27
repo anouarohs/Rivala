@@ -11,6 +11,9 @@ import 'package:rivala/core/models/chat_message_pin.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/widgets/error_state_widget.dart';
+import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rivala/features/chat/data/chat_repository.dart';
 import 'package:rivala/features/chat/presentation/widgets/chat_composer.dart';
 import 'package:rivala/features/chat/presentation/widgets/chat_message_views.dart';
@@ -102,11 +105,52 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Logic to handle missing room during deep linking
+    // S119 — le salon peut arriver SANS son objet : deep link, notification
+    // push, restauration d'etat. Avant, ce cas rendait un `Scaffold` nu avec
+    // un spinner qui tournait INDEFINIMENT — aucun fetch, aucun timeout,
+    // aucune sortie. Le commentaire d'origine l'admettait (« In a real app,
+    // I'd fetch it here »). Or les push pointent precisement sur des salons :
+    // c'etait une impasse pour tout utilisateur venant d'une notification.
+    // On le recupere maintenant par son id, avec un etat d'erreur brande et
+    // une porte de sortie.
     final room = widget.room;
     if (room == null) {
-      // In a real app, I'd fetch it here. For MVP, we need a room object for UI.
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      final fetched = ref.watch(roomByIdProvider(widget.roomId));
+      return fetched.when(
+        loading: () => const ArenaScaffold(
+          showBackButton: true,
+          body: Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          ),
+        ),
+        error: (_, __) => ArenaScaffold(
+          showBackButton: true,
+          body: Center(
+            child: ErrorStateWidget.network(
+              onRetry: () => ref.invalidate(roomByIdProvider(widget.roomId)),
+            ),
+          ),
+        ),
+        data: (r) {
+          if (r == null) {
+            return ArenaScaffold(
+              showBackButton: true,
+              body: Center(
+                child: EmptyStateWidget(
+                  icon: Icons.forum_outlined,
+                  title: 'chat.room_not_found'.tr(),
+                  subtitle: 'chat.room_not_found_hint'.tr(),
+                  ctaLabel: 'nav.chat'.tr(),
+                  onCta: () => context.go('/chat'),
+                ),
+              ),
+            );
+          }
+          // Le salon est la : on remonte l'ecran avec, plutot que de
+          // dupliquer tout le corps de `build` dans cette branche.
+          return ChatRoomScreen(roomId: widget.roomId, room: r);
+        },
+      );
     }
 
     final state = ref.watch(chatRoomNotifierProvider(room.id));

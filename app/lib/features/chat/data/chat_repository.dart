@@ -789,6 +789,18 @@ final roomMessagesProvider =
 
 /// Match-scoped chat room (S74.4 — embedded preview). autoDispose so
 /// leaving the match-detail screen frees the row state.
+/// S119 — recupere un salon par son id.
+///
+/// `getRoomById` existait dans le repository mais n'avait aucun provider :
+/// `ChatRoomScreen` recevait le salon en `extra` de go_router, et rendait un
+/// spinner INFINI quand il etait absent — c'est-a-dire pour tout utilisateur
+/// arrivant par notification push ou deep link, alors meme que les push
+/// pointent sur des salons.
+final roomByIdProvider =
+    FutureProvider.family.autoDispose<ChatRoom?, String>((ref, roomId) {
+  return ref.watch(chatRepositoryProvider).getRoomById(roomId);
+});
+
 final matchRoomProvider =
     FutureProvider.family.autoDispose<ChatRoom?, String>((ref, matchId) {
   return ref.watch(chatRepositoryProvider).getRoomByMatch(matchId);

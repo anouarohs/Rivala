@@ -1092,7 +1092,9 @@
       "toast_claimed": "Coin drop! +{coins} coins",
       "toast_full": "Coin drop is full."
     },
-    "lounge_restricted": "Writing is reserved for verified tipsters, sponsors and founders."
+    "lounge_restricted": "Writing is reserved for verified tipsters, sponsors and founders.",
+    "room_not_found": "Room unavailable",
+    "room_not_found_hint": "This room no longer exists or was closed."
   },
   "store": {
     "title": "ARENA STORE",

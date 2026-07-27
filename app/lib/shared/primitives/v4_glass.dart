@@ -232,15 +232,59 @@ class V4GlassSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(recipe.radius);
     final stroke = borderColor ?? recipe.borderColor;
+    final filter = V4Glass.filter(
+      blurPx: recipe.blurPx,
+      saturate: recipe.saturate,
+    );
+
+    // S119.4 — mutualisation du flou.
+    //
+    // Quand un [BackdropGroup] est présent au-dessus, on prend le
+    // constructeur `.grouped` : le moteur capture le fond UNE fois et,
+    // parce que nos filtres ont été ramenés à deux identités seulement
+    // (cf. `V4Glass.filter`), il applique aussi UN SEUL flou pour tout le
+    // groupe — c'est le champ `all_filters_equal` de `BackdropData` dans
+    // impeller. Sans la convergence des recettes faite en S119.2, grouper
+    // n'aurait mutualisé que la capture, pas le flou.
+    //
+    // Hors groupe on retombe sur le `BackdropFilter` classique : c'est le
+    // cas de la nav, qui RECOUVRE le contenu. La doc est explicite —
+    // deux backdrops qui se recouvrent ne doivent pas partager de clé,
+    // sinon la zone commune n'est filtrée qu'une fois et le verre du
+    // dessus paraît vide.
+    final grouped = BackdropGroup.of(context) != null;
 
     Widget surface = ClipRRect(
       borderRadius: r,
-      child: BackdropFilter(
-        filter: V4Glass.filter(
-          blurPx: recipe.blurPx,
-          saturate: recipe.saturate,
+      child: grouped
+          ? BackdropFilter.grouped(
+              filter: filter,
+              child: _body(r, stroke),
+            )
+          : BackdropFilter(
+              filter: filter,
+              child: _body(r, stroke),
+            ),
+    );
+
+    if (recipe.dropShadow != null) {
+      surface = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: r,
+          boxShadow: <BoxShadow>[recipe.dropShadow!],
         ),
-        child: Stack(
+        child: surface,
+      );
+    }
+
+    if (width != null || height != null) {
+      surface = SizedBox(width: width, height: height, child: surface);
+    }
+    return surface;
+  }
+
+  Widget _body(BorderRadius r, Color stroke) {
+    return Stack(
           children: <Widget>[
             DecoratedBox(
               decoration: BoxDecoration(
@@ -280,23 +324,6 @@ class V4GlassSurface extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-
-    if (recipe.dropShadow != null) {
-      surface = DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: r,
-          boxShadow: <BoxShadow>[recipe.dropShadow!],
-        ),
-        child: surface,
-      );
-    }
-
-    if (width != null || height != null) {
-      surface = SizedBox(width: width, height: height, child: surface);
-    }
-    return surface;
+        );
   }
 }

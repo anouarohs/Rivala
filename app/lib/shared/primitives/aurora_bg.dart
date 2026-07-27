@@ -41,15 +41,29 @@ class AuroraBg extends StatefulWidget {
 
 enum AuroraTime { night, day }
 
-class _AuroraBgState extends State<AuroraBg>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+class _AuroraBgState extends State<AuroraBg> with TickerProviderStateMixin {
+  // S119 — DEUX dérives, pas une (SPECS.md §10 : « les 2 blobs aurora
+  // dérivent, 16s / 21s ease-in-out alternés »).
+  //
+  // Avant : un seul contrôleur à 24 s alimentait les trois blobs, donc le
+  // fond entier glissait comme un bloc rigide et l'œil lisait un battement
+  // mécanique. 16 et 21 sont volontairement quasi-premiers : leur motif
+  // combiné ne se répète qu'au bout de ~5 min, ce qui donne l'impression
+  // d'un fond qui respire au lieu d'une boucle. C'est exactement la raison
+  // pour laquelle le coin a lui aussi deux périodes distinctes (3,4 s et
+  // 2,6 s) dans la même spec.
+  late final AnimationController _slow; // 21 s
+  late final AnimationController _fast; // 16 s
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: const Duration(seconds: 24),
+    _slow = AnimationController(
+      duration: const Duration(seconds: 21),
+      vsync: this,
+    );
+    _fast = AnimationController(
+      duration: const Duration(seconds: 16),
       vsync: this,
     );
   }
@@ -58,16 +72,19 @@ class _AuroraBgState extends State<AuroraBg>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final reduce = MediaQuery.of(context).disableAnimations;
-    if (reduce) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
+    for (final c in <AnimationController>[_slow, _fast]) {
+      if (reduce) {
+        c.stop();
+      } else if (!c.isAnimating) {
+        c.repeat(reverse: true);
+      }
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _slow.dispose();
+    _fast.dispose();
     super.dispose();
   }
 
@@ -75,13 +92,13 @@ class _AuroraBgState extends State<AuroraBg>
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: AnimatedBuilder(
-        animation: _controller,
+        animation: Listenable.merge(<Listenable>[_slow, _fast]),
         builder: (context, _) {
-          final t = Curves.easeInOut.transform(_controller.value);
           return CustomPaint(
             size: Size.infinite,
             painter: _AuroraPainter(
-              phase: t,
+              phase: Curves.easeInOut.transform(_slow.value),
+              phase2: Curves.easeInOut.transform(_fast.value),
               intensity: widget.intensity,
               isDay: widget.timeOfDay == AuroraTime.day,
               color1: widget.color1,
@@ -97,13 +114,18 @@ class _AuroraBgState extends State<AuroraBg>
 class _AuroraPainter extends CustomPainter {
   _AuroraPainter({
     required this.phase,
+    required this.phase2,
     required this.intensity,
     required this.isDay,
     this.color1,
     this.color2,
   });
 
+  /// Dérive lente (21 s) — porte le blob teal et l'or.
   final double phase;
+
+  /// Dérive rapide (16 s) — porte le blob cyan, en opposition.
+  final double phase2;
   final double intensity;
   final bool isDay;
   final Color? color1;
@@ -114,17 +136,29 @@ class _AuroraPainter extends CustomPainter {
     final base = Paint()..color = AppColors.background;
     canvas.drawRect(Offset.zero & size, base);
 
-    // Drift offset (max 5% width / height)
-    final dx = (phase - 0.5) * size.width * 0.10;
-    final dy = (phase - 0.5) * size.height * 0.06;
+    // S119 — chaque blob suit SA dérive. Le cyan est mené par la phase
+    // rapide et de signe opposé : les deux masses se croisent au lieu de
+    // glisser ensemble, ce qui est toute la différence entre « ça bouge »
+    // et « c'est vivant ». Amplitude ~40 px sur 390 (SPECS §10).
+    final dxSlow = (phase - 0.5) * size.width * 0.10;
+    final dySlow = (phase - 0.5) * size.height * 0.06;
+    final dxFast = (0.5 - phase2) * size.width * 0.09;
+    final dyFast = (phase2 - 0.5) * size.height * 0.05;
 
-    final tealCenter = Offset(size.width * 0.80 + dx, dy);
-    final cyanCenter = Offset(dx, size.height + dy);
-    final goldCenter = Offset(size.width * 0.5 + dx, size.height * 0.6 + dy);
+    final tealCenter = Offset(size.width * 0.80 + dxSlow, dySlow);
+    final cyanCenter = Offset(dxFast, size.height + dyFast);
+    final goldCenter =
+        Offset(size.width * 0.5 + dxSlow * 0.6, size.height * 0.6 + dyFast);
 
-    final tealRadius = size.width * 0.9;
-    final cyanRadius = size.width * 0.7;
-    final goldRadius = size.width * 0.6;
+    // …et respire : « scale 1.1 » de la spec, appliqué au rayon. Les deux
+    // échelles sont pilotées par des phases différentes, donc le fond ne
+    // gonfle jamais d'un bloc.
+    final scaleSlow = 1 + 0.10 * phase;
+    final scaleFast = 1 + 0.10 * phase2;
+
+    final tealRadius = size.width * 0.9 * scaleSlow;
+    final cyanRadius = size.width * 0.7 * scaleFast;
+    final goldRadius = size.width * 0.6 * scaleSlow;
 
     final tealAlpha = (isDay ? 0.06 : 0.16) * intensity;
     final cyanAlpha = (isDay ? 0.08 : 0.10) * intensity;
@@ -165,6 +199,7 @@ class _AuroraPainter extends CustomPainter {
   @override
   bool shouldRepaint(_AuroraPainter old) =>
       old.phase != phase ||
+      old.phase2 != phase2 ||
       old.intensity != intensity ||
       old.isDay != isDay ||
       old.color1 != color1 ||

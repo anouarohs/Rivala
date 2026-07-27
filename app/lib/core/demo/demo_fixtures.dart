@@ -32,12 +32,14 @@
 // only knows the latin spelling (e.g. "FC Barcelona", not "FC Barcelone") — the
 // crest resolution is what makes the demo look premium, and it is name-keyed.
 
+import 'package:rivala/core/models/amplified_pick.dart';
 import 'package:rivala/core/models/chat_message.dart';
 import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/coin_transaction.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/models/prediction.dart';
 import 'package:rivala/core/models/tipster_profile.dart';
+import 'package:rivala/features/home/data/derby_repository.dart';
 import 'package:rivala/features/missions/data/shootout_repository.dart';
 import 'package:rivala/features/profile/data/mining_ledger_repository.dart';
 
@@ -437,6 +439,65 @@ abstract final class DemoFixtures {
 
   static RivalaMatch matchById(String id) =>
       _matches.firstWhere((m) => m.id == id, orElse: () => _matches.first);
+
+  /// Picks amplifiés visibles sur l'accueil (`FeaturedPicksRail`).
+  /// Dérivés des tipsters et des matchs déjà en fixtures : le rail montre
+  /// donc des pseudos qui existent ailleurs dans l'app, sur des affiches
+  /// qui existent aussi — la cohérence tient par construction.
+  static List<AmplifiedPick> get amplifiedPicks {
+    final board = upcomingMatches.take(3).toList();
+    if (board.isEmpty) return const <AmplifiedPick>[];
+    final picks = <AmplifiedPick>[];
+    for (var i = 0; i < board.length && i < 3; i++) {
+      final m = board[i];
+      final t = _tipsters[i % _tipsters.length];
+      picks.add(
+        AmplifiedPick(
+          amplificationId: _predId(900 + i),
+          predictionId: _predId(910 + i),
+          tipsterId: t.userId,
+          matchId: m.id,
+          matchKickoffAt: m.kickoffAt.toUtc(),
+          expiresAt: m.kickoffAt.toUtc(),
+          durationHours: 6,
+          tipsterUsername: t.username,
+          tipsterDisplayName: t.displayName,
+          tipsterCountryCode: t.countryCode ?? 'MA',
+          matchHomeTeamName: m.homeTeamNameEn ?? '',
+          matchAwayTeamName: m.awayTeamNameEn ?? '',
+          pickType: '1x2',
+          pickValue: <String, dynamic>{'selection': <String>['home', 'draw', 'away'][i % 3]},
+          stakeCoins: <int>[250, 100, 500][i % 3],
+          potentialReturn: <int>[610, 285, 1150][i % 3],
+          tipsterXp: t.xp ?? 0,
+          tipsterLevel: t.tipsterLevel ?? 1,
+          pushEligible: i == 0,
+        ),
+      );
+    }
+    return List<AmplifiedPick>.unmodifiable(picks);
+  }
+
+  /// Le Derby du Jour : la carte phare de l'accueil, fenêtre d'entrée
+  /// OUVERTE et pas encore jouée — c'est l'état qui montre le sélecteur 1X2,
+  /// donc le plus utile à regarder. Adossé à un vrai match `scheduled` des
+  /// fixtures pour que `_MatchLine` retrouve ses équipes et ses crests.
+  static DerbyCombo get derbyCombo {
+    final m = derbyMatches.firstWhere(
+      (x) => x.status == 'scheduled',
+      orElse: () => upcomingMatches.first,
+    );
+    return DerbyCombo(
+      hasDerby: true,
+      matchId: m.id,
+      kickoffAt: m.kickoffAt,
+      score: 132,
+      isDerby: true,
+      isMarquee: true,
+      windowOpen: true,
+      currentStreak: 4,
+    );
+  }
 
   // ── Pronostics de l'utilisateur ────────────────────────────────────────
   //

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/services/app_health_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
@@ -48,7 +49,14 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
     final health = ref.read(appHealthProvider);
     final canEnter = health.status == AppHealthStatus.healthy ||
         health.status == AppHealthStatus.error;
-    if (canEnter) context.go('/login');
+    if (!canEnter) return;
+    // S119 — en LOCAL_VIEW, atterrir directement dans l'app.
+    // Le `redirect` du router autorise déjà la navigation sans session
+    // (`if (session == null) return null`, app_router.dart), mais le splash
+    // envoyait sur `/login` en dur : le founder — qui n'a pas de device et
+    // dont la seule fenêtre est ce build web — restait coincé derrière un
+    // formulaire e-mail qui ne peut pas aboutir sans Supabase.
+    context.go(kLocalView ? '/' : '/login');
   }
 
   @override

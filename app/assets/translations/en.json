@@ -70,7 +70,10 @@
     "share": "Share",
     "share_bonus": "Share (+{bonus} coins)",
     "coins_unit": "coins",
-    "free": "Free"
+    "free": "Free",
+    "picks": "Picks",
+    "games": "Games",
+    "social": "Social"
   },
   "common": {
     "ok": "OK",
@@ -95,7 +98,7 @@
     "share_bonus": "Share (+{bonus} coins)",
     "coins_unit": "coins",
     "offline_banner": "Offline mode - limited connectivity",
-    "see_all": "See all",
+    "see_all": "SEE ALL",
     "free": "FREE"
   },
   "settings": {
@@ -289,7 +292,28 @@
       "dd_cancel": "CANCEL",
       "dd_success": "Doubled! ×2 if you win 🔥",
       "dd_error": "Couldn't double down."
-    }
+    },
+    "my_picks": "MY PICKS",
+    "pulse": {
+      "win_coins": "{user} just won {amount} coins",
+      "ai_confidence": "AI analyst: {confidence} confidence on {team}",
+      "joined_stand": "{user} just joined the {stand} stand",
+      "badge_unlocked": "New {badge} badge unlocked by {user}",
+      "prediction_made": "{user} predicts {score} in the {competition}",
+      "voice_room_live": "Voice room {room} is now live",
+      "app_version": "The Rivala arena now runs {version}",
+      "top_rival": "Top rival of the day: {user} (#{rank} global)"
+    },
+    "quick_access": {
+      "tipsters": "Tipsters",
+      "leaderboard": "Ranking",
+      "quests": "Quests",
+      "wheel": "Wheel",
+      "games": "Games"
+    },
+    "hero_gain_caption": "Estimated coin gain",
+    "hero_gain_caption_stake": "Estimated gain for {stake} coins",
+    "hero_pick_a11y": "Predict {pick} — estimated gain {gain} coins"
   },
   "auth": {
     "welcome": "The Rivalry\nStarts Here",

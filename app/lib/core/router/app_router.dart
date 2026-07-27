@@ -709,20 +709,33 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
                 alignment: Alignment.topCenter,
                 child: OfflineBanner(),
               ),
-            ],
-          ),
-          bottomNavigationBar: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // v18.0.4 — only show ArenaTicker on Home tab (index 0).
-              // On Profile/Chat/Explore/Missions the ticker created visual
-              // overlap with the page chrome and added cognitive noise.
-              // Home is the natural place for global community pulse.
-              if (widget.navigationShell.currentIndex == 0)
-                const ArenaTickerWidget(),
-              ArenaBottomNav(
-                currentIndex: widget.navigationShell.currentIndex,
-                onTap: _onTabSelected,
+              // S119 — la nav QUITTE `bottomNavigationBar` pour venir flotter
+              // au-dessus du contenu.
+              //
+              // Dans `bottomNavigationBar`, le Scaffold réserve une bande
+              // pleine largeur : la « pilule » restait donc collée au bord et
+              // ne pouvait pas flotter, quelle que soit sa décoration. Le
+              // prototype v4 la veut détachée (SPECS §10 : « pilule flottante,
+              // 12px des bords, radius 28 »), avec le contenu qui défile
+              // DERRIÈRE — d'où `extendBody: true` (déjà posé) + ce
+              // positionnement en pied de Stack.
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    // v18.0.4 — ticker sur l'accueil seulement : ailleurs il
+                    // chevauchait la chrome de page et ajoutait du bruit.
+                    if (widget.navigationShell.currentIndex == 0)
+                      const ArenaTickerWidget(),
+                    ArenaBottomNav(
+                      currentIndex: widget.navigationShell.currentIndex,
+                      onTap: _onTabSelected,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

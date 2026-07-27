@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/errors/failure.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -118,19 +120,28 @@ class DerbyCombo {
 /// blip so the home screen never breaks.
 final myDerbyComboProvider =
     FutureProvider.autoDispose<DerbyCombo>((ref) async {
-  final supabase = ref.watch(supabaseClientProvider);
-  if (supabase.auth.currentUser == null) return DerbyCombo.none;
-  try {
-    final raw = await supabase.rpc<dynamic>('get_my_derby_combo');
-    if (raw is Map) {
-      return DerbyCombo.fromJson(Map<String, dynamic>.from(raw));
-    }
-    return DerbyCombo.none;
-  } on PostgrestException {
-    return DerbyCombo.none;
-  } on Object {
-    return DerbyCombo.none;
-  }
+  // S119 — sans session la carte rendait `shrink()`, laissant un trou franc
+  // sous MY PICKS sur l'accueil en LOCAL_VIEW (constaté à l'écran). Le
+  // Derby du Jour est la carte phare : c'est la première chose qui doit
+  // vivre quand on ouvre l'app.
+  return ref.demoData(
+    demo: () => DemoFixtures.derbyCombo,
+    live: () async {
+      final supabase = ref.watch(supabaseClientProvider);
+      if (supabase.auth.currentUser == null) return DerbyCombo.none;
+      try {
+        final raw = await supabase.rpc<dynamic>('get_my_derby_combo');
+        if (raw is Map) {
+          return DerbyCombo.fromJson(Map<String, dynamic>.from(raw));
+        }
+        return DerbyCombo.none;
+      } on PostgrestException {
+        return DerbyCombo.none;
+      } on Object {
+        return DerbyCombo.none;
+      }
+    },
+  );
 });
 
 /// Repository for the Derby of the Day combo entry action.

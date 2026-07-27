@@ -21,6 +21,7 @@ import 'package:rivala/features/home/presentation/widgets/mini_game_banner.dart'
 import 'package:rivala/features/home/presentation/widgets/top_tipster_bar.dart';
 import 'package:rivala/features/home/presentation/widgets/underdog_banner.dart';
 import 'package:rivala/features/home/presentation/widgets/match_card.dart';
+import 'package:rivala/features/home/presentation/widgets/quick_access_row.dart';
 import 'package:rivala/features/home/presentation/widgets/section_header.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
 import 'package:rivala/features/stands/presentation/widgets/stand_widgets.dart';
@@ -85,6 +86,10 @@ class HomeScreen extends ConsumerWidget {
             ),
             // THE match hero — single hero on the screen (S97 killed the
             // duplicate FeaturedMatchHeroCard, which selected the same match).
+            // S119 — la rangée « accès rapide » du prototype (SPECS §10) :
+            // 5 bulles de verre à 1 tap, juste sous le header. C'était la
+            // section n°1 du proto et elle manquait entièrement.
+            const SliverToBoxAdapter(child: QuickAccessRow()),
             const SliverToBoxAdapter(child: HomeHero()),
             // My skin in the game, immediately under the hero.
             const SliverToBoxAdapter(child: ActivePredictionsRail()),
@@ -106,6 +111,9 @@ class HomeScreen extends ConsumerWidget {
                     children: [
                       SectionHeader(
                         'home.live_section'.tr(),
+                        // S119 — le motif du proto : chaque section porte un
+                        // « TOUT VOIR → » vers sa liste complète.
+                        onSeeAll: () => context.push('/explore'),
                         trailing: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,

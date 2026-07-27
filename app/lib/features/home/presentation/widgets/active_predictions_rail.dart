@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,7 +42,9 @@ class ActivePredictionsRail extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionHeader('MES PRONOS'),
+            // S119 — était en dur en français sur une UI dont la langue
+            // primaire est l'anglais (constaté à l'écran par le founder).
+            SectionHeader('home.my_picks'.tr()),
             SizedBox(
               height: 100,
               child: ListView.builder(
@@ -72,6 +75,34 @@ class ActivePredictionsRail extends ConsumerWidget {
   }
 }
 
+/// Rend le `pick_value` jsonb en libellé court.
+///
+/// Formes connues (prediction.dart:46) : `{side:'home'|'draw'|'away'}`,
+/// `{side:'over'|'under'}`, `{score:'2-1'}`. Tolère aussi une String nue au
+/// cas où une source ancienne en renverrait une — on ne veut plus JAMAIS
+/// qu'un écran entier saute pour un champ mal typé.
+@visibleForTesting
+String readPickValueForTest(Object? raw) => _readPickValue(raw);
+
+String _readPickValue(Object? raw) {
+  if (raw is String) return raw;
+  if (raw is Map) {
+    final m = raw.cast<String, dynamic>();
+    final side = m['side'] ?? m['selection'] ?? m['outcome'];
+    if (side is String && side.isNotEmpty) {
+      return switch (side) {
+        'home' => '1',
+        'draw' => 'X',
+        'away' => '2',
+        _ => side,
+      };
+    }
+    final score = m['score'];
+    if (score is String && score.isNotEmpty) return score;
+  }
+  return '?';
+}
+
 class _ActivePickCard extends StatelessWidget {
   const _ActivePickCard({required this.pick, required this.onTap});
   final Map<String, dynamic> pick;
@@ -94,7 +125,16 @@ class _ActivePickCard extends StatelessWidget {
         : context.getLocalizedName(matchData, 'away_team_name').isNotEmpty
             ? context.getLocalizedName(matchData, 'away_team_name')
             : 'Away';
-    final pickValue = pick['pick_value'] as String? ?? '?';
+    // S119 — BUG DE PRODUCTION, trouvé en regardant l'app tourner.
+    // `pick_value` est du **jsonb** (0001_initial_schema.sql:65), donc une Map
+    // côté client — `{side:'home'} | {side:'over'} | {score:'2-1'}`
+    // (prediction.dart:46). Le cast `as String?` levait
+    //   TypeError: ConstantStringMap<String, dynamic> is not a subtype of String?
+    // à chaque carte, et l'ErrorWidget remplaçait tout le rail par un pavé
+    // d'erreur sur l'accueil. Ça touchait la PROD, pas seulement la démo :
+    // tout utilisateur ayant un prono en cours le voyait. Aucun des 343 tests
+    // ne le couvrait — seul l'écran l'a montré.
+    final pickValue = _readPickValue(pick['pick_value']);
     final potentialReward = pick['potential_reward'] as num? ?? 0;
     final outcome = pick['outcome'] as String?;
 
@@ -118,9 +158,12 @@ class _ActivePickCard extends StatelessWidget {
         child: ArenaCard(
           padding: const EdgeInsets.all(12),
           level: ArenaCardLevel.standard,
+          // S119 — `mainAxisSize.min` + `Spacer()` est contradictoire : le
+          // Spacer réclame l'espace libre que `min` refuse de prendre. La
+          // carte vit déjà dans un rail de hauteur fixe (100 px), donc on
+          // laisse la Column occuper cette hauteur et on garde le Spacer.
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
             children: [
               // Teams
               Text(

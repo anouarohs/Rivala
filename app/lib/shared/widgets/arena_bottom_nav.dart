@@ -1,19 +1,29 @@
-import 'dart:ui';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:rivala/core/services/audio_haptic_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
-import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 import 'package:rivala/shared/widgets/pulse_ripple.dart';
 
-/// The custom UHD bottom navigation bar for Rivala.
-/// Features 4 standard tabs and a central 'Goal Post' button.
+/// S119 — la barre de navigation, refaite d'après le prototype v4.
+///
+/// AVANT : une barre pleine largeur collée au bord bas, teintée
+/// `background .7`, floutée sans saturation, bordée seulement en haut, et
+/// libellée `HOME · EXPLORE · ARENA · ARENA CHAT · PROFILE`.
+///
+/// APRÈS, conformément à `rivalaClaudeDesign4.0` (SPECS §10 + valeurs lues au
+/// `getComputedStyle` sur le prototype, cf. `docs/RIVALA_S119_V4_MATERIAL_SPEC.md`) :
+///   • **pilule flottante** — 12 px des bords, radius 28, détachée du bas ;
+///   • verre `rgba(13,24,34,.56)` + `blur(28) saturate(1.7)` ;
+///   • ligne de lumière haute + ombre interne basse + lévitation ;
+///   • cinq hubs **`HOME · PICKS · GAMES · SOCIAL · PROFILE`**, l'onglet
+///     central GAMES portant le coin doré (demande explicite du founder,
+///     actée dans CHANGELOG_V4).
 class ArenaBottomNav extends ConsumerWidget {
   const ArenaBottomNav({
     required this.currentIndex,
@@ -24,170 +34,248 @@ class ArenaBottomNav extends ConsumerWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
+  /// Marge latérale de la pilule (SPECS §10 : « 12px des bords »).
+  static const double _pillInset = 12;
+  static const double _pillHeight = 60;
+  static const double _coinSize = 54;
+
+  /// De combien le coin doré dépasse au-dessus de la pilule.
+  static const double _coinOverhang = 22;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const double barHeight = 70;
-    const double centerButtonSize = 65;
+    final hasLive =
+        ref.watch(watchLiveMatchesProvider).valueOrNull?.isNotEmpty ?? false;
+    final bottomSafe = MediaQuery.of(context).padding.bottom;
 
-    final liveMatchesAsync = ref.watch(watchLiveMatchesProvider);
-    final hasLiveMatches = liveMatchesAsync.valueOrNull?.isNotEmpty ?? false;
-
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.bottomCenter,
-      children: [
-        // 1. Heavy Glassmorphic Bar Background (UHD Refined)
-        ClipRRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-            child: Container(
-              height: barHeight + MediaQuery.of(context).padding.bottom,
-              decoration: BoxDecoration(
-                color: AppColors.background.withValues(alpha: 0.7),
-                border: Border(
-                  top: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    width: 0.5,
-                  ),
+    // Le coin central DÉBORDE au-dessus de la pilule. Il ne peut donc pas
+    // vivre dedans : le `ClipRRect` du verre le rognerait (constaté à
+    // l'écran — la pastille arrivait tranchée et le label passait sous le
+    // bord de l'écran). Pilule et coin sont donc frères dans un Stack
+    // `Clip.none`, la pilule réservant simplement une case vide au centre.
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        _pillInset,
+        _coinOverhang,
+        _pillInset,
+        bottomSafe + _pillInset,
+      ),
+      child: SizedBox(
+        height: _pillHeight + _coinOverhang,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.bottomCenter,
+          children: <Widget>[
+            SizedBox(
+              height: _pillHeight,
+              child: V4GlassSurface(
+                recipe: V4Glass.navPill,
+                child: Row(
+                  children: <Widget>[
+                    _Tab(
+                      index: 0,
+                      icon: Icons.home_rounded,
+                      label: 'nav.home'.tr(),
+                      currentIndex: currentIndex,
+                      onTap: onTap,
+                    ),
+                    _Tab(
+                      index: 1,
+                      icon: Icons.receipt_long_rounded,
+                      label: 'nav.picks'.tr(),
+                      currentIndex: currentIndex,
+                      onTap: onTap,
+                    ),
+                    // Case réservée au coin, qui flotte au-dessus.
+                    const Spacer(),
+                    _Tab(
+                      index: 3,
+                      icon: Icons.forum_rounded,
+                      label: 'nav.social'.tr(),
+                      currentIndex: currentIndex,
+                      onTap: onTap,
+                    ),
+                    _Tab(
+                      index: 4,
+                      icon: Icons.account_circle_rounded,
+                      label: 'nav.profile'.tr(),
+                      currentIndex: currentIndex,
+                      onTap: onTap,
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                children: [
-                  // v18.3.44 — i18n labels (were hardcoded EN 'Home'/'Explore'
-                  // /'Chat'/'Profile' rendered in caps → language mixing on
-                  // every screen; keys nav.* already existed).
-                  _buildTab(context, 0, Icons.home_rounded, 'nav.home'.tr()),
-                  _buildTab(
-                      context, 1, Icons.emoji_events_rounded, 'nav.explore'.tr()),
-                  const Spacer(flex: 2), // Space for center button
-                  _buildTab(context, 3, Icons.chat_bubble_rounded, 'nav.chat'.tr()),
-                  _buildTab(context, 4, Icons.account_circle_rounded,
-                      'nav.profile'.tr()),
-                ],
+            ),
+            Positioned(
+              bottom: _pillHeight - _coinSize + _coinOverhang - 4,
+              child: _CenterGamesTab(
+                currentIndex: currentIndex,
+                onTap: onTap,
+                hasLive: hasLive,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Un onglet standard. Le retour au toucher (`scale .95`) est celui que le
+/// prototype applique à tout élément tappable (SPECS §10 « press feedback
+/// universel »).
+class _Tab extends ConsumerStatefulWidget {
+  const _Tab({
+    required this.index,
+    required this.icon,
+    required this.label,
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  final int index;
+  final IconData icon;
+  final String label;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  @override
+  ConsumerState<_Tab> createState() => _TabState();
+}
+
+class _TabState extends ConsumerState<_Tab> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.currentIndex == widget.index;
+    final color = selected
+        ? AppColors.primary
+        : AppColors.mutedForeground.withValues(alpha: 0.65);
+
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTap: () {
+          if (!selected) ref.read(audioHapticServiceProvider).uiTap();
+          widget.onTap(widget.index);
+        },
+        child: AnimatedScale(
+          scale: _pressed ? 0.95 : 1,
+          duration: const Duration(milliseconds: 150),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(widget.icon, color: color, size: 21),
+              const SizedBox(height: 3),
+              Text(
+                widget.label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.clip,
+                style: BrandTypography.display(
+                  fontSize: 8,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                  color: color,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
 
-        // 2. Central 'Luxury Arena' Button.
-        // v18.0.5 — Toned down. The previous design used Colors.redAccent
-        // for ring + label + sticker which dominated every screen on
-        // mobile portrait (the user lands on Profile / Chat / Missions and
-        // the eye gets pulled to the bottom red blob first). Now uses the
-        // brand AppColors.live which is a less saturated red (#FF4757),
-        // drops the floating "LIVE" sticker label (PulseRipple already
-        // signals live state), and shrinks the label letterspacing.
-        Positioned(
-          bottom: MediaQuery.of(context).padding.bottom + 12,
-          child: GestureDetector(
-            onTap: () {
-              ref.read(audioHapticServiceProvider).uiTap();
-              onTap(2);
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
+/// L'onglet central GAMES : le coin doré, en débord au-dessus de la pilule.
+class _CenterGamesTab extends ConsumerStatefulWidget {
+  const _CenterGamesTab({
+    required this.currentIndex,
+    required this.onTap,
+    required this.hasLive,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final bool hasLive;
+
+  @override
+  ConsumerState<_CenterGamesTab> createState() => _CenterGamesTabState();
+}
+
+class _CenterGamesTabState extends ConsumerState<_CenterGamesTab> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.currentIndex == 2;
+    final ring = widget.hasLive ? AppColors.live : AppColors.goldBrand;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTap: () {
+        ref.read(audioHapticServiceProvider).uiTap();
+        widget.onTap(2);
+      },
+      child: AnimatedScale(
+        scale: _pressed ? 0.93 : 1,
+        duration: const Duration(milliseconds: 150),
+        child: SizedBox(
+          width: 78,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
                 PulseRipple(
-                  isActive: hasLiveMatches,
+                  isActive: widget.hasLive,
                   color: AppColors.live,
                   child: RepaintBoundary(
                     child: Container(
-                      width: centerButtonSize,
-                      height: centerButtonSize,
+                      width: 54,
+                      height: 54,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: AppColors.background,
                         border: Border.all(
-                          color: hasLiveMatches
-                              ? AppColors.live.withValues(alpha: 0.45)
-                              : AppColors.goldBrand.withValues(alpha: 0.4),
+                          color: ring.withValues(alpha: 0.45),
                           width: 1.4,
                         ),
-                        boxShadow: [
+                        boxShadow: <BoxShadow>[
                           BoxShadow(
-                            color: (hasLiveMatches
-                                    ? AppColors.live
-                                    : AppColors.goldBrand)
-                                .withValues(alpha: 0.18),
+                            color: ring.withValues(alpha: 0.22),
                             blurRadius: 18,
                             spreadRadius: -2,
                           ),
                           const BoxShadow(
-                            color: Color(0x40000000),
-                            blurRadius: 12,
+                            color: Color(0x59000000),
+                            blurRadius: 16,
                             offset: Offset(0, 6),
                           ),
                         ],
                       ),
-                      padding: const EdgeInsets.all(8),
-                      child: RepaintBoundary(child: RivalaIcons.coin(size: 38)),
+                      padding: const EdgeInsets.all(7),
+                      child: RepaintBoundary(child: RivalaIcons.coin(size: 34)),
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 2),
                 Text(
-                  'arena.nav_label'.tr(),
+                  'nav.games'.tr().toUpperCase(),
+                  maxLines: 1,
                   style: BrandTypography.display(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w900,
-                    color: hasLiveMatches
-                        ? AppColors.live
-                        : AppColors.primary.withValues(alpha: 0.85),
-                    letterSpacing: 1.6,
+                    fontSize: 8,
+                    fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                    color: selected
+                        ? AppColors.goldBrand
+                        : AppColors.goldBrand.withValues(alpha: 0.75),
+                    letterSpacing: 0.4,
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTab(
-      BuildContext context, int index, IconData icon, String label) {
-    final isSelected = currentIndex == index;
-    final color = isSelected
-        ? AppColors.primary
-        : AppColors.mutedForeground.withValues(alpha: 0.6);
-
-    return Expanded(
-      flex: 2,
-      child: Consumer(
-        builder: (context, ref, _) => GestureDetector(
-          onTap: () {
-            // D1.027: tab haptic on switch (no sound, only on actual change)
-            if (!isSelected) {
-              ref.read(audioHapticServiceProvider).uiTap();
-            }
-            onTap(index);
-          },
-          behavior: HitTestBehavior.opaque,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(height: 4),
-              // Active indicator line
-              AnimatedContainer(
-                duration: RivalaTokens.of(context).enter,
-                width: isSelected ? 16 : 0,
-                height: 2,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(1),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label.toUpperCase(),
-                style: BrandTypography.display(
-                  fontSize: 8,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                  color: color,
-                  letterSpacing: 0.5,
-                ),
-              ),
             ],
           ),
         ),

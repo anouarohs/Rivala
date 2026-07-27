@@ -9,14 +9,23 @@
 //   - rivala_v13_extracted/v13-home.jsx :: HeroMatchV13
 //   - rivala_v13_extracted/v11-tokens.jsx :: T.display1, T.monoXl
 //
+// S119 — the hero now carries the v4 pick row (1 / X / 2 + coin gain) on
+// V4Glass.pickIdle / pickSelected, and the club wash no longer mixes the two
+// club hues (that mix is what turned Raja × Wydad into mud).
+//
 // Performance budget:
-//   - 1 BackdropFilter (heavy glass) — counted in the 4-glass-per-screen
-//     budget defined in GlassTile docs.
+//   - 3 small BackdropFilter (blur 10, no saturate) — the three pick
+//     buttons. They take the heavy-glass slot freed in S109 (see note 3
+//     below); each is ~44×100 px, so the cost stays well under the single
+//     full-card blur it replaces.
 //   - 1 ScoreGlow controller (only if isLive) — repeats forever, but
 //     RepaintBoundary scoped, so cost is constant ~0.4ms/frame.
 
 import 'dart:async';
-import 'dart:ui';
+// Préfixé : `easy_localization` ré-exporte `intl`, dont la classe
+// `TextDirection` (LTR/RTL) entre en collision avec l'énumération de
+// `dart:ui` (ltr/rtl) utilisée par `Directionality`.
+import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -28,9 +37,11 @@ import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/primitives/live_badge.dart';
+import 'package:rivala/shared/primitives/rivala_coin_icon.dart';
 import 'package:rivala/shared/primitives/score_glow.dart';
 import 'package:rivala/shared/primitives/specular.dart';
 import 'package:rivala/shared/primitives/team_crest.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class HeroMatchCardV18 extends StatelessWidget {
   const HeroMatchCardV18({
@@ -136,9 +147,20 @@ class HeroMatchCardV18 extends StatelessWidget {
                       // gradient (the same trap that killed the painted bowl
                       // in S109). Opened to 10 % so the sky and floodlight
                       // bloom read; the bottom stays heavy for text contrast.
-                      stops: [0, 0.55, 0.9],
+                      //
+                      // S119 — a 30 % "sky cap" is back on the FIRST 16 % only
+                      // (not the first 55 %): on a wide card the cover-crop
+                      // used to land the floodlight masts of the SVG
+                      // (`M60 118 L92 168`, stroke #5A6B78 w5) right at the
+                      // top edge — the "white diagonal streaks". The cap
+                      // drowns whatever the bottom alignment doesn't crop,
+                      // and by 16 % height we are back to S118's open 12 %.
+                      // 25 % is also what the handoff asks for: MAPPING.md
+                      // line 14, "cover + voile #050E12 .25→.9".
+                      stops: [0, 0.16, 0.55, 0.9],
                       colors: [
-                        Color(0x1A050E12), // 10%
+                        Color(0x40050E12), // 25%
+                        Color(0x1F050E12), // 12%
                         Color(0x99050E12), // 60%
                         Color(0xF2050E12), // 95%
                       ],
@@ -210,7 +232,11 @@ class HeroMatchCardV18 extends StatelessWidget {
                       const SizedBox(height: 14),
                     ] else
                       const SizedBox(height: 20),
-                    _PredictCta(onPressed: onPredict, isLive: isLive),
+                    _PredictCta(
+                      match: match,
+                      onPressed: onPredict,
+                      isLive: isLive,
+                    ),
                   ],
                 ),
               ),
@@ -343,8 +369,26 @@ class _StadiumBackdrop extends StatelessWidget {
     // asset, so the two club colours are re-applied over it as a soft wash.
     // That keeps each match reading uniquely, which was the whole point of
     // the wash, while gaining the asset's depth.
-    final ambiance =
-        isDerby ? 'assets/stadiums/stadium_derby.svg' : 'assets/stadiums/stadium_night.svg';
+    // S119 — LA source du « bordeaux/marron » n'était pas le lavis club :
+    // c'était la variante `stadium_derby.svg`, prise dès qu'un match est
+    // taggé derby (Raja × Wydad l'est). Son ciel est #140A10→#1A0C14 (un
+    // noir grenat, pas l'ancre #050E12) et son halo est #FF3358 à .20 : le
+    // cœur du halo composite à **#481422**, du bordeaux pur, pile derrière
+    // les crests. Le lavis rouge du Wydad l'emmenait ensuite à #531622.
+    //
+    // Les trois autres variantes livrées ne sauvent pas la mise :
+    // `stadium_gold` a un ciel #120E06→#1A1408 et un cœur à #46370B (essayé,
+    // rendu, marron), `stadium_cyan` et `stadium_night` sont les seules
+    // posées sur l'ancre (#06121C / #08131C). On garde donc UNE ambiance,
+    // `stadium_night` (ciel #08131C→#0A1824, halo teal .20, cœur #0C4142) :
+    // aucune chance de virer au brun, et c'est la couleur de la marque.
+    //
+    // Le derby ne perd pas sa signature pour autant — il la porte déjà en
+    // OR, ce qui est la doctrine (COLORS.md : or = ce qui a de la valeur ;
+    // rouge = le live et la perte, pas une affiche) : accent doré
+    // (`_accentColor`, l.54) sur la bordure, le halo, le compte à rebours et
+    // le nom de ligue. Le rouge reste au LIVE (LiveBadge + ScoreGlow).
+    const ambiance = 'assets/stadiums/stadium_night.svg';
 
     return Stack(
       fit: StackFit.expand,
@@ -352,34 +396,73 @@ class _StadiumBackdrop extends StatelessWidget {
         SvgPicture.asset(
           ambiance,
           fit: BoxFit.cover,
+          // S119 — bottom-aligned crop. The artwork is 780×440 (aspect 1.77);
+          // as soon as the card is WIDER than that (tablet / web viewport)
+          // `cover` crops vertically, and a centred crop lands the two
+          // floodlight masts — `M60 118 L92 168` / `M720 118 L688 168`,
+          // stroke #5A6B78 width 5 — plus their #EAF4F8 lamp dots on the top
+          // edge of the card. That is the parasitic white diagonal the
+          // founder saw. Anchoring the crop to the bottom keeps the pitch and
+          // the stand curve and throws the mast band away.
+          alignment: Alignment.bottomCenter,
           // Decorative: the match identity is carried by the crests and text.
           excludeFromSemantics: true,
           placeholderBuilder: (_) => const ColoredBox(color: AppColors.background),
         ),
-        // Club wash — two radials pulled toward each side. Kept LOW on
-        // purpose: at .22 the two club hues drowned the ambiance and the
-        // card read as a flat coloured gradient. .14 tints without hiding.
+        // ── Club wash, S119 rewrite ────────────────────────────────────
+        // Was two radials (α .14) centred at ±0.85 with radius 1.1: they
+        // overlapped across the whole middle of the card and ADDED up.
+        // Raja green + Wydad red = the bordeaux mud. Two fixes, both
+        // structural rather than cosmetic:
+        //   1. `_washSafe` clamps each club hue into a chroma band, so a dark
+        //      garnet or a muddy olive can never be laid down as-is;
+        //   2. one horizontal SPLIT gradient replaces the two radials — each
+        //      hue dies out before the centre (transparent from 38 % to
+        //      62 %), so there is no longer a single pixel where the two
+        //      colours mix. Mud is impossible by construction, not by luck.
+        // Directional (start/end) so the wash follows the crests in RTL.
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(-0.85, -0.2),
-              radius: 1.1,
-              colors: [homeColor.withValues(alpha: 0.14), Colors.transparent],
-            ),
-          ),
-        ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: const Alignment(0.85, -0.2),
-              radius: 1.1,
-              colors: [awayColor.withValues(alpha: 0.14), Colors.transparent],
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.centerStart.resolve(
+                Directionality.of(context),
+              ),
+              end: AlignmentDirectional.centerEnd.resolve(
+                Directionality.of(context),
+              ),
+              stops: const [0, 0.38, 0.62, 1],
+              colors: [
+                _washSafe(homeColor).withValues(alpha: 0.20),
+                Colors.transparent,
+                Colors.transparent,
+                _washSafe(awayColor).withValues(alpha: 0.20),
+              ],
             ),
           ),
         ),
       ],
     );
   }
+}
+
+/// Ramène une couleur de club dans une bande de chroma « lavis ».
+///
+/// Un club sombre (grenat du Wydad) ou terne posé en lavis sur l'ancre
+/// #050E12 ne tinte pas : il salit. On garde la TEINTE — c'est elle qui
+/// identifie le club — et on impose la saturation et la luminance.
+///
+/// Cas particulier des maillots blancs / argent (saturation quasi nulle,
+/// Real Madrid) : forcer la saturation les ferait virer au rouge, puisque
+/// leur teinte HSL est arbitraire. On les rend en argent froid.
+Color _washSafe(Color source) {
+  final hsl = HSLColor.fromColor(source);
+  if (hsl.saturation < 0.18) {
+    return hsl.withSaturation(0.06).withLightness(0.66).toColor();
+  }
+  return hsl
+      .withSaturation(hsl.saturation.clamp(0.55, 1))
+      .withLightness(hsl.lightness.clamp(0.46, 0.62))
+      .toColor();
 }
 
 
@@ -694,7 +777,12 @@ class _CountdownState extends State<_Countdown> {
 
 // ─── CTA pill (teal gradient w/ glow) ─────────────────────────────────
 class _PredictCta extends StatelessWidget {
-  const _PredictCta({required this.onPressed, required this.isLive});
+  const _PredictCta({
+    required this.match,
+    required this.onPressed,
+    required this.isLive,
+  });
+  final RivalaMatch match;
   final VoidCallback onPressed;
   final bool isLive;
 
@@ -703,11 +791,11 @@ class _PredictCta extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // v18.0.5 — 3 odds chips (1 / X / 2). Minimal SofaScore-pattern
+        // v18.0.5 — 3 pick chips (1 / X / 2). Minimal SofaScore-pattern
         // quick-bet surface. Tapping any chip routes through the same
         // onPressed callback (which opens the prediction sheet) so the
-        // server-side flow is unchanged. Visual affordance only.
-        const _OddsRow(),
+        // server-side flow is unchanged.
+        _PickRow(match: match, onPredict: onPressed),
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
@@ -756,55 +844,198 @@ class _PredictCta extends StatelessWidget {
   }
 }
 
-/// S109 — 1 / X / 2 pick affordance row.
-///
-/// Was "quick-bet odds chips" with FABRICATED placeholder odds
-/// (1.85 / 3.40 / 4.20) displayed as if real — a LAW-13 "faux
-/// compteurs" violation. The chips keep the SofaScore-pattern
-/// affordance (tap → prediction sheet via the bottom CTA flow) but
-/// show NO numbers until the real odds provider is wired.
-class _OddsRow extends StatelessWidget {
-  const _OddsRow();
+// ─── Pick row : 1 / X / 2 + coin gain (v4) ────────────────────────────
+//
+// S109 — the row used to be "quick-bet odds chips" with FABRICATED odds
+// (1.85 / 3.40 / 4.20) shown as if real: a LAW-13 "faux compteurs"
+// violation, so the numbers were stripped and the chips went mute.
+//
+// S119 — the numbers come back, but as a COIN GAIN, which is what the v4
+// prototype shows on its hero (`Rivala App V3.dc.html:134-143`: pick glyph
+// + coin + `+{gain}` in JetBrains Mono #F5C518). Never a decimal odd.
+
+/// Mise de référence du hero, en coins. Le prototype affiche le gain pour
+/// une mise de 100 ; l'app pré-remplit la feuille de prono plus bas — on
+/// annonce donc la mise à l'utilisateur au lieu de la laisser deviner.
+const int _kHeroStake = 50;
+
+/// Multiplicateur 1X2 de base de l'économie réelle
+/// (`prediction_sheet.dart:110` — `'1x2': 2.0`).
+const double _kBase1x2Multiplier = 2.0;
+
+class _PickRow extends StatefulWidget {
+  const _PickRow({required this.match, required this.onPredict});
+
+  final RivalaMatch match;
+  final VoidCallback onPredict;
+
+  @override
+  State<_PickRow> createState() => _PickRowState();
+}
+
+class _PickRowState extends State<_PickRow> {
+  /// Issue sous le doigt. C'est un état d'INTERACTION, pas un pronostic
+  /// enregistré : le verre `pickSelected` ne doit jamais laisser croire
+  /// qu'un pari est verrouillé alors que la feuille n'est pas validée.
+  String? _pressed;
+
+  /// Gain en coins pour une issue.
+  ///
+  /// Source de vérité = le serveur : `match.metadata` peut porter
+  /// `payout_home` / `payout_draw` / `payout_away` (déjà en coins). Dès que
+  /// le provider les remplit, les trois montants se différencient seuls,
+  /// comme dans le prototype.
+  ///
+  /// Sans donnée serveur, on applique la règle d'économie réelle de l'app —
+  /// mise × multiplicateur 1X2 de base — et les trois montants sont donc
+  /// identiques. C'est volontaire : inventer trois montants différents
+  /// reviendrait à publier une cote déguisée (LAW-13).
+  int? _serverGain(String key) {
+    final raw = widget.match.metadata?[key];
+    if (raw is num && raw > 0) return raw.round();
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: const [
-        Expanded(child: _OddsChip(label: '1')),
-        SizedBox(width: 8),
-        Expanded(child: _OddsChip(label: 'X')),
-        SizedBox(width: 8),
-        Expanded(child: _OddsChip(label: '2')),
+    final home = _serverGain('payout_home');
+    final draw = _serverGain('payout_draw');
+    final away = _serverGain('payout_away');
+    final fallback = (_kHeroStake * _kBase1x2Multiplier).round();
+    final fromServer = home != null || draw != null || away != null;
+
+    // La légende porte la mise UNIQUEMENT quand le gain est calculé depuis
+    // elle. Un payout serveur peut reposer sur une autre base : annoncer
+    // « mise 50 » dans ce cas serait faux.
+    final caption = fromServer
+        ? 'home.hero_gain_caption'.tr()
+        : 'home.hero_gain_caption_stake'
+            .tr(namedArgs: {'stake': '$_kHeroStake'});
+
+    Widget button(String label, String outcome, int? gain) {
+      return Expanded(
+        child: _PickButton(
+          label: label,
+          outcomeLabel: outcome,
+          gain: gain ?? fallback,
+          pressed: _pressed == label,
+          onPressedChange: (down) =>
+              setState(() => _pressed = down ? label : null),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            widget.onPredict();
+          },
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          caption,
+          textAlign: TextAlign.center,
+          style: BrandTypography.mono(
+            fontSize: 8,
+            fontWeight: FontWeight.w900,
+            color: AppColors.mutedForeground.withValues(alpha: 0.8),
+            letterSpacing: 1.6,
+          ),
+        ),
+        const SizedBox(height: 7),
+        Row(
+          children: [
+            button('1', context.getLocalizedHomeTeamName(widget.match), home),
+            const SizedBox(width: 8),
+            button('X', 'predict.labels.draw'.tr(), draw),
+            const SizedBox(width: 8),
+            button('2', context.getLocalizedAwayTeamName(widget.match), away),
+          ],
+        ),
       ],
     );
   }
 }
 
-class _OddsChip extends StatelessWidget {
-  const _OddsChip({required this.label});
+/// Bouton de prono du hero : verre v4 (`pickIdle` / `pickSelected`), glyphe
+/// d'issue en Anton, gain en coins en OR mono (COLORS.md : l'or = la valeur).
+class _PickButton extends StatelessWidget {
+  const _PickButton({
+    required this.label,
+    required this.outcomeLabel,
+    required this.gain,
+    required this.pressed,
+    required this.onPressedChange,
+    required this.onTap,
+  });
 
   final String label;
 
+  /// Libellé humain de l'issue, pour le lecteur d'écran (« 1 » ne dit rien).
+  final String outcomeLabel;
+  final int gain;
+  final bool pressed;
+  final ValueChanged<bool> onPressedChange;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 44,
-      decoration: BoxDecoration(
-        color: AppColors.surface3.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.06),
-          width: 1,
-        ),
+    final recipe = pressed ? V4Glass.pickSelected : V4Glass.pickIdle;
+    return Semantics(
+      button: true,
+      label: 'home.hero_pick_a11y'.tr(
+        namedArgs: {'pick': outcomeLabel, 'gain': '$gain'},
       ),
-      alignment: Alignment.center,
-      child: Text(
-        label,
-        style: BrandTypography.mono(
-          fontSize: 15,
-          fontWeight: FontWeight.w900,
-          color: AppColors.foreground,
-          letterSpacing: 1.5,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => onPressedChange(true),
+        onTapUp: (_) => onPressedChange(false),
+        onTapCancel: () => onPressedChange(false),
+        onTap: onTap,
+        // SPECS.md §2 « PRESSION » : scale .97 · 120ms.
+        child: AnimatedScale(
+          scale: pressed ? 0.97 : 1,
+          duration: const Duration(milliseconds: 120),
+          child: V4GlassSurface(
+            recipe: recipe,
+            height: 50,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: BrandTypography.displayCountdown(
+                      fontSize: 16,
+                      color: pressed ? AppColors.primary : AppColors.foreground,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const ExcludeSemantics(child: RivalaCoinIcon(size: 11)),
+                      const SizedBox(width: 3),
+                      // SPECS.md §8 : les nombres restent LTR en arabe.
+                      Directionality(
+                        textDirection: ui.TextDirection.ltr,
+                        child: Text(
+                          '+$gain',
+                          style: BrandTypography.mono(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.goldBrand,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

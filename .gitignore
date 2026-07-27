@@ -119,3 +119,6 @@ scripts/__pycache__/
 
 # Artefacts temporaires de capture (S116)
 web-screenshot.png
+
+# Artefacts de diff des goldens — regeneres a chaque run, jamais versionnes
+app/test/golden/failures/

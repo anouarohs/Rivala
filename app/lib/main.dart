@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/router/app_router.dart';
 import 'package:rivala/core/services/ads_service.dart';
@@ -142,6 +143,15 @@ class RivalaApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
 
+    // S119 — synchronise `intl` sur la locale d'EasyLocalization.
+    // `Intl.defaultLocale` n'était assigné NULLE PART, donc
+    // `Intl.getCurrentLocale()` retombait sur la locale SYSTÈME. Résultat
+    // constaté à l'écran : un solde affiché « 8,77 k » (format français) sur
+    // une interface anglaise. Le bug touchait les 8 appels de
+    // `NumberFormatRivala` (compact / milliers / monnaie) et les dates —
+    // invisible en test unitaire, flagrant dès qu'on regarde l'app.
+    Intl.defaultLocale = context.locale.toLanguageTag();
+
     return MaterialApp.router(
       title: 'Rivala',
       theme: AppTheme.darkTheme,
@@ -192,6 +202,46 @@ class _ArenaErrorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // S119 — dégrader discrètement quand l'erreur est LOCALE.
+    //
+    // `ErrorWidget.builder` s'applique à n'importe quel widget qui lève, y
+    // compris une vignette de 160×100. Rendre un `Scaffold` noir plein écran
+    // avec un ⚠️ de 64 px dans une carte de rail donnait exactement ce que le
+    // founder a vu : un gros triangle teal planté au milieu de l'accueil,
+    // pour une seule image d'avatar en 404. Sous ~220 px de large, on rend un
+    // placeholder muet ; le plein écran reste réservé aux vraies pannes.
+    // `findRenderObject()` renvoie null pendant le build : on ne peut pas
+    // interroger les contraintes ici. `LayoutBuilder` les donne, lui.
+    return LayoutBuilder(
+      builder: (context, c) {
+        final inline = c.maxWidth < 260 || c.maxHeight < 200;
+        if (inline) {
+          // Une vignette qui échoue ne doit pas défigurer l'écran entier :
+          // on rend une plaque muette, et l'incident reste lisible en debug.
+          return ColoredBox(
+            color: Colors.white.withValues(alpha: 0.04),
+            // `kLocalView` = le build de diagnostic local du founder, jamais
+            // la prod : c'est le seul endroit où afficher la cause est utile
+            // plutôt que dangereux.
+            child: (kDebugMode || kLocalView)
+                ? Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Text(
+                      details.exceptionAsString(),
+                      maxLines: 6,
+                      style: const TextStyle(
+                          color: Color(0xFFD93636), fontSize: 7, height: 1.2),
+                    ),
+                  )
+                : null,
+          );
+        }
+        return _full(context);
+      },
+    );
+  }
+
+  Widget _full(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Center(

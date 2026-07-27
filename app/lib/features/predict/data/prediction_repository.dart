@@ -358,10 +358,15 @@ final predictionCoinBalanceProvider = FutureProvider<int>((ref) {
 final activeAmplifiedPicksProvider = FutureProvider.family
     .autoDispose<List<AmplifiedPick>, ({String? countryCode, int limit})>(
   (ref, args) {
-    return ref.watch(predictionRepositoryProvider).getActiveAmplifiedPicks(
-          countryCode: args.countryCode,
-          limit: args.limit,
-        );
+    // S119 — sans fixtures, `FeaturedPicksRail` rendait `shrink()` : une
+    // section de plus qui laissait un blanc sur l'accueil en LOCAL_VIEW.
+    return ref.demoData(
+      demo: () => DemoFixtures.amplifiedPicks.take(args.limit).toList(),
+      live: () => ref.watch(predictionRepositoryProvider).getActiveAmplifiedPicks(
+            countryCode: args.countryCode,
+            limit: args.limit,
+          ),
+    );
   },
 );
 

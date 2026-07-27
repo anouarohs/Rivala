@@ -70,7 +70,10 @@
     "share": "مشاركة",
     "share_bonus": "مشاركة (+{bonus} كوينز)",
     "coins_unit": "كوينز",
-    "free": "مجاني"
+    "free": "مجاني",
+    "picks": "توقعاتي",
+    "games": "ألعاب",
+    "social": "المجتمع"
   },
   "common": {
     "ok": "موافق",
@@ -575,7 +578,28 @@
       "dd_cancel": "إلغاء",
       "dd_success": "تمت المضاعفة! ×2 إذا فزت 🔥",
       "dd_error": "تعذّرت مضاعفة التحدي."
-    }
+    },
+    "my_picks": "توقعاتي",
+    "pulse": {
+      "win_coins": "{user} ربح للتو {amount} كوينز",
+      "ai_confidence": "محلّل الذكاء الاصطناعي: ثقة {confidence} لصالح {team}",
+      "joined_stand": "{user} انضم للتو إلى مدرج {stand}",
+      "badge_unlocked": "تم فتح شارة {badge} بواسطة {user}",
+      "prediction_made": "{user} يتوقّع {score} في {competition}",
+      "voice_room_live": "الغرفة الصوتية {room} مباشرة الآن",
+      "app_version": "ساحة ريفالا تعمل الآن بالإصدار {version}",
+      "top_rival": "منافس اليوم: {user} (المركز {rank} عالميًا)"
+    },
+    "quick_access": {
+      "tipsters": "الخبراء",
+      "leaderboard": "الترتيب",
+      "quests": "المهام",
+      "wheel": "العجلة",
+      "games": "ألعاب"
+    },
+    "hero_gain_caption": "الربح المقدّر بالكوينز",
+    "hero_gain_caption_stake": "الربح المقدّر مقابل {stake} كوينز",
+    "hero_pick_a11y": "توقّع {pick} — الربح المقدّر {gain} كوينز"
   },
   "auth": {
     "welcome": "مرحباً بك في ريفالا",

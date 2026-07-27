@@ -75,7 +75,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                   Positioned(
                     bottom: 40,
                     child: Image.asset(
-                      'images/avatars/${current.id}.png',
+                      'assets/images/avatars/${current.id}.png',
                       height: 180,
                       filterQuality: FilterQuality.high,
                       errorBuilder: (context, _, __) => Icon(
@@ -210,7 +210,7 @@ class AvatarShowcaseScreen extends ConsumerWidget {
                     ),
                     child: Center(
                       child: Image.asset(
-                        'images/avatars/${avatar.id}.png',
+                        'assets/images/avatars/${avatar.id}.png',
                         width: 50,
                         filterQuality: FilterQuality.high,
                         errorBuilder: (context, _, __) => Icon(

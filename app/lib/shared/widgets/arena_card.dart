@@ -1,8 +1,8 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/theme/rivala_tokens.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// Rivala premium glass card — iOS 26 liquid glass aesthetic.
 /// Three levels of depth via [level] param.
@@ -62,6 +62,16 @@ class ArenaCard extends StatelessWidget {
       ArenaCardLevel.heavy => 0.90,
     };
 
+    // S119 — saturation du verre, mesurée sur le prototype v4 (SPECS §10 :
+    // « blur(16-30px) saturate(1.5-1.7) »). C'est l'ingrédient qui manquait :
+    // `ImageFilter.blur` seul délave tout ce qui passe derrière le verre, et
+    // l'écran entier virait au gris-vert malgré des assets corrects.
+    final saturate = switch (level) {
+      ArenaCardLevel.subtle => 1.4,
+      ArenaCardLevel.standard => 1.5,
+      ArenaCardLevel.heavy => 1.6,
+    };
+
     final borderWidth = switch (level) {
       ArenaCardLevel.subtle => 1.0,
       ArenaCardLevel.standard => 1.0,
@@ -79,13 +89,17 @@ class ArenaCard extends StatelessWidget {
     final Widget card = ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        filter: V4Glass.filter(blurPx: blur * 2, saturate: saturate),
         child: Stack(
           children: [
             Container(
               padding: padding,
               decoration: BoxDecoration(
-                color: AppColors.surface2.withValues(alpha: bgOpacity),
+                // La teinte réellement peinte par le prototype est
+                // `rgba(13,24,34,α)` — plus froide et plus bleue que
+                // `surface2` (#0C1620), ce qui suffisait à faire dériver
+                // toutes les cartes vers le vert.
+                color: const Color(0xFF0D1822).withValues(alpha: bgOpacity),
                 borderRadius: BorderRadius.circular(radius),
                 border: useSignatureBorder
                     ? null
@@ -155,6 +169,23 @@ class ArenaCard extends StatelessWidget {
                       ],
                       stops: const <double>[0.0, 0.45, 1.0],
                     ),
+                  ),
+                ),
+              ),
+            ),
+            // S119 — `inset 0 1px 0 rgba(255,255,255,.08-.16)` du prototype.
+            // Un TRAIT net d'1px, pas un dégradé : c'est lui qui donne
+            // l'arête « verre taillé ». Le dégradé au-dessus reste (il fait
+            // la nappe de lumière), le trait fait le bord.
+            Positioned(
+              top: 0,
+              left: radius * 0.5,
+              right: radius * 0.5,
+              height: 1,
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: Colors.white.withValues(
+                    alpha: level == ArenaCardLevel.heavy ? 0.16 : 0.10,
                   ),
                 ),
               ),

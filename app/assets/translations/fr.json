@@ -70,7 +70,10 @@
     "share": "Partager",
     "share_bonus": "Partager (+{bonus} coins)",
     "coins_unit": "pièces",
-    "free": "Gratuit"
+    "free": "Gratuit",
+    "picks": "Pronos",
+    "games": "Jeux",
+    "social": "Social"
   },
   "common": {
     "ok": "OK",
@@ -95,7 +98,7 @@
     "share_bonus": "Partager (+{bonus} coins)",
     "coins_unit": "coins",
     "offline_banner": "Mode hors-ligne — connexion limitée",
-    "see_all": "Voir tout",
+    "see_all": "TOUT VOIR",
     "free": "GRATUIT"
   },
   "settings": {
@@ -289,7 +292,28 @@
       "dd_cancel": "ANNULER",
       "dd_success": "Mise doublée ! ×2 si tu gagnes 🔥",
       "dd_error": "Impossible de doubler ton défi."
-    }
+    },
+    "my_picks": "MES PRONOS",
+    "pulse": {
+      "win_coins": "{user} vient de remporter {amount} coins",
+      "ai_confidence": "IA analyst : {confidence} de confiance pour {team}",
+      "joined_stand": "{user} vient de rejoindre la tribune {stand}",
+      "badge_unlocked": "Nouveau badge {badge} débloqué par {user}",
+      "prediction_made": "{user} prédit {score} sur {competition}",
+      "voice_room_live": "Le salon vocal {room} est maintenant live",
+      "app_version": "L'arène Rivala tourne désormais en {version}",
+      "top_rival": "Top rival du jour : {user} (#{rank} mondial)"
+    },
+    "quick_access": {
+      "tipsters": "Tipsters",
+      "leaderboard": "Classement",
+      "quests": "Quêtes",
+      "wheel": "Roue",
+      "games": "Jeux"
+    },
+    "hero_gain_caption": "Gain estimé en coins",
+    "hero_gain_caption_stake": "Gain estimé pour {stake} coins engagés",
+    "hero_pick_a11y": "Prédire {pick} — gain estimé {gain} coins"
   },
   "auth": {
     "welcome": "Bienvenue sur Rivala",

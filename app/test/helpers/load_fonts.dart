@@ -36,15 +36,35 @@ Future<void> loadRivalaFonts() async {
     ],
   };
 
+  // S120 — la police d'ICÔNES manquait, et sans elle chaque `Icon()` sort
+  // en carré vide (le fameux tofu). Les goldens de widgets s'en accommodaient
+  // parce qu'ils montrent surtout du texte ; le premier golden plein cadre du
+  // hub Pronos a rendu la loupe, l'éclair et le coin en carrés. Un golden qui
+  // ne peut pas juger une icône ne peut pas juger un écran.
+  //
+  // Le fichier vient du SDK Flutter embarqué dans le dépôt (`flutter/`), donc
+  // on remonte depuis `app/`. Si un jour le SDK bouge, on n'échoue pas : on
+  // saute, exactement comme pour les polices de marque au-dessus.
+  families['MaterialIcons'] = <String>[
+    '../flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    '../flutter/bin/cache/dart-sdk/bin/resources/devtools/assets/fonts/'
+        'MaterialIcons-Regular.otf',
+  ];
+
   for (final entry in families.entries) {
     final loader = FontLoader(entry.key);
+    var added = false;
     for (final path in entry.value) {
       final file = File(path);
       if (!file.existsSync()) continue;
       loader.addFont(
         Future.value(file.readAsBytesSync().buffer.asByteData()),
       );
+      added = true;
+      // Une seule variante suffit pour les icônes : les deux chemins
+      // ci-dessus sont des replis l'un de l'autre, pas des graisses.
+      if (entry.key == 'MaterialIcons') break;
     }
-    await loader.load();
+    if (added) await loader.load();
   }
 }

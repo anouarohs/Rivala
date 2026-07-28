@@ -1488,7 +1488,10 @@
     "chip_yours": "Ton prono",
     "chip_closes_at": "Ferme {time}",
     "chip_closes_in": "Ferme dans {n} min",
-    "play": "JOUER"
+    "play": "JOUER",
+    "chip_yours_value": "Toi {pick}",
+    "chip_settled": "Réglé",
+    "chip_settled_value": "{pick} ✓"
   },
   "voice_room": {
     "coming_soon": "Disponible très bientôt",

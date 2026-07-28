@@ -326,11 +326,15 @@ class _FilterBar extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 8),
-      child: Row(
+      // `Wrap` et non `Row` : trois libellés traduits n'ont pas la même
+      // longueur en anglais, en français et en arabe. Une `Row` déborde et
+      // peint la zébrure jaune ; un `Wrap` passe à la ligne. Le coût est nul
+      // et le débordement devient impossible, quelle que soit la langue.
+      child: Wrap(
         children: <Widget>[
           for (final (f, key) in items)
             Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8, bottom: 6),
               child: GestureDetector(
                 onTap: () => onChange(f),
                 behavior: HitTestBehavior.opaque,
@@ -372,26 +376,39 @@ class _LeagueHeader extends SliverPersistentHeaderDelegate {
   _LeagueHeader(this.label);
   final String label;
 
+  static const double _height = 36;
+
   @override
-  double get minExtent => 36;
+  double get minExtent => _height;
   @override
-  double get maxExtent => 36;
+  double get maxExtent => _height;
 
   @override
   Widget build(BuildContext context, double shrink, bool overlaps) {
-    return ColoredBox(
-      color: AppColors.background,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 6),
-        child: Text(
-          label.toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: BrandTypography.mono(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            color: AppColors.mutedForeground,
-            letterSpacing: 1.2,
+    // Le `SizedBox` n'est pas décoratif. `layoutChild` passe [maxExtent]
+    // comme hauteur MAXIMALE, pas comme hauteur imposée : sans lui, la
+    // colonne Padding(10+6) + texte 11px se contentait de 33 px alors que
+    // le délégué en annonçait 36. Flutter calcule alors
+    // `paintExtent = min(childExtent, …) = 33` mais
+    // `layoutExtent = maxExtent - scrollOffset = 36`, et casse sur
+    // `SliverGeometry.debugAssertIsValid` — puis sur un `null check` dans
+    // le viewport pendant le paint. L'écran ne rendait pas.
+    return SizedBox(
+      height: _height,
+      child: ColoredBox(
+        color: AppColors.background,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 6),
+          child: Text(
+            label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: BrandTypography.mono(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: AppColors.mutedForeground,
+              letterSpacing: 1.2,
+            ),
           ),
         ),
       ),
@@ -440,7 +457,7 @@ class _MatchRow extends ConsumerWidget {
           children: <Widget>[
             SizedBox(width: 45, child: _Rail(match: match)),
             Expanded(child: _Teams(match: match)),
-            _Trailing(match: match, hasPick: hasPick),
+            _Trailing(match: match, mine: hasPick ? mine : const <String, dynamic>{}),
           ],
         ),
       ),
@@ -584,24 +601,46 @@ class _Teams extends StatelessWidget {
 
 /// Gain estimé en coins + puce d'état. **Jamais une cote** (LAW-13).
 class _Trailing extends StatelessWidget {
-  const _Trailing({required this.match, required this.hasPick});
+  const _Trailing({required this.match, required this.mine});
 
   final RivalaMatch match;
-  final bool hasPick;
+
+  /// La ligne de prono du joueur sur ce match, vide s'il n'en a pas.
+  final Map<String, dynamic> mine;
 
   @override
   Widget build(BuildContext context) {
     // Trois paliers d'urgence (spec) : au-delà de 60 min on ne montre rien,
     // un compte à rebours permanent est un dark pattern.
+    final hasPick = mine.isNotEmpty;
     final minutes = match.kickoffAt.difference(DateTime.now()).inMinutes;
     final closingSoon = !match.isLive &&
         !match.isFinished &&
         minutes > 0 &&
         minutes <= 60;
 
+    // S120 — la puce disait « Ton prono » sans dire LEQUEL. La spec §5 en
+    // demande quatre états, et deux portent la valeur : `Toi 2-1` en teal
+    // tant que c'est ouvert, `2-1 ✓` en graphite une fois réglé. Un joueur
+    // qui scanne sa liste veut relire son pari, pas qu'on lui confirme
+    // qu'il en a fait un.
     if (hasPick) {
+      final pick = _readPick(mine['pick_value']);
+      final settled = mine['outcome'] is String &&
+          (mine['outcome'] as String).isNotEmpty &&
+          mine['outcome'] != 'pending';
+      if (settled) {
+        return _Chip(
+          label: pick.isEmpty
+              ? 'pronos.chip_settled'.tr()
+              : 'pronos.chip_settled_value'.tr(namedArgs: {'pick': pick}),
+          color: AppColors.mutedForeground,
+        );
+      }
       return _Chip(
-        label: 'pronos.chip_yours'.tr(),
+        label: pick.isEmpty
+            ? 'pronos.chip_yours'.tr()
+            : 'pronos.chip_yours_value'.tr(namedArgs: {'pick': pick}),
         color: AppColors.primary,
       );
     }
@@ -620,6 +659,36 @@ class _Trailing extends StatelessWidget {
     // L'affordance par défaut, c'est le gain doré — pas un bouton.
     return const _GainHint();
   }
+}
+
+/// `pick_value` est du **jsonb** côté Postgres : selon le type de prono il
+/// arrive comme une chaîne (« 1 »/« X »/« 2 ») ou comme un objet
+/// (`{side: home}`, `{score: "2-1"}`). Le rail d'accueil s'était fait avoir
+/// en le castant en `String?` — TypeError en prod sur chaque prono actif.
+/// Même lecture défensive ici.
+String _readPick(Object? raw) {
+  if (raw is String) return raw;
+  if (raw is Map) {
+    final m = raw.cast<String, dynamic>();
+    final score = m['score'];
+    if (score is String && score.isNotEmpty) return score;
+    final side = m['side'] ?? m['selection'] ?? m['outcome'];
+    if (side is String && side.isNotEmpty) {
+      // Seuls 1/X/2 et un score se lisent SEULS. `side` porte aussi
+      // d'autres marchés (`yes`/`no` pour les deux-marquent, `over`/
+      // `under` pour les totaux) : affichés sans leur marché ils donnent
+      // « Toi yes », qui ne veut rien dire. Dans ce cas on retombe sur la
+      // puce générique — mieux vaut moins d'information que de la
+      // pseudo-information.
+      return switch (side) {
+        'home' => '1',
+        'draw' => 'X',
+        'away' => '2',
+        _ => '',
+      };
+    }
+  }
+  return '';
 }
 
 class _GainHint extends StatelessWidget {

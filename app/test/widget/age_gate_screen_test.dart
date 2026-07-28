@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,7 +51,7 @@ void main() {
       ),
     );
 
-    final btn = find.widgetWithText(RivalaButton, 'age_gate.confirm_cta');
+    final btn = find.widgetWithText(RivalaButton, 'age_gate.confirm_cta'.tr());
     expect(btn, findsOneWidget);
 
     // Tap and let the async confirm flush.
@@ -70,7 +71,7 @@ void main() {
   testWidgets('refuse CTA opens modal without crashing', (tester) async {
     await pumpApp(tester, child: const AgeGateScreen());
 
-    await tester.tap(find.widgetWithText(RivalaButton, 'age_gate.refuse_cta'));
+    await tester.tap(find.widgetWithText(RivalaButton, 'age_gate.refuse_cta'.tr()));
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
     expect(tester.takeException(), isNull);

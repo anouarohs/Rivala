@@ -90,11 +90,14 @@ String _readPickValue(Object? raw) {
     final m = raw.cast<String, dynamic>();
     final side = m['side'] ?? m['selection'] ?? m['outcome'];
     if (side is String && side.isNotEmpty) {
+      // Idem hub Pronos : `side` couvre plusieurs marchés. Un « yes » ou
+      // un « over » nu, sans son marché, n'est pas lisible — on préfère le
+      // point d'interrogation, qui au moins ne prétend rien.
       return switch (side) {
         'home' => '1',
         'draw' => 'X',
         'away' => '2',
-        _ => side,
+        _ => '?',
       };
     }
     final score = m['score'];

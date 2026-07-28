@@ -1488,7 +1488,10 @@
     "chip_yours": "Your call",
     "chip_closes_at": "Closes {time}",
     "chip_closes_in": "Closes in {n} min",
-    "play": "PLAY"
+    "play": "PLAY",
+    "chip_yours_value": "You {pick}",
+    "chip_settled": "Settled",
+    "chip_settled_value": "{pick} ✓"
   },
   "voice_room": {
     "coming_soon": "Coming very soon",

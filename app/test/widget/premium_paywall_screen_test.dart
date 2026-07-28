@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rivala/features/store/presentation/screens/premium_paywall_screen.dart';
@@ -42,7 +43,10 @@ void main() {
     await _pumpPastEntrance(tester);
 
     await tester.tap(
-      find.widgetWithText(RivalaButton, 'paywall.cta_trial'),
+      // S120 — cherchait la CLÉ « paywall.cta_trial ». Le harnais résout
+      // maintenant les traductions : on vise le libellé réel, donc le test
+      // casse si la clé disparaît au lieu de continuer à passer.
+      find.widgetWithText(RivalaButton, 'paywall.cta_trial'.tr()),
       warnIfMissed: false,
     );
     await tester.pump();

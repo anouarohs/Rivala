@@ -24,6 +24,24 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
+      // S120 — la police PAR DÉFAUT du thème manquait.
+      //
+      // Le `textTheme` ci-dessous déclare des tailles, des graisses et un
+      // `fontFamilyFallback` arabe, mais jamais de `fontFamily`. Tout texte
+      // qui ne passe pas par `BrandTypography` retombait donc sur la police
+      // système : Roboto sur Android, SF Pro sur iOS, Arial sur web. Trois
+      // rendus différents pour la même app, et aucun n'est la marque.
+      //
+      // C'est le premier golden plein cadre qui l'a montré : dans un test,
+      // « police système » veut dire Ahem, qui dessine chaque glyphe en
+      // rectangle plein — l'écran Divisions était pavé de blocs blancs là
+      // où il y a du texte. Le test ne mentait pas, il révélait.
+      //
+      // Inter est déjà la police de corps de la marque et est empaquetée.
+      // Le repli arabe reste explicite : IBM Plex Sans Arabic n'a pas de
+      // glyphes latins, il ne peut donc pas servir de police primaire.
+      fontFamily: 'Inter',
+      fontFamilyFallback: _arabicFallback,
       // S102 #17 — design tokens (motion Kowalski + radii) via extension:
       // widgets read RivalaTokens.of(context), tests inject variants.
       extensions: const [RivalaTokens.standard],

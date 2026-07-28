@@ -47,7 +47,12 @@ void main() {
       <String, dynamic>{'side': 'home'}: '1',
       <String, dynamic>{'side': 'draw'}: 'X',
       <String, dynamic>{'side': 'away'}: '2',
-      <String, dynamic>{'side': 'over'}: 'over',
+      // S120 — attendait « over ». Seuls 1/X/2 et un score se lisent SEULS.
+      // `side` porte aussi d'autres marchés (`over`/`under` pour les totaux,
+      // `yes`/`no` pour les deux-marquent) : rendus sans leur marché ils
+      // donnaient « Toi over » sur le hub Pronos, ce qui ne veut rien dire.
+      // Mieux vaut avouer qu'on ne sait pas rendre que rendre du charabia.
+      <String, dynamic>{'side': 'over'}: '?',
       <String, dynamic>{'score': '2-1'}: '2-1',
       <String, dynamic>{'selection': 'home'}: '1',
     };

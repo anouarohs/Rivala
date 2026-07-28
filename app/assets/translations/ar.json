@@ -1488,7 +1488,10 @@
     "chip_yours": "توقّعك",
     "chip_closes_at": "يُغلق {time}",
     "chip_closes_in": "يُغلق خلال {n} د",
-    "play": "العب"
+    "play": "العب",
+    "chip_yours_value": "أنت {pick}",
+    "chip_settled": "منتهٍ",
+    "chip_settled_value": "{pick} ✓"
   },
   "voice_room": {
     "coming_soon": "متاح قريباً جداً",

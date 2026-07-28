@@ -27,9 +27,12 @@ void main() {
         tester,
         child: Center(child: FollowButton(tipster: _profile(followed: false))),
       );
-      // Bare harness has no EasyLocalization → .tr() renders raw keys.
-      expect(find.text('tipsters.follow_cta'), findsOneWidget);
-      expect(find.text('tipsters.following'), findsNothing);
+      // S120 — le harnais charge désormais les vraies traductions. Ce test
+      // assertait sur « tipsters.follow_cta », c'est-à-dire sur le symptôme
+      // d'un `.tr()` qui ne résolvait pas : il aurait continué de passer si
+      // la clé avait disparu du bundle.
+      expect(find.text('FOLLOW'), findsOneWidget);
+      expect(find.text('FOLLOWING'), findsNothing);
     });
 
     testWidgets('shows FOLLOWING when isFollowedByMe is true', (tester) async {
@@ -37,8 +40,8 @@ void main() {
         tester,
         child: Center(child: FollowButton(tipster: _profile(followed: true))),
       );
-      expect(find.text('tipsters.following'), findsOneWidget);
-      expect(find.text('tipsters.follow_cta'), findsNothing);
+      expect(find.text('FOLLOWING'), findsOneWidget);
+      expect(find.text('FOLLOW'), findsNothing);
     });
 
     testWidgets('isFullWidth respects parent width constraint', (tester) async {

@@ -12,6 +12,7 @@ import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/widgets/count_up.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// Home top app bar — glass capsule with RivalaLogo, optional LIVE badge,
 /// coin balance chip, streak multiplier badge, and notifications bell.
@@ -32,7 +33,7 @@ class RivalaAppBar extends ConsumerWidget {
 
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        filter: V4Glass.chrome,
         child: Container(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 12, 10),
           decoration: BoxDecoration(
@@ -193,7 +194,7 @@ class CoinBalanceChip extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          filter: V4Glass.content,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(

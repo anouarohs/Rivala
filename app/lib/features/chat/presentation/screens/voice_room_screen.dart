@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -72,9 +73,9 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen>
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Disponible très bientôt',
-                style: TextStyle(
+              Text(
+                'voice_room.coming_soon'.tr(),
+                style: const TextStyle(
                   color: AppColors.mutedForeground,
                   fontSize: 14,
                 ),
@@ -168,7 +169,9 @@ class _VoiceRoomScreenState extends ConsumerState<VoiceRoomScreen>
                       .animate(onPlay: (c) => c.repeat())
                       .shimmer(),
                   const SizedBox(width: 8),
-                  Text('${state.participantCount} MEMBRES CONNECTÉS',
+                  Text(
+                      'voice_room.members_connected'.tr(
+                          args: <String>['${state.participantCount}']),
                       style: const TextStyle(
                           color: AppColors.mutedForeground,
                           fontSize: 10,

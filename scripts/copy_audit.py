@@ -35,6 +35,9 @@ Exit codes:
   3  banned substring found
   4  ASO metadata over limit
   5  multiple categories failed
+  6  hardcoded EN UI label in Dart
+  7  hardcoded FR copy in the presentation layer
+  8  i18n key referenced in Dart but absent from every bundle
 
 Usage:
   python scripts/copy_audit.py              # i18n parity + content scan
@@ -228,6 +231,118 @@ def audit_dart_labels() -> List[str]:
                 )
     return sorted(set(issues))
 
+
+# ──────────────────────────────────────────────────────────────────────
+# S120 — the OTHER leak direction: hardcoded FRENCH copy.
+#
+# The audit above only knew English words, so it happily passed
+# 'MON RANG' on the leaderboard, 'ACTIVITÉ GLOBALE' on a whole screen,
+# 'GAGNÉ ✓' on the home rail every user sees, and five more. English is
+# the primary language: a French literal in code is broken for the
+# primary audience AND for Arabic.
+#
+# The signal is a French-specific accented character inside a quoted
+# literal. That is near-zero-noise: identifiers, asset paths and map keys
+# are ASCII by convention. Proper nouns that legitimately carry accents
+# (team and city names) live in the data layer, which is excluded below.
+FRENCH_ACCENTS = set("àâçéèêëîïôûùüÿœÀÂÇÉÈÊËÎÏÔÛÙÜŸŒ")
+
+# Presentation layer = the blocking scope (cleaned to zero in S120).
+# Data/demo layers still hold French seed copy; they are reported as a
+# non-blocking warning so the debt stays visible without wedging the gate.
+PRESENTATION_MARKER = "/presentation/"
+
+# Endonyms. A language picker shows « Français », not "French" — that is the
+# whole point of a language picker, in every app that has one. Translating
+# these would make the list unusable for the person who needs it most.
+FRENCH_LITERAL_EXEMPT = {"français", "français (fr)", "franc"}
+
+
+def audit_dart_french(strict: bool = False) -> tuple[List[str], List[str]]:
+    """Flag hardcoded French literals. Returns (blocking, advisory)."""
+    blocking: List[str] = []
+    advisory: List[str] = []
+    if not DART_LIB_DIR.exists():
+        return blocking, advisory
+    literal_re = re.compile(r"'([^'\\\n]{2,80})'")
+    for path in sorted(DART_LIB_DIR.rglob("*.dart")):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        rel = path.relative_to(REPO_ROOT)
+        posix = path.as_posix()
+        is_ui = PRESENTATION_MARKER in posix
+        for line_no, line in enumerate(text.splitlines(), 1):
+            stripped = line.strip()
+            if stripped.startswith("//") or stripped.startswith("///"):
+                continue
+            if ".tr(" in line:
+                continue
+            for m in literal_re.finditer(line):
+                value = m.group(1)
+                if not any(c in FRENCH_ACCENTS for c in value):
+                    continue
+                if "package:" in value or "/" in value:
+                    continue
+                if value.strip().lower() in FRENCH_LITERAL_EXEMPT:
+                    continue
+                msg = (
+                    f"{rel}:{line_no}  hardcoded FR copy {value!r} "
+                    f"(EN is primary — wire an i18n key + .tr())"
+                )
+                (blocking if is_ui else advisory).append(msg)
+    if strict:
+        blocking += advisory
+        advisory = []
+    return sorted(set(blocking)), sorted(set(advisory))
+
+
+# ──────────────────────────────────────────────────────────────────────
+# S120 — the third leak direction: a key that exists in the CODE but in
+# NO locale file.
+#
+# Parity only compares the three JSONs to each other, so a key missing
+# from all three passes every gate — and easy_localization renders the
+# raw dot-key. Seven of them were live: the Badges screen titled itself
+# 'badges.title', the empty Inventory said 'inventory.empty'. On a
+# premium app that is the worst-looking bug class there is, and no test
+# covered it.
+DART_TR_KEY_RE = re.compile(
+    r"'([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)'\s*\n?\s*\.?tr\("
+)
+
+
+def audit_missing_keys(locales: Dict[str, Dict[str, str]]) -> List[str]:
+    """Flag `'a.b.c'.tr()` calls whose key is in no locale bundle."""
+    issues: List[str] = []
+    if not DART_LIB_DIR.exists() or "en" not in locales:
+        return issues
+    known: Set[str] = set(locales["en"])
+    # `.tr()` on an intermediate node is legal (returns the subtree), so
+    # every prefix of a known key counts as resolvable.
+    for key in list(known):
+        parts = key.split(".")
+        for i in range(1, len(parts)):
+            known.add(".".join(parts[:i]))
+    for path in sorted(DART_LIB_DIR.rglob("*.dart")):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for m in DART_TR_KEY_RE.finditer(text):
+            key = m.group(1)
+            if key in known:
+                continue
+            line_no = text.count("\n", 0, m.start()) + 1
+            rel = path.relative_to(REPO_ROOT)
+            issues.append(
+                f"{rel}:{line_no}  '{key}'.tr() resolves to NOTHING — "
+                f"the raw dot-key renders on screen"
+            )
+    return sorted(set(issues))
+
+
 # ──────────────────────────────────────────────────────────────────────
 # Helpers
 # ──────────────────────────────────────────────────────────────────────
@@ -391,6 +506,8 @@ def main() -> int:
     mojibake = audit_mojibake(locales)
     banned = audit_banned(locales)
     dart_labels = audit_dart_labels()
+    dart_fr, dart_fr_soft = audit_dart_french(strict=args.strict)
+    ghost_keys = audit_missing_keys(locales)
     asometa = audit_aso_metadata() if args.asometa else []
 
     leaf_summary = ", ".join(
@@ -402,6 +519,14 @@ def main() -> int:
     report(mojibake, "MOJIBAKE")
     report(banned, "BANNED SUBSTRING")
     report(dart_labels, "HARDCODED EN UI LABELS (Dart)")
+    report(dart_fr, "HARDCODED FR COPY (Dart, presentation)")
+    report(ghost_keys, "UNRESOLVABLE i18n KEYS (Dart)")
+    if dart_fr_soft:
+        print(
+            f"\n· {len(dart_fr_soft)} hardcoded FR literals outside the "
+            f"presentation layer (demo/seed copy) — advisory, "
+            f"run --strict to make them blocking"
+        )
     if args.asometa:
         report(asometa, "ASO METADATA")
 
@@ -414,6 +539,10 @@ def main() -> int:
         fail_codes.append(3)
     if dart_labels:
         fail_codes.append(6)
+    if dart_fr:
+        fail_codes.append(7)
+    if ghost_keys:
+        fail_codes.append(8)
     if asometa and any("OVER LIMIT" in m for m in asometa):
         fail_codes.append(4)
     if asometa and args.strict and asometa:

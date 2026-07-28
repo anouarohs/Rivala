@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// D1.012 / D1.013 - Glass surface primitives.
 ///
@@ -113,7 +114,7 @@ class _Glass extends StatelessWidget {
     return ClipRRect(
       borderRadius: br,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        filter: V4Glass.surfaceFilter(sigma),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: (tint ?? AppColors.surface2).withValues(alpha: alpha),

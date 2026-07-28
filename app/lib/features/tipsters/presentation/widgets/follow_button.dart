@@ -149,10 +149,10 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
         setState(() => _isFollowedOverride = wasFollowing);
         unawaited(HapticFeedback.lightImpact());
         final message = switch (failure) {
-          NetworkFailure() => 'Pas de connexion — réessaie',
-          AuthFailure() => 'Reconnecte-toi pour suivre',
-          ValidationFailure() => 'Action déjà en cours',
-          ServerFailure() => 'Erreur serveur, on regarde',
+          NetworkFailure() => 'tipsters.follow_error.network'.tr(),
+          AuthFailure() => 'tipsters.follow_error.auth'.tr(),
+          ValidationFailure() => 'tipsters.follow_error.in_flight'.tr(),
+          ServerFailure() => 'tipsters.follow_error.server'.tr(),
         };
         RivalaSnackbar.error(context, message);
       },

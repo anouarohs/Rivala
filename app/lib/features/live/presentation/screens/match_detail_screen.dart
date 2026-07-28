@@ -27,6 +27,7 @@ import 'package:rivala/features/live/presentation/widgets/match_chat_preview.dar
 import 'package:rivala/features/live/presentation/widgets/prediction_viz_rail.dart';
 import 'package:rivala/shared/dopamine/haptic.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class MatchDetailScreen extends ConsumerWidget {
   const MatchDetailScreen({required this.matchId, super.key});
@@ -48,7 +49,7 @@ class MatchDetailScreen extends ConsumerWidget {
         elevation: 0,
         flexibleSpace: ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            filter: V4Glass.chrome,
             child:
                 Container(color: AppColors.background.withValues(alpha: 0.5)),
           ),

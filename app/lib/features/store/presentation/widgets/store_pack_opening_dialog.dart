@@ -11,6 +11,7 @@ import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class StorePackOpeningDialog extends StatefulWidget {
   const StorePackOpeningDialog({
@@ -85,7 +86,7 @@ class _StorePackOpeningDialogState extends State<StorePackOpeningDialog>
         children: [
           Positioned.fill(
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              filter: V4Glass.content,
               child: const SizedBox.expand(),
             ),
           ),

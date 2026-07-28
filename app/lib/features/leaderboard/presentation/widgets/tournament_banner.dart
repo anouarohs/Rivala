@@ -130,9 +130,9 @@ class _TournamentBannerState extends State<TournamentBanner> {
                     fontSize: 24,
                   ),
                 ),
-                const Text(
-                  'Le Top 10 recevra des Badges Légendaires uniques.',
-                  style: TextStyle(
+                Text(
+                  'tournament.legendary_badges'.tr(),
+                  style: const TextStyle(
                     color: AppColors.mutedForeground,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,

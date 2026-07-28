@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,8 +64,10 @@ class VoiceRoomAction extends ConsumerWidget {
                   ),
                   Text(
                     voiceEnabled
-                        ? '${participantCount > 0 ? participantCount : 0} supporters connectés'
-                        : 'Disponible très bientôt',
+                        ? 'voice_room.supporters_connected'.tr(args: <String>[
+                            '${participantCount > 0 ? participantCount : 0}'
+                          ])
+                        : 'voice_room.coming_soon'.tr(),
                     style: const TextStyle(
                       color: AppColors.mutedForeground,
                       fontSize: 11,

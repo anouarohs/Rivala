@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// Three-tile banner on the Home tab linking to the mini-games:
 /// shootout, wheel, scratch. Each tile is a [MiniGameTile] with a
@@ -83,7 +84,7 @@ class MiniGameTile extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          filter: V4Glass.content,
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(

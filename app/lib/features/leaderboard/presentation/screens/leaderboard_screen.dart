@@ -20,6 +20,7 @@ import 'package:rivala/shared/widgets/division_badge_widget.dart';
 import 'package:rivala/shared/widgets/empty_state_premium.dart';
 import 'package:rivala/shared/widgets/identity_row.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class LeaderboardScreen extends ConsumerWidget {
   const LeaderboardScreen({super.key});
@@ -51,7 +52,7 @@ class LeaderboardScreen extends ConsumerWidget {
               elevation: 0,
               flexibleSpace: ClipRect(
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  filter: V4Glass.chrome,
                   child: Container(
                     color: AppColors.background.withValues(alpha: 0.5),
                   ),
@@ -249,79 +250,77 @@ class _StickyMyRankBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.all(16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: ArenaCard(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            borderColor: AppColors.primary.withValues(alpha: 0.6),
-            glowColor: AppColors.primary.withValues(alpha: 0.1),
-            child: Row(
+      // S119.5 — l'enveloppe ClipRRect + BackdropFilter a sauté : ArenaCard
+      // porte déjà son propre verre v4. Deux BackdropFilter imbriqués, c'est
+      // deux passes de flou pour UNE surface, et le second floute un fond
+      // déjà flouté — le verre s'empâte au lieu de gagner en profondeur.
+      child: ArenaCard(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        borderColor: AppColors.primary.withValues(alpha: 0.6),
+        glowColor: AppColors.primary.withValues(alpha: 0.1),
+        child: Row(
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'MON RANG',
-                      style: TextStyle(
-                        color: AppColors.mutedForeground,
-                        fontSize: 8,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    Text(
-                      '#${entry.rank}',
-                      // S100 Scoreboard Numerals — my rank, hero number.
-                      style: BrandTypography.speed(
-                        color: AppColors.primary,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ],
+                Text(
+                  'leaderboard.my_rank'.tr(),
+                  style: const TextStyle(
+                    color: AppColors.mutedForeground,
+                    fontSize: 8,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.5,
+                  ),
                 ),
-                const SizedBox(width: 20),
-                const RivalaAvatar(size: 40),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Text(
+                  '#${entry.rank}',
+                  // S100 Scoreboard Numerals — my rank, hero number.
+                  style: BrandTypography.speed(
+                    color: AppColors.primary,
+                    fontSize: 20,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: 20),
+            const RivalaAvatar(size: 40),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Text(
-                            'VOUS',
-                            style: BrandTypography.display(
-                              color: AppColors.foreground,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          DivisionBadgeWidget(
-                            division: entry.division ?? 'rookie',
-                            size: 14,
-                          ),
-                        ],
-                      ),
                       Text(
-                        '${entry.points.toStringAsFixed(0)} POINTS',
-                        style: const TextStyle(
-                          color: AppColors.mutedForeground,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
+                        'VOUS',
+                        style: BrandTypography.display(
+                          color: AppColors.foreground,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
                         ),
+                      ),
+                      const SizedBox(width: 6),
+                      DivisionBadgeWidget(
+                        division: entry.division ?? 'rookie',
+                        size: 14,
                       ),
                     ],
                   ),
-                ),
-                const Icon(Icons.keyboard_arrow_up, color: AppColors.primary),
-              ],
+                  Text(
+                    '${entry.points.toStringAsFixed(0)} POINTS',
+                    style: const TextStyle(
+                      color: AppColors.mutedForeground,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+            const Icon(Icons.keyboard_arrow_up, color: AppColors.primary),
+          ],
         ),
       ),
     )

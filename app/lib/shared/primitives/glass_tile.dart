@@ -17,6 +17,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/primitives/specular.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 enum GlassLevel {
   /// Lowest blur, used for subtle inline pills and chips.
@@ -165,7 +166,7 @@ class GlassTile extends StatelessWidget {
       content = ClipRRect(
         borderRadius: shape,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
+          filter: V4Glass.surfaceFilter(_blurSigma),
           child: content,
         ),
       );

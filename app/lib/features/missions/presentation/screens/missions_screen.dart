@@ -9,6 +9,7 @@ import 'package:rivala/features/missions/presentation/widgets/missions_views.dar
 import 'package:rivala/shared/primitives/hologrid_backdrop.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class MissionsScreen extends ConsumerWidget {
   const MissionsScreen({super.key});
@@ -23,7 +24,7 @@ class MissionsScreen extends ConsumerWidget {
           elevation: 0,
           flexibleSpace: ClipRect(
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              filter: V4Glass.chrome,
               child: Container(
                 color: AppColors.background.withValues(alpha: 0.5),
               ),

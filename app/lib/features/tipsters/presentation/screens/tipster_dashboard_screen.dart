@@ -155,7 +155,7 @@ class TipsterDashboardScreen extends ConsumerWidget {
 
           // SPEND section
           Text(
-            'DÉPENSES',
+            'tipsters.dashboard.spend'.tr(),
             style: BrandTypography.mono(
               fontSize: 11,
               fontWeight: FontWeight.bold,

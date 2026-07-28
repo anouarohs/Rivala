@@ -6,6 +6,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/number_format.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// Global Arena HUD — shows real live picks count from DB.
 /// NEVER hardcoded. If DB is empty → shows 0.
@@ -24,7 +25,7 @@ class GlobalArenaHud extends ConsumerWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        filter: V4Glass.chrome,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           decoration: BoxDecoration(

@@ -25,6 +25,7 @@ import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/error_state_widget.dart';
 import 'package:rivala/shared/widgets/report_sheet.dart';
 import 'package:rivala/shared/widgets/verification_badge.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class TipsterProfileScreen extends ConsumerStatefulWidget {
   const TipsterProfileScreen({required this.userId, super.key});
@@ -63,7 +64,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
         elevation: 0,
         flexibleSpace: ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            filter: V4Glass.chrome,
             child:
                 Container(color: AppColors.background.withValues(alpha: 0.5)),
           ),
@@ -469,7 +470,8 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
         child: Column(
           children: [
             Text(
-              '${tipster.totalPicks} PICKS ANALYZÉS',
+              'tipsters.profile.picks_analyzed'
+                  .tr(args: <String>['${tipster.totalPicks}']),
               style: const TextStyle(
                   color: AppColors.mutedForeground,
                   fontSize: 10,

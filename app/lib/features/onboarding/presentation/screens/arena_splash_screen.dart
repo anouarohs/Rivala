@@ -12,6 +12,7 @@ import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/primitives/hologrid_backdrop.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/football_field_pattern.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class ArenaSplashScreen extends ConsumerStatefulWidget {
   const ArenaSplashScreen({super.key});
@@ -258,7 +259,7 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
     return Positioned.fill(
       child: ClipRect(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: V4Glass.chrome,
           child: Container(
             color: Colors.black.withValues(alpha: 0.85),
             child: Center(
@@ -355,7 +356,7 @@ class _SplashPill extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: V4Glass.content,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(

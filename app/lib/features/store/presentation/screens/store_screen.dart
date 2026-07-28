@@ -7,6 +7,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/store/presentation/widgets/store_widgets.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class StoreScreen extends ConsumerWidget {
   const StoreScreen({super.key});
@@ -24,7 +25,7 @@ class StoreScreen extends ConsumerWidget {
           titleSpacing: 16,
           flexibleSpace: ClipRect(
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              filter: V4Glass.chrome,
               child: Container(
                 decoration: BoxDecoration(
                   color: AppColors.background.withValues(alpha: 0.82),

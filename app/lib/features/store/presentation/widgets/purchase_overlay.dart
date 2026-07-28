@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/services/iap_service.dart';
 import 'package:rivala/core/theme/app_colors.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// Full-screen modal that mirrors the IAP lifecycle with three visual states:
 ///   - [IapPurchaseStatus.starting] / [IapPurchaseStatus.pending] → spinner + "Ouverture du paiement…"
@@ -122,7 +123,7 @@ class _OverlayHostState extends State<_OverlayHost> {
       alignment: Alignment.center,
       children: [
         BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          filter: V4Glass.content,
           child: const SizedBox.expand(),
         ),
         Align(

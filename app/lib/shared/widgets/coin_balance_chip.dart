@@ -1,4 +1,3 @@
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +6,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/identity/rivala_icons.dart';
 import 'package:rivala/shared/primitives/coin_odometer.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class CoinBalanceChip extends ConsumerWidget {
   const CoinBalanceChip({super.key});
@@ -22,7 +22,7 @@ class CoinBalanceChip extends ConsumerWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          filter: V4Glass.content,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(

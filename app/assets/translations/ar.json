@@ -288,6 +288,11 @@
       "error_not_tipster": "فعّل ملف الخبير أولاً.",
       "error_insufficient": "تحتاج {missing} كوين إضافيًا للتعزيز",
       "error_generic": "تعذّر التعزيز الآن. حاول مجددًا."
+    },
+    "status": {
+      "won": "فوز ✓",
+      "lost": "خسارة ✗",
+      "in_play": "جارية"
     }
   },
   "profile": {
@@ -440,6 +445,12 @@
       "elite": "للأفضل فقط.",
       "legend": "اكتب اسمك في التاريخ.",
       "icon": "القمة المطلقة. لا يُمس."
+    },
+    "badges_screen": {
+      "keep_playing": "واصل اللعب لتفتحه",
+      "default_desc": "كأس تقدير لمواطن في الحلبة.",
+      "share_subject": "ريفالا — شارة مفتوحة",
+      "share_text": "فتحت للتو شارة «{}» على ريفالا 🏆 انضم إلى الحلبة: https://rivala.app"
     }
   },
   "avatar_shop": {
@@ -490,7 +501,8 @@
     },
     "empty_title": "الترتيب فارغ",
     "empty_subtitle": "قم بتوقعات لتتسلق الترتيب.",
-    "empty_cta": "ابدأ التوقع"
+    "empty_cta": "ابدأ التوقع",
+    "my_rank": "ترتيبي"
   },
   "disclaimer": {
     "tokens": "الكوينز هي عملة افتراضية وليس لها قيمة مالية حقيقية.",
@@ -825,7 +837,20 @@
     "not_found_title": "تيبستر غير موجود",
     "not_found_subtitle": "ربما تم تعطيل هذا الملف.",
     "follow_cta": "متابعة",
-    "followers_label": "المتابعون"
+    "followers_label": "المتابعون",
+    "dashboard": {
+      "spend": "الإنفاق"
+    },
+    "profile": {
+      "picks_analyzed": "{} توقّع تم تحليله"
+    },
+    "follow_error": {
+      "network": "لا يوجد اتصال — أعد المحاولة",
+      "auth": "سجّل الدخول مجدداً للمتابعة",
+      "in_flight": "الإجراء قيد التنفيذ",
+      "server": "خطأ في الخادم، نحن نعمل عليه"
+    },
+    "roi_no_snapshot": "لا توجد لقطة بعد — المهمة اليومية تسجّل عائدك عند منتصف الليل."
   },
   "stand": {
     "surge": {
@@ -952,7 +977,10 @@
     "side_home": "الأرض",
     "side_away": "الضيوف",
     "side_draw": "تعادل",
-    "finished": "انتهت"
+    "finished": "انتهت",
+    "timeline": {
+      "empty": "لا أحداث بعد"
+    }
   },
   "chat": {
     "default_username": "مستخدم",
@@ -1420,7 +1448,11 @@
   },
   "tournament": {
     "banner_live": "كأس الأرينا — مباشر",
-    "banner_title": "سيطر على الأرينا"
+    "banner_title": "سيطر على الأرينا",
+    "claim_rewards": "احصل على مكافآتك",
+    "session_ended": "انتهت الجلسة",
+    "status_rewards": "مكافآت المستوى",
+    "legendary_badges": "أفضل 10 يحصلون على شارات أسطورية فريدة."
   },
   "stub": {
     "minted_label": "تم تعدين الكتلة",
@@ -1457,5 +1489,20 @@
     "chip_closes_at": "يُغلق {time}",
     "chip_closes_in": "يُغلق خلال {n} د",
     "play": "العب"
+  },
+  "voice_room": {
+    "coming_soon": "متاح قريباً جداً",
+    "members_connected": "{} عضو متصل",
+    "supporters_connected": "{} مشجّع متصل"
+  },
+  "badges": {
+    "title": "الشارات",
+    "section_earned": "مكتسبة",
+    "section_locked": "مقفلة"
+  },
+  "inventory": {
+    "title": "الحقيبة",
+    "empty": "حقيبتك فارغة",
+    "go_to_store": "اذهب إلى المتجر"
   }
 }

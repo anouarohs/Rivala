@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// Login screen panels module — extracted from login_screen.dart in
 /// v18.0.23 (pure cut, no behavioural change).
@@ -43,7 +44,7 @@ class LoginSignInCard extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        filter: V4Glass.content,
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
@@ -290,7 +291,7 @@ class LoginHeroStatCard extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        filter: V4Glass.content,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(

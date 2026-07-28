@@ -42,7 +42,7 @@ class TipsterRoiPanel extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Text(
-                      'Pas encore de snapshot — le cron quotidien capture ton ROI à minuit.',
+                      'tipsters.roi_no_snapshot'.tr(),
                       textAlign: TextAlign.center,
                       style: BrandTypography.body(
                         fontSize: 12,

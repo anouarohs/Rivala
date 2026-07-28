@@ -138,12 +138,15 @@ class _ActivePickCard extends StatelessWidget {
     final potentialReward = pick['potential_reward'] as num? ?? 0;
     final outcome = pick['outcome'] as String?;
 
-    // Status display
-    final statusText = outcome == 'won'
-        ? 'GAGNÉ ✓'
-        : outcome == 'lost'
-            ? 'PERDU ✗'
-            : 'EN COURS';
+    // Status display — le libellé était en dur en français sur un rail que
+    // TOUS les utilisateurs voient dès l'accueil : un anglophone lisait
+    // « GAGNÉ ✓ », un arabophone aussi. Le glyphe reste dans la clé, il est
+    // muet et se lit dans les trois langues.
+    final statusText = switch (outcome) {
+      'won' => 'predict.status.won'.tr(),
+      'lost' => 'predict.status.lost'.tr(),
+      _ => 'predict.status.in_play'.tr(),
+    };
     final statusColor = outcome == 'won'
         ? AppColors.profit
         : outcome == 'lost'

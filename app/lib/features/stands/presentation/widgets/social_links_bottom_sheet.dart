@@ -7,6 +7,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class SocialLinksBottomSheet extends StatelessWidget {
   const SocialLinksBottomSheet({
@@ -27,7 +28,7 @@ class SocialLinksBottomSheet extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        filter: V4Glass.content,
         child: ArenaCard(
           level: ArenaCardLevel.heavy,
           margin: EdgeInsets.zero,

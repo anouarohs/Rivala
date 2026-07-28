@@ -14,6 +14,7 @@ import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/coin_balance_chip.dart';
 import 'package:rivala/shared/widgets/empty_state_premium.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class TipstersScreen extends ConsumerStatefulWidget {
   const TipstersScreen({super.key});
@@ -75,7 +76,7 @@ class _TipstersHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        filter: V4Glass.chrome,
         child: Container(
           padding: EdgeInsetsDirectional.fromSTEB(
             16,

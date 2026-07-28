@@ -477,6 +477,11 @@
       "error_not_tipster": "Activate your tipster profile first.",
       "error_insufficient": "Need {missing} more coins to amplify",
       "error_generic": "Couldn't amplify right now. Please retry."
+    },
+    "status": {
+      "won": "WON ✓",
+      "lost": "LOST ✗",
+      "in_play": "IN PLAY"
     }
   },
   "tipsters": {
@@ -619,7 +624,20 @@
     "not_found_title": "Tipster not found",
     "not_found_subtitle": "This profile may have been deactivated.",
     "follow_cta": "FOLLOW",
-    "followers_label": "FOLLOWERS"
+    "followers_label": "FOLLOWERS",
+    "dashboard": {
+      "spend": "SPEND"
+    },
+    "profile": {
+      "picks_analyzed": "{} PICKS ANALYZED"
+    },
+    "follow_error": {
+      "network": "No connection — try again",
+      "auth": "Sign back in to follow",
+      "in_flight": "Action already in progress",
+      "server": "Server error, we're on it"
+    },
+    "roi_no_snapshot": "No snapshot yet — the daily job captures your ROI at midnight."
   },
   "stand": {
     "surge": {
@@ -780,6 +798,12 @@
       "elite": "Only for the very best.",
       "legend": "Write yourself into history.",
       "icon": "The absolute summit. Untouchable."
+    },
+    "badges_screen": {
+      "keep_playing": "KEEP PLAYING TO UNLOCK",
+      "default_desc": "A merit trophy for a citizen of the Arena.",
+      "share_subject": "Rivala — Badge unlocked",
+      "share_text": "I just unlocked the \"{}\" badge on Rivala 🏆 Join the arena: https://rivala.app"
     }
   },
   "avatar_shop": {
@@ -830,7 +854,8 @@
     },
     "empty_title": "Leaderboard is empty",
     "empty_subtitle": "Make predictions to climb the ranks.",
-    "empty_cta": "START PREDICTING"
+    "empty_cta": "START PREDICTING",
+    "my_rank": "MY RANK"
   },
   "missions": {
     "title": "Missions",
@@ -983,7 +1008,10 @@
     "side_home": "HOME",
     "side_away": "AWAY",
     "side_draw": "DRAW",
-    "finished": "FINISHED"
+    "finished": "FINISHED",
+    "timeline": {
+      "empty": "NO EVENTS YET"
+    }
   },
   "chat": {
     "default_username": "User",
@@ -1420,7 +1448,11 @@
   },
   "tournament": {
     "banner_live": "Arena Cup — Live",
-    "banner_title": "Rule the arena"
+    "banner_title": "Rule the arena",
+    "claim_rewards": "CLAIM YOUR REWARDS",
+    "session_ended": "SESSION ENDED",
+    "status_rewards": "STATUS REWARDS",
+    "legendary_badges": "The Top 10 receive unique Legendary Badges."
   },
   "stub": {
     "minted_label": "Block mined",
@@ -1457,5 +1489,20 @@
     "chip_closes_at": "Closes {time}",
     "chip_closes_in": "Closes in {n} min",
     "play": "PLAY"
+  },
+  "voice_room": {
+    "coming_soon": "Coming very soon",
+    "members_connected": "{} MEMBERS CONNECTED",
+    "supporters_connected": "{} supporters connected"
+  },
+  "badges": {
+    "title": "BADGES",
+    "section_earned": "EARNED",
+    "section_locked": "LOCKED"
+  },
+  "inventory": {
+    "title": "Inventory",
+    "empty": "Your inventory is empty",
+    "go_to_store": "Go to store"
   }
 }

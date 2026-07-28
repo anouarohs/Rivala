@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/theme/app_spacing.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// S112 — Liquid Glass tile (iOS 26 grammar + the beloved v11 match-center
 /// stat tile). A frosted translucent card with a teal edge-light glowing
@@ -45,7 +46,7 @@ class LiquidGlassTile extends StatelessWidget {
           if (!reduce)
             Positioned.fill(
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                filter: V4Glass.surfaceFilter(blur),
                 child: const ColoredBox(color: Color(0x0AFFFFFF)),
               ),
             )

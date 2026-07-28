@@ -119,6 +119,28 @@ class V4Glass {
     return blurPx >= _navBlurPx ? _navFilter : _contentFilter;
   }
 
+  /// Le verre des surfaces de CONTENU — cartes, tuiles, puces, feuilles.
+  /// `blur(16) saturate(1.5)`.
+  static ImageFilter get content => _contentFilter;
+
+  /// Le verre de la CHROME — nav, barres, HUD, tout ce qui flotte au-dessus
+  /// du contenu et doit le détacher. `blur(28) saturate(1.7)`.
+  static ImageFilter get chrome => _navFilter;
+
+  /// Porte d'entrée pour les widgets qui exposent un `sigma` paramétrable.
+  ///
+  /// S119.5 — avant, chaque appelant choisissait son propre flou : la couche
+  /// partagée portait NEUF valeurs (8, 10, 12, 18, 40…) et pas une seule
+  /// saturation. Résultat, deux cartes voisines n'avaient pas le même verre,
+  /// rien ne se mutualisait, et tout sortait délavé.
+  ///
+  /// On ne casse pas l'API des appelants : leur sigma est conservé comme
+  /// *intention* (chrome ou contenu) et rabattu sur l'identité correspondante.
+  /// Le seuil est à mi-chemin des deux recettes, pas à 28 : un appelant qui
+  /// demandait 40 visait clairement la chrome.
+  static ImageFilter surfaceFilter(double sigma) =>
+      sigma >= (_contentBlurPx + _navBlurPx) / 2 ? _navFilter : _contentFilter;
+
   /// Sigma commun aux surfaces de contenu (cartes, identités, bulles).
   static const double _contentBlurPx = 16;
 

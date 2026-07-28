@@ -20,6 +20,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// Store screen widget module — extracted from store_screen.dart in
 /// v18.0.14 (pure cut, no behavioural change).
@@ -362,7 +363,7 @@ class _CoinPackInfoSheet extends ConsumerWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(26),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: V4Glass.content,
           child: Container(
             padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 20),
             decoration: BoxDecoration(
@@ -1326,7 +1327,7 @@ class StoreCoinsDisplayState extends ConsumerState<StoreCoinsDisplay> {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        filter: V4Glass.content,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(

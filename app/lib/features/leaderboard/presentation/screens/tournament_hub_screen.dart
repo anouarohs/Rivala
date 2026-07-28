@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -183,13 +184,13 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text('CLAIM YOUR REWARDS'.toUpperCase(),
+                          Text('tournament.claim_rewards'.tr().toUpperCase(),
                               style: const TextStyle(
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 1,
                                   fontSize: 14)),
-                          const Text('SESSION TERMINÉE',
-                              style: TextStyle(
+                          Text('tournament.session_ended'.tr(),
+                              style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 0.5,
                                   fontSize: 9,
@@ -208,7 +209,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(24, 48, 24, 16),
                   child: Text(
-                    'RÉCOMPENSES DE STATUT'.toUpperCase(),
+                    'tournament.status_rewards'.tr().toUpperCase(),
                     style: BrandTypography.mono(
                       color: AppColors.primary,
                       fontSize: 12,

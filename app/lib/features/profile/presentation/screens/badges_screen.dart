@@ -16,6 +16,7 @@ import 'package:rivala/shared/widgets/arena_badge_card.dart';
 import 'package:rivala/shared/widgets/rivala_share_action.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class BadgesScreen extends ConsumerWidget {
   const BadgesScreen({super.key});
@@ -36,7 +37,7 @@ class BadgesScreen extends ConsumerWidget {
         elevation: 0,
         flexibleSpace: ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            filter: V4Glass.chrome,
             child:
                 Container(color: AppColors.background.withValues(alpha: 0.5)),
           ),
@@ -242,7 +243,7 @@ class _RivalaBadgeDetailSheet extends ConsumerWidget {
     final localizedDesc = badge.descriptionFor(context.languageCode);
 
     return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+      filter: V4Glass.content,
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
@@ -316,8 +317,7 @@ class _RivalaBadgeDetailSheet extends ConsumerWidget {
               // French copy for backward compat but flagged as a follow-up:
               // the string itself should move to profile.badges.default_desc
               // in the i18n bundle (LAW-27).
-              localizedDesc ??
-                  'Un trophée de mérite pour un citoyen de l' 'Arène.',
+              localizedDesc ?? 'profile.badges_screen.default_desc'.tr(),
               textAlign: TextAlign.center,
               style: const TextStyle(
                   color: AppColors.mutedForeground,
@@ -347,7 +347,7 @@ class _RivalaBadgeDetailSheet extends ConsumerWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => _shareBadge(context, ref),
                   icon: const Icon(Icons.ios_share_rounded, size: 18),
-                  label: const Text('PARTAGER'),
+                  label: Text('nav.share'.tr().toUpperCase()),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: color,
                     side: BorderSide(color: color.withValues(alpha: 0.5)),
@@ -364,7 +364,7 @@ class _RivalaBadgeDetailSheet extends ConsumerWidget {
               ),
             ] else
               Text(
-                'CONTINUEZ À JOUER POUR DÉBLOQUER'.toUpperCase(),
+                'profile.badges_screen.keep_playing'.tr().toUpperCase(),
                 style: BrandTypography.mono(
                   color: AppColors.mutedForeground,
                   fontSize: 12,
@@ -381,16 +381,18 @@ class _RivalaBadgeDetailSheet extends ConsumerWidget {
 
   /// v17 GV-017 / DE-028 — Share badge unlock with deeplink.
   Future<void> _shareBadge(BuildContext context, WidgetRef ref) async {
-    // S118 — resolve to the user's active locale so shares carry the same
-    // language the user sees on screen. (Subject + surrounding French copy
-    // is a separate LAW-27 follow-up — flagged, not fixed here.)
+    // S118 avait localisé le NOM du badge mais laissé la phrase autour en
+    // français. Un partage est la seule copie de l'app qui sort de l'app :
+    // elle atterrit chez des gens qui ne l'ont pas installée. La livrer en
+    // français à un anglophone, c'est rater exactement l'acquisition qu'elle
+    // vise. S120 — la phrase entière suit maintenant la locale active.
     final localizedName = badge.nameFor(context.languageCode);
     await RivalaShareAction.share(
       context,
       ref,
-      subject: 'Rivala — Badge débloqué',
-      text: 'Je viens de débloquer le badge "$localizedName" sur Rivala 🏆 '
-          'Rejoins l\'arène : https://rivala.app',
+      subject: 'profile.badges_screen.share_subject'.tr(),
+      text: 'profile.badges_screen.share_text'
+          .tr(args: <String>[localizedName]),
     );
   }
 }

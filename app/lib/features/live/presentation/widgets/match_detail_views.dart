@@ -24,6 +24,7 @@ import 'package:rivala/shared/primitives/live_badge.dart';
 import 'package:rivala/shared/widgets/arena_card.dart';
 import 'package:rivala/shared/widgets/error_state_widget.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// Match detail visual module — extracted from match_detail_screen.dart
 /// in v18.0.18 (pure cut, no behavioural change).
@@ -49,7 +50,7 @@ class MatchDetailPredictBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        filter: V4Glass.content,
         child: Container(
           padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 40),
           decoration: BoxDecoration(

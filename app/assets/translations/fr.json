@@ -477,6 +477,11 @@
       "error_not_tipster": "Active ton profil tipster d'abord.",
       "error_insufficient": "Il te manque {missing} coins pour booster",
       "error_generic": "Boost impossible pour le moment. Réessaie."
+    },
+    "status": {
+      "won": "GAGNÉ ✓",
+      "lost": "PERDU ✗",
+      "in_play": "EN COURS"
     }
   },
   "disclaimer": {
@@ -623,7 +628,20 @@
     "not_found_title": "Tipster introuvable",
     "not_found_subtitle": "Ce profil a peut-etre ete desactive.",
     "follow_cta": "SUIVRE",
-    "followers_label": "ABONNÉS"
+    "followers_label": "ABONNÉS",
+    "dashboard": {
+      "spend": "DÉPENSES"
+    },
+    "profile": {
+      "picks_analyzed": "{} PRONOS ANALYSÉS"
+    },
+    "follow_error": {
+      "network": "Pas de connexion — réessaie",
+      "auth": "Reconnecte-toi pour suivre",
+      "in_flight": "Action déjà en cours",
+      "server": "Erreur serveur, on regarde"
+    },
+    "roi_no_snapshot": "Pas encore de snapshot — la tâche quotidienne capture ton ROI à minuit."
   },
   "stand": {
     "surge": {
@@ -784,6 +802,12 @@
       "elite": "Seulement pour les meilleurs.",
       "legend": "Entrez dans l’histoire.",
       "icon": "Le sommet absolu. Intouchable."
+    },
+    "badges_screen": {
+      "keep_playing": "CONTINUE À JOUER POUR DÉBLOQUER",
+      "default_desc": "Un trophée de mérite pour un citoyen de l'Arène.",
+      "share_subject": "Rivala — Badge débloqué",
+      "share_text": "Je viens de débloquer le badge « {} » sur Rivala 🏆 Rejoins l'arène : https://rivala.app"
     }
   },
   "avatar_shop": {
@@ -834,7 +858,8 @@
     },
     "empty_title": "Classement vide",
     "empty_subtitle": "Fais des pronostics pour grimper.",
-    "empty_cta": "COMMENCER"
+    "empty_cta": "COMMENCER",
+    "my_rank": "MON RANG"
   },
   "missions": {
     "title": "Objectifs",
@@ -987,7 +1012,10 @@
     "side_home": "DOM",
     "side_away": "EXT",
     "side_draw": "NUL",
-    "finished": "TERMINÉ"
+    "finished": "TERMINÉ",
+    "timeline": {
+      "empty": "AUCUN ÉVÉNEMENT"
+    }
   },
   "chat": {
     "default_username": "Utilisateur",
@@ -1420,7 +1448,11 @@
   },
   "tournament": {
     "banner_live": "Coupe de l'arène — En direct",
-    "banner_title": "Domine l'arène"
+    "banner_title": "Domine l'arène",
+    "claim_rewards": "RÉCLAME TES RÉCOMPENSES",
+    "session_ended": "SESSION TERMINÉE",
+    "status_rewards": "RÉCOMPENSES DE STATUT",
+    "legendary_badges": "Le Top 10 reçoit des Badges Légendaires uniques."
   },
   "stub": {
     "minted_label": "Bloc miné",
@@ -1457,5 +1489,20 @@
     "chip_closes_at": "Ferme {time}",
     "chip_closes_in": "Ferme dans {n} min",
     "play": "JOUER"
+  },
+  "voice_room": {
+    "coming_soon": "Disponible très bientôt",
+    "members_connected": "{} MEMBRES CONNECTÉS",
+    "supporters_connected": "{} supporters connectés"
+  },
+  "badges": {
+    "title": "BADGES",
+    "section_earned": "OBTENUS",
+    "section_locked": "À DÉBLOQUER"
+  },
+  "inventory": {
+    "title": "Inventaire",
+    "empty": "Ton inventaire est vide",
+    "go_to_store": "Aller à la boutique"
   }
 }

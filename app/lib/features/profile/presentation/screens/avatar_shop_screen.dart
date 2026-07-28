@@ -12,6 +12,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 class AvatarShopScreen extends ConsumerWidget {
   const AvatarShopScreen({super.key});
@@ -31,7 +32,7 @@ class AvatarShopScreen extends ConsumerWidget {
         elevation: 0,
         flexibleSpace: ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            filter: V4Glass.chrome,
             child:
                 Container(color: AppColors.background.withValues(alpha: 0.5)),
           ),

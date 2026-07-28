@@ -12,6 +12,7 @@ import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// Main match card used in home feed and live tab (UHD Edition V2).
 class MatchCard extends StatelessWidget {
@@ -38,7 +39,7 @@ class MatchCard extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                filter: V4Glass.content,
                 child: Container(
                   decoration: BoxDecoration(
                     color: match.isLive

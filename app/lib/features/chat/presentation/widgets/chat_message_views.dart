@@ -779,7 +779,7 @@ class _MessageMenu extends StatelessWidget {
               _MenuAction(
                 icon: Icons.volume_off_outlined,
                 label: 'MUTER L' 'UTILISATEUR',
-                color: Colors.orange,
+                color: AppColors.warning,
                 onTap: onMute!,
               ),
             _MenuAction(

@@ -207,4 +207,28 @@ class AppColors {
   /// derby badges, Maroc-Brésil hype banner. Distinct from `live`
   /// (LIVE indicator) and `loss` (pick lost).
   static const Color derbyCrimson = Color(0xFFE63946);
+
+  /// S120 — la couleur d'une rareté, à un seul endroit.
+  ///
+  /// Deux écrans portaient la MÊME table en dur (`badges_screen` et
+  /// `arena_badge_card`, switch identique, `Colors.blueGrey.shade400` /
+  /// `Colors.amber` / `Colors.cyanAccent`), pendant que la boutique et le
+  /// shop d'avatars lisaient les `rarity*` ci-dessus. Un badge légendaire
+  /// n'avait donc pas la même couleur selon l'écran où on le regardait —
+  /// exactement le genre d'incohérence qui fait qu'une app « fait cheap »
+  /// sans qu'on sache dire pourquoi.
+  ///
+  /// Épique reste CYAN et non violet : le violet est réservé à la division
+  /// Ultra et à la roue (doctrine de marque).
+  static Color forRarity(String? rarity) {
+    return switch ((rarity ?? '').toLowerCase()) {
+      'rare' => primary,
+      'epic' => accent,
+      'legendary' => goldBrand,
+      'seasonal' => accentHi,
+      'mythic' => rarityMythicPink,
+      'common' => rarityCommon,
+      _ => mutedForeground,
+    };
+  }
 }

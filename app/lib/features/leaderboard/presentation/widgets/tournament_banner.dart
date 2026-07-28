@@ -100,7 +100,7 @@ class _TournamentBannerState extends State<TournamentBanner> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Colors.redAccent,
+                        color: AppColors.live,
                         shape: BoxShape.circle,
                       ),
                     )
@@ -114,7 +114,7 @@ class _TournamentBannerState extends State<TournamentBanner> {
                       child: Text(
                         'tournament.banner_live'.tr().toUpperCase(),
                         style: BrandTypography.speed(
-                          color: Colors.redAccent,
+                          color: AppColors.live,
                           fontSize: 11,
                           letterSpacing: 1.6,
                         ),

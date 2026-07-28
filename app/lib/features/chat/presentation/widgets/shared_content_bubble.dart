@@ -88,7 +88,7 @@ class _SharedPredictionCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: ArenaCard(
         padding: const EdgeInsets.all(16),
-        borderColor: Colors.blue.withValues(alpha: 0.4),
+        borderColor: AppColors.roleVerified.withValues(alpha: 0.4),
         onTap: () {
           final matchId = metadata['match_id'];
           if (matchId != null) context.push('/match/$matchId');
@@ -98,12 +98,12 @@ class _SharedPredictionCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.auto_awesome, color: Colors.blue, size: 14),
+                const Icon(Icons.auto_awesome, color: AppColors.roleVerified, size: 14),
                 const SizedBox(width: 8),
                 Text(
                   'ARENA PREDICTION'.toUpperCase(),
                   style: const TextStyle(
-                      color: Colors.blue,
+                      color: AppColors.roleVerified,
                       fontSize: 8,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1),

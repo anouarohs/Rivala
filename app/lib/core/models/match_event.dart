@@ -1,10 +1,33 @@
+import 'package:flutter/material.dart';
+import 'package:rivala/core/theme/app_colors.dart';
+
 enum MatchEventType {
   goal,
   yellowCard,
   redCard,
   substitution,
   varCheck,
-  penalty,
+  penalty;
+
+  /// S120 — la couleur d'un événement, définie avec l'événement.
+  ///
+  /// Le ticker live et la timeline du match portaient chacun leur switch.
+  /// Ils avaient déjà divergé : un penalty s'affichait teal dans l'un et
+  /// ambre dans l'autre, sur le même match, à deux endroits de l'écran.
+  ///
+  /// Le contrôle VAR n'est PAS violet : le violet appartient à la division
+  /// Ultra et à la roue (doctrine de marque). Un VAR se lit « en révision »
+  /// — platine neutre, qui ne se confond ni avec le but (teal), ni avec les
+  /// cartons (ambre / rouge), ni avec le changement (cyan).
+  Color get color => switch (this) {
+        MatchEventType.goal => AppColors.primary,
+        MatchEventType.yellowCard => AppColors.warning,
+        MatchEventType.redCard => AppColors.loss,
+        MatchEventType.substitution => AppColors.accent,
+        MatchEventType.varCheck => AppColors.silverIcon,
+        // Un penalty est une occasion de but, pas un avertissement.
+        MatchEventType.penalty => AppColors.primary,
+      };
 }
 
 class MatchEvent {

@@ -77,13 +77,13 @@ class InventoryScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: (type == 'booster' ? Colors.blue : Colors.amber)
+                        color: (type == 'booster' ? AppColors.roleVerified : AppColors.goldBrand)
                             .withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
                         type == 'booster' ? Icons.bolt : Icons.auto_awesome,
-                        color: type == 'booster' ? Colors.blue : Colors.amber,
+                        color: type == 'booster' ? AppColors.roleVerified : AppColors.goldBrand,
                         size: 24,
                       ),
                     ),

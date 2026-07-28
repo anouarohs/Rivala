@@ -303,22 +303,7 @@ class _TickerPill extends StatelessWidget {
     }
   }
 
-  Color _colorFor(MatchEventType type) {
-    switch (type) {
-      case MatchEventType.goal:
-        return AppColors.primary;
-      case MatchEventType.yellowCard:
-        return Colors.amber;
-      case MatchEventType.redCard:
-        return AppColors.loss;
-      case MatchEventType.substitution:
-        return AppColors.accent;
-      case MatchEventType.varCheck:
-        return Colors.purpleAccent;
-      case MatchEventType.penalty:
-        return AppColors.warning;
-    }
-  }
+  Color _colorFor(MatchEventType type) => type.color;
 
   String _labelFor(MatchEventType type) {
     switch (type) {

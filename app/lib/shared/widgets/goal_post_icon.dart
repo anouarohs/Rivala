@@ -51,7 +51,7 @@ class _GoalPostIconState extends State<GoalPostIcon>
           size: Size(widget.size, widget.size * 0.8),
           painter: _GoalPostPainter(
             glowFactor: _controller.value,
-            primaryColor: widget.isLive ? Colors.redAccent : AppColors.primary,
+            primaryColor: widget.isLive ? AppColors.live : AppColors.primary,
             accentColor: widget.isLive ? Colors.white : AppColors.accent,
             isLive: widget.isLive,
           ),
@@ -119,7 +119,7 @@ class _GoalPostPainter extends CustomPainter {
       ..shader = LinearGradient(
         colors: [
           primaryColor.withValues(alpha: 0.8),
-          if (isLive) Colors.red else Colors.white.withValues(alpha: 0.9), // The "Spark"
+          if (isLive) AppColors.live else Colors.white.withValues(alpha: 0.9), // The "Spark"
           accentColor.withValues(alpha: 0.8),
         ],
         stops: const [0.35, 0.5, 0.65],
@@ -150,7 +150,7 @@ class _GoalPostPainter extends CustomPainter {
 
     // 4. Draw a tiny "light catcher" dot at the corner
     final sparkPaint = Paint()
-      ..color = (isLive ? Colors.red : Colors.white).withValues(
+      ..color = (isLive ? AppColors.live : Colors.white).withValues(
         alpha: 0.8 * glowFactor,
       )
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1);

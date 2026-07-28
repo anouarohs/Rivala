@@ -41,7 +41,13 @@ class AdminDashboardScreen extends ConsumerWidget {
           child: CircularProgressIndicator(color: AppColors.primary),
         ),
         error: (e, __) => Center(
-          child: Text('Error: $e', style: const TextStyle(color: Colors.red)),
+          // Le `$e` brut affichait le toString() d'une exception (stack,
+          // noms de tables) dans une console d'admin. Le détail part au log,
+          // l'écran garde un message.
+          child: Text(
+            'common.error'.tr(),
+            style: const TextStyle(color: AppColors.destructive),
+          ),
         ),
       ),
     );
@@ -83,13 +89,13 @@ class AdminDashboardScreen extends ConsumerWidget {
               _StatMiniBox(
                 label: 'THREATS',
                 value: '${reports.length}',
-                color: Colors.orange,
+                color: AppColors.warning,
               ),
               const SizedBox(width: 12),
               const _StatMiniBox(
                 label: 'SYSTEM',
                 value: 'NOMINAL',
-                color: Colors.green,
+                color: AppColors.profit,
               ),
             ],
           ),
@@ -123,7 +129,7 @@ class _ReportCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: AppColors.surface2,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.withValues(alpha: 0.2)),
+        border: Border.all(color: AppColors.destructive.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,13 +140,13 @@ class _ReportCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.1),
+                  color: AppColors.destructive.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   reason,
                   style: const TextStyle(
-                    color: Colors.red,
+                    color: AppColors.destructive,
                     fontSize: 9,
                     fontWeight: FontWeight.w900,
                   ),
@@ -176,7 +182,7 @@ class _ReportCard extends ConsumerWidget {
                     'Confirmed violation',
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+                    backgroundColor: AppColors.destructive,
                     foregroundColor: Colors.white,
                     visualDensity: VisualDensity.compact,
                   ),
@@ -196,7 +202,7 @@ class _ReportCard extends ConsumerWidget {
                     'Spamming/Toxicity',
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
+                    backgroundColor: AppColors.warning,
                     foregroundColor: Colors.white,
                     visualDensity: VisualDensity.compact,
                   ),

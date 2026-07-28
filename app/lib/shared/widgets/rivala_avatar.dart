@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/identity/division_material.dart';
 
 /// The primary avatar widget for Rivala, implementing the "Premium Identity" system.
 ///
@@ -197,38 +198,26 @@ class RivalaAvatar extends StatelessWidget {
   }
 
   Widget _buildFrame() {
-    Color frameColor;
-    double glowIntensity = 0;
+    // S120 — le cadre inventait sa propre échelle de divisions
+    // (grey / blueGrey / amber / cyan / deepPurpleAccent) pendant que
+    // l'écran Divisions, la fiche tipster et `DivisionMaterial` lisaient
+    // tous `AppColors.div*`. Résultat : « Captain » était ambre sur
+    // l'avatar et vert partout ailleurs, « Ultra » cyan ici et violet
+    // là-bas — pour le même joueur, dans la même session.
+    //
+    // Le matériau est désormais la seule autorité : le rim donne la
+    // couleur, son `glow` donne l'intensité. Une division ajoutée au
+    // matériau apparaît ici sans qu'on y touche.
+    const known = <String>{
+      'rookie', 'starter', 'captain', 'ultra', 'elite', 'legend', 'icon',
+    };
+    final key = division.toLowerCase();
+    if (!known.contains(key)) return const SizedBox.shrink();
 
-    switch (division.toLowerCase()) {
-      case 'rookie':
-        frameColor = Colors.grey.withValues(alpha: 0.5);
-        break;
-      case 'starter':
-        frameColor = Colors.blueGrey.shade400;
-        break;
-      case 'captain':
-        frameColor = Colors.amber.shade700;
-        break;
-      case 'ultra':
-        frameColor = Colors.cyan.shade400;
-        glowIntensity = 0.5;
-        break;
-      case 'elite':
-        frameColor = AppColors.primary;
-        glowIntensity = 0.8;
-        break;
-      case 'legend':
-        frameColor = Colors.deepPurpleAccent.shade400;
-        glowIntensity = 1.0;
-        break;
-      case 'icon':
-        frameColor = AppColors.rarityMythicPink; // neon pink for top tier
-        glowIntensity = 1.2;
-        break;
-      default:
-        return const SizedBox.shrink();
-    }
+    final material = DivisionMaterial.of(key);
+    final frameColor = material.rim;
+    // `glow` du matériau vaut 0.12→0.26 ; le cadre attend 0→1.2.
+    final glowIntensity = key == 'rookie' ? 0.0 : material.glow * 5;
 
     final frameWidget = Container(
       width: size * 1.12,

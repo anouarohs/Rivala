@@ -204,22 +204,11 @@ class _BadgeItem extends StatelessWidget {
     return Icon(iconData, color: color, size: 28);
   }
 
+  // S120 — la table locale a sauté : `arena_badge_card` portait la même,
+  // au caractère près, et la boutique en lisait une troisième. Une rareté,
+  // une couleur, un seul endroit (`AppColors.forRarity`).
   Color _rarityColor(String rarity) {
-    switch (rarity.toLowerCase()) {
-      case 'common':
-        return Colors.blueGrey.shade400;
-      case 'rare':
-        return AppColors.primary;
-      case 'epic':
-        // S112 — doctrine: no purple outside Ultra/wheel. Epic = cyan.
-        return AppColors.accent;
-      case 'legendary':
-        return Colors.amber;
-      case 'seasonal':
-        return Colors.cyanAccent;
-      default:
-        return Colors.grey;
-    }
+    return AppColors.forRarity(rarity);
   }
 
   void _showRivalaBadgeDetail(BuildContext context) {

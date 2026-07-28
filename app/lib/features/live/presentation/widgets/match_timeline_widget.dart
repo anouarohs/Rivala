@@ -170,22 +170,7 @@ class _TimelineNode extends StatelessWidget {
     }
   }
 
-  Color _getEventColor(MatchEventType type) {
-    switch (type) {
-      case MatchEventType.goal:
-        return AppColors.primary;
-      case MatchEventType.yellowCard:
-        return Colors.amber;
-      case MatchEventType.redCard:
-        return Colors.red;
-      case MatchEventType.substitution:
-        return AppColors.accent;
-      case MatchEventType.varCheck:
-        return Colors.purpleAccent;
-      case MatchEventType.penalty:
-        return AppColors.primary;
-    }
-  }
+  Color _getEventColor(MatchEventType type) => type.color;
 }
 
 class _EventDetails extends StatelessWidget {
@@ -226,7 +211,7 @@ class _EventDetails extends StatelessWidget {
               event.description!,
               style: TextStyle(
                   color: event.type == MatchEventType.varCheck
-                      ? Colors.purpleAccent
+                      ? AppColors.silverIcon
                       : AppColors.mutedForeground,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,

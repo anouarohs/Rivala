@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:rivala/core/theme/app_colors.dart';
 
 /// A subtle custom painter that draws a football pitch or hexagonal grid pattern.
 /// Used to add 'Football DNA' to minimalist dark backgrounds.
@@ -7,7 +8,7 @@ class FootballFieldPattern extends StatelessWidget {
   const FootballFieldPattern({
     super.key,
     this.opacity = 0.03,
-    this.color = Colors.teal,
+    this.color = AppColors.primary,
   });
 
   final double opacity;

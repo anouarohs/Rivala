@@ -330,7 +330,7 @@ class _MissionCardUhdState extends ConsumerState<_MissionCardUhd> {
                 _UhdRewardChip(
                   icon: Icons.toll,
                   value: mission['reward_coins'],
-                  color: Colors.amber,
+                  color: AppColors.goldBrand,
                 ),
                 const SizedBox(width: 12),
                 _UhdRewardChip(

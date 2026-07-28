@@ -164,7 +164,7 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.emoji_events, color: Colors.amber, size: 64),
+            const Icon(Icons.emoji_events, color: AppColors.goldBrand, size: 64),
             const SizedBox(height: 16),
             Text(
               'missions.quiz_done_title'.tr(),
@@ -188,12 +188,12 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                 _RewardIcon(
                     icon: Icons.monetization_on_outlined,
                     value: result['coins_rewarded'] as int,
-                    color: Colors.amber),
+                    color: AppColors.goldBrand),
                 const SizedBox(width: 16),
                 _RewardIcon(
                     icon: Icons.bolt,
                     value: result['xp_rewarded'] as int,
-                    color: Colors.blue),
+                    color: AppColors.roleVerified),
               ],
             ),
             const SizedBox(height: 32),

@@ -20,23 +20,7 @@ class ArenaBadgeCard extends StatelessWidget {
   final bool isEarned;
   final VoidCallback? onTap;
 
-  Color _getRarityColor() {
-    switch (rarity.toLowerCase()) {
-      case 'common':
-        return Colors.blueGrey.shade400;
-      case 'rare':
-        return AppColors.primary;
-      case 'epic':
-        // S112 — doctrine: no purple outside Ultra/wheel. Epic = cyan.
-        return AppColors.accent;
-      case 'legendary':
-        return Colors.amber;
-      case 'seasonal':
-        return Colors.cyanAccent;
-      default:
-        return Colors.grey;
-    }
-  }
+  Color _getRarityColor() => AppColors.forRarity(rarity);
 
   @override
   Widget build(BuildContext context) {

@@ -136,7 +136,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: ConfettiWidget(
               confettiController: _confettiController,
               blastDirectionality: BlastDirectionality.explosive,
-              colors: const [AppColors.primary, Colors.blue, Colors.amber],
+              colors: const [AppColors.primary, AppColors.roleVerified, AppColors.goldBrand],
             ),
           ),
         ],

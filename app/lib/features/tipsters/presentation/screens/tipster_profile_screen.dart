@@ -285,7 +285,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                 child: _StatisticTile(
                     label: 'tipsters.followers_label'.tr(),
                     value: '${tipster.followersCount}',
-                    color: Colors.blueAccent)),
+                    color: AppColors.roleVerified)),
           ],
         ),
       ),
@@ -343,7 +343,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
           const SizedBox(height: 16),
           // 2. Consistency & Activity
           ArenaCard(
-            borderColor: Colors.blueAccent.withValues(alpha: 0.1),
+            borderColor: AppColors.roleVerified.withValues(alpha: 0.1),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -369,7 +369,7 @@ class _TipsterProfileScreenState extends ConsumerState<TipsterProfileScreen> {
                             fontStyle: FontStyle.italic)),
                     Text('HIGH VOLUME',
                         style: TextStyle(
-                            color: Colors.blueAccent,
+                            color: AppColors.roleVerified,
                             fontSize: 9,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1)),

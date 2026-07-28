@@ -84,7 +84,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
               ),
               const Spacer(),
               _Badge(
-                  label: 'profile.referral.badge'.tr(), color: Colors.amber),
+                  label: 'profile.referral.badge'.tr(), color: AppColors.goldBrand),
             ],
           ),
           const SizedBox(height: 16),

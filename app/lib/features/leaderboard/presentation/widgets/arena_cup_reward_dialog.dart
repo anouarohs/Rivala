@@ -63,7 +63,7 @@ class _ArenaCupRewardDialogState extends State<ArenaCupRewardDialog> {
                 AppColors.primary,
                 AppColors.accent,
                 Colors.white,
-                Colors.amber
+                AppColors.goldBrand
               ],
             ),
           ),

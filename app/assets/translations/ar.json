@@ -1445,5 +1445,16 @@
     "lost_sub": "عد قريبًا لبطاقة جديدة.",
     "paid_cta": "{cost} كوينز",
     "foil_hint": "اخدشني"
+  },
+  "pronos": {
+    "empty_title": "لا توجد مباريات في هذا اليوم",
+    "empty_subtitle": "اختر يومًا آخر من الشريط أعلاه.",
+    "filter_followed": "المتابَعة",
+    "filter_all": "الكل",
+    "filter_live": "مباشر",
+    "chip_yours": "توقّعك",
+    "chip_closes_at": "يُغلق {time}",
+    "chip_closes_in": "يُغلق خلال {n} د",
+    "play": "العب"
   }
 }

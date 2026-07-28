@@ -48,6 +48,7 @@ import 'package:rivala/features/onboarding/presentation/screens/onboarding_langu
 import 'package:rivala/features/onboarding/presentation/screens/onboarding_username_screen.dart';
 import 'package:rivala/features/onboarding/presentation/screens/tutorial_pick_screen.dart';
 import 'package:rivala/features/onboarding/presentation/widgets/welcome_celebration_overlay.dart';
+import 'package:rivala/features/predict/presentation/screens/pronos_screen.dart';
 import 'package:rivala/features/profile/data/economy_repository.dart';
 import 'package:rivala/features/profile/presentation/screens/avatar_shop_screen.dart';
 import 'package:rivala/features/profile/presentation/screens/cosmetic_ladder_screen.dart';
@@ -181,6 +182,31 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const NotificationSettingsScreen(),
       ),
       GoRoute(
+        // S120 P0-1 — compatibilité des anciens liens `/explore*`.
+        //
+        // Onze sites poussaient vers `/explore` avant que les Experts ne
+        // passent sous Pronos, dont `notification_service.dart:170` qui
+        // STOCKE la route en attente : un chemin peut donc survivre à un
+        // redémarrage. Réécrire les onze appelants aurait laissé une chance
+        // d'en oublier un et de créer une impasse silencieuse. Une
+        // redirection est sans régression par construction, et couvre aussi
+        // les liens déjà partis dans des notifications push.
+        path: '/explore',
+        redirect: (context, state) {
+          final rest = state.uri.path.substring('/explore'.length);
+          return '/pronos/experts$rest';
+        },
+      ),
+      GoRoute(
+        path: '/explore/tipster/:id',
+        redirect: (context, state) =>
+            '/pronos/experts/tipster/${state.pathParameters['id']}',
+      ),
+      GoRoute(
+        path: '/explore/dashboard',
+        redirect: (context, state) => '/pronos/experts/dashboard',
+      ),
+      GoRoute(
         path: '/search',
         builder: (context, state) => const SearchScreen(),
       ),
@@ -271,22 +297,43 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           // 1: EXPLORE (Tipsters / Predictions)
+          // S120 P0-1 — l'onglet 1 rend enfin ce que son libellé annonce.
+          //
+          // AVANT : libellé « Picks » (arena_bottom_nav.dart), destination
+          // `/explore` → `TipstersScreen`. L'onglet mentait, et AUCUN écran
+          // de pronostics n'existait dans l'app — la boucle centrale du
+          // produit n'avait pas de destination. La décision S116 (barre
+          // plate `Accueil · Pronos · Jeux · Social · Profil`, Experts
+          // déplacés SOUS Pronos) avait été appliquée à la barre en S119 et
+          // jamais au routage.
+          //
+          // Les Experts descendent donc sous `/pronos/experts`, et
+          // `/explore*` est CONSERVÉ en redirection : les deep links, les
+          // notifications push et les `context.push('/explore/tipster/:id')`
+          // déjà semés dans le code continuent de fonctionner.
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/explore',
-                builder: (context, state) => const TipstersScreen(),
+                path: '/pronos',
+                builder: (context, state) => const PronosScreen(),
                 routes: [
                   GoRoute(
-                    path: 'tipster/:id',
-                    builder: (context, state) {
-                      final id = state.pathParameters['id']!;
-                      return TipsterProfileScreen(userId: id);
-                    },
-                  ),
-                  GoRoute(
-                    path: 'dashboard',
-                    builder: (context, state) => const TipsterDashboardScreen(),
+                    path: 'experts',
+                    builder: (context, state) => const TipstersScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'tipster/:id',
+                        builder: (context, state) {
+                          final id = state.pathParameters['id']!;
+                          return TipsterProfileScreen(userId: id);
+                        },
+                      ),
+                      GoRoute(
+                        path: 'dashboard',
+                        builder: (context, state) =>
+                            const TipsterDashboardScreen(),
+                      ),
+                    ],
                   ),
                 ],
               ),

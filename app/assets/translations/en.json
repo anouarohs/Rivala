@@ -1445,5 +1445,16 @@
     "lost_sub": "Come back soon for a new card.",
     "paid_cta": "{cost} coins",
     "foil_hint": "SCRATCH ME"
+  },
+  "pronos": {
+    "empty_title": "No match on this day",
+    "empty_subtitle": "Pick another day on the rail above.",
+    "filter_followed": "Followed",
+    "filter_all": "All",
+    "filter_live": "Live",
+    "chip_yours": "Your call",
+    "chip_closes_at": "Closes {time}",
+    "chip_closes_in": "Closes in {n} min",
+    "play": "PLAY"
   }
 }

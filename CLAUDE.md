@@ -107,6 +107,20 @@ présents = rendu OK), jamais par capture. Dans un vrai Chrome/Edge c'est net.
   `public`) — bare `digest()` silently fails (`0130`).
 - Windows shell: paths have spaces; use the Bash tool with quoted absolute paths;
   `cd` only inside a compound command.
+- **`app/assets/flags/` est un SOUS-MODULE git** (`hampusborgos/country-flags`,
+  255 SVG). Il est bien déclaré dans `.gitmodules`, donc `git clone --recursive`
+  le remplit. MAIS : un **zip téléchargé depuis GitHub ne matérialise jamais les
+  sous-modules** → le dossier y paraît VIDE. Un audit S120 mené sur un zip en a
+  conclu à tort que « tous les drapeaux sont cassés au runtime » (P0-2). Vérifié :
+  `ls app/assets/flags/svg/*.svg | wc -l` = 255, `MA.svg` présent. Avant de
+  déclarer un asset manquant, vérifier dans le dépôt de TRAVAIL, jamais dans une
+  archive.
+- **Le SDK Flutter vit DANS le dépôt** (`flutter/`, gitignoré, son propre repo
+  git). Un `flutter upgrade` interrompu laisse un merge en cours et écrit des
+  marqueurs `<<<<<<< HEAD` dans `bin/internal/engine.version` ; comme les scripts
+  Flutter sont des batch Windows, CMD lit `<<` comme une redirection et **toute**
+  commande `flutter` meurt — y compris `--version`, avec le message énigmatique
+  « `<<` était inattendu ». Remède non destructif : `cd flutter && git merge --abort`.
 
 ## WHAT CLAUDE GETS WRONG (leçons payées — ne pas repayer)
 - **RLS : 2 politiques PERMISSIVES = OR.** Une seule politique canonique

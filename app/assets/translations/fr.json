@@ -1445,5 +1445,16 @@
     "lost_sub": "Reviens bientôt pour une nouvelle carte.",
     "paid_cta": "{cost} coins",
     "foil_hint": "GRATTE-MOI"
+  },
+  "pronos": {
+    "empty_title": "Aucun match ce jour-là",
+    "empty_subtitle": "Choisis un autre jour dans le rail ci-dessus.",
+    "filter_followed": "Suivis",
+    "filter_all": "Tout",
+    "filter_live": "Live",
+    "chip_yours": "Ton prono",
+    "chip_closes_at": "Ferme {time}",
+    "chip_closes_in": "Ferme dans {n} min",
+    "play": "JOUER"
   }
 }

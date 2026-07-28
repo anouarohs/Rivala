@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/models/chat_room.dart';
-import 'package:rivala/core/models/match.dart';
 import 'package:rivala/core/providers/premium_provider.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/services/ads_service.dart';
@@ -30,9 +29,6 @@ import 'package:rivala/features/leaderboard/presentation/screens/hall_of_fame_sc
 import 'package:rivala/features/leaderboard/presentation/screens/leaderboard_screen.dart';
 import 'package:rivala/features/leaderboard/presentation/screens/tournament_hub_screen.dart';
 import 'package:rivala/features/live/presentation/screens/match_detail_screen.dart';
-import 'package:rivala/features/marketplace/presentation/screens/match_marketplace_screen.dart';
-import 'package:rivala/features/marketplace/presentation/screens/match_trade_detail_screen.dart';
-import 'package:rivala/features/marketplace/presentation/screens/trading_history_screen.dart';
 import 'package:rivala/features/missions/presentation/screens/missions_screen.dart';
 import 'package:rivala/features/missions/presentation/screens/quiz_play_screen.dart';
 import 'package:rivala/features/missions/presentation/screens/rival_wheel_screen.dart';
@@ -214,24 +210,36 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/admin',
         builder: (context, state) => const AdminDashboardScreen(),
       ),
+      // ══ S120 P0-3 — SURFACE DE TRADING GELÉE ═══════════════════════════
+      //
+      // Les trois écrans de `features/marketplace/` affichaient des cotes
+      // brutes, un prix dérivé, une courbe et des positions avec prix
+      // d'achat moyen — et étaient atteignables en UN TAP depuis un message
+      // de chat. Cela contredit LAW-13 (« gains en coins, jamais de cotes »)
+      // et fragilise la défense Apple 5.3.4, dont tout l'argument est
+      // « monnaie virtuelle, aucun cashout, compétence ». Le prototype v4
+      // n'a d'ailleurs aucun écran marketplace : c'est du legacy jamais
+      // redesigné.
+      //
+      // Le CODE DART EST CONSERVÉ (migration 0164, flag `trading_enabled`).
+      // Un gel se lève en rétablissant ces routes ; une suppression ne se
+      // défait pas. Réouverture éventuelle = vocabulaire conforme
+      // (« duel de pronos », gains en coins, zéro cote affichée).
+      //
+      // Toute route `/marketplace/*` renvoie désormais à l'accueil plutôt
+      // que sur un 404 : d'anciens liens peuvent traîner dans des messages
+      // de chat déjà envoyés.
       GoRoute(
         path: '/marketplace/match',
-        builder: (context, state) => const MatchMarketplaceScreen(),
-        routes: [
-          GoRoute(
-            path: 'history',
-            builder: (context, state) => const TradingHistoryScreen(),
-          ),
-          GoRoute(
-            path: ':id',
-            redirect: (context, state) =>
-                state.extra is RivalaMatch ? null : '/marketplace/match',
-            builder: (context, state) {
-              final match = state.extra as RivalaMatch;
-              return MatchTradeDetailScreen(match: match);
-            },
-          ),
-        ],
+        redirect: (context, state) => '/',
+      ),
+      GoRoute(
+        path: '/marketplace/match/history',
+        redirect: (context, state) => '/',
+      ),
+      GoRoute(
+        path: '/marketplace/match/:id',
+        redirect: (context, state) => '/',
       ),
       GoRoute(
         path: '/login',

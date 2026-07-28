@@ -1094,7 +1094,8 @@
     },
     "lounge_restricted": "Writing is reserved for verified tipsters, sponsors and founders.",
     "room_not_found": "Room unavailable",
-    "room_not_found_hint": "This room no longer exists or was closed."
+    "room_not_found_hint": "This room no longer exists or was closed.",
+    "shared_match": "Shared match"
   },
   "store": {
     "title": "ARENA STORE",

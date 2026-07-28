@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/models/chat_message.dart';
@@ -21,76 +22,54 @@ class SharedContentBubble extends StatelessWidget {
   }
 }
 
+/// S120 P0-3 — la bulle « trade » dégradée en simple renvoi au match.
+///
+/// AVANT : une carte « ACTIVE TRADE » avec icône de courbe, POSITION,
+/// SHARES et un CTA « VIEW MARKET » qui poussait vers
+/// `/marketplace/match/:id`. Tout le vocabulaire d'un carnet d'ordres, dans
+/// un salon de chat, à un tap.
+///
+/// La surface de trading est gelée (migration 0164), donc plus aucun message
+/// `shared_trade` ne peut être créé. Mais ceux DÉJÀ EN BASE continueraient de
+/// s'afficher : on ne peut pas simplement supprimer le rendu sans laisser des
+/// trous dans des conversations existantes. La bulle devient donc un renvoi
+/// neutre vers la fiche du match — même information utile (de quel match on
+/// parle), zéro lexique de pari (LAW-13).
 class _SharedTradeCard extends StatelessWidget {
   const _SharedTradeCard({required this.metadata});
   final Map<String, dynamic> metadata;
 
   @override
   Widget build(BuildContext context) {
+    final matchId = metadata['match_id'];
+    final title = (metadata['match_title'] as String?) ?? '';
+
     return Container(
       width: 240,
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: ArenaCard(
-        padding: const EdgeInsets.all(16),
-        borderColor: AppColors.primary.withValues(alpha: 0.4),
-        onTap: () {
-          final matchId = metadata['match_id'];
-          if (matchId != null) context.push('/marketplace/match/$matchId');
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.all(14),
+        borderColor: AppColors.primary.withValues(alpha: 0.3),
+        onTap: matchId == null ? null : () => context.push('/match/$matchId'),
+        child: Row(
           children: [
-            Row(
-              children: [
-                const Icon(Icons.show_chart,
-                    color: AppColors.primary, size: 14),
-                const SizedBox(width: 8),
-                Text(
-                  'ACTIVE TRADE'.toUpperCase(),
-                  style: const TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 8,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              (metadata['match_title'] as String?) ?? 'MATCH TRADING',
-              style: const TextStyle(
-                  color: Colors.white,
+            const Icon(Icons.sports_soccer_rounded,
+                color: AppColors.primary, size: 16),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                title.isEmpty ? 'chat.shared_match'.tr() : title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: BrandTypography.display(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _MiniStat(
-                    label: 'POSITION',
-                    value:
-                        metadata['outcome']?.toString().toUpperCase() ?? '???'),
-                _MiniStat(
-                    label: 'SHARES',
-                    value: metadata['shares']?.toString() ?? '0'),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(4),
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
-              child: const Text('VIEW MARKET',
-                  style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900)),
             ),
+            const Icon(Icons.chevron_right,
+                color: AppColors.mutedForeground, size: 16),
           ],
         ),
       ),

@@ -1098,7 +1098,8 @@
     },
     "lounge_restricted": "Écriture réservée aux tipsters vérifiés, sponsors et fondateurs.",
     "room_not_found": "Salon indisponible",
-    "room_not_found_hint": "Ce salon n’existe plus ou a été fermé."
+    "room_not_found_hint": "Ce salon n’existe plus ou a été fermé.",
+    "shared_match": "Match partagé"
   },
   "store": {
     "title": "BOUTIQUE RIVALA",

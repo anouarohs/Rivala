@@ -62,7 +62,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     if (effectiveUserId == null) {
       return ArenaScaffold(
-        showFieldPattern: false,
         body: Center(
           child: Text(
             'profile.not_connected'.tr(),
@@ -77,7 +76,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final isOwnProfile = effectiveUserId == currentUserId;
 
     return ArenaScaffold(
-      showFieldPattern: false,
       body: Stack(
         children: [
           asyncProfile.when(

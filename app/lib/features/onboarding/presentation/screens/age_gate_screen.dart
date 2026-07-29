@@ -11,9 +11,9 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
-import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_dialog.dart';
+import 'package:rivala/shared/primitives/field_pattern_bg.dart';
 
 /// D8.008 / D8.009 / D8.010 — Age gate 18+ first launch.
 ///
@@ -117,10 +117,7 @@ class _AgeGateScreenState extends ConsumerState<AgeGateScreen> {
       body: Stack(
         children: [
           const Positioned.fill(
-            child: FootballFieldPattern(
-              opacity: 0.04,
-              color: AppColors.primary,
-            ),
+            child: FieldPatternBg(opacity: 0.04),
           ),
           Positioned.fill(
             child: DecoratedBox(

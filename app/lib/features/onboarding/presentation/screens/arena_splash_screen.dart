@@ -11,8 +11,8 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/primitives/hologrid_backdrop.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
-import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:rivala/shared/primitives/v4_glass.dart';
+import 'package:rivala/shared/primitives/field_pattern_bg.dart';
 
 class ArenaSplashScreen extends ConsumerStatefulWidget {
   const ArenaSplashScreen({super.key});
@@ -84,10 +84,7 @@ class _ArenaSplashScreenState extends ConsumerState<ArenaSplashScreen>
 
           // Layer 1 — football field texture
           const Positioned.fill(
-            child: FootballFieldPattern(
-              opacity: 0.04,
-              color: AppColors.primary,
-            ),
+            child: FieldPatternBg(opacity: 0.04),
           ),
 
           // Layer 2 — radial floodlight glow

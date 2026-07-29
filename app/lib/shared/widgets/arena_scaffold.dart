@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/primitives/aurora_bg.dart';
-import 'package:rivala/shared/widgets/football_field_pattern.dart';
+import 'package:rivala/shared/primitives/field_pattern_bg.dart';
 
 /// A universal Scaffold wrapper that ensures visual consistency
 /// across the "Arena" application.
@@ -61,12 +61,23 @@ class ArenaScaffold extends StatelessWidget {
             ),
           ),
 
-        // 3. Football Pattern Layer
+        // 3. La trame hexagonale — couche 3 sur 4.
+        //
+        // S120 — c'était `FootballFieldPattern` : des hexagones de rayon 60
+        // (soit une tuile ~120×104, plus du double de celle du proto),
+        // TEINTÉS EN TEAL, plus un rond central et une ligne médiane de
+        // terrain que le prototype n'a nulle part. Assez présent pour gêner,
+        // au point que quatre écrans — profil, classement, boutique, experts
+        // — l'avaient purement désactivée. Sur ces écrans le fond redevenait
+        // donc un aplat, exactement ce que COLORS.md interdit (« 4 couches,
+        // jamais un aplat »), et ce sont les écrans où le « premium » se juge.
+        //
+        // `FieldPatternBg` reproduit la tuile livrée (`pattern_field.svg`,
+        // 56×97, hexagone + trois tiges, trait 1px `#E6EAEE` à 5 %). Elle
+        // avait été écrite en S116 pour ça et n'avait jamais été montée.
         if (showFieldPattern)
           const Positioned.fill(
-            child: FootballFieldPattern(
-              color: AppColors.primary,
-            ),
+            child: FieldPatternBg(),
           ),
 
         // 3b. Film grain (S100 Floodlight Material) — kills the sterile

@@ -3,8 +3,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
-import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:rivala/shared/widgets/rivala_button.dart';
+import 'package:rivala/shared/primitives/field_pattern_bg.dart';
 
 class OnboardingStageScaffold extends StatelessWidget {
   const OnboardingStageScaffold({
@@ -43,10 +43,7 @@ class OnboardingStageScaffold extends StatelessWidget {
         child: Stack(
           children: [
             const Positioned.fill(
-              child: FootballFieldPattern(
-                opacity: 0.035,
-                color: AppColors.primary,
-              ),
+              child: FieldPatternBg(opacity: 0.035),
             ),
             Positioned.fill(
               child: DecoratedBox(

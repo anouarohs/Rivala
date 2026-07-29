@@ -9,9 +9,9 @@ import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
-import 'package:rivala/shared/widgets/football_field_pattern.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:rivala/shared/primitives/field_pattern_bg.dart';
 
 /// S76.7.1 — TipsterStatCard (9:16 shareable).
 ///
@@ -137,9 +137,7 @@ class _StatCardVisual extends StatelessWidget {
           children: [
             // Background pattern
             const Positioned.fill(
-              child: FootballFieldPattern(
-                color: AppColors.primary,
-              ),
+              child: FieldPatternBg(),
             ),
 
             // Content

@@ -31,7 +31,6 @@ class _TipstersScreenState extends ConsumerState<TipstersScreen> {
     final tipstersAsync = ref.watch(tipstersByFilterProvider(_selectedFilter));
 
     return ArenaScaffold(
-      showFieldPattern: false,
       body: Column(
         children: [
           const _TipstersHeader(),

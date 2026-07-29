@@ -46,7 +46,6 @@ class LeaderboardScreen extends ConsumerWidget {
           ),
 
           ArenaScaffold(
-            showFieldPattern: false,
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,

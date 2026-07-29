@@ -10,7 +10,7 @@ import 'package:rivala/features/auth/data/auth_notifier.dart';
 import 'package:rivala/features/auth/presentation/widgets/login_panels.dart';
 import 'package:rivala/shared/identity/rivala_logo.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
-import 'package:rivala/shared/widgets/football_field_pattern.dart';
+import 'package:rivala/shared/primitives/field_pattern_bg.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -74,10 +74,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
 
           const Positioned.fill(
-            child: FootballFieldPattern(
-              opacity: 0.05,
-              color: AppColors.primary,
-            ),
+            child: FieldPatternBg(),
           ),
 
           // Footballer silhouette — right side, 35% opacity

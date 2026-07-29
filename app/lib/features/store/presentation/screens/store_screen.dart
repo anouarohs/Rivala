@@ -17,7 +17,6 @@ class StoreScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 3,
       child: ArenaScaffold(
-        showFieldPattern: false,
         appBar: AppBar(
           toolbarHeight: 76,
           backgroundColor: Colors.transparent,

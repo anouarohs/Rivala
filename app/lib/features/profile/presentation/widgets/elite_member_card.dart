@@ -6,6 +6,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/statmuse_stat_card.dart';
+import 'package:rivala/shared/primitives/v4_glass.dart';
 
 /// v18.0.5 — Profile hero card.
 ///
@@ -49,24 +50,25 @@ class EliteMemberCardWidget extends ConsumerWidget {
     final balanceAsync = ref.watch(watchCoinBalanceProvider);
     final coins = balanceAsync.valueOrNull ?? 0;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 18),
+    // S120 — la carte d'identité était un aplat : un dégradé
+    // `surface3` à 85 % vers `surface2` à 95 %, donc presque opaque. Deux
+    // conséquences.
+    //
+    // D'abord elle ne portait AUCUN verre, alors que c'est la surface la
+    // plus regardée du hub Profil — celle où le joueur lit qui il est.
+    //
+    // Ensuite, et c'est ce qui se voit : le prototype ouvre le profil sur une
+    // bannière de stade et pose l'identité PAR-DESSUS. Reposée derrière une
+    // carte à 95 %, la bannière ne traversait pas — on l'ajoutait pour rien.
+    // La recette v4 « card » est à 55 % avec flou saturé : le stade lit à
+    // travers, exactement comme dans le proto.
+    //
+    // Le halo teinté par la division reste, mais sort de la carte : il vit
+    // derrière le verre, sinon le flou le mangerait.
+    return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.surface3.withValues(alpha: 0.85),
-            AppColors.surface2.withValues(alpha: 0.95),
-          ],
-        ),
-        border: Border.all(
-          color: divisionColor.withValues(alpha: 0.18),
-          width: 1,
-        ),
-        boxShadow: [
+        boxShadow: <BoxShadow>[
           BoxShadow(
             color: divisionColor.withValues(alpha: 0.08),
             blurRadius: 32,
@@ -75,7 +77,12 @@ class EliteMemberCardWidget extends ConsumerWidget {
           ),
         ],
       ),
-      child: Column(
+      child: V4GlassSurface(
+        recipe: V4Glass.card.copyWith(radius: 20),
+        borderColor: divisionColor.withValues(alpha: 0.18),
+        width: double.infinity,
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 18),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -165,7 +172,8 @@ class EliteMemberCardWidget extends ConsumerWidget {
               ),
             ],
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
@@ -38,13 +39,77 @@ class ProfileUHDHeader extends StatelessWidget {
       // 3D-tilt holographic card that wanted breathing room; the new
       // minimalist EliteMemberCardWidget is denser so the dead space
       // wasn't earning its scroll cost.
-      expandedHeight: 240,
+      // S120 — 240 → 288. La bannière de stade fait 170 px ; avec la carte
+      // d'identité collée à 12 px du haut, il n'en restait que 12 de visibles
+      // et le stade ne se lisait pas. Le proto laisse 56 px de tribune avant
+      // l'avatar. On descend la carte à 44 et on paie la hauteur — sinon
+      // autant ne pas poser la bannière.
+      expandedHeight: 288,
       pinned: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
       flexibleSpace: FlexibleSpaceBar(
-        background: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
+        background: Stack(
+          children: <Widget>[
+            // LA BANNIÈRE DE STADE — relevée sur le prototype.
+            //
+            // S120 — le profil du proto ouvre sur `stadium_cyan.svg`, 170 px
+            // de haut, `object-fit:cover`, opacité .5, puis un voile
+            // `linear-gradient(180deg, rgba(5,14,18,.15), #050E12 92%)`.
+            // C'est ce qui donne à cet écran son air de tribune. Le nôtre
+            // ouvrait sur du vide : l'identité du joueur flottait sur le
+            // fond général, sans lieu.
+            //
+            // Les quatre ambiances étaient déjà dans `assets/stadiums/` et
+            // servaient l'accueil — celle-ci n'avait simplement jamais été
+            // posée ici.
+            //
+            // `bottomCenter` et non le centre : leçon S119 payée sur la
+            // carte hero. L'artwork fait 780×440 ; dans une boîte plus large
+            // que 1.77 le recadrage vertical amène les deux mâts de
+            // projecteurs (`M60 118 L92 168`, trait #5A6B78) pile sur le bord
+            // haut — les « diagonales blanches » que le founder avait vues.
+            // Ancrer en bas garde la courbe des tribunes et jette la barre
+            // des mâts.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 170,
+              child: IgnorePointer(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    Opacity(
+                      opacity: 0.5,
+                      child: SvgPicture.asset(
+                        'assets/stadiums/stadium_cyan.svg',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.bottomCenter,
+                        excludeFromSemantics: true,
+                        placeholderBuilder: (_) =>
+                            const ColoredBox(color: AppColors.background),
+                      ),
+                    ),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: <double>[0, 0.92],
+                          colors: <Color>[
+                            Color(0x26050E12), // .15
+                            AppColors.background,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 44, 16, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -60,8 +125,10 @@ class ProfileUHDHeader extends StatelessWidget {
                   size: 22,
                   alignment: MainAxisAlignment.center,
                 ),
-            ],
-          ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
       actions: [

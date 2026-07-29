@@ -34,7 +34,20 @@ import 'package:rivala/shared/widgets/shimmer_card.dart';
 ///     est réservé au détail : la pile double la densité) ;
 ///   • gain estimé en coins, **jamais une cote** (LAW-13).
 class PronosScreen extends ConsumerStatefulWidget {
-  const PronosScreen({super.key});
+  const PronosScreen({super.key, this.clock});
+
+  /// Source de l'instant courant, injectable.
+  ///
+  /// S120 — l'écran lisait `DateTime.now()` à trois endroits (le jour
+  /// sélectionné, le rail de sept jours, l'urgence de fermeture). Un golden
+  /// de cet écran rendait donc « aujourd'hui » et échouait dès le lendemain :
+  /// le premier a cassé à la bascule de minuit, au milieu d'une session.
+  /// Un test qui ne tient pas jusqu'à demain ne protège rien.
+  ///
+  /// En production le défaut est `DateTime.now` — rien ne change.
+  final DateTime Function()? clock;
+
+  DateTime get _now => (clock ?? DateTime.now)();
 
   @override
   ConsumerState<PronosScreen> createState() => _PronosScreenState();
@@ -49,7 +62,7 @@ class _PronosScreenState extends ConsumerState<PronosScreen> {
   @override
   void initState() {
     super.initState();
-    final n = DateTime.now();
+    final n = widget._now;
     _day = DateTime(n.year, n.month, n.day);
   }
 
@@ -67,6 +80,7 @@ class _PronosScreenState extends ConsumerState<PronosScreen> {
             _Header(onSearch: () => context.push('/search')),
             _DateRail(
               selected: _day,
+              now: widget._now,
               onSelect: (d) => setState(() => _day = d),
             ),
             _FilterBar(
@@ -156,6 +170,7 @@ class _PronosScreenState extends ConsumerState<PronosScreen> {
             itemCount: entry.value.length,
             itemBuilder: (context, i) => _MatchRow(
               match: entry.value[i],
+              now: widget._now,
               onTap: () => context.push('/match/${entry.value[i].id}'),
             ),
           ),
@@ -220,14 +235,18 @@ class _Header extends StatelessWidget {
 
 /// Rail de 7 jours ancré sur aujourd'hui (spec : 48 px).
 class _DateRail extends StatelessWidget {
-  const _DateRail({required this.selected, required this.onSelect});
+  const _DateRail({
+    required this.selected,
+    required this.now,
+    required this.onSelect,
+  });
 
   final DateTime selected;
+  final DateTime now;
   final ValueChanged<DateTime> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final days = <DateTime>[
       for (var i = -1; i <= 5; i++) today.add(Duration(days: i)),
@@ -422,9 +441,17 @@ class _LeagueHeader extends SliverPersistentHeaderDelegate {
 // ─── La rangée de 64 px ────────────────────────────────────────────────────
 
 class _MatchRow extends ConsumerWidget {
-  const _MatchRow({required this.match, required this.onTap});
+  const _MatchRow({
+    required this.match,
+    required this.now,
+    required this.onTap,
+  });
 
   final RivalaMatch match;
+
+  /// Instant courant, propagé depuis l'écran (cf. [PronosScreen.clock]).
+  final DateTime now;
+
   final VoidCallback onTap;
 
   @override
@@ -457,7 +484,11 @@ class _MatchRow extends ConsumerWidget {
           children: <Widget>[
             SizedBox(width: 45, child: _Rail(match: match)),
             Expanded(child: _Teams(match: match)),
-            _Trailing(match: match, mine: hasPick ? mine : const <String, dynamic>{}),
+            _Trailing(
+              match: match,
+              now: now,
+              mine: hasPick ? mine : const <String, dynamic>{},
+            ),
           ],
         ),
       ),
@@ -601,9 +632,16 @@ class _Teams extends StatelessWidget {
 
 /// Gain estimé en coins + puce d'état. **Jamais une cote** (LAW-13).
 class _Trailing extends StatelessWidget {
-  const _Trailing({required this.match, required this.mine});
+  const _Trailing({
+    required this.match,
+    required this.now,
+    required this.mine,
+  });
 
   final RivalaMatch match;
+
+  /// Instant courant, propagé depuis l'écran pour rester déterministe.
+  final DateTime now;
 
   /// La ligne de prono du joueur sur ce match, vide s'il n'en a pas.
   final Map<String, dynamic> mine;
@@ -613,7 +651,7 @@ class _Trailing extends StatelessWidget {
     // Trois paliers d'urgence (spec) : au-delà de 60 min on ne montre rien,
     // un compte à rebours permanent est un dark pattern.
     final hasPick = mine.isNotEmpty;
-    final minutes = match.kickoffAt.difference(DateTime.now()).inMinutes;
+    final minutes = match.kickoffAt.difference(now).inMinutes;
     final closingSoon = !match.isLive &&
         !match.isFinished &&
         minutes > 0 &&

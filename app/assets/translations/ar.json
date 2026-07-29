@@ -417,7 +417,9 @@
       "progress": "تقدم الدرجة",
       "wins_to": "{count} انتصارًا للوصول إلى {label}",
       "wins_count": "{current} / {target} انتصارًا",
-      "xp_to": "{count} نقطة خبرة للوصول إلى {label}"
+      "xp_to": "{count} نقطة خبرة للوصول إلى {label}",
+      "promotion_earned": "تم بلوغ {label} — الترقية وشيكة",
+      "win_rate_needed": "نسبة الفوز {current}٪ · المطلوب {target}٪"
     },
     "recent_form": {
       "label": "الأداء الأخير",

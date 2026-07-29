@@ -23,6 +23,17 @@ class AppConstants {
   // the division-progress display, but the SERVER promotes on WINS +
   // WIN-RATE (0032:203-218), not XP. The display is directionally wrong;
   // fixing it means showing wins + win-rate progress (Lot 6 / D13).
+  /// ⚠ CETTE TABLE NE DÉTERMINE PAS LA DIVISION.
+  ///
+  /// L'autorité est `recompute_division()` (migration
+  /// `0032_critical_fixes.sql:204-218`), qui promeut sur **victoires + taux
+  /// de réussite** et n'a jamais regardé l'XP. Le panneau de progression du
+  /// profil lisait cette table et affichait « 0 XP jusqu'à ULTRA » sous
+  /// « 9 victoires jusqu'à ULTRA » : deux critères contradictoires pour une
+  /// seule promotion, dont un que le serveur ignore (retiré en S120).
+  ///
+  /// Elle reste ici parce que l'XP est une vraie monnaie de progression
+  /// (niveau, cosmétiques), mais NE PAS la rebrancher sur les divisions.
   static const Map<String, int> divisionThresholds = {
     'rookie': 0,
     'starter': 1000,

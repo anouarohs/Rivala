@@ -108,8 +108,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         const SizedBox(height: 16),
                         ProfileRecentFormPanel(profile: profile),
                         const SizedBox(height: 20),
+                        // S120 — BUG DE PRODUCTION.
+                        //
+                        // Cette ligne lisait `profile?.referralCode`, or
+                        // `profile` est un `TipsterProfile` et cette classe
+                        // n'a pas ce getter : le code de parrainage vit sur
+                        // la ligne `profiles` (migration 0086), pas sur le
+                        // profil de tipster. `profileProvider` étant typé
+                        // `dynamic`, le compilateur ne voyait rien —
+                        // l'erreur ne sortait qu'à l'exécution, en
+                        // NoSuchMethodError, et l'onglet Profil entier
+                        // basculait en ErrorWidget.
+                        //
+                        // Sournois : ça n'atteignait QUE les utilisateurs
+                        // ayant une ligne `tipster_profiles`. Pour tous les
+                        // autres `profile` vaut null, `?.` court-circuite,
+                        // et rien ne casse. Donc invisible en test manuel
+                        // sur un compte neuf, systématique pour un tipster.
+                        //
+                        // `profile_panels.dart:421` lisait déjà la bonne
+                        // source ; c'est elle qu'on prend.
                         ReferralCard(
-                          referralCode: profile?.referralCode as String?,
+                          referralCode: ref
+                              .watch(currentProfileStreamProvider)
+                              .valueOrNull?['referral_code'] as String?,
                           isOwnProfile: isOwnProfile,
                         ),
                         const SizedBox(height: 30),

@@ -770,7 +770,9 @@
       "progress": "DIVISION PROGRESS",
       "wins_to": "{count} WINS TO {label}",
       "wins_count": "{current} / {target} WINS",
-      "xp_to": "{count} XP TO {label}"
+      "xp_to": "{count} XP TO {label}",
+      "promotion_earned": "{label} EARNED — PROMOTION INCOMING",
+      "win_rate_needed": "WIN RATE {current}% · {target}% NEEDED"
     },
     "recent_form": {
       "label": "RECENT FORM",

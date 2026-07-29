@@ -1,3 +1,4 @@
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
@@ -246,7 +247,16 @@ List<RivalaBadge> _demoCatalog() {
 }
 
 /// v17.BADGE-RAIL — top 6 showcased badges, used by profile + chat avatars.
+///
+/// S120 — le CATALOGUE avait une couverture démo, pas le RAIL. Or c'est le
+/// rail qu'on voit sur le profil et à côté des avatars en chat : sans backend
+/// il restait vide, et le profil semblait appartenir à quelqu'un qui n'a
+/// jamais rien gagné. On sert les mêmes badges obtenus que le catalogue —
+/// deux sources différentes pour le même joueur auraient été pire que rien.
 final userBadgeRailProvider =
     FutureProvider.family<List<RivalaBadge>, String>((ref, userId) {
-  return ref.watch(badgesRepositoryProvider).getRail(userId);
+  return ref.demoData(
+    demo: () => _demoCatalog().where((b) => b.isEarned).take(6).toList(),
+    live: () => ref.watch(badgesRepositoryProvider).getRail(userId),
+  );
 });

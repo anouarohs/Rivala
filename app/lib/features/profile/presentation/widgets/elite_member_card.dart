@@ -31,7 +31,19 @@ class EliteMemberCardWidget extends ConsumerWidget {
     final username = (profile?.username as String?) ?? '';
     final division = ((profile?.division as String?) ?? 'rookie').toLowerCase();
     final xp = (profile?.xp as num?)?.toInt() ?? 0;
-    final globalRank = (profile?.globalRank as num?)?.toInt();
+    // S120 — `profile?.globalRank` était un CHAMP FANTÔME : ni
+    // `TipsterProfile` ni la table `tipster_profiles` ne l'ont jamais eu.
+    // `profileProvider` étant typé `dynamic`, le compilateur ne disait rien
+    // et l'accès levait un NoSuchMethodError à l'exécution — la carte
+    // d'identité du joueur, en haut du hub Profil, ne rendait pas du tout
+    // pour quiconque possède une ligne `tipster_profiles`.
+    //
+    // Le rang existe bien, mais dans `LeaderboardEntry`, et il dépend d'une
+    // PORTÉE (mondial / pays / semaine) que cette carte ne choisit pas.
+    // Choisir à sa place afficherait un chiffre dont personne ne saurait
+    // dire ce qu'il mesure. On rend donc l'em-dash — l'état honnête — en
+    // attendant que la portée soit tranchée côté produit.
+    const int? globalRank = null;
     final divisionColor = AppColors.divisionColor(division);
 
     final balanceAsync = ref.watch(watchCoinBalanceProvider);

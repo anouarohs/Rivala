@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rivala/core/constants/app_constants.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/auth/data/auth_repository.dart';
@@ -51,9 +50,13 @@ class ProfileUHDHeader extends StatelessWidget {
             children: [
               EliteMemberCardWidget(profile: profile),
               const SizedBox(height: 12),
-              if (profile?.id != null)
+              // S120 — c'était `profile?.id`, un champ que `TipsterProfile`
+              // n'a pas : l'identifiant s'appelle `userId`. Le rail de
+              // badges du profil ne s'affichait donc jamais — il levait un
+              // NoSuchMethodError qui emportait tout l'en-tête.
+              if (profile?.userId != null)
                 BadgeRail(
-                  userId: profile.id as String,
+                  userId: profile.userId as String,
                   size: 22,
                   alignment: MainAxisAlignment.center,
                 ),
@@ -85,13 +88,33 @@ class ProfileDivisionProgressPanel extends StatelessWidget {
 
   final dynamic profile;
 
+  /// Les paliers de promotion, RECOPIÉS DU SERVEUR.
+  ///
+  /// L'autorité est `recompute_division()` (migration
+  /// `0032_critical_fixes.sql:204-218`), et elle exige DEUX conditions :
+  /// un nombre de victoires ET un taux de réussite minimum. Ce panneau
+  /// n'affichait que la première — un joueur à 45 victoires et 30 % de
+  /// réussite lisait « objectif atteint » et n'était jamais promu.
+  ///
+  /// Le seuil ICON est ici à 300 comme sur le serveur (il était à 500 côté
+  /// client : un joueur à 350 victoires aurait vu son écran lui réclamer
+  /// 150 victoires de plus alors qu'il était déjà ICON).
+  ///
+  /// Si le serveur change, cette table change. Ce n'est pas une source, c'est
+  /// un miroir — et un miroir qui ment est pire que pas de miroir.
   static const List<_DivisionMilestone> _milestones = [
-    _DivisionMilestone(id: 'rookie', label: 'STARTER', winsRequired: 5),
-    _DivisionMilestone(id: 'starter', label: 'CAPTAIN', winsRequired: 15),
-    _DivisionMilestone(id: 'captain', label: 'ULTRA', winsRequired: 35),
-    _DivisionMilestone(id: 'ultra', label: 'ELITE', winsRequired: 75),
-    _DivisionMilestone(id: 'elite', label: 'LEGEND', winsRequired: 150),
-    _DivisionMilestone(id: 'legend', label: 'ICON', winsRequired: 500),
+    _DivisionMilestone(
+        id: 'rookie', label: 'STARTER', winsRequired: 5, winRateRequired: 30),
+    _DivisionMilestone(
+        id: 'starter', label: 'CAPTAIN', winsRequired: 15, winRateRequired: 40),
+    _DivisionMilestone(
+        id: 'captain', label: 'ULTRA', winsRequired: 35, winRateRequired: 45),
+    _DivisionMilestone(
+        id: 'ultra', label: 'ELITE', winsRequired: 75, winRateRequired: 50),
+    _DivisionMilestone(
+        id: 'elite', label: 'LEGEND', winsRequired: 150, winRateRequired: 55),
+    _DivisionMilestone(
+        id: 'legend', label: 'ICON', winsRequired: 300, winRateRequired: 60),
   ];
 
   @override
@@ -148,11 +171,14 @@ class ProfileDivisionProgressPanel extends StatelessWidget {
         milestoneIndex == 0 ? 0 : _milestones[milestoneIndex - 1].winsRequired;
     final nextMilestone = _milestones[milestoneIndex];
     final winsToNext = (nextMilestone.winsRequired - wins).clamp(0, 9999);
-    final currentXp = (profile?.xp as num? ?? 0).toInt();
     final nextDivisionKey = nextMilestone.label.toLowerCase();
-    final nextDivisionXp =
-        AppConstants.divisionThresholds[nextDivisionKey] ?? currentXp;
-    final xpToNext = (nextDivisionXp - currentXp).clamp(0, 999999);
+    // S120 — l'XP ne détermine PAS la division. Le serveur promeut sur
+    // victoires + taux de réussite (`recompute_division`, migration 0032) ;
+    // `AppConstants.divisionThresholds` est une table d'XP que personne
+    // d'autre ne lit. Ce panneau affichait donc « 0 XP jusqu'à ULTRA » juste
+    // sous « 9 victoires jusqu'à ULTRA » : deux critères contradictoires
+    // pour une seule promotion, dont un que le serveur ignore.
+    final winRate = profile?.winRateLifetime as double?;
     final progress = ((wins - previousThreshold) /
             (nextMilestone.winsRequired - previousThreshold))
         .clamp(0.0, 1.0);
@@ -175,13 +201,30 @@ class ProfileDivisionProgressPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
+          // S120 — « 0 VICTOIRES JUSQU'À ULTRA » : l'arithmétique était juste,
+          // la phrase ne voulait rien dire. Et ce n'est pas un cas théorique —
+          // un joueur franchit le seuil au moment où son prono est réglé, mais
+          // la promotion est appliquée côté serveur : entre les deux, il lit
+          // qu'il lui reste zéro victoire pour une division qu'il a déjà.
+          // On dit alors ce qui est vrai : c'est acquis, ça arrive.
           Text(
-            'profile.division_panel.wins_to'.tr(
-              namedArgs: {
-                'count': '$winsToNext',
-                'label': 'profile.division_names.$nextDivisionKey'.tr(),
-              },
-            ),
+            // Acquis seulement si les DEUX conditions tiennent. Si le taux
+            // n'est pas connu, on ne prétend pas qu'il est atteint : on
+            // retombe sur la ligne des victoires, qui elle est certaine.
+            (winsToNext == 0 &&
+                    winRate != null &&
+                    winRate >= nextMilestone.winRateRequired)
+                ? 'profile.division_panel.promotion_earned'.tr(
+                    namedArgs: {
+                      'label': 'profile.division_names.$nextDivisionKey'.tr(),
+                    },
+                  )
+                : 'profile.division_panel.wins_to'.tr(
+                    namedArgs: {
+                      'count': '$winsToNext',
+                      'label': 'profile.division_names.$nextDivisionKey'.tr(),
+                    },
+                  ),
             style: BrandTypography.mono(
               color: AppColors.foreground,
               fontSize: 16,
@@ -213,21 +256,27 @@ class ProfileDivisionProgressPanel extends StatelessWidget {
               color: AppColors.primary,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'profile.division_panel.xp_to'.tr(
-              namedArgs: {
-                'count': '$xpToNext',
-                'label': 'profile.division_names.$nextDivisionKey'.tr(),
-              },
+          // La seconde condition. Absente du modèle → on ne dit rien plutôt
+          // que d'annoncer un taux qu'on n'a pas mesuré (LAW-28).
+          if (winRate != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'profile.division_panel.win_rate_needed'.tr(
+                namedArgs: {
+                  'current': winRate.toStringAsFixed(0),
+                  'target': '${nextMilestone.winRateRequired}',
+                },
+              ),
+              style: BrandTypography.mono(
+                color: winRate >= nextMilestone.winRateRequired
+                    ? AppColors.profit
+                    : AppColors.mutedForeground,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.5,
+              ),
             ),
-            style: BrandTypography.mono(
-              color: AppColors.mutedForeground,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-            ),
-          ),
+          ],
         ],
       ),
     );
@@ -325,11 +374,16 @@ class _DivisionMilestone {
     required this.id,
     required this.label,
     required this.winsRequired,
+    required this.winRateRequired,
   });
 
   final String id;
   final String label;
   final int winsRequired;
+
+  /// Taux de réussite minimum, en pourcentage (0-100), tel que le serveur
+  /// l'exige en plus du nombre de victoires.
+  final int winRateRequired;
 }
 
 class ProfileActionList extends ConsumerWidget {

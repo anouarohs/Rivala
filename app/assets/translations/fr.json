@@ -774,7 +774,9 @@
       "progress": "PROGRESSION DIVISION",
       "wins_to": "{count} VICTOIRES POUR {label}",
       "wins_count": "{current} / {target} VICTOIRES",
-      "xp_to": "{count} XP POUR {label}"
+      "xp_to": "{count} XP POUR {label}",
+      "promotion_earned": "{label} ACQUIS — PROMOTION IMMINENTE",
+      "win_rate_needed": "RÉUSSITE {current}% · {target}% REQUIS"
     },
     "recent_form": {
       "label": "FORME RÉCENTE",

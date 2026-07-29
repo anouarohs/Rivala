@@ -3,12 +3,18 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/models/match.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/predict/presentation/screens/pronos_screen.dart';
+import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:rivala/features/profile/data/avatar_repository.dart';
+import 'package:rivala/features/profile/data/badges_repository.dart';
+import 'package:rivala/features/profile/presentation/screens/profile_screen.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/stands/data/stand_repository.dart';
 
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show User;
 
 import '../helpers/load_fonts.dart';
 import '../helpers/pump_app.dart';
@@ -91,21 +97,165 @@ void main() {
     }
   }
 
+  // UN INSTANT FIXE.
+  //
+  // Le premier golden Pronos a cassé à la bascule de minuit, en pleine
+  // session : l'écran rend « aujourd'hui », donc le rail de dates, le jour
+  // sélectionné et l'urgence de fermeture changeaient d'une exécution à
+  // l'autre. Un golden qui ne survit pas à demain ne protège rien.
+  //
+  // On fige donc la scène : un mercredi à 18h00, avec des coups d'envoi
+  // calculés depuis CET instant — jamais depuis l'horloge de la machine.
+  final now = DateTime(2026, 7, 29, 18);
+
+  RivalaMatch fixture({
+    required String id,
+    required String league,
+    required String home,
+    required String away,
+    Duration? kickoffIn,
+    int? minute,
+    int? homeScore,
+    int? awayScore,
+  }) {
+    return RivalaMatch(
+      id: id,
+      externalId: id,
+      status: minute != null ? 'live' : 'scheduled',
+      // `isLive` n'est PAS dérivé de `status` par le constructeur — seuls
+      // `fromJson` et `copyWith` le calculent. Le passer explicitement,
+      // sinon un match à la 67e minute se rend comme un match à venir.
+      isLive: minute != null,
+      kickoffAt: now.add(kickoffIn ?? const Duration(hours: 3)),
+      homeTeamNameEn: home,
+      awayTeamNameEn: away,
+      leagueNameEn: league,
+      minute: minute,
+      homeScore: homeScore,
+      awayScore: awayScore,
+    );
+  }
+
+  final scene = <RivalaMatch>[
+    fixture(
+      id: 'm-live-1',
+      league: 'Botola Pro',
+      home: 'Raja CA',
+      away: 'Wydad AC',
+      minute: 67,
+      homeScore: 1,
+      awayScore: 1,
+      kickoffIn: const Duration(hours: -1),
+    ),
+    fixture(
+      id: 'm-live-2',
+      league: 'LaLiga',
+      home: 'Real Madrid',
+      away: 'FC Barcelona',
+      minute: 34,
+      homeScore: 2,
+      awayScore: 1,
+      kickoffIn: const Duration(minutes: -40),
+    ),
+    // À plus de 60 minutes du coup d'envoi : la spec dit qu'on n'affiche
+    // AUCUN compte à rebours au-delà d'une heure. C'est aussi ce qui rend
+    // cette rangée stable dans le golden.
+    fixture(
+      id: 'm-next-1',
+      league: 'Premier League',
+      home: 'Arsenal',
+      away: 'Chelsea',
+      kickoffIn: const Duration(hours: 3),
+    ),
+    fixture(
+      id: 'm-next-2',
+      league: 'Ligue 1',
+      home: 'Paris Saint-Germain',
+      away: 'Olympique de Marseille',
+      kickoffIn: const Duration(hours: 4),
+    ),
+  ];
+
   final matchOverrides = [
     liveMatchesProvider.overrideWith(
-      (ref) async => DemoFixtures.liveMatches,
+      (ref) async => scene.where((m) => m.isLive).toList(),
     ),
     upcomingMatchesProvider.overrideWith(
-      (ref) async => DemoFixtures.upcomingMatches,
+      (ref) async => scene.where((m) => !m.isLive).toList(),
     ),
     activeStandsProvider.overrideWith(
       (ref, zone) async =>
           DemoFixtures.standsForZone(zone).map(Stand.fromJson).toList(),
     ),
+    // Un prono lisible (1/X/2) sur le premier match, aucun sur les autres :
+    // le golden montre ainsi les deux états de la puce sans dépendre des
+    // fixtures partagées, qui bougent avec l'horloge.
     myPredictionHistoryProvider.overrideWith(
-      (ref) async => DemoFixtures.predictionHistoryRows,
+      (ref) async => <Map<String, dynamic>>[
+        <String, dynamic>{
+          'match_id': 'm-live-1',
+          'pick_value': <String, dynamic>{'side': 'draw'},
+          'outcome': null,
+          'status': 'pending',
+        },
+      ],
     ),
   ];
+
+  // Le hub PROFIL : c'est là que le joueur regarde son identité (division,
+  // badges, avatar, trophées). Il est resté hors de portée jusqu'ici parce
+  // que `profileProvider` interrogeait Supabase en direct — corrigé en S120,
+  // il passe désormais par les fixtures. On surcharge quand même ici pour que
+  // le golden soit DÉTERMINISTE : `demoData` dépend de la session, une
+  // surcharge explicite ne dépend de rien.
+  //
+  // `currentUserProvider` déréférence `Supabase.instance`, non initialisé en
+  // test : sans surcharge, l'écran lève une assertion avant même de bâtir.
+  // On fournit l'utilisateur de démo — un simple objet de valeur, aucun
+  // client, aucun timer. Il faut que son id soit celui des fixtures, sinon
+  // `isOwnProfile` est faux et le profil se rend comme celui d'un autre.
+  final demoUser = User(
+    id: DemoFixtures.demoUserId,
+    appMetadata: const <String, dynamic>{},
+    userMetadata: const <String, dynamic>{},
+    aud: 'authenticated',
+    createdAt: '2026-01-01T00:00:00Z',
+  );
+
+  final profilOverrides = [
+    supabaseClientProvider.overrideWith(
+      (ref) => throw UnimplementedError(
+        'Aucun écran de golden ne doit toucher le réseau : si tu vois cette '
+        'erreur, un provider a échappé aux surcharges — surcharge-le plutôt '
+        'que de brancher un vrai client.',
+      ),
+    ),
+    currentUserProvider.overrideWithValue(demoUser),
+    profileProvider.overrideWith(
+      (ref, userId) async => DemoFixtures.profileById(userId),
+    ),
+    userBadgeRailProvider.overrideWith(
+      (ref, userId) async => const <RivalaBadge>[],
+    ),
+  ];
+
+  testWidgets('PROFIL hub — full frame',
+      timeout: const Timeout(Duration(seconds: 90)),
+      skip: !Platform.isWindows, (tester) async {
+    useIPhone14(tester);
+    loadTranslationsForTest(const Locale('en'));
+    await pumpApp(tester,
+        child: ProfileScreen(userId: DemoFixtures.demoUserId),
+        overrides: profilOverrides);
+    await land(tester);
+
+    await expectLater(
+      find.byType(ProfileScreen),
+      matchesGoldenFile('goldens/hub_profil.png'),
+    );
+
+    await drainTimers(tester);
+  });
 
   testWidgets('PRONOS hub — full frame',
       timeout: const Timeout(Duration(seconds: 90)),
@@ -113,7 +263,7 @@ void main() {
     useIPhone14(tester);
     loadTranslationsForTest(const Locale('en'));
     await pumpApp(tester,
-        child: const PronosScreen(), overrides: matchOverrides);
+        child: PronosScreen(clock: () => now), overrides: matchOverrides);
     await land(tester);
 
     await expectLater(
@@ -131,7 +281,7 @@ void main() {
     loadTranslationsForTest(const Locale('ar'));
     await pumpApp(
       tester,
-      child: const PronosScreen(),
+      child: PronosScreen(clock: () => now),
       overrides: matchOverrides,
       locale: const Locale('ar'),
     );

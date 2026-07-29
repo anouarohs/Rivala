@@ -1,3 +1,5 @@
+import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
@@ -217,9 +219,29 @@ final avatarRepositoryProvider = Provider<AvatarRepository>((ref) {
 
 final ownedAvatarsProvider =
     FutureProvider.family<List<String>, String>((ref, userId) {
-  return ref.watch(avatarRepositoryProvider).getOwnedAvatars(userId);
+  // S120 — sans session, la requête pendait et la boutique d'avatars restait
+  // en chargement perpétuel. La démo ne possède rien : c'est l'état de départ
+  // honnête d'un nouveau joueur, et il rend la boutique lisible (tout est à
+  // débloquer) au lieu de la laisser vide.
+  return ref.demoData(
+    demo: () => const <String>[],
+    live: () => ref.watch(avatarRepositoryProvider).getOwnedAvatars(userId),
+  );
 });
 
+/// S120 — le hub Profil ne montrait RIEN sans backend.
+///
+/// Ce provider interrogeait `tipster_profiles` en direct. Sans session la
+/// requête ne renvoie pas une erreur : elle PEND (piège documenté dans
+/// `core/demo/demo_mode.dart`). Division, badges, avatar, trophées, stats —
+/// tout l'écran où le joueur regarde son identité restait donc en spinner.
+///
+/// `profileById` renvoie `null` pour un identifiant inconnu plutôt qu'un
+/// profil de repli : afficher les statistiques de quelqu'un d'autre sous le
+/// nom demandé serait exactement le mensonge que LAW-28 interdit.
 final profileProvider = FutureProvider.family<dynamic, String>((ref, userId) {
-  return ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId);
+  return ref.demoData<dynamic>(
+    demo: () => DemoFixtures.profileById(userId),
+    live: () => ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId),
+  );
 });

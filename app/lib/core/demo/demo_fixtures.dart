@@ -1256,6 +1256,69 @@ abstract final class DemoFixtures {
   static List<TipsterProfile> get verifiedTipsters =>
       List<TipsterProfile>.unmodifiable(_tipsters.where((t) => t.isVerified));
 
+  /// LE PROFIL DU JOUEUR LUI-MÊME.
+  ///
+  /// `profileProvider` interrogeait Supabase en direct : sans backend, tout le
+  /// hub Profil — division, badges, avatar, trophées — restait vide. Or c'est
+  /// l'écran où le joueur regarde son identité ; vide, il donne l'impression
+  /// d'une app qui n'a rien à montrer.
+  ///
+  /// Volontairement à `captain` ([demoDivision]) et pas au sommet : une démo
+  /// qui se présente d'emblée en division Légende ne montre plus jamais la
+  /// progression, qui est justement le cœur du produit.
+  static TipsterProfile get myProfile => TipsterProfile(
+        userId: demoUserId,
+        username: demoUsername,
+        displayName: demoDisplayName,
+        countryCode: demoCountryCode,
+        division: demoDivision,
+        xp: demoXp,
+        isVerified: false,
+        // Cohérence des paliers : `captain` s'obtient à 15 victoires, `ultra`
+        // à 35 (profile_panels.dart:92-99). 26 victoires place donc le joueur
+        // au milieu de sa progression — une démo à 38 victoires en division
+        // `captain` affichait « 0 victoire jusqu'à ULTRA », c'est-à-dire une
+        // promotion bloquée : la première chose que voyait le founder sur son
+        // propre profil.
+        // 26 + 23 + 3 = 52, le total ne peut pas mentir non plus.
+        totalPicks: 52,
+        picksWon: 26,
+        picksLost: 23,
+        picksVoid: 3,
+        currentStreak: 3,
+        bestStreak: 7,
+        followersCount: 12,
+        // 26 gagnés sur 49 réglés (les 3 annulés ne comptent pas) = 53 %.
+        // Un taux qui ne correspondrait pas aux compteurs juste au-dessus
+        // serait une donnée fausse affichée à côté de sa propre réfutation.
+        winRateLifetime: 53,
+        // On ne se suit pas soi-même.
+        isFollowedByMe: false,
+      );
+
+  /// L'identifiant SYNTHÉTIQUE que les écrans fabriquent quand il n'y a pas
+  /// de session (`kLocalView ? 'demo' : null`). Il n'est pas un UUID : c'est
+  /// un jeton local, présent dans profile_screen, badges_screen,
+  /// rival_wheel_screen et shootout_screen. Les fixtures doivent le
+  /// reconnaître, sinon un écran demande « demo » pendant que le magasin ne
+  /// connaît que [demoUserId] et rend `null` — l'écran reste vide alors que
+  /// tout est là.
+  static const String syntheticLocalUserId = 'demo';
+
+  /// Le profil correspondant à [userId] parmi tout ce que la démo connaît :
+  /// le joueur lui-même d'abord, puis les tipsters. `null` si inconnu —
+  /// surtout PAS un profil de repli, qui afficherait les statistiques de
+  /// quelqu'un d'autre sous le nom demandé (LAW-28).
+  static TipsterProfile? profileById(String userId) {
+    if (userId == demoUserId || userId == syntheticLocalUserId) {
+      return myProfile;
+    }
+    for (final t in _tipsters) {
+      if (t.userId == userId) return t;
+    }
+    return null;
+  }
+
   /// The 2 the demo user already follows.
   static List<TipsterProfile> get followedTipsters =>
       List<TipsterProfile>.unmodifiable(

@@ -157,7 +157,14 @@ présents = rendu OK), jamais par capture. Dans un vrai Chrome/Edge c'est net.
 vision: *"Enter the Arena"*, FotMob×Discord×FUT, ego>argent).
 **Full doc map (~85 docs — sprints, audits, runbooks, brand, ASO, CTO matrices):**
 `docs/DOC_INDEX.md`.
-**This session (S90→S95, `docs/`):** S90 economy sim · S91 fair-economy blueprint ·
-S92 asset strategy + UI tracker · S93 ad-monetized brainstorm ·
-**S94 QA audit — 12 launch-blockers ← current worklist** · S95 premium+agentic plan ·
-`RIVALA_HUMAN_ACTIONS_REPORT.md` (human blockers).
+**WORKLIST COURANTE → `docs/RIVALA_S120_TABLEAU_DE_BORD.md`.** Lire CE fichier
+avant de rouvrir le sujet : il porte l'état réel (ce qui est fait, ce qui a été
+RÉFUTÉ, ce qui reste), les règles de conduite du founder, et les pièges déjà
+payés. Il remplace la relecture du plan S120 d'origine, dont plusieurs points
+se sont révélés faux à la mesure (les « drapeaux cassés », les « 566 EdgeInsets »).
+**Référence design : `rivalaClaudeDesign4.0/`** — mesurer dans
+`Rivala App V3.dc.html` (le proto qui tourne), pas dans sa doc : elle arrondit.
+**Antérieur (`docs/`) :** S118 `RIVALA_S118_ETAT_DE_LARENE.md` (rapport CTO,
+timeline S100→S118) · S119 `RIVALA_S119_V4_MATERIAL_SPEC.md` (matériau verre) ·
+S90-S95 economy sim / fair-economy / asset strategy / QA audit ·
+`RIVALA_HUMAN_ACTIONS_REPORT.md` (blocages founder).

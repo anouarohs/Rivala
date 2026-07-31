@@ -58,6 +58,39 @@ class PredictionRepository {
     }
   }
 
+  /// S120 R2 — rétracte un prono qui vient d'être engagé.
+  ///
+  /// SPECS §6 : « ENGAGER → check popIn + **Annuler 5 s** → toast ». L'app
+  /// n'avait aucun chemin d'annulation : ni RPC, ni fonction Edge, ni
+  /// politique DELETE. Le bouton aurait été décoratif.
+  ///
+  /// Toutes les règles vivent dans `cancel_prediction` (migration 0165) :
+  /// propriétaire seul, `pending` seul, fenêtre mesurée sur l'horloge
+  /// SERVEUR, match non commencé, aucun booster consommé, remboursement
+  /// exact via `credit_coins`. Le client ne fait qu'appeler — il ne
+  /// re-vérifie rien, parce qu'une règle d'économie vérifiée côté client
+  /// n'est pas une règle.
+  ///
+  /// Retourne le nombre de coins rendus. Lève [PredictionException] avec le
+  /// code renvoyé par le serveur (`UNDO_WINDOW_CLOSED`, `MATCH_STARTED`,
+  /// `ALREADY_SETTLED`, `BOOSTER_CONSUMED`…), dont la copie utilisateur vit
+  /// sous `errors.prediction.<CODE>`.
+  Future<int> cancelPrediction(String predictionId) async {
+    final result = await _client.rpc<dynamic>(
+      'cancel_prediction',
+      params: <String, dynamic>{'p_prediction_id': predictionId},
+    );
+    if (result is! Map) {
+      throw PredictionException.fromCode('INTERNAL_ERROR');
+    }
+    final map = Map<String, dynamic>.from(result);
+    final Object? errField = map['error'];
+    if (errField != null) {
+      throw PredictionException.fromServerError(errField);
+    }
+    return (map['refunded'] as num?)?.toInt() ?? 0;
+  }
+
   /// All picks by current user for a given match.
   Future<List<Prediction>> getMyPicksForMatch(String matchId) async {
     final userId = _client.auth.currentUser?.id;

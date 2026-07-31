@@ -8,6 +8,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/utils/localization_ext.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
 import 'package:rivala/features/predict/data/prediction_repository.dart';
+import 'package:rivala/features/predict/presentation/widgets/prediction_sheet.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/primitives/team_crest.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
@@ -695,7 +696,7 @@ class _Trailing extends StatelessWidget {
     if (match.isFinished) return const SizedBox.shrink();
 
     // L'affordance par défaut, c'est le gain doré — pas un bouton.
-    return const _GainHint();
+    return _GainHint(match: match);
   }
 }
 
@@ -729,12 +730,27 @@ String _readPick(Object? raw) {
   return '';
 }
 
+/// S120 R2 — le geste central du produit avait un écran, pas de porte.
+///
+/// La feuille de prono (`showPredictionSheet`) existait déjà, complète, et
+/// n'était ouverte que depuis la carte Derby et la fiche d'un match. Depuis
+/// le hub Pronos — l'écran fait POUR pronostiquer — un tap poussait vers la
+/// fiche du match : deux écrans pour un geste qui doit en coûter un.
+///
+/// La rangée entière garde sa destination (la fiche, pour lire les stats) ;
+/// c'est ce coin doré qui engage. Le tap ne remonte donc pas à la rangée —
+/// d'où le `GestureDetector` local plutôt qu'un `onTap` transmis.
 class _GainHint extends StatelessWidget {
-  const _GainHint();
+  const _GainHint({required this.match});
+
+  final RivalaMatch match;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return GestureDetector(
+      onTap: () => showPredictionSheet(context, match: match),
+      behavior: HitTestBehavior.opaque,
+      child: Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         const Icon(Icons.bolt_rounded, size: 13, color: AppColors.goldBrand),
@@ -749,6 +765,7 @@ class _GainHint extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }

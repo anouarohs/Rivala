@@ -57,7 +57,18 @@ const LOCK_MINUTES = 5;
 const RATE_LIMIT_WINDOW_MINUTES = 60;
 const RATE_LIMIT_MAX_PREDICTIONS = 20;
 
-// Approximate reward multipliers
+// Reward multipliers.
+//
+// S120 — en pratique ce sont les SEULS utilisés. Le code ci-dessous tente
+// d'abord `getOddsForPick(..., match.odds_snapshot)`, mais cette branche est
+// inerte pour deux raisons cumulées : la requête du match ne sélectionne que
+// `id, status, kickoff_at`, et la table `matches` n'a de toute façon pas de
+// colonne `odds_snapshot` (elle appartient à `predictions`, migration 0006).
+//
+// C'est ce qui rend le devis affiché par le client exact aujourd'hui : il
+// recopie ces quatre valeurs (`prediction_sheet.dart`). Le jour où de vraies
+// cotes arrivent, il faudra les EXPOSER au client — sinon l'app promettra un
+// gain et la base en versera un autre.
 const BASE_MULTIPLIERS: Record<PickType, number> = {
   "1x2": 2.0,
   exact_score: 8.0,

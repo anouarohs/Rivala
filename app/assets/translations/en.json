@@ -482,6 +482,10 @@
       "won": "WON ✓",
       "lost": "LOST ✗",
       "in_play": "IN PLAY"
+    },
+    "undo": {
+      "cta": "CANCEL ({seconds})",
+      "done": "Prediction cancelled — {coins} coins returned"
     }
   },
   "tipsters": {
@@ -1284,7 +1288,13 @@
       "LEDGER_WRITE_FAILED": "Could not record the coin transaction.",
       "BOOSTER_CONSUME_FAILED": "Could not apply the booster.",
       "RATE_LIMIT_EXCEEDED": "Too many predictions. Take a break and try again later.",
-      "INTERNAL_ERROR": "Server error. Try again."
+      "INTERNAL_ERROR": "Server error. Try again.",
+      "UNDO_WINDOW_CLOSED": "Too late to cancel",
+      "MATCH_STARTED": "The match has started",
+      "ALREADY_SETTLED": "This prediction is already settled",
+      "BOOSTER_CONSUMED": "A booster was used — this one stays",
+      "PREDICTION_NOT_FOUND": "Prediction not found",
+      "NOT_AUTHENTICATED": "Sign in to continue"
     },
     "iap": {
       "UNKNOWN": "Something went wrong. Please try again.",

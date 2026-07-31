@@ -482,6 +482,10 @@
       "won": "GAGNÉ ✓",
       "lost": "PERDU ✗",
       "in_play": "EN COURS"
+    },
+    "undo": {
+      "cta": "ANNULER ({seconds})",
+      "done": "Prono annulé — {coins} coins rendus"
     }
   },
   "disclaimer": {
@@ -1284,7 +1288,13 @@
       "LEDGER_WRITE_FAILED": "Impossible d'enregistrer la transaction coins.",
       "BOOSTER_CONSUME_FAILED": "Impossible d'appliquer le booster.",
       "RATE_LIMIT_EXCEEDED": "Trop de pronostics. Fais une pause et réessaie plus tard.",
-      "INTERNAL_ERROR": "Erreur serveur. Réessaie."
+      "INTERNAL_ERROR": "Erreur serveur. Réessaie.",
+      "UNDO_WINDOW_CLOSED": "Trop tard pour annuler",
+      "MATCH_STARTED": "Le match a commencé",
+      "ALREADY_SETTLED": "Ce prono est déjà réglé",
+      "BOOSTER_CONSUMED": "Un booster a été utilisé — celui-ci reste engagé",
+      "PREDICTION_NOT_FOUND": "Prono introuvable",
+      "NOT_AUTHENTICATED": "Connecte-toi pour continuer"
     },
     "iap": {
       "UNKNOWN": "Une erreur est survenue. Réessaie.",

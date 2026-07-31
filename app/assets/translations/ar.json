@@ -293,6 +293,10 @@
       "won": "فوز ✓",
       "lost": "خسارة ✗",
       "in_play": "جارية"
+    },
+    "undo": {
+      "cta": "إلغاء ({seconds})",
+      "done": "أُلغي التوقّع — أُعيدت {coins} عملة"
     }
   },
   "profile": {
@@ -1284,7 +1288,13 @@
       "LEDGER_WRITE_FAILED": "تعذر تسجيل معاملة الكوينز.",
       "BOOSTER_CONSUME_FAILED": "تعذر تطبيق البوستر.",
       "RATE_LIMIT_EXCEEDED": "توقعات كثيرة جدًا. خذ استراحة وحاول لاحقًا.",
-      "INTERNAL_ERROR": "خطأ في الخادم. حاول مرة أخرى."
+      "INTERNAL_ERROR": "خطأ في الخادم. حاول مرة أخرى.",
+      "UNDO_WINDOW_CLOSED": "فات وقت الإلغاء",
+      "MATCH_STARTED": "بدأت المباراة",
+      "ALREADY_SETTLED": "هذا التوقّع محسوم بالفعل",
+      "BOOSTER_CONSUMED": "تم استخدام معزّز — يبقى هذا التوقّع",
+      "PREDICTION_NOT_FOUND": "التوقّع غير موجود",
+      "NOT_AUTHENTICATED": "سجّل الدخول للمتابعة"
     },
     "iap": {
       "UNKNOWN": "حدث خطأ. حاول مرة أخرى.",

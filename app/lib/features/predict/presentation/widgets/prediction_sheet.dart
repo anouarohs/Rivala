@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,7 @@ import 'package:rivala/features/predict/data/prediction_repository.dart';
 import 'package:rivala/features/store/presentation/widgets/booster_selector.dart';
 import 'package:rivala/shared/dopamine/streak_multiplier_badge.dart';
 import 'package:rivala/shared/primitives/minted_stub.dart';
+import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_button.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
@@ -105,7 +107,27 @@ extension _PickTypeExt on _PickType {
 const _kMinStake = 10;
 const _kMaxStake = 1000;
 
-// Approximate multiplier values for reward preview when no real odds available
+// LES MULTIPLICATEURS DU DEVIS — un MIROIR du serveur, pas une source.
+//
+// Ces quatre valeurs sont identiques à `BASE_MULTIPLIERS` dans
+// `supabase/functions/submit-prediction/index.ts:61`. Le gain affiché avant
+// l'envoi est donc EXACTEMENT celui que le serveur écrira dans
+// `potential_reward` — vérifié en S120, ligne à ligne.
+//
+// PIÈGE DORMANT, à connaître avant de « améliorer » ce devis :
+// le serveur prétend préférer une cote réelle —
+//   getOddsForPick(pick_type, pick_value, oddsSnapshot) ?? BASE_MULTIPLIERS[...]
+// — mais il lit `odds_snapshot` sur la ligne du MATCH, or (a) sa requête ne
+// sélectionne que `id, status, kickoff_at` et (b) `matches` n'a pas cette
+// colonne : `odds_snapshot` appartient à `predictions` (migration 0006).
+// Cette branche ne peut donc jamais s'exécuter, et les deux côtés s'accordent
+// par accident.
+//
+// Le jour où de vraies cotes arrivent, le serveur paiera autre chose que ce
+// qui a été promis ici, en silence. À ce moment-là le devis ne doit PAS être
+// deviné plus finement côté client : il doit VENIR du serveur. Un écran qui
+// annonce un gain et une base qui en verse un autre, c'est la confiance du
+// joueur, pas un détail d'implémentation.
 const _kBaseMultipliers = {
   '1x2': 2.0,
   'exact_score': 8.0,
@@ -258,7 +280,14 @@ class _PredictionSheetState extends ConsumerState<_PredictionSheet> {
                 width: 240,
               ),
             ),
-            const SizedBox(height: AppSpacing.x5),
+            const SizedBox(height: AppSpacing.x2),
+            // SPECS §6 — « ENGAGER → check popIn + **Annuler 5 s** → toast ».
+            // La confirmation existait déjà (le check, le talon, le partage) ;
+            // la rétractation, non. Cinq secondes, puis l'affordance s'efface
+            // d'elle-même : une porte de sortie qui reste ouverte n'est plus
+            // une rétractation, c'est de l'indécision entretenue.
+            _UndoRow(prediction: prediction, stake: _stake),
+            const SizedBox(height: AppSpacing.x3),
             RivalaButton(
               label: 'common.share_bonus'.tr(namedArgs: {'bonus': '50'}),
               leadingIcon: Icons.share,
@@ -1355,6 +1384,103 @@ class _Disclaimer extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
       ],
+    );
+  }
+}
+
+/// La fenêtre de rétractation de cinq secondes.
+///
+/// Deux décisions qui ne se voient pas :
+///
+/// 1. **Le décompte est cosmétique, la règle est serveur.** On affiche 5,
+///    `cancel_prediction` en tolère 15 (migration 0165). Si on s'était fié à
+///    ce compteur pour autoriser l'annulation, changer l'heure du téléphone
+///    aurait suffi à rouvrir la fenêtre. L'horloge locale ne décide de rien.
+///
+/// 2. **L'affordance disparaît, elle ne se grise pas.** Un bouton désactivé
+///    reste une invitation qui dit non. Passé le délai, l'engagement est
+///    simplement pris — c'est le sens du geste.
+class _UndoRow extends ConsumerStatefulWidget {
+  const _UndoRow({required this.prediction, required this.stake});
+
+  final Prediction prediction;
+  final int stake;
+
+  @override
+  ConsumerState<_UndoRow> createState() => _UndoRowState();
+}
+
+class _UndoRowState extends ConsumerState<_UndoRow> {
+  static const _window = 5;
+
+  Timer? _ticker;
+  int _left = _window;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return;
+      setState(() => _left--);
+      if (_left <= 0) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _undo() async {
+    setState(() => _busy = true);
+    try {
+      final refunded = await ref
+          .read(predictionRepositoryProvider)
+          .cancelPrediction(widget.prediction.id);
+      if (!mounted) return;
+      // Le solde et l'historique portent tous deux le prono : les deux
+      // doivent oublier. Ne rafraîchir que l'un laisse un écran qui montre
+      // une mise déjà rendue.
+      ref
+        ..invalidate(watchCoinBalanceProvider)
+        ..invalidate(myPredictionHistoryProvider);
+      Navigator.of(context).pop(); // le dialogue
+      Navigator.of(context).pop(); // la feuille
+      RivalaSnackbar.success(
+        context,
+        'predict.undo.done'.tr(namedArgs: {'coins': '$refunded'}),
+      );
+    } on PredictionException catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      // On dit ce que le serveur a répondu — « fenêtre fermée », « match
+      // commencé » — plutôt qu'un « échec » qui laisse le joueur croire à
+      // un bug alors que la règle a simplement joué.
+      RivalaSnackbar.error(context, e.localizedMessage());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_left <= 0) return const SizedBox.shrink();
+
+    return TextButton(
+      onPressed: _busy ? null : _undo,
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.mutedForeground,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      ),
+      child: Text(
+        'predict.undo.cta'.tr(namedArgs: {'seconds': '$_left'}),
+        style: BrandTypography.mono(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: AppColors.mutedForeground,
+          letterSpacing: 0.5,
+        ),
+      ),
     );
   }
 }

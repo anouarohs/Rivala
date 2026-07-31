@@ -157,6 +157,12 @@ présents = rendu OK), jamais par capture. Dans un vrai Chrome/Edge c'est net.
 vision: *"Enter the Arena"*, FotMob×Discord×FUT, ego>argent).
 **Full doc map (~85 docs — sprints, audits, runbooks, brand, ASO, CTO matrices):**
 `docs/DOC_INDEX.md`.
+**ATLAS ÉCRANS × PROFILS → `docs/RIVALA_ATLAS_APP_ET_PROFILS.md`.** Les 50
+écrans, qui y va, ce qu'il y voit. Trois réflexes qu'il encode : un écran vide
+n'est pas cassé (⬜ = pas de donnée, c'est LAW-28 qui travaille) · un bug peut
+ne toucher QU'UN profil (les 4 champs fantômes ne frappaient que les tipsters,
+donc tester avec un compte neuf ne prouvait rien) · le build local est un
+SOUS-ENSEMBLE de l'app réelle, jamais l'inverse.
 **COMPORTEMENT PAR PROFIL → `docs/RIVALA_S120_RAPPORT_ET_MATRICE.md`.** Avant
 de conclure qu'un écran est vide ou cassé, y vérifier ce que CE profil est
 censé voir : beaucoup de « vides » sont des états honnêtes (pas de donnée,

@@ -645,7 +645,8 @@
       "in_flight": "Action déjà en cours",
       "server": "Erreur serveur, on regarde"
     },
-    "roi_no_snapshot": "Pas encore de snapshot — la tâche quotidienne capture ton ROI à minuit."
+    "roi_no_snapshot": "Pas encore de snapshot — la tâche quotidienne capture ton ROI à minuit.",
+    "share_my_stats": "PARTAGER MES STATS"
   },
   "stand": {
     "surge": {
@@ -765,11 +766,12 @@
       "code_copied": "Code copié",
       "code_unavailable": "Code indisponible pour l'instant",
       "share_subject": "Rejoins-moi sur Rivala",
-      "share_text": "Rejoins-moi sur Rivala — pronos foot en live. Utilise mon code {code} et on mine tous les deux des R-Coins : https://rivala.app/r/{code}",
+      "share_text": "Rejoins-moi sur Rivala — pronos foot live, R-Coins gratuits. Utilise mon code {code} et on gagne tous les deux : https://rivala.app/r/{code}",
       "share_failed": "Partage impossible",
       "been_referred": "Tu as été parrainé ?",
       "code_hint": "Code parrainage",
-      "apply_cta": "APPLIQUER"
+      "apply_cta": "APPLIQUER",
+      "unavailable": "Code de parrainage indisponible"
     },
     "division_panel": {
       "status": "DIVISION",
@@ -1133,7 +1135,14 @@
     "lounge_restricted": "Écriture réservée aux tipsters vérifiés, sponsors et fondateurs.",
     "room_not_found": "Salon indisponible",
     "room_not_found_hint": "Ce salon n’existe plus ou a été fermé.",
-    "shared_match": "Match partagé"
+    "shared_match": "Match partagé",
+    "filter": {
+      "all": "Tous",
+      "live": "Live",
+      "national": "National",
+      "leagues": "Ligues"
+    },
+    "menu_delete_mod": "SUPPRIMER (MODO)"
   },
   "store": {
     "title": "BOUTIQUE RIVALA",
@@ -1439,13 +1448,13 @@
     "load_failed": "Pub indisponible. Réessaie dans quelques secondes.",
     "no_reward": "Vidéo non terminée — pas de récompense.",
     "credit_failed": "Récompense crédit échouée. Le support a été notifié.",
-    "watch_for_free_spin": "▶ Tour gratuit · {left} restant(s)",
-    "watch_to_skip_cooldown": "▶ Grattage gratuit (pub)",
-    "watch_for_free_shot": "▶ Tir gratuit (pub)",
+    "watch_for_free_spin": "Tour gratuit · {left} restant(s)",
+    "watch_to_skip_cooldown": "Grattage gratuit (pub)",
+    "watch_for_free_shot": "Tir gratuit (pub)",
     "daily_double_prompt": "Bonus quotidien récupéré — regarde une pub pour le doubler ?",
     "daily_double_cta": "DOUBLER",
-    "watch_to_double_quest": "▶ ×2 (PUB)",
-    "quiz_retry_cta": "▶ Retente 1 question (pub) · ½ gain",
+    "watch_to_double_quest": "×2 (PUB)",
+    "quiz_retry_cta": "Retente 1 question (pub) · ½ gain",
     "quiz_retry_title": "DEUXIÈME CHANCE",
     "quiz_retry_missed": "Raté encore — ce sera pour la prochaine fois !"
   },

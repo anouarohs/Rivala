@@ -114,7 +114,28 @@ class BrandTypography {
   // and gives native-feel readability in MENA. If we ever bundle
   // IBMPlexSansArabic .ttf locally (see pubspec.yaml comment), the
   // fallback chain still works as a safety net.
+  // S120 — `Inter` OUVRE désormais la chaîne, avant l'arabe.
+  //
+  // Le nom `_arabicFallback` disait la seule chose qu'il faisait, et c'était
+  // le trou : les polices d'affichage de la marque ne couvrent pas tous les
+  // signes qu'on met dans les traductions. Lu directement dans les `cmap` :
+  //
+  //   Archivo, SpaceGrotesk  →  ni ▶  ni ✓  ni ✗
+  //   Anton                  →  ni ✓  ni ✗
+  //   IBM Plex Sans Arabic   →  ni ▶  ni ✗
+  //   Inter, JetBrains Mono  →  tout
+  //
+  // Sans repli latin, un glyphe absent tombait directement sur l'arabe (qui
+  // ne l'a pas non plus) puis sur le tofu — le carré vide. Vu à l'écran sur
+  // le hub Jeux : le bouton « ▶ ×2 (AD) » affichait un carré. Et ça touchait
+  // les trois langues, pas seulement l'arabe.
+  //
+  // Inter est déjà empaquetée et couvre tout ce qu'on utilise : la mettre en
+  // tête coûte zéro octet et ferme la classe entière. L'arabe reste juste
+  // derrière — Inter n'a pas de glyphes arabes, elle ne peut donc pas
+  // « voler » un caractère arabe à IBM Plex.
   static const List<String> _arabicFallback = <String>[
+    'Inter', // couvre les signes que les polices d'affichage n'ont pas
     'IBMPlexSansArabic', // bundled if added later
     '.SF Arabic', // iOS system Arabic
     'Geeza Pro', // older iOS fallback

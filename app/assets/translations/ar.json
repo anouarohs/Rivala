@@ -407,12 +407,13 @@
       "your_code": "رمزك",
       "code_copied": "تم نسخ الرمز",
       "code_unavailable": "الرمز غير متاح حاليًا",
-      "share_subject": "انضم إليّ في ريفالا",
-      "share_text": "انضم إليّ في ريفالا — توقعات كرة القدم مباشرة. استخدم رمزي {code} ونعدّن معًا عملات R: https://rivala.app/r/{code}",
+      "share_subject": "انضم إليّ على ريفالا",
+      "share_text": "انضم إليّ على ريفالا — توقّعات كرة القدم المباشرة وعملات مجانية. استخدم رمزي {code} ونربح معاً: https://rivala.app/r/{code}",
       "share_failed": "تعذّرت المشاركة",
       "been_referred": "هل تمت إحالتك؟",
       "code_hint": "رمز الإحالة",
-      "apply_cta": "تفعيل"
+      "apply_cta": "تفعيل",
+      "unavailable": "رمز الإحالة غير متاح"
     },
     "division_panel": {
       "status": "الدرجة",
@@ -856,7 +857,8 @@
       "in_flight": "الإجراء قيد التنفيذ",
       "server": "خطأ في الخادم، نحن نعمل عليه"
     },
-    "roi_no_snapshot": "لا توجد لقطة بعد — المهمة اليومية تسجّل عائدك عند منتصف الليل."
+    "roi_no_snapshot": "لا توجد لقطة بعد — المهمة اليومية تسجّل عائدك عند منتصف الليل.",
+    "share_my_stats": "شارك إحصائياتي"
   },
   "stand": {
     "surge": {
@@ -1098,7 +1100,14 @@
     "lounge_restricted": "الكتابة مخصصة للمحللين الموثقين والرعاة والمؤسسين.",
     "room_not_found": "الغرفة غير متاحة",
     "room_not_found_hint": "هذه الغرفة لم تعد موجودة أو تم إغلاقها.",
-    "shared_match": "مباراة مشتركة"
+    "shared_match": "مباراة مشتركة",
+    "filter": {
+      "all": "الكل",
+      "live": "مباشر",
+      "national": "وطني",
+      "leagues": "الدوريات"
+    },
+    "menu_delete_mod": "حذف (مشرف)"
   },
   "store": {
     "title": "متجر ريفالا",
@@ -1439,13 +1448,13 @@
     "load_failed": "الإعلان غير متاح. حاول بعد لحظات.",
     "no_reward": "لم يكتمل الفيديو — لا توجد مكافأة.",
     "credit_failed": "فشل إضافة المكافأة. تمّ إعلام الدعم.",
-    "watch_for_free_spin": "▶ دورة مجانية · {left} متبقية",
-    "watch_to_skip_cooldown": "▶ خدش مجاني (إعلان)",
-    "watch_for_free_shot": "▶ تسديدة مجانية (إعلان)",
+    "watch_for_free_spin": "دورة مجانية · {left} متبقية",
+    "watch_to_skip_cooldown": "خدش مجاني (إعلان)",
+    "watch_for_free_shot": "تسديدة مجانية (إعلان)",
     "daily_double_prompt": "تم استلام المكافأة اليومية — شاهد إعلاناً لمضاعفتها؟",
     "daily_double_cta": "ضاعِف",
-    "watch_to_double_quest": "▶ ×2 (إعلان)",
-    "quiz_retry_cta": "▶ أعد سؤالاً واحداً (إعلان) · نصف المكافأة",
+    "watch_to_double_quest": "×2 (إعلان)",
+    "quiz_retry_cta": "أعد سؤالاً واحداً (إعلان) · نصف المكافأة",
     "quiz_retry_title": "فرصة ثانية",
     "quiz_retry_missed": "أخطأت مجدداً — في المرة القادمة!"
   },

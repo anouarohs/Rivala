@@ -541,17 +541,20 @@ class ProfileActionList extends ConsumerWidget {
     final profile = ref.read(currentProfileStreamProvider).valueOrNull;
     final code = profile?['referral_code'] as String?;
     if (code == null || code.isEmpty) {
-      RivalaSnackbar.warning(context, 'Code de parrainage indisponible');
+      RivalaSnackbar.warning(context, 'profile.referral.unavailable'.tr());
       return;
     }
+    // Deuxième texte de PARTAGE trouvé en français en dur (après celui des
+    // badges, S120). C'est la copie la plus coûteuse à laisser passer : elle
+    // sort de l'app et atterrit chez des gens qui ne l'ont pas installée.
+    // La livrer en français à un anglophone, c'est rater exactement
+    // l'acquisition qu'elle vise.
     await RivalaShareAction.share(
       context,
       ref,
-      subject: 'Rejoins-moi sur Rivala',
-      text: 'Rejoins-moi sur Rivala — pronos foot live, R-Coins gratuits. '
-          'Utilise mon code $code et on gagne tous les deux : '
-          'https://rivala.app/r/$code',
-      errorFallback: 'Partage impossible',
+      subject: 'profile.referral.share_subject'.tr(),
+      text: 'profile.referral.share_text'.tr(namedArgs: {'code': code}),
+      errorFallback: 'profile.referral.share_failed'.tr(),
     );
   }
 }

@@ -3,8 +3,16 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rivala/core/demo/demo_fixtures.dart';
+import 'package:rivala/core/models/chat_room.dart';
 import 'package:rivala/core/models/match.dart';
 import 'package:rivala/features/home/data/matches_repository.dart';
+import 'package:rivala/features/home/presentation/screens/home_screen.dart';
+import 'package:rivala/features/home/presentation/widgets/activity_feed.dart';
+import 'package:rivala/features/home/presentation/widgets/hero_match_card_v18.dart';
+import 'package:rivala/features/chat/data/chat_repository.dart';
+import 'package:rivala/features/chat/presentation/screens/rooms_screen.dart';
+import 'package:rivala/features/missions/data/missions_repository.dart';
+import 'package:rivala/features/missions/presentation/screens/missions_screen.dart';
 import 'package:rivala/features/predict/presentation/screens/pronos_screen.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/features/profile/data/avatar_repository.dart';
@@ -238,6 +246,128 @@ void main() {
       (ref, userId) async => const <RivalaBadge>[],
     ),
   ];
+
+  // LE HUB ACCUEIL.
+  //
+  // Il est resté hors du harnais tout le sprint pour une raison précise :
+  // `QuickAccessRow` regarde `missionsWithProgressProvider`, qui regarde
+  // `currentUserProvider`, qui déréférence `Supabase.instance` — non
+  // initialisé en test, donc assertion avant même le premier pixel.
+  //
+  // On coupe la chaîne à la racine (`currentUserProvider`) et on pose une
+  // SENTINELLE sur `supabaseClientProvider` : si un provider échappe encore
+  // aux surcharges, il ne pend pas et ne plante pas obscurément — il dit son
+  // nom dans le message d'erreur.
+  final accueilOverrides = [
+    supabaseClientProvider.overrideWith(
+      (ref) => throw UnimplementedError(
+        'Aucun écran de golden ne doit toucher le réseau : si tu vois cette '
+        'erreur, un provider a échappé aux surcharges — surcharge-le plutôt '
+        'que de brancher un vrai client.',
+      ),
+    ),
+    currentUserProvider.overrideWithValue(demoUser),
+    ...matchOverrides.skip(1),
+    activityFeedProvider.overrideWith(
+      (ref) => Stream<List<Map<String, dynamic>>>.value(
+        DemoFixtures.activityFeed,
+      ),
+    ),
+    missionsWithProgressProvider.overrideWith(
+      (ref) async => DemoFixtures.missions,
+    ),
+  ];
+
+  testWidgets('ACCUEIL hub — full frame',
+      timeout: const Timeout(Duration(seconds: 90)),
+      skip: !Platform.isWindows, (tester) async {
+    useIPhone14(tester);
+    loadTranslationsForTest(const Locale('en'));
+    // La carte hero expose déjà une horloge injectable (S109) — le golden
+    // doit la fixer, sinon le compte à rebours affiche l'écart avec l'heure
+    // RÉELLE de la machine et tombe à 00:00:00 dès que la scène est passée.
+    HeroMatchCardV18.clockNow = () => now;
+    addTearDown(() => HeroMatchCardV18.clockNow = DateTime.now);
+    await pumpApp(tester,
+        child: const HomeScreen(), overrides: accueilOverrides);
+    await land(tester);
+
+    await expectLater(
+      find.byType(HomeScreen),
+      matchesGoldenFile('goldens/hub_accueil.png'),
+    );
+
+    await drainTimers(tester);
+  });
+
+  // LES DEUX DERNIERS HUBS.
+  //
+  // Même racine coupée : `currentUserProvider` + la sentinelle. `SOCIAL` ne
+  // regarde qu'un provider, `JEUX` quatre — mais tous passent déjà par
+  // `demoData`, il suffit donc que la chaîne d'authentification ne les fasse
+  // pas exploser avant.
+  final socialOverrides = [
+    supabaseClientProvider.overrideWith(
+      (ref) => throw UnimplementedError('golden : aucun réseau'),
+    ),
+    currentUserProvider.overrideWithValue(demoUser),
+    // `groupedRoomsProvider` rend une Map type → salons, pas une liste :
+    // on regroupe comme le fait le provider réel, sinon le golden montrerait
+    // une structure que la prod ne produit jamais.
+    groupedRoomsProvider.overrideWith((ref) async {
+      final grouped = <String, List<ChatRoom>>{};
+      for (final room in DemoFixtures.chatRooms) {
+        grouped.putIfAbsent(room.type, () => <ChatRoom>[]).add(room);
+      }
+      return grouped;
+    }),
+  ];
+
+  testWidgets('SOCIAL hub — full frame',
+      timeout: const Timeout(Duration(seconds: 90)),
+      skip: !Platform.isWindows, (tester) async {
+    useIPhone14(tester);
+    loadTranslationsForTest(const Locale('en'));
+    await pumpApp(tester,
+        child: const RoomsScreen(), overrides: socialOverrides);
+    await land(tester);
+
+    await expectLater(
+      find.byType(RoomsScreen),
+      matchesGoldenFile('goldens/hub_social.png'),
+    );
+
+    await drainTimers(tester);
+  });
+
+  final jeuxOverrides = [
+    supabaseClientProvider.overrideWith(
+      (ref) => throw UnimplementedError('golden : aucun réseau'),
+    ),
+    currentUserProvider.overrideWithValue(demoUser),
+    missionsWithProgressProvider.overrideWith(
+      (ref) async => DemoFixtures.missions,
+    ),
+  ];
+
+  testWidgets('JEUX hub — full frame',
+      timeout: const Timeout(Duration(seconds: 90)),
+      skip: !Platform.isWindows, (tester) async {
+    useIPhone14(tester);
+    loadTranslationsForTest(const Locale('en'));
+    await pumpApp(tester,
+        child: const MissionsScreen(), overrides: jeuxOverrides);
+    // MissionsScreen embarque des squelettes shimmer en boucle INFINIE :
+    // `land` suffit, `pumpAndSettle` ne convergerait jamais (gotcha CLAUDE.md).
+    await land(tester);
+
+    await expectLater(
+      find.byType(MissionsScreen),
+      matchesGoldenFile('goldens/hub_jeux.png'),
+    );
+
+    await drainTimers(tester);
+  });
 
   testWidgets('PROFIL hub — full frame',
       timeout: const Timeout(Duration(seconds: 90)),

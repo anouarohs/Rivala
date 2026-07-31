@@ -180,11 +180,15 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
   }
 
   Widget _buildFilterChips() {
-    final chips = [
-      ('all', 'Tous'),
-      ('live', 'Live'),
-      ('national', 'National'),
-      ('leagues', 'Leagues'),
+    // S120 — les quatre libellés étaient en dur, et le premier était en
+    // FRANÇAIS (« Tous ») au milieu d'un écran anglais. Le gate ne l'avait
+    // pas vu : son détecteur de français cherche des accents, et « Tous »
+    // n'en a pas. Motif désormais appris à `copy_audit`.
+    final chips = <(String, String)>[
+      ('all', 'chat.filter.all'.tr()),
+      ('live', 'chat.filter.live'.tr()),
+      ('national', 'chat.filter.national'.tr()),
+      ('leagues', 'chat.filter.leagues'.tr()),
     ];
 
     return Padding(

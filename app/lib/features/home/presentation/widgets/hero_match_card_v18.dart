@@ -715,49 +715,52 @@ class _CountdownState extends State<_Countdown> {
       'ar' => ('أيام', 'ساعات', 'دقائق'),
       _ => ('DAYS', 'HOURS', 'MINS'),
     };
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
+    // S120 — les libellés ne tombaient pas sous leurs chiffres.
+    //
+    // La rangée de mots était séparée de celle des nombres et distribuée en
+    // `spaceAround` : les deux rangées n'ayant ni la même largeur ni les
+    // mêmes découpes, « DAYS HOURS MINS » dérivait et se collait —
+    // « DAYSHOURSMINS » à l'écran. En arabe et en français, où les mots sont
+    // plus longs (JOURS / HEURES / MINUTES), c'était pire.
+    //
+    // Chaque unité devient une colonne « nombre + mot ». Le mot est ancré à
+    // SON nombre par construction : aucune longueur de traduction ne peut
+    // plus les désaccorder. Les deux-points restent des colonnes à part,
+    // alignées sur la ligne de base des chiffres et sans libellé.
+    Widget unit(int value, String label) => Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
+          children: <Widget>[
             Text(
-              two(days),
+              two(value),
               style: BrandTypography.displayCountdown(color: widget.accent),
             ),
-            Text(
-              ':',
-              style: BrandTypography.displayCountdown(
-                color: AppColors.foregroundDim,
-              ),
-            ),
-            Text(
-              two(hours),
-              style: BrandTypography.displayCountdown(color: widget.accent),
-            ),
-            Text(
-              ':',
-              style: BrandTypography.displayCountdown(
-                color: AppColors.foregroundDim,
-              ),
-            ),
-            Text(
-              two(mins),
-              style: BrandTypography.displayCountdown(color: widget.accent),
-            ),
+            const SizedBox(height: 6),
+            _label(label),
           ],
-        ),
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _label(labels.$1),
-            _label(labels.$2),
-            _label(labels.$3),
-          ],
-        ),
+        );
+
+    Widget colon() => Padding(
+          // Le deux-points s'aligne sur les chiffres, pas sur la colonne
+          // entière : sans ce décalage il flotterait à mi-hauteur entre le
+          // nombre et le mot.
+          padding: const EdgeInsets.only(bottom: 21),
+          child: Text(
+            ':',
+            style: BrandTypography.displayCountdown(
+              color: AppColors.foregroundDim,
+            ),
+          ),
+        );
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        unit(days, labels.$1),
+        colon(),
+        unit(hours, labels.$2),
+        colon(),
+        unit(mins, labels.$3),
       ],
     );
   }

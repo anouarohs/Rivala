@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -92,7 +93,7 @@ class _TipsterStatCardState extends ConsumerState<TipsterStatCard> {
                   )
                 : const Icon(Icons.share_rounded, size: 18),
             label: Text(
-              'PARTAGER MES STATS',
+              'tipsters.share_my_stats'.tr(),
               style: BrandTypography.display(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,

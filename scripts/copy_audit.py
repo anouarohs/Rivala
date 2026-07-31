@@ -247,6 +247,27 @@ def audit_dart_labels() -> List[str]:
 # (team and city names) live in the data layer, which is excluded below.
 FRENCH_ACCENTS = set("àâçéèêëîïôûùüÿœÀÂÇÉÈÊËÎÏÔÛÙÜŸŒ")
 
+# S120 — le filet ci-dessus cherche des ACCENTS, donc il a laissé passer
+# « Tous » sur la puce de filtre du hub Social : du français au milieu d'un
+# écran anglais, visible au premier coup d'œil sur le golden, invisible au
+# gate. Un détecteur qui ne voit qu'une moitié du problème donne surtout une
+# fausse assurance.
+#
+# Liste volontairement COURTE et sans ambiguïté : chaque mot est français et
+# n'est pas un mot anglais. On n'y met pas « Plus », « Note », « Route »,
+# « Chance », « Point », « Important » — ils existent dans les deux langues et
+# feraient hurler le gate sur de l'anglais parfaitement légitime. Mieux vaut
+# rater un mot que crier au loup : un gate qu'on apprend à ignorer ne sert
+# plus à rien.
+FRENCH_UNACCENTED = {
+    "tous", "toutes", "aucun", "aucune", "suivis", "voir", "jouer",
+    "fermer", "annuler", "continuer", "partager", "envoyer", "retour",
+    "suivant", "chercher", "choisir", "valider", "ajouter", "supprimer",
+    "classement", "boutique", "profil", "accueil", "langue", "pays",
+    "equipe", "joueur", "victoire", "defaite", "gains", "mise", "solde",
+    "quete", "quetes", "bienvenue", "commencer", "terminer", "aujourd",
+}
+
 # Presentation layer = the blocking scope (cleaned to zero in S120).
 # Data/demo layers still hold French seed copy; they are reported as a
 # non-blocking warning so the debt stays visible without wedging the gate.
@@ -281,7 +302,14 @@ def audit_dart_french(strict: bool = False) -> tuple[List[str], List[str]]:
                 continue
             for m in literal_re.finditer(line):
                 value = m.group(1)
-                if not any(c in FRENCH_ACCENTS for c in value):
+                accented = any(c in FRENCH_ACCENTS for c in value)
+                # Mot-à-mot pour la liste sans accent : « tous » doit sauter,
+                # « toussaint » ou « allotous » non.
+                bare = any(
+                    w.strip(".,!?:;'\"").lower() in FRENCH_UNACCENTED
+                    for w in value.split()
+                )
+                if not accented and not bare:
                     continue
                 if "package:" in value or "/" in value:
                     continue

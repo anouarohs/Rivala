@@ -769,8 +769,11 @@ class _MessageMenu extends StatelessWidget {
             if (canDelete || (isAdmin && onDelete != null))
               _MenuAction(
                 icon: Icons.delete_outline,
+                // Le libellé modérateur était en dur, en français, juste
+                // à côté de son jumeau localisé — la variante la plus
+                // discrète : elle ne s'affiche que pour les modérateurs.
                 label: isAdmin && message.userId != currentUserId
-                    ? 'SUPPRIMER (MODO)'
+                    ? 'chat.menu_delete_mod'.tr()
                     : 'chat.menu_delete'.tr(),
                 color: AppColors.loss,
                 onTap: onDelete!,

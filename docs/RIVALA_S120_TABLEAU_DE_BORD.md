@@ -47,6 +47,7 @@ jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
 | ✅ | **Fonds recalés** | `2b41b47` | L'aurore avait 3 masses au lieu de 2, à 16 % au lieu de 10 %, floue à 80 au lieu de 38. La bonne trame hexagonale existait depuis S116 et **n'était montée nulle part** ; celle affichée était 2× trop grande, teal, avec des lignes de terrain absentes du proto. |
 | ✅ | **R2** Feuille de prono | `296568b` | La feuille existait (1360 lignes) et le hub ne l'ouvrait PAS — un tap poussait vers la fiche du match. Deux écrans pour un geste qui doit en coûter un. « Annuler 5 s » n'aurait rien pu annuler : aucun RPC, aucune politique DELETE → migration `0165`, fenêtre mesurée sur l'horloge SERVEUR. Vérifié avant d'écrire : miser/annuler en boucle ne mine aucun bloc (`pick_refund` exclu par `0123`). |
 | ✅ | **5 hubs visibles** | `3a1a26a` | Accueil / Jeux / Social entrent au harnais (chaîne `QuickAccessRow → missions → currentUser → Supabase.instance` coupée à la racine + sentinelle nommante). Ce qu'ils ont montré : compte à rebours aux libellés collés (« DAYSHOURSMINS »), une puce « Tous » en français sur écran anglais, et **les polices de marque sans `▶ ✓ ✗`** — lu dans les `cmap`, pas supposé. `Inter` ouvre désormais la chaîne de repli : la classe entière du tofu se ferme, dans les 3 langues. |
+| ✅ | **R6** Retour de pression | `db0c05a` | Les VALEURS existaient depuis S102 (`pressScale: 0.97`, `feedback: 140ms`) et `RivalaButton` était la SEULE surface à les appliquer. `ArenaCard` — 24 fichiers — avait un `GestureDetector` nu : le doigt appuie, rien ne bouge. Primitive `Pressable` (une maison, pas deux copies), échelle surchargeable dans la plage .92-.97, haptique réservé aux gestes qui engagent. Testé sur le COMPORTEMENT : un jeton juste ne prouve pas qu'une surface s'enfonce. |
 | ✅ | **Tribune du Profil** | `87ffee6` | Bannière `stadium_cyan.svg` (asset déjà présent, jamais posé là) + carte d'identité passée de 95 % d'opacité au verre v4, sinon la bannière n'aurait rien traversé. |
 
 ### Outils durcis au passage
@@ -64,13 +65,12 @@ jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
 
 | # | Lot | État | Pourquoi ça compte |
 |---|---|---|---|
-| 1 | **R6** Motion (dopamine) | à faire | Le feedback de pression universel (scale .92-.97 / 150 ms sur TOUT élément tappable, SPECS §10) n'est pas généralisé. C'est ce qui fait « vivant ». |
-| 2 | **Web compagnon** | à faire | Aucun changement S119/S120 appliqué. Voir « Dette ouverte ». |
-| 3 | **R3** Économie v3 + 13 flags zombies | à faire | Des `feature_flags` sans lecteur client : l'illusion d'un interrupteur qui n'éteint rien. |
-| 4 | **R7** En-tête Profil sans carte | à faire | Le proto pose l'identité **directement sur la tribune** (avatar composite + cadre + sigil + drapeau), sans carte. Notre carte vient de v18.0.5. |
-| 5 | **R9** Plateforme | à faire | Ni cron scores live, ni push, ni resets conscients du fuseau, **ni Sentry**. Sans reporting on n'apprend jamais qu'un écran est tombé en prod — exactement la classe de bug trouvée sur le Profil. |
-| 6 | **R5** RTL — reste | partiel | ⚠️ Le plan annonçait « 566 EdgeInsets non directionnels ». **Mesure réelle : 29** — l'audit comptait les `top:`/`bottom:`, qui sont neutres. Un golden arabe plein cadre existe désormais sur le hub Pronos. Reste : les painters (22 sur 26 ne lisent pas la direction, mais la plupart ne DOIVENT pas être miroités : logos, pièce, ballon). |
-| 7 | **R8** Démo — reste | partiel | Profil, badges, avatars : fait. Reste classement, boutique, roue/scratch/tir au but. |
+| 1 | **Web compagnon** | à faire | Aucun changement S119/S120 appliqué. Voir « Dette ouverte ». |
+| 2 | **R3** Économie v3 + 13 flags zombies | à faire | Des `feature_flags` sans lecteur client : l'illusion d'un interrupteur qui n'éteint rien. |
+| 3 | **R7** En-tête Profil sans carte | à faire | Le proto pose l'identité **directement sur la tribune** (avatar composite + cadre + sigil + drapeau), sans carte. Notre carte vient de v18.0.5. |
+| 4 | **R9** Plateforme | à faire | Ni cron scores live, ni push, ni resets conscients du fuseau, **ni Sentry**. Sans reporting on n'apprend jamais qu'un écran est tombé en prod — exactement la classe de bug trouvée sur le Profil. |
+| 5 | **R5** RTL — reste | partiel | ⚠️ Le plan annonçait « 566 EdgeInsets non directionnels ». **Mesure réelle : 29** — l'audit comptait les `top:`/`bottom:`, qui sont neutres. Un golden arabe plein cadre existe désormais sur le hub Pronos. Reste : les painters (22 sur 26 ne lisent pas la direction, mais la plupart ne DOIVENT pas être miroités : logos, pièce, ballon). |
+| 6 | **R8** Démo — reste | partiel | Profil, badges, avatars : fait. Reste classement, boutique, roue/scratch/tir au but. |
 
 ### Bloqué — action du founder seul
 - Mesure de perf sur un **vrai Android milieu de gamme** (le gain
@@ -115,6 +115,9 @@ advisory par `copy_audit` pour ne pas coincer le gate sur de la dette connue.
   et `matches` n'a pas ce champ — la branche est inerte. Le jour où de vraies
   cotes arrivent, le devis doit VENIR du serveur, pas être deviné plus
   finement.
+- **Un jeton juste ne prouve pas qu'il est appliqué.** `pressScale: 0.97`
+  était testé et correct depuis S102, pendant qu'une seule surface de l'app
+  s'en servait. Tester la constante rassure ; tester le comportement protège.
 - **Une chaîne de repli de polices qui ne parle que d'arabe.** `_arabicFallback`
   ne contenait que de l'arabe : un signe absent des polices d'affichage
   (`▶ ✓ ✗` manquent à Archivo, SpaceGrotesk, Anton) tombait sur l'arabe — qui

@@ -12,6 +12,7 @@
 |---|---|
 | [`../CLAUDE.md`](../CLAUDE.md) | **Contrat de travail** — stack, gates non-négociables, doctrine visuelle/économie, gotchas, chemin des scripts. Chargé auto par Claude Code à chaque session. |
 | [`rivala_master_blueprint.md`](rivala_master_blueprint.md) | **Vision produit canonique** — "Enter the Arena", FotMob × Discord × FUT, ego > argent. Écrit une fois, référence perpétuelle. |
+| [`RIVALA_S120_RAPPORT_ET_MATRICE.md`](RIVALA_S120_RAPPORT_ET_MATRICE.md) | **Rapport S120 + MATRICE PAR TYPE D'UTILISATEUR (2026-07-31)** — ce que chacun des 9 profils voit réellement, hub par hub et geste par geste ; roadmap ordonnée ; ce qui est volontairement fermé et pourquoi ; les 8 pièges les plus coûteux. À lire avant de juger un écran vide. |
 | [`RIVALA_S120_TABLEAU_DE_BORD.md`](RIVALA_S120_TABLEAU_DE_BORD.md) | **WORKLIST COURANTE (2026-07-29)** — état réel S120 lot par lot, ce qui a été réfuté à la mesure, règles de conduite du founder, dette ouverte (web compagnon), pièges payés. Mis à jour à chaque commit. |
 | [`RIVALA_S118_ETAT_DE_LARENE.md`](RIVALA_S118_ETAT_DE_LARENE.md) | **Rapport CTO S118 (2026-07-26)** — audit stack complet, timeline S100→S118, roadmap M+2sem/M+6sem/pré-launch, story Claude Design v2→v4. |
 | [`RIVALA_S116_MASTER_PLAN.md`](RIVALA_S116_MASTER_PLAN.md) | **Plan de refonte actuel en 13 passes** — le squelette de travail S116→S118. |

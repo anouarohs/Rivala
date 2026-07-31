@@ -157,6 +157,11 @@ présents = rendu OK), jamais par capture. Dans un vrai Chrome/Edge c'est net.
 vision: *"Enter the Arena"*, FotMob×Discord×FUT, ego>argent).
 **Full doc map (~85 docs — sprints, audits, runbooks, brand, ASO, CTO matrices):**
 `docs/DOC_INDEX.md`.
+**COMPORTEMENT PAR PROFIL → `docs/RIVALA_S120_RAPPORT_ET_MATRICE.md`.** Avant
+de conclure qu'un écran est vide ou cassé, y vérifier ce que CE profil est
+censé voir : beaucoup de « vides » sont des états honnêtes (pas de donnée,
+donc rien d'affiché), et certains ne touchaient qu'un profil (les quatre
+champs fantômes ne frappaient QUE les tipsters).
 **WORKLIST COURANTE → `docs/RIVALA_S120_TABLEAU_DE_BORD.md`.** Lire CE fichier
 avant de rouvrir le sujet : il porte l'état réel (ce qui est fait, ce qui a été
 RÉFUTÉ, ce qui reste), les règles de conduite du founder, et les pièges déjà

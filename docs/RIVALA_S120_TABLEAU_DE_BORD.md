@@ -48,6 +48,10 @@ jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
 | ✅ | **R2** Feuille de prono | `296568b` | La feuille existait (1360 lignes) et le hub ne l'ouvrait PAS — un tap poussait vers la fiche du match. Deux écrans pour un geste qui doit en coûter un. « Annuler 5 s » n'aurait rien pu annuler : aucun RPC, aucune politique DELETE → migration `0165`, fenêtre mesurée sur l'horloge SERVEUR. Vérifié avant d'écrire : miser/annuler en boucle ne mine aucun bloc (`pick_refund` exclu par `0123`). |
 | ✅ | **5 hubs visibles** | `3a1a26a` | Accueil / Jeux / Social entrent au harnais (chaîne `QuickAccessRow → missions → currentUser → Supabase.instance` coupée à la racine + sentinelle nommante). Ce qu'ils ont montré : compte à rebours aux libellés collés (« DAYSHOURSMINS »), une puce « Tous » en français sur écran anglais, et **les polices de marque sans `▶ ✓ ✗`** — lu dans les `cmap`, pas supposé. `Inter` ouvre désormais la chaîne de repli : la classe entière du tofu se ferme, dans les 3 langues. |
 | ✅ | **R6** Retour de pression | `db0c05a` | Les VALEURS existaient depuis S102 (`pressScale: 0.97`, `feedback: 140ms`) et `RivalaButton` était la SEULE surface à les appliquer. `ArenaCard` — 24 fichiers — avait un `GestureDetector` nu : le doigt appuie, rien ne bouge. Primitive `Pressable` (une maison, pas deux copies), échelle surchargeable dans la plage .92-.97, haptique réservé aux gestes qui engagent. Testé sur le COMPORTEMENT : un jeton juste ne prouve pas qu'une surface s'enfonce. |
+| ✅ | **R6** Retour de pression | `db0c05a` | (voir plus bas) |
+| ✅ | **Web compagnon** | `be12eec` | 17 jours de retard rattrapés. Le verre web était le MÊME défaut que l'app avant S119 : `rgba(5,14,18,.8)` + `blur(2rem)`, quasi opaque, 2× trop flou, **zéro saturation**. L'aurore copiait les valeurs de l'app **d'avant sa correction** — le commentaire le disait lui-même. La trame hexagonale (couche 3 sur 4) manquait entièrement. Palette en HSL approximé : ancre #061015 au lieu de #050E12, `loss` = rouge Tailwind au lieu du rose-rouge de marque, **or absent**. Mesuré au `getComputedStyle` sur la page qui tourne. |
+| ✅ | **4ᵉ champ fantôme** | `2ef946f` | Veille : `strict-casts` (déjà activé) n'attrape PAS les appels sur `dynamic` ; `avoid_dynamic_calls` le fait et n'est dans AUCUN preset. Activé → 56 sites, dont 12 dans les fichiers exacts des bugs du hub Profil. En typant, un QUATRIÈME est tombé : `hall_of_fame` passait un `LeaderboardEntry` à la carte d'identité, qui lit `xp` — champ absent de ce type. 56 → 0. |
+| ✅ | **Invariant clés brutes** | `728035b` | `.tr()` ne résolvait jamais en test : ce n'est pas notre bug, c'est easy_localization#337, ouvert depuis **février 2021**. Un défaut permanent de dépendance s'asserte, il ne se corrige pas par discipline. Et **aucun golden ne pouvait l'attraper** — en CI les harnais de golden remplacent le texte par des rectangles. Vérifié en sabotant. |
 | ✅ | **Tribune du Profil** | `87ffee6` | Bannière `stadium_cyan.svg` (asset déjà présent, jamais posé là) + carte d'identité passée de 95 % d'opacité au verre v4, sinon la bannière n'aurait rien traversé. |
 
 ### Outils durcis au passage
@@ -65,12 +69,15 @@ jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
 
 | # | Lot | État | Pourquoi ça compte |
 |---|---|---|---|
-| 1 | **Web compagnon** | à faire | Aucun changement S119/S120 appliqué. Voir « Dette ouverte ». |
-| 2 | **R3** Économie v3 + 13 flags zombies | à faire | Des `feature_flags` sans lecteur client : l'illusion d'un interrupteur qui n'éteint rien. |
-| 3 | **R7** En-tête Profil sans carte | à faire | Le proto pose l'identité **directement sur la tribune** (avatar composite + cadre + sigil + drapeau), sans carte. Notre carte vient de v18.0.5. |
-| 4 | **R9** Plateforme | à faire | Ni cron scores live, ni push, ni resets conscients du fuseau, **ni Sentry**. Sans reporting on n'apprend jamais qu'un écran est tombé en prod — exactement la classe de bug trouvée sur le Profil. |
-| 5 | **R5** RTL — reste | partiel | ⚠️ Le plan annonçait « 566 EdgeInsets non directionnels ». **Mesure réelle : 29** — l'audit comptait les `top:`/`bottom:`, qui sont neutres. Un golden arabe plein cadre existe désormais sur le hub Pronos. Reste : les painters (22 sur 26 ne lisent pas la direction, mais la plupart ne DOIVENT pas être miroités : logos, pièce, ballon). |
-| 6 | **R8** Démo — reste | partiel | Profil, badges, avatars : fait. Reste classement, boutique, roue/scratch/tir au but. |
+| 1 | **Web — i18n absente** | à faire | ⚠️ Découvert en la remettant à niveau : `lang="fr"` EN DUR, aucune infrastructure i18n, **55 chaînes françaises dans 14 fichiers**. L'app a 1247 clés × 3 locales ; la vitrine est monolingue française alors que **l'anglais est la langue primaire**. C'est le premier contact d'un utilisateur. |
+| 2 | **Web — Next 14 sans correctifs de sécurité** | à faire | Veille : release de mai 2026, **13 advisories** (bypass middleware, DoS RSC, SSRF, cache poisoning), corrigés uniquement en 15.5.18 / 16.2.6. « For Next.js 13.x and 14.x users: patches are not planned. » Vercel précise que le WAF ne peut pas les bloquer. Nous sommes en `^14.2.3`. Pas d'urgence à l'heure (la CVSS 10.0 de déc. 2025 n'affecte pas 14.x stable) mais une dette qui ne se rembourse plus. |
+| 3 | **Web — `use client` en haut d'arbre** | à faire | Les 4 pages racines portent `"use client"`. Doc officielle : le fichier marqué embarque **tous ses imports** dans le bundle client. La vitrine part entière au client avec framer-motion. Anti-pattern nommé dans la doc. |
+| 4 | **Verre : coût réel** | à mesurer | Veille : chaque `backdrop-filter` = un readback de texture + une passe de flou **par frame dès que le fond bouge** — et notre aurore animée fait bouger le fond en permanence, des deux côtés. Rien n'est mutualisé entre deux ÉLÉMENTS, même à recette identique. Aucun benchmark public sérieux n'existe ; les chiffres qui circulent sont du SEO. À mesurer nous-mêmes avant d'optimiser. |
+| 5 | **R3** Économie v3 + 13 flags zombies | à faire | Des `feature_flags` sans lecteur client : l'illusion d'un interrupteur qui n'éteint rien. |
+| 6 | **R7** En-tête Profil sans carte | à faire | Le proto pose l'identité **directement sur la tribune** (avatar composite + cadre + sigil + drapeau), sans carte. Notre carte vient de v18.0.5. |
+| 7 | **R9** Plateforme | à faire | Ni cron scores live, ni push, ni resets conscients du fuseau, **ni Sentry**. Sans reporting on n'apprend jamais qu'un écran est tombé en prod — exactement la classe de bug trouvée sur le Profil. |
+| 8 | **R5** RTL — reste | partiel | ⚠️ Le plan annonçait « 566 EdgeInsets non directionnels ». **Mesure réelle : 29** — l'audit comptait les `top:`/`bottom:`, qui sont neutres. Un golden arabe plein cadre existe désormais sur le hub Pronos. Reste : les painters (22 sur 26 ne lisent pas la direction, mais la plupart ne DOIVENT pas être miroités : logos, pièce, ballon). |
+| 7 | **R8** Démo — reste | partiel | Profil, badges, avatars : fait. Reste classement, boutique, roue/scratch/tir au but. |
 
 ### Bloqué — action du founder seul
 - Mesure de perf sur un **vrai Android milieu de gamme** (le gain
@@ -81,10 +88,13 @@ jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
 
 ## Dette ouverte, nommée
 
-**La web compagnon n'a rien reçu.** Dernier commit `web/` : 12/07/2026. Elle
-n'a ni le matériau v4, ni la palette unifiée, ni les fonds recalés. Le founder
-a demandé explicitement de ne pas l'oublier ; ça n'a pas été fait pendant tout
-S119-S120. À traiter comme un lot à part entière, pas comme un appendice.
+**~~La web compagnon n'a rien reçu.~~** RÉGLÉ pour le visuel (`be12eec`).
+Restent trois dettes web nommées dans le tableau ci-dessus : l'i18n absente,
+Next 14 hors correctifs de sécurité, et `use client` en haut d'arbre.
+
+**25 appels sur cible `dynamic`** dans la couche données. `avoid_dynamic_calls`
+est ALLUMÉE en `info` : elle signale tout nouveau code dynamique sans bloquer
+le gate 0/0. À passer en `warning` puis `error` quand ils seront typés.
 
 **42 littéraux français hors couche présentation** (démo/seed). Signalés en
 advisory par `copy_audit` pour ne pas coincer le gate sur de la dette connue.
@@ -115,6 +125,16 @@ advisory par `copy_audit` pour ne pas coincer le gate sur de la dette connue.
   et `matches` n'a pas ce champ — la branche est inerte. Le jour où de vraies
   cotes arrivent, le devis doit VENIR du serveur, pas être deviné plus
   finement.
+- **`strict-casts` ne voit PAS les appels sur `dynamic`.** Il interdit le cast
+  implicite, pas l'accès à un membre. La règle qui correspond est
+  `avoid_dynamic_calls`, absente de tous les presets Dart. Quatre champs
+  fantômes sont partis en production sous ce trou.
+- **Un golden ne peut pas prouver le LANGAGE.** Il ratifie l'état qu'on lui
+  donne, et en CI les harnais remplacent le texte par des rectangles pour
+  neutraliser le rendu de police. Ni clé brute, ni inversion fr/ar détectable.
+  Il faut des assertions TEXTUELLES en plus des pixels.
+- **Un défaut permanent d'une dépendance s'asserte.** easy_localization#337
+  est ouvert depuis février 2021. « Faire attention » n'est pas une stratégie.
 - **Un jeton juste ne prouve pas qu'il est appliqué.** `pressScale: 0.97`
   était testé et correct depuis S102, pendant qu'une seule surface de l'app
   s'en servait. Tester la constante rassure ; tester le comportement protège.

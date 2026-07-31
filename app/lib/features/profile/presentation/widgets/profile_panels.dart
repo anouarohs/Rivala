@@ -15,6 +15,7 @@ import 'package:rivala/shared/widgets/badge_rail.dart';
 import 'package:rivala/shared/widgets/empty_state_premium.dart';
 import 'package:rivala/shared/widgets/rivala_share_action.dart';
 import 'package:rivala/shared/widgets/rivala_snackbar.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
 
 /// Profile sliver panels module — extracted from profile_screen.dart in
 /// v18.0.22 (pure cut, no behavioural change).
@@ -29,7 +30,7 @@ import 'package:rivala/shared/widgets/rivala_snackbar.dart';
 
 class ProfileUHDHeader extends StatelessWidget {
   const ProfileUHDHeader({super.key, required this.profile, required this.isOwnProfile});
-  final dynamic profile;
+  final TipsterProfile? profile;
   final bool isOwnProfile;
 
   @override
@@ -113,15 +114,15 @@ class ProfileUHDHeader extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              EliteMemberCardWidget(profile: profile),
+              EliteMemberCardWidget.fromProfile(profile),
               const SizedBox(height: 12),
               // S120 — c'était `profile?.id`, un champ que `TipsterProfile`
               // n'a pas : l'identifiant s'appelle `userId`. Le rail de
               // badges du profil ne s'affichait donc jamais — il levait un
               // NoSuchMethodError qui emportait tout l'en-tête.
-              if (profile?.userId != null)
+              if (profile != null)
                 BadgeRail(
-                  userId: profile.userId as String,
+                  userId: profile!.userId,
                   size: 22,
                   alignment: MainAxisAlignment.center,
                 ),
@@ -153,7 +154,7 @@ class ProfileUHDHeader extends StatelessWidget {
 class ProfileDivisionProgressPanel extends StatelessWidget {
   const ProfileDivisionProgressPanel({super.key, required this.profile});
 
-  final dynamic profile;
+  final TipsterProfile? profile;
 
   /// Les paliers de promotion, RECOPIÉS DU SERVEUR.
   ///
@@ -186,8 +187,8 @@ class ProfileDivisionProgressPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final division = (profile?.division as String? ?? 'rookie').toLowerCase();
-    final wins = profile?.picksWon as int? ?? 0;
+    final division = (profile?.division ?? 'rookie').toLowerCase();
+    final wins = profile?.picksWon ?? 0;
     final milestoneIndex =
         _milestones.indexWhere((entry) => entry.id == division);
 
@@ -245,7 +246,7 @@ class ProfileDivisionProgressPanel extends StatelessWidget {
     // d'autre ne lit. Ce panneau affichait donc « 0 XP jusqu'à ULTRA » juste
     // sous « 9 victoires jusqu'à ULTRA » : deux critères contradictoires
     // pour une seule promotion, dont un que le serveur ignore.
-    final winRate = profile?.winRateLifetime as double?;
+    final winRate = profile?.winRateLifetime;
     final progress = ((wins - previousThreshold) /
             (nextMilestone.winsRequired - previousThreshold))
         .clamp(0.0, 1.0);
@@ -353,11 +354,11 @@ class ProfileDivisionProgressPanel extends StatelessWidget {
 class ProfileRecentFormPanel extends StatelessWidget {
   const ProfileRecentFormPanel({super.key, required this.profile});
 
-  final dynamic profile;
+  final TipsterProfile? profile;
 
   @override
   Widget build(BuildContext context) {
-    final rawForm = (profile?.recentForm as String?)?.trim() ?? '';
+    final rawForm = profile?.recentForm?.trim() ?? '';
 
     // If no form data, show premium empty state instead of 10 dashes
     if (rawForm.isEmpty || rawForm == '----------') {

@@ -3,6 +3,7 @@ import 'package:rivala/core/demo/demo_fixtures.dart';
 import 'package:rivala/core/demo/demo_mode.dart';
 import 'package:rivala/core/models/stand_pricing.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class Stand {
   Stand({
@@ -50,11 +51,15 @@ class Stand {
 
 class StandsRepository {
   StandsRepository(this._client);
-  final dynamic _client;
+  // S120 — c'était `dynamic`. Le type existe (`SupabaseClient`), il n'était
+  // simplement pas écrit : 18 des 44 avertissements `avoid_dynamic_calls` de
+  // l'app venaient de ces deux lignes. Un client non typé, c'est chaque
+  // `.from(...).select(...)` hors du regard du compilateur.
+  final SupabaseClient _client;
 
   Future<List<Stand>> getActiveStands(String zone) async {
     final response =
-        await _client.rpc('get_active_stands', params: {'p_zone': zone});
+        await _client.rpc<dynamic>('get_active_stands', params: {'p_zone': zone});
     final data = response as List<dynamic>;
     return data
         .map((json) => Stand.fromJson(json as Map<String, dynamic>))
@@ -62,7 +67,7 @@ class StandsRepository {
   }
 
   Future<void> trackImpression(String bookingId, {String? source}) async {
-    await _client.rpc(
+    await _client.rpc<dynamic>(
       'track_stand_impression',
       params: {
         'p_booking_id': bookingId,
@@ -73,7 +78,7 @@ class StandsRepository {
 
   Future<void> trackClick(String bookingId,
       {String destinationType = 'profile'}) async {
-    await _client.rpc(
+    await _client.rpc<dynamic>(
       'track_stand_click',
       params: {
         'p_booking_id': bookingId,
@@ -91,7 +96,7 @@ class StandsRepository {
     String duration = '24h',
   }) async {
     try {
-      final raw = await _client.rpc(
+      final raw = await _client.rpc<dynamic>(
         'compute_stand_price_v1',
         params: {
           'p_slot_id': slotId,
@@ -137,7 +142,7 @@ class StandsRepository {
   Future<StandVisibilityMetrics?> getSlotVisibilityMetrics(
       String slotId) async {
     try {
-      final raw = await _client.rpc(
+      final raw = await _client.rpc<dynamic>(
         'get_stand_slot_visibility_v1',
         params: {'p_slot_id': slotId},
       );

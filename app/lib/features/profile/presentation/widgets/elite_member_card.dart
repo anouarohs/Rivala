@@ -7,6 +7,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/rivala_avatar.dart';
 import 'package:rivala/shared/widgets/statmuse_stat_card.dart';
 import 'package:rivala/shared/primitives/v4_glass.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
 
 /// v18.0.5 — Profile hero card.
 ///
@@ -18,20 +19,73 @@ import 'package:rivala/shared/primitives/v4_glass.dart';
 /// Reads consume balance / xp / division off the profile dynamic so the
 /// card doubles as the "stats at a glance" surface — no need for a
 /// secondary stats grid below.
+/// S120 — LA CARTE PREND CE QU'ELLE AFFICHE, pas un objet deviné.
+///
+/// Elle recevait un `dynamic` et lisait sept getters dessus. Deux appelants
+/// lui passaient DEUX TYPES DIFFÉRENTS :
+///   · `profile_panels` → `TipsterProfile`
+///   · `hall_of_fame_screen:157` → `LeaderboardEntry`
+///
+/// Les deux partagent six champs sur sept. Le septième, `xp`, n'existe QUE
+/// sur `TipsterProfile` : la carte du champion du Hall of Fame levait donc
+/// un `NoSuchMethodError` à l'affichage. Personne ne pouvait le voir — c'est
+/// exactement ce que `dynamic` demande au compilateur.
+///
+/// Quatrième bug de cette famille dans le même sprint (après `referralCode`,
+/// `id` et `globalRank`). Le remède n'est pas de deviner mieux : c'est que
+/// la carte déclare ses besoins et que chaque appelant fasse la traduction.
+/// Un champ absent devient alors un `null` explicite, pas une exception.
 class EliteMemberCardWidget extends ConsumerWidget {
   const EliteMemberCardWidget({
-    required this.profile,
+    required this.displayNameRaw,
+    required this.username,
+    required this.divisionRaw,
     super.key,
+    this.avatarId,
+    this.avatarUrl,
+    this.xp,
   });
 
-  final dynamic profile;
+  /// Depuis le profil complet d'un joueur ou d'un tipster.
+  factory EliteMemberCardWidget.fromProfile(TipsterProfile? p, {Key? key}) =>
+      EliteMemberCardWidget(
+        key: key,
+        displayNameRaw: p?.displayName,
+        username: p?.username ?? '',
+        divisionRaw: p?.division,
+        avatarId: p?.avatarId,
+        avatarUrl: p?.avatarUrl,
+        xp: p?.xp,
+      );
+
+  /// Depuis une ligne de classement. `xp` reste NUL : `LeaderboardEntry` ne
+  /// le porte pas, et inventer un zéro afficherait « 0 XP » à un champion.
+  factory EliteMemberCardWidget.fromLeaderboard(
+    LeaderboardEntry e, {
+    Key? key,
+  }) =>
+      EliteMemberCardWidget(
+        key: key,
+        displayNameRaw: e.displayName,
+        username: e.username,
+        divisionRaw: e.division,
+        avatarId: e.avatarId,
+        avatarUrl: e.avatarUrl,
+      );
+
+  final String? displayNameRaw;
+  final String username;
+  final String? divisionRaw;
+  final String? avatarId;
+  final String? avatarUrl;
+  final int? xp;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final displayName = (profile?.displayName as String?) ?? 'RIVAL';
-    final username = (profile?.username as String?) ?? '';
-    final division = ((profile?.division as String?) ?? 'rookie').toLowerCase();
-    final xp = (profile?.xp as num?)?.toInt() ?? 0;
+    final displayName = (displayNameRaw?.isNotEmpty ?? false)
+        ? displayNameRaw!
+        : 'RIVAL';
+    final division = (divisionRaw ?? 'rookie').toLowerCase();
     // S120 — `profile?.globalRank` était un CHAMP FANTÔME : ni
     // `TipsterProfile` ni la table `tipster_profiles` ne l'ont jamais eu.
     // `profileProvider` étant typé `dynamic`, le compilateur ne disait rien
@@ -89,8 +143,8 @@ class EliteMemberCardWidget extends ConsumerWidget {
             children: [
               RivalaAvatar(
                 size: 56,
-                avatarId: profile?.avatarId as String?,
-                avatarUrl: profile?.avatarUrl as String?,
+                avatarId: avatarId,
+                avatarUrl: avatarUrl,
                 seed: displayName,
                 division: division,
               ),
@@ -151,8 +205,11 @@ class EliteMemberCardWidget extends ConsumerWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: StatMuseStatCard(
-                  value: xp,
+                  // `xp` nul (ligne de classement) → 0 → l'em-dash, comme
+                  // le rang. On n'invente pas un zéro.
+                  value: xp ?? 0,
                   label: 'profile.stats.xp'.tr(),
+                  formatter: xp == null ? (v) => '—' : null,
                   accentColor: AppColors.primary,
                   bigSize: 22,
                   compact: true,

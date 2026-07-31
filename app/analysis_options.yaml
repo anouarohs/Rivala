@@ -8,6 +8,29 @@ analyzer:
   errors:
     invalid_annotation_target: ignore
 
+    # S120 — `avoid_dynamic_calls` n'est dans AUCUN preset Dart (ni core, ni
+    # recommended, ni flutter) : il faut l'activer à la main. C'est LA règle
+    # qui correspond à la classe de bug la plus coûteuse du sprint — quatre
+    # getters inexistants (`referralCode`, `id`, `globalRank`, un `xp` lu sur
+    # un `LeaderboardEntry`) partis en production, chacun emportant son écran
+    # en `NoSuchMethodError`. `strict-casts` ne les voyait pas : il interdit
+    # le cast implicite, pas l'accès à un membre sur une cible `dynamic`.
+    #
+    # Activée, elle a pointé 56 sites. Typer `profileProvider`, les deux
+    # widgets de profil et les deux clients Supabase en a supprimé 31 — dont
+    # les 12 des fichiers exacts où les bugs avaient vécu. La couche
+    # présentation est propre.
+    #
+    # Les 25 restants sont des chaînes d'index sur des `Map` dynamiques dans
+    # la couche données (`row['x']`, `quiz['payload']['questions']`). Les
+    # caster explicitement ne change RIEN au comportement d'exécution — mais
+    # 25 éditions manuelles sous un mandat « zéro régression » n'est pas un
+    # bon échange dans ce lot. En `info` la règle reste allumée et signale
+    # tout NOUVEAU code dynamique, sans bloquer le gate 0/0.
+    #
+    # À passer en `warning` puis `error` quand les 25 seront typés.
+    avoid_dynamic_calls: info
+
   language:
     strict-casts: true
     strict-inference: true
@@ -16,6 +39,7 @@ analyzer:
 linter:
   rules:
     # Error rules
+    - avoid_dynamic_calls
     - avoid_print
     - avoid_relative_lib_imports
     - avoid_slow_async_io

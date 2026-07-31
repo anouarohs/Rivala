@@ -153,9 +153,7 @@ class _LegendSessionItem extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    EliteMemberCardWidget(
-                      profile: champion,
-                    ),
+                    EliteMemberCardWidget.fromLeaderboard(champion),
                     const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

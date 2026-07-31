@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rivala/core/config/local_view.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/shared/primitives/rivala_badge.dart' as primitives;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// v17.BADGE — extended with category / displayPriority / iconEmoji / isShowcased
 /// to power the rail widget (X/Twitter-style stackable verification badges).
@@ -114,7 +115,11 @@ class RivalaBadge {
 
 class BadgesRepository {
   BadgesRepository(this._client);
-  final dynamic _client;
+  // S120 — c'était `dynamic`. Le type existe (`SupabaseClient`), il n'était
+  // simplement pas écrit : 18 des 44 avertissements `avoid_dynamic_calls` de
+  // l'app venaient de ces deux lignes. Un client non typé, c'est chaque
+  // `.from(...).select(...)` hors du regard du compilateur.
+  final SupabaseClient _client;
 
   Future<List<RivalaBadge>> getAllBadgesWithStatus(String userId) async {
     // 1. Fetch all active badges

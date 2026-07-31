@@ -4,7 +4,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rivala/core/models/tipster_profile.dart';
 import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/leaderboard/presentation/widgets/arena_cup_reward_dialog.dart';
@@ -58,7 +57,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
     final userId = ref.watch(currentUserProvider)?.id;
     final profileAsync =
         userId != null ? ref.watch(profileProvider(userId)) : null;
-    final profile = profileAsync?.valueOrNull as TipsterProfile?;
+    final profile = profileAsync?.valueOrNull;
     final divisionName = (profile?.divisionLabel ?? 'ELITE').toUpperCase();
 
     final days = _timeLeft.inDays;

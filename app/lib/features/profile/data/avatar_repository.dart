@@ -6,6 +6,7 @@ import 'package:rivala/core/providers/supabase_provider.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/features/tipsters/data/tipster_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:rivala/core/models/tipster_profile.dart';
 
 /// Data class representing a Booster Pack in the marketplace
 class BoosterPack {
@@ -239,8 +240,22 @@ final ownedAvatarsProvider =
 /// `profileById` renvoie `null` pour un identifiant inconnu plutôt qu'un
 /// profil de repli : afficher les statistiques de quelqu'un d'autre sous le
 /// nom demandé serait exactement le mensonge que LAW-28 interdit.
-final profileProvider = FutureProvider.family<dynamic, String>((ref, userId) {
-  return ref.demoData<dynamic>(
+/// S120 — TYPÉ, plus `dynamic`.
+///
+/// Le `dynamic` n'était pas un raccourci anodin : il a laissé passer QUATRE
+/// getters inexistants jusqu'en production — `referralCode`, `id`,
+/// `globalRank`, et un `xp` lu sur un `LeaderboardEntry` dans le Hall of
+/// Fame. Chacun levait un `NoSuchMethodError` qui emportait son écran. Le
+/// compilateur ne pouvait rien dire : c'est exactement ce que `dynamic` lui
+/// demande.
+///
+/// Le lint `avoid_dynamic_calls` existe pour cette classe de bug et
+/// n'appartient à AUCUN preset Dart — ni core, ni recommended, ni flutter.
+/// Il faut l'activer à la main. Activé, il pointait 12 avertissements dans
+/// les deux fichiers exacts où les bugs avaient vécu.
+final profileProvider =
+    FutureProvider.family<TipsterProfile?, String>((ref, userId) {
+  return ref.demoData<TipsterProfile?>(
     demo: () => DemoFixtures.profileById(userId),
     live: () => ref.watch(tipsterRepositoryProvider).getTipsterProfile(userId),
   );

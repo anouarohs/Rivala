@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/primitives/v4_glass.dart';
+import 'package:rivala/shared/primitives/pressable.dart';
 
 /// Rivala premium glass card — iOS 26 liquid glass aesthetic.
 /// Three levels of depth via [level] param.
@@ -228,7 +229,16 @@ class ArenaCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      container = GestureDetector(onTap: onTap, child: container);
+      // S120 R6 — c'était un `GestureDetector` nu : la carte la plus montée
+      // de l'app (24 fichiers l'utilisent avec un `onTap`) ne répondait RIEN
+      // sous le doigt. SPECS §10 appelle ça le « press feedback universel »,
+      // et « universel » est le mot : ce n'est pas un ornement de bouton,
+      // c'est la réponse minimale qu'une interface doit au geste.
+      //
+      // Pas de haptique ici : une carte se parcourt en liste, et vibrer à
+      // chaque tap devient un bourdonnement. Le haptique reste aux gestes
+      // qui engagent quelque chose.
+      container = Pressable(onTap: onTap, child: container);
     }
 
     if (enableEntryAnimation) {

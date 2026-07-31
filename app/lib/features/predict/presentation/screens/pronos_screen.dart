@@ -15,6 +15,7 @@ import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_widget.dart';
 import 'package:rivala/shared/widgets/error_state_widget.dart';
 import 'package:rivala/shared/widgets/shimmer_card.dart';
+import 'package:rivala/shared/primitives/pressable.dart';
 
 /// S120 — LE HUB PRONOS. Le cœur du produit, qui n'existait pas.
 ///
@@ -355,9 +356,11 @@ class _FilterBar extends StatelessWidget {
           for (final (f, key) in items)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8, bottom: 6),
-              child: GestureDetector(
+              // Petite cible → on descend à .94, dans la plage .92-.97 de la
+              // spec : sur une puce, .97 ne se voit pas.
+              child: Pressable(
                 onTap: () => onChange(f),
-                behavior: HitTestBehavior.opaque,
+                scale: 0.94,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   padding: const EdgeInsets.symmetric(
@@ -465,9 +468,12 @@ class _MatchRow extends ConsumerWidget {
         );
     final hasPick = mine != null && mine.isNotEmpty;
 
-    return GestureDetector(
+    // La rangée la plus vue du produit (SPECS §5). Échelle .98 et non .97 :
+    // sur une bande de 64 px pleine largeur, un enfoncement de 3 % se lit
+    // comme un tressaillement — la surface est trop grande pour ça.
+    return Pressable(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
+      scale: 0.98,
       child: Container(
         height: 64,
         padding: const EdgeInsetsDirectional.only(start: 13, end: 16),

@@ -12,6 +12,7 @@ import 'package:rivala/shared/brand/brand_typography.dart';
 import 'package:rivala/shared/widgets/arena_scaffold.dart';
 import 'package:rivala/shared/widgets/empty_state_premium.dart';
 import 'package:rivala/shared/widgets/error_state_widget.dart';
+import 'package:rivala/shared/primitives/pressable.dart';
 
 /// S75.v11 — Chat Rooms Screen (Salons).
 ///
@@ -200,8 +201,9 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
             final isActive = _filter == chip.$1;
             return Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: GestureDetector(
+              child: Pressable(
                 onTap: () => setState(() => _filter = chip.$1),
+                scale: 0.94,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.symmetric(

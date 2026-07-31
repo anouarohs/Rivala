@@ -4,6 +4,7 @@ import 'package:rivala/core/theme/app_colors.dart';
 import 'package:rivala/core/theme/app_spacing.dart';
 import 'package:rivala/core/theme/rivala_tokens.dart';
 import 'package:rivala/shared/brand/brand_typography.dart';
+import 'package:rivala/shared/primitives/pressable.dart';
 
 /// S110 — the ONE canonical Rivala button.
 ///
@@ -84,7 +85,6 @@ class RivalaButton extends StatefulWidget {
 }
 
 class _RivalaButtonState extends State<RivalaButton> {
-  bool _pressed = false;
 
   double get _height => switch (widget.size) {
         RivalaButtonSize.large => 52,
@@ -112,35 +112,27 @@ class _RivalaButtonState extends State<RivalaButton> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = RivalaTokens.of(context);
     final enabled = widget.onPressed != null && !widget.isLoading;
     final accent = widget.tone ?? AppColors.primary;
 
-    final child = AnimatedScale(
-      scale: _pressed && enabled ? tokens.pressScale : 1,
-      duration: tokens.feedback,
-      curve: tokens.curveMove,
-      child: Opacity(
-        opacity: enabled || widget.isLoading ? 1 : 0.4,
-        child: _surface(accent, enabled),
-      ),
-    );
-
+    // S120 R6 — ces neuf lignes étaient l'IMPLÉMENTATION DE RÉFÉRENCE du
+    // retour de pression, et la seule de l'app. Elles vivent maintenant dans
+    // `Pressable`, d'où `ArenaCard` les tire aussi. Deux copies auraient
+    // divergé au premier ajustement — c'est exactement ce qui est arrivé aux
+    // six recettes de verre et aux quatre tables de division.
     return Semantics(
       button: true,
       enabled: enabled,
       label: widget.label,
-      child: GestureDetector(
-        onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
-        onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
-        onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
-        onTap: enabled
-            ? () {
-                HapticFeedback.lightImpact();
-                widget.onPressed!.call();
-              }
-            : null,
-        child: child,
+      child: Pressable(
+        // Haptique ici, oui : un bouton ENGAGE. (Sur une carte de liste, ce
+        // serait un bourdonnement.)
+        haptic: true,
+        onTap: enabled ? widget.onPressed : null,
+        child: Opacity(
+          opacity: enabled || widget.isLoading ? 1 : 0.4,
+          child: _surface(accent, enabled),
+        ),
       ),
     );
   }

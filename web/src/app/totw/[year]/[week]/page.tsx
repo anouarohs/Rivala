@@ -119,7 +119,7 @@ export default async function TotwArchivePage({
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-white/5 bg-surface-2/50 backdrop-blur">
+      <header className="glass-chrome">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <Link
             href="/"

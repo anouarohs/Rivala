@@ -3,43 +3,144 @@
 @tailwind utilities;
 
 body {
-  background-color: hsl(199 54% 5.3%);
-  color: hsl(210 20% 92%);
+  /* S120 — l'ancre était en HSL approximative (#06101 5 au conversion) alors
+     que la marque a une valeur exacte. Une couleur d'ancrage qui dérive de
+     deux points, c'est deux produits. */
+  background-color: #050e12;
+  color: #e6eaee;
   font-feature-settings: 'rlig' 1, 'calt' 1, 'tnum' 1;
 }
 
-.glass {
-  background: rgba(5, 14, 18, 0.8);
-  backdrop-filter: blur(2rem);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+/* ── LE MATÉRIAU VERRE — DEUX IDENTITÉS, comme l'app ───────────────────
+   S120. Le verre web était `rgba(5,14,18,.8)` + `blur(2rem)` : mauvaise
+   couleur de fond, presque OPAQUE (.8 au lieu de .55), deux fois trop flou
+   (32px au lieu de 16), et surtout SANS SATURATION.
+
+   C'est exactement le défaut que l'app avait avant S119, et il produit le
+   même résultat : sans `saturate`, les couleurs qui traversent le verre
+   sortent délavées et tout vire au gris. Le fond avait beau être coloré, il
+   ne traversait pas.
+
+   Relevé dans le proto (`Rivala App V3.dc.html`) :
+     contenu  rgba(13,24,34,.55) · blur(16px) saturate(1.5) · 1px white .10
+     chrome   rgba(13,24,34,.56) · blur(28px) saturate(1.7) · 1px white .12
+
+   DEUX identités et pas plus : le navigateur, comme Impeller, ne mutualise
+   rien entre des filtres différents. Six recettes = six passes. */
+.glass,
+.glass-card {
+  background: rgba(13, 24, 34, 0.55);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  /* Le trait spéculaire d'1px en haut — c'est lui qui donne l'arête
+     « verre taillé », pas le flou. */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .glass-card {
-  background: rgba(5, 14, 18, 0.8);
-  backdrop-filter: blur(2rem);
-  border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 24px;
   padding: 1.5rem;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* La chrome : nav, barres, en-têtes collants. Elle flotte AU-DESSUS du
+   contenu, donc elle creuse plus. */
+.glass-chrome {
+  background: rgba(13, 24, 34, 0.56);
+  backdrop-filter: blur(28px) saturate(1.7);
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Repli si le navigateur ne sait pas flouter un fond : on remonte l'opacité
+   plutôt que de laisser un rectangle transparent illisible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-card,
+  .glass-chrome {
+    background: rgba(13, 24, 34, 0.92);
+  }
 }
 
 /* ── Site-wide ambient layer (anti-generic-dark-dashboard) ──────────────
    Mirror of the app's AuroraBg: glass surfaces need color variance
    behind them or backdrop-filter collapses into flat gray. Two slow
    teal/cyan radials + a faint gold one, fixed so content scrolls over. */
+/* S120 — l'aurore web copiait l'app D'AVANT sa correction. Le commentaire
+   précédent le disait lui-même : « App parity: AuroraBg runs teal 0.16 /
+   cyan 0.10 / gold 0.04 » — or ces valeurs étaient fausses, et l'app a été
+   recalée sur le prototype depuis. Copier une erreur en croyant faire de la
+   parité, c'est la graver dans deux endroits.
+
+   Relevé sur le proto qui tourne, blob par blob :
+     A  top:-130 left:-40  420×320  rgba(20,231,184,.10) transparent 68%
+        filter: blur(38px)   animation auroraA 16s
+     B  top:-90  right:-80  340×280  rgba(245,197,24,.06) transparent 68%
+        filter: blur(38px)   animation auroraB 21s
+
+   DEUX masses, pas trois : le blob cyan n'existe nulle part dans le proto.
+   Et toutes deux débordent par LE HAUT — le bas de la page retombe dans
+   l'ancre. C'est ce qui donne un noir profond éclairé d'en haut au lieu
+   d'un lavis vert uniforme.
+
+   16 et 21 s sont quasi-premiers : le motif combiné ne se répète qu'au bout
+   de ~5 min, donc le fond respire au lieu de boucler. */
 .rivala-aurora {
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  /* S102 GAP-3: doubled from 0.07/0.05/0.04 — at laptop brightness the
-     old values were invisible and the glass collapsed into flat gray.
-     App parity: AuroraBg runs teal 0.16/cyan 0.10/gold 0.04. */
-  background:
-    radial-gradient(ellipse 55% 45% at 18% 8%, rgba(20, 231, 184, 0.14), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 85% 25%, rgba(31, 213, 255, 0.10), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 50% 105%, rgba(245, 197, 24, 0.06), transparent 70%);
-  animation: aurora-drift 24s ease-in-out infinite alternate;
+  overflow: hidden;
+}
+
+.rivala-aurora::before,
+.rivala-aurora::after {
+  content: '';
+  position: absolute;
+  filter: blur(38px);
+  pointer-events: none;
+}
+
+.rivala-aurora::before {
+  top: -130px;
+  left: -40px;
+  width: 420px;
+  height: 320px;
+  background: radial-gradient(ellipse, rgba(20, 231, 184, 0.1), transparent 68%);
+  animation: aurora-a 16s ease-in-out infinite alternate;
+}
+
+.rivala-aurora::after {
+  top: -90px;
+  right: -80px;
+  width: 340px;
+  height: 280px;
+  background: radial-gradient(ellipse, rgba(245, 197, 24, 0.06), transparent 68%);
+  animation: aurora-b 21s ease-in-out infinite alternate;
+}
+
+/* ── Couche 3 sur 4 : la trame hexagonale ──────────────────────────────
+   COLORS.md : « Fonds (4 couches, jamais un aplat) — ancre → aurora →
+   trame hexagonale (`pattern_field.svg`, tuile 56×97, 1px ~5%) → grain ».
+   Le web avait l'ancre, l'aurore et le grain. La trame manquait tout
+   simplement : sur une grande surface sombre, c'est elle qui empêche
+   l'écran de se lire comme un aplat.
+
+   La tuile est celle livrée par le proto, à l'identique (hexagone + trois
+   tiges, trait #e6eaee à 5%), inlinée en data-URI : un fichier de plus pour
+   440 octets de SVG serait une requête pour rien. */
+.rivala-weave {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 97' width='56' height='97'%3E%3Cg fill='none' stroke='%23E6EAEE' stroke-opacity='.05' stroke-width='1'%3E%3Cpath d='M28 0 L56 16.2 V48.5 L28 64.7 L0 48.5 V16.2 Z'/%3E%3Cpath d='M28 64.7 V97'/%3E%3Cpath d='M0 48.5 L0 80.8'/%3E%3Cpath d='M56 48.5 L56 80.8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 97px;
+  background-repeat: repeat;
 }
 
 /* Stadium floodlight cone — hero sections only (not site-wide): a more
@@ -56,12 +157,25 @@ body {
   );
 }
 
-@keyframes aurora-drift {
+/* Deux dérives distinctes, de SIGNES OPPOSÉS : les deux masses se croisent
+   au lieu de glisser ensemble. C'est toute la différence entre « ça bouge »
+   et « c'est vivant » — un fond qui translate d'un bloc se lit comme un
+   battement mécanique. */
+@keyframes aurora-a {
   from {
     transform: translate3d(0, 0, 0) scale(1);
   }
   to {
-    transform: translate3d(0, -2.5%, 0) scale(1.06);
+    transform: translate3d(6%, 3%, 0) scale(1.1);
+  }
+}
+
+@keyframes aurora-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.08);
+  }
+  to {
+    transform: translate3d(-5%, 4%, 0) scale(1);
   }
 }
 
@@ -78,7 +192,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rivala-aurora {
+  .rivala-aurora::before,
+  .rivala-aurora::after {
     animation: none;
   }
 }

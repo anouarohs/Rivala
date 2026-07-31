@@ -9,22 +9,42 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // S120 — LES VALEURS EXACTES DE `app/lib/core/theme/app_colors.dart`.
+      //
+      // Elles étaient toutes en HSL approximé : `hsl(199 54% 5.3%)` rend
+      // #061015, pas l'ancre #050E12 de la marque. Trois unités par canal,
+      // invisibles seules — mais l'app et le web ne partaient PAS du même
+      // point, et chaque surface translucide posée dessus amplifiait l'écart.
+      // Une ancre qui dérive de deux valeurs, ce sont deux produits.
+      //
+      // `loss` était le plus faux : #E53E3E (rouge Tailwind) au lieu du
+      // #E0455B rose-rouge de la marque, et `warning` #F59E0B au lieu de
+      // #F5A524. Sur une app où le rouge veut dire « perdu », ça compte.
+      //
+      // Il n'y a PAS de génération automatique entre les deux stacks : ces
+      // valeurs sont recopiées à la main. Si `app_colors.dart` change, cette
+      // table change — c'est un miroir, pas une source.
       colors: {
-        background: 'hsl(199 54% 5.3%)',
-        'surface-1': 'hsl(199 54% 5.3%)',
-        'surface-2': 'hsl(213 56% 6.2%)',
-        'surface-3': 'hsl(213 45% 9%)',
-        'surface-hover': 'hsl(213 35% 12%)',
-        foreground: 'hsl(210 20% 92%)',
-        'muted-foreground': 'hsl(214 13% 62%)',
-        'secondary-foreground': 'hsl(210 20% 85%)',
-        primary: 'hsl(166 84% 49%)',
-        accent: 'hsl(191 100% 55%)',
-        'neon-purple': 'hsl(270 80% 65%)',
-        profit: 'hsl(145 80% 48%)',
-        loss: 'hsl(0 72% 51%)',
-        warning: 'hsl(38 92% 50%)',
-        destructive: 'hsl(0 72% 51%)',
+        background: '#050E12',
+        'surface-1': '#0A141D',
+        'surface-2': '#0C1620',
+        'surface-3': '#12242B',
+        'surface-hover': '#131F2C',
+        border: '#1A2A37',
+        foreground: '#E6EAEE',
+        'muted-foreground': '#8B95A1',
+        'secondary-foreground': '#D4DAE1',
+        primary: '#14E7B8',
+        accent: '#1FD5FF',
+        'neon-purple': '#A46EF0',
+        profit: '#18C866',
+        loss: '#E0455B',
+        warning: '#F5A524',
+        destructive: '#E0455B',
+        // L'or = la valeur (COLORS.md). Il manquait complètement côté web
+        // alors que c'est la couleur des gains, des coins et des récompenses.
+        gold: '#F5C518',
+        'gold-hi': '#FFE269',
       },
       fontFamily: {
         // next/font self-hosts under HASHED family names exposed as CSS

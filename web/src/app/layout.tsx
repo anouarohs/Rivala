@@ -109,7 +109,12 @@ export default function RootLayout({
       >
         {/* Site-wide ambient depth: stadium aurora + film grain (see
             globals.css) — the same layering the app gets from AuroraBg. */}
+        {/* Les 4 couches de COLORS.md, dans l'ordre : ancre (body) → aurore
+            → trame hexagonale → grain. La trame manquait ; sans elle une
+            grande surface sombre se lit comme un aplat, ce que la doctrine
+            interdit explicitement (« jamais un aplat »). */}
         <div className="rivala-aurora" aria-hidden />
+        <div className="rivala-weave" aria-hidden />
         <div className="rivala-grain" aria-hidden />
         {children}
       </body>

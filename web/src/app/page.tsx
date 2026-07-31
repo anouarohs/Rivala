@@ -358,7 +358,7 @@ export default function HomePage() {
                 ease: "easeInOut",
                 delay: 0.5,
               }}
-              className="absolute -right-2 top-16 flex items-center gap-2.5 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 backdrop-blur-xl sm:right-2"
+              className="glass absolute -right-2 top-16 flex items-center gap-2.5 rounded-2xl border-primary/30 px-4 py-3 sm:right-2"
             >
               <GlyphBolt width={16} height={16} className="text-primary" />
               <div>
@@ -378,7 +378,7 @@ export default function HomePage() {
                 ease: "easeInOut",
                 delay: 1,
               }}
-              className="absolute -left-2 bottom-20 flex items-center gap-2 rounded-2xl border border-warning/25 bg-warning/10 px-4 py-3 backdrop-blur-xl sm:left-2"
+              className="glass absolute -left-2 bottom-20 flex items-center gap-2 rounded-2xl border-warning/25 px-4 py-3 sm:left-2"
             >
               <span className="score-numerals text-body font-bold text-warning">
                 7

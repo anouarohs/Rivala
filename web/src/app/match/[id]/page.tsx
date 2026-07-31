@@ -125,7 +125,7 @@ export default async function MatchPage({
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-white/5 bg-surface-2/50 backdrop-blur">
+      <header className="glass-chrome">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <Link
             href="/"
@@ -161,7 +161,7 @@ export default async function MatchPage({
         </div>
 
         {/* Hero score */}
-        <div className="rounded-3xl border border-primary/20 bg-surface-2/60 p-8 shadow-2xl backdrop-blur">
+        <div className="glass rounded-3xl border-primary/20 p-8 shadow-2xl">
           {/* Status pill */}
           <div className="mb-6 flex justify-center">
             {isLive ? (

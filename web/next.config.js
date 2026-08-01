@@ -8,10 +8,18 @@ const nextConfig = {
     ],
     formats: ['image/avif', 'image/webp'],
   },
-  i18n: {
-    locales: ['fr', 'ar', 'en'],
-    defaultLocale: 'fr',
-  },
+  // S120 — le bloc `i18n` a été RETIRÉ.
+  //
+  // C'était la configuration i18n du **Pages Router**, posée sur une app
+  // App Router : elle n'a jamais rien fait — le site restait `lang="fr"` en
+  // dur avec 56 chaînes françaises dans le JSX. Un interrupteur déclaré qui
+  // n'allume rien, exactement comme les feature flags sans lecteur client.
+  //
+  // Pire : dès qu'on met en place la VRAIE i18n (segment `/[lang]`), ce
+  // bloc entre en conflit — Next tente de préfixer les routes lui-même et
+  // le pré-rendu échoue avec « The provided export path '/install' doesn't
+  // match the '/[lang]/install' page ». L'i18n App Router se fait par
+  // segment d'URL + middleware, pas par config.
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },

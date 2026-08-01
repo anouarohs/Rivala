@@ -22,10 +22,10 @@ export const contentType = "image/png";
 // Brand fonts — static TTFs vendored from the official GitHub repos
 // (satori supports neither variable fonts nor system-ui).
 const spaceGrotesk = fetch(
-  new URL("../../../fonts/SpaceGrotesk-Bold.ttf", import.meta.url),
+  new URL("../../../../fonts/SpaceGrotesk-Bold.ttf", import.meta.url),
 ).then((res) => res.arrayBuffer());
 const jetbrainsMono = fetch(
-  new URL("../../../fonts/JetBrainsMono-Bold.ttf", import.meta.url),
+  new URL("../../../../fonts/JetBrainsMono-Bold.ttf", import.meta.url),
 ).then((res) => res.arrayBuffer());
 
 async function brandFonts() {

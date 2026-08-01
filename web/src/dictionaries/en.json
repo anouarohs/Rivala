@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "title": "Rivala — Football, live, among rivals",
+    "description": "The football social network where rivals measure up. Predictions, live scores, chat and a tipster marketplace.",
+    "ogDescription": "Social predictions, live scores, football chat and a tipster marketplace. Virtual coins only.",
+    "twitterDescription": "Social predictions, live scores, football chat and a tipster marketplace."
+  },
+  "common": {
+    "disclaimer": "Virtual coins only · No real money · 18+",
+    "verified": "Verified",
+    "soon": "soon",
+    "backHome": "Back to home",
+    "privacyPolicy": "Privacy policy"
+  },
+  "ticker": {
+    "mined": "EVERY COIN IS MINED, NOT HANDED OUT",
+    "rank": "YOUR RANK IS NOT FOR SALE. EVER.",
+    "chain": "THE CHAIN FORGETS NOTHING",
+    "play": "PREDICT. PLAY. REIGN.",
+    "virtual": "VIRTUAL COINS — NO REAL MONEY",
+    "scale": "7 DIVISIONS · 19 LEAGUES · 3 LANGUAGES"
+  },
+  "home": {
+    "inBrief": "Rivala in brief",
+    "steps": {
+      "predictTitle": "Predict",
+      "predictBody": "Lock your pick before kick-off. Pure skill — your rank is not for sale.",
+      "mineTitle": "Mine",
+      "mineBody": "Every win carves R-Coins into your chain. Archived. Forever.",
+      "climbTitle": "Climb",
+      "climbBody": "Seven divisions stand between you and the summit. Rivals never sleep."
+    },
+    "features": {
+      "liveTitle": "Live scores",
+      "liveBody": "Results, events, xG stats and commentary, match after match, without leaving the app.",
+      "socialTitle": "Social predictions",
+      "socialBody": "Place your pick with virtual coins, climb the divisions and show you really know the game.",
+      "tipstersBody": "Find the best verified tipsters, follow their results and join their communities."
+    },
+    "stand": {
+      "socials": "Telegram, X, WhatsApp or Instagram, one tap away",
+      "badge": "VERIFIED TIPSTER badge on the public profile",
+      "tracking": "Impressions and clicks tracked for every stand",
+      "curation": "Operator curation keeps the storefront premium",
+      "cta": "Book a stand",
+      "pin": "Chat Pin Stand"
+    },
+    "derby": "Every derby has its arena."
+  },
+  "install": {
+    "appStoreAria": "Download Rivala on the App Store",
+    "appStore": "Download on the App Store",
+    "playAria": "Get Rivala on Google Play",
+    "play": "Get it on Google Play",
+    "appStoreSoon": "Soon on the App Store",
+    "playSoon": "Soon on Google Play"
+  },
+  "leaderboard": {
+    "description": "The ranking of the best football tipsters right now. Win rate, followers, divisions — see who rules this week.",
+    "ogDescription": "See which tipsters rule the week on Rivala — social football prediction, MENA + Europe."
+  },
+  "boost": {
+    "myPicks": "My picks of the day",
+    "joinChannel": "Join my social channel to follow my verified picks.",
+    "linkOnly": "Use only a Telegram, X, WhatsApp or Instagram link."
+  },
+  "totw": {
+    "winner": "The winner",
+    "voteOpen": "Vote open"
+  },
+  "support": {
+    "description": "Rivala support centre for onboarding, virtual coin purchases, tipsters and reports."
+  },
+  "privacy": {
+    "description": "How Rivala collects, uses and protects your personal data.",
+    "emailAuth": "Email address for magic-link authentication",
+    "useTitle": "3. Use of data",
+    "useProvide": "Provide and improve the app's services",
+    "useRankings": "Compute rankings, divisions and statistics",
+    "useNotify": "Send notifications if you have consented",
+    "usePrevent": "Prevent fraud, spam and abuse",
+    "retentionTitle": "5. Data retention",
+    "rightsTitle": "6. Your rights (GDPR)"
+  },
+  "terms": {
+    "description": "The rules for using the Rivala app.",
+    "natureTitle": "2. Nature of the service",
+    "storePurchase": "Can be purchased through the Apple and Google stores"
+  },
+  "derbies": {
+    "moroccoBrazil": "MOROCCO × BRAZIL",
+    "casablanca": "The Casablanca derby",
+    "championsLeague": "Champions League · Clash of giants"
+  }
+}

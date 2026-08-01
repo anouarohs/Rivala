@@ -15,10 +15,10 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const spaceGrotesk = fetch(
-  new URL("../../../fonts/SpaceGrotesk-Bold.ttf", import.meta.url),
+  new URL("../../../../fonts/SpaceGrotesk-Bold.ttf", import.meta.url),
 ).then((res) => res.arrayBuffer());
 const jetbrainsMono = fetch(
-  new URL("../../../fonts/JetBrainsMono-Bold.ttf", import.meta.url),
+  new URL("../../../../fonts/JetBrainsMono-Bold.ttf", import.meta.url),
 ).then((res) => res.arrayBuffer());
 
 type OgTipster = {

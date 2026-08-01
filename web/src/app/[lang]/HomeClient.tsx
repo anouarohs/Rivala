@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+import type { Dictionary, Locale } from "@/lib/i18n";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -228,7 +230,13 @@ function StepCard({
   );
 }
 
-export default function HomePage() {
+export default function HomeClient({
+  t,
+  lang,
+}: {
+  t: Dictionary;
+  lang: Locale;
+}) {
   return (
     <main className="min-h-screen overflow-x-hidden bg-background text-foreground">
       <StickyCta />
@@ -398,7 +406,7 @@ export default function HomePage() {
           presence numbers once prod exists. */}
       <section
         className="rivala-ticker border-y border-primary/15 bg-surface-2/60 py-3"
-        aria-label="Rivala en bref"
+        aria-label={t.home.inBrief}
       >
         <div className="rivala-ticker-track">
           {[0, 1].map((dup) => (
@@ -408,12 +416,12 @@ export default function HomePage() {
               className="flex shrink-0 items-center"
             >
               {[
-                "Chaque coin est miné, pas distribué",
-                "Ton rang ne s'achète pas. Jamais.",
-                "La chaîne n'oublie rien",
-                "Prédis. Joue. Règne.",
-                "Coins virtuels — aucun argent réel",
-                "7 divisions · 19 ligues · 3 langues",
+                t.ticker.mined,
+                t.ticker.rank,
+                t.ticker.chain,
+                t.ticker.play,
+                t.ticker.virtual,
+                t.ticker.scale,
               ].map((fact) => (
                 <span
                   key={fact}
@@ -442,19 +450,19 @@ export default function HomePage() {
               n="01"
               icon={<GlyphBolt width={26} height={26} />}
               title="Prédis"
-              body="Lock ton pick avant le coup d'envoi. Skill pur — ton rang ne s'achète pas."
+              body={t.home.steps.predictBody}
             />
             <StepCard
               n="02"
               icon={<GlyphCoin width={26} height={26} />}
               title="Mine"
-              body="Chaque victoire grave des R-Coins dans ta chaîne. Archivés. Pour toujours."
+              body={t.home.steps.mineBody}
             />
             <StepCard
               n="03"
               icon={<GlyphTrophy width={26} height={26} />}
               title="Grimpe"
-              body="7 divisions te séparent du sommet. Les rivaux ne dorment jamais."
+              body={t.home.steps.climbBody}
             />
           </div>
         </InViewWrapper>
@@ -488,25 +496,25 @@ export default function HomePage() {
           <InViewWrapper delay={0}>
             <FeatureCard
               icon={<GlyphLive width={20} height={20} />}
-              title="Scores en direct"
-              body="Résultats, événements, statistiques xG et commentaires match après match, sans quitter l'app."
+              title={t.home.features.liveTitle}
+              body={t.home.features.liveBody}
               accent="#E0455B"
             />
           </InViewWrapper>
           <InViewWrapper delay={0.1}>
             <FeatureCard
               icon={<GlyphBolt width={20} height={20} />}
-              title="Prédictions sociales"
-              body="Pose ton pick avec des coins virtuels, grimpe dans les divisions et montre que tu connais vraiment le jeu."
+              title={t.home.features.socialTitle}
+              body={t.home.features.socialBody}
               accent="#14E7B8"
-              badge="Coins virtuels uniquement · Pas d'argent réel · 18+"
+              badge={t.common.disclaimer}
             />
           </InViewWrapper>
           <InViewWrapper delay={0.2}>
             <FeatureCard
               icon={<GlyphTrophy width={20} height={20} />}
               title="Marketplace tipsters"
-              body="Découvre les meilleurs pronostiqueurs vérifiés, suis leurs résultats et rejoins leurs communautés."
+              body={t.home.features.tipstersBody}
               accent="#F5A524"
             />
           </InViewWrapper>
@@ -529,10 +537,10 @@ export default function HomePage() {
               </p>
               <ul className="flex flex-col gap-3">
                 {[
-                  "Telegram, X, WhatsApp ou Instagram visibles en un tap",
-                  "Badge TIPSTER VÉRIFIÉ sur le profil public",
-                  "Impressions et clics tracés pour chaque stand",
-                  "Curation opérateur pour garder une vitrine premium",
+                  t.home.stand.socials,
+                  t.home.stand.badge,
+                  t.home.stand.tracking,
+                  t.home.stand.curation,
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-3">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
@@ -545,7 +553,7 @@ export default function HomePage() {
                 ))}
               </ul>
               <motion.a
-                href="/boost"
+                href={`/${lang}/boost`}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 className="self-start rounded-xl bg-primary px-6 py-3 font-display text-caption font-bold text-background transition-colors hover:bg-primary/90"
@@ -581,7 +589,7 @@ export default function HomePage() {
               </p>
               {[
                 ["Stand Feed Tipsters", "49 $/mois"],
-                ["Stand Épingle Chat", "79 $/mois"],
+                [t.home.stand.pin, "79 $/mois"],
                 ["Stand Leaderboard", "99 $/mois"],
                 ["Stand Hero Accueil", "149 $/mois"],
                 ["Pack Grand Tournoi", "299 $/mois"],
@@ -637,7 +645,7 @@ export default function HomePage() {
               >
                 Chaque match est un derby.
                 <br />
-                <span className="text-primary">Chaque derby a son arène.</span>
+                <span className="text-primary">{t.home.derby}</span>
               </h2>
               <p className="max-w-lg font-body text-body-large text-muted-foreground">
                 Chaque prédiction compte. Chaque coin est miné, pas distribué.
@@ -710,8 +718,8 @@ export default function HomePage() {
                 Produit
               </p>
               {[
-                ["Réserver un stand", "/boost"],
-                ["Politique de confidentialité", "/privacy"],
+                [t.home.stand.cta, "/boost"],
+                [t.common.privacyPolicy, "/privacy"],
                 ["Conditions d'utilisation", "/terms"],
                 ["Support", "/support"],
               ].map(([label, href]) => (

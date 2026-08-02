@@ -1,5 +1,7 @@
 import 'server-only';
 
+import type { Locale } from './locale';
+
 /// S120 — l'i18n de la web compagnon.
 ///
 /// Elle n'en avait AUCUNE : `<html lang="fr">` en dur et 56 chaînes
@@ -17,20 +19,20 @@ import 'server-only';
 ///
 /// Le segment `[lang]` est le motif documenté par Next : une URL par langue,
 /// génération statique pour chacune, et `hreflang` gratuit.
-export const locales = ['en', 'fr', 'ar'] as const;
-export type Locale = (typeof locales)[number];
-
-/// L'anglais d'abord — c'est la langue primaire, pas un repli.
-export const defaultLocale: Locale = 'en';
-
-export function isLocale(value: string): value is Locale {
-  return (locales as readonly string[]).includes(value);
-}
-
-/// L'arabe se lit de droite à gauche. Le reste du layout suit via `dir`.
-export function isRtl(locale: Locale): boolean {
-  return locale === 'ar';
-}
+///
+/// ## Ce fichier est `server-only`, et c'est voulu
+/// Les dictionnaires ne partent jamais dans le bundle client. Les helpers
+/// qui doivent servir DES DEUX CÔTÉS (`localePath`, `isRtl`, la liste des
+/// langues) vivent donc dans `./locale`, sans la barrière — ils y sont
+/// réexportés ci-dessous pour que le code serveur garde un seul import.
+export {
+  locales,
+  defaultLocale,
+  isLocale,
+  isRtl,
+  localePath,
+} from './locale';
+export type { Locale } from './locale';
 
 /// Les imports sont des fonctions, donc chargés à la demande : une page en
 /// anglais n'embarque jamais le dictionnaire arabe.
@@ -44,13 +46,4 @@ export type Dictionary = Awaited<ReturnType<(typeof dictionaries)['en']>>;
 
 export async function getDictionary(locale: Locale): Promise<Dictionary> {
   return dictionaries[locale]();
-}
-
-/// Préfixe un chemin interne de la langue courante.
-///
-/// Sans ça, un lien `/install` renverrait un anglophone sur la version par
-/// défaut et lui ferait perdre sa langue au premier clic.
-export function localePath(locale: Locale, path: string): string {
-  if (path === '/') return `/${locale}`;
-  return `/${locale}${path.startsWith('/') ? path : `/${path}`}`;
 }

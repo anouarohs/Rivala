@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 
-import type { Dictionary, Locale } from "@/lib/i18n";
+// `@/lib/locale` et non `@/lib/i18n` : ce dernier est `server-only`, donc
+// inimportable ici. C'est ce qui avait laissé le pied de page pointer sur
+// `/privacy` sans langue — un anglophone perdait sa langue au premier clic.
+import { locales, localePath, type Locale } from "@/lib/locale";
+import type { Dictionary } from "@/lib/i18n";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -143,17 +147,20 @@ function FeatureCard({
 function StoreButton({
   store,
   href,
+  t,
 }: {
   store: "apple" | "google";
   href: string;
+  t: Dictionary;
 }) {
   const isApple = store === "apple";
   const badge = isApple
     ? "/store/app-store-badge.svg"
     : "/store/google-play-badge.svg";
-  const alt = isApple
-    ? "Download Rivala on the App Store"
-    : "Get Rivala on Google Play";
+  // L'`alt` d'un badge de store est lu par les lecteurs d'écran ET indexé.
+  // Il était en anglais en dur — mineur pour un anglophone, muet pour un
+  // lecteur arabe.
+  const alt = isApple ? t.install.appStoreAria : t.install.playAria;
 
   return (
     <motion.a
@@ -179,7 +186,7 @@ function StoreButton({
 
 /* S102 — sticky bottom CTA, mobile only, appears after 400px scroll.
    The #1 mobile conversion pattern; desktop keeps the in-flow CTAs. */
-function StickyCta() {
+function StickyCta({ label }: { label: string }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 400);
@@ -199,7 +206,7 @@ function StickyCta() {
         className="rivala-cta-primary block w-full py-3.5 text-center text-body"
         style={{ padding: "14px 24px" }}
       >
-        ENTRE DANS L&apos;ARÈNE →
+        {label}
       </a>
     </motion.div>
   );
@@ -239,7 +246,7 @@ export default function HomeClient({
 }) {
   return (
     <main className="min-h-screen overflow-x-hidden bg-background text-foreground">
-      <StickyCta />
+      <StickyCta label={t.home.finale.cta} />
       <section className="relative flex min-h-screen flex-col justify-center overflow-hidden">
         <FieldPattern />
         {/* S102 — stadium floodlight cone: the fold must visibly breathe. */}
@@ -274,7 +281,7 @@ export default function HomeClient({
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
               </span>
               <span className="font-mono text-micro font-bold tracking-[0.18em] text-primary">
-                L&apos;ARÈNE EST OUVERTE
+                {t.home.badge}
               </span>
             </motion.div>
 
@@ -289,9 +296,9 @@ export default function HomeClient({
               className="font-display font-bold leading-[0.95] tracking-tight text-foreground"
               style={{ fontSize: "clamp(3rem, 6.5vw, 5.25rem)" }}
             >
-              Prédis.
+              {t.home.heroPredict}
               <br />
-              Mine.
+              {t.home.heroMine}
               <br />
               <span
                 className="bg-clip-text italic text-transparent"
@@ -300,7 +307,7 @@ export default function HomeClient({
                   fontVariationSettings: "'wdth' 82, 'wght' 800",
                 }}
               >
-                Règne.
+                {t.home.heroReign}
               </span>
             </motion.h1>
 
@@ -310,8 +317,7 @@ export default function HomeClient({
               transition={{ duration: 0.5, delay: 0.3 }}
               className="max-w-md font-body text-body-large leading-relaxed text-muted-foreground"
             >
-              L&apos;arène sociale du foot. Ton pick est une preuve, ton coin
-              est miné, ton rang se gagne — jamais ne s&apos;achète.
+              {t.home.heroBody}
             </motion.p>
 
             <motion.div
@@ -323,10 +329,12 @@ export default function HomeClient({
               <StoreButton
                 store="apple"
                 href="https://apps.apple.com/app/rivala"
+                t={t}
               />
               <StoreButton
                 store="google"
                 href="https://play.google.com/store/apps/details?id=com.rivala.app"
+                t={t}
               />
             </motion.div>
 
@@ -340,10 +348,10 @@ export default function HomeClient({
                 href="rivala://home"
                 className="font-body text-caption text-muted-foreground transition-colors hover:text-primary"
               >
-                Déjà installé ? Ouvrir Rivala
+                {t.home.alreadyInstalled}
               </a>
               <p className="font-body text-caption text-muted-foreground/50">
-                Coins virtuels uniquement · Pas d&apos;argent réel · 18+
+                {t.common.disclaimer}
               </p>
             </motion.div>
           </div>
@@ -374,7 +382,7 @@ export default function HomeClient({
                   +250
                 </p>
                 <p className="font-mono text-[9px] uppercase tracking-wider text-primary/70">
-                  Pick gagné
+                  {t.home.pickWon}
                 </p>
               </div>
             </motion.div>
@@ -391,10 +399,12 @@ export default function HomeClient({
               <span className="score-numerals text-body font-bold text-warning">
                 7
               </span>
-              <p className="font-body text-[10px] uppercase leading-tight tracking-wider text-warning/80">
-                jours
-                <br />
-                de streak
+              {/* Une seule clé, pas deux moitiés autour d'un <br/> : « jours »
+                  et « de série » ne se recomposent pas dans le même ordre en
+                  anglais ni en arabe. La puce a la largeur pour laisser le
+                  texte se replier tout seul. */}
+              <p className="max-w-[72px] font-body text-[10px] uppercase leading-tight tracking-wider text-warning/80">
+                {t.home.streakChip}
               </p>
             </motion.div>
           </motion.div>
@@ -440,28 +450,28 @@ export default function HomeClient({
       <section className="relative mx-auto max-w-5xl px-6 py-16">
         <InViewWrapper>
           <h2 className="mb-2 text-center font-display text-h1 font-bold text-foreground">
-            Trois gestes. Une arène.
+            {t.home.steps.title}
           </h2>
           <p className="mb-10 text-center font-body text-body text-muted-foreground">
-            Chaque prédiction compte. Chaque coin est miné, pas distribué.
+            {t.home.steps.subtitle}
           </p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <StepCard
               n="01"
               icon={<GlyphBolt width={26} height={26} />}
-              title="Prédis"
+              title={t.home.steps.predictTitle}
               body={t.home.steps.predictBody}
             />
             <StepCard
               n="02"
               icon={<GlyphCoin width={26} height={26} />}
-              title="Mine"
+              title={t.home.steps.mineTitle}
               body={t.home.steps.mineBody}
             />
             <StepCard
               n="03"
               icon={<GlyphTrophy width={26} height={26} />}
-              title="Grimpe"
+              title={t.home.steps.climbTitle}
               body={t.home.steps.climbBody}
             />
           </div>
@@ -472,9 +482,9 @@ export default function HomeClient({
         <div className="mx-auto max-w-4xl px-6 py-8">
           <InViewWrapper>
             <div className="grid grid-cols-1 divide-y divide-white/5 md:grid-cols-3 md:divide-x md:divide-y-0">
-              <StatPill value="7" label="divisions à gravir" />
-              <StatPill value="5" label="jeux pour farmer des coins" />
-              <StatPill value="3" label="langues · RTL natif" />
+              <StatPill value="7" label={t.home.stats.divisions} />
+              <StatPill value="5" label={t.home.stats.games} />
+              <StatPill value="3" label={t.home.stats.languages} />
             </div>
           </InViewWrapper>
         </div>
@@ -484,10 +494,10 @@ export default function HomeClient({
         <InViewWrapper>
           <div className="mb-16 text-center">
             <h2 className="font-display text-h1 font-bold text-foreground">
-              Tout le foot. Dans une seule arène.
+              {t.home.features.title}
             </h2>
             <p className="mx-auto mt-4 max-w-xl font-body text-body text-muted-foreground">
-              La couche sociale que le football attendait.
+              {t.home.features.subtitle}
             </p>
           </div>
         </InViewWrapper>
@@ -513,7 +523,7 @@ export default function HomeClient({
           <InViewWrapper delay={0.2}>
             <FeatureCard
               icon={<GlyphTrophy width={20} height={20} />}
-              title="Marketplace tipsters"
+              title={t.home.features.tipstersTitle}
               body={t.home.features.tipstersBody}
               accent="#F5A524"
             />
@@ -526,14 +536,12 @@ export default function HomeClient({
           <InViewWrapper>
             <div className="flex flex-col gap-6">
               <h2 className="font-display text-h1 font-bold text-foreground">
-                Tu as des abonnés.
+                {t.home.stand.title}
                 <br />
-                <span className="text-primary">Fais-les compter.</span>
+                <span className="text-primary">{t.home.stand.titleAccent}</span>
               </h2>
               <p className="font-body text-body leading-relaxed text-muted-foreground">
-                Tes picks face à des milliers de fans par jour. Ton Telegram,
-                ton X ou ton Instagram directement dans l&apos;app, sans polluer
-                l&apos;expérience avec des liens externes non curés.
+                {t.home.stand.body}
               </p>
               <ul className="flex flex-col gap-3">
                 {[
@@ -553,12 +561,12 @@ export default function HomeClient({
                 ))}
               </ul>
               <motion.a
-                href={`/${lang}/boost`}
+                href={localePath(lang, "/boost")}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 className="self-start rounded-xl bg-primary px-6 py-3 font-display text-caption font-bold text-background transition-colors hover:bg-primary/90"
               >
-                RÉSERVER UN STAND →
+                {t.home.stand.ctaButton}
               </motion.a>
             </div>
           </InViewWrapper>
@@ -576,23 +584,23 @@ export default function HomeClient({
                 B2B
               </div>
               <p className="mb-1 font-display text-h3 font-bold text-foreground">
-                STAND TIPSTER
+                {t.home.stand.cardTitle}
               </p>
               <p className="mb-6 font-body text-body text-muted-foreground">
-                Dès{" "}
+                {t.home.stand.from}{" "}
                 <span className="score-numerals text-4xl font-bold text-primary">
                   49&nbsp;$
                 </span>
                 <span className="font-body text-caption font-normal text-muted-foreground">
-                  /mois
+                  {t.home.stand.perMonth}
                 </span>
               </p>
               {[
-                ["Stand Feed Tipsters", "49 $/mois"],
-                [t.home.stand.pin, "79 $/mois"],
-                ["Stand Leaderboard", "99 $/mois"],
-                ["Stand Hero Accueil", "149 $/mois"],
-                ["Pack Grand Tournoi", "299 $/mois"],
+                [t.home.stand.feed, `49 $${t.home.stand.perMonth}`],
+                [t.home.stand.pin, `79 $${t.home.stand.perMonth}`],
+                [t.home.stand.leaderboard, `99 $${t.home.stand.perMonth}`],
+                [t.home.stand.hero, `149 $${t.home.stand.perMonth}`],
+                [t.home.stand.tournament, `299 $${t.home.stand.perMonth}`],
               ].map(([label, price]) => (
                 <div
                   key={label}
@@ -607,7 +615,7 @@ export default function HomeClient({
                 </div>
               ))}
               <p className="mt-4 font-body text-micro text-muted-foreground/50">
-                Liens sociaux uniquement · Vitrine curée par l&apos;opérateur
+                {t.home.stand.note}
               </p>
             </div>
           </InViewWrapper>
@@ -629,28 +637,28 @@ export default function HomeClient({
             <div className="floodlight-card flex flex-col items-center gap-8 px-8 py-14 sm:px-16">
               <div className="rounded-full border border-primary/30 bg-primary/10 px-4 py-2">
                 <span className="font-body text-caption font-semibold text-primary">
-                  CHAQUE MATCH COMPTE
+                  {t.home.finale.badge}
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <Flag code="ma" size={56} alt="Maroc" />
+                <Flag code="ma" size={56} alt={t.common.morocco} />
                 <span className="font-display text-h2 font-bold text-muted-foreground">
                   ×
                 </span>
-                <Flag code="br" size={56} alt="Brésil" />
+                <Flag code="br" size={56} alt={t.common.brazil} />
               </div>
               <h2
                 className="font-display font-bold leading-tight text-foreground"
                 style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)" }}
               >
-                Chaque match est un derby.
+                {t.home.finale.title}
                 <br />
                 <span className="text-primary">{t.home.derby}</span>
               </h2>
               <p className="max-w-lg font-body text-body-large text-muted-foreground">
-                Chaque prédiction compte. Chaque coin est miné, pas distribué.
+                {t.home.finale.body}
                 <br />
-                Prouve que tu connais le foot — ta chaîne ne ment pas.
+                {t.home.finale.proof}
               </p>
               <motion.a
                 href="https://apps.apple.com/app/rivala"
@@ -658,20 +666,22 @@ export default function HomeClient({
                 whileTap={{ scale: 0.96 }}
                 className="rivala-cta-primary text-h3"
               >
-                ENTRE DANS L&apos;ARÈNE →
+                {t.home.finale.cta}
               </motion.a>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <StoreButton
                   store="apple"
                   href="https://apps.apple.com/app/rivala"
+                  t={t}
                 />
                 <StoreButton
                   store="google"
                   href="https://play.google.com/store/apps/details?id=com.rivala.app"
+                  t={t}
                 />
               </div>
               <p className="font-body text-micro text-muted-foreground/40">
-                Gratuit · Coins virtuels uniquement · 18+
+                {t.home.finale.free}
               </p>
             </div>
           </InViewWrapper>
@@ -697,31 +707,51 @@ export default function HomeClient({
                 />
               </div>
               <p className="font-body text-caption text-muted-foreground">
-                L&apos;arène sociale du foot. Prédis. Mine. Règne.
+                {t.home.footer.tagline}
               </p>
               <p className="font-mono text-micro uppercase tracking-[0.14em] text-primary/60">
-                Chaque coin est miné, pas distribué.
+                {t.home.footer.mined}
               </p>
-              <div className="flex gap-2">
-                {["FR", "EN", "AR"].map((l) => (
-                  <span
-                    key={l}
-                    className="rounded-md border border-white/10 bg-surface-2 px-2.5 py-1 font-mono text-micro font-bold tracking-wider text-muted-foreground"
-                  >
-                    {l}
-                  </span>
-                ))}
-              </div>
+              {/* Ces trois puces existaient déjà — mais en `<span>`, donc
+                  décoratives : le site annonçait trois langues sans offrir
+                  aucun moyen d'en changer. Le middleware devine depuis
+                  `Accept-Language`, ce qui ne couvre pas le cas très réel
+                  d'un navigateur en français chez quelqu'un qui lit l'arabe.
+                  Ce sont maintenant des liens, et l'ordre suit la doctrine :
+                  l'anglais d'abord. */}
+              <nav aria-label={t.home.footer.languages} className="flex gap-2">
+                {locales.map((l) => {
+                  const active = l === lang;
+                  return (
+                    <Link
+                      key={l}
+                      href={localePath(l, "/")}
+                      hrefLang={l}
+                      aria-current={active ? "true" : undefined}
+                      className={`rounded-md border px-2.5 py-1 font-mono text-micro font-bold uppercase tracking-wider transition-colors ${
+                        active
+                          ? "border-primary/40 bg-primary/10 text-primary"
+                          : "border-white/10 bg-surface-2 text-muted-foreground hover:border-white/30 hover:text-foreground"
+                      }`}
+                    >
+                      {l}
+                    </Link>
+                  );
+                })}
+              </nav>
             </div>
             <div className="flex flex-col gap-3">
               <p className="font-display text-caption font-bold uppercase tracking-wider text-foreground">
-                Produit
+                {t.home.footer.product}
               </p>
+              {/* `localePath` et non le chemin nu : `/privacy` renvoyait au
+                  middleware, qui redevine la langue depuis `Accept-Language`.
+                  Le choix de l'utilisateur était perdu au premier clic. */}
               {[
-                [t.home.stand.cta, "/boost"],
-                [t.common.privacyPolicy, "/privacy"],
-                ["Conditions d'utilisation", "/terms"],
-                ["Support", "/support"],
+                [t.home.stand.cta, localePath(lang, "/boost")],
+                [t.common.privacyPolicy, localePath(lang, "/privacy")],
+                [t.common.termsOfUse, localePath(lang, "/terms")],
+                [t.common.support, localePath(lang, "/support")],
               ].map(([label, href]) => (
                 <Link
                   key={href}
@@ -734,11 +764,11 @@ export default function HomeClient({
             </div>
             <div className="flex flex-col gap-3">
               <p className="font-display text-caption font-bold uppercase tracking-wider text-foreground">
-                Communauté
+                {t.home.footer.community}
               </p>
               {[
                 ["X / Twitter", "https://x.com/rivalapp"],
-                ["Canal Telegram", "https://t.me/rivalapp"],
+                [t.home.footer.telegram, "https://t.me/rivalapp"],
               ].map(([label, href]) => (
                 <a
                   key={href}
@@ -754,11 +784,9 @@ export default function HomeClient({
           </div>
           <div className="border-t border-white/5 pt-8">
             <p className="text-center font-body text-micro text-muted-foreground/40">
-              © 2026 Rivala. Coins virtuels uniquement. Pas d&apos;argent réel.
-              Réservé aux 18+.
+              {t.common.footerRights}
               <span className="mx-2">·</span>
-              Plateforme de prédiction sociale · Ni service de paris, ni
-              bookmaker
+              {t.common.footerPlatform}
             </p>
           </div>
         </div>

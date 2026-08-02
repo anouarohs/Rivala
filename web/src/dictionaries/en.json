@@ -10,7 +10,15 @@
     "verified": "Verified",
     "soon": "soon",
     "backHome": "Back to home",
-    "privacyPolicy": "Privacy policy"
+    "privacyPolicy": "Privacy policy",
+    "termsOfUse": "Terms of use",
+    "support": "Support",
+    "lastUpdated": "Last updated: 1 May 2026",
+    "morocco": "Morocco",
+    "brazil": "Brazil",
+    "footerRights": "© 2026 Rivala. Virtual coins only. No real money. 18+ only.",
+    "footerPlatform": "Social prediction platform · Neither a betting service nor a bookmaker",
+    "footerShort": "© 2026 Rivala · Virtual coins only · No bookmaker"
   },
   "ticker": {
     "mined": "EVERY COIN IS MINED, NOT HANDED OUT",
@@ -22,7 +30,18 @@
   },
   "home": {
     "inBrief": "Rivala in brief",
+    "badge": "THE ARENA IS OPEN",
+    "heroPredict": "Predict.",
+    "heroMine": "Mine.",
+    "heroReign": "Reign.",
+    "heroBody": "The social arena of football. Your pick is proof, your coin is mined, your rank is earned — never bought.",
+    "alreadyInstalled": "Already installed? Open Rivala",
+    "pickWon": "Pick won",
+    "streakChip": "day streak",
+    "derby": "Every derby has its arena.",
     "steps": {
+      "title": "Three moves. One arena.",
+      "subtitle": "Every prediction counts. Every coin is mined, not handed out.",
       "predictTitle": "Predict",
       "predictBody": "Lock your pick before kick-off. Pure skill — your rank is not for sale.",
       "mineTitle": "Mine",
@@ -30,22 +49,57 @@
       "climbTitle": "Climb",
       "climbBody": "Seven divisions stand between you and the summit. Rivals never sleep."
     },
+    "stats": {
+      "divisions": "divisions to climb",
+      "games": "games to farm coins",
+      "languages": "languages · native RTL"
+    },
     "features": {
+      "title": "All of football. In one arena.",
+      "subtitle": "The social layer football was waiting for.",
       "liveTitle": "Live scores",
       "liveBody": "Results, events, xG stats and commentary, match after match, without leaving the app.",
       "socialTitle": "Social predictions",
       "socialBody": "Place your pick with virtual coins, climb the divisions and show you really know the game.",
+      "tipstersTitle": "Tipster marketplace",
       "tipstersBody": "Find the best verified tipsters, follow their results and join their communities."
     },
     "stand": {
+      "title": "You have followers.",
+      "titleAccent": "Make them count.",
+      "body": "Your picks in front of thousands of fans a day. Your Telegram, your X or your Instagram right inside the app, without polluting the experience with uncurated external links.",
       "socials": "Telegram, X, WhatsApp or Instagram, one tap away",
       "badge": "VERIFIED TIPSTER badge on the public profile",
       "tracking": "Impressions and clicks tracked for every stand",
       "curation": "Operator curation keeps the storefront premium",
       "cta": "Book a stand",
-      "pin": "Chat Pin Stand"
+      "ctaButton": "BOOK A STAND →",
+      "cardTitle": "TIPSTER STAND",
+      "from": "From",
+      "perMonth": "/month",
+      "feed": "Tipster Feed Stand",
+      "pin": "Chat Pin Stand",
+      "leaderboard": "Leaderboard Stand",
+      "hero": "Home Hero Stand",
+      "tournament": "Grand Tournament Pack",
+      "note": "Social links only · Storefront curated by the operator"
     },
-    "derby": "Every derby has its arena."
+    "finale": {
+      "badge": "EVERY MATCH COUNTS",
+      "title": "Every match is a derby.",
+      "body": "Every prediction counts. Every coin is mined, not handed out.",
+      "proof": "Prove you know football — your chain does not lie.",
+      "cta": "ENTER THE ARENA →",
+      "free": "Free · Virtual coins only · 18+"
+    },
+    "footer": {
+      "tagline": "The social arena of football. Predict. Mine. Reign.",
+      "mined": "Every coin is mined, not handed out.",
+      "product": "Product",
+      "community": "Community",
+      "telegram": "Telegram channel",
+      "languages": "Language"
+    }
   },
   "install": {
     "appStoreAria": "Download Rivala on the App Store",
@@ -53,11 +107,23 @@
     "playAria": "Get Rivala on Google Play",
     "play": "Get it on Google Play",
     "appStoreSoon": "Soon on the App Store",
-    "playSoon": "Soon on Google Play"
+    "playSoon": "Soon on Google Play",
+    "title": "INSTALL RIVALA",
+    "tagline": "Predict. Mine. Reign. Open this link on your phone, or pick your store:",
+    "redirecting": "Redirecting to the store…",
+    "nothingOpens": "Nothing opening?",
+    "openStore": "OPEN THE STORE"
+  },
+  "referral": {
+    "title": "RIVALA INVITE",
+    "body": "A friend invited you to Rivala. Install the app and enter this code during onboarding to receive {bonus}.",
+    "bonus": "+200 R-Coins",
+    "redirecting": "Redirecting to the store…",
+    "code": "Code:"
   },
   "leaderboard": {
     "description": "The ranking of the best football tipsters right now. Win rate, followers, divisions — see who rules this week.",
-    "ogDescription": "See which tipsters rule the week on Rivala — social football prediction, MENA + Europe."
+    "ogDescription": "See which tipsters rule the week on Rivala — social football predictions, MENA + Europe."
   },
   "boost": {
     "myPicks": "My picks of the day",
@@ -72,20 +138,56 @@
     "description": "Rivala support centre for onboarding, virtual coin purchases, tipsters and reports."
   },
   "privacy": {
+    "title": "Privacy Policy",
     "description": "How Rivala collects, uses and protects your personal data.",
+    "whoTitle": "1. Who we are",
+    "whoBody": "Rivala is a social football prediction app operated by Rivala SAS. It uses virtual coins exclusively. No real money can be won or lost. The app is restricted to people aged 18 and over.",
+    "collectedTitle": "2. Data collected",
     "emailAuth": "Email address for magic-link authentication",
+    "collectedProfile": "Username, public profile and preferences",
+    "collectedHistory": "Prediction history and gameplay statistics",
+    "collectedUsage": "Usage data and app performance",
+    "collectedPrefs": "Language preferences, country and favourite club",
     "useTitle": "3. Use of data",
+    "useIntro": "Your data is used exclusively to:",
     "useProvide": "Provide and improve the app's services",
     "useRankings": "Compute rankings, divisions and statistics",
     "useNotify": "Send notifications if you have consented",
     "usePrevent": "Prevent fraud, spam and abuse",
+    "useNeverSold": "Your data is never sold to third parties.",
+    "coinsTitle": "4. Virtual coins",
+    "coinsBody": "Rivala coins are virtual currencies with no real monetary value. They cannot be exchanged for money, goods or real services. In-app coin purchases are final, in accordance with Apple and Google terms.",
     "retentionTitle": "5. Data retention",
-    "rightsTitle": "6. Your rights (GDPR)"
+    "retentionBody": "Your account data is kept for as long as your account is active. You can request deletion of your account from the app settings, or by contacting us at privacy@rivala.app.",
+    "rightsTitle": "6. Your rights (GDPR)",
+    "rightsBody": "If you reside in the European Union, you have in particular the rights of access, rectification, erasure, portability and objection to processing. Contact us at privacy@rivala.app to exercise these rights.",
+    "contactTitle": "7. Contact",
+    "contactBody": "For any question about privacy: privacy@rivala.app"
   },
   "terms": {
+    "title": "Terms of Use",
     "description": "The rules for using the Rivala app.",
+    "acceptanceTitle": "1. Acceptance",
+    "acceptanceBody": "By using Rivala, you accept these terms. The app is restricted to people aged 18 and over. If you do not accept these terms, do not use the service.",
     "natureTitle": "2. Nature of the service",
-    "storePurchase": "Can be purchased through the Apple and Google stores"
+    "natureIntro": "Rivala is a social football prediction network.",
+    "natureStrong": "The app uses virtual coins exclusively. No real money can be won.",
+    "natureOutro": "Predictions are playful, social and based on competition between users.",
+    "coinsTitle": "3. Virtual coins",
+    "coinsStrong": "R-Coins are virtual items earned or purchased inside the app. They have no real monetary value, cannot be exchanged, transferred, sold, withdrawn or converted into real money or goods outside the app, and will be lost if the account is closed or terminated (in accordance with Apple App Store Review Guideline 5.3.3).",
+    "coinsNoValue": "Have no real monetary value",
+    "coinsNoExchange": "Cannot be exchanged for money",
+    "storePurchase": "Can be purchased through the Apple and Google stores",
+    "coinsAwarded": "Are awarded through missions, successful predictions and game mechanics",
+    "coinsLost": "Are permanently lost if the account is deleted or closed",
+    "contentTitle": "4. User content",
+    "contentBody": "By posting content, such as messages or shared predictions, you grant Rivala a worldwide, non-exclusive and royalty-free licence to use it for the purposes of the service. You remain the owner of your content. Any illegal, hateful, misleading or abusive content may lead to account suspension.",
+    "standsTitle": "5. Tipster stands",
+    "standsBody": "Tipster stands are paid promotional spaces for highlighting personal social channels only: Telegram, X, WhatsApp or Instagram. No link to an external betting service is allowed. Stands are subject to operator approval.",
+    "liabilityTitle": "6. Limitation of liability",
+    "liabilityBody": "Rivala is not responsible for decisions taken on the basis of predictions published by users or tipsters. The service remains informative, social and playful.",
+    "contactTitle": "7. Contact",
+    "contactBody": "For any legal question: legal@rivala.app"
   },
   "derbies": {
     "moroccoBrazil": "MOROCCO × BRAZIL",

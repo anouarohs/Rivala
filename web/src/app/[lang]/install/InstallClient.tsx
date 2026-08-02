@@ -51,18 +51,17 @@ export default function InstallClient({ t }: { t: Dictionary }) {
           <div className="max-w-md space-y-6">
           <p className="font-display text-h3 font-bold text-primary">RIVALA</p>
           <h1 className="font-display text-h1 font-bold text-foreground">
-            INSTALLER RIVALA
+            {t.install.title}
           </h1>
           <p className="font-body text-body text-muted-foreground">
-            Prédis. Mine. Règne. Ouvre ce lien sur ton téléphone, ou choisis
-            ton store :
+            {t.install.tagline}
           </p>
           <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <a href={APPLE_URL} aria-label={t.install.appStoreAria}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/store/app-store-badge.svg"
-                alt="{t.install.appStore}"
+                alt={t.install.appStore}
                 width={180}
                 height={60}
                 className="h-[56px] w-auto transition-opacity hover:opacity-90"
@@ -72,7 +71,7 @@ export default function InstallClient({ t }: { t: Dictionary }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/store/google-play-badge.svg"
-                alt="{t.install.play}"
+                alt={t.install.play}
                 width={180}
                 height={60}
                 className="h-[56px] w-auto transition-opacity hover:opacity-90"
@@ -80,7 +79,7 @@ export default function InstallClient({ t }: { t: Dictionary }) {
             </a>
           </div>
           <p className="font-body text-micro text-muted-foreground/50">
-            Coins virtuels uniquement · Pas d&apos;argent réel · 18+
+            {t.common.disclaimer}
           </p>
           </div>
         </div>
@@ -88,19 +87,19 @@ export default function InstallClient({ t }: { t: Dictionary }) {
         <div className="relative text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
           <p className="mt-6 font-body text-caption text-muted-foreground">
-            Redirection vers le store…
+            {t.install.redirecting}
           </p>
           {/* Fallback: if the store didn't open (in-app browsers, blockers),
               the user is never stuck on a spinner. */}
           <div className="mt-8 flex flex-col items-center gap-2">
             <p className="font-body text-micro text-muted-foreground/60">
-              Rien ne s&apos;ouvre ?
+              {t.install.nothingOpens}
             </p>
             <a
               href={target === APPLE_URL ? APPLE_URL : GOOGLE_URL}
               className="rounded-xl bg-primary px-6 py-3 font-display text-caption font-bold text-background hover:bg-primary/90"
             >
-              OUVRIR LE STORE
+              {t.install.openStore}
             </a>
           </div>
         </div>

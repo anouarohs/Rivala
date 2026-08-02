@@ -1,101 +1,91 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
 
-export const metadata = {
-  title: "Conditions d utilisation - Rivala",
-  description: "Les regles d utilisation de l application Rivala.",
-};
+import { getDictionary, isLocale, localePath } from '@/lib/i18n';
 
-export default function TermsPage() {
+/// S120 — les conditions d'utilisation passent aux trois langues.
+///
+/// Même défaut que la politique de confidentialité : français seul, sans
+/// accents. Le paragraphe le plus important du fichier est celui qui cite
+/// **Apple App Store Review Guideline 5.3.3** — c'est lui qui établit que
+/// les R-Coins ne se convertissent pas en argent. Il n'existait qu'en
+/// français : ni un relecteur Apple, ni un lecteur arabophone ne pouvait
+/// le lire.
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { lang: string };
+}) {
+  if (!isLocale(params.lang)) notFound();
+  const t = await getDictionary(params.lang);
+  return { title: `${t.terms.title} - Rivala`, description: t.terms.description };
+}
+
+export default async function TermsPage({
+  params,
+}: {
+  params: { lang: string };
+}) {
+  if (!isLocale(params.lang)) notFound();
+  const t = await getDictionary(params.lang);
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-3xl px-6 py-16">
         <Link
-          href="/"
+          href={localePath(params.lang, '/')}
           className="mb-12 block font-display text-h3 font-bold text-primary"
         >
           ← RIVALA
         </Link>
 
         <h1 className="mb-4 font-display text-h1 font-bold text-foreground">
-          Conditions d utilisation
+          {t.terms.title}
         </h1>
         <p className="mb-12 font-mono text-micro text-muted-foreground">
-          Derniere mise a jour : 1er mai 2026
+          {t.common.lastUpdated}
         </p>
 
         <div className="flex flex-col gap-10 font-body text-body leading-relaxed text-muted-foreground">
-          <Section title="1. Acceptation">
-            En utilisant Rivala, vous acceptez les presentes conditions. L
-            application est reservee aux personnes agees de 18 ans et plus. Si
-            vous n acceptez pas ces conditions, n utilisez pas le service.
+          <Section title={t.terms.acceptanceTitle}>
+            {t.terms.acceptanceBody}
           </Section>
 
-          <Section title="2. Nature du service">
+          <Section title={t.terms.natureTitle}>
             <>
-              Rivala est un reseau social de predictions footballistiques.
-              <strong className="text-foreground">
-                {" "}
-                L application utilise exclusivement des coins virtuels. Aucun
-                argent reel ne peut etre gagne.
-              </strong>{" "}
-              Les predictions sont ludiques, sociales et basees sur la
-              competition entre utilisateurs.
+              {t.terms.natureIntro}{' '}
+              <strong className="text-foreground">{t.terms.natureStrong}</strong>{' '}
+              {t.terms.natureOutro}
             </>
           </Section>
 
-          <Section title="3. Coins virtuels">
+          <Section title={t.terms.coinsTitle}>
             <>
-              <strong className="text-foreground">
-                Les R-Coins sont des items virtuels gagnes ou achetes a l
-                interieur de l application. Ils n ont aucune valeur monetaire
-                reelle, ne peuvent pas etre echanges, transferes, vendus,
-                retires ni convertis en argent reel ou en biens hors de l
-                application, et seront perdus en cas de fermeture ou de cloture
-                de compte (conformement a Apple App Store Review Guideline
-                5.3.3).
-              </strong>
-              <ul className="mt-3 flex list-disc flex-col gap-2 pl-6">
-                <li>N ont aucune valeur monetaire reelle</li>
-                <li>Ne peuvent pas etre echanges contre de l argent</li>
-                <li>Peuvent etre achetes via les stores Apple et Google</li>
-                <li>
-                  Sont attribues via les missions, predictions reussies et
-                  mecaniques de jeu
-                </li>
-                <li>
-                  Sont definitivement perdus en cas de suppression ou cloture du
-                  compte
-                </li>
+              <strong className="text-foreground">{t.terms.coinsStrong}</strong>
+              {/* `ps-6` et non `pl-6` : une propriété logique suit la
+                  direction du document, donc les puces s'indentent à droite
+                  en arabe. `pl-` les aurait laissées à gauche. */}
+              <ul className="mt-3 flex list-disc flex-col gap-2 ps-6">
+                <li>{t.terms.coinsNoValue}</li>
+                <li>{t.terms.coinsNoExchange}</li>
+                <li>{t.terms.storePurchase}</li>
+                <li>{t.terms.coinsAwarded}</li>
+                <li>{t.terms.coinsLost}</li>
               </ul>
             </>
           </Section>
 
-          <Section title="4. Contenu utilisateur">
-            En publiant du contenu, comme des messages ou des predictions
-            partagees, vous accordez a Rivala une licence mondiale, non
-            exclusive et gratuite d utilisation a des fins de service. Vous
-            restez proprietaire de votre contenu. Tout contenu illegal, haineux,
-            trompeur ou abusif peut entrainer la suspension du compte.
+          <Section title={t.terms.contentTitle}>{t.terms.contentBody}</Section>
+
+          <Section title={t.terms.standsTitle}>{t.terms.standsBody}</Section>
+
+          <Section title={t.terms.liabilityTitle}>
+            {t.terms.liabilityBody}
           </Section>
 
-          <Section title="5. Stands tipsters">
-            Les stands tipsters sont des espaces promotionnels payants
-            permettant de mettre en avant des canaux sociaux personnels
-            uniquement : Telegram, X, WhatsApp ou Instagram. Aucun lien vers des
-            services de paris externes n est autorise. Les stands sont soumis a
-            validation operateur.
-          </Section>
-
-          <Section title="6. Limitation de responsabilite">
-            Rivala n est pas responsable des decisions prises sur la base des
-            predictions publiees par les utilisateurs ou les tipsters. Le
-            service reste informatif, social et ludique.
-          </Section>
-
-          <Section title="7. Contact">
-            Pour toute question juridique : legal@rivala.app
-          </Section>
+          <Section title={t.terms.contactTitle}>{t.terms.contactBody}</Section>
         </div>
       </div>
     </main>

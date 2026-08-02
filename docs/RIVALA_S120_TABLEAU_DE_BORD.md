@@ -18,7 +18,7 @@ fichier dit `.10` et `.06`.
 | # | Règle | Où ça mord |
 |---|---|---|
 | 1 | **Vérifier l'app en vrai avant de valider** | Un golden de widget ne prouve que son widget. C'est comme ça qu'on a annoncé « matériau v4 intégré » alors qu'il était monté sur 3 écrans sur 52. |
-| 2 | **Ne pas oublier la web compagnon** (`web/`) | ⚠️ Non touchée depuis le 12/07 — voir « Dette ouverte ». |
+| 2 | **Ne pas oublier la web compagnon** (`web/`) | ✅ À jour : visuel, i18n ×3, frontière serveur/client, Next 15. Plus aucune dette nommée. |
 | 3 | **L'anglais est PRIMAIRE**, puis français, arabe (puis pt/es) | De l'anglais en dur = défaut mineur. Du **français** en dur = défaut majeur : cassé pour l'audience principale ET pour l'arabe. |
 | 4 | **Garder les mockups sur toutes les pages** | Pour tester le design. |
 | 5 | **Zéro régression** ; finir et finaliser, pas ouvrir des chantiers | Chaque lot passe les 5 gates avant commit. |
@@ -38,7 +38,26 @@ donc complet sans eux — mais il faut le DIRE, pas le sous-entendre.
 
 ---
 
-## Ce qui est FAIT (8 commits)
+## Décisions founder en attente → `RIVALA_S120_CROISEMENT_SCOUTS.md`
+
+Deux arbitrages **conditionnent tout le reste** et ne sont pas techniques :
+
+1. **Vend-on des coins ?** Cinq packs actifs (100 → 10 500 coins, 0,99 $ →
+   49,99 $, `0017:33-37`) créditent le solde UNIQUE et fongible : un coin
+   acheté peut donc poser un prono. La doctrine S91 dit « BUY expression,
+   never power » — **le catalogue contredit la doctrine écrite, en
+   production**. Arrêter la vente rouvrirait l'expiration saisonnière comme
+   puits et sortirait de cinq régimes réglementaires.
+2. **Quelle entité facture ?** Le Maroc n'est pas une localisation marchande
+   Google Play.
+
+Tant qu'ils ne sont pas tranchés, **tout code de billing et toute décision
+de puits sont du travail à risque**. Le détail, les sources et ce qui est
+vérifié-vs-sourcé sont dans le doc de croisement.
+
+---
+
+## Ce qui est FAIT
 
 | # | Lot | Commit | Ce que ça a réellement changé |
 |---|---|---|---|
@@ -86,17 +105,22 @@ donc complet sans eux — mais il faut le DIRE, pas le sous-entendre.
 
 ## Ce qui RESTE
 
+> ⚠️ **Trois lignes de ce tableau étaient FAUSSES avant la re-mesure du
+> 02/08.** Elles auraient envoyé la session suivante construire ce qui
+> existe déjà (R9) et sous-estimer d'un facteur 3 ce qui reste (les flags).
+> Re-mesurer avant de planifier, y compris ses propres notes.
+
 | # | Lot | État | Pourquoi ça compte |
 |---|---|---|---|
 | ~~1~~ | ~~**Web — i18n absente**~~ | ✅ `d5999db` + `a4c500f` | **FAIT — et le premier passage était surestimé.** Deux commits avaient annoncé « la vitrine parle trois langues ». Mesure réelle : **102 chaînes françaises dans 11 fichiers** et **31 des 63 clés semées lues par personne** (49 % du dictionnaire décoratif). Cause : l'app a deux filets, la vitrine n'en avait **aucun**. Réglé : 235 clés × 3, porte `verify_web_i18n.py` verte et branchée. Trois défauts de FOND au passage (colonne `_fr` préférée quelle que soit la langue : ligue du match, catalogue de derbies, événement surge du boost) + les liens internes qui perdaient la langue au premier clic. |
 | ~~2~~ | ~~**Web — Next 14 sans correctifs de sécurité**~~ | ✅ `21da38b` | **14.2.35 → 15.5.22.** Mesuré : 21 vulnérabilités dont **12 propres à `next`** (SSRF, 2× DoS Server Components, request smuggling, cache poisoning middleware, XSS App Router) → **0 propre à `next`**, 18 au total. Cible 15 et non 16 : minimum qui purge les advisories, un seul saut majeur. Next 15 ET 16 acceptent React ^18.2 → pas de migration React 19 forcée. `next-intl` retiré au passage (déclaré, importé nulle part). |
 | ~~3~~ | ~~**Web — `use client` en haut d'arbre**~~ | ✅ `d5999db` + `a4c500f` | Les 4 pages racines le portaient (accueil, installation, parrainage, boost) : le fichier marqué embarque **tous ses imports** dans le bundle client. Chacune a maintenant une enveloppe serveur + un `*Client` — l'i18n l'a imposé, le dictionnaire étant `server-only`. **Mesuré, pas déduit** : `grep -l '"use client"' $(find src/app -name page.tsx)` ne rend plus que des occurrences en COMMENTAIRE, aucune directive. |
 | 4 | **Verre : coût réel** | à mesurer | Veille : chaque `backdrop-filter` = un readback de texture + une passe de flou **par frame dès que le fond bouge** — et notre aurore animée fait bouger le fond en permanence, des deux côtés. Rien n'est mutualisé entre deux ÉLÉMENTS, même à recette identique. Aucun benchmark public sérieux n'existe ; les chiffres qui circulent sont du SEO. À mesurer nous-mêmes avant d'optimiser. |
-| 5 | **R3** Économie v3 + 13 flags zombies | à faire | Des `feature_flags` sans lecteur client : l'illusion d'un interrupteur qui n'éteint rien. |
-| 6 | **R7** En-tête Profil sans carte | à faire | Le proto pose l'identité **directement sur la tribune** (avatar composite + cadre + sigil + drapeau), sans carte. Notre carte vient de v18.0.5. |
-| 7 | **R9** Plateforme | à faire | Ni cron scores live, ni push, ni resets conscients du fuseau, **ni Sentry**. Sans reporting on n'apprend jamais qu'un écran est tombé en prod — exactement la classe de bug trouvée sur le Profil. |
+| 5 | **R3** Économie v3 + **41 flags zombies** | à faire | ⚠️ **Chiffre corrigé — mesuré le 02/08 : 144 flags semés, 103 lus, 41 sans AUCUN lecteur.** Ce tableau disait « 13 », la session du 01/08 disait « 55 ». Les deux étaient faux. Mesure validée par contrôle : les 4 flags que je sais lus (`coin_economy_paused`, `picks_per_day_limit`, `trading_enabled`, `wheel_spin_cost`) sortent bien du lot. Méthode pour le tri : pour CHAQUE zombie, vérifier d'abord si la valeur est en dur ailleurs (c'est un branchement, ~1 h) ou nulle part (c'est une fonctionnalité à écrire, des jours). Confondre les deux est ce qui a fait sous-estimer ce chantier deux fois. Familles principales : `premium` (5), `cosmetic` (4), `ad` (3), `chat` (3), `leaderboard` (3). |
+| 6 | **R9** Plateforme | ⚠️ **EN GRANDE PARTIE RÉFUTÉ** | Cette ligne disait « ni cron, ni push, ni resets, **ni Sentry** ». **Trois des quatre sont faux.** Mesuré : `sentry_flutter: ^8.2.0` monté dans `main.dart` (garde `SENTRY_DSN` + `kReleaseMode`) et `logger.dart` · `firebase_messaging: ^15.0.0` avec `notification_service.dart` **réellement initialisé** depuis `app_router.dart:573` · au moins 5 migrations `pg_cron`, dont `0092_sync_fixtures_cron_6h` (scores) et `0113_reactivation_push_cron`. **Ce qui manque n'est pas du code, c'est de la CONFIG** — sauf un point : trois crons (`0088`, `0105`, `0113`) portent `https://YOUR_PROJECT_REF.functions.supabase.co`, un gabarit jamais rempli. Ils échoueraient en production. |
+| 7 | **R7** En-tête Profil sans carte | à faire · décision design | Le proto pose l'identité **directement sur la tribune** (avatar composite + cadre + sigil + drapeau), sans carte. Notre carte vient de v18.0.5. |
 | 8 | **R5** RTL — reste | partiel | ⚠️ Le plan annonçait « 566 EdgeInsets non directionnels ». **Mesure réelle : 29** — l'audit comptait les `top:`/`bottom:`, qui sont neutres. Un golden arabe plein cadre existe désormais sur le hub Pronos. Reste : les painters (22 sur 26 ne lisent pas la direction, mais la plupart ne DOIVENT pas être miroités : logos, pièce, ballon). |
-| 7 | **R8** Démo — reste | partiel | Profil, badges, avatars : fait. Reste classement, boutique, roue/scratch/tir au but. |
+| 9 | **R8** Démo — reste | partiel | Profil, badges, avatars : fait. Reste classement, boutique, roue/scratch/tir au but. |
 
 ### Bloqué — action du founder seul
 - Mesure de perf sur un **vrai Android milieu de gamme** (le gain

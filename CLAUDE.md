@@ -173,6 +173,16 @@ avant de rouvrir le sujet : il porte l'état réel (ce qui est fait, ce qui a é
 RÉFUTÉ, ce qui reste), les règles de conduite du founder, et les pièges déjà
 payés. Il remplace la relecture du plan S120 d'origine, dont plusieurs points
 se sont révélés faux à la mesure (les « drapeaux cassés », les « 566 EdgeInsets »).
+⚠️ **Le tableau lui-même se re-mesure.** Le 02/08, trois de ses lignes étaient
+fausses : R9 annonçait « ni cron, ni push, ni Sentry » alors que les trois sont
+montés (il manque de la CONFIG, pas du code), et les « 13 flags zombies » étaient
+**41**. Une note vieillit comme un plan ; recompter avant de planifier.
+**ARBITRAGES FOUNDER → `docs/RIVALA_S120_CROISEMENT_SCOUTS.md`.** Deux décisions
+non techniques bloquent tout le billing : vend-on des coins (5 packs actifs
+créditent un solde UNIQUE et fongible — un coin acheté pose un prono, ce qui
+contredit la doctrine S91 « BUY expression, never power ») et quelle entité
+facture. Le doc distingue explicitement ✅ VÉRIFIÉ dans le code de 📄 SOURCÉ
+par la veille — ne pas confondre décider et parier.
 **Référence design : `rivalaClaudeDesign4.0/`** — mesurer dans
 `Rivala App V3.dc.html` (le proto qui tourne), pas dans sa doc : elle arrondit.
 **Antérieur (`docs/`) :** S118 `RIVALA_S118_ETAT_DE_LARENE.md` (rapport CTO,

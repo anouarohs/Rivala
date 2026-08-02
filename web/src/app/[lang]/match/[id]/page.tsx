@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getSupabaseServer } from "@/lib/supabase";
+import { getDictionary, isLocale, localePath } from "@/lib/i18n";
 
 export const revalidate = 60; // ISR — refresh every 60s for live data
 
@@ -42,7 +43,7 @@ async function getMatch(id: string): Promise<MatchData | null> {
 export async function generateMetadata({
   params,
 }: {
-  params: { id: string };
+  params: { lang: string; id: string };
 }): Promise<Metadata> {
   const match = await getMatch(params.id);
   if (!match) {
@@ -56,7 +57,7 @@ export async function generateMetadata({
       } ${match.away_team_name}. Predictions, picks split & live chat on Rivala.`
     : `${match.home_team_name} vs ${match.away_team_name} — kickoff ${new Date(
         match.kickoff_at,
-      ).toLocaleString("fr-FR")}. Lock your pick on Rivala.`;
+      ).toLocaleString(params.lang)}. Lock your pick on Rivala.`;
 
   return {
     title,
@@ -113,14 +114,23 @@ function TeamColumn({ name, logo }: { name: string; logo: string | null }) {
 export default async function MatchPage({
   params,
 }: {
-  params: { id: string };
+  params: { lang: string; id: string };
 }) {
+  if (!isLocale(params.lang)) notFound();
+  const t = await getDictionary(params.lang);
   const match = await getMatch(params.id);
   if (!match) notFound();
 
   const isLive = match.status === "live";
   const isFinished = match.status === "finished";
-  const leagueName = match.league_name_fr ?? match.league_name_en ?? "";
+  // S120 — le nom de ligue FRANCAIS etait prefere quelle que soit la langue
+  // de la page : un anglophone lisait « Ligue des Champions ». La base porte
+  // les deux colonnes, le choix suit maintenant la langue et le francais
+  // n'est plus qu'un repli parmi d'autres.
+  const leagueName =
+    (params.lang === "fr"
+      ? match.league_name_fr ?? match.league_name_en
+      : match.league_name_en ?? match.league_name_fr) ?? "";
   const kickoff = formatKickoff(match.kickoff_at);
 
   return (
@@ -248,21 +258,20 @@ export default async function MatchPage({
         {/* CTA: Open in app */}
         <div className="mt-8 rounded-2xl border border-white/5 bg-surface-3 p-6 text-center">
           <p className="mb-4 font-body text-body text-muted-foreground">
-            Vois les picks de la communauté, les compositions et le chat live
-            dans l&apos;app
+            {t.match.ctaBody}
           </p>
           <Link
-            href="/install"
+            href={localePath(params.lang, "/install")}
             className="inline-block rounded-xl bg-primary px-8 py-3 font-display text-body font-bold text-background shadow-[0_0_24px_rgba(20,231,184,0.3)] hover:bg-primary/90"
           >
-            OUVRIR DANS L&apos;APP →
+            {t.common.openInApp}
           </Link>
         </div>
       </section>
 
       <footer className="border-t border-white/5 py-8">
         <p className="text-center font-body text-micro text-muted-foreground/40">
-          © 2026 Rivala · Coins virtuels uniquement · Pas de bookmaker
+          {t.common.footerShort}
         </p>
       </footer>
     </main>

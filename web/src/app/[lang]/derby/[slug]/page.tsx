@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { Flag } from "@/components/Flag";
 import { DERBY_SLUGS } from "@/lib/derbies";
 import { getSupabaseServer } from "@/lib/supabase";
+import { getDictionary, isLocale, localePath } from "@/lib/i18n";
+import type { Dictionary } from "@/lib/i18n";
 
 export const revalidate = 300;
 
@@ -42,23 +44,33 @@ async function findUpcomingDerby(
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: { lang: string; slug: string };
 }): Promise<Metadata> {
   const meta = DERBY_SLUGS[params.slug];
   if (!meta) return { title: "Derby | Rivala" };
+  if (!isLocale(params.lang)) notFound();
+  const t = await getDictionary(params.lang);
+  const title = t.derbies[meta.titleKey];
+  const subtitle = t.derbies[meta.subtitleKey];
   return {
-    title: `${meta.title} | Rivala`,
-    description: `${meta.title} — ${meta.subtitle}. Lock ton pick, suis le live et le chat sur Rivala.`,
+    title: `${title} | Rivala`,
+    description: `${title} — ${subtitle}. ${t.derby.metaSuffix}`,
     openGraph: {
-      title: `${meta.title} | Rivala`,
-      description: meta.subtitle,
+      title: `${title} | Rivala`,
+      description: subtitle,
       type: "website",
       images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     },
   };
 }
 
-function CountdownBlock({ kickoffISO }: { kickoffISO: string }) {
+function CountdownBlock({
+  kickoffISO,
+  t,
+}: {
+  kickoffISO: string;
+  t: Dictionary;
+}) {
   // Server-side: render placeholder; client hydration could enhance later
   const dt = new Date(kickoffISO);
   const days = Math.max(
@@ -70,19 +82,19 @@ function CountdownBlock({ kickoffISO }: { kickoffISO: string }) {
       <div className="rounded-2xl border border-primary/30 bg-surface-2 px-4 py-6 text-center">
         <p className="font-mono text-4xl font-bold text-primary">{days}</p>
         <p className="mt-1 font-mono text-micro uppercase text-muted-foreground">
-          Jours
+          {t.derby.days}
         </p>
       </div>
       <div className="rounded-2xl border border-primary/30 bg-surface-2 px-4 py-6 text-center">
         <p className="font-mono text-4xl font-bold text-primary">--</p>
         <p className="mt-1 font-mono text-micro uppercase text-muted-foreground">
-          Heures
+          {t.derby.hours}
         </p>
       </div>
       <div className="rounded-2xl border border-primary/30 bg-surface-2 px-4 py-6 text-center">
         <p className="font-mono text-4xl font-bold text-primary">--</p>
         <p className="mt-1 font-mono text-micro uppercase text-muted-foreground">
-          Min
+          {t.derby.mins}
         </p>
       </div>
     </div>
@@ -92,10 +104,12 @@ function CountdownBlock({ kickoffISO }: { kickoffISO: string }) {
 export default async function DerbyPage({
   params,
 }: {
-  params: { slug: string };
+  params: { lang: string; slug: string };
 }) {
   const meta = DERBY_SLUGS[params.slug];
   if (!meta) notFound();
+  if (!isLocale(params.lang)) notFound();
+  const t = await getDictionary(params.lang);
 
   const match = await findUpcomingDerby(meta.home, meta.away);
   const kickoffDate = match
@@ -160,10 +174,10 @@ export default async function DerbyPage({
             className="font-display font-bold text-foreground"
             style={{ fontSize: "clamp(2.5rem, 7vw, 4.5rem)" }}
           >
-            {meta.title}
+            {t.derbies[meta.titleKey]}
           </h1>
           <p className="mt-3 font-body text-body-large text-muted-foreground">
-            {meta.subtitle}
+            {t.derbies[meta.subtitleKey]}
           </p>
           {kickoffDate && (
             <p className="mt-2 font-mono text-caption text-primary">
@@ -192,7 +206,7 @@ export default async function DerbyPage({
               </span>
             </div>
             <p className="mt-4 text-center font-body text-caption text-primary">
-              Voir le match détaillé →
+              {t.derby.seeMatch}
             </p>
           </Link>
         </section>
@@ -202,9 +216,9 @@ export default async function DerbyPage({
       {match && match.status === "scheduled" && (
         <section className="mx-auto max-w-3xl px-6 pb-10">
           <p className="mb-6 text-center font-mono text-caption uppercase tracking-widest text-muted-foreground">
-            Coup d&apos;envoi dans
+            {t.derby.kickoffIn}
           </p>
-          <CountdownBlock kickoffISO={match.kickoff_at} />
+          <CountdownBlock kickoffISO={match.kickoff_at} t={t} />
         </section>
       )}
 
@@ -212,24 +226,23 @@ export default async function DerbyPage({
       <section className="mx-auto max-w-3xl px-6 py-12">
         <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-surface-2 to-surface-3 p-10 text-center">
           <h2 className="font-display text-h1 font-bold text-foreground">
-            Tu connais le résultat ?
+            {t.derby.ctaTitle}
           </h2>
           <p className="mt-3 font-body text-body text-muted-foreground">
-            Lock ton pick avec des coins virtuels, suis les compositions et
-            chatte avec les fans en direct.
+            {t.derby.ctaBody}
           </p>
           <Link
-            href="/install"
+            href={localePath(params.lang, "/install")}
             className="mt-6 inline-block rounded-xl bg-primary px-10 py-4 font-display text-body font-bold text-background shadow-[0_0_40px_rgba(20,231,184,0.3)] hover:bg-primary/90"
           >
-            REJOINDRE LA RIVALITÉ →
+            {t.derby.ctaButton}
           </Link>
         </div>
       </section>
 
       <footer className="border-t border-white/5 py-8">
         <p className="text-center font-body text-micro text-muted-foreground/40">
-          © 2026 Rivala · Coins virtuels uniquement · Pas de bookmaker
+          {t.common.footerShort}
         </p>
       </footer>
     </main>

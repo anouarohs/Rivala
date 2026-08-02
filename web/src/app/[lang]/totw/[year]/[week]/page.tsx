@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { GlyphTrophy } from "@/components/Glyph";
 
 import { getSupabaseServer } from "@/lib/supabase";
+import { getDictionary, isLocale, localePath } from "@/lib/i18n";
 
 export const revalidate = 300; // ISR — 5 minutes
 
@@ -75,7 +76,7 @@ async function getNominees(weekId: string): Promise<TotwNominee[]> {
 export async function generateMetadata({
   params,
 }: {
-  params: { year: string; week: string };
+  params: { lang: string; year: string; week: string };
 }): Promise<Metadata> {
   const yr = parseInt(params.year, 10);
   const wk = parseInt(params.week, 10);
@@ -94,8 +95,10 @@ export async function generateMetadata({
 export default async function TotwArchivePage({
   params,
 }: {
-  params: { year: string; week: string };
+  params: { lang: string; year: string; week: string };
 }) {
+  if (!isLocale(params.lang)) notFound();
+  const t = await getDictionary(params.lang);
   const year = parseInt(params.year, 10);
   const week = parseInt(params.week, 10);
 
@@ -122,13 +125,13 @@ export default async function TotwArchivePage({
       <header className="glass-chrome">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <Link
-            href="/"
+            href={localePath(params.lang, "/")}
             className="font-display text-h3 font-bold text-primary"
           >
             RIVALA
           </Link>
           <Link
-            href="/install"
+            href={localePath(params.lang, "/install")}
             className="rounded-lg bg-primary px-4 py-2 font-display text-caption font-bold text-background hover:bg-primary/90"
           >
             INSTALLER L&apos;APP
@@ -150,9 +153,9 @@ export default async function TotwArchivePage({
           style={{ fontSize: "clamp(2rem, 5vw, 3rem)" }}
         >
           {weekData.status === "announced"
-            ? "Le gagnant"
+            ? t.totw.winner
             : weekData.status === "voting"
-              ? "Vote en cours"
+              ? t.totw.voteOpen
               : "Nominations"}
         </h1>
 
@@ -246,8 +249,8 @@ export default async function TotwArchivePage({
                       {n.display_name || n.username}
                     </p>
                     <p className="font-mono text-micro text-muted-foreground">
-                      @{n.username} · {n.votes_count} votes · poids{" "}
-                      {n.total_weight}
+                      @{n.username} · {n.votes_count} {t.totw.votes} ·{" "}
+                      {t.totw.weight} {n.total_weight}
                     </p>
                   </div>
                 </Link>
@@ -258,13 +261,13 @@ export default async function TotwArchivePage({
 
         <div className="mt-12 rounded-2xl border border-primary/20 bg-primary/5 p-8 text-center">
           <p className="mb-4 font-display text-h3 font-bold text-foreground">
-            Vote chaque semaine sur l&apos;app
+            {t.totw.ctaTitle}
           </p>
           <Link
-            href="/install"
+            href={localePath(params.lang, "/install")}
             className="inline-block rounded-xl bg-primary px-8 py-3 font-display text-body font-bold text-background hover:bg-primary/90"
           >
-            REJOINDRE RIVALA →
+            {t.common.joinRivala}
           </Link>
         </div>
       </section>

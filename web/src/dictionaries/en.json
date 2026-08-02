@@ -18,7 +18,13 @@
     "brazil": "Brazil",
     "footerRights": "© 2026 Rivala. Virtual coins only. No real money. 18+ only.",
     "footerPlatform": "Social prediction platform · Neither a betting service nor a bookmaker",
-    "footerShort": "© 2026 Rivala · Virtual coins only · No bookmaker"
+    "footerShort": "© 2026 Rivala · Virtual coins only · No bookmaker",
+    "installApp": "INSTALL THE APP",
+    "getStarted": "GET STARTED →",
+    "joinRivala": "JOIN RIVALA →",
+    "openInApp": "OPEN IN THE APP →",
+    "soonStores": "Soon on the stores",
+    "noBets": "Rivala · Virtual coins only · No betting"
   },
   "ticker": {
     "mined": "EVERY COIN IS MINED, NOT HANDED OUT",
@@ -123,19 +129,70 @@
   },
   "leaderboard": {
     "description": "The ranking of the best football tipsters right now. Win rate, followers, divisions — see who rules this week.",
-    "ogDescription": "See which tipsters rule the week on Rivala — social football predictions, MENA + Europe."
+    "ogDescription": "See which tipsters rule the week on Rivala — social football predictions, MENA + Europe.",
+    "title": "RANKING",
+    "subtitle": "Top 50 tipsters by overall win rate. Updated continuously.",
+    "empty": "No tipster ranked yet. Be the first to enter the arena.",
+    "followers": "followers",
+    "winRate": "win rate",
+    "ctaTitle": "Want to make the ranking?",
+    "ctaBody": "Sign up on the app, lock your predictions and climb the divisions."
   },
   "boost": {
     "myPicks": "My picks of the day",
     "joinChannel": "Join my social channel to follow my verified picks.",
-    "linkOnly": "Use only a Telegram, X, WhatsApp or Instagram link."
+    "linkOnly": "Use only a Telegram, X, WhatsApp or Instagram link.",
+    "eyebrow": "Boost your visibility",
+    "intro": "Buy visibility for your profile and draw more followers to your next picks.",
+    "socialOnly": "Tipster stands can only point to your personal social channels. Future partner stands will be handled manually by Rivala in B2B mode and clearly labelled.",
+    "configPreview": "Configuration preview: the public Supabase variables are missing in this environment, so stand booking is disabled locally until it is configured.",
+    "surgeActive": "SURGE ACTIVE",
+    "surgeBody": "Stand prices are temporarily raised while this event is running.",
+    "step1": "1. Choose your slot",
+    "step2": "2. Boost duration",
+    "step3": "3. Customise your stand",
+    "noBookmaker": "No free slot. No bookmaker link. Social only for tipster stands.",
+    "payStripe": "PAY NOW WITH STRIPE",
+    "livePreview": "Live preview (mobile app)",
+    "simulation": "This is a simulation of how the stand appears in the Rivala app home.",
+    "reason": "reason",
+    "surgePrice": "You will pay the surge price:",
+    "ctaText": "VIEW PROFILE"
   },
   "totw": {
     "winner": "The winner",
-    "voteOpen": "Vote open"
+    "voteOpen": "Vote open",
+    "ctaTitle": "Vote every week in the app",
+    "votes": "votes",
+    "weight": "weight"
   },
   "support": {
-    "description": "Rivala support centre for onboarding, virtual coin purchases, tipsters and reports."
+    "description": "Rivala support centre for onboarding, virtual coin purchases, tipsters and reports.",
+    "title": "Support",
+    "centre": "Support Centre",
+    "heading": "Support, account help and launch contacts.",
+    "intro": "Rivala support covers onboarding, virtual coin purchases, account recovery, tipster stands, moderation reports and launch feedback. Virtual coins only. No real money. 18+ only.",
+    "accountEyebrow": "Account",
+    "accountTitle": "Login, onboarding and profile recovery",
+    "accountBody": "For sign-in issues, onboarding blockers, username changes or profile data corrections, contact {email}.",
+    "purchasesEyebrow": "Purchases",
+    "purchasesTitle": "Virtual coin and badge purchase help",
+    "purchasesBody": "Rivala uses virtual coins only. If an Apple or Google purchase does not appear in the app, include your store receipt, platform, device and Rivala username in your message.",
+    "safetyEyebrow": "Safety",
+    "safetyTitle": "Reports, moderation and stands",
+    "safetyBody": "To report abusive messages, misleading tipster content or stand policy violations, contact {email}. Stand promotions are limited to Telegram, X, WhatsApp and Instagram only.",
+    "launchEyebrow": "Launch",
+    "launchTitle": "RC1 beta feedback",
+    "launchBody": "For launch feedback, include the screen visited, device model, locale, network condition, number of taps required and, when possible, a screenshot or short recording.",
+    "includeTitle": "What to include in a support request",
+    "includeUser": "Rivala username and account email",
+    "includeDevice": "Device model and OS version",
+    "includeScreen": "Exact screen or route where the issue happened",
+    "includeNetwork": "Whether you were on Wi-Fi, 5G, 4G or poor network",
+    "includeReceipt": "Store receipt for virtual coin purchase issues",
+    "includeShot": "Screenshot or video when the issue is visual",
+    "complianceTitle": "Compliance reminder",
+    "complianceBody": "Rivala is a social football prediction experience based on virtual coins. It is not a betting product, does not allow cash-out, and does not link users to bookmaker destinations inside stand surfaces."
   },
   "privacy": {
     "title": "Privacy Policy",
@@ -190,8 +247,35 @@
     "contactBody": "For any legal question: legal@rivala.app"
   },
   "derbies": {
-    "moroccoBrazil": "MOROCCO × BRAZIL",
-    "casablanca": "The Casablanca derby",
-    "championsLeague": "Champions League · Clash of giants"
+    "moroccoBrazilTitle": "MOROCCO × BRAZIL",
+    "moroccoBrazilSubtitle": "The international headliner",
+    "wydadRajaTitle": "WYDAD × RAJA",
+    "wydadRajaSubtitle": "The Casablanca derby",
+    "psgRealTitle": "PSG × REAL MADRID",
+    "psgRealSubtitle": "Champions League · Clash of giants",
+    "elClasicoTitle": "EL CLÁSICO",
+    "elClasicoSubtitle": "Real Madrid × FC Barcelona"
+  },
+  "match": {
+    "ctaBody": "See the community's picks, the line-ups and the live chat in the app",
+    "ogTagline": "FOOTBALL, LIVE, AMONG RIVALS"
+  },
+  "derby": {
+    "kickoffIn": "Kick-off in",
+    "days": "Days",
+    "hours": "Hours",
+    "mins": "Min",
+    "seeMatch": "See the full match →",
+    "ctaTitle": "Do you know the result?",
+    "ctaBody": "Lock your pick with virtual coins, follow the line-ups and chat with fans live.",
+    "ctaButton": "JOIN THE RIVALRY →",
+    "metaSuffix": "Lock your pick, follow live and chat on Rivala."
+  },
+  "tipsters": {
+    "follow": "Follow @{username} on Rivala",
+    "notFound": "Tipster not found",
+    "disabled": "This profile may have been deactivated.",
+    "backToRivala": "Back to Rivala",
+    "notFoundTitle": "Tipster not found | Rivala"
   }
 }

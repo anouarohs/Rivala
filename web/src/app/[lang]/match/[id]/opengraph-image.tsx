@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { defaultLocale, getDictionary, isLocale } from "@/lib/i18n";
+
 import { getSupabaseServer } from "@/lib/supabase";
 
 // v18.0.2 → v18.3.36 — Dynamic OG image for /match/[id].
@@ -53,6 +55,7 @@ type OgMatch = {
   status: string;
   kickoff_at: string;
   league_name_fr: string | null;
+  league_name_en: string | null;
 };
 
 async function fetchMatch(id: string): Promise<OgMatch | null> {
@@ -62,7 +65,7 @@ async function fetchMatch(id: string): Promise<OgMatch | null> {
     const { data } = await supabase
       .from("matches")
       .select(
-        "home_team_name, away_team_name, home_score, away_score, status, kickoff_at, league_name_fr",
+        "home_team_name, away_team_name, home_score, away_score, status, kickoff_at, league_name_fr, league_name_en",
       )
       .eq("id", id)
       .maybeSingle();
@@ -106,8 +109,22 @@ const footer = {
   fontFamily: "'JetBrains Mono'",
 };
 
-export default async function Image({ params }: { params: { id: string } }) {
+export default async function Image({
+  params,
+}: {
+  params: { lang: string; id: string };
+}) {
+  // S120 — cette image est ce qu'un partage WhatsApp ou X affiche. Elle
+  // portait sa baseline en francais en dur et ne SELECTIONNAIT meme pas la
+  // colonne anglaise du nom de ligue : quelle que soit la langue du lien
+  // partage, la carte sortait en francais.
+  const lang = isLocale(params.lang) ? params.lang : defaultLocale;
+  const t = await getDictionary(lang);
   const match = await fetchMatch(params.id ?? "");
+  const leagueName =
+    (lang === "fr"
+      ? match?.league_name_fr ?? match?.league_name_en
+      : match?.league_name_en ?? match?.league_name_fr) ?? null;
 
   // Fallback: branded generic panel (never a raw UUID).
   if (!match) {
@@ -129,7 +146,7 @@ export default async function Image({ params }: { params: { id: string } }) {
             RIVALA
           </div>
           <div style={{ fontSize: 36, fontWeight: 700, color: "#E6EAEE" }}>
-            LE FOOT, EN LIVE, ENTRE RIVAUX
+            {t.match.ogTagline}
           </div>
           <div style={footer}>JOIN THE RIVALRY</div>
         </div>
@@ -243,7 +260,7 @@ export default async function Image({ params }: { params: { id: string } }) {
         </div>
 
         {/* League */}
-        {match.league_name_fr ? (
+        {leagueName ? (
           <div
             style={{
               display: "flex",
@@ -253,7 +270,7 @@ export default async function Image({ params }: { params: { id: string } }) {
               letterSpacing: "0.1em",
             }}
           >
-            {match.league_name_fr.toUpperCase()}
+            {leagueName.toUpperCase()}
           </div>
         ) : null}
 

@@ -64,6 +64,10 @@ resultat resultats coup envoi
 donnees donnee utilisation utilisateur conditions confidentialite
 derniere dernier mise politique droits conservation
 virtuels virtuel virtuelle reelle reel monnaie monnaies
+cours ceci cela afin ainsi alors encore toujours jamais rien
+quand comme selon puis dont doit peut faut faire fait dire
+etait etaient sera seront leur leurs meme memes autre autres
+en ne se ce que qui si gagnant gagnante perdu perdue
 """
 FRENCH_RX = re.compile(
     r"(?i)\b(" + "|".join(FRENCH_WORDS.split()) + r")\b"
@@ -80,8 +84,11 @@ ACCENT_RX = re.compile(r"[àâäçéèêëîïôöùûüÀÂÄÇÉÈÊËÎÏÔÖ
 # ---------------------------------------------------------------------------
 # Extraction
 # ---------------------------------------------------------------------------
-# Texte entre deux balises JSX : `>Bonjour le monde<`
-TAG_TEXT_RX = re.compile(r">\s*([^<>{}\n][^<>{}]{2,}?)\s*<")
+# Le texte entre balises est extrait par un scanner LINEAIRE (`jsx_text_runs`)
+# et non par une regex. Une regex `>\s*(...)?\s*<` part en backtracking
+# catastrophique des que la source contient de longues plages d'espaces —
+# exactement ce que produit la neutralisation des interpolations. Mesure :
+# la porte ne rendait plus la main en 120 s. Un lineaire n'a pas ce risque.
 # Attributs qui finissent a l'ecran ou dans un lecteur d'ecran
 ATTR_RX = re.compile(
     r"\b(?:alt|title|placeholder|aria-label|label|aria-description)="
@@ -100,8 +107,121 @@ T_REF_RX = re.compile(r"\bt\.([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)+)
 # JSX du piege maison « un asset livre n'est pas un asset monte ».
 LITERAL_INTERP_RX = re.compile(r"=\s*[\"']\s*\{\s*t\.[a-zA-Z]")
 
+# Francais dans un LITTERAL JS, hors de tout JSX.
+#
+# Le scanner de texte JSX ne peut pas voir `title: "Mes picks du jour"` : ce
+# n'est pas du texte entre balises, c'est une valeur. Trois defauts reels ont
+# vecu dans cet angle mort — les valeurs par defaut du formulaire de stand
+# (francaises pour tout le monde), les deux libelles d'etat du TOTW, et les
+# titres/sous-titres du catalogue de derbies, qui alimentent pourtant trois
+# surfaces indexables.
+#
+# C'est exactement la lecon deja payee cote app : « copy_audit ne voit que ce
+# qu'on lui apprend — les litteraux Dart de labels sont scannes depuis
+# v18.3.45 ». La meme classe de fuite existait cote web.
+JS_STRING_RX = re.compile(r"[\"']([^\"'\n\\]{8,})[\"']")
+
+# Ce qu'un litteral peut etre sans etre du texte utilisateur.
+#
+# ATTENTION a la casse : une premiere version portait `(?i)` en tete, ce qui
+# rendait l'heuristique « classes Tailwind » insensible a la casse — elle
+# avalait alors « Mes picks du jour » et le detecteur ne trouvait plus rien.
+# Les classes utilitaires sont minuscules PAR DEFINITION ; c'est precisement
+# ce qui les distingue d'une phrase. Seuls les prefixes d'URL tolerent la
+# casse libre.
+NON_TEXT_HINTS = re.compile(
+    r"^(?i:https?:|mailto:|tel:|data:)"        # URL
+    r"|^[./#@]"                                 # chemin, ancre, handle
+    r"|^[A-Za-z0-9_-]+$"                        # identifiant, slug, cle
+    r"|^[a-z0-9-]+/[a-z0-9-]+$"                 # type MIME, chemin court
+    r"|^[a-z][a-z0-9:-]*(?:\s+[a-z0-9:./\[\]#()%-]+)+$"  # classes Tailwind
+    r"|^[a-z-]+\([^)]*\)$"                      # valeur CSS : clamp(...), rgba(...)
+)
+
 # Fichiers hors perimetre : pas de texte utilisateur.
 SKIP_PARTS = {"node_modules", ".next", "dictionaries"}
+
+
+def jsx_text_runs(src: str):
+    """Rend les (ligne, texte) du contenu textuel JSX, en un seul passage.
+
+    Le scanner ignore ce qui est entre `<` et `>` (les balises) et ce qui est
+    entre accolades (les interpolations, imbrication comprise). Ce qui reste
+    est du texte destine a l'ecran.
+
+    Il remplace une regex `>...<` qui avait deux defauts, l'un cache par
+    l'autre :
+      1. elle excluait les accolades, donc ne voyait AUCUN texte melange a
+         une interpolation — « Tu paieras le prix surge : {prix} » est passe
+         sous ce trou pendant que ses voisines etaient signalees ;
+      2. corriger (1) en neutralisant les interpolations lui donnait de
+         longues plages d'espaces, ou son quantificateur paresseux partait en
+         backtracking catastrophique — la porte ne rendait plus la main.
+    """
+    buf: list[str] = []
+    start_line = 1
+    line = 1
+    depth = 0
+    in_tag = False
+    for ch in src:
+        if ch == "\n":
+            line += 1
+        if depth > 0:
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+            continue
+        if in_tag:
+            if ch == ">":
+                in_tag = False
+                buf, start_line = [], line
+            continue
+        if ch == "<":
+            in_tag = True
+            text = "".join(buf).strip()
+            if text:
+                yield start_line, text
+            buf = []
+            continue
+        if ch == "{":
+            depth = 1
+            text = "".join(buf).strip()
+            if text:
+                yield start_line, text
+            buf, start_line = [], line
+            continue
+        if not buf:
+            start_line = line
+        buf.append(ch)
+    text = "".join(buf).strip()
+    if text:
+        yield start_line, text
+
+
+def blank_jsx_expressions(src: str) -> str:
+    """Remplace chaque bloc `{...}` par un espace, en respectant l'imbrication.
+
+    Sans ca, `TAG_TEXT_RX` (qui exclut les accolades) ne voit AUCUN texte
+    melange a une interpolation. C'est reel, pas theorique : la ligne
+    « Tu paieras le prix surge : {selectedEffective.effective_price_usd} »
+    est passee sous ce trou, alors que les phrases voisines sans accolade
+    etaient signalees. Un detecteur qui ne voit qu'une moitie rassure a tort
+    — la lecon est deja au registre, elle valait d'etre appliquee ici.
+
+    Les positions sont preservees (meme longueur) pour que les numeros de
+    ligne rapportes restent justes.
+    """
+    out = list(src)
+    depth = 0
+    for i, ch in enumerate(src):
+        if ch == "{":
+            depth += 1
+        if depth > 0:
+            out[i] = "\n" if ch == "\n" else " "
+        if ch == "}" and depth > 0:
+            depth -= 1
+    return "".join(out)
 
 
 def strip_comments(src: str) -> str:
@@ -223,18 +343,44 @@ def main() -> int:
                 f"rend la cle en clair"
             )
 
-        for rx, kind in ((TAG_TEXT_RX, "texte"), (ATTR_RX, "attribut")):
-            for m in rx.finditer(src):
-                text = m.group(1).strip()
-                if not looks_french(text):
-                    continue
+        for line, text in jsx_text_runs(src):
+            if looks_french(text):
+                snippet = re.sub(r"\s+", " ", text)[:70]
+                errors.append(
+                    f"[francais en dur] {rel}:{line} (texte) : {snippet}"
+                )
+
+        for m in ATTR_RX.finditer(src):
+            text = m.group(1).strip()
+            if looks_french(text):
                 line = src[: m.start()].count("\n") + 1
                 snippet = re.sub(r"\s+", " ", text)[:70]
                 errors.append(
-                    f"[francais en dur] {rel}:{line} ({kind}) : {snippet}"
+                    f"[francais en dur] {rel}:{line} (attribut) : {snippet}"
                 )
 
+        for m in JS_STRING_RX.finditer(src):
+            text = m.group(1).strip()
+            if NON_TEXT_HINTS.search(text) or not looks_french(text):
+                continue
+            line = src[: m.start()].count("\n") + 1
+            snippet = re.sub(r"\s+", " ", text)[:70]
+            errors.append(
+                f"[francais en dur] {rel}:{line} (litteral) : {snippet}"
+            )
+
     # --- 4. Cles orphelines (advisory) --------------------------------
+    #
+    # LIMITE CONNUE, et c'est pour ca que ce controle est advisory et non
+    # bloquant : il ne voit que les acces en CHAINE POINTEE (`t.a.b`). Un
+    # acces calcule — `t.derbies[meta.titleKey]`, ou la cle vient d'un
+    # catalogue — lui est invisible. Les huit cles `derbies.*` sont
+    # signalees ici alors qu'elles sont bien lues.
+    #
+    # Ne PAS « nettoyer » une cle sur la seule foi de cette liste : verifier
+    # d'abord qu'aucun acces calcule ne la consomme. La rendre bloquante
+    # ferait supprimer des cles vivantes, ce qui est pire que le bruit
+    # qu'elle evite.
     for key in sorted(reference - referenced):
         advisories.append(f"[orpheline] `{key}` n'est lue nulle part")
 

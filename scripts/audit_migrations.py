@@ -21,7 +21,16 @@ import re
 import sys
 from pathlib import Path
 
-MIG_DIR = Path(r"C:\Users\Anouar Ohsain\Rivala\supabase\migrations")
+# S120 — ce chemin etait le chemin ABSOLU d'une seule machine
+# (`C:\Users\...\Rivala\supabase\migrations`). Le script echouait donc
+# partout ailleurs, CI comprise, avec « No migrations found » — un gate qui
+# ne peut tourner que chez une personne n'en est pas un. Resolu depuis
+# l'emplacement du script : il suit le depot ou qu'il soit clone.
+#
+# Il echouait au moins BRUYAMMENT (exit 1) plutot que de verdir a vide, ce
+# qui est la seule raison pour laquelle personne n'a shippe de collision de
+# numero sous ce defaut.
+MIG_DIR = Path(__file__).resolve().parent.parent / "supabase" / "migrations"
 
 # Strip block + line comments WITHOUT touching content inside string
 # literals. Postgres uses single-quotes for strings; '$$' for dollar-quoted

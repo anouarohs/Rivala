@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { defaultLocale, getDictionary, isLocale } from "@/lib/i18n";
+
 import { DERBY_SLUGS } from "@/lib/derbies";
 
 // v18.0.2 → v18.3.36 — Dynamic OG image for /derby/[slug].
@@ -20,10 +22,21 @@ const jetbrainsMono = fetch(
   new URL("../../../../fonts/JetBrainsMono-Bold.ttf", import.meta.url),
 ).then((res) => res.arrayBuffer());
 
-export default async function Image({ params }: { params: { slug: string } }) {
+export default async function Image({
+  params,
+}: {
+  params: { lang: string; slug: string };
+}) {
+  // La carte partagee suit la langue de l'URL partagee ; hors des trois
+  // locales connues, on retombe sur l'anglais (la langue primaire) plutot
+  // que sur le francais.
+  const lang = isLocale(params.lang) ? params.lang : defaultLocale;
+  const t = await getDictionary(lang);
   const meta = DERBY_SLUGS[params.slug];
-  const title = meta?.title ?? (params.slug ?? "").replace(/-/g, " ").toUpperCase();
-  const subtitle = meta?.subtitle ?? "";
+  const title = meta
+    ? t.derbies[meta.titleKey]
+    : (params.slug ?? "").replace(/-/g, " ").toUpperCase();
+  const subtitle = meta ? t.derbies[meta.subtitleKey] : "";
 
   return new ImageResponse(
     (

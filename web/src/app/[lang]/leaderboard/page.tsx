@@ -1,24 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 import { Flag as FlagSvg } from "@/components/Flag";
 import { VerifiedSeal } from "@/components/VerifiedSeal";
 import { getSupabaseServer } from "@/lib/supabase";
+import { getDictionary, isLocale, localePath } from "@/lib/i18n";
+import type { Dictionary, Locale } from "@/lib/i18n";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Classement | Rivala",
-  description:
-    "Le classement des meilleurs tipsters football du moment. Win rate, abonnés, divisions — découvre qui domine cette semaine.",
-  openGraph: {
-    title: "Classement | Rivala",
-    description:
-      "Découvre les tipsters qui dominent la semaine sur Rivala — la prédiction football sociale, MENA + Europe.",
-    type: "website",
-    images: [{ url: "/og-image.png", width: 1200, height: 630 }],
-  },
-};
+// S120 — les metadonnees etaient un objet STATIQUE en francais : le titre et
+// la description d'une page indexee par langue ne peuvent pas etre constants.
+// Les deux cles `leaderboard.*` existaient deja dans les dictionnaires, lues
+// par personne.
+export async function generateMetadata({
+  params,
+}: {
+  params: { lang: string };
+}): Promise<Metadata> {
+  if (!isLocale(params.lang)) notFound();
+  const t = await getDictionary(params.lang);
+  const title = `${t.leaderboard.title} | Rivala`;
+  return {
+    title,
+    description: t.leaderboard.description,
+    openGraph: {
+      title,
+      description: t.leaderboard.ogDescription,
+      type: "website",
+      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+    },
+  };
+}
 
 interface LeaderEntry {
   user_id: string;
@@ -127,12 +141,22 @@ const PODIUM = [
   },
 ] as const;
 
-function PodiumCard({ entry, rank }: { entry: LeaderEntry; rank: number }) {
+function PodiumCard({
+  entry,
+  rank,
+  lang,
+  t,
+}: {
+  entry: LeaderEntry;
+  rank: number;
+  lang: Locale;
+  t: Dictionary;
+}) {
   const s = PODIUM[rank - 1];
   const first = rank === 1;
   return (
     <Link
-      href={`/u/${entry.username}`}
+      href={localePath(lang, `/u/${entry.username}`)}
       className={`group flex flex-col items-center rounded-2xl border ${s.border} bg-surface-2 px-4 ${
         first ? "py-8 sm:-mt-4" : "py-6"
       } ${s.glow} animate-slide-up transition-colors hover:bg-surface-3`}
@@ -166,13 +190,20 @@ function PodiumCard({ entry, rank }: { entry: LeaderEntry; rank: number }) {
           : "—"}
       </span>
       <span className="font-mono text-micro text-muted-foreground/60">
-        win rate
+        {t.leaderboard.winRate}
       </span>
     </Link>
   );
 }
 
-export default async function LeaderboardPage() {
+export default async function LeaderboardPage({
+  params,
+}: {
+  params: { lang: string };
+}) {
+  if (!isLocale(params.lang)) notFound();
+  const t = await getDictionary(params.lang);
+  const lang = params.lang;
   const tipsters = await getTopTipsters();
   const podium = tipsters.slice(0, 3);
   const rest = tipsters.slice(3);
@@ -182,16 +213,16 @@ export default async function LeaderboardPage() {
       <header className="glass-chrome">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <Link
-            href="/"
+            href={localePath(lang, "/")}
             className="font-display text-h3 font-bold text-primary"
           >
             RIVALA
           </Link>
           <Link
-            href="/install"
+            href={localePath(lang, "/install")}
             className="rounded-lg bg-primary px-4 py-2 font-display text-caption font-bold text-background hover:bg-primary/90"
           >
-            INSTALLER L&apos;APP
+            {t.common.installApp}
           </Link>
         </div>
       </header>
@@ -212,18 +243,17 @@ export default async function LeaderboardPage() {
             className="font-display font-bold text-foreground"
             style={{ fontSize: "clamp(2rem, 5vw, 3rem)" }}
           >
-            CLASSEMENT
+            {t.leaderboard.title}
           </h1>
           <p className="mt-2 font-body text-body text-muted-foreground">
-            Top 50 tipsters par win rate global. Mis à jour en continu.
+            {t.leaderboard.subtitle}
           </p>
         </div>
 
         {tipsters.length === 0 ? (
           <div className="rounded-2xl border border-white/5 bg-surface-2 p-12 text-center">
             <p className="font-body text-body text-muted-foreground">
-              Aucun tipster classé pour le moment. Sois le premier à entrer
-              dans l&apos;arène.
+              {t.leaderboard.empty}
             </p>
           </div>
         ) : (
@@ -232,24 +262,27 @@ export default async function LeaderboardPage() {
             {podium.length === 3 && (
               <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-start">
                 <div className="sm:order-2">
-                  <PodiumCard entry={podium[0]} rank={1} />
+                  <PodiumCard entry={podium[0]} rank={1} lang={lang} t={t} />
                 </div>
                 <div className="sm:order-1 sm:mt-6">
-                  <PodiumCard entry={podium[1]} rank={2} />
+                  <PodiumCard entry={podium[1]} rank={2} lang={lang} t={t} />
                 </div>
                 <div className="sm:order-3 sm:mt-6">
-                  <PodiumCard entry={podium[2]} rank={3} />
+                  <PodiumCard entry={podium[2]} rank={3} lang={lang} t={t} />
                 </div>
               </div>
             )}
 
             <div className="space-y-2">
-              {(podium.length === 3 ? rest : tipsters).map((t, i) => {
+              {/* La variable de boucle s'appelait `t`, comme le dictionnaire :
+                  elle l'aurait masque dans tout le corps du map. Renommee
+                  `entry`, ce que fait deja `PodiumCard` juste au-dessus. */}
+              {(podium.length === 3 ? rest : tipsters).map((entry, i) => {
                 const rank = podium.length === 3 ? i + 4 : i + 1;
                 return (
                   <Link
-                    key={t.user_id}
-                    href={`/u/${t.username}`}
+                    key={entry.user_id}
+                    href={localePath(lang, `/u/${entry.username}`)}
                     className="group flex animate-slide-up items-center gap-4 rounded-xl border border-white/5 bg-surface-2 px-4 py-3 transition-colors hover:border-primary/30 hover:bg-surface-3"
                     style={{
                       animationDelay: `${Math.min(i, 12) * 40 + 300}ms`,
@@ -259,22 +292,23 @@ export default async function LeaderboardPage() {
                     <span className="w-10 text-center font-mono text-h3 font-bold text-muted-foreground">
                       {rank}
                     </span>
-                    <Avatar entry={t} sizeClass="h-10 w-10" />
+                    <Avatar entry={entry} sizeClass="h-10 w-10" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="truncate font-display text-body font-bold text-foreground">
-                          {t.display_name || t.username}
+                          {entry.display_name || entry.username}
                         </span>
-                        {t.is_verified && <VerifiedSeal size={13} />}
-                        <Flag code={t.country_code} />
+                        {entry.is_verified && <VerifiedSeal size={13} />}
+                        <Flag code={entry.country_code} />
                       </div>
                       <span className="font-mono text-micro text-muted-foreground">
-                        @{t.username} · {t.followers_count} abonnés
+                        @{entry.username} · {entry.followers_count}{" "}
+                        {t.leaderboard.followers}
                       </span>
                     </div>
                     <span className="score-numerals text-h3 font-bold text-profit">
-                      {t.win_rate_lifetime != null
-                        ? `${Math.round(t.win_rate_lifetime)}%`
+                      {entry.win_rate_lifetime != null
+                        ? `${Math.round(entry.win_rate_lifetime)}%`
                         : "—"}
                     </span>
                   </Link>
@@ -286,24 +320,23 @@ export default async function LeaderboardPage() {
 
         <div className="mt-12 rounded-2xl border border-primary/20 bg-primary/5 p-8 text-center">
           <p className="mb-4 font-display text-h3 font-bold text-foreground">
-            Tu veux entrer dans le classement ?
+            {t.leaderboard.ctaTitle}
           </p>
           <p className="mb-6 font-body text-body text-muted-foreground">
-            Inscris-toi sur l&apos;app, lock tes prédictions et grimpe les
-            divisions.
+            {t.leaderboard.ctaBody}
           </p>
           <Link
-            href="/install"
+            href={localePath(lang, "/install")}
             className="inline-block rounded-xl bg-primary px-8 py-3 font-display text-body font-bold text-background shadow-[0_0_24px_rgba(20,231,184,0.3)] hover:bg-primary/90"
           >
-            COMMENCER →
+            {t.common.getStarted}
           </Link>
         </div>
       </section>
 
       <footer className="border-t border-white/5 py-8">
         <p className="text-center font-body text-micro text-muted-foreground/40">
-          © 2026 Rivala · Coins virtuels uniquement · Pas de bookmaker
+          {t.common.footerShort}
         </p>
       </footer>
     </main>

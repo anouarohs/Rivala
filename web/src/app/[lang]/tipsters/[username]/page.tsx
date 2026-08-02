@@ -1,5 +1,8 @@
 import { Metadata } from "next";
+
+import { getDictionary, isLocale, localePath } from "@/lib/i18n";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 import { Flag } from "@/components/Flag";
 import { GlyphFlame } from "@/components/Glyph";
@@ -78,17 +81,19 @@ async function getTipsterByUsername(
 // ─── Metadata (SEO + OG) ────────────────────────────────────────────────────
 
 interface PageProps {
-  params: Promise<{ username: string }>;
+  params: Promise<{ lang: string; username: string }>;
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { username } = await params;
+  const { lang, username } = await params;
   const tipster = await getTipsterByUsername(username);
+  if (!isLocale(lang)) notFound();
+  const t = await getDictionary(lang);
 
   if (!tipster) {
-    return { title: "Tipster introuvable | Rivala" };
+    return { title: t.tipsters.notFoundTitle };
   }
 
   const winRate = tipster.win_rate_lifetime
@@ -130,7 +135,9 @@ export async function generateMetadata({
 // ─── Page Component ──────────────────────────────────────────────────────────
 
 export default async function TipsterPage({ params }: PageProps) {
-  const { username } = await params;
+  const { lang, username } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = await getDictionary(lang);
   const tipster = await getTipsterByUsername(username);
 
   if (!tipster) {
@@ -138,16 +145,16 @@ export default async function TipsterPage({ params }: PageProps) {
       <main className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
           <h1 className="font-display text-h2 font-bold text-foreground">
-            Tipster introuvable
+            {t.tipsters.notFound}
           </h1>
           <p className="mt-2 font-body text-body text-muted-foreground">
-            Ce profil a peut-être été désactivé.
+            {t.tipsters.disabled}
           </p>
           <Link
-            href="/"
+            href={localePath(lang, "/")}
             className="mt-6 inline-block rounded-xl bg-primary px-6 py-3 font-display font-bold text-background hover:bg-primary/90"
           >
-            Retour sur Rivala
+            {t.tipsters.backToRivala}
           </Link>
         </div>
       </main>
@@ -172,7 +179,7 @@ export default async function TipsterPage({ params }: PageProps) {
         {/* Header */}
         <div className="mb-8 text-center">
           <Link
-            href="/"
+            href={localePath(lang, "/")}
             className="font-display text-sm font-bold tracking-wider text-primary"
           >
             RIVALA
@@ -276,44 +283,44 @@ export default async function TipsterPage({ params }: PageProps) {
             href={deepLink}
             className="block w-full rounded-2xl bg-primary py-4 text-center font-display text-lg font-bold text-background transition-colors hover:bg-primary/90"
           >
-            Suivre @{tipster.username} sur Rivala
+            {t.tipsters.follow.replace("{username}", tipster.username)}
           </a>
 
           <div className="flex items-center justify-center gap-3 opacity-70">
             <div
               aria-disabled="true"
               className="flex flex-1 cursor-not-allowed items-center justify-center"
-              title="Bientôt sur l'App Store"
+              title={t.install.appStoreSoon}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/store/app-store-badge.svg"
-                alt="Bientôt sur l'App Store"
+                alt={t.install.appStoreSoon}
                 className="h-12 w-auto"
               />
             </div>
             <div
               aria-disabled="true"
               className="flex flex-1 cursor-not-allowed items-center justify-center"
-              title="Bientôt sur Google Play"
+              title={t.install.playSoon}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/store/google-play-badge.svg"
-                alt="Bientôt sur Google Play"
+                alt={t.install.playSoon}
                 className="h-12 w-auto"
               />
             </div>
           </div>
           <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-widest text-primary/60">
-            Bientôt sur les stores
+            {t.common.soonStores}
           </p>
         </div>
 
         {/* Footer */}
         <div className="mt-12 text-center">
           <p className="text-xs text-muted-foreground/60">
-            Rivala · Coins virtuels uniquement · Pas de paris
+            {t.common.noBets}
           </p>
         </div>
       </div>

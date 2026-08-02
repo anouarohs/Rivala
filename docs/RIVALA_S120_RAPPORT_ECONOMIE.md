@@ -16,7 +16,7 @@
 gratuit.** Le plus petit (100 coins, 0,99 $) en vaut environ 2 heures — moins
 qu'un simple tour de roue quotidien plus le bonus de connexion.
 
-C'est la conséquence de §2 : l'émission gratuite est élevée (≈ 967
+C'est la conséquence de §2 : l'émission gratuite est élevée (≈ 942
 coins/jour mesurés, hors pronostics).
 
 Les puits, eux, fonctionnent mieux que ne le disait la première version de
@@ -57,44 +57,71 @@ supposant un joueur qui consomme tout ce qui lui est offert et ne mise pas.
 | Bonus de connexion | `daily_login_bonus = 25` | 25 |
 | Farming | `farm_base_reward = 50`, cycle `86400 s` | 50 |
 | POWER mining | `power_slot_rewards = [20,40,75]`, slot `28800 s` → 3/j | 135 |
-| Roue — tour gratuit | espérance 52,5 (voir §2.2) | 52,5 |
-| Roue — 2 tours par pub | `ad_wheel_extra_spin_cap = 2`, **sans coût** | 105 |
+| Roue — tour gratuit | espérance **44,2** (voir §2.2) | 44,2 |
+| Roue — 2 tours par pub | `ad_wheel_extra_spin_cap = 2`, **sans coût** | 88,4 |
 | Pubs récompensées | `ad_reward_coins_base = 75` × `ad_reward_daily_cap = 8` | 600 |
-| **Total mesuré** | | **≈ 967** |
+| **Total mesuré** | | **≈ 942** |
 
 **Non compté ici** (donc le vrai total est plus haut) : scratch, tir au but
 (`shootout_free_cap_per_day = 3`), quiz, missions, et le gain net des
 pronostics.
 
-Sur un mois : **≈ 29 000 coins** sans dépenser un centime.
+Sur un mois : **≈ 28 000 coins** sans dépenser un centime.
 
 ### 2.2 La roue : puits en théorie, robinet en pratique
 
-Table des lots par défaut, `wheel-engine/index.ts:218-229` :
+> ⚠️ **CORRECTION du 02/08.** Une première version de cette section donnait
+> une espérance de **52,5** et un jackpot de **2 000**. C'étaient les
+> chiffres du REPLI codé en dur, pas de la table en vigueur. J'avais aussi
+> écrit que les segments n'étaient « semés nulle part » : faux, le flag
+> `wheel_probability_table` est semé en `0073` puis re-semé en `0112`. La
+> roue EST server-authoritative. Chiffres réels ci-dessous.
+
+Table en vigueur — `0112_wheel_rebalance_v17.sql` (la dernière écriture
+gagne) :
 
 | Probabilité | Lot |
 |---|---|
-| 40 % | 25 coins |
-| 25 % | 50 coins |
+| 42 % | 25 coins |
+| 22 % | 50 coins |
 | 15 % | boost XP (0 coin) |
 | 10 % | énergie (0 coin) |
 | 5 % | 100 coins |
-| 3 % | 250 coins |
+| 2 % | 250 coins |
 | 1,5 % | 500 coins |
-| 0,5 % | jackpot 2 000 coins |
+| 0,5 % | jackpot 1 000 coins |
+| 2 % | 10 coins |
 
-**Espérance = 52,5 coins.** Coût d'un tour payant : `wheel_spin_cost = 100`.
+**Espérance = 44,2 coins** (somme des probabilités : 100 %). Coût d'un tour
+payant : `wheel_spin_cost = 100`.
 
-- Tour **payé** → −47,5 coins nets. Bon puits.
-- Tour **gratuit quotidien** → +52,5 nets. Robinet.
-- Tour **par pub** → +52,5 nets. `wheel-engine/index.ts:74-76` le dit en
+- Tour **payé** → −55,8 coins nets. Bon puits.
+- Tour **gratuit quotidien** → +44,2 nets. Robinet.
+- Tour **par pub** → +44,2 nets. `wheel-engine/index.ts:74-76` le dit en
   toutes lettres : « No coins charged ».
 
-⚠️ Les segments ne sont **semés nulle part** : la table `wheel_segments`
-existe (`0037:14-15`) mais aucune migration ni `seed.sql` ne l'alimente.
-C'est donc la table codée en dur ci-dessus qui s'applique — un défaut de
-type « valeur d'économie hors `feature_flags` », contraire à la doctrine
-server-authoritative.
+### Le vrai défaut, trouvé en corrigeant le précédent
+
+Le repli `_defaultSegments()` — utilisé si le flag est absent, désactivé ou
+illisible — portait encore la table de `0073` : **espérance 52,5, jackpot
+2 000**. Soit **19 % plus généreux que la configuration réelle**, jackpot
+doublé.
+
+**Le sens de la panne était le mauvais.** Supprimer le flag, le désactiver
+ou casser son JSON rendait la roue plus rentable : une panne devenait un
+robinet. Les deux tables avaient déjà divergé une fois (`0073` → `0112` sans
+mise à jour du code).
+
+Corrigé, et surtout **outillé** : `audit_migrations.py` vérifie désormais
+que l'espérance du repli ne dépasse jamais celle de la table semée, et que
+les probabilités font bien 100 %. L'invariant est asymétrique volontairement
+— un repli plus AVARE est acceptable (un joueur lésé par une panne se
+rembourse), un repli plus généreux ne l'est pas (une inflation silencieuse
+ne se reprend pas).
+
+⚠️ Le commentaire du moteur annonçait par ailleurs « EV: ~150 coins » —
+chiffre de S80 jamais mis à jour, **3,4× faux**. Corrigé. Un commentaire
+d'économie faux est pire qu'absent : on raisonne dessus.
 
 ---
 
@@ -236,5 +263,5 @@ d'économie qui n'attend aucun arbitrage.
 |---|---|---|
 | ~~**P0**~~ ✅ `0169` | Plafond quotidien des missions (`mission_daily_reward_cap`) | **FAIT.** Compteur dédié `mission_daily_coins` — surtout PAS une somme sur `coin_transactions`, la raison `mission_reward` étant partagée par le farming, le POWER et le derby : plafonner par raison aurait bridé trois boucles qui ont leur propre cadence. Un seul compteur pour les DEUX portes (réclamation + doublage par pub), sinon le plafond fuyait. Écrête au lieu de refuser, et renvoie enfin le montant RÉELLEMENT crédité — la RPC renvoyait le nominal, ce qui aurait affiché un gain non reçu. |
 | **P1** | Dotation de départ (`signup_bonus_coins`, déjà semé à 500) | Seul point du produit contredit par un RCT ; à verrouiller en dépense, non miné à l'octroi |
-| **P1** | Sortir les segments de roue du code vers `feature_flags` | Valeur d'économie hors du serveur = contraire à la doctrine |
+| ~~**P1**~~ ✅ | ~~Sortir les segments de roue vers `feature_flags`~~ | **SANS OBJET** — ils y étaient déjà (`0112`). Le vrai défaut était le REPLI, 19 % plus généreux que la table semée : corrigé et outillé (§2.2). |
 | **P2** | Supprimer les jumelles mortes (`shootout_free_limit`, `ad_coin_topup_amount`, `welcome_bonus_coins`) | Un catalogue qui ment est pire qu'un catalogue vide |

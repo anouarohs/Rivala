@@ -327,6 +327,87 @@ def main() -> int:
 SQL_STRING_RE = re.compile(r"'(?:[^']|'')*'")
 
 
+def wheel_fallback_check() -> list[str]:
+    """Le repli code de la roue ne doit jamais etre plus genereux que la base.
+
+    Pourquoi ce controle existe
+    ---------------------------
+    `wheel-engine` lit `wheel_probability_table` depuis `feature_flags` et
+    retombe sur `_defaultSegments()` si le flag manque ou ne parse pas.
+    Mesure du 02/08 : le repli portait encore la table de `0073`
+    (esperance 52,5, jackpot 2000) alors que la table en vigueur est celle
+    de `0112` (esperance 44,2, jackpot 1000). Le repli etait donc **19 %
+    plus genereux** que la configuration reelle.
+
+    Le sens de la panne etait le mauvais : supprimer le flag, le desactiver
+    ou casser son JSON rendait la roue plus rentable — une panne devenait un
+    robinet. Les deux tables avaient deja diverge une fois (0073 -> 0112 sans
+    mise a jour du code) ; sans controle, elles redivergeront.
+
+    L'invariant est asymetrique VOLONTAIREMENT : un repli plus AVARE est
+    acceptable (un joueur lese par une panne se rembourse), un repli plus
+    genereux ne l'est pas (une inflation silencieuse ne se reprend pas).
+    """
+    issues: list[str] = []
+    engine = MIG_DIR.parent / "functions" / "wheel-engine" / "index.ts"
+    if not engine.exists():
+        return issues
+
+    def ev(segments: list[tuple[float, str, float]]) -> float:
+        return sum(p / 100 * v for p, t, v in segments if t in ("coins", "jackpot"))
+
+    # ── table semee : la DERNIERE ecriture gagne ──
+    seeded: list[tuple[float, str, float]] = []
+    for f in sorted(MIG_DIR.glob("*.sql")):
+        raw = f.read_text(encoding="utf-8", errors="replace")
+        for m in re.finditer(
+            r"'wheel_probability_table'\s*,\s*\n?\s*'(\{.*?\})'", raw, re.S
+        ):
+            body = m.group(1)
+            found = re.findall(
+                r'"pct"\s*:\s*([0-9.]+)\s*,\s*"type"\s*:\s*"([a-z_]+)"'
+                r'\s*,\s*"value"\s*:\s*([0-9.]+)',
+                body,
+            )
+            if found:
+                seeded = [(float(p), t, float(v)) for p, t, v in found]
+
+    # ── repli code ──
+    src = engine.read_text(encoding="utf-8", errors="replace")
+    fb_match = re.search(r"function _defaultSegments\(\)\s*\{(.*?)\n\}", src, re.S)
+    if not fb_match or not seeded:
+        return issues
+    fallback = [
+        (float(p), t, float(v))
+        for p, t, v in re.findall(
+            r"pct:\s*([0-9.]+),\s*type:\s*\"([a-z_]+)\",\s*value:\s*([0-9.]+)",
+            fb_match.group(1),
+        )
+    ]
+    if not fallback:
+        return issues
+
+    ev_seeded, ev_fallback = ev(seeded), ev(fallback)
+    if ev_fallback > ev_seeded + 0.01:
+        issues.append(
+            f"wheel-engine/index.ts  _defaultSegments() a une esperance de "
+            f"{ev_fallback:.1f} coins contre {ev_seeded:.1f} pour la table "
+            f"semee — le repli est PLUS GENEREUX que la config reelle. "
+            f"Supprimer le flag deviendrait un robinet. Aligner le repli sur "
+            f"la derniere table semee, ou le rendre plus avare."
+        )
+
+    for label, segs in (("semee", seeded), ("repli", fallback)):
+        total = sum(p for p, _, _ in segs)
+        if abs(total - 100.0) > 0.01:
+            issues.append(
+                f"wheel probability table ({label}) : les probabilites font "
+                f"{total} % au lieu de 100 — le dernier segment devient "
+                f"inatteignable ou le tirage sort de la table."
+            )
+    return issues
+
+
 def extra_checks(files: list[Path]) -> list[str]:
     issues: list[str] = []
     seed = MIG_DIR.parent / "seed.sql"
@@ -478,7 +559,7 @@ _orig_main = main
 def main():  # type: ignore[no-redef]
     files = sorted(MIG_DIR.glob("*.sql"))
     rc = _orig_main()
-    extra = extra_checks(files)
+    extra = extra_checks(files) + wheel_fallback_check()
     if extra:
         print(f"\n+ {len(extra)} EXTRA STATIC ISSUE(S):\n")
         for i, msg in enumerate(extra, 1):

@@ -112,10 +112,14 @@ Deno.serve(async (req: Request) => {
       currentBalance = bAfter as number;
     }
 
-    // ── 3. Calculate Weighted Prize (flag-driven, S80.0 rebalance) ──
-    // Reads wheel_probability_table from feature_flags if available,
-    // otherwise falls back to default distribution.
-    // Rebalanced EV: ~150 coins (down from ~400) to support +200/day target.
+    // ── 3. Calculate Weighted Prize (flag-driven) ──
+    // Lit `wheel_probability_table` depuis feature_flags ; le repli
+    // `_defaultSegments()` ne sert QUE si le flag est absent ou illisible.
+    //
+    // S120 — le commentaire precedent annoncait « EV: ~150 coins ». C'etait
+    // le chiffre de S80, jamais mis a jour : la table en vigueur (0112) a
+    // une esperance de **44,2 coins**, soit 3,4x moins. Un commentaire
+    // d'economie faux est pire qu'absent — on raisonne dessus.
     const probTableRaw = getFlag("wheel_probability_table", "");
     let segments: Array<{ pct: number; type: string; value: number }>;
 
@@ -215,15 +219,37 @@ Deno.serve(async (req: Request) => {
 });
 
 // ── Default segments (fallback if feature flag not set) ──
+/// Repli utilise UNIQUEMENT si `wheel_probability_table` est absent ou
+/// illisible.
+///
+/// ## Ce qui n'allait pas, et le principe qui en sort
+///
+/// Ce repli portait encore la table de `0073` : esperance **52,5** coins,
+/// jackpot **2000**. Or la table en vigueur est celle de `0112` :
+/// esperance **44,2**, jackpot **1000**. Le repli etait donc **19 % PLUS
+/// GENEREUX** que la configuration reelle, et doublait le jackpot.
+///
+/// Le sens de la panne etait le mauvais : supprimer le flag, le desactiver
+/// ou casser son JSON rendait la roue plus rentable. Une panne devenait un
+/// robinet — exactement le genre de chose qu'on ne decouvre qu'apres.
+///
+/// **INVARIANT a tenir : ce repli ne doit JAMAIS avoir une esperance
+/// superieure a la table semee.** En cas de doute, le rendre plus avare, pas
+/// plus genereux : un joueur lese par une panne se rembourse, une inflation
+/// silencieuse ne se reprend pas.
+///
+/// Valeurs alignees sur `0112_wheel_rebalance_v17.sql`. Si cette table
+/// bouge en base, mettre celle-ci a jour dans le meme lot.
 function _defaultSegments() {
   return [
-    { pct: 40, type: "coins", value: 25 },
-    { pct: 25, type: "coins", value: 50 },
+    { pct: 42, type: "coins", value: 25 },
+    { pct: 22, type: "coins", value: 50 },
     { pct: 15, type: "xp_boost", value: 1 },
     { pct: 10, type: "energy", value: 1 },
     { pct: 5, type: "coins", value: 100 },
-    { pct: 3, type: "coins", value: 250 },
+    { pct: 2, type: "coins", value: 250 },
     { pct: 1.5, type: "coins", value: 500 },
-    { pct: 0.5, type: "jackpot", value: 2000 },
+    { pct: 0.5, type: "jackpot", value: 1000 },
+    { pct: 2, type: "coins", value: 10 },
   ];
 }

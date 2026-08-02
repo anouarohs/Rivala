@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><title>Coin R v4</title><defs>
+<linearGradient id="c4rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0A8"></stop><stop offset=".28" stop-color="#F5C518"></stop><stop offset=".62" stop-color="#C9971C"></stop><stop offset="1" stop-color="#8A6A10"></stop></linearGradient>
+<radialGradient id="c4face" cx=".4" cy=".34" r=".82"><stop offset="0" stop-color="#FBD64E"></stop><stop offset=".6" stop-color="#E4B01E"></stop><stop offset="1" stop-color="#B08410"></stop></radialGradient>
+<linearGradient id="c4mark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E5B0C"></stop><stop offset="1" stop-color="#A87F14"></stop></linearGradient>
+<linearGradient id="c4sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF8D6" stop-opacity=".95"></stop><stop offset=".5" stop-color="#FFF8D6" stop-opacity="0"></stop></linearGradient></defs>
+<circle cx="48" cy="48" r="46" fill="url(#c4rim)"></circle>
+<circle cx="48" cy="48" r="46" fill="none" stroke="#6E5209" stroke-width="1"></circle>
+<circle cx="48" cy="48" r="43.4" fill="none" stroke="#8A6A10" stroke-width="2.2" stroke-dasharray="2.2 3.4"></circle>
+<circle cx="48" cy="48" r="41" fill="none" stroke="#FFE897" stroke-width=".8" opacity=".65" stroke-dasharray="1.1 5.6"></circle>
+<circle cx="48" cy="48" r="38" fill="url(#c4face)"></circle>
+<path d="M48 48 L48.0 10.0 A38 38 0 0 1 74.9 21.1 Z" fill="#E8B41F" opacity=".28"></path><path d="M48 48 L74.9 21.1 A38 38 0 0 1 86.0 48.0 Z" fill="#F3C433" opacity=".5"></path><path d="M48 48 L86.0 48.0 A38 38 0 0 1 74.9 74.9 Z" fill="#E8B41F" opacity=".28"></path><path d="M48 48 L74.9 74.9 A38 38 0 0 1 48.0 86.0 Z" fill="#F3C433" opacity=".5"></path><path d="M48 48 L48.0 86.0 A38 38 0 0 1 21.1 74.9 Z" fill="#E8B41F" opacity=".28"></path><path d="M48 48 L21.1 74.9 A38 38 0 0 1 10.0 48.0 Z" fill="#F3C433" opacity=".5"></path><path d="M48 48 L10.0 48.0 A38 38 0 0 1 21.1 21.1 Z" fill="#E8B41F" opacity=".28"></path><path d="M48 48 L21.1 21.1 A38 38 0 0 1 48.0 10.0 Z" fill="#F3C433" opacity=".5"></path>
+<circle cx="48" cy="48" r="38" fill="none" stroke="#FFE897" stroke-width="1.3" opacity=".8"></circle>
+<circle cx="48" cy="48" r="35.2" fill="none" stroke="#96700D" stroke-width=".9" opacity=".7"></circle>
+<g transform="translate(50 52) scale(1.28) translate(-24 -24)"><path d="M7 7 L29 21.5 L7 36 Z" fill="#8A6410" opacity=".55"></path><path d="M41 12 L19 26.5 L41 41 Z" fill="#8A6410" opacity=".55"></path></g>
+<g transform="translate(48 50) scale(1.28) translate(-24 -24)"><path d="M7 7 L29 21.5 L7 36 Z" fill="url(#c4mark)"></path><path d="M41 12 L19 26.5 L41 41 Z" fill="url(#c4mark)"></path><path d="M7 7 L29 21.5 L7 36 Z" fill="none" stroke="#FFE897" stroke-width="1" opacity=".7"></path><path d="M41 12 L19 26.5 L41 41 Z" fill="none" stroke="#5E450A" stroke-width="1" opacity=".7"></path></g>
+<ellipse cx="33" cy="25" rx="19" ry="10" fill="url(#c4sheen)" transform="rotate(-24 33 25)"></ellipse>
+<circle cx="26.5" cy="20" r="2.6" fill="#FFFDF2" opacity=".9"></circle>
+<path d="M18 70 A38 38 0 0 0 78 70" fill="none" stroke="#7E5B0C" stroke-width="2.4" opacity=".35"></path></svg>

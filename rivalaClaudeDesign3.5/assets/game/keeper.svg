@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 132" width="120" height="132"><title>Keeper</title><defs>
+<linearGradient id="kpJ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB640"></stop><stop offset="1" stop-color="#E08900"></stop></linearGradient>
+<linearGradient id="kpS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17293A"></stop><stop offset="1" stop-color="#101C28"></stop></linearGradient></defs>
+<g stroke-linecap="round">
+<path d="M18 34 L42 48" stroke="url(#kpJ)" stroke-width="11"></path><path d="M102 34 L78 48" stroke="url(#kpJ)" stroke-width="11"></path>
+<circle cx="14" cy="30" r="8.5" fill="#F1F4F7"></circle><circle cx="106" cy="30" r="8.5" fill="#F1F4F7"></circle>
+<path d="M14 26 L14 34 M10 27 L10 33 M18 27 L18 33" stroke="#8B95A1" stroke-width="1.4"></path>
+<path d="M106 26 L106 34 M102 27 L102 33 M110 27 L110 33" stroke="#8B95A1" stroke-width="1.4"></path>
+<path d="M43 46 Q60 38 77 46 L74 78 Q60 84 46 78 Z" fill="url(#kpJ)"></path>
+<path d="M43 46 Q60 38 77 46 L76 56 Q60 48 44 56 Z" fill="#FFFFFF" opacity=".14"></path>
+<path d="M56.5 58 L60.5 55 L60.5 72" fill="none" stroke="#0A141D" stroke-width="2.6" stroke-linejoin="round" opacity=".85"></path>
+<rect x="46" y="76" width="28" height="16" rx="5" fill="url(#kpS)"></rect>
+<rect x="46" y="76" width="28" height="16" rx="5" fill="none" stroke="#2E5468" stroke-width=".9"></rect>
+<path d="M50 92 L46 116" stroke="url(#kpS)" stroke-width="10.5"></path><path d="M70 92 L74 116" stroke="url(#kpS)" stroke-width="10.5"></path>
+<path d="M50 92 L46 116 M70 92 L74 116" stroke="#2E5468" stroke-width="12" opacity=".35"></path>
+<path d="M46 118 L46 124 M74 118 L74 124" stroke="#F5A524" stroke-width="9"></path>
+<rect x="40" y="124" width="14" height="6" rx="3" fill="#0A141D" stroke="#2E5468" stroke-width=".8"></rect><rect x="66" y="124" width="14" height="6" rx="3" fill="#0A141D" stroke="#2E5468" stroke-width=".8"></rect>
+<circle cx="60" cy="26" r="11" fill="#2A3642"></circle><circle cx="60" cy="26" r="11" fill="none" stroke="#3E5A70" stroke-width="1"></circle>
+<path d="M51 22 Q60 14 69 22" fill="none" stroke="#F5A524" stroke-width="3.5"></path>
+</g></svg>

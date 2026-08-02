@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><title>nation_tunisia · nation</title><defs><clipPath id="nation_tunisia-p"><rect x="6.5" y="12.5" width="35" height="23" rx="6.5"></rect></clipPath><linearGradient id="nation_tunisia-fr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99A"></stop><stop offset=".55" stop-color="#D4AF37"></stop><stop offset="1" stop-color="#A17C1A"></stop></linearGradient><linearGradient id="nation_tunisia-sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"></stop><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".22"></stop><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"></stop></linearGradient></defs><rect x="4" y="10" width="40" height="28" rx="9" fill="#0A141D" stroke="url(#nation_tunisia-fr)" stroke-width="1.8"></rect><g clip-path="url(#nation_tunisia-p)"><g transform="translate(6.50 12.33) scale(0.292)" opacity="1">
+<g fill="#E70013">
+<rect x="-60" y="-40" width="120" height="80"></rect>
+<circle fill="#FFF" r="20"></circle>
+<circle r="15"></circle>
+<circle fill="#FFF" cx="4" r="12"></circle>
+<path transform="translate(4)scale(9)rotate(-90)" d="M0,-1 L0.58779,0.80902 L-0.95106,-0.30902 L0.95106,-0.30902 L-0.58779,0.80902z"></path>
+</g>
+</g><rect x="6.5" y="12.5" width="35" height="11.5" fill="#FFFFFF" opacity=".07"></rect></g><rect x="6.5" y="12.5" width="35" height="23" rx="6.5" fill="none" stroke="#000000" stroke-opacity=".35" stroke-width="1"></rect><rect x="6.5" y="12.5" width="35" height="23" rx="6.5" fill="none" stroke="#FFFFFF" stroke-opacity=".2" stroke-width=".7"></rect><g clip-path="url(#nation_tunisia-p)"><rect x="8" y="-6" width="10" height="60" fill="url(#nation_tunisia-sh)" transform="rotate(24 24 24)"></rect></g></svg>

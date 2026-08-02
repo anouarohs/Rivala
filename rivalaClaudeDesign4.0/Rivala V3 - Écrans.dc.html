@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/rivala-design-system-ca15d3d8-6a4c-4718-8fa2-925a3d95a852/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/rivala-design-system-ca15d3d8-6a4c-4718-8fa2-925a3d95a852/prototype/tokens.css">
+  <script src="_ds/rivala-design-system-ca15d3d8-6a4c-4718-8fa2-925a3d95a852/_ds_bundle.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+  <style> body { margin:0; background:#02070A; } a { color:#14E7B8; } </style>
+</helmet>
+<div style="min-width:5200px; padding:40px 48px 120px; background:#02070A; font-family:Inter,sans-serif; color:#E8EEF2;">
+  <div style="display:flex; align-items:center; gap:16px;">
+    <img src="assets/branding/logo_lockup.svg" alt="Rivala" style="height:30px;">
+    <span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; letter-spacing:2px; color:#8A9BA5; border:1px solid #263B4D; border-radius:5px; padding:5px 11px;">V3.0 · TOUS LES ÉCRANS · <a href="Rivala App V3.dc.html">OUVRIR LE PROTOTYPE →</a></span>
+  </div>
+  <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="0">
+    <div style="margin-top:44px; font-family:Anton,sans-serif; font-size:20px; letter-spacing:2px; color:#14E7B8;">{{ sec.title }}</div>
+    <div style="margin-top:14px; display:flex; gap:28px; align-items:flex-start;">
+      <sc-for list="{{ sec.shots }}" as="sh" hint-placeholder-count="0">
+        <div style="flex:none; width:450px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:1px; color:#8A9BA5; padding:0 0 8px 4px;">{{ sh.label }}</div>
+          <dc-import name="Rivala App V3" start-screen="{{ sh.screen }}" lang="{{ sh.lang }}" show-dev-tools="{{ false }}" hint-size="450px,935px"></dc-import>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1400,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  renderVals() {
+    const mk = (screen, label, lang) => ({ screen, label, lang: lang || 'fr' });
+    return {
+      sections: [
+        { title: '01 · ONBOARDING (~35 S)', shots: [mk('splash', 'SPLASH'), mk('lang', 'LANGUE'), mk('favs', '3 CLUBS FAVORIS'), mk('firstpick', 'PREMIER PRONO OFFERT')] },
+        { title: '02 · CŒUR — ACCUEIL / PRONOS / MATCH', shots: [mk('home', 'ACCUEIL'), mk('pronos', 'PRONOS · RANGÉES 64PX'), mk('match', 'MATCH DETAIL + FEUILLE DE PRONO')] },
+        { title: '03 · JEUX — POWER / ROUE / TIR / SCRATCH / QUIZ', shots: [mk('games', 'HUB JEUX + POWER 3×8H'), mk('wheel', 'ROUE · 9 SEGMENTS SERVEUR'), mk('shootout', 'TIR AU BUT 3×3'), mk('scratch', 'SCRATCH'), mk('quiz', 'QUIZ')] },
+        { title: '04 · SOCIAL — SALONS / CHAT / QUÊTES', shots: [mk('social', 'SALONS'), mk('room', 'SALON · BADGES + RÔLES'), mk('quests', 'QUÊTES')] },
+        { title: '05 · PROFIL & ÉCONOMIE', shots: [mk('profile', 'PROFIL + BADGES'), mk('wallet', 'PORTEFEUILLE · BLOCS'), mk('divisions', 'DIVISIONS'), mk('store', 'BOUTIQUE'), mk('referral', 'PARRAINAGE'), mk('settings', 'RÉGLAGES')] },
+        { title: '06 · EXPLORER & COMPÉTITIF', shots: [mk('experts', 'EXPERTS · TIPSTERS + STANDS'), mk('tipster', 'PROFIL TIPSTER'), mk('ranks', 'CLASSEMENT + MA POSITION')] },
+        { title: '07 · TRILINGUE — EN + AR MIROITÉ (RTL)', shots: [mk('home', 'ACCUEIL · EN', 'en'), mk('home', 'ACCUEIL · العربية (RTL)', 'ar'), mk('pronos', 'PRONOS · العربية (RTL)', 'ar'), mk('etats', 'ÉTATS SYSTÈME')] },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

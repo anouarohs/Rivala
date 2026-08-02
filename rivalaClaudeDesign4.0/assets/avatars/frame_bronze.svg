@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72"><title>Frame b</title><defs><linearGradient id="frb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C98D5A"></stop><stop offset="1" stop-color="#7A4A21"></stop></linearGradient></defs>
+<circle cx="36" cy="36" r="33.5" fill="none" stroke="url(#frb)" stroke-width="3.4"></circle>
+<circle cx="36" cy="36" r="30.6" fill="none" stroke="#C98D5A" stroke-opacity=".35" stroke-width="1"></circle></svg>

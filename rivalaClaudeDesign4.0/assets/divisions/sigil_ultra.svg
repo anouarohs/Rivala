@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40"><title>Sigil ultra</title>
+<circle cx="20" cy="20" r="18.5" fill="#7C3AED" fill-opacity=".12"></circle>
+<circle cx="20" cy="20" r="18.5" fill="none" stroke="#9B6BF0" stroke-opacity=".55" stroke-width="1.4"></circle>
+<g transform="translate(20 20) scale(1.05) translate(-12 -12)"><path d="M12 2c3 2 5 5.5 5 9.5 0 2-.6 3.9-1.6 5.5L12 22l-3.4-5C7.6 15.4 7 13.5 7 11.5 7 7.5 9 4 12 2Zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" fill="#9B6BF0" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"></path></g></svg>

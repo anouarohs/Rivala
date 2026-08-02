@@ -16,8 +16,12 @@
 gratuit.** Le plus petit (100 coins, 0,99 $) en vaut environ 2 heures — moins
 qu'un simple tour de roue quotidien plus le bonus de connexion.
 
-C'est la conséquence arithmétique des deux sections suivantes : l'émission
-gratuite est élevée, et le principal puits prévu n'est pas branché.
+C'est la conséquence de §2 : l'émission gratuite est élevée (≈ 967
+coins/jour mesurés, hors pronostics).
+
+Les puits, eux, fonctionnent mieux que ne le disait la première version de
+ce rapport — voir la correction en §3. Le vrai trou est ailleurs : **les
+missions émettent sans plafond quotidien** (§4).
 
 ---
 
@@ -94,29 +98,61 @@ server-authoritative.
 
 ---
 
-## 3. Les puits — et pourquoi ils ne retiennent presque rien
+## 3. Les puits
 
-C'est ici que se trouve le problème principal. Croisement des valeurs
-**semées** contre les valeurs **réellement lues par du code** :
+> ⚠️ **CORRECTION du 02/08, après première rédaction.** Une première version
+> de ce rapport concluait « toute la grille cosmétique est morte, le puits
+> d'expression n'est pas branché ». **C'était faux**, et c'est le genre
+> d'erreur qui aurait orienté une décision. Détail et leçon en fin de
+> section.
 
-| Puits | Valeur | État |
-|---|---|---|
-| `wheel_spin_cost` | 100 | ✅ **LU** |
-| `streak_shield_cost` | 200 | ✅ **LU** |
-| `premium_monthly_coins_cost` | 5 000 | ✅ **LU** |
-| `contest_entry_cost` | 250 | 🔴 **MORT** |
-| `cosmetic_price_common` | 1 000 | 🔴 **MORT** |
-| `cosmetic_price_rare` | 5 000 | 🔴 **MORT** |
-| `cosmetic_price_epic` | 15 000 | 🔴 **MORT** |
-| `cosmetic_price_legendary` | 40 000 | 🔴 **MORT** |
+Croisement des valeurs **semées** dans `feature_flags` contre celles
+**réellement lues par du code** :
 
-**Toute la grille tarifaire des cosmétiques est morte.** Or la doctrine S91
-dit « **BUY expression**, never power » : les cosmétiques SONT le puits
-d'expression prévu, celui qui doit absorber la masse monétaire sans vendre
-de pouvoir. Il n'est pas branché.
+| Puits | Valeur | État du FLAG | Le puits lui-même |
+|---|---|---|---|
+| `wheel_spin_cost` | 100 | ✅ LU | ✅ fonctionne |
+| `streak_shield_cost` | 200 | ✅ LU | ✅ fonctionne |
+| `premium_monthly_coins_cost` | 5 000 | ✅ LU | ✅ fonctionne |
+| `cosmetic_price_common/rare/epic/legendary` | 1 000 / 5 000 / 15 000 / 40 000 | 🔴 MORT | ✅ **fonctionne quand même** — voir ci-dessous |
+| `contest_entry_cost` | 250 | 🔴 MORT | ❓ non vérifié |
 
-Résultat net : **≈ 967 coins/jour entrent**, et le seul puits capable
-d'absorber des dizaines de milliers de coins n'a pas de lecteur.
+### Les cosmétiques : le flag est mort, le puits est vivant
+
+Les prix ne viennent pas de `feature_flags` mais d'un **catalogue serveur**,
+ce que la doctrine autorise explicitement (« prices/rewards live in
+`feature_flags` **or server catalogs** »). `0135_cosmetics_catalog_secure_sink`
+crée la table `cosmetics` avec le prix EN LIGNE, aux mêmes valeurs
+(1 000 / 5 000 / 15 000 / 40 000).
+
+Et la chaîne est complète, vérifiée maillon par maillon :
+table `cosmetics` → RPC `unlock_cosmetic` (prix pris au catalogue,
+`auth.uid()` vérifié) → `app/lib/features/profile/data/cosmetics_repository.dart:114,142`
+→ `cosmetic_ladder_screen.dart` → **routé** (`app_router.dart:474`).
+
+Cette migration a même corrigé une faille au passage : l'ancien
+`unlock_avatar(u_id, a_id, a_price)` faisait confiance à un **prix fourni
+par le client** — on pouvait acheter n'importe quel cosmétique pour 1 coin,
+et débiter le compte d'un AUTRE utilisateur.
+
+**Ce qui reste vrai** : les quatre flags `cosmetic_price_*` sont des
+doublons morts du catalogue. Inoffensifs aujourd'hui, mais c'est un
+catalogue qui ment — quelqu'un changera un jour `cosmetic_price_epic` en
+s'attendant à ce que le prix bouge. À supprimer (P2).
+
+### La leçon, qui vaut plus que la correction
+
+**Un flag mort ne signifie pas « fonctionnalité manquante ». Il peut
+signifier « remplacé par un meilleur mécanisme ».** C'est l'image en miroir
+du piège que ce sprint traque depuis le début (« un asset livré n'est pas
+un asset monté ») : ici l'indice pointait vers un manque, et la réalité
+était un progrès.
+
+La méthode qui départage n'est pas l'intuition, c'est de **remonter la
+chaîne complète** — table, RPC, dépôt client, écran, route. Je l'ai fait
+pour les cosmétiques après coup ; je l'ai fait AVANT de conclure pour
+`mission_daily_reward_cap` et `signup_bonus_coins`, qui sont bien morts
+(§4).
 
 ---
 
@@ -124,10 +160,10 @@ d'absorber des dizaines de milliers de coins n'a pas de lecteur.
 
 | Flag | Valeur semée | Pourquoi ça compte |
 |---|---|---|
-| `signup_bonus_coins` | **500** | Le bouton pour corriger le solde de départ à zéro **existe déjà**, semé à 500, lu par personne. C'est exactement le sujet du RCT cité au croisement des scouts (un départ à zéro coûte ~5 % de D1, ~7 % de D7). |
+| `signup_bonus_coins` | **500** | Le bouton pour corriger le solde de départ à zéro **existe déjà**, semé à 500, lu par personne. ✅ Vérifié : aucun trigger ni RPC ne crédite à l'inscription — et l'ironie est que la raison `signup_bonus` est bien AFFICHÉE par le portefeuille (`wallet_screen.dart:415`), pour une transaction que rien ne produit. C'est le sujet du RCT cité au croisement des scouts (départ à zéro : ~5 % de D1, ~7 % de D7). |
 | `welcome_bonus_coins` | 100 | Doublon apparent du précédent — deux boutons pour la même chose, aucun branché. |
 | `first_win_bonus_coins` | 500 | Le moment le plus fort du parcours (première victoire) n'a pas sa récompense. |
-| `mission_daily_reward_cap` | 200 | **8 sites appellent `credit_coins` avec `mission_reward`** et aucun plafond quotidien ne s'applique. |
+| `mission_daily_reward_cap` | 200 | **8 sites appellent `credit_coins` avec `mission_reward`** et aucun plafond quotidien ne s'applique. ✅ Vérifié en remontant la chaîne : `0147` lit `ad_quest_double_cap`, PAS celui-ci — son commentaire « the daily cap » parle du plafond de doublage par pub. Aucun autre lecteur. |
 | `mission_reward_multiplier` | 1.0 | Le levier global sur les missions n'a pas de lecteur : impossible de calibrer sans redéployer. |
 | `quiz_daily_reward_coins` | 50 | Le quiz émet, mais pas depuis ce réglage. |
 | `ad_coin_topup_amount` | 50 | Doublon inerte de `ad_reward_coins_base` (75, lu). |
@@ -183,12 +219,14 @@ Trois faits, sans recommandation :
 2. **Le plus gros pack vaut ~11 jours de jeu gratuit.** À ce prix relatif,
    la proposition de valeur de l'achat est faible pour le joueur assidu et
    n'attire que le joueur pressé.
-3. **Les puits d'expression ne fonctionnent pas.** Vendre des coins dans une
-   économie dont la grille cosmétique est morte revient à gonfler une masse
-   monétaire qui n'a nulle part où aller.
+3. **Le puits d'expression fonctionne** (échelle cosmétique, 1 000 →
+   40 000 coins, câblée de la table à la route). Ce qui ne fonctionne pas,
+   c'est le **plafonnement de l'émission** : 8 robinets de missions sans
+   borne quotidienne, alors que le flag pour les borner est semé à 200.
 
-Le point 3 est vrai **quelle que soit** la décision : brancher les
-cosmétiques est utile en option A comme en option B.
+Le point 3 est vrai **quelle que soit** la décision : brancher le plafond
+des missions est utile en option A comme en option B. C'est le seul P0
+d'économie qui n'attend aucun arbitrage.
 
 ---
 
@@ -196,8 +234,7 @@ cosmétiques est utile en option A comme en option B.
 
 | Priorité | Lot | Pourquoi |
 |---|---|---|
-| **P0** | Brancher la grille cosmétique (4 prix morts) | Le seul puits capable d'absorber la masse ; ne dépend d'AUCUN arbitrage |
-| **P0** | Plafond quotidien des missions (`mission_daily_reward_cap`) | 8 robinets sans borne |
+| **P0** | Plafond quotidien des missions (`mission_daily_reward_cap`, semé à 200) | 8 robinets sans aucune borne ; ne dépend d'AUCUN arbitrage |
 | **P1** | Dotation de départ (`signup_bonus_coins`, déjà semé à 500) | Seul point du produit contredit par un RCT ; à verrouiller en dépense, non miné à l'octroi |
 | **P1** | Sortir les segments de roue du code vers `feature_flags` | Valeur d'économie hors du serveur = contraire à la doctrine |
 | **P2** | Supprimer les jumelles mortes (`shootout_free_limit`, `ad_coin_topup_amount`, `welcome_bonus_coins`) | Un catalogue qui ment est pire qu'un catalogue vide |

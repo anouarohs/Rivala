@@ -234,7 +234,7 @@ d'économie qui n'attend aucun arbitrage.
 
 | Priorité | Lot | Pourquoi |
 |---|---|---|
-| **P0** | Plafond quotidien des missions (`mission_daily_reward_cap`, semé à 200) | 8 robinets sans aucune borne ; ne dépend d'AUCUN arbitrage |
+| ~~**P0**~~ ✅ `0169` | Plafond quotidien des missions (`mission_daily_reward_cap`) | **FAIT.** Compteur dédié `mission_daily_coins` — surtout PAS une somme sur `coin_transactions`, la raison `mission_reward` étant partagée par le farming, le POWER et le derby : plafonner par raison aurait bridé trois boucles qui ont leur propre cadence. Un seul compteur pour les DEUX portes (réclamation + doublage par pub), sinon le plafond fuyait. Écrête au lieu de refuser, et renvoie enfin le montant RÉELLEMENT crédité — la RPC renvoyait le nominal, ce qui aurait affiché un gain non reçu. |
 | **P1** | Dotation de départ (`signup_bonus_coins`, déjà semé à 500) | Seul point du produit contredit par un RCT ; à verrouiller en dépense, non miné à l'octroi |
 | **P1** | Sortir les segments de roue du code vers `feature_flags` | Valeur d'économie hors du serveur = contraire à la doctrine |
 | **P2** | Supprimer les jumelles mortes (`shootout_free_limit`, `ad_coin_topup_amount`, `welcome_bonus_coins`) | Un catalogue qui ment est pire qu'un catalogue vide |

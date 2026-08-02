@@ -390,6 +390,59 @@ def extra_checks(files: list[Path]) -> list[str]:
                     f"adjacent literals on separate lines instead."
                 )
 
+        # GABARIT NON REMPLI dans une valeur runtime.
+        #
+        # Trois migrations (0088, 0105, 0113) construisaient l'URL de leurs
+        # crons a partir de `https://YOUR_PROJECT_REF.functions.supabase.co`,
+        # avec en commentaire « Replace at deploy time ». Personne ne l'a
+        # jamais fait — et personne ne POUVAIT le faire : les migrations sont
+        # append-only (LAW-06), donc editer un fichier livre n'est pas une
+        # option. Resultat : le keep-warm ne gardait rien au chaud, les
+        # stands de classement n'etaient jamais assignes, et le cron de
+        # reactivation n'a jamais envoye un push. En silence, `net.http_post`
+        # etant asynchrone.
+        #
+        # Le patron correct existait DEJA en 0092 (`current_setting(
+        # 'app.settings.supabase_url')`) et deux migrations POSTERIEURES
+        # l'ont ignore. Un patron qui n'est pas outille se re-perd : d'ou ce
+        # controle.
+        #
+        # On ne regarde que les LITTERAUX (un gabarit cite dans un
+        # commentaire d'explication — comme ceux de 0168 — est legitime).
+        #
+        # EXEMPTIONS — et pourquoi elles existent plutot qu'un assouplissement
+        # du controle. Les trois fichiers ci-dessous PORTENT le defaut, mais
+        # une migration est append-only : on ne peut pas les corriger. Leurs
+        # fonctions ont ete remplacees par `CREATE OR REPLACE` en 0168, donc
+        # le code qui s'execute est sain ; seule la trace historique reste.
+        # Sans cette liste, la porte serait rouge POUR TOUJOURS sur des
+        # fichiers intouchables — et une porte durablement rouge finit
+        # desactivee, ce qui couterait la detection du PROCHAIN gabarit.
+        # Toute nouvelle migration reste bloquante.
+        SUPERSEDED_PLACEHOLDERS = {
+            "0088_ef_keep_warm_cron.sql",
+            "0105_assign_leaderboard_cron.sql",
+            "0113_reactivation_push_cron.sql",
+        }
+        if f.name in SUPERSEDED_PLACEHOLDERS:
+            placeholder_matches = []
+        else:
+            placeholder_matches = re.finditer(
+                r"'[^']*\b(YOUR_PROJECT_REF|YOUR_SUPABASE_[A-Z_]+"
+                r"|CHANGEME|REPLACE_ME|TODO_REPLACE)\b[^']*'",
+                sql,
+            )
+
+        for m in placeholder_matches:
+            ln = sql[: m.start()].count("\n") + 1
+            issues.append(
+                f"{f.name}:~{ln}  gabarit non rempli dans un litteral "
+                f"({m.group(1)}) — une migration est append-only, donc ce "
+                f"placeholder ne sera JAMAIS remplace. Lire la valeur au "
+                f"runtime, p.ex. current_setting('app.settings.supabase_url') "
+                f"comme en 0092."
+            )
+
         # CREATE INDEX ... WHERE ... now() — Postgres rejects STABLE
         # functions in partial-index predicates (must be IMMUTABLE).
         for m in re.finditer(

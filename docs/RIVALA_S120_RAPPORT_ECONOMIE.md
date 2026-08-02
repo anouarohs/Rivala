@@ -1,0 +1,203 @@
+# S120 — Rapport économie : comment les coins entrent, sortent, et ce qui ne marche pas
+
+> Écrit **avant** l'arbitrage « vend-on des coins ? », pour qu'il se prenne
+> sur pièces. Tout ce qui suit est **mesuré dans le code de ce dépôt** au
+> 02/08/2026, avec `fichier:ligne`. Les rares estimations sont marquées
+> ⚠️ ESTIMÉ et leur méthode est donnée.
+>
+> Ce document ne recommande rien sur la vente de coins — il donne les
+> nombres. La décision est dans `RIVALA_S120_CROISEMENT_SCOUTS.md`.
+
+---
+
+## 0. Le chiffre à retenir
+
+**Le plus gros pack IAP (10 500 coins, 49,99 $) vaut environ 11 jours de jeu
+gratuit.** Le plus petit (100 coins, 0,99 $) en vaut environ 2 heures — moins
+qu'un simple tour de roue quotidien plus le bonus de connexion.
+
+C'est la conséquence arithmétique des deux sections suivantes : l'émission
+gratuite est élevée, et le principal puits prévu n'est pas branché.
+
+---
+
+## 1. L'architecture, en une phrase
+
+Un **robinet unique** (`credit_coins`), un **solde unique et fongible**
+(`profiles.coins_balance` — aucune colonne `purchased_*` / `earned_*` nulle
+part, sur 132 occurrences), et des puits qui débitent directement. Toute
+émission positive non exclue est **hachée dans `mining_blocks`** pour un
+futur airdrop.
+
+### Ce qui n'est JAMAIS miné (`0130:70-77`)
+
+`iap_purchase`, `iap_refund`, `admin_adjust`, `pick_refund`, `pick_stake`,
+`badge_purchase`, `stand_purchase`, `booster_purchase`, `pin_purchase`,
+`cosmetic_purchase`, `follow_upgrade`, `chat_bypass_refund` — plus tout
+montant ≤ 0.
+
+**C'est la meilleure décision de l'économie actuelle** : on ne peut pas
+acheter sa place dans l'airdrop. À ne pas régresser.
+
+---
+
+## 2. Les robinets — ce qui crée des coins
+
+### 2.1 Émission quotidienne d'un joueur gratuit assidu
+
+⚠️ **ESTIMÉ** — somme des valeurs **mesurées** dans `feature_flags`, en
+supposant un joueur qui consomme tout ce qui lui est offert et ne mise pas.
+
+| Source | Calcul | Coins/jour |
+|---|---|---|
+| Bonus de connexion | `daily_login_bonus = 25` | 25 |
+| Farming | `farm_base_reward = 50`, cycle `86400 s` | 50 |
+| POWER mining | `power_slot_rewards = [20,40,75]`, slot `28800 s` → 3/j | 135 |
+| Roue — tour gratuit | espérance 52,5 (voir §2.2) | 52,5 |
+| Roue — 2 tours par pub | `ad_wheel_extra_spin_cap = 2`, **sans coût** | 105 |
+| Pubs récompensées | `ad_reward_coins_base = 75` × `ad_reward_daily_cap = 8` | 600 |
+| **Total mesuré** | | **≈ 967** |
+
+**Non compté ici** (donc le vrai total est plus haut) : scratch, tir au but
+(`shootout_free_cap_per_day = 3`), quiz, missions, et le gain net des
+pronostics.
+
+Sur un mois : **≈ 29 000 coins** sans dépenser un centime.
+
+### 2.2 La roue : puits en théorie, robinet en pratique
+
+Table des lots par défaut, `wheel-engine/index.ts:218-229` :
+
+| Probabilité | Lot |
+|---|---|
+| 40 % | 25 coins |
+| 25 % | 50 coins |
+| 15 % | boost XP (0 coin) |
+| 10 % | énergie (0 coin) |
+| 5 % | 100 coins |
+| 3 % | 250 coins |
+| 1,5 % | 500 coins |
+| 0,5 % | jackpot 2 000 coins |
+
+**Espérance = 52,5 coins.** Coût d'un tour payant : `wheel_spin_cost = 100`.
+
+- Tour **payé** → −47,5 coins nets. Bon puits.
+- Tour **gratuit quotidien** → +52,5 nets. Robinet.
+- Tour **par pub** → +52,5 nets. `wheel-engine/index.ts:74-76` le dit en
+  toutes lettres : « No coins charged ».
+
+⚠️ Les segments ne sont **semés nulle part** : la table `wheel_segments`
+existe (`0037:14-15`) mais aucune migration ni `seed.sql` ne l'alimente.
+C'est donc la table codée en dur ci-dessus qui s'applique — un défaut de
+type « valeur d'économie hors `feature_flags` », contraire à la doctrine
+server-authoritative.
+
+---
+
+## 3. Les puits — et pourquoi ils ne retiennent presque rien
+
+C'est ici que se trouve le problème principal. Croisement des valeurs
+**semées** contre les valeurs **réellement lues par du code** :
+
+| Puits | Valeur | État |
+|---|---|---|
+| `wheel_spin_cost` | 100 | ✅ **LU** |
+| `streak_shield_cost` | 200 | ✅ **LU** |
+| `premium_monthly_coins_cost` | 5 000 | ✅ **LU** |
+| `contest_entry_cost` | 250 | 🔴 **MORT** |
+| `cosmetic_price_common` | 1 000 | 🔴 **MORT** |
+| `cosmetic_price_rare` | 5 000 | 🔴 **MORT** |
+| `cosmetic_price_epic` | 15 000 | 🔴 **MORT** |
+| `cosmetic_price_legendary` | 40 000 | 🔴 **MORT** |
+
+**Toute la grille tarifaire des cosmétiques est morte.** Or la doctrine S91
+dit « **BUY expression**, never power » : les cosmétiques SONT le puits
+d'expression prévu, celui qui doit absorber la masse monétaire sans vendre
+de pouvoir. Il n'est pas branché.
+
+Résultat net : **≈ 967 coins/jour entrent**, et le seul puits capable
+d'absorber des dizaines de milliers de coins n'a pas de lecteur.
+
+---
+
+## 4. Les autres valeurs d'économie mortes
+
+| Flag | Valeur semée | Pourquoi ça compte |
+|---|---|---|
+| `signup_bonus_coins` | **500** | Le bouton pour corriger le solde de départ à zéro **existe déjà**, semé à 500, lu par personne. C'est exactement le sujet du RCT cité au croisement des scouts (un départ à zéro coûte ~5 % de D1, ~7 % de D7). |
+| `welcome_bonus_coins` | 100 | Doublon apparent du précédent — deux boutons pour la même chose, aucun branché. |
+| `first_win_bonus_coins` | 500 | Le moment le plus fort du parcours (première victoire) n'a pas sa récompense. |
+| `mission_daily_reward_cap` | 200 | **8 sites appellent `credit_coins` avec `mission_reward`** et aucun plafond quotidien ne s'applique. |
+| `mission_reward_multiplier` | 1.0 | Le levier global sur les missions n'a pas de lecteur : impossible de calibrer sans redéployer. |
+| `quiz_daily_reward_coins` | 50 | Le quiz émet, mais pas depuis ce réglage. |
+| `ad_coin_topup_amount` | 50 | Doublon inerte de `ad_reward_coins_base` (75, lu). |
+
+### Le piège des jumelles, encore
+
+`shootout_free_limit = 5` (🔴 MORT) contre `shootout_free_cap_per_day = 3`
+(✅ LU). **Deux valeurs contradictoires pour la même règle** ; c'est la
+vivante qui gagne, mais un lecteur du catalogue croira que la limite est 5.
+C'est le piège « deux constantes jumelles sans lien » déjà au registre.
+
+---
+
+## 5. Ce qui marche bien, et mérite d'être protégé
+
+- **Le robinet unique.** `credit_coins` est le seul point d'émission
+  positive ; il n'est jamais appelé avec un montant négatif (les puits
+  débitent directement). Ça rend le coupe-circuit `coin_economy_paused`
+  possible — et il est branché depuis `0167`.
+- **L'exclusion IAP de la chaîne de minage** (`0130:70-77`).
+- **Le plafond de pubs** `ad_reward_daily_cap = 8`, lu et appliqué : c'est
+  la seule borne réelle sur le plus gros robinet.
+- **L'économie des pronostics est server-authoritative depuis `0166`** :
+  mise min/max, verrouillage, plafond quotidien (`picks_per_day_limit = 30`)
+  et anti-flood viennent tous du serveur.
+- **Anti-farm du parrainage** : `referral_velocity_cap_24h = 5`,
+  `referral_ip_cluster_cap_24h = 10`, `max_referral_rewards = 100` — tous
+  lus.
+
+---
+
+## 6. Ce que ce rapport n'a PAS mesuré
+
+À ne pas confondre avec « ça va bien » :
+
+- Le gain **net** de la boucle de pronostics (dépend du taux de réussite
+  réel ; multiplicateurs de base 1x2 = 2.0, score exact = 8.0,
+  over/under = 1.8, BTTS = 1.75 — `submit-prediction:89-94`).
+- Les économies du scratch, du tir au but et du quiz en détail.
+- Le comportement réel en production — **aucune donnée d'usage n'existe**,
+  le produit n'est pas lancé. Tout ci-dessus est de l'arithmétique sur des
+  paramètres, pas de l'observation.
+
+---
+
+## 7. Ce que ça change pour l'arbitrage « vendre des coins »
+
+Trois faits, sans recommandation :
+
+1. **Un coin acheté est indistinguable d'un coin gagné** (solde unique). Il
+   peut donc poser un prono — c'est-à-dire acheter du pouvoir, ce que la
+   doctrine S91 interdit explicitement.
+2. **Le plus gros pack vaut ~11 jours de jeu gratuit.** À ce prix relatif,
+   la proposition de valeur de l'achat est faible pour le joueur assidu et
+   n'attire que le joueur pressé.
+3. **Les puits d'expression ne fonctionnent pas.** Vendre des coins dans une
+   économie dont la grille cosmétique est morte revient à gonfler une masse
+   monétaire qui n'a nulle part où aller.
+
+Le point 3 est vrai **quelle que soit** la décision : brancher les
+cosmétiques est utile en option A comme en option B.
+
+---
+
+## 8. Travail dérivé, prêt à être planifié
+
+| Priorité | Lot | Pourquoi |
+|---|---|---|
+| **P0** | Brancher la grille cosmétique (4 prix morts) | Le seul puits capable d'absorber la masse ; ne dépend d'AUCUN arbitrage |
+| **P0** | Plafond quotidien des missions (`mission_daily_reward_cap`) | 8 robinets sans borne |
+| **P1** | Dotation de départ (`signup_bonus_coins`, déjà semé à 500) | Seul point du produit contredit par un RCT ; à verrouiller en dépense, non miné à l'octroi |
+| **P1** | Sortir les segments de roue du code vers `feature_flags` | Valeur d'économie hors du serveur = contraire à la doctrine |
+| **P2** | Supprimer les jumelles mortes (`shootout_free_limit`, `ad_coin_topup_amount`, `welcome_bonus_coins`) | Un catalogue qui ment est pire qu'un catalogue vide |

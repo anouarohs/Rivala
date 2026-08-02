@@ -60,6 +60,7 @@ donc complet sans eux — mais il faut le DIRE, pas le sous-entendre.
 | ✅ | **Tribune du Profil** | `87ffee6` | Bannière `stadium_cyan.svg` (asset déjà présent, jamais posé là) + carte d'identité passée de 95 % d'opacité au verre v4, sinon la bannière n'aurait rien traversé. |
 
 | ✅ | **Vitrine trilingue, pour de vrai** | `d5999db`, `a4c500f` | Deux commits antérieurs annonçaient « la vitrine parle trois langues » ; la mesure donnait 102 chaînes françaises et 49 % du dictionnaire non lu. 63 → 235 clés × 3. Le premier commit pose le FILET puis corrige (premier contact, pages légales, parrainage) ; le second finit les surfaces SEO/B2B et branche la porte. Ce que le recâblage a sorti au-delà des chaînes : trois `_fr ?? _en` qui servaient du français à un anglophone, une date `fr-FR` en dur, et les liens internes de six pages qui perdaient la langue au premier clic. |
+| ✅ | **Next 14 → 15.5.22** | `21da38b` | 12 advisories propres à `next` éteintes (SSRF, 2× DoS Server Components, request smuggling, cache poisoning, XSS App Router). Ce que la migration a révélé compte autant : `params` devenu Promesse, les 3 routes d'image OpenGraph n'étaient couvertes ni par le codemod ni par le build — sans `await`, toutes les cartes partagées repartaient en anglais. Et une fois corrigées, la carte arabe rendait **0 octet** : il manquait une police, pas une capacité de Satori. Vérifié au runtime, serveur démarré : `/en` 90 Ko · `/fr` 88 Ko · `/ar` 85 Ko, trois contenus distincts. |
 | ✅ | **Un gate mort remis en vie** | `a4c500f` | `audit_migrations.py` pointait sur `C:\Users\<nom>\Rivala\...` — un chemin absolu d'UNE machine, donc mort en CI et dans toute session cloud. Résolu depuis `__file__` : 167 migrations auditées, NO ISSUES. Il échouait au moins bruyamment plutôt que de verdir à vide, seule raison pour laquelle rien n'est passé dessous. |
 
 ### Outils durcis au passage
@@ -88,7 +89,7 @@ donc complet sans eux — mais il faut le DIRE, pas le sous-entendre.
 | # | Lot | État | Pourquoi ça compte |
 |---|---|---|---|
 | ~~1~~ | ~~**Web — i18n absente**~~ | ✅ `d5999db` + `a4c500f` | **FAIT — et le premier passage était surestimé.** Deux commits avaient annoncé « la vitrine parle trois langues ». Mesure réelle : **102 chaînes françaises dans 11 fichiers** et **31 des 63 clés semées lues par personne** (49 % du dictionnaire décoratif). Cause : l'app a deux filets, la vitrine n'en avait **aucun**. Réglé : 235 clés × 3, porte `verify_web_i18n.py` verte et branchée. Trois défauts de FOND au passage (colonne `_fr` préférée quelle que soit la langue : ligue du match, catalogue de derbies, événement surge du boost) + les liens internes qui perdaient la langue au premier clic. |
-| 2 | **Web — Next 14 sans correctifs de sécurité** | à faire | Veille : release de mai 2026, **13 advisories** (bypass middleware, DoS RSC, SSRF, cache poisoning), corrigés uniquement en 15.5.18 / 16.2.6. « For Next.js 13.x and 14.x users: patches are not planned. » Vercel précise que le WAF ne peut pas les bloquer. Nous sommes en `^14.2.3`. Pas d'urgence à l'heure (la CVSS 10.0 de déc. 2025 n'affecte pas 14.x stable) mais une dette qui ne se rembourse plus. |
+| ~~2~~ | ~~**Web — Next 14 sans correctifs de sécurité**~~ | ✅ `21da38b` | **14.2.35 → 15.5.22.** Mesuré : 21 vulnérabilités dont **12 propres à `next`** (SSRF, 2× DoS Server Components, request smuggling, cache poisoning middleware, XSS App Router) → **0 propre à `next`**, 18 au total. Cible 15 et non 16 : minimum qui purge les advisories, un seul saut majeur. Next 15 ET 16 acceptent React ^18.2 → pas de migration React 19 forcée. `next-intl` retiré au passage (déclaré, importé nulle part). |
 | ~~3~~ | ~~**Web — `use client` en haut d'arbre**~~ | ✅ `d5999db` + `a4c500f` | Les 4 pages racines le portaient (accueil, installation, parrainage, boost) : le fichier marqué embarque **tous ses imports** dans le bundle client. Chacune a maintenant une enveloppe serveur + un `*Client` — l'i18n l'a imposé, le dictionnaire étant `server-only`. **Mesuré, pas déduit** : `grep -l '"use client"' $(find src/app -name page.tsx)` ne rend plus que des occurrences en COMMENTAIRE, aucune directive. |
 | 4 | **Verre : coût réel** | à mesurer | Veille : chaque `backdrop-filter` = un readback de texture + une passe de flou **par frame dès que le fond bouge** — et notre aurore animée fait bouger le fond en permanence, des deux côtés. Rien n'est mutualisé entre deux ÉLÉMENTS, même à recette identique. Aucun benchmark public sérieux n'existe ; les chiffres qui circulent sont du SEO. À mesurer nous-mêmes avant d'optimiser. |
 | 5 | **R3** Économie v3 + 13 flags zombies | à faire | Des `feature_flags` sans lecteur client : l'illusion d'un interrupteur qui n'éteint rien. |
@@ -106,13 +107,21 @@ donc complet sans eux — mais il faut le DIRE, pas le sous-entendre.
 
 ## Dette ouverte, nommée
 
-**~~La web compagnon n'a rien reçu.~~** RÉGLÉ pour le visuel (`be12eec`),
-pour l'i18n (`d5999db`, `a4c500f`) et pour la frontière client/serveur
-(4 pages racines → 0, vérifié au grep). **Reste UNE dette web : Next 14 hors
-correctifs de sécurité** — release de mai 2026, 13 advisories, corrigés
-uniquement en 15.5.18 / 16.2.6, « patches are not planned » pour 14.x. C'est
-désormais le seul point ouvert de la vitrine, et le seul qui ne se corrige
-pas en écrivant du code : c'est une montée de version à faire et à tester.
+**~~La web compagnon n'a rien reçu.~~** ENTIÈREMENT RÉGLÉ : visuel
+(`be12eec`), i18n (`d5999db`, `a4c500f`), frontière client/serveur
+(4 pages racines → 0), sécurité (`21da38b`). La vitrine n'a plus de dette
+nommée.
+
+**Décision founder en attente — `posthog-js`.** Déclaré dans
+`web/package.json`, importé NULLE PART, et **11 des 18 paquets vulnérables
+restants en descendent** (dompurify, protobufjs, toute la chaîne
+@opentelemetry). Je ne l'ai pas retiré de moi-même : c'est le SDK
+d'analytics et R9 parle d'observabilité. Le retirer ferait tomber l'audit
+autour de 7. Le garder suppose de le CÂBLER, pas de le laisser dormir.
+
+**Le reste de l'audit npm, nommé :** `ws` ← `@supabase/supabase-js` ·
+`js-yaml` + `brace-expansion` ← `eslint` 8 (en fin de vie, une montée en 9
+est le vrai correctif) · `postcss` + `sharp` ← `next` lui-même.
 
 **3 clés i18n web sans lecteur** (`common.backHome`, `common.soon`,
 `common.verified`) — advisory. Elles décrivent de l'UI qui n'existe pas
@@ -209,3 +218,26 @@ advisory par `copy_audit` pour ne pas coincer le gate sur de la dette connue.
   premier lot mais branché dans `gate_all.ps1` seulement au second, quand il
   est passé au vert. Une porte qui bloque tous les commits dès son arrivée
   se fait désactiver dans la semaine.
+- **Un message d'erreur nomme un symptôme, pas une cause.**
+  `lookupType: 5 - substFormat: 3 is not yet supported` désignait le moteur
+  de rendu Satori ; j'allais l'inscrire comme « limite amont à asserter ».
+  Testé d'abord : il manquait juste une police couvrant l'arabe. La carte
+  OpenGraph arabe rend depuis. **Ne pas conclure à une limite de dépendance
+  sans avoir essayé** — c'est l'inverse exact du piège easy_localization,
+  et les deux coexistent.
+- **Un codemod officiel ne couvre pas tout, et le trou est silencieux.**
+  `next-async-request-api` a transformé 13 fichiers mais pas les routes
+  d'image OpenGraph ni le type d'un layout non-async. Ni `tsc` ni le build ne
+  signalaient les images : sans `await`, `params.lang` vaut `undefined` et la
+  carte repart sur le repli — donc toujours en anglais. Après un codemod,
+  vérifier au RUNTIME que chaque langue rend quelque chose de DIFFÉRENT.
+- **Une idée d'optimisation se mesure avant d'être gardée.** Rendre les
+  `fetch` de polices paresseux supprimait 3 `unhandledRejection`… et faisait
+  passer les 3 cartes OG en HTTP 500 : `new URL(..., import.meta.url)` au
+  niveau module est ce qui fait TRACER l'asset par le bundler. Essayé,
+  mesuré, rejeté, écrit dans le fichier pour que personne ne le retente.
+- **Une dépendance déclarée n'est pas une dépendance utilisée.** `next-intl`
+  et `posthog-js` étaient dans `package.json` sans un seul import. La
+  première a été ajoutée POUR l'i18n et n'a jamais servi — pendant que la
+  vitrine restait monolingue. Avant d'ajouter un paquet, vérifier qu'un
+  précédent ne dort pas déjà pour le même besoin.

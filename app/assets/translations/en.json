@@ -1297,6 +1297,7 @@
       "LEDGER_WRITE_FAILED": "Could not record the coin transaction.",
       "BOOSTER_CONSUME_FAILED": "Could not apply the booster.",
       "RATE_LIMIT_EXCEEDED": "Too many predictions. Take a break and try again later.",
+      "PICKS_PER_DAY_LIMIT_REACHED": "That's your {limit} predictions for today. Come back tomorrow.",
       "INTERNAL_ERROR": "Server error. Try again.",
       "UNDO_WINDOW_CLOSED": "Too late to cancel",
       "MATCH_STARTED": "The match has started",

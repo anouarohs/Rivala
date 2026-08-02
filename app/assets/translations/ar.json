@@ -1297,6 +1297,7 @@
       "LEDGER_WRITE_FAILED": "تعذر تسجيل معاملة الكوينز.",
       "BOOSTER_CONSUME_FAILED": "تعذر تطبيق البوستر.",
       "RATE_LIMIT_EXCEEDED": "توقعات كثيرة جدًا. خذ استراحة وحاول لاحقًا.",
+      "PICKS_PER_DAY_LIMIT_REACHED": "لقد وضعت توقعاتك الـ {limit} لهذا اليوم. عد غدًا.",
       "INTERNAL_ERROR": "خطأ في الخادم. حاول مرة أخرى.",
       "UNDO_WINDOW_CLOSED": "فات وقت الإلغاء",
       "MATCH_STARTED": "بدأت المباراة",

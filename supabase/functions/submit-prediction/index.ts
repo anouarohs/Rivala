@@ -51,11 +51,28 @@ const VALID_PICK_TYPES: PickType[] = [
   "over_under_25",
   "btts",
 ];
-const MIN_STAKE = 10;
-const MAX_STAKE = 1000;
-const LOCK_MINUTES = 5;
-const RATE_LIMIT_WINDOW_MINUTES = 60;
-const RATE_LIMIT_MAX_PREDICTIONS = 20;
+// ─── Économie : replis, plus constantes ───────────────────────────────────────
+//
+// v18.3.59 — ces cinq valeurs étaient des constantes en dur, dans la seule
+// fonction Edge de l'économie qui ne lisait aucun `feature_flags`. Elles sont
+// désormais des REPLIS : le serveur fait autorité (migration 0166), et ces
+// nombres ne servent que si la table est injoignable ou la clé absente.
+//
+// Ils valent exactement ce qu'ils valaient avant, pour que le passage au
+// pilotage serveur soit une non-régression stricte et vérifiable.
+const MIN_STAKE_FALLBACK = 10;
+const MAX_STAKE_FALLBACK = 1000;
+const LOCK_MINUTES_FALLBACK = 5;
+const RATE_LIMIT_WINDOW_MINUTES_FALLBACK = 60;
+const RATE_LIMIT_MAX_PREDICTIONS_FALLBACK = 20;
+
+// `picks_per_day_limit` est semé depuis 0017 et n'avait jamais eu de lecteur :
+// le plafond quotidien n'existait pas. Son repli est volontairement PERMISSIF
+// (0 = désactivé) et non « 30 » : si la table de flags devient injoignable, on
+// dégrade en laissant passer plutôt qu'en inventant côté client une limite que
+// le founder n'a pas décidée. L'anti-flood horaire, lui, reste actif dans ce
+// mode dégradé — la rafale reste couverte.
+const PICKS_PER_DAY_LIMIT_FALLBACK = 0;
 
 // Reward multipliers.
 //
@@ -76,12 +93,135 @@ const BASE_MULTIPLIERS: Record<PickType, number> = {
   btts: 1.75,
 };
 
+// ─── Configuration serveur ────────────────────────────────────────────────────
+
+interface EconomyConfig {
+  minStake: number;
+  maxStake: number;
+  lockMinutes: number;
+  rateWindowMinutes: number;
+  rateMaxPredictions: number;
+  /** 0 = plafond quotidien désactivé. */
+  picksPerDayLimit: number;
+}
+
+/// Charge l'économie depuis `feature_flags` en UNE requête.
+///
+/// Même patron que `wheel-engine` : un SELECT, puis un `getFlag(clé, repli)`.
+/// On ne fait pas six requêtes, et on ne met pas en cache — une fonction Edge
+/// est déjà éphémère, et un cache ferait mentir un changement de flag.
+///
+/// `value` est du `jsonb` : un flag semé `'20'` revient en nombre JS. `Number()`
+/// couvre les deux formes (nombre ou chaîne) ; toute valeur non finie retombe
+/// sur le repli plutôt que de propager un NaN dans une comparaison de mise —
+/// `NaN` fait échouer TOUTE comparaison, ce qui aurait silencieusement ouvert
+/// les vannes au lieu de les fermer.
+async function loadEconomy(
+  admin: ReturnType<typeof createAdminClient>,
+): Promise<EconomyConfig> {
+  // `is_active` est filtré EXPLICITEMENT. La politique RLS de la table
+  // (`ff_select_public ... USING (is_active = true)`) ne montre aux clients
+  // que les flags actifs — mais ce client-ci est `service_role`, donc il
+  // contourne RLS et verrait aussi un flag désactivé. Sans ce filtre,
+  // désactiver un flag ne l'éteindrait pas : sa valeur continuerait de
+  // s'appliquer côté serveur pendant que le client, lui, ne le voit plus.
+  // Serveur et client doivent s'accorder sur ce qui est en vigueur.
+  //
+  // NOTE : `wheel-engine` ne filtre pas et diverge donc ici. Je ne le change
+  // pas dans ce lot — c'est un autre fichier, une autre vérification, et le
+  // tri des 55 flags orphelins est le bon moment pour l'aligner.
+  const { data: flags, error } = await admin
+    .from("feature_flags")
+    .select("key, value")
+    .eq("is_active", true);
+
+  if (error) {
+    console.error(
+      "[submit-prediction] feature_flags read failed:",
+      error.message,
+    );
+  }
+
+  const num = (key: string, fallback: number): number => {
+    const raw = flags?.find((f) => f.key === key)?.value;
+    if (raw === null || raw === undefined) return fallback;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  };
+
+  return {
+    minStake: num("prediction_min_stake", MIN_STAKE_FALLBACK),
+    maxStake: num("prediction_max_stake", MAX_STAKE_FALLBACK),
+    lockMinutes: num("prediction_lock_minutes", LOCK_MINUTES_FALLBACK),
+    rateWindowMinutes: num(
+      "prediction_rate_limit_window_minutes",
+      RATE_LIMIT_WINDOW_MINUTES_FALLBACK,
+    ),
+    rateMaxPredictions: num(
+      "prediction_rate_limit_max",
+      RATE_LIMIT_MAX_PREDICTIONS_FALLBACK,
+    ),
+    picksPerDayLimit: num("picks_per_day_limit", PICKS_PER_DAY_LIMIT_FALLBACK),
+  };
+}
+
+/// Plafond QUOTIDIEN — le garde-fou que `picks_per_day_limit` promettait
+/// depuis 0017 sans que personne ne l'applique.
+///
+/// Distinct de l'anti-flood horaire : celui-ci arrête une rafale de 20 pronos
+/// en une heure, celui-là plafonne la journée entière. Quelqu'un qui étale
+/// 200 pronos sur 24 h passait sous les deux radars, puisqu'il n'y en avait
+/// qu'un.
+///
+/// Compté sur `predictions` directement (index `idx_predictions_user` sur
+/// `(user_id, created_at DESC)` déjà en place, aucun index à créer) plutôt que
+/// dans une table de compteurs : la source de vérité est la seule qui ne
+/// puisse pas dériver.
+///
+/// `refunded` est EXCLU : 0165 a ouvert une fenêtre d'annulation de 15 s, et
+/// une rétractation ne doit pas brûler un slot. L'annulation ne fait que
+/// rembourser — il n'y a aucun farm à fermer, seulement une fonctionnalité à
+/// ne pas décourager.
+///
+/// Jour = jour UTC, comme `daily_claims` (`claimed_at = CURRENT_DATE`). Le
+/// jour local de l'utilisateur reste à faire, et il devra l'être pour TOUS les
+/// resets quotidiens à la fois, pas pour celui-ci seul.
+async function checkDailyCap(
+  admin: ReturnType<typeof createAdminClient>,
+  userId: string,
+  limit: number,
+): Promise<{ allowed: boolean; used: number }> {
+  if (limit <= 0) return { allowed: true, used: 0 };
+
+  const dayStart = new Date();
+  dayStart.setUTCHours(0, 0, 0, 0);
+
+  const { count, error } = await admin
+    .from("predictions")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .neq("status", "refunded")
+    .gte("created_at", dayStart.toISOString());
+
+  if (error) {
+    // Fail-open, comme l'anti-flood horaire juste en dessous : une panne de
+    // lecture ne doit pas empêcher de jouer. L'anti-flood reste en vigueur.
+    console.error("[submit-prediction] daily cap check error:", error.message);
+    return { allowed: true, used: 0 };
+  }
+
+  const used = count ?? 0;
+  return { allowed: used < limit, used };
+}
+
 async function checkRateLimit(
   admin: ReturnType<typeof createAdminClient>,
   userId: string,
+  windowMinutes: number,
+  maxPredictions: number,
 ): Promise<boolean> {
   const windowStart = new Date();
-  windowStart.setMinutes(windowStart.getMinutes() - RATE_LIMIT_WINDOW_MINUTES);
+  windowStart.setMinutes(windowStart.getMinutes() - windowMinutes);
 
   const { data, error } = await admin
     .from("prediction_rate_limits")
@@ -116,7 +256,7 @@ async function checkRateLimit(
     return true;
   }
 
-  if ((data.count ?? 0) >= RATE_LIMIT_MAX_PREDICTIONS) {
+  if ((data.count ?? 0) >= maxPredictions) {
     return false;
   }
 
@@ -152,10 +292,29 @@ Deno.serve(async (req: Request) => {
     const user = await requireAuth(req);
     const admin = createAdminClient();
 
-    const allowed = await checkRateLimit(admin, user.id);
+    // ── 1bis. Économie serveur (0166) ──
+    // Chargée AVANT tout garde-fou : les plafonds eux-mêmes en dépendent.
+    const econ = await loadEconomy(admin);
+
+    // Plafond quotidien d'abord : c'est le refus le plus explicite pour
+    // l'utilisateur (« reviens demain ») et le moins coûteux à évaluer.
+    const daily = await checkDailyCap(admin, user.id, econ.picksPerDayLimit);
+    if (!daily.allowed) {
+      return errorCodeResponse("PICKS_PER_DAY_LIMIT_REACHED", 429, {
+        limit: econ.picksPerDayLimit,
+        used: daily.used,
+      });
+    }
+
+    const allowed = await checkRateLimit(
+      admin,
+      user.id,
+      econ.rateWindowMinutes,
+      econ.rateMaxPredictions,
+    );
     if (!allowed) {
       return errorCodeResponse("RATE_LIMIT_EXCEEDED", 429, {
-        retry_after: 3600,
+        retry_after: Math.round(econ.rateWindowMinutes * 60),
       });
     }
 
@@ -180,12 +339,12 @@ Deno.serve(async (req: Request) => {
     }
     if (
       !Number.isInteger(stake_coins) ||
-      stake_coins < MIN_STAKE ||
-      stake_coins > MAX_STAKE
+      stake_coins < econ.minStake ||
+      stake_coins > econ.maxStake
     ) {
       return errorCodeResponse("INVALID_STAKE", 400, {
-        min: MIN_STAKE,
-        max: MAX_STAKE,
+        min: econ.minStake,
+        max: econ.maxStake,
       });
     }
 
@@ -237,10 +396,12 @@ Deno.serve(async (req: Request) => {
     }
 
     const kickoffAt = new Date(match.kickoff_at);
-    const lockTime = new Date(kickoffAt.getTime() - LOCK_MINUTES * 60 * 1000);
+    const lockTime = new Date(
+      kickoffAt.getTime() - econ.lockMinutes * 60 * 1000,
+    );
     if (new Date() >= lockTime) {
       return errorCodeResponse("MATCH_LOCKED", 409, {
-        lock_minutes: LOCK_MINUTES,
+        lock_minutes: econ.lockMinutes,
       });
     }
 

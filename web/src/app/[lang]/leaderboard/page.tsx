@@ -14,11 +14,12 @@ export const revalidate = 60;
 // la description d'une page indexee par langue ne peuvent pas etre constants.
 // Les deux cles `leaderboard.*` existaient deja dans les dictionnaires, lues
 // par personne.
-export async function generateMetadata({
-  params,
-}: {
-  params: { lang: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   const title = `${t.leaderboard.title} | Rivala`;
@@ -196,11 +197,12 @@ function PodiumCard({
   );
 }
 
-export default async function LeaderboardPage({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export default async function LeaderboardPage(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   const lang = params.lang;

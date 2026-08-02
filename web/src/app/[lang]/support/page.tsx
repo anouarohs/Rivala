@@ -16,11 +16,12 @@ import { getDictionary, isLocale, localePath } from '@/lib/i18n';
 /// coupant la phrase autour du lien : l'ordre des mots autour d'un
 /// complément ne se conserve pas d'une langue à l'autre.
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   return { title: `${t.support.title} - Rivala`, description: t.support.description };
@@ -43,11 +44,12 @@ function WithEmail({ template, email }: { template: string; email: string }) {
   );
 }
 
-export default async function SupportPage({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export default async function SupportPage(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
 

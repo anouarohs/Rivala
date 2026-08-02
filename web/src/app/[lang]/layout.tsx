@@ -45,11 +45,12 @@ const jetbrainsMono = JetBrains_Mono({
 // `alternates.languages` publie les `hreflang` : c'est ce qui dit à un
 // moteur que /en, /fr et /ar sont la MÊME page en trois langues, au lieu de
 // trois pages qui se cannibalisent.
-export async function generateMetadata({
-  params,
-}: {
-  params: { lang: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   const ogLocale = { en: "en_US", fr: "fr_FR", ar: "ar_MA" }[params.lang];
@@ -126,13 +127,21 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export default function RootLayout({
-  children,
-  params,
-}: Readonly<{
-  children: React.ReactNode;
-  params: { lang: string };
-}>) {
+// Next 15 — `params` est une PROMESSE dans les layouts, pages, metadata et
+// route handlers. Le codemod officiel a rendu cette fonction `async` et posé
+// le `await`, mais a laissé le TYPE en objet nu : il ne convertit que les
+// signatures qu'il sait reconnaître, et un layout non-async n'en fait pas
+// partie. Corrigé à la main — `tsc` seul ne l'aurait pas vu non plus, la
+// contrainte vit dans les types de routes générés au BUILD.
+export default async function RootLayout(
+  props: Readonly<{
+    children: React.ReactNode;
+    params: Promise<{ lang: string }>;
+  }>
+) {
+  const params = await props.params;
+  const { children } = props;
+
   if (!isLocale(params.lang)) notFound();
   return (
     // `dir` autant que `lang` : sans lui, l'arabe s'afficherait de gauche à

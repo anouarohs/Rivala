@@ -10,11 +10,12 @@ import { getDictionary, isLocale } from '@/lib/i18n';
 /// tipsters vises sont MENA + francophones — donc une partie lit l'arabe et
 /// une partie l'anglais. Le dictionnaire est `server-only`, d'ou la
 /// frontiere ; tout l'interactif (Supabase, Stripe, formulaire) reste client.
-export default async function BoostPage({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export default async function BoostPage(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
 

@@ -6,10 +6,11 @@ import { redirect } from "next/navigation";
  *
  * Designed for SMS/WhatsApp share where short URLs are preferred.
  */
-export default function ShortProfileAlias({
-  params,
-}: {
-  params: { username: string };
-}) {
+export default async function ShortProfileAlias(
+  props: {
+    params: Promise<{ username: string }>;
+  }
+) {
+  const params = await props.params;
   redirect(`/tipsters/${params.username}`);
 }

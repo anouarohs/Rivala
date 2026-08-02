@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { brandFonts } from "@/lib/og-fonts";
+
 import { getSupabaseServer } from "@/lib/supabase";
 
 // v18.0.2 → v18.3.36 — Dynamic OG image for /tipsters/[username].
@@ -14,12 +16,6 @@ export const alt = "Rivala tipster profile";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const spaceGrotesk = fetch(
-  new URL("../../../../fonts/SpaceGrotesk-Bold.ttf", import.meta.url),
-).then((res) => res.arrayBuffer());
-const jetbrainsMono = fetch(
-  new URL("../../../../fonts/JetBrainsMono-Bold.ttf", import.meta.url),
-).then((res) => res.arrayBuffer());
 
 type OgTipster = {
   is_verified: boolean;
@@ -86,11 +82,17 @@ function StatPill({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default async function Image({
-  params,
-}: {
-  params: { username: string };
+export default async function Image(props: {
+  params: Promise<{ lang: string; username: string }>;
 }) {
+  // Next 15 — `params` est une PROMESSE ici AUSSI. Le codemod officiel ne
+  // transforme pas les routes d'image de metadonnees, et le build ne les
+  // type-verifie pas comme les pages : le defaut serait passe silencieux.
+  // Sans `await`, `params.lang` vaut `undefined`, `isLocale` echoue, et la
+  // carte repart sur le repli — donc TOUJOURS en anglais, quelle que soit
+  // l'URL partagee. C'est exactement le bug que ce lot corrige, qu'une
+  // montee de version aurait rendu a la vie sans un mot.
+  const params = await props.params;
   const username = params.username ?? "tipster";
   const tipster = await fetchTipster(username);
   const winRate = tipster?.win_rate_lifetime;
@@ -207,20 +209,7 @@ export default async function Image({
     ),
     {
       ...size,
-      fonts: [
-        {
-          name: "Space Grotesk",
-          data: await spaceGrotesk,
-          weight: 700,
-          style: "normal",
-        },
-        {
-          name: "JetBrains Mono",
-          data: await jetbrainsMono,
-          weight: 700,
-          style: "normal",
-        },
-      ],
+      fonts: await brandFonts(),
     },
   );
 }

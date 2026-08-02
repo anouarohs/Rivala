@@ -13,21 +13,23 @@ import { getDictionary, isLocale, localePath } from '@/lib/i18n';
 /// français : ni un relecteur Apple, ni un lecteur arabophone ne pouvait
 /// le lire.
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   return { title: `${t.terms.title} - Rivala`, description: t.terms.description };
 }
 
-export default async function TermsPage({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export default async function TermsPage(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
 

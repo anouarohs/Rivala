@@ -73,11 +73,12 @@ async function getNominees(weekId: string): Promise<TotwNominee[]> {
   }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { lang: string; year: string; week: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ lang: string; year: string; week: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const yr = parseInt(params.year, 10);
   const wk = parseInt(params.week, 10);
   return {
@@ -92,11 +93,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function TotwArchivePage({
-  params,
-}: {
-  params: { lang: string; year: string; week: string };
-}) {
+export default async function TotwArchivePage(
+  props: {
+    params: Promise<{ lang: string; year: string; week: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   const year = parseInt(params.year, 10);
@@ -171,13 +173,13 @@ export default async function TotwArchivePage({
             <div className="flex flex-col items-center gap-3">
               {winner.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
+                (<img
                   src={winner.avatar_url}
                   alt=""
                   width={96}
                   height={96}
                   className="h-24 w-24 rounded-full border-4 border-warning object-cover"
-                />
+                />)
               ) : (
                 <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-warning bg-surface-3 text-3xl font-bold text-foreground">
                   {(winner.display_name || winner.username)[0]?.toUpperCase()}
@@ -232,13 +234,13 @@ export default async function TotwArchivePage({
                   </span>
                   {n.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    (<img
                       src={n.avatar_url}
                       alt=""
                       width={48}
                       height={48}
                       className="h-12 w-12 rounded-full object-cover"
-                    />
+                    />)
                   ) : (
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-3 font-bold text-foreground">
                       {(n.display_name || n.username)[0]?.toUpperCase()}

@@ -10,11 +10,12 @@ import { getDictionary, isLocale } from '@/lib/i18n';
 /// redirection vers le bon store) de ce qui ne l'est pas. C'est aussi ce
 /// que recommande la doc Next : `"use client"` le plus bas possible dans
 /// l'arbre, jamais sur la page entière.
-export default async function InstallPage({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export default async function InstallPage(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   return <InstallClient t={t} />;

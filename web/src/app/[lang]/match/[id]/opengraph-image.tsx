@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { brandFonts } from "@/lib/og-fonts";
+
 import { defaultLocale, getDictionary, isLocale } from "@/lib/i18n";
 
 import { getSupabaseServer } from "@/lib/supabase";
@@ -23,29 +25,6 @@ export const contentType = "image/png";
 
 // Brand fonts — static TTFs vendored from the official GitHub repos
 // (satori supports neither variable fonts nor system-ui).
-const spaceGrotesk = fetch(
-  new URL("../../../../fonts/SpaceGrotesk-Bold.ttf", import.meta.url),
-).then((res) => res.arrayBuffer());
-const jetbrainsMono = fetch(
-  new URL("../../../../fonts/JetBrainsMono-Bold.ttf", import.meta.url),
-).then((res) => res.arrayBuffer());
-
-async function brandFonts() {
-  return [
-    {
-      name: "Space Grotesk",
-      data: await spaceGrotesk,
-      weight: 700 as const,
-      style: "normal" as const,
-    },
-    {
-      name: "JetBrains Mono",
-      data: await jetbrainsMono,
-      weight: 700 as const,
-      style: "normal" as const,
-    },
-  ];
-}
 
 type OgMatch = {
   home_team_name: string;
@@ -109,11 +88,17 @@ const footer = {
   fontFamily: "'JetBrains Mono'",
 };
 
-export default async function Image({
-  params,
-}: {
-  params: { lang: string; id: string };
+export default async function Image(props: {
+  params: Promise<{ lang: string; id: string }>;
 }) {
+  // Next 15 — `params` est une PROMESSE ici AUSSI. Le codemod officiel ne
+  // transforme pas les routes d'image de metadonnees, et le build ne les
+  // type-verifie pas comme les pages : le defaut serait passe silencieux.
+  // Sans `await`, `params.lang` vaut `undefined`, `isLocale` echoue, et la
+  // carte repart sur le repli — donc TOUJOURS en anglais, quelle que soit
+  // l'URL partagee. C'est exactement le bug que ce lot corrige, qu'une
+  // montee de version aurait rendu a la vie sans un mot.
+  const params = await props.params;
   // S120 — cette image est ce qu'un partage WhatsApp ou X affiche. Elle
   // portait sa baseline en francais en dur et ne SELECTIONNAIT meme pas la
   // colonne anglaise du nom de ligue : quelle que soit la langue du lien

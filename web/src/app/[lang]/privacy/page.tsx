@@ -17,21 +17,23 @@ import { getDictionary, isLocale, localePath } from '@/lib/i18n';
 /// un asset monté », pour la quatrième fois. Le reste du texte a été
 /// traduit et les accents restaurés côté français.
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   return { title: `${t.privacy.title} - Rivala`, description: t.privacy.description };
 }
 
-export default async function PrivacyPage({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export default async function PrivacyPage(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
 

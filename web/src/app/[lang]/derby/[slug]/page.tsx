@@ -41,11 +41,12 @@ async function findUpcomingDerby(
   return (data as DerbyMatch) ?? null;
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { lang: string; slug: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ lang: string; slug: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const meta = DERBY_SLUGS[params.slug];
   if (!meta) return { title: "Derby | Rivala" };
   if (!isLocale(params.lang)) notFound();
@@ -101,11 +102,12 @@ function CountdownBlock({
   );
 }
 
-export default async function DerbyPage({
-  params,
-}: {
-  params: { lang: string; slug: string };
-}) {
+export default async function DerbyPage(
+  props: {
+    params: Promise<{ lang: string; slug: string }>;
+  }
+) {
+  const params = await props.params;
   const meta = DERBY_SLUGS[params.slug];
   if (!meta) notFound();
   if (!isLocale(params.lang)) notFound();

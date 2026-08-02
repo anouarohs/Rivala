@@ -12,11 +12,12 @@ import { getDictionary, isLocale } from '@/lib/i18n';
 /// cette frontière — l'interactivité (localStorage + redirection selon l'UA)
 /// vit dans `ReferralClient`.
 
-export default async function ReferralLandingPage({
-  params,
-}: {
-  params: { lang: string; code: string };
-}) {
+export default async function ReferralLandingPage(
+  props: {
+    params: Promise<{ lang: string; code: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   const code = (params.code ?? '').toUpperCase();

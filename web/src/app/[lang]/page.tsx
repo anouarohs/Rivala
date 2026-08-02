@@ -20,11 +20,12 @@ import { getDictionary, isLocale } from '@/lib/i18n';
 ///
 /// L'interactivité (framer-motion, `useInView`, `useState`) vit dans
 /// `HomeClient`, qui reçoit le dictionnaire déjà résolu.
-export default async function HomePage({
-  params,
-}: {
-  params: { lang: string };
-}) {
+export default async function HomePage(
+  props: {
+    params: Promise<{ lang: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   return <HomeClient t={t} lang={params.lang} />;

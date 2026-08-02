@@ -40,11 +40,12 @@ async function getMatch(id: string): Promise<MatchData | null> {
   return data as MatchData;
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { lang: string; id: string };
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ lang: string; id: string }>;
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const match = await getMatch(params.id);
   if (!match) {
     return { title: "Match | Rivala" };
@@ -92,13 +93,13 @@ function TeamColumn({ name, logo }: { name: string; logo: string | null }) {
     <div className="flex flex-col items-center gap-3">
       {logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
+        (<img
           src={logo}
           alt={name}
           width={72}
           height={72}
           className="h-[72px] w-[72px] object-contain"
-        />
+        />)
       ) : (
         <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-surface-3 text-2xl font-bold text-foreground">
           {name[0]?.toUpperCase()}
@@ -111,11 +112,12 @@ function TeamColumn({ name, logo }: { name: string; logo: string | null }) {
   );
 }
 
-export default async function MatchPage({
-  params,
-}: {
-  params: { lang: string; id: string };
-}) {
+export default async function MatchPage(
+  props: {
+    params: Promise<{ lang: string; id: string }>;
+  }
+) {
+  const params = await props.params;
   if (!isLocale(params.lang)) notFound();
   const t = await getDictionary(params.lang);
   const match = await getMatch(params.id);
@@ -157,13 +159,13 @@ export default async function MatchPage({
         <div className="mb-6 flex items-center justify-center gap-2">
           {match.league_logo && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
+            (<img
               src={match.league_logo}
               alt=""
               width={20}
               height={20}
               className="h-5 w-5 object-contain"
-            />
+            />)
           )}
           <span className="font-mono text-caption uppercase tracking-widest text-muted-foreground">
             {leagueName}

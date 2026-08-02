@@ -26,10 +26,15 @@ fichier dit `.10` et `.06`.
 | 7 | **Polices, user-friendliness, dopamine** | Ce qui fait qu'une app est élégante, pas seulement correcte. |
 | 8 | Étape par étape, en mode CTO | Décider, mesurer, livrer, dire ce qui reste. |
 
-### Les 5 gates, avant chaque commit
+### Les 6 gates, avant chaque commit
 `flutter analyze --no-fatal-infos` **0/0** · `flutter test` (PowerShell +
 jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
-`audit_migrations.py`.
+`audit_migrations.py` · **`verify_web_i18n.py`** (nouveau — la vitrine
+n'avait aucun filet).
+
+⚠️ Deux gates ne tournent PAS dans une session cloud Linux : `analyze` et
+`test` dépendent de la jonction Windows. Un lot qui ne touche pas `app/` est
+donc complet sans eux — mais il faut le DIRE, pas le sous-entendre.
 
 ---
 
@@ -54,6 +59,9 @@ jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
 | ✅ | **Invariant clés brutes** | `728035b` | `.tr()` ne résolvait jamais en test : ce n'est pas notre bug, c'est easy_localization#337, ouvert depuis **février 2021**. Un défaut permanent de dépendance s'asserte, il ne se corrige pas par discipline. Et **aucun golden ne pouvait l'attraper** — en CI les harnais de golden remplacent le texte par des rectangles. Vérifié en sabotant. |
 | ✅ | **Tribune du Profil** | `87ffee6` | Bannière `stadium_cyan.svg` (asset déjà présent, jamais posé là) + carte d'identité passée de 95 % d'opacité au verre v4, sinon la bannière n'aurait rien traversé. |
 
+| ✅ | **Vitrine trilingue, pour de vrai** | `d5999db`, `a4c500f` | Deux commits antérieurs annonçaient « la vitrine parle trois langues » ; la mesure donnait 102 chaînes françaises et 49 % du dictionnaire non lu. 63 → 235 clés × 3. Le premier commit pose le FILET puis corrige (premier contact, pages légales, parrainage) ; le second finit les surfaces SEO/B2B et branche la porte. Ce que le recâblage a sorti au-delà des chaînes : trois `_fr ?? _en` qui servaient du français à un anglophone, une date `fr-FR` en dur, et les liens internes de six pages qui perdaient la langue au premier clic. |
+| ✅ | **Un gate mort remis en vie** | `a4c500f` | `audit_migrations.py` pointait sur `C:\Users\<nom>\Rivala\...` — un chemin absolu d'UNE machine, donc mort en CI et dans toute session cloud. Résolu depuis `__file__` : 167 migrations auditées, NO ISSUES. Il échouait au moins bruyamment plutôt que de verdir à vide, seule raison pour laquelle rien n'est passé dessous. |
+
 ### Outils durcis au passage
 - `copy_audit.py` apprend **3 catégories** : français en dur dans la couche
   présentation (bloquant), français dans démo/seed (advisory, 42 restants),
@@ -62,6 +70,16 @@ jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
 - Harnais de goldens **plein cadre** (`hub_screens_golden_test.dart`) : c'est
   lui qui a trouvé la majorité des bugs ci-dessus. Rendu déterministe par
   injection d'horloge après avoir cassé à la bascule de minuit.
+- **`verify_web_i18n.py` (nouveau, 6ᵉ gate).** Quatre contrôles : parité des
+  3 dictionnaires · clé lue mais absente · français en dur · clé orpheline
+  (advisory). Il a appris **quatre** pièges, chacun découvert en le faisant
+  tourner, pas en théorie : accolades DANS une chaîne (`alt="{t.x}"`, qui
+  rend la clé en clair) · français collé à une interpolation, invisible à
+  une regex `>...<` · français dans un littéral JS (`title: "Mes picks du
+  jour"`), la même classe de fuite que les labels Dart côté app · appel de
+  méthode pris pour une clé fantôme. Détecteur de littéraux validé 13/13 sur
+  échantillon. Son canal advisory a fait son travail : sur 12 orphelines,
+  8 correspondaient à de l'UI réellement non câblée.
 
 ---
 
@@ -69,9 +87,9 @@ jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
 
 | # | Lot | État | Pourquoi ça compte |
 |---|---|---|---|
-| 1 | **Web — i18n absente** | à faire | ⚠️ Découvert en la remettant à niveau : `lang="fr"` EN DUR, aucune infrastructure i18n, **55 chaînes françaises dans 14 fichiers**. L'app a 1247 clés × 3 locales ; la vitrine est monolingue française alors que **l'anglais est la langue primaire**. C'est le premier contact d'un utilisateur. |
+| ~~1~~ | ~~**Web — i18n absente**~~ | ✅ `d5999db` + `a4c500f` | **FAIT — et le premier passage était surestimé.** Deux commits avaient annoncé « la vitrine parle trois langues ». Mesure réelle : **102 chaînes françaises dans 11 fichiers** et **31 des 63 clés semées lues par personne** (49 % du dictionnaire décoratif). Cause : l'app a deux filets, la vitrine n'en avait **aucun**. Réglé : 235 clés × 3, porte `verify_web_i18n.py` verte et branchée. Trois défauts de FOND au passage (colonne `_fr` préférée quelle que soit la langue : ligue du match, catalogue de derbies, événement surge du boost) + les liens internes qui perdaient la langue au premier clic. |
 | 2 | **Web — Next 14 sans correctifs de sécurité** | à faire | Veille : release de mai 2026, **13 advisories** (bypass middleware, DoS RSC, SSRF, cache poisoning), corrigés uniquement en 15.5.18 / 16.2.6. « For Next.js 13.x and 14.x users: patches are not planned. » Vercel précise que le WAF ne peut pas les bloquer. Nous sommes en `^14.2.3`. Pas d'urgence à l'heure (la CVSS 10.0 de déc. 2025 n'affecte pas 14.x stable) mais une dette qui ne se rembourse plus. |
-| 3 | **Web — `use client` en haut d'arbre** | à faire | Les 4 pages racines portent `"use client"`. Doc officielle : le fichier marqué embarque **tous ses imports** dans le bundle client. La vitrine part entière au client avec framer-motion. Anti-pattern nommé dans la doc. |
+| ~~3~~ | ~~**Web — `use client` en haut d'arbre**~~ | ✅ `d5999db` + `a4c500f` | Les 4 pages racines le portaient (accueil, installation, parrainage, boost) : le fichier marqué embarque **tous ses imports** dans le bundle client. Chacune a maintenant une enveloppe serveur + un `*Client` — l'i18n l'a imposé, le dictionnaire étant `server-only`. **Mesuré, pas déduit** : `grep -l '"use client"' $(find src/app -name page.tsx)` ne rend plus que des occurrences en COMMENTAIRE, aucune directive. |
 | 4 | **Verre : coût réel** | à mesurer | Veille : chaque `backdrop-filter` = un readback de texture + une passe de flou **par frame dès que le fond bouge** — et notre aurore animée fait bouger le fond en permanence, des deux côtés. Rien n'est mutualisé entre deux ÉLÉMENTS, même à recette identique. Aucun benchmark public sérieux n'existe ; les chiffres qui circulent sont du SEO. À mesurer nous-mêmes avant d'optimiser. |
 | 5 | **R3** Économie v3 + 13 flags zombies | à faire | Des `feature_flags` sans lecteur client : l'illusion d'un interrupteur qui n'éteint rien. |
 | 6 | **R7** En-tête Profil sans carte | à faire | Le proto pose l'identité **directement sur la tribune** (avatar composite + cadre + sigil + drapeau), sans carte. Notre carte vient de v18.0.5. |
@@ -88,9 +106,17 @@ jonction `C:\RivalaNoSpace`) · `verify_i18n.py` · `copy_audit.py` ·
 
 ## Dette ouverte, nommée
 
-**~~La web compagnon n'a rien reçu.~~** RÉGLÉ pour le visuel (`be12eec`).
-Restent trois dettes web nommées dans le tableau ci-dessus : l'i18n absente,
-Next 14 hors correctifs de sécurité, et `use client` en haut d'arbre.
+**~~La web compagnon n'a rien reçu.~~** RÉGLÉ pour le visuel (`be12eec`),
+pour l'i18n (`d5999db`, `a4c500f`) et pour la frontière client/serveur
+(4 pages racines → 0, vérifié au grep). **Reste UNE dette web : Next 14 hors
+correctifs de sécurité** — release de mai 2026, 13 advisories, corrigés
+uniquement en 15.5.18 / 16.2.6, « patches are not planned » pour 14.x. C'est
+désormais le seul point ouvert de la vitrine, et le seul qui ne se corrige
+pas en écrivant du code : c'est une montée de version à faire et à tester.
+
+**3 clés i18n web sans lecteur** (`common.backHome`, `common.soon`,
+`common.verified`) — advisory. Elles décrivent de l'UI qui n'existe pas
+encore ; à supprimer ou à câbler, pas à laisser dormir indéfiniment.
 
 **25 appels sur cible `dynamic`** dans la couche données. `avoid_dynamic_calls`
 est ALLUMÉE en `info` : elle signale tout nouveau code dynamique sans bloquer
@@ -147,4 +173,39 @@ advisory par `copy_audit` pour ne pas coincer le gate sur de la dette connue.
   cherchait des accents ; « Tous » est passé sur un écran anglais.
 - **Un asset livré n'est pas un asset monté.** Trois fois dans ce sprint :
   `pattern_field.svg`, `stadium_cyan.svg`, `FieldPatternBg`. Écrits, livrés,
-  jamais affichés.
+  jamais affichés. **Quatrième fois, la pire** : 31 des 63 clés i18n de la
+  vitrine étaient semées à CÔTÉ du texte français qu'elles devaient
+  remplacer. Une clé qui existe ne prouve rien ; il faut mesurer qu'elle est
+  LUE — c'est le contrôle « orpheline » de `verify_web_i18n.py`.
+- **Un module `server-only` empoisonne ses helpers.** `localePath()` vivait
+  dans `i18n.ts` : aucun composant client ne pouvait l'appeler sans casser le
+  build. Résultat, le pied de page pointait sur `/privacy` sans langue et le
+  choix de l'utilisateur était perdu au premier clic. Les helpers partagés
+  vivent hors de la barrière (`lib/locale.ts`).
+- **Découper une phrase autour d'un élément fige l'ordre des mots du
+  français.** Un montant en gras au milieu d'une phrase, un `<br/>` entre
+  « jours » et « de série » : l'arabe ne suit pas cet ordre. Une seule clé
+  avec un jeton (`{bonus}`, `{email}`, `{username}`), et c'est le rendu qui
+  scinde. Idem `pl-6` → `ps-6` : une propriété logique suit la direction.
+- **Un `??` entre deux colonnes de langue est un défaut de langue, pas un
+  repli.** `league_name_fr ?? league_name_en` sert du français à un
+  anglophone. Trois occurrences trouvées (match, derbies, surge boost), plus
+  un `toLocaleString("fr-FR")` en dur. Chercher le motif, pas l'instance.
+- **Une regex lazy sur du texte neutralisé part en backtracking
+  catastrophique.** La porte web ne rendait plus la main en 120 s après avoir
+  élargi son extraction. Pour du texte structuré, un scanner linéaire n'a pas
+  ce risque — et il est plus facile à lire.
+- **`(?i)` sur une heuristique d'exclusion la retourne contre soi.**
+  L'exclusion « classes Tailwind » (`^[a-z]+(\s+[a-z0-9...]+)+$`) rendue
+  insensible à la casse avalait « Mes picks du jour » : le détecteur ne
+  trouvait plus rien. Les classes utilitaires sont minuscules PAR
+  DÉFINITION, c'est ce qui les distingue d'une phrase.
+- **Un gate qui ne tourne que sur une machine n'est pas un gate.**
+  `audit_migrations.py` pointait sur `C:\Users\<nom>\Rivala\...` : mort
+  partout ailleurs, CI comprise. Il échouait au moins bruyamment (exit 1)
+  plutôt que de verdir à vide — c'est la seule raison pour laquelle aucune
+  collision de numéro n'est passée dessous. Résoudre depuis `__file__`.
+- **Ne pas brancher une porte rouge.** `verify_web_i18n.py` a été livré au
+  premier lot mais branché dans `gate_all.ps1` seulement au second, quand il
+  est passé au vert. Une porte qui bloque tous les commits dès son arrivée
+  se fait désactiver dans la semaine.

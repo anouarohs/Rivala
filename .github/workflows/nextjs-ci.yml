@@ -10,6 +10,10 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - ".github/workflows/nextjs-ci.yml"
+      # La porte i18n est un fichier du depot, pas de `web/` : sans cette
+      # ligne, une modification du SCRIPT lui-meme ne serait jamais testee.
+      - "scripts/verify_web_i18n.py"
 
 jobs:
   lint-and-build:
@@ -40,3 +44,23 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_APP_URL: https://rivala.app
+          # S120 — sans ces deux variables, `next build` echoue au prerender
+          # de /leaderboard avec « supabaseKey is required » : `lib/supabase`
+          # retombe sur une chaine vide, et `createClient` jette. Mesure : le
+          # build echoue localement sans elles, passe avec (25/25 pages).
+          #
+          # Ce sont des variables `NEXT_PUBLIC_*`, donc publiables par
+          # definition — elles partent deja dans le bundle client. Il n'y a
+          # aucun secret a inventer ici. Le secret du depot gagne s'il est
+          # configure ; sinon le repli suffit a construire un client bien
+          # forme, et les requetes qui echouent rendent une liste vide, ce
+          # que les pages gerent deja.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'http://127.0.0.1:54321' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key-for-build' }}
+
+      # La porte i18n de la vitrine, la meme que `gate_all.ps1` fait tourner
+      # en local. Sans elle, rien n'empeche 102 chaines francaises de revenir
+      # entre deux sessions — c'est exactement comme ca qu'elles sont
+      # arrivees. Pas de dependance : Python 3 est deja sur ubuntu-latest.
+      - name: i18n gate (parity + hardcoded French)
+        run: python3 scripts/verify_web_i18n.py

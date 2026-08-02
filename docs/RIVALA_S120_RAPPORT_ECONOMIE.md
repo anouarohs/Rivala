@@ -265,3 +265,71 @@ d'économie qui n'attend aucun arbitrage.
 | **P1** · ⚠️ **décision founder, PAS un câblage** | Rouvrir (ou non) la dotation de départ | La dotation a été **tuée volontairement** (S114 D2) après avoir été une fiction client. Le RCT (n≈575 000 : ~5 % de D1, ~7 % de D7) justifie de **redécider**, pas de rebrancher un flag. Si c'est rouvert : dotation **verrouillée en dépense**, non minée à l'octroi — sinon on crée un faucet et on pollue la chaîne d'airdrop. |
 | ~~**P1**~~ ✅ | ~~Sortir les segments de roue vers `feature_flags`~~ | **SANS OBJET** — ils y étaient déjà (`0112`). Le vrai défaut était le REPLI, 19 % plus généreux que la table semée : corrigé et outillé (§2.2). |
 | ~~**P2**~~ ✅ `0170` | Jumelles mortes qui CONTREDISENT la valeur en vigueur | **FAIT — 6 flags désactivés**, pas supprimés : un DELETE efface la trace et la prochaine session les recrée de bonne foi. `is_active = false` + une description qui NOMME la source vivante laisse un panneau là où quelqu'un ira chercher. ⚠️ `welcome_bonus_coins` et `signup_bonus_coins` sont exclus du lot : morts tous les deux, mais ils ne contredisent aucune valeur vivante — il n'y a simplement pas de dotation de départ. Les désactiver effacerait l'intention. |
+
+---
+
+## 9. La couche anti-abus — trois mécanismes, trois états différents
+
+Audit du 02/08, en triant les flags zombies. Les plafonds de vélocité
+protègent les robinets : un bot qui enchaîne les actions vide l'économie
+plus vite qu'un joueur. Trois mécanismes coexistent, dans trois états.
+
+### ✅ Le chat : implémenté, valeur cohérente, flag non branché
+
+La limite vit dans une **politique RLS** (`0153`, dernière version) :
+
+```sql
+(SELECT count(*) FROM chat_messages
+  WHERE user_id = auth.uid() AND created_at > now() - interval '10 seconds')
+  < CASE WHEN <bypass payant actif> THEN 16 ELSE 5 END
+```
+
+Le flag `chat_rate_limit_msgs_per_10s = 5` **annonce exactement la même
+valeur** — il n'est simplement pas lu. Ce n'est donc pas un défaut de
+comportement.
+
+⚠️ Et ce n'est **pas** un câblage d'une heure : mettre une sous-requête
+`feature_flags` dans un `WITH CHECK` la fait s'exécuter **à chaque insertion
+de message**. C'est un arbitrage de performance, pas une corvée.
+
+### ⚠️ Le limiteur partagé : écrit, presque pas adopté
+
+`supabase/functions/_shared/rate_limit.ts` expose `checkRateLimit` /
+`guardRateLimit` et quatre presets **codés en dur** (`chatSend` 20/min,
+`miniGame` 5/min, `mutation` 30/min, `rewardClaim` 10/min).
+
+**Une seule fonction Edge sur 27 l'utilise** : `submit-prediction`. Les 26
+autres — dont la roue, le scratch, le tir au but, les réclamations de pub —
+n'ont aucun garde-fou de cadence côté fonction.
+
+À noter : le preset `chatSend` (20/min) **contredit** la règle réellement
+appliquée par la RLS (5 par 10 s = 30/min). Deux chiffres pour la même
+limite, dont un inerte — le piège des jumelles, encore.
+
+### 🔴 La vélocité par âge de compte : jamais implémentée
+
+`0112` a semé, sous le titre « ASL-011 velocity check tightening (P0-5 from
+sim2) » :
+
+- `asl_day1_actions_per_hour_cap` = **10** — « drop threshold 50 → 10
+  actions/h to catch the Zakaria bot pattern that slipped 1.5d on the
+  1000-user run »
+- `asl_default_actions_per_hour_cap` = **50**
+
+**Aucun code ne lit ces flags, et aucun mécanisme de vélocité par âge de
+compte n'existe.** Le durcissement identifié comme P0 par une simulation à
+1 000 utilisateurs a été *configuré* mais jamais *construit*. Le motif de bot
+que la simulation avait attrapé passerait aujourd'hui.
+
+> ⚠️ Ce n'est **pas** une correction à faire seul : décider ce qui arrive
+> quand le plafond saute — ralentir, refuser, shadow-ban, alerter — est une
+> décision produit, et se tromper punit de vrais joueurs. Ce qui est établi
+> ici, c'est que le garde-fou n'existe pas, pas ce qu'il devrait faire.
+
+### Ce que ça change pour l'économie
+
+Les ~942 coins/jour de §2.1 supposent un joueur qui respecte les cadences.
+Les cadences des JEUX (roue, scratch, tir au but) sont bornées par leurs
+propres compteurs quotidiens, qui eux fonctionnent — c'est ce qui limite
+réellement l'émission. Mais rien ne borne la **fréquence d'appel** des 26
+fonctions Edge non couvertes, ni la vélocité d'un compte de moins de 24 h.

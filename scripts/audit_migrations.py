@@ -314,6 +314,10 @@ def main() -> int:
 
 
 # Bonus extra-static checks beyond the table model.
+# Littéral de chaîne SQL, guillemet simple doublé compris ('' à l'intérieur).
+SQL_STRING_RE = re.compile(r"'(?:[^']|'')*'")
+
+
 def extra_checks(files: list[Path]) -> list[str]:
     issues: list[str] = []
     seed = MIG_DIR.parent / "seed.sql"
@@ -341,6 +345,41 @@ def extra_checks(files: list[Path]) -> list[str]:
                         f"{f.name}:~{ln}  COMMENT ON FUNCTION {fn} "
                         f"without (args) — fails for overloaded fns"
                     )
+
+        # COMMENT ON ... IS 'a' || 'b'  — syntax error.
+        #
+        # `COMMENT ON ... IS` accepte un CONSTANTE de chaîne, pas une
+        # expression : la concaténation y est refusée par le parseur, alors
+        # qu'elle est parfaitement valide deux lignes plus haut dans un
+        # `INSERT ... VALUES`. Le piège est que le fichier « se lit » bien.
+        #
+        # Pour un commentaire long, la forme correcte est la continuation de
+        # chaîne du standard SQL — des littéraux adjacents séparés par un
+        # saut de ligne, sans opérateur :
+        #
+        #     COMMENT ON FUNCTION f(int) IS
+        #       'première partie '
+        #       'seconde partie';
+        #
+        # Ajouté en v18.3.60 après m'être fait prendre sur 0166 et 0167.
+        # Les littéraux sont retirés avant la recherche, sinon un `||` écrit
+        # DANS le texte du commentaire (0132 : « SHA-256(salt || signup IP) »)
+        # déclencherait un faux positif.
+        for m in re.finditer(
+            r"COMMENT\s+ON\s+[A-Za-z_. ]+?\bIS\b",
+            sql,
+            re.IGNORECASE,
+        ):
+            tail = SQL_STRING_RE.sub("''", sql[m.end():])
+            end = tail.find(";")
+            segment = tail[:end] if end != -1 else tail[:200]
+            if "||" in segment:
+                ln = sql[: m.start()].count("\n") + 1
+                issues.append(
+                    f"{f.name}:~{ln}  COMMENT ON ... IS with `||` — "
+                    f"expects a string constant, not an expression. Use "
+                    f"adjacent literals on separate lines instead."
+                )
 
         # CREATE INDEX ... WHERE ... now() — Postgres rejects STABLE
         # functions in partial-index predicates (must be IMMUTABLE).

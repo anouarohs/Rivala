@@ -71,8 +71,8 @@ ON CONFLICT (key) DO NOTHING;
 -- documente seulement qu'il cesse d'etre orphelin a partir de v18.3.59.
 COMMENT ON TABLE feature_flags IS
   'Catalogue serveur de l''economie. v18.3.59 : submit-prediction lit '
-  || 'desormais prediction_min_stake / prediction_max_stake / '
-  || 'prediction_lock_minutes / prediction_rate_limit_window_minutes / '
-  || 'prediction_rate_limit_max / picks_per_day_limit. Avant cette version '
-  || 'ces six valeurs etaient en dur dans la fonction Edge, et '
-  || 'picks_per_day_limit n''avait aucun lecteur.';
+  'desormais prediction_min_stake / prediction_max_stake / '
+  'prediction_lock_minutes / prediction_rate_limit_window_minutes / '
+  'prediction_rate_limit_max / picks_per_day_limit. Avant cette version '
+  'ces six valeurs etaient en dur dans la fonction Edge, et '
+  'picks_per_day_limit n''avait aucun lecteur.';

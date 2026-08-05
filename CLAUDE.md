@@ -52,7 +52,9 @@ présents = rendu OK), jamais par capture. Dans un vrai Chrome/Edge c'est net.
    `scripts/verify_i18n.py` / `i18n_audit.py` (fr/en/ar parity),
    `scripts/audit_migrations.py` (migration-number-collision + DDL check — this
    would have caught the `0134` dup), `scripts/copy_audit.py` (LAW-13 no-gambling
-   copy audit). The full **LAW-01→33** set + reusable patterns live in the legacy
+   copy audit), `scripts/audit_feature_flags.py` (**recensement des flags sans
+   lecteur — ne PAS le recompter à la main**, ce chiffre a dérivé 4 fois entre
+   sessions ; `--key <nom>` détaille une clé). The full **LAW-01→33** set + reusable patterns live in the legacy
    guide `RIVALA_CLAUDE.md` (append-only ledger = **LAW-23**; the 4 quality gates =
    **LAW-32**). That file is stale from migration ~70 (e.g. it says `profiles.coins`
    — the code moved to **`coins_balance`** in 0032/0033; **code wins**).

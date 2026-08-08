@@ -38,8 +38,11 @@ Deno.serve(async (req: Request) => {
     // 0. Fetch WC2026 XP multiplier flag
     const { data: xpFlagData } = await adminClient
       .from("feature_flags")
+      // v18.3.67 — voir wheel-engine : `service_role` contourne la RLS, donc
+      // sans ce filtre un flag désactivé continuerait de s'appliquer ici.
       .select("value")
       .eq("key", "xp_multiplier_wc")
+      .eq("is_active", true)
       .maybeSingle();
     const xpMultiplier = xpFlagData?.value === "2" ? 2 : 1;
 

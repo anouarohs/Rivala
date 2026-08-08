@@ -34,7 +34,14 @@ Deno.serve(async (req: Request) => {
     // ── 1. Load Feature Flags ──
     const { data: flags } = await admin
       .from("feature_flags")
-      .select("key, value");
+      // v18.3.67 — `is_active` filtré. La RLS (`ff_select_public ... USING
+      // (is_active = true)`) ne montre aux clients que les flags actifs, mais
+      // ce client-ci est `service_role` et contourne la RLS : sans ce filtre,
+      // désactiver un flag ne l'éteindrait pas ici. Or `is_active = false` est
+      // devenu le MÉCANISME de retrait du projet (0170/0171/0173), donc un
+      // lecteur qui l'ignore rend le retrait silencieusement inopérant.
+      .select("key, value")
+      .eq("is_active", true);
     const getFlag = (k: string, def: string) =>
       flags?.find((f) => f.key === k)?.value ?? def;
 

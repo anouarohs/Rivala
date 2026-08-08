@@ -49,7 +49,10 @@ Deno.serve(async (req: Request) => {
     // ── 1. Load Feature Flags ──
     const { data: flags } = await admin
       .from("feature_flags")
-      .select("key, value");
+      // v18.3.67 — voir wheel-engine : `service_role` contourne la RLS, donc
+      // sans ce filtre un flag désactivé continuerait de s'appliquer ici.
+      .select("key, value")
+      .eq("is_active", true);
     const getFlag = (k: string, def: string) =>
       flags?.find((f: any) => f.key === k)?.value ?? def;
 

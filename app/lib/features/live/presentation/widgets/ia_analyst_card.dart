@@ -52,39 +52,41 @@ class IAAnalystCard extends ConsumerWidget {
             label: 'ia_analyst.tactical_view'.tr(),
             value: analysisAsync.when(
               data: (data) => data['insight'] as String? ?? '...',
-              loading: () => 'Generating tactical intelligence...',
-              error: (err, _) => 'AI Analyst temporarily unavailable.',
+              loading: () => 'ia_analyst.generating'.tr(),
+              error: (err, _) => 'ia_analyst.unavailable'.tr(),
             ),
           ),
           const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: _MetricItem(
-                  label: 'ia_analyst.win_prob'.tr(),
-                  value: analysisAsync.when(
-                    data: (data) =>
-                        '${((data['win_probability_home'] as num? ?? 0.5) * 100).toStringAsFixed(0)}%',
-                    loading: () => '--%',
-                    error: (_, __) => 'N/A',
-                  ),
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _MetricItem(
-                  label: 'MOMENTUM',
-                  value: analysisAsync.when(
-                    data: (data) => (data['momentum'] as String? ?? 'BALANCED')
-                        .toUpperCase(),
-                    loading: () => '...',
-                    error: (_, __) => '...',
-                  ),
-                  color: AppColors.accent,
-                ),
-              ),
-            ],
+          // v18.3.69 — la métrique « probabilité de victoire » a été RETIRÉE.
+          //
+          // Elle affichait `win_probability_home`, un nombre produit par un
+          // modèle 8B (`llama-3.1-8b-instant`) à qui le prompt ne donnait QUE
+          // les noms d'équipes, le score et la minute : aucune forme, aucun
+          // xG, aucun Elo. À `temperature: 0.7`, deux appels sur le même match
+          // rendaient deux probabilités différentes — et l'écran les
+          // présentait en pourcentage net, à zéro décimale, ce qui leur
+          // donnait l'apparence d'une mesure.
+          //
+          // C'était la seule chose du dépôt qui mentait à l'utilisateur, et
+          // LAW-28 l'interdit. Même geste qu'en S114 sur les faux 500 coins :
+          // le mensonge disparaît, la carte reste.
+          //
+          // Ce que la littérature dit du remplacement (Soccer Prediction
+          // Challenge 2023, 300 000+ matchs) : les bookmakers font RPS 0,2063,
+          // le meilleur modèle du concours 0,2085, et le deep learning
+          // n'apporte que ~0,001 de mieux qu'un gradient boosting sur
+          // pi-ratings. Un vrai chiffre se calcule donc en code déterministe
+          // (Elo/pi-ratings + Dixon-Coles sur xG), le LLM ne fait que le
+          // verbaliser. C'est un lot à part entière, pas une retouche.
+          _MetricItem(
+            label: 'ia_analyst.momentum'.tr(),
+            value: analysisAsync.when(
+              data: (data) =>
+                  (data['momentum'] as String? ?? 'BALANCED').toUpperCase(),
+              loading: () => '...',
+              error: (_, __) => '...',
+            ),
+            color: AppColors.accent,
           ),
         ],
       ),

@@ -1244,9 +1244,10 @@
     "global_activity": "GLOBAL LIVE ACTIVITY"
   },
   "ia_analyst": {
+    "unavailable": "AI Analyst temporarily unavailable.",
+    "momentum": "MOMENTUM",
     "title": "AI ANALYST INSIGHTS",
     "tactical_view": "TACTICAL OVERVIEW",
-    "win_prob": "WIN PROBABILITY",
     "key_stat": "KEY STAT",
     "generating": "Generating tactical intelligence..."
   },

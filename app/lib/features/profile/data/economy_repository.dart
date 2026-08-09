@@ -20,6 +20,34 @@ class EconomyRepository {
     }
   }
 
+  /// 0174 — évalue l'échelle d'accueil et crédite les paliers désormais dus.
+  ///
+  /// Répond à la promesse de la migration `0156`, qui avait supprimé le bonus
+  /// d'inscription (« un bonus d'inscription paie l'EXISTENCE d'un compte »)
+  /// en annonçant une échelle payée sur des signaux VÉRIFIABLES. Quatre
+  /// paliers : profil complété, première prédiction, première victoire, série
+  /// de trois jours.
+  ///
+  /// Sûr à appeler à chaque démarrage : l'idempotence est garantie par la clé
+  /// primaire de `onboarding_grants`, côté serveur. Le client ne vérifie rien
+  /// et n'a pas à le faire — une règle d'économie vérifiée par le client n'est
+  /// pas une règle.
+  ///
+  /// Retourne `{granted_now, balance, enabled, steps}`. En cas d'échec, rend
+  /// `{granted_now: 0}` plutôt que de lever : une échelle indisponible ne doit
+  /// jamais empêcher l'app de démarrer.
+  Future<Map<String, dynamic>> claimOnboardingSteps() async {
+    try {
+      final response = await _client.rpc<dynamic>('claim_onboarding_steps');
+      if (response is Map) {
+        return Map<String, dynamic>.from(response);
+      }
+      return const <String, dynamic>{'granted_now': 0};
+    } on Exception {
+      return const <String, dynamic>{'granted_now': 0};
+    }
+  }
+
   /// v18.3.25 B11 — doubles today's claimed daily bonus after a watched ad.
   /// Server-capped by ad_daily_bonus_double_cap. Returns
   /// {success, amount, new_balance, total_today} or {success:false, message}.

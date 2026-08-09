@@ -336,6 +336,7 @@
     "resend_otp": "Renvoyer le code"
   },
   "onboarding": {
+    "ladder_step_toast": "Palier franchi — tes coins sont crédités.",
     "language": {
       "title": "Choisis ta langue",
       "subtitle": "Le contenu, les commentaires et les missions s'ouvrent d'abord dans ta langue.",

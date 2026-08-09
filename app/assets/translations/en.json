@@ -336,6 +336,7 @@
     "resend_otp": "Resend Code"
   },
   "onboarding": {
+    "ladder_step_toast": "Milestone reached — coins credited.",
     "language": {
       "title": "Choose your language",
       "subtitle": "Content, commentary, and missions will open in your language first.",

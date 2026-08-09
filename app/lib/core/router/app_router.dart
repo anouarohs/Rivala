@@ -601,6 +601,14 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
     final user = supabase.auth.currentUser;
     if (user == null) return;
 
+    final economyRepo = ref.read(economyRepositoryProvider);
+
+    // 0174 — l'échelle d'accueil, AVANT l'écran de bienvenue : c'est elle qui
+    // fournit le montant à célébrer. Idempotente côté serveur, donc appelée à
+    // chaque démarrage sans risque de double crédit.
+    final ladder = await economyRepo.claimOnboardingSteps();
+    final ladderGranted = (ladder['granted_now'] as num?)?.toInt() ?? 0;
+
     // S76.1: Check if this is the user's first session (welcome overlay)
     final prefs = await SharedPreferences.getInstance();
     final hasSeenWelcome =
@@ -622,17 +630,40 @@ class _MainAppShellState extends ConsumerState<MainAppShell> {
         await WelcomeCelebrationOverlay.show(
           context,
           username: username,
-          // S114 (D6) — was a hard-coded 50 celebrating a bonus the server
-          // never granted (the 500 was minted client-side and is now gone).
-          // 0 hides the coin chip: the welcome stays, the lie doesn't. When
-          // the verified-signal ladder lands, pass the amount actually
-          // credited (see RIVALA_S114_ONBOARDING_ECONOMY_BRAINSTORM.md).
-          coinsAwarded: 0,
+          // S114 (D6) — était un 50 codé en dur qui célébrait un bonus que le
+          // serveur n'accordait pas (les 500 étaient frappés côté client et
+          // ont disparu). On avait mis 0 : « le lie disparaît, l'accueil
+          // reste », en notant qu'il faudrait passer le montant réellement
+          // crédité le jour où l'échelle à signaux vérifiables arriverait.
+          //
+          // v18.3.68 — elle est arrivée (`0174`). Ce nombre vient désormais du
+          // SERVEUR, pas d'une constante : c'est la somme des paliers que le
+          // compte vient réellement de franchir. Un compte neuf qui n'a rien
+          // complété voit 0, et c'est honnête.
+          coinsAwarded: ladderGranted,
         );
       }
     }
 
-    final economyRepo = ref.read(economyRepositoryProvider);
+    // Un palier peut tomber n'importe quand — la première victoire au jour 5,
+    // la série de trois jours au jour 3. L'écran de bienvenue ne passe qu'une
+    // fois, donc hors de lui, le gain se montre comme n'importe quelle
+    // récompense. Sans ça, des coins apparaîtraient sans explication.
+    if (mounted && hasSeenWelcome && ladderGranted > 0) {
+      unawaited(ref.read(soundServiceProvider).playSuccess());
+      FloatingRewardOverlay.show(
+        context,
+        amount: ladderGranted,
+        type: RewardType.coins,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text('onboarding.ladder_step_toast'.tr()),
+        ),
+      );
+    }
+
     final result = await economyRepo.claimDailyBonus(user.id);
 
     if (mounted && result['success'] == true) {

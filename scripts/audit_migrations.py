@@ -510,6 +510,11 @@ def wheel_fallback_check() -> list[str]:
 
 def extra_checks(files: list[Path]) -> list[str]:
     issues: list[str] = []
+    # Etat CUMULATIF des revocations de fonctions (voir le controle plus bas).
+    revoked_from_public: set[str] = set()
+    partial_revokes: dict[str, str] = {}
+    # fonction droppee (donc privileges effaces) et pas encore re-revoquee
+    dropped_since_revoke: dict[str, str] = {}
     seed = MIG_DIR.parent / "seed.sql"
     walk_files = list(files)
     if seed.exists():
@@ -624,6 +629,80 @@ def extra_checks(files: list[Path]) -> list[str]:
                 f"comme en 0092."
             )
 
+        # REVOKE ... ON FUNCTION ... FROM <roles> sans PUBLIC = no-op.
+        #
+        # PostgreSQL accorde `EXECUTE TO PUBLIC` sur TOUTE fonction creee, et
+        # `anon` comme `authenticated` HERITENT de PUBLIC. Reovquer seulement
+        # sur ces roles ne retire donc rien : la fonction reste appelable par
+        # n'importe qui, y compris avec la cle anon embarquee dans l'APK.
+        #
+        # Trois migrations croyaient avoir ferme et n'avaient rien ferme :
+        # 0087:108 (credit_premium_iap_v1), 0154:11 (refresh_leaderboard_
+        # snapshots — son propre commentaire affirmait « plus de recalcul
+        # client-declenchable »), 0155:141 (recompute_trust_scores).
+        #
+        # Le bon patron existait pourtant dans le depot des 0050:178.
+        # Ajoute en v18.3.75, apres avoir trouve que `anon` pouvait appeler
+        # `settle_prediction_v3` et forger des coins.
+        # Les litteraux sont blanchis AVANT les scans de privileges : un
+        # `COMMENT ON ... IS '... apres tout DROP FUNCTION ...'` se faisait
+        # sinon detecter comme un vrai DROP. Les sauts de ligne sont
+        # preserves pour que les numeros rapportes restent justes.
+        sql_nostr = SQL_STRING_RE.sub(
+            lambda mm: "".join(
+                ch if ch == "\n" else " " for ch in mm.group(0)
+            ),
+            sql,
+        )
+
+        # ── Privileges EXECUTE : rejeu ORDONNE de la sequence ──
+        #
+        # Deux mecanismes distincts, et c'est le SECOND qui a produit le trou
+        # le plus grave du depot :
+        #
+        #   (a) `REVOKE ... FROM anon, authenticated` sans PUBLIC est un
+        #       NO-OP : les deux roles heritent de PUBLIC, et PostgreSQL
+        #       accorde `EXECUTE TO PUBLIC` sur toute fonction creee.
+        #
+        #   (b) `DROP FUNCTION` efface TOUS les privileges. Le `CREATE` qui
+        #       suit repart du defaut, donc PUBLIC. Une revocation ANTERIEURE
+        #       ne protege plus rien.
+        #
+        # `settle_prediction_v3` etait correctement revoquee en 0032 et 0033,
+        # puis droppee en 0059:174 et seulement re-grantee a service_role :
+        # `anon` — dont la cle est dans l'APK — pouvait regler n'importe quel
+        # pronostic en `won` avec un gain arbitraire, et faire entrer des coins
+        # forges dans la chaine de minage.
+        #
+        # Ma premiere version de ce controle ne regardait que (a). Elle
+        # n'aurait JAMAIS attrape le defaut qu'elle est censee surveiller —
+        # d'ou le rejeu ordonne ci-dessous, qui modelise aussi (b).
+        for m in re.finditer(
+            r"DROP\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?(?:public\.)?"
+            r"([A-Za-z_][A-Za-z0-9_]*)",
+            sql_nostr,
+            re.IGNORECASE,
+        ):
+            fn_name = m.group(1).lower()
+            ln = sql_nostr[: m.start()].count("\n") + 1
+            revoked_from_public.discard(fn_name)
+            dropped_since_revoke[fn_name] = f"{f.name}:~{ln}"
+
+        for m in re.finditer(
+            r"REVOKE\s+(?:ALL|EXECUTE)[^;]*?\bON\s+FUNCTION\s+([A-Za-z_][A-Za-z0-9_]*)"
+            r"[^;]*?\bFROM\b([^;]*);",
+            sql_nostr,
+            re.IGNORECASE | re.DOTALL,
+        ):
+            fn_name = m.group(1).lower()
+            ln = sql_nostr[: m.start()].count("\n") + 1
+            if re.search(r"\bPUBLIC\b", m.group(2), re.IGNORECASE):
+                revoked_from_public.add(fn_name)
+                dropped_since_revoke.pop(fn_name, None)
+                partial_revokes.pop(fn_name, None)
+            else:
+                partial_revokes.setdefault(fn_name, f"{f.name}:~{ln}")
+
         # CREATE INDEX ... WHERE ... now() — Postgres rejects STABLE
         # functions in partial-index predicates (must be IMMUTABLE).
         for m in re.finditer(
@@ -648,6 +727,27 @@ def extra_checks(files: list[Path]) -> list[str]:
             issues.append(
                 f"{f.name}:~{ln}  CREATE INDEX with `{m.group(1)}` in "
                 f"WHERE predicate — must be IMMUTABLE"
+            )
+
+    # Verdict cumulatif : une fonction revoquee SANS PUBLIC et jamais revoquee
+    # AVEC PUBLIC reste executable par n'importe qui — y compris avec la cle
+    # anon embarquee dans l'APK.
+    for fn_name, where in sorted(partial_revokes.items()):
+        if fn_name not in revoked_from_public:
+            issues.append(
+                f"{where}  REVOKE ON FUNCTION `{fn_name}` never includes "
+                f"PUBLIC — no-op: anon/authenticated inherit from PUBLIC, so "
+                f"the function stays callable by anyone (pattern: 0050:178)"
+            )
+
+    # (b) droppee apres coup, jamais re-revoquee : le CREATE suivant est
+    # reparti du defaut PostgreSQL `EXECUTE TO PUBLIC`.
+    for fn_name, where in sorted(dropped_since_revoke.items()):
+        if fn_name not in revoked_from_public:
+            issues.append(
+                f"{where}  DROP FUNCTION `{fn_name}` wipes all privileges and "
+                f"no later REVOKE ... FROM PUBLIC re-closes it — the recreated "
+                f"function is EXECUTE-able by anyone (this is the 0059 hole)"
             )
     return issues
 

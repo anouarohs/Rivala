@@ -118,6 +118,19 @@ RE_INSERT = re.compile(
     r"INSERT\s+INTO\s+(?:public\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)",
     re.IGNORECASE,
 )
+# `UPDATE <table> SET ...` — la clause SET s'arrete au premier WHERE, RETURNING
+# ou `;` de meme niveau. Volontairement STRICT : pas d'alias (`UPDATE t x SET`)
+# et pas de schema qualifie autre que `public.`. Un alias produit un faux
+# NEGATIF (on rate un cas), jamais un faux positif — c'est le bon sens de
+# l'erreur pour une porte qui bloque un commit.
+#
+# `ON CONFLICT ... DO UPDATE SET` ne matche PAS : il n'y a pas d'identifiant
+# entre UPDATE et SET.
+RE_UPDATE = re.compile(
+    r"UPDATE\s+(?:ONLY\s+)?(?:public\.)?([A-Za-z_][A-Za-z0-9_]*)\s+SET\s+"
+    r"(.*?)(?:\s+WHERE\s|\s+RETURNING\s|;)",
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 def parse_create_columns(sql: str, start: int) -> list[tuple[str, str, bool]]:
@@ -307,6 +320,93 @@ def main() -> int:
                 issues.append(
                     f"{f.name}:~{line_no}  INSERT into `{tbl}` omits "
                     f"NOT NULL column(s): {', '.join(required_missing)}"
+                )
+
+        # 4. UPDATE validation
+        #
+        # Ajoute en v18.3.72 apres m'etre fait prendre : 0177 ecrivait
+        # `UPDATE battle_passes SET is_active = false, updated_at = now()`
+        # alors que la table n'a PAS de colonne `updated_at`. La migration
+        # aurait echoue au deploiement, et cet auditeur disait NO ISSUES —
+        # il ne verifiait que les listes de colonnes des INSERT.
+        #
+        # Conservateur par construction : on ne signale QUE les tables deja
+        # connues du schema cumule. Une table inconnue ici est le plus souvent
+        # une CTE, une table temporaire ou un objet d'extension (`cron.job`),
+        # pas un defaut — la signaler produirait du bruit qui ferait ignorer
+        # la porte.
+        # ── Pourquoi on ignore les corps de fonction ──
+        # Le schema est CUMULATIF (0001 -> N). Un `UPDATE` ecrit au premier
+        # niveau s'execute a l'instant de la migration : ses colonnes doivent
+        # exister DEJA. Mais un `UPDATE` dans un corps `$$ ... $$` n'est
+        # qu'un texte stocke, execute plus tard — il peut donc legitimement
+        # citer une colonne ajoutee par une migration ULTERIEURE.
+        #
+        # Sans cette distinction, la porte accusait `0018` de citer
+        # `coins_balance`, colonne ajoutee en 0032/0033 : un faux positif sur
+        # du code parfaitement correct. Une porte qui crie a tort finit
+        # ignoree, et c'est pire que pas de porte.
+        #
+        # Les corps sont blanchis en preservant les sauts de ligne, pour que
+        # les numeros de ligne rapportes restent justes.
+        def _blank_function_bodies(text: str) -> str:
+            out = list(text)
+            i, n = 0, len(text)
+            while i < n:
+                om = re.compile(r"\$([A-Za-z0-9_]*)\$").search(text, i)
+                if not om:
+                    break
+                tag = om.group(0)
+                end = text.find(tag, om.end())
+                if end == -1:
+                    break
+                for k in range(om.end(), end):
+                    if out[k] != "\n":
+                        out[k] = " "
+                i = end + len(tag)
+            return "".join(out)
+
+        sql_top_level = _blank_function_bodies(sql)
+
+        for m in RE_UPDATE.finditer(sql_top_level):
+            tbl = m.group(1).lower()
+            if tbl not in schema:
+                continue
+            line_no = sql[: m.start()].count("\n") + 1
+            set_clause = m.group(2)
+
+            # Decoupe sur les virgules de PREMIER niveau : `SET a = f(x, y), b = 1`
+            # ne doit pas se scinder a l'interieur de f().
+            parts, buf, depth = [], [], 0
+            for ch in set_clause:
+                if ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                if ch == "," and depth == 0:
+                    parts.append("".join(buf))
+                    buf = []
+                else:
+                    buf.append(ch)
+            if buf:
+                parts.append("".join(buf))
+
+            bad = []
+            for p in parts:
+                mm = re.match(
+                    r"\s*(?:public\.)?(?:[A-Za-z_][A-Za-z0-9_]*\.)?"
+                    r"([A-Za-z_][A-Za-z0-9_]*)\s*=",
+                    p,
+                )
+                if not mm:
+                    continue  # forme multi-colonnes `SET (a,b) = (...)`, ignoree
+                col = mm.group(1).lower()
+                if col not in schema[tbl]:
+                    bad.append(mm.group(1))
+            if bad:
+                issues.append(
+                    f"{f.name}:~{line_no}  UPDATE `{tbl}` SET references "
+                    f"missing column(s): {', '.join(bad)}"
                 )
 
     print(f"Audited {len(files)} migrations.")

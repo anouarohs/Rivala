@@ -18,13 +18,27 @@ class BattlePassRepository {
 
   /// Loads the currently active pass. Returns null when no pass is in
   /// its [starts_at, ends_at] window (e.g. pre-WC2026 launch).
+  ///
+  /// v18.3.72 — ce docstring décrivait déjà ce comportement, mais la requête
+  /// ne filtrait QUE `is_active`. Le pass WC2026, terminé le 19 juillet et
+  /// resté actif en base, restait donc affiché en boutique. Le filtre de
+  /// fenêtre est maintenant écrit, comme annoncé.
+  ///
+  /// Ce filtre est un filtre d'AFFICHAGE, pas une garantie : l'horloge vient
+  /// du téléphone. La règle qui compte vit côté serveur — `0177` a mis la
+  /// même borne dans `unlock_battle_pass_premium`, en miroir de
+  /// `claim_battle_pass_tier` qui l'avait déjà. Une règle d'économie vérifiée
+  /// par le client n'est pas une règle.
   Future<BattlePass?> loadActivePass() async {
     final client = _ref.read(supabaseClientProvider);
+    final nowIso = DateTime.now().toUtc().toIso8601String();
     final row = await client
         .from('battle_passes')
         .select('id, code, name_fr, name_en, name_ar, description_fr, '
             'starts_at, ends_at, total_tiers, iap_sku, iap_price_usd')
         .eq('is_active', true)
+        .lte('starts_at', nowIso)
+        .gte('ends_at', nowIso)
         .order('starts_at', ascending: false)
         .limit(1)
         .maybeSingle();
